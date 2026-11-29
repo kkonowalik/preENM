@@ -7,3 +7,4 @@
 ^Rplots\.pdf$
 ^CLAUDE\.md$
 ^man/figures/(?!logo\.png$).*$
+^dev$

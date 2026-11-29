@@ -4,7 +4,7 @@
 [![R-CMD-check](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-**`preENM`** is a framework for data preparation, quality assessment,
+**`preENM`** is a toolkit for data preparation, quality assessment,
 sensitivity analysis and evaluation throughout ecological niche and species
 distribution modelling (ENM/SDM). It covers every step before and after
 fitting, but never fits a model itself: it takes records, rasters and

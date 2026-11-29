@@ -105,6 +105,13 @@ outside them it extrapolates.
 by terra and can be written straight to disk with \code{path}. TWI needs the
 flow network of the whole DEM in memory, so it stops above \code{max_cells}
 cells: clip the DEM to the study area or aggregate it first.
+
+\strong{Assumptions and limits.} Every index depends on the resolution and
+quality of the DEM. TPI and DEV depend on the radii; the TWI on single-
+direction (D8) flow routing, which concentrates flow in valleys and does
+not spread it over slopes, and flat areas of a DEM (lakes, artefacts) get
+arbitrary flow directions; the HLI on the equation of McCune & Keon
+(2002), fitted for latitudes of 30 to 60 degrees.
 }
 \examples{
 # a small synthetic hill

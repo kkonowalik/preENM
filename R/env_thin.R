@@ -49,6 +49,12 @@
 #' environmental uncertainty than one in a uniform lowland, so thinning is
 #' gentler there. Compare settings with [bias_sensitivity()].
 #'
+#' **Status and what to vary.** A preENM method; filtering records in a
+#' gridded environmental space was proposed by Varela et al. (2014), and
+#' geographic filtering by Boria et al. (2014). Vary `radius_km` (the bin
+#' width), `pc_cumvar` or `axes = "raw"`, and compare the thinned sets with
+#' [bias_sensitivity()].
+#'
 #' @param points Presence records: a data.frame with coordinates (e.g. from
 #'   [thin_by_cell()]), a CSV path, an `sf` object or a [terra::SpatVector].
 #' @param env Predictor rasters ([terra::SpatRaster] or file paths), clipped
@@ -90,6 +96,15 @@
 #'   block_quota or `NA` = removed), `pca`, `bin_widths`, `report` (checks)
 #'   and `settings`. Use [kept()], [plot_env_thinning()] and
 #'   [write_env_thinning()].
+#' @references Varela, S., Anderson, R.P., Garcia-Valdes, R., Fernandez-
+#'   Gonzalez, F. (2014) Environmental filters reduce the effects of
+#'   sampling bias and improve predictions of ecological niche models.
+#'   *Ecography* 37, 1084-1091. \doi{10.1111/j.1600-0587.2013.00441.x}
+#'
+#'   Boria, R.A., Olson, L.E., Goodman, S.M., Anderson, R.P. (2014) Spatial
+#'   filtering to reduce sampling bias can improve the performance of
+#'   ecological niche models. *Ecological Modelling* 275, 73-77.
+#'   \doi{10.1016/j.ecolmodel.2013.12.012}
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1, n_presence = 300)

@@ -53,6 +53,9 @@
 #' prefer a set with a clear ecological rationale over a slightly better-
 #' scoring one without.
 #'
+#' **Status.** A preENM method; the collinearity limits follow common
+#' practice (Dormann et al. 2013).
+#'
 #' @param x An `env_sample` from [sample_environment()].
 #' @param sizes Set sizes to search.
 #' @param thr_r,thr_vif Collinearity limits in the data sets.
@@ -112,6 +115,11 @@
 #'   Elith, J., Kearney, M., Phillips, S. (2010) The art of
 #'   modelling range-shifting species. *Methods in Ecology and Evolution* 1,
 #'   330-342. \doi{10.1111/j.2041-210X.2010.00036.x}
+#'
+#'   Dormann, C.F., Elith, J., Bacher, S., et al. (2013) Collinearity: a
+#'   review of methods to deal with it and a simulation study evaluating
+#'   their performance. *Ecography* 36, 27-46.
+#'   \doi{10.1111/j.1600-0587.2012.07348.x}
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
@@ -595,6 +603,10 @@ region_rows <- function(info, Rl, vars, thr_r, thr_vif) {
 #'   (`FALSE` for regions with fewer than `min_region_n` cells, which are
 #'   not used), `max_abs_rho`, `pair`, `pairs_above`, `max_vif` and
 #'   `passes`; `NULL` when the selection has no regions.
+#' @references Dormann, C.F., Elith, J., Bacher, S., et al. (2013)
+#'   Collinearity: a review of methods to deal with it and a simulation
+#'   study evaluating their performance. *Ecography* 36, 27-46.
+#'   \doi{10.1111/j.1600-0587.2012.07348.x}
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)

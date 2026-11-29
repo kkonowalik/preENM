@@ -88,6 +88,11 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #' [niche_truncation()] then checks, for the chosen calibration area,
 #' along which predictors and at which end the response is cut.
 #'
+#' **What to vary.** The resolution of the niche space (`n_bins`) and the
+#' records a niche cell needs (`min_records`): the printout gives the range
+#' of unfilling over both, and a result that changes grade across them is
+#' uncertain.
+#'
 #' @param points Records of the whole range (data.frame, CSV path, `sf` or
 #'   [terra::SpatVector]).
 #' @param env Layers covering the whole range ([terra::SpatRaster] or
@@ -812,6 +817,12 @@ unfilled_records <- function(x, all = FALSE) {
 #' whole-range records give a warning; a common cause is a variable in
 #' Kelvin in one data set and in degrees Celsius in the other.
 #'
+#' **Status and limits.** A preENM method on the niche space of Goicolea et
+#' al. (2025) as computed by [niche_coverage()]. The categories depend on
+#' that grid (`n_bins`) and on `min_records`: a coarser grid puts more
+#' points into filled cells, so check that the conclusion holds for the
+#' other grids of the robustness table.
+#'
 #' @param x Result of [niche_coverage()].
 #' @param values A data.frame with one column per variable of `x` (the
 #'   layer names), e.g. values at fossil sites under the climate of their
@@ -828,6 +839,11 @@ unfilled_records <- function(x, all = FALSE) {
 #'   `regional_density` (percentile of that number among the cells with
 #'   regional records) and, if given, `predicted`. With `predicted`, the
 #'   table of misses is in `attr(x, "misses")`.
+#' @references Goicolea, T., Adde, A., Broennimann, O., Garcia-Vinas, J.I.,
+#'   Mateo-Sanchez, M.C., Aroca-Fernandez, M.J., Guisan, A., Mateo, R.G.
+#'   (2025) Spatially-nested hierarchical species distribution models to
+#'   overcome niche truncation in national-scale studies. *Ecography* 2025,
+#'   e07328. \doi{10.1111/ecog.07328}
 #' @seealso [niche_coverage()]
 #' @export
 #' @examples

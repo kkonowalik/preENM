@@ -59,6 +59,13 @@
 #' flow network of the whole DEM in memory, so it stops above `max_cells`
 #' cells: clip the DEM to the study area or aggregate it first.
 #'
+#' **Assumptions and limits.** Every index depends on the resolution and
+#' quality of the DEM. TPI and DEV depend on the radii; the TWI on single-
+#' direction (D8) flow routing, which concentrates flow in valleys and does
+#' not spread it over slopes, and flat areas of a DEM (lakes, artefacts) get
+#' arbitrary flow directions; the HLI on the equation of McCune & Keon
+#' (2002), fitted for latitudes of 30 to 60 degrees.
+#'
 #' @param dem Elevation raster (`SpatRaster` or file path), one layer, in
 #'   metres. A projected CRS in metres or longitude/latitude.
 #' @param indices Which indices: any of `"slope"`, `"northness"`,

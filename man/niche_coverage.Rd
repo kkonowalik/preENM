@@ -174,6 +174,11 @@ range (e.g. GBIF, filtered with \code{\link[=filter_occurrences]{filter_occurren
 model, for the whole range; the layers may be coarser.
 \code{\link[=niche_truncation]{niche_truncation()}} then checks, for the chosen calibration area,
 along which predictors and at which end the response is cut.
+
+\strong{What to vary.} The resolution of the niche space (\code{n_bins}) and the
+records a niche cell needs (\code{min_records}): the printout gives the range
+of unfilling over both, and a result that changes grade across them is
+uncertain.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 200)

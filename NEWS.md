@@ -1,3 +1,27 @@
+# preENM 2.43.3
+
+Review 1, item R71: the gaps found by the function audit are filled.
+
+* Every method's help now says whether it is an established method, an
+  adaptation or a preENM method, what it assumes and where it can mislead,
+  and what to vary to test it. New references (all checked against
+  Crossref) for the metrics (Hanley & McNeil 1982; Fielding & Bell 1997;
+  Lobo et al. 2008; Allouche et al. 2006), cross-validation (Roberts et al.
+  2017; Valavi et al. 2019), Pareto ranking (Deb et al. 2002), selection
+  limits (Hosmer & Lemeshow 2000; Landis & Koch 1977), thinning (Boria et
+  al. 2014; Varela et al. 2014), the accessible area (Barve et al. 2011),
+  thresholds (Liu et al. 2005; Pearson et al. 2007), radiocarbon
+  calibration (Reimer et al. 2020), hindcasting (Nogues-Bravo 2009), the
+  anomaly method (Maraun & Widmann 2018), collinearity (Dormann et al.
+  2013), random predictors (Fourcade et al. 2018) and the data sources
+  (CHELSA, CHELSA-TraCE21k, Neotoma, ESA WorldCover).
+* The default criteria of `evaluate_models()` stay AUC and MAE, the pair
+  that agreed best with independent verification in Konowalik & Nosol
+  (2021); the help says it is a default, not the best pair for every
+  study. The default minimum values of `select_models()` stay AUC >= 0.8
+  and TSS >= 0.6; the help and the printout call them conventions and
+  point to `min_metrics` to change them.
+
 # preENM 2.43.2
 
 Batch 1 of the first methodological review (`dev/review_1_checklist.md`):

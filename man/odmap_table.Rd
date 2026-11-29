@@ -83,6 +83,11 @@ left empty for you to fill, or supplied through \code{fields}.
 }
 \details{
 Every argument is optional: pass what your workflow used.
+
+\strong{Limits.} The table is filled only from the objects given: elements
+preENM cannot know, such as the algorithm and its settings, are left for
+you, and an automatic entry is only as accurate as the object it comes
+from.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)

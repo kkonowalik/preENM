@@ -99,6 +99,10 @@ environment, and test the models themselves if they are sensitive.
 environment of the area. It does not show that a model fitted with that
 number of points converges or gives stable estimates, which depends on the
 algorithm.
+
+\strong{Status and what to vary.} A preENM method. The answer depends on the
+environmental space (\code{total_bins}, \code{env_cumvar}) and on \code{tol}: a finer
+space needs more points before coverage saturates.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

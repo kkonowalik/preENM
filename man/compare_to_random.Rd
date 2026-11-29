@@ -60,6 +60,14 @@ After removing the predictors that are not kept, fit the models again
 (with new random variables) and repeat until all remaining predictors
 are kept: importance is shared among predictors, so it changes when one
 is removed.
+
+\strong{Assumptions and limits.} Importance is measured differently by each
+algorithm and shared among correlated predictors, so a predictor can fail
+to beat random because a correlated one took its importance. With one
+random variable or few runs the comparison is noisy. \strong{What to vary.}
+The number of random variables and runs, and the type of random layer in
+\code{\link[=random_variables]{random_variables()}}: spatially structured (\code{"field"}) layers are the
+stricter test.
 }
 \examples{
 imp <- data.frame(

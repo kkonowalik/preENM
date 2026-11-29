@@ -20,6 +20,11 @@ observation (1 = presence, 0 = absence): \code{mean((pred - obs)^2)}, from 0
 (perfect) to 1. This is the common binary form, half of Brier's original
 definition summed over both classes (Silva Filho et al. 2023).
 }
+\details{
+\strong{Limits.} With background points it does not measure probability
+calibration: the background includes unrecorded presences, and its share
+sets the apparent prevalence.
+}
 \examples{
 brier_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
 }

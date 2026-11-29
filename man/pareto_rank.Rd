@@ -61,10 +61,27 @@ sampling noise (compare them with the SD of AUC across folds). With
 \code{tol > 0}, a model is dominated only if another model is better by more
 than \code{tol} on at least one criterion \emph{and} not worse by more than \code{tol} on
 any, so near-ties no longer remove models from the front.
+
+\strong{Limits.} The fronts depend on the criteria and their directions only;
+the compromise distance also depends on the min-max normalisation, which
+changes when models are added or removed, and on \code{weights}. It is a
+convenience for picking one model from the front, not an objective
+measure of quality.
 }
 \examples{
 df <- data.frame(model = c("A", "B", "C", "D"),
                  AUC = c(0.90, 0.85, 0.80, 0.88),
                  MAE = c(0.30, 0.20, 0.25, 0.32))
 pareto_rank(df, maximize = "AUC", minimize = "MAE")
+}
+\references{
+Deb, K., Pratap, A., Agarwal, S., Meyarivan, T. (2002) A fast
+and elitist multiobjective genetic algorithm: NSGA-II. \emph{IEEE
+Transactions on Evolutionary Computation} 6, 182-197.
+\doi{10.1109/4235.996017}
+
+Konowalik, K., Nosol, A. (2021) Evaluation metrics and validation of
+presence-only species distribution models based on distributional maps
+with varying coverage. \emph{Scientific Reports} 11, 1482.
+\doi{10.1038/s41598-020-80062-1}
 }

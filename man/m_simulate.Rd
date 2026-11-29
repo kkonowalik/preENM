@@ -129,6 +129,16 @@ both.
 
 The result can be compared with the other delimitations in
 \code{\link[=m_scenarios]{m_scenarios()}} (\code{method = "simulation"} in \code{\link[=delimit_m]{delimit_m()}}, with \code{env}).
+
+\strong{Status, assumptions and limits.} The method follows Machado-Stredel et
+al. (2021); the niche in principal components, the glacial cycle
+interpolated between two climates and the handling of land bridges are
+preENM's implementation. The result depends on the niche (an ellipsoid
+from the records, which are themselves biased and possibly truncated),
+the dispersal kernel, the number of dispersal events and the barriers,
+none of which is estimated from data, and the past climates are
+interpolated, not simulated. Treat the result as one hypothesis and vary
+\code{kernel_sd}, \code{n_events} and \code{niche_level}.
 }
 \examples{
 \donttest{

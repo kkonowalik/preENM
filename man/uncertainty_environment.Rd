@@ -95,6 +95,9 @@ grid given. A record accurate to 10 m still has environmental uncertainty
 when the cell is 1 km wide and the landscape varies within it, but that is
 hidden by the grid; see \code{\link[=grain_sensitivity]{grain_sensitivity()}} for the effect of the grain
 itself.
+
+\strong{Status.} A preENM method; Gabor et al. (2023) studied the effect of
+positional error on the models themselves.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 60)
@@ -109,11 +112,17 @@ table(uncertainty_m = u$unc_m, usable = u$unc_ok, useNA = "ifany")
 Smith, A.B., Murphy, S.J., Henderson, D., Erickson, K.D.
 (2023) Including imprecisely georeferenced specimens improves accuracy
 of species distribution models and estimates of niche breadth. \emph{Global
-Ecology and Biogeography} 32, 342-355. Marcer, A., Chapman, A.D.,
-Wieczorek, J.R., Pico, F.X., Uribe, F., Waller, J., Arino, A.H. (2022)
-Uncertainty matters: ascertaining where specimens in natural history
-collections come from and its implications for predicting species
-distributions. \emph{Ecography} 2022, e06025.
+Ecology and Biogeography} 32, 342-355.
+
+Marcer, A., Chapman, A.D., Wieczorek, J.R., Pico, F.X., Uribe, F.,
+Waller, J., Arino, A.H. (2022) Uncertainty matters: ascertaining where
+specimens in natural history collections come from and its implications
+for predicting species distributions. \emph{Ecography} 2022, e06025.
+
+Gabor, L., Jetz, W., Zarzo-Arias, A., et al. (2023) Species
+distribution models affected by positional uncertainty in species
+occurrences can still be ecologically interpretable. \emph{Ecography} 2023,
+e06358. \doi{10.1111/ecog.06358}
 }
 \seealso{
 \code{\link[=jitter_uncertainty]{jitter_uncertainty()}}

@@ -120,6 +120,12 @@ the analytical check to move only the records whose environment varies
 that the replicates differ only where it matters; with
 \code{\link[=uncertainty_environment]{uncertainty_environment()}} the workflow becomes keep (uniform), propagate
 (variable) or drop (radius above \code{max_radius_km}).
+
+\strong{Assumptions and limits.} Positions are drawn uniformly within the
+radius, which assumes the radius is a true bound and every position in it
+equally likely; uncertainty fields in GBIF are often missing or default
+values. Records without an uncertainty stay where they are (or get
+\code{na_uncertainty}), so their positional error is not propagated.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 60)

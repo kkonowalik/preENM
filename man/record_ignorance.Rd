@@ -126,6 +126,9 @@ environmental distances, each rescaled to 0-1, combined as
 environments inform an empty cell more. As in Tessarolo et al., when a
 focal \code{species} is given, the cells with its records carry half of the
 weight.
+
+\strong{What to vary.} \code{half_life}, \code{min_records} and the reliability weights:
+read the broad pattern of the map, which should be stable across them.
 }
 \examples{
 set.seed(1)

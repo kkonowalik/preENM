@@ -166,6 +166,12 @@ it beyond each edge where the curve is still rising is reported.
 Background drawn evenly in environmental space, as
 \code{sample_background(method = "envstrat")} does, makes response curves
 closer to the true response of the species (Broussin et al. 2024).
+
+\strong{Status and limits.} A preENM method. The plausible shapes are
+expectations, not laws: a bimodal response can be real (e.g. two
+ecotypes), and a plausible-looking curve can still be wrong. The checks
+see only the curves supplied, and marginal and partial responses differ
+when predictors are correlated.
 }
 \examples{
 v <- seq(0, 30, length.out = 60)

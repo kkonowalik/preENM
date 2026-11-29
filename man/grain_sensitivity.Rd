@@ -149,6 +149,12 @@ grain can be coarsened that far without changing the predictors.
 
 Memory use stays low: only the values at the records and random samples
 of cells are read (via \code{\link[terra:extract]{terra::extract()}} and the samplers of preENM).
+
+\strong{Status and limits.} A preENM method. Averaging to coarser cells
+smooths extremes, so coarse grains lose the conditions of small habitats
+such as cold summits or wet hollows; the comparison is of the data
+design, not of model performance, which needs models fitted at each
+grain.
 }
 \examples{
 \donttest{

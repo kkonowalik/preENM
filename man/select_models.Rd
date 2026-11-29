@@ -88,6 +88,14 @@ Any table with a \code{model} column and metric columns works: the output of
 \code{\link[=evaluate_cv]{evaluate_cv()}}, \code{\link[=evaluate_models]{evaluate_models()}} or \code{\link[=temporal_validation]{temporal_validation()}}, or
 several of them joined with \code{\link[=merge]{merge()}}, e.g. hold-out metrics together with
 fossil validation.
+
+\strong{Assumptions and limits.} The default minimum values, AUC >= 0.8 and
+TSS >= 0.6, are widely used conventions from the scales of Hosmer &
+Lemeshow (2000) and Landis & Koch (1977), not limits validated for
+distribution models: AUC and TSS depend on the evaluation design, the
+background and the extent. Set \code{min_metrics} (e.g. stricter values) to
+suit the study. \strong{What to vary.} The rule, \code{min_metrics} and \code{tol}: a
+selection that changes with small changes of these is not robust.
 }
 \examples{
 df <- data.frame(model = c("GLM", "GBM", "RF", "SRE"),
@@ -97,4 +105,16 @@ df <- data.frame(model = c("GLM", "GBM", "RF", "SRE"),
 select_models(df)                                   # minimum values
 select_models(df, max_metrics = c(MAE = 0.3))       # ... and a maximum
 select_models(df, rule = "pareto", tol = 0.01)      # Pareto front
+}
+\references{
+Konowalik, K., Nosol, A. (2021) Evaluation metrics and
+validation of presence-only species distribution models based on
+distributional maps with varying coverage. \emph{Scientific Reports} 11,
+1482. \doi{10.1038/s41598-020-80062-1}
+
+Hosmer, D.W., Lemeshow, S. (2000) \emph{Applied Logistic Regression}, 2nd
+edn. Wiley, New York.
+
+Landis, J.R., Koch, G.G. (1977) The measurement of observer agreement
+for categorical data. \emph{Biometrics} 33, 159-174. \doi{10.2307/2529310}
 }

@@ -721,6 +721,11 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
 #' changes it: the share of pairs of scenarios that differ only in that
 #' choice and give different verdicts.
 #'
+#' **Status and limits.** A preENM sensitivity design after Lo Parrino et
+#' al. (2023). Each scenario repeats the tests, so with many scenarios some
+#' differ by chance: read the share of scenarios that agree, not single
+#' ones.
+#'
 #' @inheritParams niche_overlap
 #' @param backgrounds Named list of `background` specifications for
 #'   [niche_overlap()]; use `NULL` as an element for the whole raster, e.g.

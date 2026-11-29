@@ -17,6 +17,21 @@ exceeded by 90\% of presence points. Usually computed on the calibration
 (training) presences and then applied to independent data, e.g. to compute
 sensitivity of a hindcast in \code{\link[=temporal_validation]{temporal_validation()}}.
 }
+\details{
+\strong{Limits.} It is sensitive to presences in low-suitability places, e.g.
+records with wrong coordinates.
+}
 \examples{
 threshold_p10(c(0.2, 0.5, 0.6, 0.8, 0.9))
+}
+\references{
+Pearson, R.G., Raxworthy, C.J., Nakamura, M., Peterson, A.T.
+(2007) Predicting species distributions from small numbers of
+occurrence records: a test case using cryptic geckos in Madagascar.
+\emph{Journal of Biogeography} 34, 102-117.
+\doi{10.1111/j.1365-2699.2006.01594.x}
+
+Liu, C., Berry, P.M., Dawson, T.P., Pearson, R.G. (2005) Selecting
+thresholds of occurrence in the prediction of species distributions.
+\emph{Ecography} 28, 385-393. \doi{10.1111/j.0906-7590.2005.03957.x}
 }

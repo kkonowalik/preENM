@@ -44,6 +44,10 @@
 #' number of points converges or gives stable estimates, which depends on the
 #' algorithm.
 #'
+#' **Status and what to vary.** A preENM method. The answer depends on the
+#' environmental space (`total_bins`, `env_cumvar`) and on `tol`: a finer
+#' space needs more points before coverage saturates.
+#'
 #' @param raster Predictor layers clipped to M ([terra::SpatRaster] or
 #'   files), as for [sample_background()].
 #' @param ns Numbers of background points to try.

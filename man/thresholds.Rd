@@ -108,6 +108,10 @@ strict.
 Sensitivity and specificity are computed with \code{prediction >= threshold}
 as suitable. Ties among candidate thresholds are resolved towards the
 lowest threshold reaching the optimum.
+
+\strong{Limits.} With background points, specificity and TSS count unrecorded
+presences as errors, and the predicted-suitable share equals the mapped
+area only when the background represents the area evenly.
 }
 \examples{
 set.seed(1)

@@ -42,6 +42,9 @@
 #' hidden by the grid; see [grain_sensitivity()] for the effect of the grain
 #' itself.
 #'
+#' **Status.** A preENM method; Gabor et al. (2023) studied the effect of
+#' positional error on the models themselves.
+#'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector].
 #' @param env Predictor layers ([terra::SpatRaster] or file paths).
@@ -69,11 +72,17 @@
 #' @references Smith, A.B., Murphy, S.J., Henderson, D., Erickson, K.D.
 #'   (2023) Including imprecisely georeferenced specimens improves accuracy
 #'   of species distribution models and estimates of niche breadth. *Global
-#'   Ecology and Biogeography* 32, 342-355. Marcer, A., Chapman, A.D.,
-#'   Wieczorek, J.R., Pico, F.X., Uribe, F., Waller, J., Arino, A.H. (2022)
-#'   Uncertainty matters: ascertaining where specimens in natural history
-#'   collections come from and its implications for predicting species
-#'   distributions. *Ecography* 2022, e06025.
+#'   Ecology and Biogeography* 32, 342-355.
+#'
+#'   Marcer, A., Chapman, A.D., Wieczorek, J.R., Pico, F.X., Uribe, F.,
+#'   Waller, J., Arino, A.H. (2022) Uncertainty matters: ascertaining where
+#'   specimens in natural history collections come from and its implications
+#'   for predicting species distributions. *Ecography* 2022, e06025.
+#'
+#'   Gabor, L., Jetz, W., Zarzo-Arias, A., et al. (2023) Species
+#'   distribution models affected by positional uncertainty in species
+#'   occurrences can still be ecologically interpretable. *Ecography* 2023,
+#'   e06358. \doi{10.1111/ecog.06358}
 #' @seealso [jitter_uncertainty()]
 #' @export
 #' @examples
@@ -288,6 +297,12 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
 #' that the replicates differ only where it matters; with
 #' [uncertainty_environment()] the workflow becomes keep (uniform), propagate
 #' (variable) or drop (radius above `max_radius_km`).
+#'
+#' **Assumptions and limits.** Positions are drawn uniformly within the
+#' radius, which assumes the radius is a true bound and every position in it
+#' equally likely; uncertainty fields in GBIF are often missing or default
+#' values. Records without an uncertainty stay where they are (or get
+#' `na_uncertainty`), so their positional error is not propagated.
 #'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector], or the result of [uncertainty_environment()] (its
@@ -779,6 +794,10 @@ write_jitter <- function(x, dir, prefix = "jittered") {
 #' play the role of the models, combined by their mean), so the two can be
 #' compared cell by cell: with `ensemble`, the summary says where
 #' coordinate error moves the predictions more than the choice of model.
+#'
+#' **Status and limits.** A preENM summary. The spread covers only the
+#' coordinate error represented in the replicates of [jitter_uncertainty()];
+#' with few replicates the standard deviation is itself uncertain.
 #'
 #' @param predictions One prediction raster per replicate: a
 #'   [terra::SpatRaster], raster files or a folder.

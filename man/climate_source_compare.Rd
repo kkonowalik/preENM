@@ -107,6 +107,10 @@ are read, even from global 30 arc-second layers.
 Check that the products use the same units and scale (degrees C vs
 kelvin, or values multiplied by 10) before comparing: an offset larger
 than three standard deviations is reported as a likely mismatch.
+
+\strong{Status.} Adapted: the measures come from Rodriguez-Rey & Jimenez-
+Valverde (2024), Lin (1989) and Pastore & Calcagni (2019); their
+combination, the map of disagreement and the grading are preENM's.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 80)

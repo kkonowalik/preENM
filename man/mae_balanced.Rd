@@ -24,9 +24,21 @@ background into absences: it only balances the two classes, so with
 presence-background data it measures how well predictions separate
 presences from background, not the error of occurrence probabilities.
 }
+\details{
+\strong{Status and what to vary.} MAE (Konowalik & Nosol 2021) balanced
+between the classes in preENM. Compare it with the plain MAE: if the two
+rank models differently, the ranking depends on the number of background
+points.
+}
 \examples{
 obs <- c(1, 1, rep(0, 98))
 narrow <- c(0.6, 0.6, rep(0, 98))
 mae_score(obs, narrow)      # looks excellent: background dominates
 mae_balanced(obs, narrow)   # presences count as much as background
+}
+\references{
+Konowalik, K., Nosol, A. (2021) Evaluation metrics and
+validation of presence-only species distribution models based on
+distributional maps with varying coverage. \emph{Scientific Reports} 11,
+1482. \doi{10.1038/s41598-020-80062-1}
 }

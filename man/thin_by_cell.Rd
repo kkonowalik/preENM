@@ -72,3 +72,9 @@ pts <- data.frame(lon = c(0.2, 0.7, 5.5, 20), lat = c(40.2, 40.6, 45.5, 45),
                   source = c("GBIF", "own", "GBIF", "GBIF"))
 thin_by_cell(pts, r, priority = c("own", "GBIF"))
 }
+\references{
+Boria, R.A., Olson, L.E., Goodman, S.M., Anderson, R.P.
+(2014) Spatial filtering to reduce sampling bias can improve the
+performance of ecological niche models. \emph{Ecological Modelling} 275,
+73-77. \doi{10.1016/j.ecolmodel.2013.12.012}
+}

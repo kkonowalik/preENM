@@ -113,6 +113,12 @@ cross-validation lets the test records influence the model, a common
 form of data leakage (Stock et al. 2023, Table 1). Collinearity
 screening with \code{\link[=select_variables]{select_variables()}} does not use the records and can be
 done once.
+
+\strong{Assumptions and limits.} The distance compares the records with the
+whole calibration area, so it also measures sampling bias: a predictor
+correlated with recording effort differs at the records even if the
+species does not respond to it. It looks at one predictor at a time and
+cannot see interactions.
 }
 \examples{
 # three patchy layers; the species lives where the first one is high

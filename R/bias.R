@@ -50,6 +50,9 @@
 #' the background in environmental space: a corrected background that
 #' carries the records' sampling bias overlaps them more).
 #'
+#' **Status.** A preENM method: it compares the data designs that bias
+#' corrections produce, not the models fitted to them.
+#'
 #' @param records Presence records: a data.frame with coordinates, a CSV
 #'   path, `sf` or [terra::SpatVector].
 #' @param env Predictor layers clipped to M ([terra::SpatRaster] or files).

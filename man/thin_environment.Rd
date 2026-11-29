@@ -148,6 +148,12 @@ bin width follows from \code{radius_km}, the resolution of the layers and the
 local heterogeneity: a record in heterogeneous mountains has a wider
 environmental uncertainty than one in a uniform lowland, so thinning is
 gentler there. Compare settings with \code{\link[=bias_sensitivity]{bias_sensitivity()}}.
+
+\strong{Status and what to vary.} A preENM method; filtering records in a
+gridded environmental space was proposed by Varela et al. (2014), and
+geographic filtering by Boria et al. (2014). Vary \code{radius_km} (the bin
+width), \code{pc_cumvar} or \code{axes = "raw"}, and compare the thinned sets with
+\code{\link[=bias_sensitivity]{bias_sensitivity()}}.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 300)
@@ -155,4 +161,15 @@ th <- thin_environment(sim$presence, sim$env, radius_km = 20,
                        block_km = 100, seed = 1)
 th
 plot_env_thinning(th)
+}
+\references{
+Varela, S., Anderson, R.P., Garcia-Valdes, R., Fernandez-
+Gonzalez, F. (2014) Environmental filters reduce the effects of
+sampling bias and improve predictions of ecological niche models.
+\emph{Ecography} 37, 1084-1091. \doi{10.1111/j.1600-0587.2013.00441.x}
+
+Boria, R.A., Olson, L.E., Goodman, S.M., Anderson, R.P. (2014) Spatial
+filtering to reduce sampling bias can improve the performance of
+ecological niche models. \emph{Ecological Modelling} 275, 73-77.
+\doi{10.1016/j.ecolmodel.2013.12.012}
 }

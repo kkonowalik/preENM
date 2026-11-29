@@ -28,6 +28,10 @@
 #' synonymy also reflects how much a group has been studied, not only how
 #' hard it is to identify. Use it as one option and say so.
 #'
+#' **Status and what to vary.** A preENM proposal, not a published or
+#' validated weighting (see above): compare the ignorance map with and
+#' without these weights.
+#'
 #' @param names Species names (e.g. the unique values of the species column
 #'   of the records).
 #' @param backbone A taxonomic backbone in Darwin Core form, with columns

@@ -20,3 +20,10 @@ ID 0 = 100-1 BCE (2 ka BP), ID -200 = 22 ka BP; i.e.
 \examples{
 trace21k_id(c(0, 2000, 12000, 30000))
 }
+\references{
+Karger, D.N., Nobis, M.P., Normand, S., Graham, C.H.,
+Zimmermann, N.E. (2023) CHELSA-TraCE21k - high-resolution (1 km)
+downscaled transient temperature and precipitation data since the Last
+Glacial Maximum. \emph{Climate of the Past} 19, 439-456.
+\doi{10.5194/cp-19-439-2023}
+}

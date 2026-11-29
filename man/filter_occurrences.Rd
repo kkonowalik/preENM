@@ -163,6 +163,16 @@ absence at the same place are not duplicates.
 
 Finally, records in \code{keep_ids} are kept whatever they failed (the reason is
 moved to \code{reason_overridden}).
+
+\strong{Status and limits.} The individual tests follow the literature and
+CoordinateCleaner (Zizka et al. 2019); their combination, their order and
+the tests for atlas-grid data are preENM's. Each test trusts its column:
+a missing or wrong \code{coordinateUncertaintyInMeters}, \code{basisOfRecord} or
+\code{issue} lets errors through, and thresholds tuned for one region or group
+can remove good records elsewhere, e.g. distance-to-range tests for a
+species that is expanding. \strong{What to vary.} The thresholds of the tests
+that remove most records: \code{\link[=filter_sensitivity]{filter_sensitivity()}} shows how many records
+each value would remove; report the settings used.
 }
 
 \examples{

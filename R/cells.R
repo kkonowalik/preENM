@@ -37,6 +37,10 @@
 #' @return A data.frame of the kept records with `lon`, `lat` (cell centres),
 #'   `cell` (cell number), `lon_orig`, `lat_orig` and the other columns of
 #'   `x`.
+#' @references Boria, R.A., Olson, L.E., Goodman, S.M., Anderson, R.P.
+#'   (2014) Spatial filtering to reduce sampling bias can improve the
+#'   performance of ecological niche models. *Ecological Modelling* 275,
+#'   73-77. \doi{10.1016/j.ecolmodel.2013.12.012}
 #' @export
 #' @examples
 #' r <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 10, ymin = 40,

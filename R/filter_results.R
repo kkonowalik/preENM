@@ -146,6 +146,11 @@ filter_report <- function(x, by = NULL) {
 #' test (records kept, plus those removed only by the tests that use this
 #' column).
 #'
+#' **Status and limits.** A preENM tool. It counts records, not their effect
+#' on a model: a threshold that removes few records can still remove those
+#' at the edge of the niche, so check where the removed records lie (see
+#' [record_fate()]).
+#'
 #' @param x An `occ_filter` object.
 #' @param column Diagnostic column, e.g. `"climate"`, `"built_pct"`,
 #'   `"crop_pct"`, `"ghs_mean_pct"`, `"ghs_max_m2"`, `"dist_land_m"`.
@@ -157,6 +162,10 @@ filter_report <- function(x, by = NULL) {
 #' @param reasons Removal reasons whose records are also counted (default:
 #'   the tests that use `column`).
 #' @return A data.frame with `threshold`, `removed` and one column per group.
+#' @references Zizka, A., Silvestro, D., Andermann, T., et al. (2019)
+#'   CoordinateCleaner: standardized cleaning of occurrence records from
+#'   biological collection databases. *Methods in Ecology and Evolution* 10,
+#'   744-751. \doi{10.1111/2041-210X.13152}
 #' @export
 #' @examples
 #' occ <- data.frame(decimalLongitude = c(10, 11, 12), decimalLatitude = 46,

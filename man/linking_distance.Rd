@@ -80,10 +80,26 @@ the linking distance before choosing or accepting L.
 The spanning tree is computed from the Delaunay triangulation, which
 contains it, so memory use grows linearly with the number of records
 (a full distance matrix would not fit for tens of thousands of records).
+
+\strong{Status and what to vary.} A preENM method; the concept of the
+accessible area follows Barve et al. (2011). L should change little with
+\code{thin_km} (denser thinning shortens the links) and with \code{link_search}
+within sensible values; \code{\link[=m_scenarios]{m_scenarios()}} shows how much M changes with L.
+
+\strong{Limits.} L is a spatial connectivity threshold derived from the
+records, not a dispersal distance: it reflects how densely the range was
+recorded as well as the species, and the largest gap need not be a
+barrier (see \code{\link[=delimit_m]{delimit_m()}}).
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)
 lk <- linking_distance(sim$presence, thin_km = 5, link_search = c(20, 200))
 lk
 plot_linking(lk)
+}
+\references{
+Barve, N., Barve, V., Jimenez-Valverde, A., et al. (2011) The
+crucial role of the accessible area in ecological niche modeling and
+species distribution modeling. \emph{Ecological Modelling} 222, 1810-1819.
+\doi{10.1016/j.ecolmodel.2011.02.011}
 }

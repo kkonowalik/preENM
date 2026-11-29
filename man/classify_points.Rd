@@ -83,6 +83,12 @@ whole-range records (more than \code{far} times their range from its centre)
 and variables whose median lies far outside the range of the
 whole-range records give a warning; a common cause is a variable in
 Kelvin in one data set and in degrees Celsius in the other.
+
+\strong{Status and limits.} A preENM method on the niche space of Goicolea et
+al. (2025) as computed by \code{\link[=niche_coverage]{niche_coverage()}}. The categories depend on
+that grid (\code{n_bins}) and on \code{min_records}: a coarser grid puts more
+points into filled cells, so check that the conclusion holds for the
+other grids of the robustness table.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 200)
@@ -95,6 +101,13 @@ cells <- terra::spatSample(terra::crop(warm, west), 200, na.rm = TRUE)
 cl <- classify_points(nc, values = cells,
                       predicted = runif(nrow(cells)) > 0.3)
 cl
+}
+\references{
+Goicolea, T., Adde, A., Broennimann, O., Garcia-Vinas, J.I.,
+Mateo-Sanchez, M.C., Aroca-Fernandez, M.J., Guisan, A., Mateo, R.G.
+(2025) Spatially-nested hierarchical species distribution models to
+overcome niche truncation in national-scale studies. \emph{Ecography} 2025,
+e07328. \doi{10.1111/ecog.07328}
 }
 \seealso{
 \code{\link[=niche_coverage]{niche_coverage()}}

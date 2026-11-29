@@ -77,6 +77,12 @@ background, variables, settings), then give the predictions to
 \code{\link[=transfer_bias_test]{transfer_bias_test()}}, or their evaluation to your own comparison.
 \code{\link[=null_model_test]{null_model_test()}} is the quick version for models that are already
 fitted, without refitting.
+
+\strong{Status, limits and what to vary.} Implements the null points of Raes &
+ter Steege (2007) with the bias of the records, as recommended by Warren
+et al. (2026). The bias null is only as good as the effort estimate: vary
+the number of sets and the effort surface (e.g. raw against smoothed
+effort).
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

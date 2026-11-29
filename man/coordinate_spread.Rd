@@ -59,6 +59,11 @@ play the role of the models, combined by their mean), so the two can be
 compared cell by cell: with \code{ensemble}, the summary says where
 coordinate error moves the predictions more than the choice of model.
 }
+\details{
+\strong{Status and limits.} A preENM summary. The spread covers only the
+coordinate error represented in the replicates of \code{\link[=jitter_uncertainty]{jitter_uncertainty()}};
+with few replicates the standard deviation is itself uncertain.
+}
 \examples{
 sim <- simulate_enm_data(seed = 1)
 # stand-ins for predictions from models fitted to 5 jittered replicates

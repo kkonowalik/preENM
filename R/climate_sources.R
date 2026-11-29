@@ -49,6 +49,10 @@
 #' kelvin, or values multiplied by 10) before comparing: an offset larger
 #' than three standard deviations is reported as a likely mismatch.
 #'
+#' **Status.** Adapted: the measures come from Rodriguez-Rey & Jimenez-
+#' Valverde (2024), Lin (1989) and Pastore & Calcagni (2019); their
+#' combination, the map of disagreement and the grading are preENM's.
+#'
 #' @param sources A named list of two or more climate products, each a
 #'   `SpatRaster` (or a vector of file paths) with one layer per variable.
 #' @param records Occurrence records: data frame with coordinates, CSV path,

@@ -26,7 +26,18 @@ slightly optimistic on hold-out data. Supply a \code{threshold} fixed beforehand
 (e.g. from calibration data, see \code{\link[=threshold_p10]{threshold_p10()}}) for a strict hold-out
 value.
 }
+\details{
+\strong{Limits.} TSS depends on the threshold, and at the TSS-maximising
+threshold it is optimistic. With background points, specificity counts
+unrecorded presences as errors.
+}
 \examples{
 tss_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
 tss_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1), threshold = 0.5)
+}
+\references{
+Allouche, O., Tsoar, A., Kadmon, R. (2006) Assessing the
+accuracy of species distribution models: prevalence, kappa and the true
+skill statistic (TSS). \emph{Journal of Applied Ecology} 43, 1223-1232.
+\doi{10.1111/j.1365-2664.2006.01214.x}
 }

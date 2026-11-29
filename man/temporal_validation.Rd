@@ -179,3 +179,8 @@ tv <- temporal_validation(st, bg, period = "period", prefix = "fossil",
 tv[c("model", "fossil_AUC", "fossil_AUC_lower", "fossil_AUC_upper",
      "fossil_AUC_diff", "fossil_AUC_p_best", "fossil_AUC_worse")]
 }
+\references{
+Nogues-Bravo, D. (2009) Predicting the past distribution of
+species climatic niches. \emph{Global Ecology and Biogeography} 18, 521-531.
+\doi{10.1111/j.1466-8238.2009.00476.x}
+}

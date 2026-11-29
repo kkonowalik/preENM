@@ -67,6 +67,12 @@
 #' screening with [select_variables()] does not use the records and can be
 #' done once.
 #'
+#' **Assumptions and limits.** The distance compares the records with the
+#' whole calibration area, so it also measures sampling bias: a predictor
+#' correlated with recording effort differs at the records even if the
+#' species does not respond to it. It looks at one predictor at a time and
+#' cannot see interactions.
+#'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector].
 #' @param env Predictor layers of the calibration area
@@ -327,6 +333,11 @@ shift_null <- function(r, cell, M, n_null, min_shift) {
 #'   variable. A real predictor will almost always beat it; use it only to
 #'   compare with earlier work.
 #'
+#' **Limits.** The field method reproduces the range of spatial
+#' autocorrelation estimated from a variogram, not the whole spatial
+#' structure: anisotropy and broad gradients of the real layers are not
+#' copied.
+#'
 #' @param env Predictor layers ([terra::SpatRaster] or file paths).
 #' @param n Number of random layers. They are made from the real layers in
 #'   turn (the first from the first layer, and so on, starting again after
@@ -341,6 +352,10 @@ shift_null <- function(r, cell, M, n_null, min_shift) {
 #' @param overwrite Overwrite `filename`.
 #' @return A [terra::SpatRaster] with layers named `random_1`, `random_2`,
 #'   ...; `attr(, "source")` says which real layer each one imitates.
+#' @references Fourcade, Y., Besnard, A.G., Secondi, J. (2018) Paintings
+#'   predict the distribution of species, or the challenge of selecting
+#'   environmental predictors and evaluation statistics. *Global Ecology and
+#'   Biogeography* 27, 245-256. \doi{10.1111/geb.12684}
 #' @seealso [variable_relevance()], [compare_to_random()]
 #' @export
 #' @examples
@@ -410,6 +425,14 @@ random_variables <- function(env, n = 5, method = c("field", "shuffle"),
 #' (with new random variables) and repeat until all remaining predictors
 #' are kept: importance is shared among predictors, so it changes when one
 #' is removed.
+#'
+#' **Assumptions and limits.** Importance is measured differently by each
+#' algorithm and shared among correlated predictors, so a predictor can fail
+#' to beat random because a correlated one took its importance. With one
+#' random variable or few runs the comparison is noisy. **What to vary.**
+#' The number of random variables and runs, and the type of random layer in
+#' [random_variables()]: spatially structured (`"field"`) layers are the
+#' stricter test.
 #'
 #' @param importance A data.frame in long format: one row per variable,
 #'   algorithm and run.

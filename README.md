@@ -2135,8 +2135,10 @@ selection, the ensemble and the thresholds in sections 17, 21 and 22.
    hindcasts against fossil records (see
    [19.2 Fossil (temporal) validation](#192-fossil-temporal-validation) below).
 5. **Selection.** `select_models()` keeps every algorithm that reaches
-   conventional minimum values (default AUC >= 0.8, TSS >= 0.6), only the
-   Pareto front, or both (`rule = "both"`). For an ensemble the minimum
+   conventional minimum values (default AUC >= 0.8, TSS >= 0.6; widely used
+   conventions rather than validated limits, so make them stricter or
+   change them with `min_metrics` to suit the study), only the Pareto
+   front, or both (`rule = "both"`). For an ensemble the minimum
    values are usually the better rule: the Pareto front finds the best
    *single* models, and a model can reach it through one criterion alone,
    e.g. the best present-day fit with weak hindcasts. How the Pareto front

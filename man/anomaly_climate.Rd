@@ -47,3 +47,8 @@ past <- data.frame(bio1 = c(-3, 2), bio12 = c(300, 500))
 pres <- data.frame(bio1 = c(4, 9), bio12 = c(650, 850))
 anomaly_climate(cur, past, pres, ratio_vars = "bio12")
 }
+\references{
+Maraun, D., Widmann, M. (2018) \emph{Statistical Downscaling and
+Bias Correction for Climate Research}. Cambridge University Press,
+Cambridge. \doi{10.1017/9781107588783}
+}

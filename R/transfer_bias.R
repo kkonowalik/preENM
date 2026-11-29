@@ -65,6 +65,12 @@ weight_values <- function(weight, r) {
 #' [null_model_test()] is the quick version for models that are already
 #' fitted, without refitting.
 #'
+#' **Status, limits and what to vary.** Implements the null points of Raes &
+#' ter Steege (2007) with the bias of the records, as recommended by Warren
+#' et al. (2026). The bias null is only as good as the effort estimate: vary
+#' the number of sets and the effort surface (e.g. raw against smoothed
+#' effort).
+#'
 #' @param area The study area (the area the background is taken from): a
 #'   [terra::SpatRaster] or file, of which the cells with a value in the
 #'   first layer are used.
@@ -349,6 +355,10 @@ change_metrics <- function(V, sel, thr) {
 #' `null`), made with any software, or give your own function `fit` that
 #' fits and projects a model, and it is run for the real records and every
 #' null set.
+#'
+#' **Status and limits.** The test of Warren et al. (2021); the summaries
+#' are preENM's. The null models must be fitted exactly like the real ones,
+#' and the number of null sets limits the precision of the result.
 #'
 #' @param observed Predictions of the model fitted to the real records: a
 #'   [terra::SpatRaster] or file(s) with the present prediction and one

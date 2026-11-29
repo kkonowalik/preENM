@@ -59,6 +59,10 @@ infraspecific taxa, 0.59 with 1, 0.36 with 5, 0.29 with 10, 0.20 with 50.
 This is a preENM default, not a published or validated weighting:
 synonymy also reflects how much a group has been studied, not only how
 hard it is to identify. Use it as one option and say so.
+
+\strong{Status and what to vary.} A preENM proposal, not a published or
+validated weighting (see above): compare the ignorance map with and
+without these weights.
 }
 \examples{
 bb <- data.frame(

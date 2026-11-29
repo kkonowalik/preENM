@@ -145,6 +145,15 @@ Pareto front. It shows how robust the selection is: a model with
 \code{p_pareto = 0.95} is almost always among the best trade-offs, while
 \code{0.20} means it reached the front partly by chance.
 }
+
+\strong{Assumptions and limits.} The default pair, AUC and MAE, agreed best
+with verification against independent distribution data in Konowalik &
+Nosol (2021); it is a default, not the best pair for every study, and any
+computed metrics can be used instead. With background points instead of
+absences, AUC measures discrimination of presences from the background,
+and MAE, bias and the calibration metrics do not measure the error of
+occurrence probabilities. The bootstrap resamples points independently,
+which understates the uncertainty when records are spatially clustered.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

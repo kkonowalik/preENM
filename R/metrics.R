@@ -7,9 +7,28 @@
 #' Computed with the Mann-Whitney U statistic, so ties are handled correctly
 #' and no threshold is needed.
 #'
+#' **Limits.** AUC measures ranking only, not calibration. It depends on the
+#' extent of the study area and the background (a wider area gives a higher
+#' AUC for the same model), and with background points it measures
+#' discrimination of presences from the background, not from absences (Lobo
+#' et al. 2008).
+#'
 #' @param obs Numeric vector of observations (1 = presence, 0 = absence).
 #' @param pred Numeric vector of predicted suitability.
 #' @return A single number between 0 and 1.
+#' @references Hanley, J.A., McNeil, B.J. (1982) The meaning and use of the
+#'   area under a receiver operating characteristic (ROC) curve. *Radiology*
+#'   143, 29-36. \doi{10.1148/radiology.143.1.7063747}
+#'
+#'   Fielding, A.H., Bell, J.F. (1997) A review of methods for the
+#'   assessment of prediction errors in conservation presence/absence
+#'   models. *Environmental Conservation* 24, 38-49.
+#'   \doi{10.1017/S0376892997000088}
+#'
+#'   Lobo, J.M., Jimenez-Valverde, A., Real, R. (2008) AUC: a misleading
+#'   measure of the performance of predictive distribution models. *Global
+#'   Ecology and Biogeography* 17, 145-151.
+#'   \doi{10.1111/j.1466-8238.2007.00358.x}
 #' @export
 #' @examples
 #' auc_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
@@ -29,7 +48,15 @@ auc_score <- function(obs, pred) {
 #' Mean absolute difference between the observations (0/1) and the predicted
 #' suitability. Lower is better.
 #'
+#' **Limits.** With many background points it rewards predicting low values
+#' everywhere (see [mae_balanced()]); with background points it does not
+#' measure the error of occurrence probabilities.
+#'
 #' @inheritParams auc_score
+#' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
+#'   validation of presence-only species distribution models based on
+#'   distributional maps with varying coverage. *Scientific Reports* 11,
+#'   1482. \doi{10.1038/s41598-020-80062-1}
 #' @export
 #' @examples
 #' mae_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
@@ -49,7 +76,16 @@ mae_score <- function(obs, pred) mean(abs(obs - pred), na.rm = TRUE)
 #' presence-background data it measures how well predictions separate
 #' presences from background, not the error of occurrence probabilities.
 #'
+#' **Status and what to vary.** MAE (Konowalik & Nosol 2021) balanced
+#' between the classes in preENM. Compare it with the plain MAE: if the two
+#' rank models differently, the ranking depends on the number of background
+#' points.
+#'
 #' @inheritParams auc_score
+#' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
+#'   validation of presence-only species distribution models based on
+#'   distributional maps with varying coverage. *Scientific Reports* 11,
+#'   1482. \doi{10.1038/s41598-020-80062-1}
 #' @export
 #' @examples
 #' obs <- c(1, 1, rep(0, 98))
@@ -70,7 +106,14 @@ mae_balanced <- function(obs, pred) {
 #' suitability on average and negative values mean it over-predicts. Values
 #' closer to 0 are better.
 #'
+#' **Limits.** With background points, which include unrecorded presences, a
+#' negative bias is expected and does not by itself mean over-prediction.
+#'
 #' @inheritParams auc_score
+#' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
+#'   validation of presence-only species distribution models based on
+#'   distributional maps with varying coverage. *Scientific Reports* 11,
+#'   1482. \doi{10.1038/s41598-020-80062-1}
 #' @export
 #' @examples
 #' bias_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
@@ -85,11 +128,19 @@ bias_score <- function(obs, pred) mean(obs - pred, na.rm = TRUE)
 #' (e.g. from calibration data, see [threshold_p10()]) for a strict hold-out
 #' value.
 #'
+#' **Limits.** TSS depends on the threshold, and at the TSS-maximising
+#' threshold it is optimistic. With background points, specificity counts
+#' unrecorded presences as errors.
+#'
 #' @inheritParams auc_score
 #' @param threshold Optional fixed threshold; predictions `>= threshold` count
 #'   as presences. `NULL` (default) uses the TSS-maximising threshold.
 #' @return A single number. The threshold used is stored in
 #'   `attr(, "threshold")`.
+#' @references Allouche, O., Tsoar, A., Kadmon, R. (2006) Assessing the
+#'   accuracy of species distribution models: prevalence, kappa and the true
+#'   skill statistic (TSS). *Journal of Applied Ecology* 43, 1223-1232.
+#'   \doi{10.1111/j.1365-2664.2006.01214.x}
 #' @export
 #' @examples
 #' tss_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
@@ -547,8 +598,20 @@ plot_boyce <- function(x, base_size = 11, file = NULL, width = 7,
 #' (training) presences and then applied to independent data, e.g. to compute
 #' sensitivity of a hindcast in [temporal_validation()].
 #'
+#' **Limits.** It is sensitive to presences in low-suitability places, e.g.
+#' records with wrong coordinates.
+#'
 #' @param pred_presence Predicted values at presence points.
 #' @param p Proportion of presences allowed below the threshold (0.1 = 10%).
+#' @references Pearson, R.G., Raxworthy, C.J., Nakamura, M., Peterson, A.T.
+#'   (2007) Predicting species distributions from small numbers of
+#'   occurrence records: a test case using cryptic geckos in Madagascar.
+#'   *Journal of Biogeography* 34, 102-117.
+#'   \doi{10.1111/j.1365-2699.2006.01594.x}
+#'
+#'   Liu, C., Berry, P.M., Dawson, T.P., Pearson, R.G. (2005) Selecting
+#'   thresholds of occurrence in the prediction of species distributions.
+#'   *Ecography* 28, 385-393. \doi{10.1111/j.0906-7590.2005.03957.x}
 #' @export
 #' @examples
 #' threshold_p10(c(0.2, 0.5, 0.6, 0.8, 0.9))
@@ -636,6 +699,10 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #' Sensitivity and specificity are computed with `prediction >= threshold`
 #' as suitable. Ties among candidate thresholds are resolved towards the
 #' lowest threshold reaching the optimum.
+#'
+#' **Limits.** With background points, specificity and TSS count unrecorded
+#' presences as errors, and the predicted-suitable share equals the mapped
+#' area only when the background represents the area evenly.
 #'
 #' @param presence Predictions at presence points, or a table from
 #'   [extract_predictions()] (a data.frame with `obs` and one column per
@@ -892,6 +959,9 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
 #' Rules with the same threshold (e.g. `maxSSS` and `maxTSS`) are counted
 #' once, so that the count is not inflated by duplicates.
 #'
+#' **Status and limits.** A preENM summary. The core and the widest extent
+#' depend on which rules are included.
+#'
 #' @param raster The prediction raster ([terra::SpatRaster] or file); one
 #'   layer, or the layer named after the model.
 #' @param thresholds A result of [thresholds()].
@@ -902,6 +972,15 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
 #'   distinct rules and thresholds used) and `summary` (cells and area,
 #'   km2, suitable under all rules, under most, i.e. more than half, and
 #'   under at least one).
+#' @references Liu, C., Berry, P.M., Dawson, T.P., Pearson, R.G. (2005)
+#'   Selecting thresholds of occurrence in the prediction of species
+#'   distributions. *Ecography* 28, 385-393.
+#'   \doi{10.1111/j.0906-7590.2005.03957.x}
+#'
+#'   Hellegers, M., van Hinsberg, A., Lenoir, J., Dengler, J., Huijbregts,
+#'   M.A.J., Schipper, A.M. (2025) Multiple threshold-selection methods are
+#'   needed to binarise species distribution model predictions. *Diversity
+#'   and Distributions* 31, e70019. \doi{10.1111/ddi.70019}
 #' @seealso [thresholds()], [plot_thresholds()]
 #' @export
 #' @examples
@@ -1079,6 +1158,10 @@ plot_thresholds <- function(x, base_size = 11, file = NULL, width = 7,
 #' observation (1 = presence, 0 = absence): `mean((pred - obs)^2)`, from 0
 #' (perfect) to 1. This is the common binary form, half of Brier's original
 #' definition summed over both classes (Silva Filho et al. 2023).
+#'
+#' **Limits.** With background points it does not measure probability
+#' calibration: the background includes unrecorded presences, and its share
+#' sets the apparent prevalence.
 #'
 #' @inheritParams auc_score
 #' @return A single number.

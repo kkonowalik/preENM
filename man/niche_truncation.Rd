@@ -89,6 +89,12 @@ missing conditions, look for records in donor regions, or accept the
 truncation; it also prepares the datasets of a spatially nested model.
 With records of the whole range, \code{\link[=niche_coverage]{niche_coverage()}} measures how much of
 the niche a region misses.
+
+\strong{Assumptions and limits.} The edge (\code{edge}, default 5\%) is a screening
+choice, not a biological threshold. Records crowding at a limit of M can
+also come from sampling bias near that limit, a discontinuous
+distribution or predictors that do not limit the species, so read the
+result together with recording effort and \code{\link[=niche_coverage]{niche_coverage()}}.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)

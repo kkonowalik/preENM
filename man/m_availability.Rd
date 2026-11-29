@@ -82,6 +82,11 @@ of the records by the availability of their conditions to estimate the
 fundamental niche; other remedies are a larger or differently shaped M,
 or a background stratified in environmental space (\code{\link[=sample_background]{sample_background()}}
 with \code{method = "envstrat"}).
+
+\strong{Assumptions and limits.} Availability is judged one predictor at a
+time over the records' range, so a combination of conditions can be rare
+in M although each variable is evenly available. The limits for a
+distorted view are preENM defaults, not from the literature.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 100)

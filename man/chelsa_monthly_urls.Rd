@@ -42,3 +42,8 @@ chelsa_monthly_urls("tas", "2071-2100", gcm = "MPI-ESM1-2-HR",
                     ssp = "ssp370")
 }
 }
+\references{
+Karger, D.N., Conrad, O., Bohner, J., et al. (2017)
+Climatologies at high resolution for the earth's land surface areas.
+\emph{Scientific Data} 4, 170122. \doi{10.1038/sdata.2017.122}
+}

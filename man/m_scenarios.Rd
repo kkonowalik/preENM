@@ -96,6 +96,10 @@ Comparing several delimitations (geometric, simulated with
 \code{method = "simulation"}, and the minimal extent of \code{\link[=m_minimal]{m_minimal()}}) and
 reporting how much they differ is therefore part of choosing M, not a
 supplement to it.
+
+\strong{Status.} A preENM sensitivity design: the M methods are alternative
+hypotheses about accessibility, and the comparison shows how much the
+result could depend on that choice.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)

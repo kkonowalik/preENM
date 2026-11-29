@@ -203,6 +203,10 @@ expert-based in the Methods.
 
 The default (\code{"delaunay"}, closed by L/2, holes filled) is the M selected
 for \emph{Dryas octopetala} in Europe, where L was 340 km.
+
+\strong{Status.} The linking-distance M is a preENM method; the adaptive
+buffers follow Barbosa (2026) and the simulation Machado-Stredel et al.
+(2021).
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)

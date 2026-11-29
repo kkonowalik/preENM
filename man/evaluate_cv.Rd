@@ -93,6 +93,10 @@ Runs can also be repeated over several background (pseudo-absence) sets via
 \code{set}. The output then shows whether the background sets or the spatial
 folds cause more variation (\code{AUC_sd_sets} vs \code{AUC_sd_folds}): if the sets
 vary much less than the folds, adding more background sets gains little.
+
+\strong{Limits.} Averaging over runs treats folds as independent replicates
+although they share training data, so the standard deviations understate
+the uncertainty, and folds of very different sizes count equally.
 }
 \examples{
 # see the README for a full example with spatial folds and two GLMs
@@ -102,4 +106,16 @@ d <- data.frame(model = rep(c("good", "poor"), each = 200),
 d$pred <- ifelse(d$model == "good", plogis(3 * d$obs - 1.5 +
                  rnorm(400)), runif(400))
 evaluate_cv(d)
+}
+\references{
+Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017) Cross-
+validation strategies for data with temporal, spatial, hierarchical, or
+phylogenetic structure. \emph{Ecography} 40, 913-929.
+\doi{10.1111/ecog.02881}
+
+Valavi, R., Elith, J., Lahoz-Monfort, J.J., Guillera-Arroita, G. (2019)
+blockCV: an R package for generating spatially or environmentally
+separated folds for k-fold cross-validation of species distribution
+models. \emph{Methods in Ecology and Evolution} 10, 225-232.
+\doi{10.1111/2041-210X.13107}
 }

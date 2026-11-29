@@ -12,6 +12,8 @@
 #'   `geodata::landcover()` variable).
 #' @param path Folder where the file is stored (and re-used next time).
 #' @return A [terra::SpatRaster].
+#' @references Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022) ESA
+#'   WorldCover 10 m 2021 v200. Zenodo. \doi{10.5281/zenodo.7254221}
 #' @export
 #' @examples
 #' \dontrun{

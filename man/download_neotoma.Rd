@@ -29,3 +29,9 @@ smp <- download_neotoma(c(1435, 1436), cache = "neotoma_downloads.rds")
 rec <- neotoma_records(smp, taxon_regex = "^Dryas")
 }
 }
+\references{
+Williams, J.W., Grimm, E.C., Blois, J.L., et al. (2018) The
+Neotoma Paleoecology Database, a multiproxy, international, community-
+curated data resource. \emph{Quaternary Research} 89, 156-177.
+\doi{10.1017/qua.2017.105}
+}

@@ -23,7 +23,17 @@ The probability of every calendar age (5-year grid) given a radiocarbon
 age and its error, using the IntCal20 curve (package \code{rintcal}, or a
 curve you supply); returns the median and the 95\% range.
 }
+\details{
+\strong{Limits.} The default is the Northern Hemisphere curve; supply SHCal20
+for the Southern Hemisphere or Marine20 for marine samples as \code{curve}.
+Reservoir effects are not corrected.
+}
 \examples{
 curve <- cbind(0:20000, 0:20000 * 0.9, 20)   # a toy curve
 calibrate_radiocarbon(c(9000, 10800), c(50, 100), curve = curve)
+}
+\references{
+Reimer, P.J., Austin, W.E.N., Bard, E., et al. (2020) The
+IntCal20 Northern Hemisphere radiocarbon age calibration curve (0-55
+cal kBP). \emph{Radiocarbon} 62, 725-757. \doi{10.1017/RDC.2020.41}
 }

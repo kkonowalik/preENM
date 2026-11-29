@@ -77,3 +77,9 @@ smp <- data.frame(siteid = c("1", "1", "2"), sitename = c("A", "A", "B"),
                   agetype = "Calendar years BP")
 neotoma_records(smp, taxon_regex = "^Dryas", calibrate_c14 = FALSE)
 }
+\references{
+Williams, J.W., Grimm, E.C., Blois, J.L., et al. (2018) The
+Neotoma Paleoecology Database, a multiproxy, international, community-
+curated data resource. \emph{Quaternary Research} 89, 156-177.
+\doi{10.1017/qua.2017.105}
+}

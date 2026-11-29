@@ -32,6 +32,9 @@ its widest extent. The summary gives the area of each.
 \details{
 Rules with the same threshold (e.g. \code{maxSSS} and \code{maxTSS}) are counted
 once, so that the count is not inflated by duplicates.
+
+\strong{Status and limits.} A preENM summary. The core and the widest extent
+depend on which rules are included.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)
@@ -40,6 +43,17 @@ th <- thresholds(tab)
 ag <- threshold_agreement(sim$models[["GLM"]], th, model = "GLM")
 ag
 plot_thresholds(ag)
+}
+\references{
+Liu, C., Berry, P.M., Dawson, T.P., Pearson, R.G. (2005)
+Selecting thresholds of occurrence in the prediction of species
+distributions. \emph{Ecography} 28, 385-393.
+\doi{10.1111/j.0906-7590.2005.03957.x}
+
+Hellegers, M., van Hinsberg, A., Lenoir, J., Dengler, J., Huijbregts,
+M.A.J., Schipper, A.M. (2025) Multiple threshold-selection methods are
+needed to binarise species distribution model predictions. \emph{Diversity
+and Distributions} 31, e70019. \doi{10.1111/ddi.70019}
 }
 \seealso{
 \code{\link[=thresholds]{thresholds()}}, \code{\link[=plot_thresholds]{plot_thresholds()}}

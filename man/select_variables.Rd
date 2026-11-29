@@ -154,6 +154,9 @@ pattern may still matter less to the species elsewhere or later. The
 ranking is a shortlist; choose among the sets on ecological grounds, and
 prefer a set with a clear ecological rationale over a slightly better-
 scoring one without.
+
+\strong{Status.} A preENM method; the collinearity limits follow common
+practice (Dormann et al. 2013).
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)
@@ -177,4 +180,9 @@ distribution models. \emph{Austral Ecology} 47, 1506-1514.
 Elith, J., Kearney, M., Phillips, S. (2010) The art of
 modelling range-shifting species. \emph{Methods in Ecology and Evolution} 1,
 330-342. \doi{10.1111/j.2041-210X.2010.00036.x}
+
+Dormann, C.F., Elith, J., Bacher, S., et al. (2013) Collinearity: a
+review of methods to deal with it and a simulation study evaluating
+their performance. \emph{Ecography} 36, 27-46.
+\doi{10.1111/j.1600-0587.2012.07348.x}
 }

@@ -52,6 +52,11 @@ With \code{env}, the records are counted as occupied cells (several records
 in a cell add no information to a model fitted on that grid) and the
 share of the valid cells that is occupied is reported as a lower bound
 of the prevalence.
+
+\strong{Limits.} The minimum numbers of van Proosdij et al. (2016) come from
+simulations with particular landscapes and algorithms; the numbers per
+predictor and per fold are common conventions. Passing them does not
+guarantee a good model, and failing them does not make one useless.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 40)

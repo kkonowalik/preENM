@@ -36,6 +36,14 @@
 #' several of them joined with [merge()], e.g. hold-out metrics together with
 #' fossil validation.
 #'
+#' **Assumptions and limits.** The default minimum values, AUC >= 0.8 and
+#' TSS >= 0.6, are widely used conventions from the scales of Hosmer &
+#' Lemeshow (2000) and Landis & Koch (1977), not limits validated for
+#' distribution models: AUC and TSS depend on the evaluation design, the
+#' background and the extent. Set `min_metrics` (e.g. stricter values) to
+#' suit the study. **What to vary.** The rule, `min_metrics` and `tol`: a
+#' selection that changes with small changes of these is not robust.
+#'
 #' @param x A data.frame with one row per model and a `model` column.
 #' @param rule `"threshold"`, `"pareto"` or `"both"` (see Details).
 #' @param min_metrics Named vector of minimum values (larger = better).
@@ -61,6 +69,16 @@
 #'   than the other selected models by more than 1.5 interquartile ranges,
 #'   with at least four selected) are reported when printing and in
 #'   `attr(x, "outliers")`.
+#' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
+#'   validation of presence-only species distribution models based on
+#'   distributional maps with varying coverage. *Scientific Reports* 11,
+#'   1482. \doi{10.1038/s41598-020-80062-1}
+#'
+#'   Hosmer, D.W., Lemeshow, S. (2000) *Applied Logistic Regression*, 2nd
+#'   edn. Wiley, New York.
+#'
+#'   Landis, J.R., Koch, G.G. (1977) The measurement of observer agreement
+#'   for categorical data. *Biometrics* 33, 159-174. \doi{10.2307/2529310}
 #' @export
 #' @examples
 #' df <- data.frame(model = c("GLM", "GBM", "RF", "SRE"),
@@ -164,6 +182,8 @@ print.enm_selection <- function(x, digits = 3, ...) {
   if (length(rt)) {
     cat("  Required values: ", paste(rt, collapse = ", "),
         " | pass: ", paste(x$model[x$pass], collapse = ", "), "\n", sep = "")
+    cat("  (conventional limits, not validated for distribution models; ",
+        "change them with min_metrics / max_metrics)\n", sep = "")
   }
   cat("  Pareto front (", paste(names(crit), crit, sep = ":", collapse = ", "),
       "; tol ", paste(attr(x, "tol"), collapse = "/"), "): ",

@@ -39,6 +39,12 @@ the number of records it would remove among those that passed every other
 test (records kept, plus those removed only by the tests that use this
 column).
 }
+\details{
+\strong{Status and limits.} A preENM tool. It counts records, not their effect
+on a model: a threshold that removes few records can still remove those
+at the edge of the niche, so check where the removed records lie (see
+\code{\link[=record_fate]{record_fate()}}).
+}
 \examples{
 occ <- data.frame(decimalLongitude = c(10, 11, 12), decimalLatitude = 46,
                   built = c(0.5, 4, 20))
@@ -46,4 +52,10 @@ res <- filter_occurrences(occ, filter_settings(cc_tests = "zeros"),
                            verbose = FALSE)
 res$data$built_pct <- res$data$built     # normally added by a built layer
 filter_sensitivity(res, "built_pct", c(1, 5, 10))
+}
+\references{
+Zizka, A., Silvestro, D., Andermann, T., et al. (2019)
+CoordinateCleaner: standardized cleaning of occurrence records from
+biological collection databases. \emph{Methods in Ecology and Evolution} 10,
+744-751. \doi{10.1111/2041-210X.13152}
 }

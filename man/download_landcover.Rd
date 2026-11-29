@@ -28,3 +28,7 @@ built <- download_landcover("built", "data")
 water <- download_landcover("water", "data")
 }
 }
+\references{
+Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022) ESA
+WorldCover 10 m 2021 v200. Zenodo. \doi{10.5281/zenodo.7254221}
+}

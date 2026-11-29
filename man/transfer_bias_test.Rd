@@ -171,6 +171,10 @@ preENM does not fit models. Either give the predictions (\code{observed},
 \code{null}), made with any software, or give your own function \code{fit} that
 fits and projects a model, and it is run for the real records and every
 null set.
+
+\strong{Status and limits.} The test of Warren et al. (2021); the summaries
+are preENM's. The null models must be fitted exactly like the real ones,
+and the number of null sets limits the precision of the result.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

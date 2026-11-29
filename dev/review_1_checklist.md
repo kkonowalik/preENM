@@ -92,10 +92,10 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 |---|---|---|---|---|---|
 | R38 | Classify evaluation data (presence-absence survey, presence-background, pseudo-absence, independent presence-only) and flag metrics accordingly | Agree | `data_type` in `evaluate_models()`/`evaluate_cv()`; warnings per metric | 2 | todo |
 | R39 | MAEbal does not make background into absences | Agree | Docs | 1 | done |
-| R40 | Default AUC + MAE; prefer AUC + Boyce for presence-background | **Maintainer's decision** (the default follows Konowalik & Nosol 2021) | Possibly a data-type-dependent default | 2 | decide |
+| R40 | Default AUC + MAE; prefer AUC + Boyce for presence-background | **Decided:** keep AUC + MAE (Konowalik & Nosol 2021); other pairs remain options | Documented in v2.43.3 | 2 | done |
 | R41 | Easy to inspect the ranking without compromise distance | Agree | Check output; add if missing | 2 | todo |
 | R42 | Bootstrap resamples points independently; spatial clustering needs a block bootstrap | Agree (confirmed: stratified point bootstrap, `R/evaluate.R` ~l. 232) | Block bootstrap option; warning when clustered | 2 | todo |
-| R43 | AUC >= 0.8, TSS >= 0.6 are conventions, applied automatically by `select_models()` | Agree | Label as conventions in printout; maintainer decides whether they stay default | 2 | decide |
+| R43 | AUC >= 0.8, TSS >= 0.6 are conventions, applied automatically by `select_models()` | **Decided:** keep AUC >= 0.8, TSS >= 0.6 as default, changeable with `min_metrics` | Labelled as conventions in help and printout (v2.43.3) | 2 | done |
 
 ### Cross-validation (§3.9)
 
@@ -152,7 +152,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | R67 | Resampling: continuous vs categorical; soil depth | Partly done (soil layers continuous only) | Docs | 1 | done |
 | R68 | pkgdown website, vignettes, one complete worked example | Agree | – | 6 | decide |
 | R69 | CRAN, Zenodo DOI, benchmark datasets, software paper with 3-4 demonstrations | Maintainer's decision | – | 6 | decide |
-| R71 | Fill the gaps found by the audit (references, assumptions/limits, what to vary, status line) | Agree | Help pages | 1b | todo |
+| R71 | Fill the gaps found by the audit (references, assumptions/limits, what to vary, status line) | Agree | Help pages | 1b | done |
 | R70 | Function tracking table (method, reference, assumptions, test data, status) | Agree | Same file as R3/R4 | 1 | done |
 
 ## Batches

@@ -16,6 +16,11 @@
 #'
 #' Every argument is optional: pass what your workflow used.
 #'
+#' **Limits.** The table is filled only from the objects given: elements
+#' preENM cannot know, such as the algorithm and its settings, are left for
+#' you, and an automatic entry is only as accurate as the object it comes
+#' from.
+#'
 #' @param filter An `occ_filter` from [filter_occurrences()].
 #' @param uncertainty The result of [uncertainty_environment()].
 #' @param m An `m_area` from [delimit_m()].

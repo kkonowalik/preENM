@@ -64,6 +64,9 @@ presence is most similar; presences without a background point within
 and each background point is used once. Evaluating on the returned
 presences and matched background gives an AUC free of spatial sorting
 bias (Hijmans 2012; \code{dismo::pwdSample()}).
+
+\strong{Limits.} Distance matching removes the bias only for points that can
+be matched; unmatched presences are dropped, which changes the test set.
 }
 \examples{
 set.seed(1)

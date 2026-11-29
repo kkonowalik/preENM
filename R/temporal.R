@@ -113,6 +113,9 @@
 #'   bootstrap*). Per-run results are in `attr(x, "runs")`, the
 #'   per-record scores in `attr(x, "records")` and whether runs were pooled
 #'   in `attr(x, "pooled")`.
+#' @references Nogues-Bravo, D. (2009) Predicting the past distribution of
+#'   species climatic niches. *Global Ecology and Biogeography* 18, 521-531.
+#'   \doi{10.1111/j.1466-8238.2009.00476.x}
 #' @export
 #' @examples
 #' set.seed(1)
@@ -402,6 +405,9 @@ age_to_period <- function(age, upper = c(Holocene = 11700,
 #'   value = TRUE)` selects bioclim precipitation variables 12-19.
 #' @param ratio_limits Lower and upper limits of the ratio.
 #' @return An object like `current` with past values.
+#' @references Maraun, D., Widmann, M. (2018) *Statistical Downscaling and
+#'   Bias Correction for Climate Research*. Cambridge University Press,
+#'   Cambridge. \doi{10.1017/9781107588783}
 #' @export
 #' @examples
 #' cur  <- data.frame(bio1 = c(5, 10), bio12 = c(600, 900))

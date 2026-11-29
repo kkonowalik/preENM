@@ -685,6 +685,9 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
 #' focal `species` is given, the cells with its records carry half of the
 #' weight.
 #'
+#' **What to vary.** `half_life`, `min_records` and the reliability weights:
+#' read the broad pattern of the map, which should be stable across them.
+#'
 #' @param records Records of the reference group (including the focal
 #'   species): a data.frame or CSV path (e.g. a GBIF download), with
 #'   coordinates and the other columns named below.

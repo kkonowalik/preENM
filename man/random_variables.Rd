@@ -60,6 +60,11 @@ by chance far more easily than noise does.
 variable. A real predictor will almost always beat it; use it only to
 compare with earlier work.
 }
+
+\strong{Limits.} The field method reproduces the range of spatial
+autocorrelation estimated from a variogram, not the whole spatial
+structure: anisotropy and broad gradients of the real layers are not
+copied.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)
@@ -67,6 +72,12 @@ rnd <- random_variables(sim$env, n = 2, seed = 1)
 terra::plot(c(sim$env, rnd))
 # same values as the real layers, arranged differently
 range(terra::values(rnd[[1]])) == range(terra::values(sim$env[[1]]))
+}
+\references{
+Fourcade, Y., Besnard, A.G., Secondi, J. (2018) Paintings
+predict the distribution of species, or the challenge of selecting
+environmental predictors and evaluation statistics. \emph{Global Ecology and
+Biogeography} 27, 245-256. \doi{10.1111/geb.12684}
 }
 \seealso{
 \code{\link[=variable_relevance]{variable_relevance()}}, \code{\link[=compare_to_random]{compare_to_random()}}

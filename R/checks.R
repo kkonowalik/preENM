@@ -18,6 +18,11 @@
 #' share of the valid cells that is occupied is reported as a lower bound
 #' of the prevalence.
 #'
+#' **Limits.** The minimum numbers of van Proosdij et al. (2016) come from
+#' simulations with particular landscapes and algorithms; the numbers per
+#' predictor and per fold are common conventions. Passing them does not
+#' guarantee a good model, and failing them does not make one useless.
+#'
 #' @param points Records (data.frame, CSV path, `sf` or
 #'   [terra::SpatVector]), or their number.
 #' @param env Optional predictor rasters you will model with.

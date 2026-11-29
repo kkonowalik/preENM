@@ -81,6 +81,11 @@ For each pair of groups and each test, the printout reports in how many
 scenarios the verdict is the same and, when it changes, which choice
 changes it: the share of pairs of scenarios that differ only in that
 choice and give different verdicts.
+
+\strong{Status and limits.} A preENM sensitivity design after Lo Parrino et
+al. (2023). Each scenario repeats the tests, so with many scenarios some
+differ by chance: read the share of scenarios that agree, not single
+ones.
 }
 \examples{
 \donttest{

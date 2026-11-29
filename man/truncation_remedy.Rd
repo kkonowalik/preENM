@@ -131,6 +131,10 @@ ploidy levels or long isolation, a limit of the regional records can be
 real, and these remedies remove it. Where such differentiation is likely,
 compare the regional and the whole-range model against independent
 regional records before relying on either.
+
+\strong{What to vary.} \code{tail} (the width of the missing band), \code{max_increase}
+and \code{max_gap_km}, which decide between extending M and using donors: the
+advice should hold across sensible values.
 }
 \examples{
 \donttest{

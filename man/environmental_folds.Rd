@@ -61,6 +61,12 @@ a fold. Folds therefore differ in size, and a fold may lack presences
 (a warning says so), in which case use fewer folds. Check the result with
 \code{\link[=fold_report]{fold_report()}}.
 }
+\details{
+\strong{Limits.} k-means clusters differ in size and some may lack presences;
+the separation depends on the predictors and their scaling. Environmental
+blocks test transfer to new conditions, so their scores are lower than
+those of spatial blocks and not comparable with them.
+}
 \examples{
 sim <- simulate_enm_data(seed = 1)
 pts <- rbind(cbind(sim$presence, occ = 1), cbind(sim$absence, occ = 0))

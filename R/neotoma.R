@@ -12,6 +12,10 @@
 #' @param cache Optional `.rds` file: re-used if it exists, written
 #'   otherwise (delete it to download again).
 #' @return A data.frame of samples.
+#' @references Williams, J.W., Grimm, E.C., Blois, J.L., et al. (2018) The
+#'   Neotoma Paleoecology Database, a multiproxy, international, community-
+#'   curated data resource. *Quaternary Research* 89, 156-177.
+#'   \doi{10.1017/qua.2017.105}
 #' @export
 #' @examples
 #' \dontrun{
@@ -97,6 +101,10 @@ download_neotoma <- function(dataset_ids, chunk = 25, cache = NULL) {
 #'   `ELEMENT`, `VALUE`, `UNITS`, `AGE`, `AGE_OLDER`, `AGE_YOUNGER`,
 #'   `AGETYPE`, `AGE_SOURCE`, `AGE_MIN`, `AGE_MAX`, `SLICE`, `SLICE_MIN`,
 #'   `SLICE_MAX`, `RECORD_TYPE` (pollen / macrofossil) and `FLAG`.
+#' @references Williams, J.W., Grimm, E.C., Blois, J.L., et al. (2018) The
+#'   Neotoma Paleoecology Database, a multiproxy, international, community-
+#'   curated data resource. *Quaternary Research* 89, 156-177.
+#'   \doi{10.1017/qua.2017.105}
 #' @export
 #' @examples
 #' smp <- data.frame(siteid = c("1", "1", "2"), sitename = c("A", "A", "B"),
@@ -221,12 +229,19 @@ neotoma_records <- function(samples, taxon_regex, area = NULL, min_value = 0,
 #' age and its error, using the IntCal20 curve (package `rintcal`, or a
 #' curve you supply); returns the median and the 95% range.
 #'
+#' **Limits.** The default is the Northern Hemisphere curve; supply SHCal20
+#' for the Southern Hemisphere or Marine20 for marine samples as `curve`.
+#' Reservoir effects are not corrected.
+#'
 #' @param c14 Radiocarbon ages (14C years BP).
 #' @param err Their 1-sigma laboratory errors.
 #' @param curve Optional calibration curve: a matrix with calendar age BP,
 #'   14C age and its 1-sigma error (default `rintcal::ccurve(1)`, IntCal20).
 #' @return A data.frame with `age` (median, cal BP), `older` and `younger`
 #'   (95% range). Ages of 0 or below (post-bomb) are returned unchanged.
+#' @references Reimer, P.J., Austin, W.E.N., Bard, E., et al. (2020) The
+#'   IntCal20 Northern Hemisphere radiocarbon age calibration curve (0-55
+#'   cal kBP). *Radiocarbon* 62, 725-757. \doi{10.1017/RDC.2020.41}
 #' @export
 #' @examples
 #' curve <- cbind(0:20000, 0:20000 * 0.9, 20)   # a toy curve
@@ -264,6 +279,11 @@ calibrate_radiocarbon <- function(c14, err, curve = NULL) {
 #'
 #' @param age_bp Ages in calendar years BP.
 #' @return Integer time-slice IDs.
+#' @references Karger, D.N., Nobis, M.P., Normand, S., Graham, C.H.,
+#'   Zimmermann, N.E. (2023) CHELSA-TraCE21k - high-resolution (1 km)
+#'   downscaled transient temperature and precipitation data since the Last
+#'   Glacial Maximum. *Climate of the Past* 19, 439-456.
+#'   \doi{10.5194/cp-19-439-2023}
 #' @export
 #' @examples
 #' trace21k_id(c(0, 2000, 12000, 30000))

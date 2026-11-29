@@ -76,6 +76,10 @@
 #' The default (`"delaunay"`, closed by L/2, holes filled) is the M selected
 #' for *Dryas octopetala* in Europe, where L was 340 km.
 #'
+#' **Status.** The linking-distance M is a preENM method; the adaptive
+#' buffers follow Barbosa (2026) and the simulation Machado-Stredel et al.
+#' (2021).
+#'
 #' @param points Occurrence records: a data.frame with coordinates (lon/lat or
 #'   detected column names), a CSV path, an `sf` object or a
 #'   [terra::SpatVector]. Combine modern and fossil records beforehand if both
@@ -215,12 +219,26 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
 #' contains it, so memory use grows linearly with the number of records
 #' (a full distance matrix would not fit for tens of thousands of records).
 #'
+#' **Status and what to vary.** A preENM method; the concept of the
+#' accessible area follows Barve et al. (2011). L should change little with
+#' `thin_km` (denser thinning shortens the links) and with `link_search`
+#' within sensible values; [m_scenarios()] shows how much M changes with L.
+#'
+#' **Limits.** L is a spatial connectivity threshold derived from the
+#' records, not a dispersal distance: it reflects how densely the range was
+#' recorded as well as the species, and the largest gap need not be a
+#' barrier (see [delimit_m()]).
+#'
 #' @inheritParams delimit_m
 #' @return An object of class `m_linking`: a list with `L` and `L2` (km),
 #'   `auto` (whether L was derived from the data), `n_clusters` (at L),
 #'   `table` (number of clusters, largest cluster and singletons for a range
 #'   of linking distances), `links` (the spanning-tree edges, km) and the
 #'   thinned points.
+#' @references Barve, N., Barve, V., Jimenez-Valverde, A., et al. (2011) The
+#'   crucial role of the accessible area in ecological niche modeling and
+#'   species distribution modeling. *Ecological Modelling* 222, 1810-1819.
+#'   \doi{10.1016/j.ecolmodel.2011.02.011}
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1, n_presence = 150)
@@ -259,6 +277,10 @@ linking_distance <- function(points, link_km = NULL,
 #' `method = "simulation"`, and the minimal extent of [m_minimal()]) and
 #' reporting how much they differ is therefore part of choosing M, not a
 #' supplement to it.
+#'
+#' **Status.** A preENM sensitivity design: the M methods are alternative
+#' hypotheses about accessibility, and the comparison shows how much the
+#' result could depend on that choice.
 #'
 #' @inheritParams delimit_m
 #' @param scenarios Named list; each element is a list of arguments of
@@ -974,6 +996,16 @@ inside_shares <- function(m) {
 #'
 #' The result can be compared with the other delimitations in
 #' [m_scenarios()] (`method = "simulation"` in [delimit_m()], with `env`).
+#'
+#' **Status, assumptions and limits.** The method follows Machado-Stredel et
+#' al. (2021); the niche in principal components, the glacial cycle
+#' interpolated between two climates and the handling of land bridges are
+#' preENM's implementation. The result depends on the niche (an ellipsoid
+#' from the records, which are themselves biased and possibly truncated),
+#' the dispersal kernel, the number of dispersal events and the barriers,
+#' none of which is estimated from data, and the past climates are
+#' interpolated, not simulated. Treat the result as one hypothesis and vary
+#' `kernel_sd`, `n_events` and `niche_level`.
 #'
 #' @param points Records: a data.frame with coordinates, a CSV path, `sf`
 #'   or [terra::SpatVector].

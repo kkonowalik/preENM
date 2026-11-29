@@ -30,3 +30,8 @@ dir.create(d)
 for (m in 1:12) file.create(file.path(d, sprintf("CHELSA_tas_\%02d_1981-2010_V.2.1.tif", m)))
 basename(monthly_files(d, "tas"))[1:2]
 }
+\references{
+Karger, D.N., Conrad, O., Bohner, J., et al. (2017)
+Climatologies at high resolution for the earth's land surface areas.
+\emph{Scientific Data} 4, 170122. \doi{10.1038/sdata.2017.122}
+}

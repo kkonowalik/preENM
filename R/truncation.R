@@ -40,6 +40,12 @@
 #' With records of the whole range, [niche_coverage()] measures how much of
 #' the niche a region misses.
 #'
+#' **Assumptions and limits.** The edge (`edge`, default 5%) is a screening
+#' choice, not a biological threshold. Records crowding at a limit of M can
+#' also come from sampling bias near that limit, a discontinuous
+#' distribution or predictors that do not limit the species, so read the
+#' result together with recording effort and [niche_coverage()].
+#'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector].
 #' @param env Predictor layers of the calibration area, e.g. from
@@ -346,6 +352,10 @@ plot_niche_truncation <- function(x, base_size = 12,
 #' real, and these remedies remove it. Where such differentiation is likely,
 #' compare the regional and the whole-range model against independent
 #' regional records before relying on either.
+#'
+#' **What to vary.** `tail` (the width of the missing band), `max_increase`
+#' and `max_gap_km`, which decide between extending M and using donors: the
+#' advice should hold across sensible values.
 #'
 #' @param trunc A `niche_truncation` object from [niche_truncation()].
 #' @param records The records (as given to [niche_truncation()]).

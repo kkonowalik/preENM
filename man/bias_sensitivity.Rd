@@ -121,6 +121,9 @@ strategy moves the background) and, for each combination with a
 thinning design, \code{overlap} (Schoener's D between the kept records and
 the background in environmental space: a corrected background that
 carries the records' sampling bias overlaps them more).
+
+\strong{Status.} A preENM method: it compares the data designs that bias
+corrections produce, not the models fitted to them.
 }
 \examples{
 \donttest{

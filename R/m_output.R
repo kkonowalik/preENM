@@ -547,6 +547,11 @@ write_m_area <- function(x, dir, prefix = "M", raster = NULL, land = NULL) {
 #' or a background stratified in environmental space ([sample_background()]
 #' with `method = "envstrat"`).
 #'
+#' **Assumptions and limits.** Availability is judged one predictor at a
+#' time over the records' range, so a combination of conditions can be rare
+#' in M although each variable is evenly available. The limits for a
+#' distorted view are preENM defaults, not from the literature.
+#'
 #' @param env Predictor layers ([terra::SpatRaster] or files), clipped to M
 #'   or covering it.
 #' @param records Records: a data.frame with coordinates, a CSV path, `sf`

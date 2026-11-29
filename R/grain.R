@@ -55,6 +55,12 @@
 #' Memory use stays low: only the values at the records and random samples
 #' of cells are read (via [terra::extract()] and the samplers of preENM).
 #'
+#' **Status and limits.** A preENM method. Averaging to coarser cells
+#' smooths extremes, so coarse grains lose the conditions of small habitats
+#' such as cold summits or wet hollows; the comparison is of the data
+#' design, not of model performance, which needs models fitted at each
+#' grain.
+#'
 #' @param records Presence records: a data.frame with coordinates, a CSV
 #'   path, an `sf` object or a [terra::SpatVector]. They may carry a
 #'   coordinate-uncertainty column.

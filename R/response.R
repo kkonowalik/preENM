@@ -98,6 +98,12 @@
 #' `sample_background(method = "envstrat")` does, makes response curves
 #' closer to the true response of the species (Broussin et al. 2024).
 #'
+#' **Status and limits.** A preENM method. The plausible shapes are
+#' expectations, not laws: a bimodal response can be real (e.g. two
+#' ecotypes), and a plausible-looking curve can still be wrong. The checks
+#' see only the curves supplied, and marginal and partial responses differ
+#' when predictors are correlated.
+#'
 #' @param x Response curves (long table) or raw predictions (wide table);
 #'   see Details.
 #' @param variable,value,suitability,model,run Column names of the long

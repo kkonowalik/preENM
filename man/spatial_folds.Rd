@@ -60,6 +60,13 @@ suit regional to continental studies (a preENM suggestion, not from the
 literature). With few presences, use
 fewer folds (e.g. \code{k = 3}) or smaller blocks so that every fold still
 contains presences.
+
+\strong{Limits.} Blocks keep nearby points apart but not similar environments
+(see \code{\link[=environmental_folds]{environmental_folds()}}). A block size from the predictors'
+autocorrelation is a starting point: the autocorrelation of the records
+or residuals, and the distance over which the model will be transferred,
+matter as much. Repeat with other seeds to see how much the result
+depends on the placement of the blocks.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)
@@ -67,4 +74,16 @@ pts <- rbind(cbind(sim$presence, occ = 1), cbind(sim$absence, occ = 0))
 pts$fold <- spatial_folds(pts, k = 5, block_size = 100, occ = pts$occ,
                           seed = 1)
 table(pts$fold, pts$occ)
+}
+\references{
+Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017) Cross-
+validation strategies for data with temporal, spatial, hierarchical, or
+phylogenetic structure. \emph{Ecography} 40, 913-929.
+\doi{10.1111/ecog.02881}
+
+Valavi, R., Elith, J., Lahoz-Monfort, J.J., Guillera-Arroita, G. (2019)
+blockCV: an R package for generating spatially or environmentally
+separated folds for k-fold cross-validation of species distribution
+models. \emph{Methods in Ecology and Evolution} 10, 225-232.
+\doi{10.1111/2041-210X.13107}
 }

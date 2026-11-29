@@ -22,6 +22,13 @@
 #' fewer folds (e.g. `k = 3`) or smaller blocks so that every fold still
 #' contains presences.
 #'
+#' **Limits.** Blocks keep nearby points apart but not similar environments
+#' (see [environmental_folds()]). A block size from the predictors'
+#' autocorrelation is a starting point: the autocorrelation of the records
+#' or residuals, and the distance over which the model will be transferred,
+#' matter as much. Repeat with other seeds to see how much the result
+#' depends on the placement of the blocks.
+#'
 #' @param points Points to split: a data.frame with coordinates, a CSV path,
 #'   an `sf` object or a [terra::SpatVector].
 #' @param k Number of folds.
@@ -33,6 +40,16 @@
 #' @inheritParams extract_predictions
 #' @return An integer vector of fold numbers (1 to `k`), one per point, with
 #'   attributes `block` (block id of each point) and `block_size_km`.
+#' @references Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017) Cross-
+#'   validation strategies for data with temporal, spatial, hierarchical, or
+#'   phylogenetic structure. *Ecography* 40, 913-929.
+#'   \doi{10.1111/ecog.02881}
+#'
+#'   Valavi, R., Elith, J., Lahoz-Monfort, J.J., Guillera-Arroita, G. (2019)
+#'   blockCV: an R package for generating spatially or environmentally
+#'   separated folds for k-fold cross-validation of species distribution
+#'   models. *Methods in Ecology and Evolution* 10, 225-232.
+#'   \doi{10.1111/2041-210X.13107}
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
@@ -116,6 +133,10 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
 #' folds cause more variation (`AUC_sd_sets` vs `AUC_sd_folds`): if the sets
 #' vary much less than the folds, adding more background sets gains little.
 #'
+#' **Limits.** Averaging over runs treats folds as independent replicates
+#' although they share training data, so the standard deviations understate
+#' the uncertainty, and folds of very different sizes count equally.
+#'
 #' @param data A data.frame in long format with one row per held-out point and
 #'   model run, containing the columns named by `model`, `fold`, `obs` and
 #'   `pred` (and `set`, if used). Predictions from biomod2, ENMeval, Maxent,
@@ -159,6 +180,16 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
 #'   (a fold that is low for every model points to a region that is hard to
 #'   predict, not to a bad model). With `coords` or `audit`, the
 #'   [fold_report()] is in `attr(x, "audit")`.
+#' @references Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017) Cross-
+#'   validation strategies for data with temporal, spatial, hierarchical, or
+#'   phylogenetic structure. *Ecography* 40, 913-929.
+#'   \doi{10.1111/ecog.02881}
+#'
+#'   Valavi, R., Elith, J., Lahoz-Monfort, J.J., Guillera-Arroita, G. (2019)
+#'   blockCV: an R package for generating spatially or environmentally
+#'   separated folds for k-fold cross-validation of species distribution
+#'   models. *Methods in Ecology and Evolution* 10, 225-232.
+#'   \doi{10.1111/2041-210X.13107}
 #' @export
 #' @examples
 #' # see the README for a full example with spatial folds and two GLMs
@@ -858,6 +889,11 @@ plot_folds <- function(x, base_size = 11, file = NULL, width = 7,
 #' (a warning says so), in which case use fewer folds. Check the result with
 #' [fold_report()].
 #'
+#' **Limits.** k-means clusters differ in size and some may lack presences;
+#' the separation depends on the predictors and their scaling. Environmental
+#' blocks test transfer to new conditions, so their scores are lower than
+#' those of spatial blocks and not comparable with them.
+#'
 #' @inheritParams spatial_folds
 #' @param env Predictor rasters ([terra::SpatRaster] or file paths); values
 #'   are read only at the points and at a sample of `pca_n` cells.
@@ -957,6 +993,9 @@ environmental_folds <- function(points, env, k = 5, occ = NULL,
 #' and each background point is used once. Evaluating on the returned
 #' presences and matched background gives an AUC free of spatial sorting
 #' bias (Hijmans 2012; `dismo::pwdSample()`).
+#'
+#' **Limits.** Distance matching removes the bias only for points that can
+#' be matched; unmatched presences are dropped, which changes the test set.
 #'
 #' @param presence Test presences (data.frame with coordinates, `sf`,
 #'   [terra::SpatVector] or CSV path).

@@ -19,6 +19,9 @@ chelsa_base <- "https://os.zhdk.cloud.switch.ch/chelsav2"
 #'   `"MRI-ESM2-0"`, and the scenario, `"ssp126"`, `"ssp370"` or `"ssp585"`.
 #' @param months Months to return.
 #' @return A data.frame with `var`, `month`, `url` and `file` (the file name).
+#' @references Karger, D.N., Conrad, O., Bohner, J., et al. (2017)
+#'   Climatologies at high resolution for the earth's land surface areas.
+#'   *Scientific Data* 4, 170122. \doi{10.1038/sdata.2017.122}
 #' @export
 #' @examples
 #' \dontrun{
@@ -96,6 +99,9 @@ chelsa_list <- function(prefix) {
 #'   longitude/latitude. `NULL` downloads the global files.
 #' @param overwrite Download again files that exist.
 #' @return The paths of the files, invisibly.
+#' @references Karger, D.N., Conrad, O., Bohner, J., et al. (2017)
+#'   Climatologies at high resolution for the earth's land surface areas.
+#'   *Scientific Data* 4, 170122. \doi{10.1038/sdata.2017.122}
 #' @export
 #' @examples
 #' \dontrun{
@@ -184,6 +190,9 @@ lonlat_window <- function(extent) {
 #'   (case-insensitive), e.g. the GCM and scenario: `c("mpi-esm1-2-hr",
 #'   "ssp370")`, or `"1981-2010"`.
 #' @return 12 file paths, January to December.
+#' @references Karger, D.N., Conrad, O., Bohner, J., et al. (2017)
+#'   Climatologies at high resolution for the earth's land surface areas.
+#'   *Scientific Data* 4, 170122. \doi{10.1038/sdata.2017.122}
 #' @export
 #' @examples
 #' d <- tempfile()

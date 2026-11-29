@@ -34,7 +34,13 @@ and in every session.
 
 ## Documentation
 - roxygen2 with markdown enabled (RoxygenNote 7.3.1). Document every
-  exported function with `@param`, `@return`, `@examples` and `@references`.
+  exported function with `@param`, `@return` and `@examples`, and with
+  `@references` for every method; utilities (accessors, settings, file
+  lists, query builders) need references only when they rest on a data
+  source or a published method.
+- The help of every method says its status (established, adapted from a
+  named source, or a preENM method), its assumptions and limits, and what
+  to vary to test it; `dev/function_audit.md` tracks this.
   Regenerate NAMESPACE and man/ with roxygen (`devtools::document()`).
 - Examples fast and runnable; wrap anything slow or network-dependent in
   `\donttest{}`.

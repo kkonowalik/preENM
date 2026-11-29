@@ -176,6 +176,17 @@ have them), with \code{"uniform"} as the reference.
 For \code{"envstrat"}, \code{"effort"} and \code{"enveffort"} the points are drawn from
 a random pool of \code{env_pool} valid cells (all cells if fewer), by weighted
 sampling without replacement.
+
+\strong{Which reference distribution?} The methods answer different questions
+and are not better or worse versions of one another. Uniform sampling
+represents the geographic availability of conditions in the area; effort
+weighting represents where people record, the sampling bias the presences
+share; environmental stratification gives each environmental class equal
+weight, which changes the distribution the presences are compared with
+rather than representing availability better. A target-group background
+assumes the target group shares the focal species' observation process
+(the same recorders, methods and periods); a group of herbarium specimens
+is a poor target for citizen-science records.
 }
 \examples{
 r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 10, ymin = 40,

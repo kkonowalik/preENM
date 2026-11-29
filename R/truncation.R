@@ -339,6 +339,14 @@ plot_niche_truncation <- function(x, base_size = 12,
 #' worth it; this function answers where the missing conditions are and
 #' prepares the data.
 #'
+#' **When a nested model can mislead.** Extending M, donor regions and nested
+#' models all assume that records from elsewhere show conditions the regional
+#' populations could occupy. With local adaptation, ecotypes, different
+#' ploidy levels or long isolation, a limit of the regional records can be
+#' real, and these remedies remove it. Where such differentiation is likely,
+#' compare the regional and the whole-range model against independent
+#' regional records before relying on either.
+#'
 #' @param trunc A `niche_truncation` object from [niche_truncation()].
 #' @param records The records (as given to [niche_truncation()]).
 #' @param env Predictor layers covering a region larger than M (same layer
@@ -733,7 +741,11 @@ print.truncation_remedy <- function(x, digits = 3, ...) {
     "a gap of ", round(s$max_gap_km), " km) are preENM defaults, not from the literature. Nested design (x$nested): fit the ",
     "parent on the whole-range records at a coarser resolution, project ",
     "it to the child's grid, and use it as a covariate of the child model ",
-    "(or combine the two predictions by their geometric mean)."),
+    "(or combine the two predictions by their geometric mean). Extending ",
+    "M, donors and nested models assume that records from elsewhere show ",
+    "conditions the regional populations could occupy; with local ",
+    "adaptation, ecotypes or different ploidy levels a regional limit can ",
+    "be real."),
     width = 76), sep = "\n")
   invisible(x)
 }

@@ -39,6 +39,11 @@
 #' saturation point as a defensible lower bound for representing the
 #' environment, and test the models themselves if they are sensitive.
 #'
+#' **What it measures.** How well a background of each size covers the
+#' environment of the area. It does not show that a model fitted with that
+#' number of points converges or gives stable estimates, which depends on the
+#' algorithm.
+#'
 #' @param raster Predictor layers clipped to M ([terra::SpatRaster] or
 #'   files), as for [sample_background()].
 #' @param ns Numbers of background points to try.
@@ -225,7 +230,9 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
   say(paste0("The number and spread of background points change model ",
              "predictions in a species-dependent way (Whitford et al. ",
              "2024); test your models at the chosen n and at a larger ",
-             "one if the result matters."))
+             "one if the result matters. Coverage of the environment is ",
+             "not the same as a stable model fit, which depends on the ",
+             "algorithm."))
   cat("\n")
   show <- s
   show[, -1] <- lapply(show[, -1], round, digits)

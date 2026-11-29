@@ -105,6 +105,12 @@ with the climate layers without further resampling.
 cannot be reached the function stops with an explanation, and a layer
 that fails half-way gives a warning and is fetched again on the next
 run.
+
+\strong{Continuous layers only.} All layers offered are continuous, so
+averaging onto a coarser \code{template} is appropriate; the categorical WRB
+soil classes are not offered because classes cannot be averaged. Depth
+intervals are never merged: download each interval you need and decide how
+to use them.
 }
 \examples{
 \donttest{

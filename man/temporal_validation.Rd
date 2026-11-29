@@ -125,6 +125,13 @@ above a present-day threshold (\code{thresholds}, see \code{\link[=threshold_p10
 with the share of background predicted suitable (\code{area}) and their ratio
 (\code{lift} = sensitivity / area; 1 = no better than chance, so a model cannot
 gain sensitivity simply by predicting everything as suitable).
+
+\strong{Uncertainty of fossil records.} Fossils carry their own uncertainty:
+identification (a fossil taxon may not match the modern species concept),
+position, dating, and preservation and collection bias. Palaeoclimate
+simulations are model outputs too, and validating with records whose ages
+or ranges were inferred with the same climate model is circular. Treat the
+score as one line of evidence.
 }
 \section{Record bootstrap}{
 

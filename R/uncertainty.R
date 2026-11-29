@@ -36,6 +36,12 @@
 #' Records without an uncertainty get `NA` (decide yourself, or set
 #' `na_uncertainty` to an assumed value in metres).
 #'
+#' **Coordinate uncertainty and grain.** The variation is measured on the
+#' grid given. A record accurate to 10 m still has environmental uncertainty
+#' when the cell is 1 km wide and the landscape varies within it, but that is
+#' hidden by the grid; see [grain_sensitivity()] for the effect of the grain
+#' itself.
+#'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector].
 #' @param env Predictor layers ([terra::SpatRaster] or file paths).

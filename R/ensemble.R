@@ -55,6 +55,12 @@
 #' it fits and in temporary files when it does not). The PCA of `"pcam"`
 #' and the summaries use a random sample of `n_sample` cells.
 #'
+#' **Disagreement, not total uncertainty.** `sd` and the other spread layers
+#' measure model disagreement among the predictions given. They leave out the
+#' uncertainty of the records, of the predictors, of each model's parameters
+#' and of the future climate; see [partition_uncertainty()] and
+#' [extrapolation_risk()].
+#'
 #' @param models Prediction rasters: a [terra::SpatRaster] with one layer
 #'   per model (layer names = model names), or raster files and/or folders
 #'   (model names = file names without extension; with `pattern` and

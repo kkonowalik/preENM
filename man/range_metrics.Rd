@@ -94,7 +94,10 @@ suitable cells and is shifted (\code{shifts} positions per axis); the
 smallest count is kept, as ConR does for locations.
 \item \code{locations}: the number of cells of a \code{threat_km} grid (the extent of a
 single threatening event; e.g. 10 km, Dauby et al. 2017) containing
-suitable area, also minimised over grid origins.
+suitable area, also minimised over grid origins. This is a proxy: an
+IUCN location is defined by a single threatening event, which a grid
+can only approximate. EOO and AOO follow the IUCN definitions; the
+landscape metrics below are general range metrics, not IUCN criteria.
 \item Landscape structure (Curd et al. 2023): \code{n_patches} (8-neighbour
 connected suitable cells), \code{mean_patch_km2}, \code{median_patch_km2},
 \code{largest_patch_km2}, \code{largest_patch_index} (largest patch as a

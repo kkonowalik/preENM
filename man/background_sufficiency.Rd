@@ -94,6 +94,11 @@ prevalence, and the number of background points mattered little for
 projections to future climates (Rausell-Moreno et al. 2025). Use the
 saturation point as a defensible lower bound for representing the
 environment, and test the models themselves if they are sensitive.
+
+\strong{What it measures.} How well a background of each size covers the
+environment of the area. It does not show that a model fitted with that
+number of points converges or gives stable estimates, which depends on the
+algorithm.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

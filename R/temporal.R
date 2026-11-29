@@ -29,6 +29,13 @@
 #' (`lift` = sensitivity / area; 1 = no better than chance, so a model cannot
 #' gain sensitivity simply by predicting everything as suitable).
 #'
+#' **Uncertainty of fossil records.** Fossils carry their own uncertainty:
+#' identification (a fossil taxon may not match the modern species concept),
+#' position, dating, and preservation and collection bias. Palaeoclimate
+#' simulations are model outputs too, and validating with records whose ages
+#' or ranges were inferred with the same climate model is circular. Treat the
+#' score as one line of evidence.
+#'
 #' @param sites Long data.frame of predictions at the records: one row per
 #'   record x time slice x model (x run), with the columns named by `record`,
 #'   `slice`, `model`, `pred` and optionally `run`, `period` and `novel`.

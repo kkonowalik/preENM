@@ -21,6 +21,13 @@
 #' the reference range. [niche_truncation()] summarises the same question
 #' per variable in a table; this function maps it.
 #'
+#' **Novelty is not uncertainty.** These maps show environmental novelty: how
+#' far conditions lie outside the reference data. A novel cell can still get
+#' similar predictions from all models, and models can disagree in familiar
+#' conditions. Model disagreement is mapped by [ensemble_models()] and its
+#' sources by [partition_uncertainty()]; neither covers ecological
+#' uncertainty such as adaptation or new biotic interactions.
+#'
 #' @param reference The calibration conditions: the rasters of the
 #'   calibration area (M), from which `n_ref` cells are sampled, or a
 #'   matrix or data.frame of values (e.g. at the records and background

@@ -2,7 +2,7 @@
 % Please edit documentation in R/variables_select.R
 \name{select_variables}
 \alias{select_variables}
-\title{Search all variable sets that are uncorrelated in every period and region}
+\title{Search all variable sets that pass collinearity limits in every period and region}
 \usage{
 select_variables(
   x,
@@ -141,6 +141,19 @@ sets and over the regions. Lower is better.
 There is no hand-made total score: within each set size the Pareto front
 (sets no other set beats on all criteria) is marked and a transparent mean
 rank over the criteria orders the sets.
+
+\strong{What the result means.} A passing set meets the chosen collinearity
+limits; its variables are not statistically independent, and no limit
+marks the point where collinearity starts to matter: that depends on the
+algorithm and on whether coefficients are interpreted. The VIF is computed
+on ranks (Spearman), separately in every data set (period, scenario) and
+in every region, and the worst value counts; it is not the VIF of the raw
+variables in one data set. \code{gradient_min} and \code{agreement_min} describe the
+environmental data, not the species: a variable that keeps its spatial
+pattern may still matter less to the species elsewhere or later. The
+ranking is a shortlist; choose among the sets on ecological grounds, and
+prefer a set with a clear ecological rationale over a slightly better-
+scoring one without.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

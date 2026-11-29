@@ -58,6 +58,13 @@ combinations (e.g. warm and wet where the reference has warm and dry),
 which MESS and range checks miss; \code{mop} grades similarity also inside
 the reference range. \code{\link[=niche_truncation]{niche_truncation()}} summarises the same question
 per variable in a table; this function maps it.
+
+\strong{Novelty is not uncertainty.} These maps show environmental novelty: how
+far conditions lie outside the reference data. A novel cell can still get
+similar predictions from all models, and models can disagree in familiar
+conditions. Model disagreement is mapped by \code{\link[=ensemble_models]{ensemble_models()}} and its
+sources by \code{\link[=partition_uncertainty]{partition_uncertainty()}}; neither covers ecological
+uncertainty such as adaptation or new biotic interactions.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

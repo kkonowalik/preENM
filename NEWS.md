@@ -1,3 +1,42 @@
+# preENM 2.43.2
+
+Batch 1 of the first methodological review (`dev/review_1_checklist.md`):
+corrections and clearer statements of what each method assumes.
+
+* `delimit_m()`, `linking_distance()` and `m_scenarios()`: when fewer than
+  three spanning-tree links fall within `link_search`, they now stop and
+  list the longest links instead of silently using the upper end of the
+  search range as L. `link_fallback = "upper"` keeps the old behaviour
+  explicitly; the result records where L came from (`L_source`: data,
+  user or fallback) and every printout marks a fallback. The help and the
+  README say that L is a connectivity threshold derived from the records,
+  not a dispersal distance, and present the M methods as alternative
+  hypotheses.
+* BIO15 is documented in the form of O'Donnell & Ignizio (2012, eq. 16),
+  SD(P) / (1 + mean P), which the implementation already computed (as the
+  CV of P + 1); Kira's warmth and coldness indices in Kira's (1991) form,
+  the coldness index negative as Kira defined it. New tests check all three
+  against the published equations.
+* "Rule of thumb" is replaced everywhere by "preENM default, not from the
+  literature".
+* New paragraphs in the help (and the README where it applies) on what
+  each result does and does not show: environmental thinning keeps the
+  records' observed environmental coverage, not the niche; variable sets
+  pass collinearity limits but are not independent, the VIF is rank-based
+  per data set and region, and gradient stability describes the data, not
+  the species; background methods represent different reference
+  distributions; background coverage is not model convergence; nested
+  models can remove real regional limits; environmental novelty is not
+  prediction uncertainty, and the ensemble spread is model disagreement;
+  MAEbal does not turn background into absences; grid locations are a
+  proxy for IUCN locations; the null hypothesis of `null_model_test()`;
+  uncertainty of fossil records; coordinate uncertainty versus grain;
+  VPD and Hargreaves-Samani PET as approximations; soil layers are
+  continuous and depth intervals are not merged.
+* `dev/function_audit.md`: every exported function classified as an
+  established, adapted, new or utility method, with the gaps in its
+  references, stated limits and sensitivity advice.
+
 # preENM 2.43.1
 
 * README reorganised as a numbered manual in workflow order: every section

@@ -82,6 +82,14 @@ from the null models of Raes and ter Steege (2007) and Bohl et al.
 (2019), which refit the model to each set of random points; those also
 account for the flexibility of the algorithm and need the modelling
 software.
+
+\strong{Null hypothesis.} The model is no better than one whose presences are
+random locations from \code{pool}, drawn in proportion to \code{weight}. With
+recording effort as \code{weight}, the null keeps the sampling bias of the
+records, so a significant result means the model predicts more than where
+people record; without \code{weight} the random locations are uniform over the
+pool, a weaker null for biased records. Significance does not show that
+the predictors are the causes of the distribution.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

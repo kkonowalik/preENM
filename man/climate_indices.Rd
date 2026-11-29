@@ -162,6 +162,13 @@ the mean precipitation weighted by warmth (T - min(T)) and coldness
 (max(T) - T), in mm per quarter. Without a season (equal weights of 0)
 they fall back to the plain mean.
 
+\strong{Approximations.} \code{vpd} uses monthly mean Tmax and Tmin with Tmin
+(minus \code{tdew_offset}) as the dew point: a climatological approximation,
+not the monthly mean of daily VPD, and no humidity data enter it. \code{pet}
+(Hargreaves & Samani 1985) is an empirical, temperature-based estimate
+without humidity, wind or measured radiation; it, \code{cmd} and \code{aridity}
+are not equivalent to FAO Penman-Monteith values.
+
 \strong{Units.} Temperatures must be in degC and precipitation in mm per
 month. CHELSA V2.1 stores temperature as K x 10 with a scale (0.1) and
 offset (-273.15) in the files, which terra applies when reading, so the

@@ -61,6 +61,12 @@ soilgrids_depths <- c("0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm",
 #' that fails half-way gives a warning and is fetched again on the next
 #' run.
 #'
+#' **Continuous layers only.** All layers offered are continuous, so
+#' averaging onto a coarser `template` is appropriate; the categorical WRB
+#' soil classes are not offered because classes cannot be averaged. Depth
+#' intervals are never merged: download each interval you need and decide how
+#' to use them.
+#'
 #' @param path Folder for the files (created if needed).
 #' @param extent Region: `c(xmin, xmax, ymin, ymax)` in degrees, a
 #'   `SpatExtent`, or an `sf` / `SpatVector` / `SpatRaster` (its extent).

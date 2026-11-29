@@ -131,6 +131,12 @@ cells every intermediate layer goes to temporary files); give \code{filename} to
 write the result to a GeoTIFF (otherwise terra keeps it in memory when
 it fits and in temporary files when it does not). The PCA of \code{"pcam"}
 and the summaries use a random sample of \code{n_sample} cells.
+
+\strong{Disagreement, not total uncertainty.} \code{sd} and the other spread layers
+measure model disagreement among the predictions given. They leave out the
+uncertainty of the records, of the predictors, of each model's parameters
+and of the future climate; see \code{\link[=partition_uncertainty]{partition_uncertainty()}} and
+\code{\link[=extrapolation_risk]{extrapolation_risk()}}.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

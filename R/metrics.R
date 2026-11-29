@@ -44,7 +44,10 @@ mae_score <- function(obs, pred) mean(abs(obs - pred), na.rm = TRUE)
 #' points (e.g. 10 000) it mostly rewards predicting low values everywhere,
 #' i.e. narrow models. MAEbal weighs both classes equally (as with a
 #' prevalence of 0.5) and so does not depend on the number of background
-#' points. Lower is better.
+#' points. Lower is better. With background points it does not turn the
+#' background into absences: it only balances the two classes, so with
+#' presence-background data it measures how well predictions separate
+#' presences from background, not the error of occurrence probabilities.
 #'
 #' @inheritParams auc_score
 #' @export

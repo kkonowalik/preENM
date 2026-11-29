@@ -89,6 +89,12 @@ drop the record, or keep it and propagate) and \code{"drop"} (radius above
 \code{max_radius_km}, not examined).
 Records without an uncertainty get \code{NA} (decide yourself, or set
 \code{na_uncertainty} to an assumed value in metres).
+
+\strong{Coordinate uncertainty and grain.} The variation is measured on the
+grid given. A record accurate to 10 m still has environmental uncertainty
+when the cell is 1 km wide and the landscape varies within it, but that is
+hidden by the grid; see \code{\link[=grain_sensitivity]{grain_sensitivity()}} for the effect of the grain
+itself.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 60)

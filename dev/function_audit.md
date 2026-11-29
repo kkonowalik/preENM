@@ -1,0 +1,141 @@
+# Function audit (review 1, items R3, R4, R70)
+
+Every exported function except plot_*/write_* helpers, in workflow order.
+
+- **Status:** *established* = direct implementation of a published method;
+  *adapted* = published method modified or combined in preENM; *new* =
+  preENM's own proposal; *utility* = data access or bookkeeping, no
+  methodological choice.
+- **References, Limits, What to vary:** whether the help page has
+  references, states assumptions or limitations, and says what to vary to
+  test sensitivity. This first pass was by keyword search of the help
+  pages; every "no" is checked by hand when its gap is filled.
+- **Gap:** what to add. Utility functions need no limits or sensitivity
+  section; data downloads need the reference of the data source.
+
+| Section | Function | Method | Status | Origin | References | Limits | What to vary | Gap |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `aggregate_ghs()` | GHS aggregation | utility | - | **no** | - | - | - |
+| 1 | `download_landcover()` | Land cover download | utility | - | **no** | - | - | - |
+| 1 | `download_shoreline()` | Shoreline download | utility | Wessel & Smith (1996) | yes | - | - | - |
+| 1 | `filter_layers()` | Layers for spatial filters | utility | - | **no** | - | - | - |
+| 1 | `filter_occurrences()` | Ordered, documented filtering rules | adapted | tests from the literature and CoordinateCleaner (Zizka et al. 2019); combination and grid-data tests are preENM | yes | **no** | **no** | assumptions/limits; what to vary; mark as preENM method |
+| 1 | `filter_report()` | Report of filtering | utility | - | **no** | - | - | - |
+| 1 | `filter_sensitivity()` | Records kept under alternative settings | new | - | **no** | **no** | yes | references; assumptions/limits; mark as preENM method |
+| 1 | `filter_settings()` | Settings of the filters | utility | - | **no** | - | - | - |
+| 1 | `filter_tests()` | List of tests | utility | - | **no** | - | - | - |
+| 1 | `kept()` | Accessor | utility | - | **no** | - | - | - |
+| 1 | `match_names()` | Name matching to GBIF/ChecklistBank/local backbone | utility | GBIF, ChecklistBank APIs | yes | - | - | - |
+| 1 | `read_gbif()` | Reads GBIF downloads | utility | - | **no** | - | - | - |
+| 1 | `record_fate()` | Fate of each record | utility | - | **no** | - | - | - |
+| 1 | `removed()` | Accessor | utility | - | **no** | - | - | - |
+| 2 | `class_polygons()` | Class polygons | utility | - | **no** | - | - | - |
+| 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | mark as preENM method |
+| 2 | `koppen_geiger_labels()` | Labels | utility | - | **no** | - | - | - |
+| 2 | `linking_distance()` | Linking distance L from the spanning tree of records | new | preENM | **no** | yes | **no** | references; what to vary; mark as preENM method |
+| 2 | `m_availability()` | Availability of the records' conditions in M | adapted | after Jimenez & Soberon (2022) | yes | **no** | yes | assumptions/limits |
+| 2 | `m_class_shares()` | Land-cover/biome classes in M | utility | - | **no** | - | - | - |
+| 2 | `m_minimal()` | Smallest extent with stable environment | adapted | - | yes | yes | yes | - |
+| 2 | `m_report()` | Report of M | utility | - | **no** | - | - | - |
+| 2 | `m_scenarios()` | Several M side by side | new | sensitivity design of preENM; motivated by Luna et al. (2024) | yes | yes | yes | mark as preENM method |
+| 2 | `m_simulate()` | Dispersal simulation with niche ellipsoid, kernel, barriers, glacial cycle | adapted | Machado-Stredel et al. (2021); implementation and extensions preENM | yes | **no** | yes | assumptions/limits; mark as preENM method |
+| 3 | `crop_rasters()` | Exact cropping of raster files | utility | - | **no** | - | - | - |
+| 3 | `crop_to_m()` | Crop and mask to M | utility | - | **no** | - | - | - |
+| 4.1 | `anomaly_climate()` | Anomaly (delta) method | established | - | **no** | yes | **no** | references |
+| 4.1 | `chelsa_monthly_urls()` | URLs | utility | - | **no** | - | - | - |
+| 4.1 | `climate_index_names()` | Index catalogue | utility | - | yes | - | - | - |
+| 4.1 | `climate_indices()` | Climate indices from monthly data | established | published indices; light indices, smooth substitutes and some definitions preENM (marked "this package") | yes | yes | yes | - |
+| 4.1 | `download_chelsa_monthly()` | CHELSA download | utility | Karger et al. (2017) | **no** | - | - | references |
+| 4.1 | `download_chelsa_trace21k()` | CHELSA-TraCE21k download | utility | Karger et al. (2023) | yes | - | - | - |
+| 4.1 | `monthly_files()` | File lists | utility | - | **no** | - | - | - |
+| 4.1 | `trace21k_id()` | Time ids | utility | - | **no** | - | - | - |
+| 4.1 | `trace21k_time()` | Time ids | utility | - | yes | - | - | - |
+| 4.1 | `trace21k_urls()` | URLs | utility | - | yes | - | - | - |
+| 4.3 | `climate_source_compare()` | Agreement of climate products (CCC, r, offset, overlap, Mantel) | adapted | metrics from Rodriguez-Rey & Jimenez-Valverde (2024), Lin (1989), Pastore & Calcagni (2019); combination preENM | yes | yes | yes | mark as preENM method |
+| 4.4 | `topo_indices()` | Terrain indices | established | published indices; multi-radius DEV, area-based TWI on lon/lat and hemisphere folding of HLI are preENM adaptations | yes | **no** | **no** | assumptions/limits |
+| 4.5 | `download_soilgrids()` | SoilGrids download | utility | Poggio et al. (2021), Shangguan et al. (2017) | yes | - | - | - |
+| 5 | `jitter_uncertainty()` | Replicates jittered within uncertainty | adapted | - | yes | **no** | yes | assumptions/limits |
+| 5 | `uncertainty_environment()` | Coordinate uncertainty in environmental terms | new | preENM; related to Gabor et al. (2023) | yes | yes | yes | mark as preENM method |
+| 6 | `merge_occurrences()` | Merging sources with data types | utility | - | yes | - | - | - |
+| 6 | `outside_range()` | Helper | utility | - | **no** | - | - | - |
+| 6 | `thin_by_cell()` | One record per cell | established | common practice | **no** | yes | **no** | references |
+| 7 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | **no** | **no** | **no** | references; assumptions/limits; what to vary; mark as preENM method |
+| 8 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | **no** | what to vary; mark as preENM method |
+| 8 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
+| 8 | `gbif_effort_rasters()` | Effort rasters | utility | - | **no** | - | - | - |
+| 8 | `gbif_effort_sql()` | Effort query | utility | - | **no** | - | - | - |
+| 8 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
+| 8 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation) | established | Phillips et al. (2009), Xu et al. (2024); envstrat and enveffort preENM | yes | **no** | **no** | assumptions/limits |
+| 9 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | mark as preENM method |
+| 10 | `classify_points()` | Categories for nested models | new | - | **no** | **no** | **no** | references; assumptions/limits; what to vary; mark as preENM method |
+| 10 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | **no** | what to vary |
+| 10 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021) | yes | yes | yes | - |
+| 10 | `truncation_remedy()` | Remedies: extension, donors, nested design | adapted | after Chevalier et al. (2021), Goicolea et al. (2025) | yes | yes | **no** | what to vary |
+| 10 | `unfilled_records()` | Accessor | utility | - | **no** | - | - | - |
+| 11 | `best_sets()` | Accessor | utility | - | **no** | - | - | - |
+| 11 | `correlation_by_region()` | Correlation per region | established | - | **no** | yes | **no** | references |
+| 11 | `recommend_sets()` | Shortlist | utility | - | **no** | - | - | - |
+| 11 | `sample_environment()` | Environment sampled for selection | utility | - | yes | - | - | - |
+| 11 | `select_variables()` | Exhaustive search of sets passing collinearity limits, Pareto ranking on transferability | new | preENM; collinearity limits after Dormann et al. (2013) | yes | yes | yes | mark as preENM method |
+| 12 | `compare_to_random()` | Predictors against random variables | adapted | after Fourcade et al. (2018) | yes | **no** | **no** | assumptions/limits; what to vary |
+| 12 | `random_variables()` | Spatially structured random predictors | adapted | after Fourcade et al. (2018) | **no** | **no** | yes | references; assumptions/limits |
+| 12 | `variable_relevance()` | Relevance of predictors | adapted | after Fourcade et al. (2018) | yes | **no** | yes | assumptions/limits |
+| 13 | `grain_sensitivity()` | Design under coarser grains | new | - | yes | **no** | yes | assumptions/limits; mark as preENM method |
+| 14 | `environment_shift()` | Disappearing and novel conditions | established | Williams et al. (2007) | yes | yes | yes | - |
+| 14 | `extrapolation_risk()` | ExDet, MOP | established | Mesgaran et al. (2014), Owens et al. (2013) | yes | yes | yes | - |
+| 15 | `check_sample_size()` | Minimum sample sizes | established | van Proosdij et al. (2016); per predictor/fold conventions | yes | **no** | yes | assumptions/limits |
+| 15 | `match_climate_period()` | Record years against climate period | utility | - | **no** | - | - | - |
+| 16 | `export_integrated()` | Input of integrated SDMs | utility | intSDM, PointedSDMs, biomod2 formats | yes | - | - | - |
+| 17 | `auc_score()` | AUC (Mann-Whitney) | established | - | **no** | **no** | **no** | references; assumptions/limits |
+| 17 | `bias_score()` | Mean error | established | - | **no** | **no** | **no** | references; assumptions/limits |
+| 17 | `evaluate_models()` | Metrics, bootstrap, Pareto selection | adapted | Konowalik & Nosol (2021) | yes | **no** | yes | assumptions/limits |
+| 17 | `extract_predictions()` | Prediction values at points | utility | - | **no** | - | - | - |
+| 17 | `mae_balanced()` | MAE averaged over classes | adapted | - | **no** | yes | **no** | references; what to vary |
+| 17 | `mae_score()` | MAE | established | - | **no** | **no** | **no** | references; assumptions/limits |
+| 17 | `select_models()` | Selection by minimum values or Pareto front | adapted | Konowalik & Nosol (2021) | **no** | **no** | **no** | references; assumptions/limits; what to vary |
+| 17 | `tss_score()` | TSS | established | Allouche et al. (2006) | **no** | **no** | yes | references; assumptions/limits |
+| 17.5 | `pareto_rank()` | Pareto ranking, compromise distance, bootstrap robustness | adapted | Pareto optimality applied to model selection (Konowalik & Nosol 2021) | **no** | **no** | yes | references; assumptions/limits |
+| 18.1 | `brier_decompose()` | Murphy decomposition | established | Murphy (1973) | yes | yes | **no** | - |
+| 18.1 | `brier_score()` | Brier score | established | - | yes | **no** | **no** | assumptions/limits |
+| 18.1 | `calibration_curve()` | Reliability diagram, calibration slope/intercept | established | Silva Filho et al. (2023) | yes | yes | **no** | - |
+| 18.2 | `boyce_index()` | Continuous and smoothed Boyce index | established | Hirzel et al. (2006), Liu et al. (2024) | yes | yes | **no** | - |
+| 18.3 | `response_check()` | Plausibility of response curves | new | preENM; motivated by Fiorentino et al. (2025) | yes | **no** | yes | assumptions/limits; mark as preENM method |
+| 19 | `environmental_folds()` | Environmental folds | established | Roberts et al. (2017) | yes | **no** | **no** | assumptions/limits |
+| 19 | `evaluate_cv()` | Hold-out metrics per run | established | - | **no** | **no** | **no** | references; assumptions/limits |
+| 19 | `spatial_folds()` | Spatial block folds | established | Roberts et al. (2017), Valavi et al. (2019) | **no** | **no** | **no** | references; assumptions/limits |
+| 19 | `suggest_block_size()` | Block size from predictor autocorrelation | established | Valavi et al. (2019) | yes | yes | **no** | - |
+| 19.1 | `fold_report()` | Leakage, separation, SSB of folds | adapted | Stock et al. (2023), Hijmans (2012) | yes | yes | yes | - |
+| 19.1 | `spatial_sorting_bias()` | Spatial sorting bias | established | Hijmans (2012) | yes | **no** | **no** | assumptions/limits |
+| 19.2 | `age_to_period()` | Helper | utility | - | **no** | - | - | - |
+| 19.2 | `calibrate_radiocarbon()` | Radiocarbon calibration | established | IntCal curves | **no** | **no** | **no** | references; assumptions/limits |
+| 19.2 | `download_neotoma()` | Neotoma download | utility | Williams et al. (2018) | **no** | - | - | references |
+| 19.2 | `fossil_site_bins()` | Age bins | utility | - | **no** | - | - | - |
+| 19.2 | `neotoma_records()` | Neotoma records | utility | - | **no** | - | - | - |
+| 19.2 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
+| 19.2 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | **no** | **no** | yes | references; assumptions/limits |
+| 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
+| 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | **no** | yes | assumptions/limits |
+| 22 | `threshold_agreement()` | Cells on which rules agree | new | - | **no** | **no** | yes | references; assumptions/limits; mark as preENM method |
+| 22 | `threshold_p10()` | 10th percentile threshold | established | - | **no** | **no** | yes | references; assumptions/limits |
+| 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005), Hellegers et al. (2025) | yes | **no** | yes | assumptions/limits |
+| 23 | `range_metrics()` | EOO, AOO, locations proxy, landscape metrics | established | IUCN (2024), Dauby et al. (2017), Curd et al. (2023) | yes | yes | **no** | - |
+| 24 | `null_occurrences()` | Random points with the records' bias | new | - | yes | **no** | **no** | assumptions/limits; what to vary; mark as preENM method |
+| 24 | `transfer_bias_test()` | Design bias of projections | new | - | yes | **no** | yes | assumptions/limits; mark as preENM method |
+| 25 | `partition_uncertainty()` | Variance partitioning of projections | established | Hawkins & Sutton (2009)-type ANOVA | yes | yes | yes | - |
+| 25.1 | `coordinate_spread()` | Spread due to coordinate error | new | - | yes | **no** | yes | assumptions/limits; mark as preENM method |
+| 26 | `ignorance_map()` | Biogeographical ignorance | established | Rocchini et al. (2011), Ruete (2015) | yes | yes | **no** | - |
+| 26 | `record_ignorance()` | Ignorance from records | adapted | Tessarolo et al. (2021) | yes | yes | **no** | what to vary |
+| 26 | `taxon_complexity()` | Taxonomic complexity weights | new | - | yes | yes | **no** | what to vary; mark as preENM method |
+| 27 | `niche_overlap()` | D, I, equivalency and similarity tests | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012) | yes | yes | yes | - |
+| 27 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | **no** | yes | assumptions/limits; mark as preENM method |
+| 27 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | **no** | yes | assumptions/limits |
+| 28 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | **no** | - |
+| - | `simulate_enm_data()` | Example data | utility | - | **no** | - | - | - |
+
+## Summary
+
+- 116 functions: 31 established, 22 adapted, 17 new, 46 utility.
+- Missing references: 23; missing assumptions/limits: 38; missing "what to vary": 13.
+- Help pages of new and adapted methods get one line stating the status
+  ("A preENM method" or "Adapted from ..."), so the scientific
+  contribution is visible (R4).

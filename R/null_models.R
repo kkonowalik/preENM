@@ -25,6 +25,14 @@
 #' account for the flexibility of the algorithm and need the modelling
 #' software.
 #'
+#' **Null hypothesis.** The model is no better than one whose presences are
+#' random locations from `pool`, drawn in proportion to `weight`. With
+#' recording effort as `weight`, the null keeps the sampling bias of the
+#' records, so a significant result means the model predicts more than where
+#' people record; without `weight` the random locations are uniform over the
+#' pool, a weaker null for biased records. Significance does not show that
+#' the predictors are the causes of the distribution.
+#'
 #' @param data A table of evaluation points as for [evaluate_models()]:
 #'   `obs` (1 = presence, 0 = absence or background) and one column of
 #'   predictions per model.

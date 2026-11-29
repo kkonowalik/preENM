@@ -2,7 +2,7 @@
 % Please edit documentation in R/env_thin.R
 \name{thin_environment}
 \alias{thin_environment}
-\title{Thin presence records in environmental space, keeping the niche intact}
+\title{Thin presence records in environmental space, keeping their environmental coverage}
 \usage{
 thin_environment(
   points,
@@ -138,6 +138,16 @@ first. Small or isolated areas and lone records are kept.
 
 Run it on records already reduced to one per raster cell (see
 \code{\link[=thin_by_cell]{thin_by_cell()}}), with the rasters you will model with, clipped to M.
+
+\strong{What is kept.} The thinned records retain the observed environmental
+coverage of all records, by the rules above. That is not the species'
+realised or fundamental niche, which the records only sample, and the
+safeguards keep each variable's range and the hulls of PC pairs but cannot
+guarantee every rare combination of conditions in higher dimensions. The
+bin width follows from \code{radius_km}, the resolution of the layers and the
+local heterogeneity: a record in heterogeneous mountains has a wider
+environmental uncertainty than one in a uniform lowland, so thinning is
+gentler there. Compare settings with \code{\link[=bias_sensitivity]{bias_sensitivity()}}.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 300)

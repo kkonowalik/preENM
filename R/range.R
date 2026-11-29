@@ -29,7 +29,10 @@
 #'   smallest count is kept, as ConR does for locations.
 #' * `locations`: the number of cells of a `threat_km` grid (the extent of a
 #'   single threatening event; e.g. 10 km, Dauby et al. 2017) containing
-#'   suitable area, also minimised over grid origins.
+#'   suitable area, also minimised over grid origins. This is a proxy: an
+#'   IUCN location is defined by a single threatening event, which a grid
+#'   can only approximate. EOO and AOO follow the IUCN definitions; the
+#'   landscape metrics below are general range metrics, not IUCN criteria.
 #' * Landscape structure (Curd et al. 2023): `n_patches` (8-neighbour
 #'   connected suitable cells), `mean_patch_km2`, `median_patch_km2`,
 #'   `largest_patch_km2`, `largest_patch_index` (largest patch as a

@@ -1,4 +1,4 @@
-#' Search all variable sets that are uncorrelated in every period and region
+#' Search all variable sets that pass collinearity limits in every period and region
 #'
 #' A systematic, transparent alternative to picking predictors by hand from a
 #' correlation dendrogram. Every subset of the candidate variables is screened
@@ -39,6 +39,19 @@
 #' There is no hand-made total score: within each set size the Pareto front
 #' (sets no other set beats on all criteria) is marked and a transparent mean
 #' rank over the criteria orders the sets.
+#'
+#' **What the result means.** A passing set meets the chosen collinearity
+#' limits; its variables are not statistically independent, and no limit
+#' marks the point where collinearity starts to matter: that depends on the
+#' algorithm and on whether coefficients are interpreted. The VIF is computed
+#' on ranks (Spearman), separately in every data set (period, scenario) and
+#' in every region, and the worst value counts; it is not the VIF of the raw
+#' variables in one data set. `gradient_min` and `agreement_min` describe the
+#' environmental data, not the species: a variable that keeps its spatial
+#' pattern may still matter less to the species elsewhere or later. The
+#' ranking is a shortlist; choose among the sets on ecological grounds, and
+#' prefer a set with a clear ecological rationale over a slightly better-
+#' scoring one without.
 #'
 #' @param x An `env_sample` from [sample_environment()].
 #' @param sizes Set sizes to search.

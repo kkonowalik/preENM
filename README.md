@@ -61,7 +61,7 @@ section. Every step can also be used on its own.
 | Predictors | [4.5](#45-soil-variables) | **Soil variables** from SoilGrids for a region and depth | `download_soilgrids()` |
 | Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
-| Sampling bias | [7](#7-environmental-thinning) | **Environmental thinning** (without truncating the niche) | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
+| Sampling bias | [7](#7-environmental-thinning) | **Environmental thinning**, keeping the records' environmental coverage | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
 | Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()` |
 | Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Bias-correction sensitivity**: thinning and background choices compared | `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
@@ -413,8 +413,8 @@ are not needed.
 
 | Index | Group | Meaning | Unit | Useful for | Source |
 |---|---|---|---|---|---|
-| `vpd` | water | mean vapour pressure deficit (dew point from Tmin) | kPa | dryness of the air: stomatal closure and transpiration of plants, desiccation of amphibians, snails and insects | Allen et al. 1998; Grossiord et al. 2020 |
-| `pet` | water | potential evapotranspiration (Hargreaves-Samani) | mm/year | evaporative demand and available energy; plant productivity and species richness | Hargreaves & Samani 1985; Allen et al. 1998 |
+| `vpd` | water | mean vapour pressure deficit (dew point from Tmin; a climatological approximation) | kPa | dryness of the air: stomatal closure and transpiration of plants, desiccation of amphibians, snails and insects | Allen et al. 1998; Grossiord et al. 2020 |
+| `pet` | water | potential evapotranspiration (Hargreaves-Samani, temperature-based; not Penman-Monteith) | mm/year | evaporative demand and available energy; plant productivity and species richness | Hargreaves & Samani 1985; Allen et al. 1998 |
 | `cmd` | water | climatic moisture deficit: sum of monthly PET − P where positive | mm/year | drought not met by rain: forest-steppe limits, drought-sensitive trees, C3 versus C4 grasses | Stephenson 1990; Wang et al. 2012 |
 | `aridity` | water | aridity index P / PET (< 0.05 hyper-arid, > 0.65 humid) | – | the humid-arid gradient: biome limits, dryland and desert taxa | UNEP 1992 |
 | `heat_stress` | heat | sum over months of Tmax above `heat_threshold` | °C × months | exposure to hot months: upper thermal limits of alpine and boreal taxa and of ectotherms; C4 advantage | this package; Ehleringer et al. 1997 |
@@ -581,6 +581,11 @@ e(Tmin); PET = 0.0023 × 0.408 × Ra × (Tmean + 17.8) × √(Tmax − Tmin) mm/
 with extraterrestrial radiation Ra (MJ m⁻² day⁻¹) from latitude and the
 mid-month day (FAO-56 eq. 21; 0.408 converts it to mm of water); summer
 quarters are any three consecutive months, including December–February.
+
+Both are approximations from monthly means. VPD takes Tmin as the dew
+point, so it is not the monthly mean of daily VPD and uses no humidity data.
+Hargreaves-Samani PET uses no humidity, wind or measured radiation, so PET,
+`cmd` and `aridity` are not equivalent to FAO Penman-Monteith values.
 
 #### 4.2 Composite bioclimatic variables and smooth substitutes
 
@@ -832,8 +837,9 @@ point per cell, with an independent, reproducible seed for each set.
 ### 7. Environmental thinning
 
 One record per cell still leaves densely sampled regions (e.g. typically Western Europe, North America etc.) over-represented in environmental space. `thin_environment()`
-evens out that density without choosing a target number and without
-truncating the niche:
+evens out that density without choosing a target number, while keeping the
+environmental coverage of all records (the observed coverage, which is not
+the same as the species' niche: the records only sample it):
 
 ```r
 th <- thin_environment(pres, env,
@@ -892,6 +898,15 @@ species' niche lies in the study area. Treat the method as one more choice
 to test: fit models with two or more backgrounds and compare them on the
 same hold-out folds and, where available, on independent (e.g. fossil)
 records; `"uniform"` is a sound reference.
+
+The methods also answer different questions. Uniform sampling represents
+how conditions are available in the area; effort weighting represents
+where people record, the bias the presences share; environmental
+stratification gives each environmental class equal weight, which changes
+the distribution the presences are compared with rather than representing
+availability better. A target group is only a good correction if it shares
+the focal species' observation process (the same recorders, methods and
+periods).
 
 ```r
 bg <- sample_background(env, n = 10000, n_sets = 10, exclude = pres,
@@ -1585,6 +1600,12 @@ The disappearing share matters as much as the new one: a model can only
 call suitable what it saw during training, so when present conditions
 disappear, most methods predict a decline for *any* species
 ([section 24](#24-is-a-projected-change-driven-by-the-data-or-by-the-study-design)).
+
+Novelty is not the same as uncertainty: a novel cell can get similar
+predictions from all models, and models can disagree in familiar
+conditions. Model disagreement is mapped in
+[section 21](#21-ensembles-and-disagreement) and its sources separated in
+[section 25](#25-which-source-of-uncertainty-dominates-a-set-of-projections).
 
 ### 15. Final checks: sample size and climate period
 
@@ -2392,6 +2413,13 @@ a table); `weight` is a recording-effort raster (see
 draws are uniform. The models are not refitted, so it works with
 predictions of any software; it tests the locations, not the flexibility
 of the algorithm, unlike the null models of Raes and ter Steege (2007).
+
+The null hypothesis is that the model does no better than one whose
+presences are random locations drawn in proportion to the effort. With
+effort as `weight` the null keeps the sampling bias of the records, so a
+significant result means the model predicts more than where people
+record; uniform draws are a weaker null for biased records. Significance
+does not show that the predictors are the causes of the distribution.
 
 ### 21. Ensembles and disagreement
 

@@ -1,6 +1,6 @@
 # Environmental thinning of presence records -------------------------------------
 
-#' Thin presence records in environmental space, keeping the niche intact
+#' Thin presence records in environmental space, keeping their environmental coverage
 #'
 #' Dense sampling (e.g. the Alps, Scandinavia) puts many records into the same
 #' part of environmental space, so models overweight those conditions.
@@ -38,6 +38,16 @@
 #'
 #' Run it on records already reduced to one per raster cell (see
 #' [thin_by_cell()]), with the rasters you will model with, clipped to M.
+#'
+#' **What is kept.** The thinned records retain the observed environmental
+#' coverage of all records, by the rules above. That is not the species'
+#' realised or fundamental niche, which the records only sample, and the
+#' safeguards keep each variable's range and the hulls of PC pairs but cannot
+#' guarantee every rare combination of conditions in higher dimensions. The
+#' bin width follows from `radius_km`, the resolution of the layers and the
+#' local heterogeneity: a record in heterogeneous mountains has a wider
+#' environmental uncertainty than one in a uniform lowland, so thinning is
+#' gentler there. Compare settings with [bias_sensitivity()].
 #'
 #' @param points Presence records: a data.frame with coordinates (e.g. from
 #'   [thin_by_cell()]), a CSV path, an `sf` object or a [terra::SpatVector].

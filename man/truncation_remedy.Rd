@@ -123,6 +123,14 @@ With records of the whole range, \code{\link[=niche_coverage]{niche_coverage()}}
 the niche the region misses (unfilling) and whether a nested model is
 worth it; this function answers where the missing conditions are and
 prepares the data.
+
+\strong{When a nested model can mislead.} Extending M, donor regions and nested
+models all assume that records from elsewhere show conditions the regional
+populations could occupy. With local adaptation, ecotypes, different
+ploidy levels or long isolation, a limit of the regional records can be
+real, and these remedies remove it. Where such differentiation is likely,
+compare the regional and the whole-range model against independent
+regional records before relying on either.
 }
 \examples{
 \donttest{

@@ -41,7 +41,7 @@ and in every session.
 - The help of every method says its status (established, adapted from a
   named source, or a preENM method), its assumptions and limits, and what
   to vary to test it; `dev/function_audit.md` tracks this.
-  Regenerate NAMESPACE and man/ with roxygen (`devtools::document()`).
+- Regenerate NAMESPACE and man/ with roxygen (`devtools::document()`).
 - Examples fast and runnable; wrap anything slow or network-dependent in
   `\donttest{}`.
 - Update with every change: README (the manual; the overview table and the

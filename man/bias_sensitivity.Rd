@@ -111,7 +111,7 @@ and the number of truncated ends, as \code{\link[=niche_truncation]{niche_trunca
 and of all records: 0 = the same distribution in environmental space,
 1 = no overlap. How far the design moved from the uncorrected one.
 \item \code{niche_intact}: \code{range_kept} and \code{niche_kept} both at least
-\code{intact_limit} (default 0.95; a rule of thumb).
+\code{intact_limit} (default 0.95; a preENM default, not from the literature).
 }
 
 \strong{Backgrounds} (each strategy and size, drawn with

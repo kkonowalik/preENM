@@ -18,6 +18,14 @@
 #' `link2_max_km`), or the longest of them when there are only one or two.
 #' See [linking_distance()].
 #'
+#' L is a spatial connectivity threshold derived from the records, not an
+#' estimate of dispersal distance: it reflects how densely the range was
+#' recorded as much as how the species is distributed, and the largest gap
+#' need not be a biogeographical barrier (nor every barrier the largest
+#' gap). Check its stability with other `thin_km` and `link_search` values,
+#' and treat the M methods as alternative hypotheses about accessibility,
+#' compared with [m_scenarios()].
+#'
 #' Whatever the method, compare it with others in [m_scenarios()]: the
 #' calibration area strongly affects model accuracy (Luna et al. 2024).
 #'
@@ -79,6 +87,12 @@
 #' @param link_km Linking distance L in km; `NULL` (default) = derived from the
 #'   data.
 #' @param link_search Range (km) in which the automatic L is searched.
+#' @param link_fallback What to do when fewer than three spanning-tree links
+#'   fall within `link_search`, so that no L can be derived: `"stop"`
+#'   (default) with an explanation and the longest links, or `"upper"` to
+#'   use the upper end of `link_search` as an explicit fallback. The
+#'   fallback is marked in the result (`L_source = "fallback"`) and in every
+#'   printout: it is not an estimate from the records.
 #' @param link2_max_km Upper limit (km) for the second linking distance L2.
 #' @param link_mult Multiplier of L for the method (sensitivity analyses, e.g.
 #'   0.5 or 2).
@@ -150,6 +164,7 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                                          "convex_hull", "adaptive",
                                          "simulation"),
                       link_km = NULL, link_search = c(100, 600),
+                      link_fallback = c("stop", "upper"),
                       link2_max_km = 1000, link_mult = 1, buffer_km = NULL,
                       adaptive_mult = 1, adaptive_weight = FALSE,
                       adaptive_min_km = 1, env = NULL, simulation = list(),
@@ -166,7 +181,8 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                     priority_col = priority_col, crs = crs, coords = coords,
                     points_crs = points_crs)
   lk <- m_linking(prep, link_km = link_km, link_search = link_search,
-                  link2_max_km = link2_max_km)
+                  link2_max_km = link2_max_km,
+                  link_fallback = match.arg(link_fallback))
   sim <- NULL
   if (method == "simulation") {
     if (is.null(env)) {
@@ -212,7 +228,9 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
 #' lk
 #' plot_linking(lk)
 linking_distance <- function(points, link_km = NULL,
-                             link_search = c(100, 600), link2_max_km = 1000,
+                             link_search = c(100, 600),
+                             link_fallback = c("stop", "upper"),
+                             link2_max_km = 1000,
                              thin_km = 10, group = NULL, priority = NULL,
                              priority_col = "source", extent = NULL,
                              exclude = NULL, crs = "auto", coords = NULL,
@@ -222,7 +240,8 @@ linking_distance <- function(points, link_km = NULL,
                     priority_col = priority_col, crs = crs, coords = coords,
                     points_crs = points_crs)
   m_linking(prep, link_km = link_km, link_search = link_search,
-            link2_max_km = link2_max_km)
+            link2_max_km = link2_max_km,
+            link_fallback = match.arg(link_fallback))
 }
 
 #' Compare several M scenarios
@@ -269,6 +288,7 @@ linking_distance <- function(points, link_km = NULL,
 #' plot_m_area(sc)
 m_scenarios <- function(points, scenarios = NULL, reference = NULL,
                         link_km = NULL, link_search = c(100, 600),
+                        link_fallback = c("stop", "upper"),
                         link2_max_km = 1000, thin_km = 10, group = NULL,
                         priority = NULL, priority_col = "source",
                         extent = NULL, exclude = NULL, crs = "auto",
@@ -296,7 +316,8 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
                     priority_col = priority_col, crs = crs, coords = coords,
                     points_crs = points_crs)
   lk <- m_linking(prep, link_km = link_km, link_search = link_search,
-                  link2_max_km = link2_max_km)
+                  link2_max_km = link2_max_km,
+                  link_fallback = match.arg(link_fallback))
   common <- list(...)
   areas <- lapply(names(scenarios), function(nm) {
     args <- utils::modifyList(common, scenarios[[nm]])
@@ -547,6 +568,19 @@ link_components <- function(n, mst, km) {
   as.integer(factor(root, levels = unique(root)))
 }
 
+# Where L came from, for printouts (internal)
+l_source_label <- function(lk) {
+  src <- if (is.null(lk$L_source)) {
+    if (isTRUE(lk$auto)) "data" else "user"
+  } else lk$L_source
+  switch(src,
+         data = paste0(" (derived from the records, searched in ",
+                       lk$link_search[1], "-", lk$link_search[2], " km)"),
+         user = " (set by hand)",
+         fallback = paste0(" (FALLBACK: upper end of the search range, ",
+                           "not estimated from the records)"))
+}
+
 # Last link before the largest relative jump within [lo, hi]
 auto_link <- function(h, lo, hi) {
   cand <- sort(h[h >= lo & h <= hi])
@@ -555,18 +589,34 @@ auto_link <- function(h, lo, hi) {
   cand[which.max(r)]
 }
 
-m_linking <- function(prep, link_km, link_search, link2_max_km) {
+m_linking <- function(prep, link_km, link_search, link2_max_km,
+                      link_fallback = "stop") {
   th <- prep$thin
   ms <- mst_edges(th$x, th$y)
   h <- ms$mst$km
   auto <- is.null(link_km)
+  source <- if (auto) "data" else "user"
   if (auto) {
     L <- auto_link(h, link_search[1], link_search[2])
     if (is.na(L)) {
+      inside <- sum(h >= link_search[1] & h <= link_search[2])
+      longest <- paste(round(rev(utils::tail(sort(h), 8))), collapse = ", ")
+      why <- paste0("Only ", inside, " spanning-tree link(s) lie between ",
+                    link_search[1], " and ", link_search[2], " km, too few ",
+                    "to find a jump (3 are needed), so L cannot be derived ",
+                    "from the records. The longest links are ", longest,
+                    " km.")
+      if (link_fallback == "stop") {
+        stop(why, " Widen or move `link_search` to cover these links, set ",
+             "L yourself with `link_km`, or use link_fallback = \"upper\" ",
+             "to take the upper end of the search range (", link_search[2],
+             " km) as an explicit, unestimated L.", call. = FALSE)
+      }
       L <- link_search[2]
-      warning("Fewer than 3 spanning-tree links between ", link_search[1],
-              " and ", link_search[2], " km: L set to ", L, " km. Widen ",
-              "`link_search` or set `link_km`.", call. = FALSE)
+      source <- "fallback"
+      warning(why, " L is set to the upper end of the search range (", L,
+              " km) as requested by link_fallback = \"upper\": this is not ",
+              "an estimate from the data.", call. = FALSE)
     }
   } else {
     L <- link_km
@@ -590,7 +640,8 @@ m_linking <- function(prep, link_km, link_search, link2_max_km) {
   }))
   cl <- link_components(n, ms$mst, L)
   th$cluster <- cl
-  out <- list(L = L, L2 = L2, auto = auto, link_search = link_search,
+  out <- list(L = L, L2 = L2, auto = source == "data",
+              L_source = source, link_search = link_search,
               n_clusters = max(cl), table = tab, links = ms$mst,
               tri = ms$tri, points = th, crs = prep$crs)
   class(out) <- "m_linking"
@@ -600,9 +651,7 @@ m_linking <- function(prep, link_km, link_search, link2_max_km) {
 #' @export
 print.m_linking <- function(x, ...) {
   cat("Linking distance L = ", round(x$L), " km",
-      if (x$auto) paste0(" (derived from the data, searched in ",
-                         x$link_search[1], "-", x$link_search[2], " km)")
-      else " (set by hand)", "\n", sep = "")
+      l_source_label(x), "\n", sep = "")
   cat("Second linking distance L2 = ", round(x$L2), " km\n", sep = "")
   cat(nrow(x$points), " thinned records form ", x$n_clusters,
       " cluster(s) at L\n", sep = "")

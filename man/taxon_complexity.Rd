@@ -56,7 +56,7 @@ whose \code{parentNameUsageID} is that taxon.
 \strong{Weight.} \code{reliability = 1 / (1 + log(1 + n))}, with \code{n} the sum of
 the counts chosen in \code{count}: 1 for a name without synonyms or
 infraspecific taxa, 0.59 with 1, 0.36 with 5, 0.29 with 10, 0.20 with 50.
-This is a rule of thumb, not a published or validated weighting:
+This is a preENM default, not a published or validated weighting:
 synonymy also reflects how much a group has been studied, not only how
 hard it is to identify. Use it as one option and say so.
 }

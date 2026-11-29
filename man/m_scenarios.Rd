@@ -10,6 +10,7 @@ m_scenarios(
   reference = NULL,
   link_km = NULL,
   link_search = c(100, 600),
+  link_fallback = c("stop", "upper"),
   link2_max_km = 1000,
   thin_km = 10,
   group = NULL,
@@ -40,6 +41,13 @@ cluster and overall convex hulls, and fixed 100 km buffers.}
 data.}
 
 \item{link_search}{Range (km) in which the automatic L is searched.}
+
+\item{link_fallback}{What to do when fewer than three spanning-tree links
+fall within \code{link_search}, so that no L can be derived: \code{"stop"}
+(default) with an explanation and the longest links, or \code{"upper"} to
+use the upper end of \code{link_search} as an explicit fallback. The
+fallback is marked in the result (\code{L_source = "fallback"}) and in every
+printout: it is not an estimate from the records.}
 
 \item{link2_max_km}{Upper limit (km) for the second linking distance L2.}
 

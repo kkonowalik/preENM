@@ -10,6 +10,7 @@ delimit_m(
     "simulation"),
   link_km = NULL,
   link_search = c(100, 600),
+  link_fallback = c("stop", "upper"),
   link2_max_km = 1000,
   link_mult = 1,
   buffer_km = NULL,
@@ -51,6 +52,13 @@ should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}})
 data.}
 
 \item{link_search}{Range (km) in which the automatic L is searched.}
+
+\item{link_fallback}{What to do when fewer than three spanning-tree links
+fall within \code{link_search}, so that no L can be derived: \code{"stop"}
+(default) with an explanation and the longest links, or \code{"upper"} to
+use the upper end of \code{link_search} as an explicit fallback. The
+fallback is marked in the result (\code{L_source = "fallback"}) and in every
+printout: it is not an estimate from the records.}
 
 \item{link2_max_km}{Upper limit (km) for the second linking distance L2.}
 
@@ -136,6 +144,14 @@ jump in the sorted spanning-tree links between \code{link_search[1]} and
 just after the largest jump among the links longer than L (up to
 \code{link2_max_km}), or the longest of them when there are only one or two.
 See \code{\link[=linking_distance]{linking_distance()}}.
+
+L is a spatial connectivity threshold derived from the records, not an
+estimate of dispersal distance: it reflects how densely the range was
+recorded as much as how the species is distributed, and the largest gap
+need not be a biogeographical barrier (nor every barrier the largest
+gap). Check its stability with other \code{thin_km} and \code{link_search} values,
+and treat the M methods as alternative hypotheses about accessibility,
+compared with \code{\link[=m_scenarios]{m_scenarios()}}.
 
 Whatever the method, compare it with others in \code{\link[=m_scenarios]{m_scenarios()}}: the
 calibration area strongly affects model accuracy (Luna et al. 2024).

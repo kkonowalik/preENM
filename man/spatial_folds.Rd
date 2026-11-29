@@ -55,8 +55,9 @@ absences/background points per fold is kept.
 
 \strong{Choosing \code{block_size}.} Blocks should be larger than the range of
 spatial autocorrelation of the predictors, which can be estimated with
-\code{blockCV::cv_spatial_autocor()}. As a rule of thumb, values between 50 and
-500 km work for regional to continental studies. With few presences, use
+\code{blockCV::cv_spatial_autocor()}. Values between 50 and 500 km usually
+suit regional to continental studies (a preENM suggestion, not from the
+literature). With few presences, use
 fewer folds (e.g. \code{k = 3}) or smaller blocks so that every fold still
 contains presences.
 }

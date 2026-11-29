@@ -231,13 +231,26 @@ links (searched between 100 and 600 km by default). Everything else follows
 from L: buffers of L/2 join every chain of records linked at L into one
 patch.
 
+L is a spatial connectivity threshold derived from the records, not a
+dispersal distance. It depends on how densely the range was recorded as
+well as on the species, and the largest gap between records need not be a
+barrier to dispersal (nor every barrier the largest gap). The default search
+range of 100 to 600 km suits continental ranges; for narrow endemics, island
+species or very mobile animals set `link_search` to the scale of the range,
+and check that L is stable under other `thin_km` and `link_search` values.
+If too few links fall within `link_search` to find a jump, `delimit_m()`
+stops and lists the longest links instead of choosing a value; with
+`link_fallback = "upper"` it takes the upper end of the range, marked as a
+fallback in every printout. The methods below are alternative hypotheses
+about accessibility, best compared side by side with `m_scenarios()`.
+
 | Method | What it draws |
 |---|---|
 | `"delaunay"` (default) | Delaunay triangles with all edges up to L, plus L/2 buffers, closed by L/2, holes filled. Follows concave outlines; e.g. the M of alpine plant *Dryas octopetala* in Europe (L = 340 km). |
 | `"cluster_hull"` | convex (or concave, `hull_ratio < 1`) hull of each cluster linked at L: fills hollows inside a cluster automatically |
 | `"convex_hull"` | one convex hull around all records: the most generous M |
 | `"buffer"` | buffers of fixed radius (`buffer_km`), e.g. as a reference |
-| `"simulation"` | dispersal simulated from the records over the landscape (`env`), with a niche ellipsoid, a dispersal kernel and optional barriers (Machado-Stredel et al. 2021, *Frontiers of Biogeography* 13, e48814; `m_simulate()`): conceptually closest to the definition of M |
+| `"simulation"` | dispersal simulated from the records over the landscape (`env`), with a niche ellipsoid, a dispersal kernel and optional barriers (Machado-Stredel et al. 2021, *Frontiers of Biogeography* 13, e48814; `m_simulate()`): it models accessibility explicitly, but its result depends on the niche, kernel and barrier assumptions |
 | `"adaptive"` | spatially adaptive buffers for unevenly surveyed areas (Barbosa 2026, *Biodiversity Informatics* 20): each cluster linked at L buffered by the mean distance between its records, isolated records by a small circle (`adaptive_min_km`), so unsurveyed land is not pulled into M; generous for one large, well-surveyed cluster |
 
 **Room for expert judgement.** The automatic M can leave out areas the

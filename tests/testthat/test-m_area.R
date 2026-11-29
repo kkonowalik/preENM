@@ -45,8 +45,19 @@ test_that("automatic L is the last link before the largest jump", {
                lk$table$n_clusters[lk$table$link_km == round(lk$L, 1)])
   expect_gte(lk$L2, lk$L)
   expect_output(print(lk), "Linking distance")
-  expect_warning(linking_distance(main, link_search = c(2000, 3000)),
-                 "Widen")
+  # too few links in the search range: an explanation, not a silent L
+  expect_error(linking_distance(main, link_search = c(2000, 3000)),
+               "cannot be derived")
+  expect_warning(linking_distance(main, link_search = c(2000, 3000),
+                                  link_fallback = "upper"), "not an estimate")
+  fb <- suppressWarnings(linking_distance(main, link_search = c(2000, 3000),
+                                          link_fallback = "upper"))
+  expect_equal(fb$L, 3000)
+  expect_equal(fb$L_source, "fallback")
+  expect_false(fb$auto)
+  expect_output(print(fb), "FALLBACK")
+  expect_equal(lk$L_source, "data")
+  expect_equal(linking_distance(main, link_km = 150)$L_source, "user")
 })
 
 test_that("default Delaunay M leaves the hollow open; hulls and experts fill it", {

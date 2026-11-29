@@ -84,8 +84,8 @@ are useful for any water- or heat-limited species.
    \code{lgp} \tab \code{season} \tab length of the growing period: months with Tmean >= \code{gdd_base} and P >= PET / 2 \tab months \tab time when both warmth and water allow growth: crops and their wild relatives, annual plants \tab FAO 1978 \cr
    \code{emberger} \tab \code{water} \tab Emberger's pluviothermic quotient 2000 P / (M^2 - m^2), M and m in Kelvin \tab - \tab Mediterranean bioclimatic stages (arid to humid); lower = drier \tab Emberger 1955; Daget 1977 \cr
    \code{ellenberg} \tab \code{water} \tab Ellenberg's quotient: Tmean of the warmest month / annual P x 1000 \tab degC/mm x 1000 \tab humidity gradient of temperate forests: beech dominates below about 30, oaks above \tab Ellenberg 1963; Fang & Lechowicz 2006 \cr
-   \code{kira_warmth} \tab \code{heat} \tab Kira's warmth index: sum over months of Tmean - 5 where Tmean > 5 degC \tab degC x months \tab vegetation zones of East Asia (evergreen broad-leaved forest between 85 and 180) \tab Kira 1945; Kira 1991 \cr
-   \code{kira_coldness} \tab \code{cold} \tab Kira's coldness index: sum over months of Tmean - 5 where Tmean < 5 degC (zero or negative) \tab degC x months \tab cold limit of evergreen broad-leaved trees in East Asia (about -10) \tab Kira 1945; Kira 1991 \cr
+   \code{kira_warmth} \tab \code{heat} \tab Kira's warmth index WI = sum of (Tmean - 5) over months with Tmean > 5 degC \tab degC x months \tab vegetation zones of East Asia (evergreen broad-leaved forest between 85 and 180) \tab Kira 1945; Kira 1991 \cr
+   \code{kira_coldness} \tab \code{cold} \tab Kira's coldness index CI = -(sum of (5 - Tmean)) over months with Tmean < 5 degC: zero or negative, as defined by Kira \tab degC x months \tab cold limit of evergreen broad-leaved trees in East Asia (about -10) \tab Kira 1945; Kira 1991 \cr
    \code{ra} \tab \code{light} \tab mean extraterrestrial radiation over the year (latitude only) \tab MJ m-2 day-1 \tab light at the top of the atmosphere; in a model a smooth stand-in for latitude \tab Allen et al. 1998 \cr
    \code{ra_gs} \tab \code{light} \tab extraterrestrial radiation received in the months with Tmean >= \code{gdd_base} \tab MJ m-2 \tab light available while it is warm enough to grow: productivity at high latitudes and elevations \tab this package; Allen et al. 1998 \cr
    \code{daylength_start} \tab \code{light} \tab day length in the middle of the month in which the growing season starts \tab hours \tab photoperiod at the onset of growth: bud burst, flowering of long-day plants, end of diapause \tab Koerner & Basler 2010; Way & Montgomery 2015 \cr
@@ -151,7 +151,8 @@ variables (e.g. \code{gdd} with bio1, \code{ellenberg} and \code{emberger} with
 
 \strong{Bioclimatic variables and smooth substitutes.} bio1 to bio19 follow
 the WorldClim definitions (quarters are any three consecutive months;
-bio4 is 100 x the SD of the monthly means, bio15 the CV of P + 1), so
+bio4 is 100 x the SD of the monthly means, bio15 is 100 x SD(P) / (1 + mean P), eq. 16 of O'Donnell &
+Ignizio 2012, which equals the CV of P + 1), so
 they match the other indices in grid and period. bio8, bio9, bio18,
 bio19, \code{sri} and \code{synchronicity} are flagged (see
 \code{\link[=climate_index_names]{climate_index_names()}}; Booth 2022) and computed only when asked by

@@ -7,7 +7,7 @@ print.m_area <- function(x, ...) {
       if (s$link_mult != 1) paste0(" at ", s$link_mult, " x L"), "\n",
       sep = "")
   cat("Linking distance L = ", round(x$linking$L), " km",
-      if (x$linking$auto) " (from the data)" else " (set by hand)",
+      l_source_label(x$linking),
       "; L2 = ", round(s$L2), " km; ", x$linking$n_clusters,
       " cluster(s) at L\n", sep = "")
   cat("Records: ", s$n_input, " read, ", s$n_dropped,

@@ -48,7 +48,7 @@ models); default: the compromise score of the evaluation.}
 the summaries.}
 
 \item{levels}{Levels of \code{sd} for the area summary (for predictions on
-the 0-1 scale; rules of thumb).}
+the 0-1 scale; preENM defaults, not from the literature).}
 
 \item{pattern, recursive}{File search in folders, as in \code{\link[=crop_rasters]{crop_rasters()}}.}
 

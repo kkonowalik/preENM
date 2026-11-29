@@ -24,8 +24,7 @@ own code), so the same checks apply whatever algorithm you use.
   how much the conclusions depend on them.
 
 Every result is printed in plain words first, says when something cannot
-be judged, and states which limits come from the literature and which are
-rules of thumb.
+be judged, and states which limits come from the literature and which need more research.
 
 ## Installation
 

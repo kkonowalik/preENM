@@ -526,7 +526,7 @@ print.ignorance_map <- function(x, ...) {
       "the focal species, or the mean over the other species; empty cells ",
       "are interpolated within ", s$radius_km, " km).") else
       " (Ruete 2015).", " The threshold of ", s$threshold,
-    " is a rule of thumb.", if (s$method != "records") paste0(
+    " is a preENM default, not from the literature.", if (s$method != "records") paste0(
       " Effort counts only: taxonomic reliability, age of records and ",
       "completeness (Tessarolo et al. 2021) can be added from the records ",
       "with record_ignorance().")), width = 78), sep = "\n")

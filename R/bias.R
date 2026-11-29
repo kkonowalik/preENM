@@ -40,7 +40,7 @@
 #'   and of all records: 0 = the same distribution in environmental space,
 #'   1 = no overlap. How far the design moved from the uncorrected one.
 #' * `niche_intact`: `range_kept` and `niche_kept` both at least
-#'   `intact_limit` (default 0.95; a rule of thumb).
+#'   `intact_limit` (default 0.95; a preENM default, not from the literature).
 #'
 #' **Backgrounds** (each strategy and size, drawn with
 #' [sample_background()]): `bg_coverage` (bins of M covered), `bg_shift`
@@ -462,7 +462,8 @@ print.bias_sensitivity <- function(x, digits = 2, ...) {
     "bg_shift = 1 - D between the background and a uniform one of the same ",
     "size; overlap (in x$designs) = D between kept records and background. ",
     "The limits (", s$intact_limit, " for an intact niche, 0.01 for a gain, ",
-    "0.1 for a choice that barely matters) are rules of thumb."),
+    "0.1 for a choice that barely matters) are preENM defaults, not from ",
+    "the literature."),
     width = 76), sep = "\n")
   invisible(x)
 }

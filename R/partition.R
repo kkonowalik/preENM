@@ -318,7 +318,7 @@ print.uncertainty_partition <- function(x, digits = 3, ...) {
     "linear model with the factors as main effects (as in an analysis of ",
     "variance); interactions/residual = the rest. dominant = the source ",
     "with the largest share in a cell. The 0.02 limit of the standard ",
-    "deviation is a rule of thumb."), width = 78), sep = "\n")
+    "deviation is a preENM default, not from the literature."), width = 78), sep = "\n")
   invisible(x)
 }
 

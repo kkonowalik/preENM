@@ -717,7 +717,7 @@ print.m_availability <- function(x, digits = 2, ...) {
     "bins with ratio of at least ", s$thin_ratio, "; complete = share with ",
     "any cell of M; evenness = Pielou's evenness of M's cells over the ",
     "bins. Flagged when well_represented < ", s$min_well, ", complete < 1 ",
-    "or evenness < ", s$min_even, ": rules of thumb, not values from the ",
+    "or evenness < ", s$min_even, ": preENM defaults, not from the ",
     "literature."), width = 76), sep = "\n")
   invisible(x)
 }

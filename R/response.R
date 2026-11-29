@@ -496,7 +496,7 @@ print.response_check <- function(x, digits = 2, ...) {
     100 * st$edge, "% of the calibrated range. optimum_position: 0 = lower ",
     "edge, 1 = upper edge. agreement = Spearman correlation between the ",
     "curve and the ", if (st$ratio) "presence/background density ratio"
-    else "density of records", ". All limits are rules of thumb."),
+    else "density of records", ". All limits are preENM defaults, not from the literature."),
     width = 78), sep = "\n")
   invisible(x)
 }

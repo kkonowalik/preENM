@@ -661,8 +661,8 @@ print.jittered_records <- function(x, digits = 2, ...) {
     "its original position) / the niche breadth on that layer (5-95% ",
     "quantiles at the records), as in uncertainty_environment(); ",
     "share_above = share of moved records above ", s$max_rel, ". The ",
-    "limits of 5% and 25% of records in the advice are rules of thumb, not ",
-    "values from the literature. Gabor et al. (2023) found that positional ",
+    "limits of 5% and 25% of records in the advice are preENM defaults, ",
+    "not from the literature. Gabor et al. (2023) found that positional ",
     "error lowered model performance more than it changed variable ",
     "importance and response shapes."), width = 76), sep = "\n")
   invisible(x)
@@ -897,8 +897,8 @@ print.coordinate_spread <- function(x, digits = 3, ...) {
     "sd and cv are computed per cell over the replicate predictions as in ",
     "ensemble_models(); the replicates differ only in the positions of the ",
     "records, so the spread is due to coordinate error alone. The grades ",
-    "(median sd below 0.02 negligible, 0.05 small, 0.1 moderate) are rules ",
-    "of thumb for predictions on the 0-1 scale."), width = 76), sep = "\n")
+    "(median sd below 0.02 negligible, 0.05 small, 0.1 moderate) are preENM ",
+    "defaults for predictions on the 0-1 scale, not from the literature."), width = 76), sep = "\n")
   invisible(x)
 }
 

@@ -495,7 +495,7 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
     "Spearman rho from the finest grain. Stable = Jaccard >= ", s$stable,
     " at this and every finer grain; this limit and the reading of the ",
     "Jaccard index (1 the same set, 0.5 or less mostly different) are ",
-    "rules of thumb, not values from the literature."), width = 76),
+    "preENM defaults, not from the literature."), width = 76),
     sep = "\n")
   invisible(x)
 }

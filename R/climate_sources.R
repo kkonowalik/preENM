@@ -469,8 +469,8 @@ print.climate_source_compare <- function(x, digits = 2, ...) {
     "limits from the literature. offset_sd = mean difference (product - ",
     "reference) in standard deviations of the reference across M; offsets ",
     "above 0.25 SD, differences above 0.5 SD in more than 5% of M, Mantel ",
-    "r below 0.8 and a records-to-M disagreement ratio above 1.5 are rules ",
-    "of thumb. All metrics, per domain, in ",
+    "r below 0.8 and a records-to-M disagreement ratio above 1.5 are preENM ",
+    "defaults, not from the literature. All metrics, per domain, in ",
     "x$metrics; the geographic pattern in x$geography."), width = 76),
     sep = "\n")
   invisible(x)

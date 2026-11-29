@@ -247,8 +247,8 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #' | `lgp` | `season` | length of the growing period: months with Tmean >= `gdd_base` and P >= PET / 2 | months | time when both warmth and water allow growth: crops and their wild relatives, annual plants | FAO 1978 |
 #' | `emberger` | `water` | Emberger's pluviothermic quotient 2000 P / (M^2 - m^2), M and m in Kelvin | - | Mediterranean bioclimatic stages (arid to humid); lower = drier | Emberger 1955; Daget 1977 |
 #' | `ellenberg` | `water` | Ellenberg's quotient: Tmean of the warmest month / annual P x 1000 | degC/mm x 1000 | humidity gradient of temperate forests: beech dominates below about 30, oaks above | Ellenberg 1963; Fang & Lechowicz 2006 |
-#' | `kira_warmth` | `heat` | Kira's warmth index: sum over months of Tmean - 5 where Tmean > 5 degC | degC x months | vegetation zones of East Asia (evergreen broad-leaved forest between 85 and 180) | Kira 1945; Kira 1991 |
-#' | `kira_coldness` | `cold` | Kira's coldness index: sum over months of Tmean - 5 where Tmean < 5 degC (zero or negative) | degC x months | cold limit of evergreen broad-leaved trees in East Asia (about -10) | Kira 1945; Kira 1991 |
+#' | `kira_warmth` | `heat` | Kira's warmth index WI = sum of (Tmean - 5) over months with Tmean > 5 degC | degC x months | vegetation zones of East Asia (evergreen broad-leaved forest between 85 and 180) | Kira 1945; Kira 1991 |
+#' | `kira_coldness` | `cold` | Kira's coldness index CI = -(sum of (5 - Tmean)) over months with Tmean < 5 degC: zero or negative, as defined by Kira | degC x months | cold limit of evergreen broad-leaved trees in East Asia (about -10) | Kira 1945; Kira 1991 |
 #' | `ra` | `light` | mean extraterrestrial radiation over the year (latitude only) | MJ m-2 day-1 | light at the top of the atmosphere; in a model a smooth stand-in for latitude | Allen et al. 1998 |
 #' | `ra_gs` | `light` | extraterrestrial radiation received in the months with Tmean >= `gdd_base` | MJ m-2 | light available while it is warm enough to grow: productivity at high latitudes and elevations | this package; Allen et al. 1998 |
 #' | `daylength_start` | `light` | day length in the middle of the month in which the growing season starts | hours | photoperiod at the onset of growth: bud burst, flowering of long-day plants, end of diapause | Koerner & Basler 2010; Way & Montgomery 2015 |
@@ -312,7 +312,8 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #'
 #' **Bioclimatic variables and smooth substitutes.** bio1 to bio19 follow
 #' the WorldClim definitions (quarters are any three consecutive months;
-#' bio4 is 100 x the SD of the monthly means, bio15 the CV of P + 1), so
+#' bio4 is 100 x the SD of the monthly means, bio15 is 100 x SD(P) / (1 + mean P), eq. 16 of O'Donnell &
+#' Ignizio 2012, which equals the CV of P + 1), so
 #' they match the other indices in grid and period. bio8, bio9, bio18,
 #' bio19, `sri` and `synchronicity` are flagged (see
 #' [climate_index_names()]; Booth 2022) and computed only when asked by
@@ -1030,7 +1031,7 @@ bioclim_table <- function() {
     "annual precipitation", "mm",
     "precipitation of the wettest month", "mm",
     "precipitation of the driest month", "mm",
-    "precipitation seasonality: CV of monthly (P + 1) x 100", "%",
+    "precipitation seasonality: SD(P) / (1 + mean P) x 100 (CV of P + 1)", "%",
     "precipitation of the wettest quarter", "mm",
     "precipitation of the driest quarter", "mm",
     "precipitation of the warmest quarter", "mm",

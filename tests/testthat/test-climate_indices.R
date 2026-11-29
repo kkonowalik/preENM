@@ -371,3 +371,33 @@ test_that("the smooth substitutes do not jump where bio18 does", {
   expect_gt(abs(diff(b)) / mean(b), 0.5)
   expect_lt(abs(diff(pw)) / mean(pw), 0.05)
 })
+
+test_that("BIO15 and Kira's indices follow their published equations", {
+  d <- make_months()
+  ci <- climate_indices(d$tmax, d$tmin, d$prec,
+                        indices = c("bio15", "kira_warmth", "kira_coldness"))
+  for (cell in c(1, 40, 64)) {
+    p <- as.numeric(d$prec[cell])
+    tm <- (as.numeric(d$tmax[cell]) + as.numeric(d$tmin[cell])) / 2
+    # O'Donnell & Ignizio (2012), eq. 16: SD(P) / (1 + mean P) x 100
+    expect_equal(ci$bio15[cell][[1]], 100 * stats::sd(p) / (1 + mean(p)),
+                 tolerance = 1e-6)
+    # Kira (1991): WI = sum(t - 5) for t > 5; CI = -sum(5 - t) for t < 5
+    expect_equal(ci$kira_warmth[cell][[1]], sum(tm[tm > 5] - 5),
+                 tolerance = 1e-6)
+    expect_equal(ci$kira_coldness[cell][[1]], -sum(5 - tm[tm < 5]),
+                 tolerance = 1e-6)
+  }
+  # a rainless cell: BIO15 is 0, not undefined
+  r <- terra::rast(nrows = 1, ncols = 1, nlyrs = 12, vals = 20,
+                   crs = "EPSG:4326")
+  dry <- climate_indices(r + 5, r - 5, r * 0, indices = "bio15")
+  expect_equal(dry$bio15[1][[1]], 0)
+  # Kira's limit of evergreen broad-leaved forest (CI = -10): a cell with
+  # two months at 0 degC
+  tm <- c(0, 0, rep(10, 10))
+  cold <- terra::rast(lapply(tm, function(t) terra::rast(r[[1]], vals = t)))
+  k <- climate_indices(cold + 3, cold - 3, cold * 0 + 50,
+                       indices = "kira_coldness")
+  expect_equal(k$kira_coldness[1][[1]], -10)
+})

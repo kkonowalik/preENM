@@ -66,7 +66,8 @@ and in every session.
 - Warn when a result is trivial or cannot be judged (e.g. all records inside
   the region) instead of printing a confident verdict. Graded advice is
   better than a single cut-off; say which limits come from the literature
-  and which are rules of thumb.
+  and which are preENM defaults: write "preENM default, not from the
+  literature", never "rule of thumb".
 - Where a result is worth plotting, add a `plot_*` function in the existing
   style; where it is worth writing out, add a `write_*` function.
 

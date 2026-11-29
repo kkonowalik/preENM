@@ -2,7 +2,7 @@
 
 #' Are there enough records?
 #'
-#' Compares the number of records with common rules of thumb, after
+#' Compares the number of records with commonly cited minimum numbers, after
 #' filtering and thinning:
 #'
 #' * at least 14 records for narrow-ranged and 25 for widespread species,

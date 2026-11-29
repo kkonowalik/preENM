@@ -730,7 +730,7 @@ print.truncation_remedy <- function(x, digits = 3, ...) {
     "one of ", s$tail_bins, " parts of the band has ", s$min_cells,
     " cells within the extension; gap_km = distance from M to the nearest ",
     "cell of the band. The limits (", s$max_increase, " times M's area, ",
-    "a gap of ", round(s$max_gap_km), " km) are rules of thumb. Nested design (x$nested): fit the ",
+    "a gap of ", round(s$max_gap_km), " km) are preENM defaults, not from the literature. Nested design (x$nested): fit the ",
     "parent on the whole-range records at a coarser resolution, project ",
     "it to the child's grid, and use it as a covariate of the child model ",
     "(or combine the two predictions by their geometric mean)."),

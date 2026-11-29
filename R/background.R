@@ -238,7 +238,7 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
     "covered bins; ks_max = largest Kolmogorov-Smirnov distance between ",
     "background and reference values of any layer; _sd over ", st$n_rep,
     " draws. Saturation = within ", st$tol, " of the coverage at the largest ",
-    "n: a rule of thumb, not a value from the literature."), width = 76),
+    "n: a preENM default, not from the literature."), width = 76),
     sep = "\n")
   invisible(x)
 }

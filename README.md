@@ -420,8 +420,8 @@ are not needed.
 | `lgp` | season | length of the growing period: months with Tmean ≥ `gdd_base` and P ≥ PET / 2 | months | time when both warmth and water allow growth: crops and their wild relatives, annual plants | FAO 1978 |
 | `emberger` | water | Emberger's pluviothermic quotient 2000 P / (M² − m²), M and m in Kelvin | – | Mediterranean bioclimatic stages (arid to humid); lower = drier | Emberger 1955; Daget 1977 |
 | `ellenberg` | water | Ellenberg's quotient: Tmean of the warmest month / annual P × 1000 | °C/mm × 1000 | humidity gradient of temperate forests: beech dominates below about 30, oaks above | Ellenberg 1963; Fang & Lechowicz 2006 |
-| `kira_warmth` | heat | Kira's warmth index: sum over months of Tmean − 5 where Tmean > 5 °C | °C × months | vegetation zones of East Asia (evergreen broad-leaved forest between 85 and 180) | Kira 1945; Kira 1991 |
-| `kira_coldness` | cold | Kira's coldness index: sum over months of Tmean − 5 where Tmean < 5 °C (zero or negative) | °C × months | cold limit of evergreen broad-leaved trees in East Asia (about -10) | Kira 1945; Kira 1991 |
+| `kira_warmth` | heat | Kira's warmth index WI = Σ(Tmean − 5) over months with Tmean > 5 °C | °C × months | vegetation zones of East Asia (evergreen broad-leaved forest between 85 and 180) | Kira 1945; Kira 1991 |
+| `kira_coldness` | cold | Kira's coldness index CI = −Σ(5 − Tmean) over months with Tmean < 5 °C: zero or negative, as defined by Kira | °C × months | cold limit of evergreen broad-leaved trees in East Asia (about -10) | Kira 1945; Kira 1991 |
 | `ra` | light | mean extraterrestrial radiation over the year (latitude only) | MJ m⁻² day⁻¹ | light at the top of the atmosphere; in a model a smooth stand-in for latitude | Allen et al. 1998 |
 | `ra_gs` | light | extraterrestrial radiation received in the months with Tmean ≥ `gdd_base` | MJ m⁻² | light available while it is warm enough to grow: productivity at high latitudes and elevations | this package; Allen et al. 1998 |
 | `daylength_start` | light | day length in the middle of the month in which the growing season starts | hours | photoperiod at the onset of growth: bud burst, flowering of long-day plants, end of diapause | Körner & Basler 2010; Way & Montgomery 2015 |
@@ -1533,7 +1533,7 @@ records too uncertain can rise as well as fall with grain.
 Grain is a choice about the ecology (the scale at which the species
 responds) and the data (the positional accuracy of the records); the stable
 range is the room within which to make it. Treat "stable" (by default the
-same set) as a rule of thumb, not a published limit.
+same set) as a preENM default, not a published limit.
 
 ### 14. Mapping where a projection extrapolates
 
@@ -2054,7 +2054,7 @@ predictions beyond depend on how the algorithm extrapolates. With
 `occurrences` (and `background`) it says whether the curve follows the
 records along the gradient, and with `projection` how much of the projected
 area lies beyond a rising edge (compare `extrapolation_risk()` and
-`environment_shift()`). The limits are rules of thumb.
+`environment_shift()`). The limits are preENM defaults, not from the literature.
 
 **Which shape is plausible?** It depends on the gradient and on how much of
 it the data cover (Austin 2002, *Ecological Modelling* 157, 101-118):
@@ -2417,7 +2417,7 @@ ensemble_models(prediction_folder, sel, method = "pcam",
 - **Disagreement:** the standard deviation (`sd`) and coefficient of
   variation (`cv`) of the predictions of the models used, per cell. The
   printout says how much the models disagree, on how much of the area the
-  SD exceeds 0.1 and 0.2 (rules of thumb for predictions on the 0-1 scale),
+  SD exceeds 0.1 and 0.2 (preENM defaults for predictions on the 0-1 scale),
   at which level of the ensemble prediction the disagreement is highest,
   and which model departs most from the ensemble.
 - **Large rasters:** terra combines the layers block by block from disk;
@@ -2743,7 +2743,7 @@ Taxonomic reliability has no standard proxy in GBIF data: identifier
 classes need expert coding. As an option, `taxon_complexity()` derives one
 weight per species from the number of its synonyms and of its subspecies
 and varieties in World Flora Online (via the WorldFlora package) or another
-Darwin Core backbone: `1 / (1 + log(1 + n))`, a rule of thumb rather than a
+Darwin Core backbone: `1 / (1 + log(1 + n))`, a preENM default rather than a
 published weighting (difficult groups have many synonyms, but well-studied
 ones too):
 

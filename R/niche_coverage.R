@@ -116,7 +116,7 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #' @param limits Three `unfilling` values separating a small gap
 #'   ("regional model sufficient"), a moderate one ("nested model worth
 #'   considering"), a large one ("nested model advised") and a very large
-#'   one ("nested model strongly advised"). Rules of thumb, except 50%,
+#'   one ("nested model strongly advised"). preENM defaults, except 50%,
 #'   "very poorly filled" in Goicolea et al. (2025).
 #' @param n_boot,n_null Bootstrap resamples and random samples for the
 #'   statistics (0 to skip).

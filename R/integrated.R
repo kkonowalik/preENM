@@ -323,7 +323,7 @@ print.integrated_data <- function(x, ...) {
   cat("", strwrap(paste0(
     "prevalence = share of records with presence (or a count above 0). ",
     "The limits (fewer than 30 records, prevalence below 5% or above 95%) ",
-    "are rules of thumb. Coordinates are in ", x$settings$crs, "."),
+    "are preENM defaults, not from the literature. Coordinates are in ", x$settings$crs, "."),
     width = 76), sep = "\n")
   invisible(x)
 }

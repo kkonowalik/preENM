@@ -77,7 +77,7 @@
 #' @param n_sample Number of cells sampled for the PCA of `"pcam"` and for
 #'   the summaries.
 #' @param levels Levels of `sd` for the area summary (for predictions on
-#'   the 0-1 scale; rules of thumb).
+#'   the 0-1 scale; preENM defaults, not from the literature).
 #' @param pattern,recursive File search in folders, as in [crop_rasters()].
 #' @param seed Seed for the cell sample.
 #' @param big_cells Rasters with more cells are combined with every
@@ -457,7 +457,8 @@ print.enm_ensemble <- function(x, digits = 3, ...) {
     "cell; cv = sd / mean. Shares and levels come from a sample of ",
     x$n_sample, " cells; areas from all cells. The grades (median sd ",
     "below 0.05 \"agree closely\", below 0.1 \"mostly agree\") and the ",
-    "levels of sd are rules of thumb for predictions on the 0-1 scale."),
+    "levels of sd are preENM defaults for predictions on the 0-1 scale, ",
+    "not from the literature."),
     width = 78), sep = "\n")
   invisible(x)
 }

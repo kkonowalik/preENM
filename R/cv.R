@@ -16,8 +16,9 @@
 #'
 #' **Choosing `block_size`.** Blocks should be larger than the range of
 #' spatial autocorrelation of the predictors, which can be estimated with
-#' `blockCV::cv_spatial_autocor()`. As a rule of thumb, values between 50 and
-#' 500 km work for regional to continental studies. With few presences, use
+#' `blockCV::cv_spatial_autocor()`. Values between 50 and 500 km usually
+#' suit regional to continental studies (a preENM suggestion, not from the
+#' literature). With few presences, use
 #' fewer folds (e.g. `k = 3`) or smaller blocks so that every fold still
 #' contains presences.
 #'
@@ -767,13 +768,13 @@ print.fold_report <- function(x, digits = 2, ...) {
     "Leakage = the same coordinates or raster cell in training and ",
     "testing. separation = median distance from test to nearest training ",
     "record / median distance between neighbouring records; \"not ",
-    "separated\" (< 1.5), \"partly\" (< 5) and \"well\" are rules of thumb. ",
+    "separated\" (< 1.5), \"partly\" (< 5) and \"well\" are preENM defaults, not from the literature. ",
     "env_overlap = overlap of the histograms of each predictor (1 = ",
     "identical), averaged over predictors; \"similar\" (>= 0.8) and ",
-    "\"partly\" (>= 0.5) are rules of thumb. SSB = mean distance from test ",
+    "\"partly\" (>= 0.5) are preENM defaults, not from the literature. SSB = mean distance from test ",
     "presences to the nearest training presence / the same for test ",
     "background (Hijmans 2012: 1 = no bias, near 0 = extreme); the grades ",
-    "0.8 and 0.5 are rules of thumb.", if ("later_train" %in% names(t))
+    "0.8 and 0.5 are preENM defaults, not from the literature.", if ("later_train" %in% names(t))
       paste0(" later_train = share of training records dated after the ",
              "earliest test record.")), width = 78), sep = "\n")
   invisible(x)
@@ -1057,6 +1058,6 @@ print.spatial_sorting_bias <- function(x, digits = 2, ...) {
     "background (Da) to the nearest training presence; 1 = no bias, near 0 ",
     "= extreme (Hijmans 2012). Matching: pairwise distance sampling, ",
     "tolerance ", round(100 * x$tolerance), "%. The grades 0.8 and 0.5 are ",
-    "rules of thumb."), width = 78), sep = "\n")
+    "preENM defaults, not from the literature."), width = 78), sep = "\n")
   invisible(x)
 }

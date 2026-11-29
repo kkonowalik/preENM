@@ -459,7 +459,7 @@ print.boyce_index <- function(x, digits = 3, ...) {
     "background points at a predicted value; the index is its Spearman ",
     "correlation with the prediction (1 = P/E rises steadily, 0 = random). ",
     "The wording \"steadily\" (index >= 0.9), \"with some reversals\" ",
-    "(>= 0.5) and \"weak\" (below 0.5) is a rule of thumb.", if (!is.na(x$flat_p)) paste0(
+    "(>= 0.5) and \"weak\" (below 0.5) is a preENM default, not from the literature.", if (!is.na(x$flat_p)) paste0(
       " Flat curve: likelihood-ratio test of the smooth against a constant, ",
       "p = ", formatC(x$flat_p, digits = 2, format = "g"), ".")),
     width = 78), sep = "\n")
@@ -1374,7 +1374,7 @@ print.calibration_curve <- function(x, digits = 3, ...) {
     "calibrated, below 1 over-confident, above 1 under-confident); the ",
     "intercept is that of the same regression with the slope fixed at 1 ",
     "(0 = calibrated, above 0 predictions too low on average). ",
-    "\"Slightly\" marks slopes between 0.8 and 1.25, a rule of thumb. ",
+    "\"Slightly\" marks slopes between 0.8 and 1.25, a preENM default, not from the literature. ",
     "Brier = reliability - resolution + uncertainty (+ two small ",
     "within-bin terms, see brier_decompose())."), width = 78), sep = "\n")
   invisible(x)

@@ -4,8 +4,10 @@
 [![R-CMD-check](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-**Data preparation for ENM/SDM:** point filtering, background point
-selection, environmental thinning, correlation analysis, and model selection.
+**`preENM`** is an independent framework for quality assessment, sensitivity analysis, and methodological validation throughout ecological niche and species distribution modelling workflows.
+
+It offers such functions as point filtering, background point
+selection, environmental thinning, correlation analysis, model selection and more, organized into logical worflow.
 
 `preENM` covers the steps before and after fitting ecological niche models /
 species distribution models. It does not fit models itself, so it works

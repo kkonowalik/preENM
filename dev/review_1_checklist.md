@@ -90,18 +90,18 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R38 | Classify evaluation data (presence-absence survey, presence-background, pseudo-absence, independent presence-only) and flag metrics accordingly | Agree | `data_type` in `evaluate_models()`/`evaluate_cv()`; warnings per metric | 2 | todo |
+| R38 | Classify evaluation data (presence-absence survey, presence-background, pseudo-absence, independent presence-only) and flag metrics accordingly | Agree | `data_type` in `evaluate_models()`/`evaluate_cv()`; warnings per metric | 2 | done |
 | R39 | MAEbal does not make background into absences | Agree | Docs | 1 | done |
 | R40 | Default AUC + MAE; prefer AUC + Boyce for presence-background | **Decided:** keep AUC + MAE (Konowalik & Nosol 2021); other pairs remain options | Documented in v2.43.3 | 2 | done |
-| R41 | Easy to inspect the ranking without compromise distance | Agree | Check output; add if missing | 2 | todo |
-| R42 | Bootstrap resamples points independently; spatial clustering needs a block bootstrap | Agree (confirmed: stratified point bootstrap, `R/evaluate.R` ~l. 232) | Block bootstrap option; warning when clustered | 2 | todo |
+| R41 | Easy to inspect the ranking without compromise distance | Agree | Check output; add if missing | 2 | done |
+| R42 | Bootstrap resamples points independently; spatial clustering needs a block bootstrap | Agree (confirmed: stratified point bootstrap, `R/evaluate.R` ~l. 232) | Block bootstrap option; warning when clustered | 2 | done |
 | R43 | AUC >= 0.8, TSS >= 0.6 are conventions, applied automatically by `select_models()` | **Decided:** keep AUC >= 0.8, TSS >= 0.6 as default, changeable with `min_metrics` | Labelled as conventions in help and printout (v2.43.3) | 2 | done |
 
 ### Cross-validation (§3.9)
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R44 | Block size from predictors' autocorrelation only; also occurrences/residuals and the intended transfer distance | Agree | `suggest_block_size()` reports all three when given | 2 | todo |
+| R44 | Block size from predictors' autocorrelation only; also occurrences/residuals and the intended transfer distance | Agree | `suggest_block_size()` reports all three when given | 2 | done |
 | R45 | Leave-one-region-out, lineage-out, temporal, buffered CV, repeated block placement | Agree (spatial and environmental folds exist) | New fold designs | 4 | todo |
 | R46 | `cv_sensitivity()`: how evaluation changes with the CV design | Agree | Compares `evaluate_cv()` results from the user's runs | 4 | todo |
 

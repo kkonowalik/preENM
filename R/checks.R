@@ -193,6 +193,28 @@ match_climate_period <- function(points, period = c(1981, 2010), year = NULL,
 #' size that still gives each fold enough records is the practical choice
 #' (see the warnings of [spatial_folds()]).
 #'
+#' **Three distances, not one.** The autocorrelation of the predictors is a
+#' starting point, but the records and the model's errors can be
+#' autocorrelated over other distances (dispersal limitation, history,
+#' biotic interactions, sampling), and the folds should also reflect the
+#' distance over which the model will be transferred. With `points` the
+#' function adds the scale of the records: without `value`, the largest
+#' distance up to which the records are more clustered than random points
+#' in the same area (the share of record pairs in each distance class is
+#' compared with the highest share among `n_null` sets of random points
+#' from the cells with values, as in a pair-correlation function); with `value` (e.g. model residuals at the
+#' points), the range of the semivariogram of that column. `transfer_km` is
+#' the distance you intend to transfer the model over. The suggested
+#' `block_size_km` is then the largest of the distances available, so that
+#' blocks are independent on every account; `predictor_km` keeps the
+#' range of the predictors alone.
+#'
+#' **Status and limits.** The variogram range follows `blockCV` (Valavi et
+#' al. 2019); the comparison of three distances is preENM's, after the
+#' review of Roberts et al. (2017). The clustering scale depends on the
+#' area of the layers (random points are drawn there) and on sampling
+#' bias, which also clusters records.
+#'
 #' @param env Predictor rasters ([terra::SpatRaster] or file paths).
 #' @param n Number of cells sampled (all pairs of them are compared).
 #' @param max_km Longest distance examined (default: half the largest
@@ -200,10 +222,21 @@ match_climate_period <- function(points, period = c(1981, 2010), year = NULL,
 #' @param n_bins Number of distance classes.
 #' @param sill_share Share of the variance that defines the range.
 #' @param seed Seed for the sample.
-#' @return A `block_size` object: a list with `block_size_km` (the median
-#'   range), `ranges` (one row per layer: `range_km`, `reached`) and
-#'   `variogram` (the semivariance of each layer per distance class, in
-#'   units of its variance).
+#' @param points Optional records (data.frame with coordinates, CSV path,
+#'   `sf` or `SpatVector`); at most 1000 are used (a random sample).
+#' @param value Optional name of a numeric column of `points`, e.g. model
+#'   residuals, whose semivariogram range is reported instead of the
+#'   clustering of the records.
+#' @param transfer_km Optional distance (km) over which the model will be
+#'   transferred (e.g. from the calibration area to the projection area).
+#' @param n_null Number of random point sets for the clustering envelope.
+#' @param coords,points_crs Coordinate columns and CRS of `points`.
+#' @return A `block_size` object: a list with `block_size_km` (the
+#'   suggestion), `predictor_km` (the median range of the predictors),
+#'   `distances` (one row per distance considered: `source`, `km`),
+#'   `ranges` (one row per layer: `range_km`, `reached`) and `variogram`
+#'   (the semivariance of each layer per distance class, in units of its
+#'   variance).
 #' @references Roberts, D.R. et al. (2017) Cross-validation strategies for
 #'   data with temporal, spatial, hierarchical, or phylogenetic structure.
 #'   *Ecography* 40, 913-929. Valavi, R., Elith, J., Lahoz-Monfort, J.J.,
@@ -218,7 +251,9 @@ match_climate_period <- function(points, period = c(1981, 2010), year = NULL,
 #' b
 #' # folds <- spatial_folds(points, k = 5, block_size = b$block_size_km)
 suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
-                               sill_share = 0.95, seed = 1) {
+                               sill_share = 0.95, seed = 1, points = NULL,
+                               value = NULL, transfer_km = NULL, n_null = 19,
+                               coords = NULL, points_crs = "EPSG:4326") {
   r <- as_grid(env)
   vars <- names(r)
   valid <- valid_cells(r)
@@ -258,8 +293,41 @@ suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
                  if (all(is.na(x$semivariance))) NA_real_ else max_km,
                reached = length(hit) > 0)
   }))
-  out <- list(block_size_km = signif(stats::median(ranges$range_km,
-                                                   na.rm = TRUE), 3),
+  pred_km <- signif(stats::median(ranges$range_km, na.rm = TRUE), 3)
+  dist_tab <- data.frame(source = "predictors (median variogram range)",
+                         km = pred_km, stringsAsFactors = FALSE)
+  if (!is.null(points)) {
+    pt <- as_points(points, coords, points_crs)
+    if (!is.null(value)) {
+      vals <- if (is.data.frame(points)) points[[value]] else
+        as.data.frame(pt)[[value]]
+      if (is.null(vals) || !is.numeric(vals)) {
+        stop("`value` must name a numeric column of `points`.", call. = FALSE)
+      }
+    }
+    if (!terra::same.crs(pt, r)) pt <- terra::project(pt, r)
+    keep <- with_seed(seed, sort(sample.int(nrow(pt), min(nrow(pt), 1000))))
+    pxy <- to_km(terra::crds(pt)[keep, , drop = FALSE], terra::is.lonlat(r))
+    if (!is.null(value)) {
+      vr <- variogram_range(pxy, vals[keep], n_bins, max_km, sill_share)
+      dist_tab <- rbind(dist_tab, data.frame(
+        source = paste0("`", value, "` at the records (variogram range)"),
+        km = signif(vr, 3)))
+    } else {
+      cr <- with_seed(seed, clustering_range(pxy, r, valid, n_bins, max_km,
+                                             n_null))
+      dist_tab <- rbind(dist_tab, data.frame(
+        source = "records (clustered beyond random up to)",
+        km = signif(cr, 3)))
+    }
+  }
+  if (!is.null(transfer_km)) {
+    dist_tab <- rbind(dist_tab, data.frame(
+      source = "intended transfer distance", km = transfer_km))
+  }
+  out <- list(block_size_km = if (nrow(dist_tab) > 1)
+                max(dist_tab$km, na.rm = TRUE) else pred_km,
+              predictor_km = pred_km, distances = dist_tab,
               ranges = ranges, variogram = vg,
               settings = list(n = length(s), max_km = max_km,
                               sill_share = sill_share))
@@ -267,10 +335,79 @@ suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
   out
 }
 
+# Coordinates in km (internal): equal-area projection centred on the
+# points when they are longitude/latitude
+to_km <- function(xy, lonlat) {
+  xy <- as.matrix(xy)
+  if (lonlat) {
+    laea <- sprintf(paste0("+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 ",
+                           "+y_0=0 +datum=WGS84 +units=m +no_defs"),
+                    mean(xy[, 2]), mean(xy[, 1]))
+    xy <- terra::crds(terra::project(terra::vect(xy, crs = "EPSG:4326"),
+                                     laea))
+  }
+  xy / 1000
+}
+
+# Range of the semivariogram of z at points (internal)
+variogram_range <- function(xy, z, n_bins, max_km, sill_share) {
+  ok <- is.finite(z)
+  xy <- xy[ok, , drop = FALSE]
+  z <- z[ok]
+  if (length(z) < 10 || stats::var(z) == 0) return(NA_real_)
+  d <- as.vector(stats::dist(xy))
+  g <- as.vector(stats::dist(z))^2 / 2
+  use <- d <= max_km
+  breaks <- seq(0, max_km, length.out = n_bins + 1)
+  bin <- findInterval(d[use], breaks, rightmost.closed = TRUE)
+  gamma <- as.vector(tapply(g[use], factor(bin, seq_len(n_bins)), mean)) /
+    stats::var(z)
+  mid <- (breaks[-1] + breaks[-length(breaks)]) / 2
+  hit <- which(gamma >= sill_share)
+  if (length(hit)) mid[hit[1]] else max_km
+}
+
+# Largest distance up to which the records are more clustered than random
+# points in the same area (internal): the share of pairs in each distance
+# class (a pair-correlation function), against the highest share among
+# n_null random sets; cumulative shares would carry the excess of short
+# pairs to every longer distance
+clustering_range <- function(pxy, r, valid, n_bins, max_km, n_null) {
+  n <- nrow(pxy)
+  if (n < 10) return(NA_real_)
+  edges <- seq(0, max_km, length.out = n_bins + 1)
+  breaks <- edges[-1]
+  share <- function(xy) {
+    d <- as.vector(stats::dist(xy))
+    tabulate(findInterval(d, edges, left.open = TRUE), n_bins) / length(d)
+  }
+  obs <- share(pxy)
+  null <- vapply(seq_len(n_null), function(i) {
+    cells <- valid[sample.int(length(valid), n)]
+    share(to_km(terra::xyFromCell(r, cells), terra::is.lonlat(r)))
+  }, numeric(length(breaks)))
+  above <- obs > apply(null, 1, max)
+  if (!above[1]) return(0)
+  breaks[if (all(above)) length(above) else which(!above)[1] - 1]
+}
+
 #' @export
 print.block_size <- function(x, ...) {
-  cat("Suggested block size: ", x$block_size_km, " km (median range of ",
-      nrow(x$ranges), " layers; ", x$settings$n, " cells, distances up to ",
+  cat("Suggested block size: ", x$block_size_km, " km\n", sep = "")
+  if (!is.null(x$distances) && nrow(x$distances) > 1) {
+    cat("  the largest of these distances, so that blocks are independent ",
+        "on every account:\n", sep = "")
+    for (i in seq_len(nrow(x$distances))) {
+      cat("  - ", x$distances$source[i], ": ", x$distances$km[i], " km\n",
+          sep = "")
+    }
+    if (any(x$distances$km == 0, na.rm = TRUE)) {
+      cat("  (0 km: the records are not more clustered than random points ",
+          "at any distance examined)\n", sep = "")
+    }
+  }
+  cat("Predictors: median range ", x$predictor_km, " km over ",
+      nrow(x$ranges), " layers (", x$settings$n, " cells, distances up to ",
       signif(x$settings$max_km, 3), " km)\n", sep = "")
   if (any(!x$ranges$reached, na.rm = TRUE)) {
     cat("  Range not reached within that distance: ",

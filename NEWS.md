@@ -1,3 +1,32 @@
+# preENM 2.44.0
+
+Review 1, batch 2: evaluation statistics (`dev/review_1_checklist.md`, items
+R38, R41, R42, R44).
+
+* `evaluate_models(boot_blocks = )`: a block (cluster) bootstrap. Give a
+  block size in km, or one block id per evaluation point (e.g.
+  `attr(spatial_folds(...), "block")`); whole blocks are resampled, so
+  nearby points, which are not independent, move together. A test with
+  every point duplicated ten times shows the block bootstrap recovering
+  the intervals of the original data while the point bootstrap shrinks
+  them about threefold. The printout says which bootstrap was used.
+  `extract_predictions()` keeps the coordinates of the points for this.
+* `evaluate_models(data_type = )` and `evaluate_cv(data_type = )`:
+  `"background"` (default), `"absence"` or `"pseudo_absence"`. The numbers
+  do not change; the printout says what the metrics mean for that kind of
+  data (with background points MAE, bias and calibration compare models on
+  the same background, not absolute errors).
+* `evaluate_models(rank_by = "front")`: ranking by the Pareto front (and
+  bootstrap robustness) only, without the compromise distance; models of
+  one front share a rank.
+* `suggest_block_size()` gains `points`, `value` and `transfer_km`: next to
+  the autocorrelation range of the predictors it reports the scale over
+  which the records are more clustered than random points in the same
+  area (a pair-correlation comparison with an envelope of random sets),
+  or the variogram range of a column such as model residuals, and the
+  intended transfer distance, and suggests the largest. Without them the
+  result is unchanged.
+
 # preENM 2.43.3
 
 Review 1, item R71: the gaps found by the function audit are filled.

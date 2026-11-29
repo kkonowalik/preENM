@@ -1,5 +1,21 @@
 # Spatial cross-validation ------------------------------------------------------
 
+# Square blocks of `block_km` for coordinates `xy` (internal): an
+# equal-area projection centred on the points when they are longitude/latitude
+block_index <- function(xy, lonlat, block_km) {
+  xy <- as.matrix(xy)
+  if (lonlat) {
+    laea <- sprintf(paste0("+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 ",
+                           "+y_0=0 +datum=WGS84 +units=m +no_defs"),
+                    mean(xy[, 2]), mean(xy[, 1]))
+    xy <- terra::crds(terra::project(terra::vect(xy, crs = "EPSG:4326"),
+                                     laea))
+  }
+  size <- block_km * 1000
+  block <- paste(floor(xy[, 1] / size), floor(xy[, 2] / size))
+  match(block, unique(block))
+}
+
 #' Assign points to spatial cross-validation folds
 #'
 #' Random cross-validation of species distribution models is over-optimistic
@@ -70,18 +86,8 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
   if (length(occ) != n) {
     stop("`occ` must have one value per point (", n, ").", call. = FALSE)
   }
-  if (terra::is.lonlat(pts)) {
-    xy <- terra::crds(pts)
-    laea <- sprintf(paste0("+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 ",
-                           "+y_0=0 +datum=WGS84 +units=m +no_defs"),
-                    mean(xy[, 2]), mean(xy[, 1]))
-    pts <- terra::project(pts, laea)
-  }
-  xy <- terra::crds(pts)
-  size <- block_size * 1000
-  block <- paste(floor(xy[, 1] / size), floor(xy[, 2] / size))
-  ub <- unique(block)
-  bi <- match(block, ub)
+  bi <- block_index(terra::crds(pts), terra::is.lonlat(pts), block_size)
+  ub <- unique(bi)
   if (length(ub) < k) {
     stop("Only ", length(ub), " blocks contain points, fewer than k = ", k,
          ". Use a smaller `block_size` or fewer folds.", call. = FALSE)
@@ -173,6 +179,9 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
 #' @param rescale Bring the predictions of each model to the 0-1 scale
 #'   (models on 0-100 or 0-1000 are divided by 100 or 1000, with a
 #'   message); see [extract_predictions()].
+#' @param data_type What the zeros are: `"background"` (default),
+#'   `"absence"` or `"pseudo_absence"`; see [evaluate_models()]. It does
+#'   not change the numbers, only what the printout says they mean.
 #' @return An object of class `enm_cv`: a data.frame with one row per model,
 #'   the mean of each metric over runs, their SDs (`AUC_sd`, ...), `n_runs`
 #'   and, when available, `AUC_sd_folds` and `AUC_sd_sets`. Per-run metrics
@@ -203,7 +212,10 @@ evaluate_cv <- function(data, model = "model", fold = "fold", set = NULL,
                         obs = "obs", pred = "pred", threshold = NULL,
                         metrics = NULL, coords = NULL, crs = "EPSG:4326",
                         env = NULL, block_size = NULL, time = NULL,
-                        audit = NULL, rescale = TRUE) {
+                        audit = NULL, rescale = TRUE,
+                        data_type = c("background", "absence",
+                                      "pseudo_absence")) {
+  data_type <- match.arg(data_type)
   extra <- check_extra_metrics(metrics)
   cols <- c(model, fold, set, obs, pred, threshold)
   miss <- setdiff(cols, names(data))
@@ -312,6 +324,7 @@ evaluate_cv <- function(data, model = "model", fold = "fold", set = NULL,
   attr(out, "runs") <- runs
   attr(out, "by_fold") <- by_fold
   attr(out, "has_sets") <- !is.null(set)
+  attr(out, "data_type") <- data_type
   class(out) <- c("enm_cv", "data.frame")
   out
 }
@@ -324,7 +337,13 @@ print.enm_cv <- function(x, digits = 3, ...) {
       length(unique(runs$fold)), " folds",
       if (isTRUE(attr(x, "has_sets"))) {
         paste0(", ", length(unique(runs$set)), " background sets")
-      }, "\n\n", sep = "")
+      }, "\n", sep = "")
+  dt <- attr(x, "data_type")
+  if (!is.null(dt)) {
+    cat(strwrap(paste0("Data: ", data_type_note(dt)), width = 78,
+                exdent = 2), sep = "\n")
+  }
+  cat("\n")
   df <- as.data.frame(x)
   num <- vapply(df, is.double, logical(1))
   df[num] <- lapply(df[num], round, digits = digits)

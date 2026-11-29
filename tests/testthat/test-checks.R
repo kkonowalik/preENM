@@ -75,3 +75,49 @@ test_that("suggest_block_size works in longitude/latitude", {
   expect_true(is.finite(b$block_size_km))
   expect_true(all(b$variogram$distance_km <= b$settings$max_km))
 })
+
+test_that("suggest_block_size adds the scale of the records and transfer", {
+  env <- terra::rast(nrows = 60, ncols = 60, xmin = 0, xmax = 600000,
+                     ymin = 0, ymax = 600000, crs = "EPSG:3035")
+  xy <- terra::xyFromCell(env, seq_len(terra::ncell(env)))
+  terra::values(env) <- sin(xy[, 1] / 60000) + cos(xy[, 2] / 60000)
+  names(env) <- "v"
+  # 20 tight clusters (radius 5 km) spread over the area
+  set.seed(2)
+  centres <- cbind(stats::runif(20, 50000, 550000),
+                   stats::runif(20, 50000, 550000))
+  pts <- do.call(rbind, lapply(seq_len(20), function(i) {
+    cbind(centres[i, 1] + stats::rnorm(15, 0, 2500),
+          centres[i, 2] + stats::rnorm(15, 0, 2500))
+  }))
+  occ <- data.frame(x = pts[, 1], y = pts[, 2])
+  b <- suggest_block_size(env, n = 800, points = occ, transfer_km = 250,
+                          points_crs = "EPSG:3035")
+  rec <- b$distances$km[grepl("records", b$distances$source)]
+  expect_gt(rec, 0)          # clustered beyond random
+  expect_lt(rec, 100)        # but only at the scale of the clusters
+  expect_equal(b$block_size_km, max(b$distances$km))
+  expect_true(b$block_size_km >= 250)
+  expect_output(print(b), "intended transfer distance")
+  # random records: not clustered
+  cells <- sample(terra::ncell(env), 300)
+  rnd <- as.data.frame(terra::xyFromCell(env, cells))
+  br <- suggest_block_size(env, n = 800, points = rnd,
+                           points_crs = "EPSG:3035", seed = 4)
+  expect_equal(br$distances$km[2], 0)
+  # residuals that are pure noise: range in the first distance class
+  occ$res <- stats::rnorm(nrow(occ))
+  bv <- suggest_block_size(env, n = 800, points = occ, value = "res",
+                           points_crs = "EPSG:3035", max_km = 300)
+  expect_lt(bv$distances$km[2], 300 / 30 * 1.5)
+  # residuals that follow a trend across the area: range not reached
+  occ$trend <- occ$x
+  bt <- suggest_block_size(env, n = 800, points = occ, value = "trend",
+                           points_crs = "EPSG:3035", max_km = 300)
+  expect_gt(bt$distances$km[2], 200)
+  expect_error(suggest_block_size(env, points = occ, value = "nope",
+                                  points_crs = "EPSG:3035"), "numeric column")
+  # without points the old behaviour is kept
+  b0 <- suggest_block_size(env, n = 800)
+  expect_equal(b0$block_size_km, b0$predictor_km)
+})

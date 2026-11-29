@@ -1710,7 +1710,7 @@ On top of this, the package offers:
 - **Pareto-front selection** with a tolerance for ties, or conventional
   **minimum values**;
 - **bootstrap** confidence intervals and the probability that each model is on
-  the Pareto front;
+  the Pareto front, resampling single points or whole spatial blocks;
 - **spatial block cross-validation** across folds and background sets;
 - **temporal validation** of hindcasts against fossil or other dated records;
 - a **check of the response curves** for ecological plausibility;
@@ -1888,9 +1888,23 @@ whichever criteria you choose.
    proportion of resamples in which a model is on the Pareto front. Small
    differences between models are often within sampling noise, and
    `p_pareto` shows how much your choice depends on the particular evaluation
-   points.
+   points. Records are usually clustered, so nearby points are not
+   independent and a bootstrap of single points makes the intervals too
+   narrow: `boot_blocks = 50` resamples whole 50 km blocks instead (or give
+   one block id per point, e.g. `attr(spatial_folds(...), "block")`).
 5. **Final `rank`.** Models are ordered by Pareto front, then `p_pareto`, then
-   distance.
+   distance. With `rank_by = "front"` the compromise distance is left out:
+   models of one front share a rank, so the order within the front is
+   yours to choose.
+
+What the metrics mean depends on what the zeros are. With background
+points (`data_type = "background"`, the default) AUC measures how well a
+model separates presences from the background, while MAE, bias and the
+calibration metrics treat background points as absences: they compare
+models evaluated on the same background, not absolute errors. With
+recorded absences (`data_type = "absence"`) they have their usual meaning;
+with pseudo-absences (`"pseudo_absence"`) they depend on how these were
+generated. The setting changes no number, only what the printout says.
 
 `pareto_rank()` works on any table with any number of criteria, e.g. metrics
 computed elsewhere such as AICc or omission rates:
@@ -2118,10 +2132,13 @@ and mapping it. Steps 1 and 4 are explained in 19.1 and 19.2 below; the
 selection, the ensemble and the thresholds in sections 17, 21 and 22.
 
 1. **Spatial folds.** `spatial_folds()` splits the study area into square
-   blocks (side ideally larger than the spatial autocorrelation range of the
-   predictors: `suggest_block_size(env)$block_size_km` gives the median
-   range of the layers from their semivariograms) and assigns them to
-   folds with balanced numbers of presences and background points.
+   blocks and assigns them to folds with balanced numbers of presences and
+   background points. `suggest_block_size(env)` gives the median range of
+   spatial autocorrelation of the predictors; with `points` it adds the
+   scale over which the records are more clustered than random points (or,
+   with `value`, the range of your model's residuals at the records), and
+   with `transfer_km` the distance you mean to transfer the model over, and
+   suggests the largest of these.
    `environmental_folds()` clusters the records in environmental space
    instead, to test transfer to new conditions. **Audit the folds** with
    `fold_report()` (see [19.1 Auditing the folds](#191-auditing-the-folds-leakage-separation-and-spatial-sorting-bias) below).

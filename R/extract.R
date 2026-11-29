@@ -179,8 +179,12 @@ extract_predictions <- function(models, presence, absence, coords = NULL,
   names(tab) <- c("obs", names(mods))
 
   n_before <- nrow(tab)
+  xy <- terra::crds(pts)
+  lonlat <- terra::is.lonlat(pts)
   if (na_action == "common") {
-    tab <- tab[stats::complete.cases(tab), , drop = FALSE]
+    keep <- stats::complete.cases(tab)
+    tab <- tab[keep, , drop = FALSE]
+    xy <- xy[keep, , drop = FALSE]
   }
   dropped <- n_before - nrow(tab)
   if (dropped > 0) {
@@ -190,6 +194,8 @@ extract_predictions <- function(models, presence, absence, coords = NULL,
   rownames(tab) <- NULL
   tab <- rescale_table(tab, rescale)
   attr(tab, "n_dropped") <- dropped
+  attr(tab, "xy") <- xy
+  attr(tab, "lonlat") <- lonlat
   tab
 }
 

@@ -46,14 +46,21 @@
 #'     `p_pareto = 0.95` is almost always among the best trade-offs, while
 #'     `0.20` means it reached the front partly by chance.
 #'
+#' Single points are resampled independently by default. Records are
+#' usually clustered, and nearby points are not independent, so this
+#' understates the uncertainty; `boot_blocks` resamples whole spatial
+#' blocks instead (a cluster bootstrap), which keeps the clustering in each
+#' resample.
+#'
 #' **Assumptions and limits.** The default pair, AUC and MAE, agreed best
 #' with verification against independent distribution data in Konowalik &
 #' Nosol (2021); it is a default, not the best pair for every study, and any
 #' computed metrics can be used instead. With background points instead of
 #' absences, AUC measures discrimination of presences from the background,
 #' and MAE, bias and the calibration metrics do not measure the error of
-#' occurrence probabilities. The bootstrap resamples points independently,
-#' which understates the uncertainty when records are spatially clustered.
+#' occurrence probabilities; `data_type` puts this in the printout. Without
+#' `boot_blocks` the bootstrap resamples points independently, which
+#' understates the uncertainty when records are spatially clustered.
 #'
 #' @inheritParams extract_predictions
 #' @param n_boot Number of bootstrap resamples (0 = no bootstrap). 500 to 1000
@@ -91,6 +98,21 @@
 #'   predicted by the model that did not see it), this bootstraps the pooled
 #'   hold-out predictions.
 #'
+#' @param data_type What the zeros are: `"background"` (default; background
+#'   points), `"absence"` (recorded absences) or `"pseudo_absence"`. It does
+#'   not change the numbers; the printout says what the metrics mean for
+#'   this kind of data, which matters most for MAE, bias and calibration.
+#' @param boot_blocks Block bootstrap for spatially clustered points: a
+#'   block size in km (square blocks in an equal-area projection; needs
+#'   `models`, `presence` and `absence`), or one block id per evaluation
+#'   point, e.g. `attr(spatial_folds(...), "block")`. Whole blocks are
+#'   resampled, so nearby points, which are not independent, move together
+#'   and the intervals are wider and more honest. `NULL` (default)
+#'   resamples single points.
+#' @param rank_by `"compromise"` (default): Pareto front, then bootstrap
+#'   robustness, then the compromise distance to the ideal point.
+#'   `"front"`: Pareto front (and bootstrap robustness) only; models of one
+#'   front share a rank, and `distance` is reported but not used.
 #' @return An object of class `enm_evaluation` (a data.frame) with one row per
 #'   model and columns `model`, `AUC`, `MAE`, `bias`, `TSS`, `Boyce`, any
 #'   extra metrics, `n_presence`, `n_absence`, `pareto_front` (1 =
@@ -138,9 +160,15 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
                             coords = NULL, crs = "EPSG:4326",
                             na_action = c("common", "per_model"),
                             boot_metrics = c("criteria", "all"),
-                            seed = NULL, data = NULL, rescale = TRUE) {
+                            seed = NULL, data = NULL, rescale = TRUE,
+                            data_type = c("background", "absence",
+                                          "pseudo_absence"),
+                            boot_blocks = NULL,
+                            rank_by = c("compromise", "front")) {
   na_action <- match.arg(na_action)
   boot_metrics <- match.arg(boot_metrics)
+  data_type <- match.arg(data_type)
+  rank_by <- match.arg(rank_by)
   if (is.null(data)) {
     if (is.null(models) || is.null(presence) || is.null(absence)) {
       stop("Supply `models`, `presence` and `absence`, or `data`.",
@@ -170,12 +198,16 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
   res$distance <- pc$distance
 
   boot <- NULL
+  blocks <- NULL
+  if (n_boot > 0 && !is.null(boot_blocks)) {
+    blocks <- boot_block_ids(boot_blocks, data)
+  }
   if (n_boot > 0) {
     bmets <- if (boot_metrics == "all") names(metric_funs(extra)) else
       names(criteria)
     funs <- metric_funs(extra)[union(names(criteria), bmets)]
     boot <- with_seed(seed, bootstrap_metrics(obs, preds, n_boot, funs,
-                                              criteria, tol))
+                                              criteria, tol, blocks = blocks))
     alpha <- (1 - conf) / 2
     q <- function(x) stats::quantile(x, c(alpha, 1 - alpha), na.rm = TRUE,
                                      names = FALSE)
@@ -202,7 +234,18 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
     order(res$pareto_front, res$distance)
   }
   res$rank <- NA_integer_
-  res$rank[ord] <- seq_along(ord)
+  if (rank_by == "compromise") {
+    res$rank[ord] <- seq_along(ord)
+  } else {
+    # Pareto front only (then bootstrap robustness): models of one front
+    # share a rank; the compromise distance is reported but not used
+    key <- if (!is.null(boot)) paste(res$pareto_front, res$p_pareto) else
+      as.character(res$pareto_front)
+    sk <- if (!is.null(boot)) order(res$pareto_front, -res$p_pareto) else
+      order(res$pareto_front)
+    lev <- unique(key[sk])
+    res$rank <- as.integer(rank(match(key, lev), ties.method = "min"))
+  }
   res <- res[ord, , drop = FALSE]
   rownames(res) <- NULL
 
@@ -211,6 +254,10 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
   attr(res, "n_boot") <- n_boot
   attr(res, "criteria") <- criteria
   attr(res, "tol") <- tol
+  attr(res, "data_type") <- data_type
+  attr(res, "rank_by") <- rank_by
+  attr(res, "boot_blocks") <- if (is.null(blocks)) NULL else
+    length(unique(blocks))
   class(res) <- c("enm_evaluation", "data.frame")
   res
 }
@@ -233,13 +280,27 @@ validate_table <- function(data) {
 }
 
 # Stratified bootstrap of evaluation points (internal)
-bootstrap_metrics <- function(obs, preds, n_boot, funs, criteria, tol = 0) {
+bootstrap_metrics <- function(obs, preds, n_boot, funs, criteria, tol = 0,
+                              blocks = NULL) {
   i1 <- which(obs == 1)
   i0 <- which(obs == 0)
+  if (!is.null(blocks)) {
+    members <- split(seq_along(obs), blocks)
+    nb <- length(members)
+  }
   out <- vector("list", n_boot)
   for (b in seq_len(n_boot)) {
-    idx <- c(i1[sample.int(length(i1), replace = TRUE)],
-             i0[sample.int(length(i0), replace = TRUE)])
+    if (is.null(blocks)) {
+      idx <- c(i1[sample.int(length(i1), replace = TRUE)],
+               i0[sample.int(length(i0), replace = TRUE)])
+    } else {
+      # whole blocks with replacement; redraw until both classes have >= 2
+      for (try in 1:100) {
+        idx <- unlist(members[sample.int(nb, replace = TRUE)],
+                      use.names = FALSE)
+        if (sum(obs[idx] == 1) >= 2 && sum(obs[idx] == 0) >= 2) break
+      }
+    }
     o <- obs[idx]
     m <- do.call(rbind, lapply(preds, function(p) {
       compute_metrics(o, p[idx], funs)
@@ -251,6 +312,57 @@ bootstrap_metrics <- function(obs, preds, n_boot, funs, criteria, tol = 0) {
     out[[b]] <- d
   }
   do.call(rbind, out)
+}
+
+# Block ids for the block bootstrap (internal): a block size in km (needs
+# the coordinates kept by extract_predictions()) or one id per point
+boot_block_ids <- function(boot_blocks, data) {
+  n <- nrow(data)
+  if (length(boot_blocks) == 1 && is.numeric(boot_blocks)) {
+    xy <- attr(data, "xy")
+    if (is.null(xy)) {
+      stop("A block size in km needs the coordinates of the points: give ",
+           "`models`, `presence` and `absence`, or pass one block id per ",
+           "row of `data` (e.g. attr(spatial_folds(...), \"block\")).",
+           call. = FALSE)
+    }
+    ids <- block_index(xy, isTRUE(attr(data, "lonlat")), boot_blocks)
+  } else {
+    if (length(boot_blocks) != n) {
+      stop("`boot_blocks` must be a block size in km or one block id per ",
+           "evaluation point (", n, "); got ", length(boot_blocks), ".",
+           call. = FALSE)
+    }
+    if (anyNA(boot_blocks)) {
+      stop("`boot_blocks` has missing ids.", call. = FALSE)
+    }
+    ids <- match(boot_blocks, unique(boot_blocks))
+  }
+  if (length(unique(ids)) < 10) {
+    warning("Only ", length(unique(ids)), " blocks: block bootstrap ",
+            "intervals are unreliable with fewer than about 10 blocks ",
+            "(preENM default, not from the literature).", call. = FALSE)
+  }
+  ids
+}
+
+# What the metrics mean for each kind of evaluation data (internal)
+data_type_note <- function(type) {
+  switch(type,
+    background = paste0(
+      "presences against background points. AUC measures how well the ",
+      "models separate presences from the background; MAE, bias, the ",
+      "specificity in TSS and the calibration metrics treat background ",
+      "points as absences, so they compare models evaluated on the same ",
+      "background, not absolute errors of occurrence probability."),
+    absence = paste0(
+      "presences against recorded absences. The metrics have their usual ",
+      "meaning, within the sampling design of the survey that recorded ",
+      "the absences."),
+    pseudo_absence = paste0(
+      "presences against pseudo-absences. The metrics depend on how the ",
+      "pseudo-absences were generated (distance, environmental profile), ",
+      "so compare models only within one pseudo-absence design."))
 }
 
 #' @export
@@ -270,9 +382,21 @@ print.enm_evaluation <- function(x, digits = 3, ...) {
         paste0(x$model[few], " ", x$n_presence[few], "/", x$n_absence[few],
                collapse = ", "), "\n", sep = "")
   }
+  dt <- attr(x, "data_type")
+  if (!is.null(dt)) {
+    cat(strwrap(paste0("Data: ", data_type_note(dt)), width = 78,
+                exdent = 2), sep = "\n")
+  }
   if (!is.null(nb) && nb > 0) {
-    cat("Bootstrap: ", nb, " resamples, ", 100 * attr(x, "conf"),
+    bb <- attr(x, "boot_blocks")
+    cat("Bootstrap: ", nb, " resamples ",
+        if (is.null(bb)) "of single points" else
+          paste0("of ", bb, " spatial blocks"), ", ", 100 * attr(x, "conf"),
         "% percentile intervals\n", sep = "")
+    if (is.null(bb)) {
+      cat("  (points resampled independently; with spatially clustered ",
+          "records use boot_blocks)\n", sep = "")
+    }
   }
   crit <- attr(x, "criteria")
   if (is.null(crit)) crit <- c(AUC = "max", MAE = "min")
@@ -280,7 +404,13 @@ print.enm_evaluation <- function(x, digits = 3, ...) {
                                                      character(1)), ")",
                            collapse = ", "), "\n", sep = "")
   cat("Pareto front (best trade-offs): ",
-      paste(x$model[x$pareto_front == 1], collapse = ", "), "\n\n", sep = "")
+      paste(x$model[x$pareto_front == 1], collapse = ", "), "\n", sep = "")
+  if (identical(attr(x, "rank_by"), "front")) {
+    cat("Ranking: by Pareto front only", if (!is.null(nb) && nb > 0)
+      " and bootstrap robustness", "; models of one front share a rank\n",
+      sep = "")
+  }
+  cat("\n")
   with_ci <- function(ks) unlist(lapply(ks, function(k) {
     c(k, paste0(k, c("_lower", "_upper")))
   }))

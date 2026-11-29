@@ -19,7 +19,8 @@ evaluate_cv(
   block_size = NULL,
   time = NULL,
   audit = NULL,
-  rescale = TRUE
+  rescale = TRUE,
+  data_type = c("background", "absence", "pseudo_absence")
 )
 }
 \arguments{
@@ -72,6 +73,10 @@ record, for the time check of the audit.}
 \item{rescale}{Bring the predictions of each model to the 0-1 scale
 (models on 0-100 or 0-1000 are divided by 100 or 1000, with a
 message); see \code{\link[=extract_predictions]{extract_predictions()}}.}
+
+\item{data_type}{What the zeros are: \code{"background"} (default),
+\code{"absence"} or \code{"pseudo_absence"}; see \code{\link[=evaluate_models]{evaluate_models()}}. It does
+not change the numbers, only what the printout says they mean.}
 }
 \value{
 An object of class \code{enm_cv}: a data.frame with one row per model,

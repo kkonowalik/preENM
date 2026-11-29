@@ -20,7 +20,10 @@ evaluate_models(
   boot_metrics = c("criteria", "all"),
   seed = NULL,
   data = NULL,
-  rescale = TRUE
+  rescale = TRUE,
+  data_type = c("background", "absence", "pseudo_absence"),
+  boot_blocks = NULL,
+  rank_by = c("compromise", "front")
 )
 }
 \arguments{
@@ -87,6 +90,24 @@ hold-out predictions.}
 message); see \code{\link[=extract_predictions]{extract_predictions()}}. Algorithms differ in their
 output scale, and MAE, bias, calibration and ensembles are only
 comparable on one scale.}
+
+\item{data_type}{What the zeros are: \code{"background"} (default; background
+points), \code{"absence"} (recorded absences) or \code{"pseudo_absence"}. It does
+not change the numbers; the printout says what the metrics mean for
+this kind of data, which matters most for MAE, bias and calibration.}
+
+\item{boot_blocks}{Block bootstrap for spatially clustered points: a
+block size in km (square blocks in an equal-area projection; needs
+\code{models}, \code{presence} and \code{absence}), or one block id per evaluation
+point, e.g. \code{attr(spatial_folds(...), "block")}. Whole blocks are
+resampled, so nearby points, which are not independent, move together
+and the intervals are wider and more honest. \code{NULL} (default)
+resamples single points.}
+
+\item{rank_by}{\code{"compromise"} (default): Pareto front, then bootstrap
+robustness, then the compromise distance to the ideal point.
+\code{"front"}: Pareto front (and bootstrap robustness) only; models of one
+front share a rank, and \code{distance} is reported but not used.}
 }
 \value{
 An object of class \code{enm_evaluation} (a data.frame) with one row per
@@ -146,14 +167,21 @@ Pareto front. It shows how robust the selection is: a model with
 \code{0.20} means it reached the front partly by chance.
 }
 
+Single points are resampled independently by default. Records are
+usually clustered, and nearby points are not independent, so this
+understates the uncertainty; \code{boot_blocks} resamples whole spatial
+blocks instead (a cluster bootstrap), which keeps the clustering in each
+resample.
+
 \strong{Assumptions and limits.} The default pair, AUC and MAE, agreed best
 with verification against independent distribution data in Konowalik &
 Nosol (2021); it is a default, not the best pair for every study, and any
 computed metrics can be used instead. With background points instead of
 absences, AUC measures discrimination of presences from the background,
 and MAE, bias and the calibration metrics do not measure the error of
-occurrence probabilities. The bootstrap resamples points independently,
-which understates the uncertainty when records are spatially clustered.
+occurrence probabilities; \code{data_type} puts this in the printout. Without
+\code{boot_blocks} the bootstrap resamples points independently, which
+understates the uncertainty when records are spatially clustered.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

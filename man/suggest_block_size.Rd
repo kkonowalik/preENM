@@ -10,7 +10,13 @@ suggest_block_size(
   max_km = NULL,
   n_bins = 30,
   sill_share = 0.95,
-  seed = 1
+  seed = 1,
+  points = NULL,
+  value = NULL,
+  transfer_km = NULL,
+  n_null = 19,
+  coords = NULL,
+  points_crs = "EPSG:4326"
 )
 }
 \arguments{
@@ -26,12 +32,28 @@ distance between sampled cells).}
 \item{sill_share}{Share of the variance that defines the range.}
 
 \item{seed}{Seed for the sample.}
+
+\item{points}{Optional records (data.frame with coordinates, CSV path,
+\code{sf} or \code{SpatVector}); at most 1000 are used (a random sample).}
+
+\item{value}{Optional name of a numeric column of \code{points}, e.g. model
+residuals, whose semivariogram range is reported instead of the
+clustering of the records.}
+
+\item{transfer_km}{Optional distance (km) over which the model will be
+transferred (e.g. from the calibration area to the projection area).}
+
+\item{n_null}{Number of random point sets for the clustering envelope.}
+
+\item{coords, points_crs}{Coordinate columns and CRS of \code{points}.}
 }
 \value{
-A \code{block_size} object: a list with \code{block_size_km} (the median
-range), \code{ranges} (one row per layer: \code{range_km}, \code{reached}) and
-\code{variogram} (the semivariance of each layer per distance class, in
-units of its variance).
+A \code{block_size} object: a list with \code{block_size_km} (the
+suggestion), \code{predictor_km} (the median range of the predictors),
+\code{distances} (one row per distance considered: \code{source}, \code{km}),
+\code{ranges} (one row per layer: \code{range_km}, \code{reached}) and \code{variogram}
+(the semivariance of each layer per distance class, in units of its
+variance).
 }
 \description{
 Suggests \code{block_size} for \code{\link[=spatial_folds]{spatial_folds()}} from the distance over which
@@ -52,6 +74,28 @@ is then reported). If the suggested size leaves too few blocks for the
 folds, blocks cannot be made independent in this area, and the largest
 size that still gives each fold enough records is the practical choice
 (see the warnings of \code{\link[=spatial_folds]{spatial_folds()}}).
+
+\strong{Three distances, not one.} The autocorrelation of the predictors is a
+starting point, but the records and the model's errors can be
+autocorrelated over other distances (dispersal limitation, history,
+biotic interactions, sampling), and the folds should also reflect the
+distance over which the model will be transferred. With \code{points} the
+function adds the scale of the records: without \code{value}, the largest
+distance up to which the records are more clustered than random points
+in the same area (the share of record pairs in each distance class is
+compared with the highest share among \code{n_null} sets of random points
+from the cells with values, as in a pair-correlation function); with \code{value} (e.g. model residuals at the
+points), the range of the semivariogram of that column. \code{transfer_km} is
+the distance you intend to transfer the model over. The suggested
+\code{block_size_km} is then the largest of the distances available, so that
+blocks are independent on every account; \code{predictor_km} keeps the
+range of the predictors alone.
+
+\strong{Status and limits.} The variogram range follows \code{blockCV} (Valavi et
+al. 2019); the comparison of three distances is preENM's, after the
+review of Roberts et al. (2017). The clustering scale depends on the
+area of the layers (random points are drawn there) and on sampling
+bias, which also clusters records.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

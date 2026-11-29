@@ -115,3 +115,57 @@ test_that("predictions on 0-100 and 0-1000 are rescaled per model", {
   expect_message(cv <- evaluate_cv(d), "b (0-100", fixed = TRUE)
   expect_lte(max(attr(cv, "runs")$MAE), 1)
 })
+
+test_that("the block bootstrap treats duplicated points as one", {
+  set.seed(3)
+  n1 <- 40
+  n0 <- 200
+  base <- data.frame(obs = rep(1:0, c(n1, n0)),
+                     A = c(stats::runif(n1, 0.3, 1), stats::runif(n0, 0, 0.7)),
+                     B = c(stats::runif(n1, 0.2, 1), stats::runif(n0, 0, 0.8)))
+  # every point ten times at the same place: no new information
+  dup <- base[rep(seq_len(nrow(base)), each = 10), ]
+  id <- rep(seq_len(nrow(base)), each = 10)
+  e_base <- evaluate_models(data = base, n_boot = 400, seed = 1)
+  e_pts <- evaluate_models(data = dup, n_boot = 400, seed = 1)
+  e_blk <- evaluate_models(data = dup, n_boot = 400, seed = 1,
+                           boot_blocks = id)
+  sd_of <- function(e) e$AUC_sd[match(c("A", "B"), e$model)]
+  # blocks recover the uncertainty of the original data ...
+  expect_equal(sd_of(e_blk), sd_of(e_base), tolerance = 0.25)
+  # ... the point bootstrap of the duplicates is about sqrt(10) too narrow
+  expect_lt(max(sd_of(e_pts) / sd_of(e_base)), 0.5)
+  expect_equal(attr(e_blk, "boot_blocks"), nrow(base))
+  expect_output(print(e_blk), "spatial blocks")
+  expect_output(print(e_pts), "use boot_blocks")
+  # a block size in km needs coordinates
+  expect_error(evaluate_models(data = base, n_boot = 10, boot_blocks = 50),
+               "coordinates")
+  expect_error(evaluate_models(data = base, n_boot = 10, boot_blocks = 1:3),
+               "one block id per")
+  expect_warning(evaluate_models(data = base, n_boot = 10,
+                                 boot_blocks = rep(1:5, length.out = 240)),
+                 "unreliable")
+})
+
+test_that("block size in km, data type and front-only ranking", {
+  sim <- simulate_enm_data(seed = 1)
+  e <- evaluate_models(sim$models, sim$presence, sim$absence, n_boot = 20,
+                       seed = 1, boot_blocks = 100)
+  expect_gt(attr(e, "boot_blocks"), 10)
+  expect_output(print(e), "background points")
+  ea <- evaluate_models(sim$models, sim$presence, sim$absence,
+                        data_type = "absence")
+  expect_output(print(ea), "recorded absences")
+  # without bootstrap, all models of the first front share rank 1
+  ef <- evaluate_models(sim$models, sim$presence, sim$absence,
+                        rank_by = "front")
+  expect_true(all(ef$rank[ef$pareto_front == 1] == 1))
+  expect_true(all(ef$rank[ef$pareto_front == 2] ==
+                    sum(ef$pareto_front == 1) + 1))
+  expect_output(print(ef), "share a rank")
+  ec <- evaluate_models(sim$models, sim$presence, sim$absence)
+  expect_equal(sort(ec$rank), seq_len(nrow(ec)))
+  # the numbers do not depend on data_type
+  expect_equal(ea$AUC, ec$AUC)
+})

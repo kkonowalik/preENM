@@ -4,15 +4,28 @@
 [![R-CMD-check](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-**`preENM`** is an independent framework for quality assessment, sensitivity analysis, and methodological validation throughout ecological niche and species distribution modelling workflows.
+**`preENM`** is a framework for data preparation, quality assessment,
+sensitivity analysis and evaluation throughout ecological niche and species
+distribution modelling (ENM/SDM). It covers every step before and after
+fitting, but never fits a model itself: it takes records, rasters and
+predictions from any software (biomod2, ENMeval, Maxent, tidymodels or your
+own code), so the same checks apply whatever algorithm you use.
 
-It offers such functions as point filtering, background point
-selection, environmental thinning, correlation analysis, model selection and more, organized into logical worflow.
+- **Before fitting:** clean and match the records, delimit the calibration
+  area, compute and compare predictors (climate, terrain, soil), correct
+  sampling bias, and check the design: niche truncation, collinearity,
+  grain, extrapolation.
+- **After fitting:** evaluate, validate and select models, combine them,
+  set thresholds and range metrics, separate the sources of uncertainty in
+  projections, compare niches and report (ODMAP).
+- **How sensitive is the result?** Most steps can be repeated under
+  alternative choices, such as several calibration areas, thinning
+  distances, background strategies, grains or threshold rules, to show
+  how much the conclusions depend on them.
 
-`preENM` covers the steps before and after fitting ecological niche models /
-species distribution models. It does not fit models itself, so it works
-alongside any modelling software: biomod2, ENMeval, Maxent, tidymodels or
-your own code.
+Every result is printed in plain words first, says when something cannot
+be judged, and states which limits come from the literature and which are
+rules of thumb.
 
 ## Installation
 
@@ -28,48 +41,58 @@ install.packages("ggrepel")   # optional: neater labels in plots
 
 ## The workflow at a glance
 
-The sections follow the order of a modelling project: prepare the records
-and the calibration area, prepare and choose the predictors, fit the models
-in the software of your choice, then evaluate, select and report. Every
-step can be used on its own.
+The sections follow the order of a modelling project. Sections 1 to 16
+come before fitting: clean the records, delimit the calibration area,
+prepare the predictors, correct sampling bias and check the design. Then fit
+the models in the software of your choice. Sections 17 to 28 come after:
+evaluate, validate and select the models, build maps, judge projections,
+compare niches and report. Subsections (e.g. 4.3) are steps of their
+section. Every step can also be used on its own.
 
-| | Section | Step | Functions |
+| Stage | Section | Step | Functions |
 |---|---|---|---|
-| Before | [1](#1-point-filtering) | **Name matching and point filtering** (especially GBIF) | `read_gbif()`, `match_names()`, `filter_occurrences()`, `filter_settings()`, `filter_layers()` |
-| Before | [2](#2-accessible-area-m) | **Accessible area (M)** | `linking_distance()`, `delimit_m()` (incl. spatially adaptive buffers and simulated dispersal), `m_scenarios()` (the default practice), `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()`, `crop_to_m()` |
-| Before | [3](#3-cutting-raster-files-to-m) | **Cutting raster files to M** | `crop_rasters()`, `crop_to_m()` |
-| Before | [4](#4-computing-derived-climate-terrain-and-soil-variables) | **Derived climate, terrain and soil variables** (indices of water balance, heat, cold, season and light, the 19 bioclim variables with the composite ones flagged and smooth substitutes; terrain indices from a DEM; SoilGrids soil layers for a region; present, future and past) | `download_chelsa_monthly()`, `download_chelsa_trace21k()`, `monthly_files()`, `climate_indices()`, `climate_index_names()`, `topo_indices()`, `download_soilgrids()` |
-| Before | [4](#which-climate-product-comparing-sources-before-choosing-one) | **Comparing climate products** at the records and across M (agreement, correlation, offset, distributions, collinearity structure, map of disagreement) | `climate_source_compare()`, `plot_climate_sources()`, `write_climate_sources()` |
-| Before | [5](#5-checks-before-modelling) | **Checks** (sample size, record years vs climate period) | `check_sample_size()`, `match_climate_period()` |
-| Before | [6](#6-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (replicate datasets jittered within each record's uncertainty) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
-| Before | [7](#7-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()` (with `data_type` per source), `thin_by_cell()`, `sample_background()` |
-| Before | [8](#8-environmental-thinning) | **Environmental thinning** (without truncating the niche) | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
-| Before | [9](#9-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = ...)`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()` |
-| Before | [10](#10-which-bias-correction-sensitivity-of-the-data-design) | **Bias-correction sensitivity** (thinning method and radius, background strategy and size: records kept, environmental coverage against random removal, spatial clustering, niche kept, background coverage and overlap) | `bias_sensitivity()`, `plot_bias_sensitivity()` |
-| Before | [11](#11-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation check** (is M large enough? is a nested model needed?) and **what to do about it** (extend M, donor regions, nested datasets) | `niche_truncation()`, `plot_niche_truncation()`, `niche_coverage()`, `plot_niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()`, `plot_truncation_remedy()`, `write_truncation_remedy()` |
-| Before | [12](#12-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** (across periods, scenarios and regions) | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
-| Before | [13](#13-are-the-selected-predictors-better-than-random-variables) | **Predictors against random variables** | `variable_relevance()`, `random_variables()`, `compare_to_random()` |
-| Before | [14](#14-does-the-design-depend-on-the-grain) | **Grain sensitivity** (records kept, records too uncertain, correlation structure and the selected variable set at coarser grains) | `grain_sensitivity()`, `plot_grain_sensitivity()`, `write_grain_sensitivity()` |
-| Before | [15](#15-mapping-where-a-projection-extrapolates) | **Extrapolation risk of projections** (ExDet, MOP; disappearing and new conditions) | `extrapolation_risk()`, `environment_shift()` |
-| Before | [16](#16-preparing-data-for-integrated-models) | **Data for integrated SDMs** (presence-only, presence-absence and count datasets in the input structure of intSDM, PointedSDMs or biomod2) | `merge_occurrences(data_type = )`, `export_integrated()`, `write_integrated()` |
-| After | [17](#17-model-evaluation-and-selection) | **Model evaluation and selection** | `evaluate_models()`, `evaluate_cv()`, `suggest_block_size()`, `spatial_folds()`, `select_models()`, `plot_pareto()`, `plot_selection()`, `plot_models()` |
-| After | [17](#calibration-can-the-predictions-be-read-as-probabilities) | **Calibration** (reliability diagram, calibration slope and intercept, Brier decomposition) | `calibration_curve()`, `brier_decompose()`, `brier_score()`, `plot_calibration()` |
-| After | [17](#the-boyce-index-with-few-presences) | **Boyce index with few presences** (smoothed P/E curve, bootstrap interval) | `boyce_index(smooth = , n_boot = )`, `plot_boyce()` |
-| After | [17](#response-curves-are-they-ecologically-plausible) | **Plausibility of response curves** (shape, turning points, rising edges, agreement with records) | `response_check()`, `plot_response_check()` |
-| After | [20](#prediction-scales-0-1-0-100-0-1000) | **Prediction scales** checked per model, 0-100 and 0-1000 rescaled to 0-1 | `rescale = TRUE` in `evaluate_models()`, `ensemble_models()`, ... |
-| After | [21](#21-how-the-selection-works) | **How the selection works** (Pareto front, compromise distance, bootstrap robustness) | `pareto_rank()` |
-| After | [22](#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing cross-validation folds** (leakage, spatial and environmental separation, spatial sorting bias), environmental folds | `fold_report()`, `plot_folds()`, `environmental_folds()`, `spatial_sorting_bias()` |
-| After | [22](#fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | `temporal_validation()`, `download_neotoma()`, `neotoma_records()`, `calibrate_radiocarbon()`, `fossil_site_bins()`, `site_bin_slices()` |
-| After | [22](#ensembles-and-disagreement) | **Ensemble of the selected models and the disagreement between them** | `ensemble_models()`, `plot_ensemble()` |
-| After | [22](#thresholds-how-much-does-the-mapped-range-depend-on-the-rule) | **Thresholds under several rules** and the cells on which they agree | `thresholds()`, `threshold_agreement()`, `plot_thresholds()` |
-| After | [23](#23-range-metrics-for-conservation-assessment) | **Range metrics** (EOO, AOO, locations, patches, fragmentation) under each threshold rule, change between projections, IUCN thresholds | `range_metrics()`, `plot_range_metrics()`, `write_range_metrics()` |
-| After | [24](#24-testing-the-models-against-sampling-bias) | **Significance against sampling bias** | `null_model_test()` |
-| After | [25](#25-is-a-projected-change-driven-by-the-data-or-by-the-study-design) | **Design bias of projections** (models of random points, with the sampling bias of the records) | `null_occurrences()`, `transfer_bias_test()`, `plot_transfer_bias()` |
-| After | [26](#26-which-source-of-uncertainty-dominates-a-set-of-projections) | **Partitioning projection uncertainty** (GCM, scenario, algorithm, run; dominant source per cell) | `partition_uncertainty()`, `plot_partition()` |
-| After | [26](#spread-due-to-coordinate-error) | **Spread due to coordinate error** (models fitted to jittered replicates), compared with the disagreement between models | `coordinate_spread()`, `plot_coordinate_spread()` |
-| After | [27](#27-where-are-the-data-too-sparse-to-trust-a-prediction) | **Maps of biogeographical ignorance** from recording effort, joint map with suitability | `ignorance_map()`, `record_ignorance()`, `taxon_complexity()`, `plot_ignorance()` |
-| After | [28](#28-how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes (D, I, breadth, expansion/unfilling, equivalency and similarity tests) and its sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
-| After | [29](#29-reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | `odmap_table()` |
+| **Before fitting** | | | |
+| Records | [1](#1-point-filtering) | **Name matching and point filtering** (especially GBIF) | `read_gbif()`, `match_names()`, `filter_occurrences()`, `filter_settings()`, `filter_layers()` |
+| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive or simulated; several compared as a matter of course | `linking_distance()`, `delimit_m()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
+| Area | [3](#3-cutting-raster-files-to-m) | **Cutting raster files to M** | `crop_rasters()`, `crop_to_m()` |
+| Predictors | [4.1](#41-climate-indices-from-monthly-data) | **Climate indices** from monthly climatologies (water balance, heat, cold, season, light, bioclim; present, future and past) | `download_chelsa_monthly()`, `download_chelsa_trace21k()`, `monthly_files()`, `climate_indices()`, `climate_index_names()` |
+| Predictors | [4.2](#42-composite-bioclimatic-variables-and-smooth-substitutes) | **Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes | `climate_index_names(flagged = )`, `climate_indices()` |
+| Predictors | [4.3](#43-which-climate-product-comparing-sources-before-choosing-one) | **Comparing climate products** at the records and across M (agreement, offset, collinearity, map of disagreement) | `climate_source_compare()`, `plot_climate_sources()`, `write_climate_sources()` |
+| Predictors | [4.4](#44-terrain-variables) | **Terrain variables** from a DEM (slope, aspect, TRI, TPI and DEV at several radii, TWI, heat load) | `topo_indices()` |
+| Predictors | [4.5](#45-soil-variables) | **Soil variables** from SoilGrids for a region and depth | `download_soilgrids()` |
+| Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
+| Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
+| Sampling bias | [7](#7-environmental-thinning) | **Environmental thinning** (without truncating the niche) | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
+| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()` |
+| Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Bias-correction sensitivity**: thinning and background choices compared | `bias_sensitivity()`, `plot_bias_sensitivity()` |
+| Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
+| Design checks | [11](#11-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
+| Design checks | [12](#12-are-the-selected-predictors-better-than-random-variables) | **Predictors against random variables** | `variable_relevance()`, `random_variables()`, `compare_to_random()` |
+| Design checks | [13](#13-does-the-design-depend-on-the-grain) | **Grain sensitivity** of records, uncertainty, correlation and the selected variables | `grain_sensitivity()`, `plot_grain_sensitivity()`, `write_grain_sensitivity()` |
+| Design checks | [14](#14-mapping-where-a-projection-extrapolates) | **Extrapolation risk of projections** (ExDet, MOP; disappearing and new conditions) | `extrapolation_risk()`, `environment_shift()` |
+| Design checks | [15](#15-final-checks-sample-size-and-climate-period) | **Final checks**: sample size, record years against the climate period | `check_sample_size()`, `match_climate_period()` |
+| Export | [16](#16-preparing-data-for-integrated-models) | **Data for integrated SDMs** (presence-only, presence-absence and counts for intSDM, PointedSDMs or biomod2) | `merge_occurrences(data_type = )`, `export_integrated()`, `write_integrated()` |
+| **After fitting** | | | |
+| Evaluation | [17](#17-evaluating-and-selecting-models) | **Evaluating and selecting models**: any metrics, Pareto front or minimum values, bootstrap | `evaluate_models()`, `select_models()`, `plot_pareto()`, `plot_selection()` |
+| Evaluation | [17.3](#173-prediction-scales-0-1-0-100-0-1000) | **Prediction scales** checked per model; 0-100 and 0-1000 rescaled to 0-1 | `rescale = TRUE` in `evaluate_models()`, `ensemble_models()`, ... |
+| Evaluation | [17.5](#175-how-the-selection-works) | **How the selection works** (Pareto front, compromise distance, bootstrap robustness) | `pareto_rank()` |
+| Evaluation | [17.6](#176-plotting-any-metrics-zoom-and-3-d) | **Plotting any metrics**, zoom on the best models, 3-D | `plot_models()`, `plot(sel)` |
+| Evaluation | [18.1](#181-calibration-can-the-predictions-be-read-as-probabilities) | **Calibration** (reliability diagram, calibration slope and intercept, Brier decomposition) | `calibration_curve()`, `brier_decompose()`, `brier_score()`, `plot_calibration()` |
+| Evaluation | [18.2](#182-the-boyce-index-with-few-presences) | **Boyce index with few presences** (smoothed P/E curve, bootstrap interval) | `boyce_index(smooth = , n_boot = )`, `plot_boyce()` |
+| Evaluation | [18.3](#183-response-curves-are-they-ecologically-plausible) | **Plausibility of response curves** | `response_check()`, `plot_response_check()` |
+| Validation | [19](#19-cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, hold-out metrics | `suggest_block_size()`, `spatial_folds()`, `environmental_folds()`, `evaluate_cv()` |
+| Validation | [19.1](#191-auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing the folds** (leakage, separation, spatial sorting bias) | `fold_report()`, `plot_folds()`, `spatial_sorting_bias()` |
+| Validation | [19.2](#192-fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | `temporal_validation()`, `download_neotoma()`, `neotoma_records()`, `calibrate_radiocarbon()`, `fossil_site_bins()`, `site_bin_slices()` |
+| Validation | [20](#20-testing-the-models-against-sampling-bias) | **Significance against sampling bias** | `null_model_test()` |
+| Maps | [21](#21-ensembles-and-disagreement) | **Ensemble** of the selected models and the disagreement between them | `ensemble_models()`, `plot_ensemble()` |
+| Maps | [22](#22-thresholds-how-much-does-the-mapped-range-depend-on-the-rule) | **Thresholds under several rules** and the cells on which they agree | `thresholds()`, `threshold_agreement()`, `plot_thresholds()` |
+| Maps | [23](#23-range-metrics-for-conservation-assessment) | **Range metrics** (EOO, AOO, locations, fragmentation) per threshold rule, change, IUCN thresholds | `range_metrics()`, `plot_range_metrics()`, `write_range_metrics()` |
+| Projections | [24](#24-is-a-projected-change-driven-by-the-data-or-by-the-study-design) | **Design bias of projections** (models of random points with the records' sampling bias) | `null_occurrences()`, `transfer_bias_test()`, `plot_transfer_bias()` |
+| Projections | [25](#25-which-source-of-uncertainty-dominates-a-set-of-projections) | **Partitioning projection uncertainty** (GCM, scenario, algorithm, run) | `partition_uncertainty()`, `plot_partition()` |
+| Projections | [25.1](#251-spread-due-to-coordinate-error) | **Spread due to coordinate error**, compared with the disagreement between models | `coordinate_spread()`, `plot_coordinate_spread()` |
+| Projections | [26](#26-where-are-the-data-too-sparse-to-trust-a-prediction) | **Maps of biogeographical ignorance** from recording effort, joint map with suitability | `ignorance_map()`, `record_ignorance()`, `taxon_complexity()`, `plot_ignorance()` |
+| Comparison | [27](#27-how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
+| Reporting | [28](#28-reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | `odmap_table()` |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.
@@ -358,7 +381,15 @@ up to 0.95 deg C. `crop_rasters()` keeps the raw values, the data type, the
 scale/offset and NoData, on exactly the input grid (nothing is resampled). For
 a single raster in memory, `crop_to_m()` is enough.
 
-### 4. Computing derived climate, terrain and soil variables
+### 4. Predictors: climate, terrain and soil
+
+Three kinds of predictors are prepared here: climate indices from monthly
+climatologies (4.1 to 4.3), terrain indices from an elevation model (4.4)
+and soil layers from SoilGrids (4.5). All are listed, with their meanings,
+units and sources, by `climate_index_names(table = TRUE)`, and enter
+variable selection ([section 11](#11-selecting-predictor-variables-across-periods-and-regions)) like any other layer.
+
+#### 4.1 Climate indices from monthly data
 
 Bioclimatic variables describe temperature and precipitation, but not the
 water balance, the heat and cold stress, the length of the season or the
@@ -402,7 +433,7 @@ are not needed.
 | `days_to_solstice` | light | days from the start of the growing season to the summer solstice (negative = it starts later) | days | share of the season on lengthening days: phenological timing, species whose flowering is triggered before the solstice | this package; Körner & Basler 2010 |
 
 ⚑ = flagged as a composite variable (see
-[below](#composite-bioclimatic-variables-and-smooth-substitutes)); flagged
+[4.2 below](#42-composite-bioclimatic-variables-and-smooth-substitutes)); flagged
 variables are left out by default.
 
 "Useful for" gives examples of the questions an index was made for or is
@@ -445,114 +476,6 @@ mean day length and the hours of daylight of the season (`daylength_gs`,
 (bud burst and bud set of trees, flowering of long-day plants, diapause of
 insects), and can be useful outside niche modelling, e.g. in phenology or
 growth models.
-
-#### Composite bioclimatic variables and smooth substitutes
-
-bio8 (mean temperature of the wettest quarter), bio9 (of the driest
-quarter), bio18 (precipitation of the warmest quarter) and bio19 (of the
-coldest quarter) combine temperature and precipitation over a quarter
-that is chosen anew in every cell. Where two quarters are nearly equally
-wet or warm, neighbouring cells pick different quarters, and the variable
-jumps by many degrees or hundreds of millimetres along a line that has no
-climatic meaning (Booth 2022, *Austral Ecology* 47, 1506–1514). The
-artefacts are regional, often in equatorial and bimodal-rainfall areas,
-and Booth advises to check the maps of the study area before use rather
-than drop the variables everywhere. preENM's `sri` (bio18 / bio12) and
-`synchronicity` (based on the months of the maxima) share the problem.
-
-These six variables carry a flag in `climate_index_names(table = TRUE)`.
-`climate_index_names()` leaves them out unless `flagged = TRUE`, with a
-message the first time; `climate_indices()` computes them when asked by
-name, with a message; and `select_variables()` warns when a top-ranked
-set contains one (it recognises the usual layer names, e.g.
-`wc2.1_30s_bio_18` or `CHELSA_bio8_1981-2010_V.2.1`).
-
-As substitutes, `t_wet`, `t_dry`, `p_warm` and `p_cold` keep the
-contrast of the four variables without choosing a quarter: every month
-counts, weighted by how wet, dry, warm or cold it is. They change smoothly
-where the quarters switch, so they can replace bio8, bio9, bio18 (and
-`sri`) and bio19 in a model. They are our construction after Booth's
-suggestions, not variables from the literature.
-
-```r
-ci <- climate_indices(tmax, tmin, prec, indices = c("season", "bioclim"))
-# flagged variables only on request (then check their maps)
-climate_indices(tmax, tmin, prec, indices = c("bio8", "bio18"))
-```
-
-#### Terrain variables
-
-At fine grain, terrain shapes the microclimate, moisture and soils that
-climate grids miss; for plants, especially in mountains, terrain and
-remote-sensing variables add to climate (Schwager & Berg 2021, *Basic and
-Applied Ecology* 54, 1–13). `topo_indices()` derives them from an
-elevation raster. They form the `terrain` group of
-`climate_index_names(table = TRUE)`, so `climate_index_names("terrain")` lists them
-and the layers join any predictor stack for `sample_environment()` and
-`select_variables()`.
-
-| Index | Meaning | Unit | Source |
-|---|---|---|---|
-| `slope` | steepest gradient | degrees | Horn 1981 |
-| `northness`, `eastness` | cos / sin of aspect × sin of slope: 0 on flat ground | −1 to 1 | after Guisan et al. 1999 |
-| `tri` | terrain ruggedness: root of the summed squared differences to the 8 neighbours | m | Riley et al. 1999 |
-| `tpi_<r>` | topographic position: elevation minus the mean within radius `r` (one layer per radius); + ridges, − valleys | m | Weiss 2001 |
-| `dev_<r>` | deviation from mean elevation: TPI / SD of elevation in the same window, comparable between hills and mountains | – | De Reu et al. 2013 |
-| `twi` | topographic wetness index ln(a / tan β) with D8 flow accumulation | – | Beven & Kirkby 1979 |
-| `hli` | heat load: potential annual direct radiation from slope, aspect and latitude | MJ cm⁻² yr⁻¹ | McCune & Keon 2002 |
-
-```r
-ti <- topo_indices(dem, radius = c(0.5, 2, 5), radius_unit = "km",
-                   path = "terrain", prefix = "DEM_")
-```
-
-Compared with `terra::terrain()`, `topo_indices()` adds:
-- TPI at several radii, in cells or km, with round windows on
-  longitude/latitude grids;
-- its scale-free form, DEV;
-- a TWI whose upslope area is summed from true cell areas, so it is
-  correct on longitude/latitude grids;
-- an HLI that uses each cell's latitude and folds aspect by hemisphere,
-  so south-west slopes are warmest in the north and north-west slopes in
-  the south.
-
-The TWI needs the whole DEM in memory, so it stops above `max_cells`
-(clip or aggregate the DEM first). The other indices are computed in
-blocks and can be written straight to disk.
-
-#### Soil variables
-
-Soil is missing from climate grids, yet for plants it can matter as much
-as topography: in-situ soil chemistry (B-horizon C:N, exchangeable
-calcium) predicted forest understorey plants as well as topographic
-variables did (Roe et al. 2022, *Journal of Biogeography* 49, 753–766).
-`download_soilgrids()` fetches the mapped counterparts from SoilGrids 2.0
-(Poggio et al. 2021, about 250 m): pH, organic carbon, nitrogen, CEC,
-clay, sand and silt by default, plus bulk density, coarse fragments and
-organic carbon density on request. It adds the C:N ratio and the depth to
-bedrock from SoilGrids 2017 (Shangguan et al. 2017; not mapped in
-SoilGrids 2.0). As with the CHELSA download, only your region is read from
-the global files. Values are converted to the usual units (pH, g/kg, %,
-cmol(c)/kg).
-
-```r
-# top 5 cm (the default), on its own 250 m grid
-soil <- download_soilgrids("soil", extent = c(5, 30, 45, 56))
-# 5-15 cm, warped onto the climate grid (averaging the 250 m cells)
-soil <- download_soilgrids("soil", depth = "5-15cm",
-                           template = "chelsa/CHELSA_bio1_1981-2010_V.2.1.tif")
-climate_index_names("soil", table = TRUE)   # meanings, units, sources
-```
-
-SoilGrids maps six depth intervals: 0–5, 5–15, 15–30, 30–60, 60–100 and
-100–200 cm. The top one or two suit most plants. The layers are
-themselves predictions with large uncertainty where soil profiles are
-few: download `stat = "Q0.05"` and `"Q0.95"`, or `"uncertainty"`, to see
-where. Exchangeable cations, the strongest soil predictors in Roe et al.,
-are not mapped, and pH is a poor indicator of fertility in acidic soils,
-so C:N and CEC are worth keeping alongside it. If the server cannot be
-reached, the function stops with an explanation; layers already
-downloaded are kept, and an interrupted run continues where it stopped.
 
 **1. Get the monthly files.** They can be downloaded automatically from
 CHELSA V2.1 (no account needed). With `extent`, only your region is read
@@ -647,7 +570,41 @@ with extraterrestrial radiation Ra (MJ m⁻² day⁻¹) from latitude and the
 mid-month day (FAO-56 eq. 21; 0.408 converts it to mm of water); summer
 quarters are any three consecutive months, including December–February.
 
-#### Which climate product? Comparing sources before choosing one
+#### 4.2 Composite bioclimatic variables and smooth substitutes
+
+bio8 (mean temperature of the wettest quarter), bio9 (of the driest
+quarter), bio18 (precipitation of the warmest quarter) and bio19 (of the
+coldest quarter) combine temperature and precipitation over a quarter
+that is chosen anew in every cell. Where two quarters are nearly equally
+wet or warm, neighbouring cells pick different quarters, and the variable
+jumps by many degrees or hundreds of millimetres along a line that has no
+climatic meaning (Booth 2022, *Austral Ecology* 47, 1506–1514). The
+artefacts are regional, often in equatorial and bimodal-rainfall areas,
+and Booth advises to check the maps of the study area before use rather
+than drop the variables everywhere. preENM's `sri` (bio18 / bio12) and
+`synchronicity` (based on the months of the maxima) share the problem.
+
+These six variables carry a flag in `climate_index_names(table = TRUE)`.
+`climate_index_names()` leaves them out unless `flagged = TRUE`, with a
+message the first time; `climate_indices()` computes them when asked by
+name, with a message; and `select_variables()` warns when a top-ranked
+set contains one (it recognises the usual layer names, e.g.
+`wc2.1_30s_bio_18` or `CHELSA_bio8_1981-2010_V.2.1`).
+
+As substitutes, `t_wet`, `t_dry`, `p_warm` and `p_cold` keep the
+contrast of the four variables without choosing a quarter: every month
+counts, weighted by how wet, dry, warm or cold it is. They change smoothly
+where the quarters switch, so they can replace bio8, bio9, bio18 (and
+`sri`) and bio19 in a model. They are our construction after Booth's
+suggestions, not variables from the literature.
+
+```r
+ci <- climate_indices(tmax, tmin, prec, indices = c("season", "bioclim"))
+# flagged variables only on request (then check their maps)
+climate_indices(tmax, tmin, prec, indices = c("bio8", "bio18"))
+```
+
+#### 4.3 Which climate product? Comparing sources before choosing one
 
 WorldClim, CHELSA, regional atlases and reanalyses differ, most where
 stations are sparse. Models fitted with different products differ too,
@@ -692,20 +649,81 @@ variable if others carry the same information. An offset of more than
 
 ![Disagreement between two climate products](man/figures/climate_sources.png)
 
-### 5. Checks before modelling
+#### 4.4 Terrain variables
+
+At fine grain, terrain shapes the microclimate, moisture and soils that
+climate grids miss; for plants, especially in mountains, terrain and
+remote-sensing variables add to climate (Schwager & Berg 2021, *Basic and
+Applied Ecology* 54, 1–13). `topo_indices()` derives them from an
+elevation raster. They form the `terrain` group of
+`climate_index_names(table = TRUE)`, so `climate_index_names("terrain")` lists them
+and the layers join any predictor stack for `sample_environment()` and
+`select_variables()`.
+
+| Index | Meaning | Unit | Source |
+|---|---|---|---|
+| `slope` | steepest gradient | degrees | Horn 1981 |
+| `northness`, `eastness` | cos / sin of aspect × sin of slope: 0 on flat ground | −1 to 1 | after Guisan et al. 1999 |
+| `tri` | terrain ruggedness: root of the summed squared differences to the 8 neighbours | m | Riley et al. 1999 |
+| `tpi_<r>` | topographic position: elevation minus the mean within radius `r` (one layer per radius); + ridges, − valleys | m | Weiss 2001 |
+| `dev_<r>` | deviation from mean elevation: TPI / SD of elevation in the same window, comparable between hills and mountains | – | De Reu et al. 2013 |
+| `twi` | topographic wetness index ln(a / tan β) with D8 flow accumulation | – | Beven & Kirkby 1979 |
+| `hli` | heat load: potential annual direct radiation from slope, aspect and latitude | MJ cm⁻² yr⁻¹ | McCune & Keon 2002 |
 
 ```r
-check_sample_size(occ_thinned, env, k = 5)       # enough records? per predictor? per fold?
-occ <- match_climate_period(occ, c(1981, 2010))  # records from the period of the climate data?
+ti <- topo_indices(dem, radius = c(0.5, 2, 5), radius_unit = "km",
+                   path = "terrain", prefix = "DEM_")
 ```
 
-`check_sample_size()` counts occupied cells and compares them with the
-minimum numbers of van Proosdij et al. (2016; 14 for narrow-ranged, 25 for
-widespread species), with 10 records per predictor and with 5 per fold.
-`match_climate_period()` adds `period_match` (`within`, `before`, `after`,
-`unknown`) and `years_outside`, and prints the counts.
+Compared with `terra::terrain()`, `topo_indices()` adds:
+- TPI at several radii, in cells or km, with round windows on
+  longitude/latitude grids;
+- its scale-free form, DEV;
+- a TWI whose upslope area is summed from true cell areas, so it is
+  correct on longitude/latitude grids;
+- an HLI that uses each cell's latitude and folds aspect by hemisphere,
+  so south-west slopes are warmest in the north and north-west slopes in
+  the south.
 
-### 6. Imprecise records: keep, propagate or drop
+The TWI needs the whole DEM in memory, so it stops above `max_cells`
+(clip or aggregate the DEM first). The other indices are computed in
+blocks and can be written straight to disk.
+
+#### 4.5 Soil variables
+
+Soil is missing from climate grids, yet for plants it can matter as much
+as topography: in-situ soil chemistry (B-horizon C:N, exchangeable
+calcium) predicted forest understorey plants as well as topographic
+variables did (Roe et al. 2022, *Journal of Biogeography* 49, 753–766).
+`download_soilgrids()` fetches the mapped counterparts from SoilGrids 2.0
+(Poggio et al. 2021, about 250 m): pH, organic carbon, nitrogen, CEC,
+clay, sand and silt by default, plus bulk density, coarse fragments and
+organic carbon density on request. It adds the C:N ratio and the depth to
+bedrock from SoilGrids 2017 (Shangguan et al. 2017; not mapped in
+SoilGrids 2.0). As with the CHELSA download, only your region is read from
+the global files. Values are converted to the usual units (pH, g/kg, %,
+cmol(c)/kg).
+
+```r
+# top 5 cm (the default), on its own 250 m grid
+soil <- download_soilgrids("soil", extent = c(5, 30, 45, 56))
+# 5-15 cm, warped onto the climate grid (averaging the 250 m cells)
+soil <- download_soilgrids("soil", depth = "5-15cm",
+                           template = "chelsa/CHELSA_bio1_1981-2010_V.2.1.tif")
+climate_index_names("soil", table = TRUE)   # meanings, units, sources
+```
+
+SoilGrids maps six depth intervals: 0–5, 5–15, 15–30, 30–60, 60–100 and
+100–200 cm. The top one or two suit most plants. The layers are
+themselves predictions with large uncertainty where soil profiles are
+few: download `stat = "Q0.05"` and `"Q0.95"`, or `"uncertainty"`, to see
+where. Exchangeable cations, the strongest soil predictors in Roe et al.,
+are not mapped, and pH is a poor indicator of fertility in acidic soils,
+so C:N and CEC are worth keeping alongside it. If the server cannot be
+reached, the function stops with an explanation; layers already
+downloaded are kept, and an interrupted run continues where it stopped.
+
+### 5. Imprecise records: keep, propagate or drop
 
 Records are usually dropped above a fixed coordinate uncertainty, e.g.
 1 km. That discards many usable records, often the older ones and those
@@ -765,12 +783,12 @@ do, the replicates are environmentally the same dataset and propagating is
 not worth the model runs. `propagate = "variable"` moves only the records
 that `uncertainty_environment()` marks as `"propagate"`, keeping the others
 where they are. After modelling, `coordinate_spread()` turns the replicate
-predictions into the spread due to coordinate error (section 26 below).
+predictions into the spread due to coordinate error ([section 25.1](#251-spread-due-to-coordinate-error) below).
 Coordinates can also be optimised within the radius against model
 performance (Wu et al. 2026, *Environmental Modelling & Software* 204,
 107096); that needs the model and is left to the modelling software.
 
-### 7. One point per raster cell and background points
+### 6. One point per raster cell and background points
 
 After filtering, merge your sources, keep one record per cell of the
 predictor rasters, and draw background points from the same grid:
@@ -799,7 +817,7 @@ rasters, or in cells where any layer has no value, are dropped.
 `sample_background()` draws only from cells where all layers have values, one
 point per cell, with an independent, reproducible seed for each set.
 
-### 8. Environmental thinning
+### 7. Environmental thinning
 
 One record per cell still leaves densely sampled regions (e.g. typically Western Europe, North America etc.) over-represented in environmental space. `thin_environment()`
 evens out that density without choosing a target number and without
@@ -842,7 +860,7 @@ after, how far removed records are from kept ones, and how the number of
 occupied bins changes with the bin width. Pass `template = th` to thin a
 subset (e.g. one lineage) in exactly the same space.
 
-### 9. Background strategies and recording effort
+### 8. Background strategies and recording effort
 
 `sample_background(method = ...)` offers six ways to draw background
 points (each with `n_sets` reproducible sets):
@@ -967,9 +985,9 @@ in simulations the most accurate current predictions came from about
 number mattered little for projections to future climates
 (Rausell-Moreno et al. 2025, *Ecological Modelling* 507, 111177).
 
-### 10. Which bias correction? Sensitivity of the data design
+### 9. Which bias correction? Sensitivity of the data design
 
-Sections 7 to 9 offer several corrections of sampling bias, and none can
+Sections 6 to 8 offer several corrections of sampling bias, and none can
 be chosen from first principles: there is no optimal spatial filtering
 distance (Lamboley & Fourcade 2024, *Journal of Biogeography* 51,
 1783-1794), thinned records often did no better than the same number of
@@ -1011,7 +1029,7 @@ the records. The printout names the choices that change the design most
 and those that barely matter, and the thinning designs that leave the niche
 intact.
 
-### 11. Checking that the niche is not truncated by M
+### 10. Checking that the niche is not truncated by M
 
 A model learns only the part of a species' response that the calibration
 area contains. If the records are still frequent where the conditions of M
@@ -1206,7 +1224,7 @@ plot_truncation_remedy(rem)          # M, the extension, the donor regions
 write_truncation_remedy(rem, "nested")   # parent/child CSV, extents, README
 ```
 
-### 12. Selecting predictor variables across periods and regions
+### 11. Selecting predictor variables across periods and regions
 
 Collinearity between predictors can change through time. A set that is
 uncorrelated today may be collinear at the Last Glacial Maximum or in 2070,
@@ -1389,7 +1407,7 @@ then enters the screen, and `novelty` reports the worst one.
 The figures above use simulated climate (thirteen layers in five groups
 of collinear variables, three periods, six regions).
 
-### 13. Are the selected predictors better than random variables?
+### 12. Are the selected predictors better than random variables?
 
 A set of uncorrelated predictors can still hold layers that mean nothing to
 the species. The test of Konowalik (2022) answers this by modelling the
@@ -1470,7 +1488,7 @@ those, make new random variables, fit again, and repeat until every
 predictor is kept, because importance is shared among predictors and
 changes when one is removed.
 
-### 14. Does the design depend on the grain?
+### 13. Does the design depend on the grain?
 
 The grain (cell size) of a model is usually whatever resolution the rasters
 happen to have, yet spatial scale and resolution can change the
@@ -1483,12 +1501,12 @@ grains and reports how the design changes. At each grain it:
 1. aggregates the layers on disk with GDAL, one grain at a time (as
    `crop_rasters()` does), to the mean of the native cells, in floating
    point so that averages of integer layers are not rounded;
-2. keeps one record per cell (`thin_by_cell()`, section 7) and thins the
-   records in environmental space (`thin_environment()`, section 8);
+2. keeps one record per cell (`thin_by_cell()`, [section 6](#6-one-point-per-raster-cell-and-background-points)) and thins the
+   records in environmental space (`thin_environment()`, [section 7](#7-environmental-thinning));
 3. counts the records whose coordinate uncertainty spans too much of the
-   niche at that grain (`uncertainty_environment()`, section 6);
+   niche at that grain (`uncertainty_environment()`, [section 5](#5-imprecise-records-keep-propagate-or-drop));
 4. samples the layers and runs the variable selection
-   (`sample_environment()`, `select_variables()`, section 12).
+   (`sample_environment()`, `select_variables()`, [section 11](#11-selecting-predictor-variables-across-periods-and-regions)).
 
 ```r
 g <- grain_sensitivity(records, list(present = now, LGM = lgm),
@@ -1518,7 +1536,7 @@ responds) and the data (the positional accuracy of the records); the stable
 range is the room within which to make it. Treat "stable" (by default the
 same set) as a rule of thumb, not a published limit.
 
-### 15. Mapping where a projection extrapolates
+### 14. Mapping where a projection extrapolates
 
 `niche_truncation()` answers per variable; `extrapolation_risk()` maps it,
 so that predictions in novel conditions can be masked or read with care:
@@ -1554,7 +1572,20 @@ environment_shift(env_m, list(period_2 = env_p2, period_3 = env_p3))
 The disappearing share matters as much as the new one: a model can only
 call suitable what it saw during training, so when present conditions
 disappear, most methods predict a decline for *any* species
-([section 25](#25-is-a-projected-change-driven-by-the-data-or-by-the-study-design)).
+([section 24](#24-is-a-projected-change-driven-by-the-data-or-by-the-study-design)).
+
+### 15. Final checks: sample size and climate period
+
+```r
+check_sample_size(occ_thinned, env, k = 5)       # enough records? per predictor? per fold?
+occ <- match_climate_period(occ, c(1981, 2010))  # records from the period of the climate data?
+```
+
+`check_sample_size()` counts occupied cells and compares them with the
+minimum numbers of van Proosdij et al. (2016; 14 for narrow-ranged, 25 for
+widespread species), with 10 records per predictor and with 5 per fold.
+`match_climate_period()` adds `period_match` (`within`, `before`, `after`,
+`unknown`) and `years_outside`, and prints the counts.
 
 ### 16. Preparing data for integrated models
 
@@ -1623,7 +1654,7 @@ absence and an opportunistic presence in one cell are both information.
 
 Fit your models with any software, then evaluate, select and report them.
 
-### 17. Model evaluation and selection
+### 17. Evaluating and selecting models
 
 The model-selection tools implement the approach of:
 
@@ -1636,7 +1667,7 @@ One finding of the paper was that **AUC and MAE used together** are a reliable
 way to compare models (Figure 6 in the paper). AUC measures how well a model
 *ranks* presences above absences. MAE measures how *close* the predicted
 suitability values are to what was observed. A model can have an excellent
-AUC and still be badly calibrated, and MAE reveals this (see section 18 as well).
+AUC and still be badly calibrated, and MAE reveals this (see [section 18.1](#181-calibration-can-the-predictions-be-read-as-probabilities)).
 
 On top of this, the package offers:
 
@@ -1652,7 +1683,235 @@ On top of this, the package offers:
 - a **check of the response curves** for ecological plausibility;
 - ready-to-publish `ggplot2` figures.
 
-#### Calibration: can the predictions be read as probabilities?
+#### 17.1 Quick start with example data
+
+```r
+library(preENM)
+
+sim <- simulate_enm_data(seed = 1)          # 7 example "models" + points
+res <- evaluate_models(sim$models, sim$presence, sim$absence,
+                       n_boot = 500, seed = 1)
+res
+plot_pareto(res)
+plot_pareto(res, zoom = TRUE)               # zoom in on the best models
+```
+
+```
+ENM evaluation: 7 model(s), 100 presence and 300 absence/background points
+Bootstrap: 500 resamples, 95% percentile intervals
+Criteria: AUC (higher is better), MAE (lower is better)
+Pareto front (best trade-offs): Maxent_LQ, GLM, Maxent_H_rm4
+
+ rank        model   AUC AUC_lower AUC_upper   MAE MAE_lower MAE_upper   bias   TSS  Boyce pareto_front p_pareto distance
+    1    Maxent_LQ 0.980     0.967     0.990 0.164     0.143     0.185 -0.109 0.850  0.908            1    1.000    0.001
+    2          GLM 0.981     0.969     0.991 0.316     0.296     0.336 -0.290 0.883  0.911            1    0.386    0.234
+    3 Maxent_H_rm4 0.980     0.968     0.990 0.247     0.231     0.264 -0.146 0.857  0.961            1    0.344    0.128
+    4 RandomForest 0.978     0.964     0.989 0.204     0.193     0.216  0.027 0.877  0.941            2    0.352    0.062
+    5          GBM 0.968     0.951     0.982 0.239     0.218     0.259 -0.162 0.820  0.978            3    0.028    0.116
+    6      BIOCLIM 0.821     0.777     0.863 0.623     0.610     0.637 -0.604 0.587  0.830            4    0.000    0.739
+    7       Random 0.457     0.396     0.523 0.522     0.495     0.549 -0.261 0.033 -0.263            4    0.000    0.896
+```
+
+In the plots, axes are oriented so that **better models are top-right**: the
+MAE axis is reversed because lower MAE is better.
+
+![All models](man/figures/pareto_example.png)
+![Zoomed on the best models](man/figures/pareto_zoom.png)
+
+In the zoomed plot, the top five models have overlapping AUC intervals, so
+AUC alone cannot separate them. MAE can. `Maxent_LQ` is on the Pareto front in
+100% of bootstrap resamples, which makes it a robust choice. `GLM`,
+`Maxent_H_rm4` and `RandomForest` reach the front only about a third of the
+time.
+
+#### 17.2 Using your own data
+
+You need three things:
+
+1. **Model output rasters**, from Maxent, biomod2, ENMeval, `predicts`,
+   `dismo`, or any other software, even outside R. Values should be on a 0–1
+   scale (e.g. Maxent *cloglog* or *logistic* output); see
+   [Prediction scales](#173-prediction-scales-0-1-0-100-0-1000) below.
+2. **Presence points.**
+3. **Absence points.** If you have no true absences, use background or
+   pseudo-absence points.
+
+```r
+library(preENM)
+
+models <- c(maxent  = "M:/GIS/models/maxent_model.tif",
+            glm     = "M:/GIS/models/glm_model.tif",
+            rf      = "M:/GIS/models/rf_model.tif")
+# or: models <- terra::rast(list.files("M:/GIS/models", "\\.tif$", full.names = TRUE))
+
+res <- evaluate_models(models,
+                       presence = "D:/rs_pres.csv",
+                       absence  = "D:/rs_abs.csv",
+                       n_boot = 1000, seed = 123)
+res
+plot_pareto(res)
+
+# Save the results
+write.csv(res, "model_evaluation.csv", row.names = FALSE)
+ggplot2::ggsave("model_selection.png", plot_pareto(res),
+                width = 7, height = 5, dpi = 300)
+```
+
+Coordinate columns named `lon/lat`, `longitude/latitude`, `x/y` or
+`decimalLongitude/decimalLatitude` (GBIF) are detected automatically. Otherwise
+pass `coords = c("my_x_column", "my_y_column")`. Coordinates in a CSV are
+assumed to be WGS84 longitude/latitude. If they are not, give the CRS, e.g.
+`crs = "EPSG:3035"`. Points that fall on `NA` cells are dropped from all models
+(`na_action = "common"`), so every model is compared on the same points. Use
+`na_action = "per_model"` to drop them separately for each model instead.
+
+If you already have predicted values at your points, skip the rasters:
+
+```r
+tab <- data.frame(obs = c(1, 1, 0, 0, ...),   # 1 = presence, 0 = absence
+                  maxent = c(...), glm = c(...))
+evaluate_models(data = tab, n_boot = 1000)
+```
+
+#### 17.3 Prediction scales (0-1, 0-100, 0-1000)
+
+Algorithms write their predictions on different scales: 0-1 (probability,
+Maxent cloglog), 0-100 or 0-1000 (biomod2 stores integers to save space).
+AUC does not care, but MAE, bias, calibration, thresholds and ensembles are
+only comparable on one scale. Every function that takes several models
+(`extract_predictions()`, `evaluate_models()`, `evaluate_cv()`,
+`calibration_curve()`, `ensemble_models()`, `partition_uncertainty()`)
+therefore **checks the scale of each model** from its largest value and,
+with `rescale = TRUE` (the default), divides models on 0-100 or 0-1000 by
+100 or 1000, with a message naming them. `rescale = FALSE` keeps the values
+and warns. Models whose scale cannot be recognised (negative values, or
+values above 1000 such as raw Maxent output) are left as they are, with a
+warning: use probability-like output instead. A model on 0-100 that never
+exceeds 1 cannot be recognised, so check the message.
+
+#### 17.4 Choosing which metrics to compare
+
+AUC vs MAE is the default, but any metric pair, or more than two metrics, can
+be compared. Give each criterion a direction: `"max"` (higher is better),
+`"min"` (lower is better) or `"zero"` (closer to 0 is better):
+
+```r
+# TSS and the Boyce index instead of AUC and MAE
+res2 <- evaluate_models(sim$models, sim$presence, sim$absence,
+                        criteria = c(TSS = "max", Boyce = "max"),
+                        n_boot = 500, seed = 1)
+plot_pareto(res2)
+
+# three criteria: AUC, MAE and bias (closer to 0 is better)
+res3 <- evaluate_models(sim$models, sim$presence, sim$absence,
+                        criteria = c(AUC = "max", MAE = "min", bias = "zero"))
+plot_pareto(res3)                         # shows AUC vs MAE, front on all three
+plot_pareto(res3, x_metric = "bias")      # any metric on either axis
+
+# your own metric, e.g. the Brier score
+brier <- function(obs, pred) mean((obs - pred)^2)
+res4 <- evaluate_models(sim$models, sim$presence, sim$absence,
+                        metrics = list(Brier = brier),
+                        criteria = c(AUC = "max", Brier = "min"))
+```
+
+![TSS vs Boyce](man/figures/pareto_tss_boyce.png)
+
+The built-in metrics are `AUC`, `MAE`, `MAEbal`, `bias`, `TSS` and
+`Boyce`. **`MAEbal`** (balanced MAE) averages the error on presences and on
+background points, `(mean(1 - pred | presence) + mean(pred | background)) / 2`.
+With thousands of background points the plain MAE is dominated by them and
+rewards narrow models; MAEbal weighs both classes equally and does not depend
+on the number of background points, so prefer it with presence-background
+data: `criteria = c(AUC = "max", MAEbal = "min")`. A custom
+metric is any `function(obs, pred)` that returns one number (`obs` is 0/1,
+`pred` the predicted suitability); one with a built-in name replaces it. The same `metrics` argument works in
+`evaluate_cv()`, and `select_models()` / `plot_selection()` take the same
+`criteria`. The bootstrap gives confidence intervals and `p_pareto` for
+whichever criteria you choose.
+
+#### 17.5 How the selection works
+
+1. **Metrics.** For each model, compute **AUC** (Mann–Whitney formulation,
+   higher is better), **MAE** (`mean(|obs − pred|)`, lower is better),
+   **MAEbal** (MAE averaged over presences and background, lower is better),
+   **bias** (`mean(obs − pred)`, closer to 0 is better), **TSS** and the
+   **Boyce index**. AUC and MAE are the default criteria; see
+   [Choosing which metrics to compare](#174-choosing-which-metrics-to-compare).
+2. **Pareto front.** Model A *dominates* model B if A is at least as good on
+   every criterion (by default AUC and MAE) and strictly better on one.
+   Models that no other model dominates form the **Pareto front**. These are
+   the defensible choices, each a different trade-off. With `tol`,
+   differences smaller than the tolerance count as ties. Dominated models can
+   be discarded. Repeating the procedure on the remaining models gives fronts 2, 3, …
+   (non-dominated sorting).
+3. **Compromise distance.** The criteria are rescaled to 0–1 and each
+   model's distance to the *ideal point* (the best value of every criterion)
+   is computed. Use it to pick one model from the front. `weights = c(AUC = 2, MAE = 1)` makes AUC
+   count twice as much.
+4. **Bootstrap robustness.** Presence and absence points are resampled with
+   replacement (stratified) `n_boot` times and everything is recomputed. This
+   gives confidence intervals for each criterion and **`p_pareto`**, the
+   proportion of resamples in which a model is on the Pareto front. Small
+   differences between models are often within sampling noise, and
+   `p_pareto` shows how much your choice depends on the particular evaluation
+   points.
+5. **Final `rank`.** Models are ordered by Pareto front, then `p_pareto`, then
+   distance.
+
+`pareto_rank()` works on any table with any number of criteria, e.g. metrics
+computed elsewhere such as AICc or omission rates:
+
+```r
+pareto_rank(my_table, maximize = c("AUC", "TSS"), minimize = c("MAE", "AICc"),
+            zero = "bias")
+```
+
+#### 17.6 Plotting any metrics, zoom and 3-D
+
+When many algorithms perform alike, the plot gets crowded in one corner.
+`plot(sel)` (also drawn by `select_models()` in interactive sessions) shows
+the full view and, next to it, a **zoom on the region of the best models**:
+the Pareto fronts of the two plotted metrics are added one by one until at
+least half of the models are included. Models outside the zoom are named in
+the subtitle, and selected models are always drawn on top. Dashed lines
+mark the required minimum and maximum values. Error bars (red, `bar_colour`
+to change, `error_bars = FALSE` to hide) show, for each axis, the bootstrap
+interval (`<metric>_lower`, `<metric>_upper`) or else +/- 1 SD across runs
+(`<metric>_sd`); keep those columns when you join tables for
+`select_models()`. `evaluate_models(boot_metrics = "all")` gives intervals
+for every metric, not only the criteria.
+
+![Full view and zoom](man/figures/selection_zoom.png)
+
+`plot_models()` draws any metrics of `select_models()`, `evaluate_models()`
+or `evaluate_cv()` output (or any table with a `model` column):
+
+```r
+plot_models(sel, x = "bias", y = "AUC")                  # any pair
+plot_models(sel, x = "MAEbal", y = "AUC", zoom = TRUE)   # zoom only
+plot_models(sel, x = "MAEbal", y = "AUC", zoom = list(x = c(0.19, 0.24),
+                                                      y = c(0.89, 0.93)))
+plot_models(sel, x = "MAEbal", y = "AUC", interactive = TRUE)  # hover, zoom
+plot_models(sel, x = "MAEbal", y = "AUC", z = "fossil_AUC_deep",  # 3-D
+            file = "selection_3d.html")                 # saved, opens in browser
+```
+
+Interactive and 3-D plots use the `plotly` package
+(`install.packages("plotly")`); they open in the RStudio viewer or the
+browser, can be rotated and hovered over (all values of a model), and saved
+as one HTML file. Axes always run from worse to better. Static plots are
+`ggplot` objects: save them with `ggplot2::ggsave()`.
+
+### 18. Beyond discrimination: calibration, Boyce index, response curves
+
+Discrimination metrics such as AUC tell whether presences rank above
+absences. Three further questions decide whether a model can be trusted
+as a map: are its values probabilities (18.1), is the Boyce index
+reliable with the presences available (18.2), and does the model respond
+to the environment in a plausible way (18.3)?
+
+#### 18.1 Calibration: can the predictions be read as probabilities?
 
 Discrimination (AUC, TSS, Boyce) only asks whether presences get higher
 predictions than absences; calibration asks whether a prediction of 0.3
@@ -1711,7 +1970,7 @@ points and on how well they represent the environment of the study area
 and background**; they do not measure calibration in absolute terms.
 Predictions must be on the 0-1 scale (e.g. Maxent cloglog, not raw output).
 
-#### The Boyce index with few presences
+#### 18.2 The Boyce index with few presences
 
 The continuous Boyce index (Hirzel et al. 2006) correlates the
 predicted-to-expected (P/E) ratio, the share of presences divided by the
@@ -1756,7 +2015,7 @@ and says when the index cannot be read. Use the smoothed index with few
 presences, together with its bootstrap interval, and compare models with
 the same estimator.
 
-#### Response curves: are they ecologically plausible?
+#### 18.3 Response curves: are they ecologically plausible?
 
 Performance metrics do not tell whether a model responds to the
 environment in a plausible way. Models selected by the usual metrics can
@@ -1805,7 +2064,7 @@ it the data cover (Austin 2002, *Ecological Modelling* 157, 101-118):
 |---|---|
 | Direct, acting on the physiology (temperature, pH) | a bell: highest at the optimum, falling to zero beyond the tolerance; narrow or broad, skewed, with a peak or a plateau (Fiorentino et al. 2025) |
 | Resource (water, nutrients) | a rise that levels off (plateau) |
-| Covered only on one side of the niche | monotonic, **still rising at the edge**: a truncated niche, not a wrong model; the response beyond the edge is unknown (see [section 11](#11-checking-that-the-niche-is-not-truncated-by-m)) |
+| Covered only on one side of the niche | monotonic, **still rising at the edge**: a truncated niche, not a wrong model; the response beyond the edge is unknown (see [section 10](#10-checking-that-the-niche-is-not-truncated-by-m)) |
 | Indirect (elevation, latitude) | any shape; the curve says little about the species |
 | Any | irregular curves and U-shapes are rarely plausible: the model fits noise or follows where records happen to lie |
 
@@ -1819,194 +2078,11 @@ evenly in environmental space (`sample_background(method = "envstrat")`)
 gives response curves closer to the species' true response (Broussin et al.
 2024, *Ecological Modelling* 498, 110865).
 
-### 18. Quick start: model selection with example data
-
-```r
-library(preENM)
-
-sim <- simulate_enm_data(seed = 1)          # 7 example "models" + points
-res <- evaluate_models(sim$models, sim$presence, sim$absence,
-                       n_boot = 500, seed = 1)
-res
-plot_pareto(res)
-plot_pareto(res, zoom = TRUE)               # zoom in on the best models
-```
-
-```
-ENM evaluation: 7 model(s), 100 presence and 300 absence/background points
-Bootstrap: 500 resamples, 95% percentile intervals
-Criteria: AUC (higher is better), MAE (lower is better)
-Pareto front (best trade-offs): Maxent_LQ, GLM, Maxent_H_rm4
-
- rank        model   AUC AUC_lower AUC_upper   MAE MAE_lower MAE_upper   bias   TSS  Boyce pareto_front p_pareto distance
-    1    Maxent_LQ 0.980     0.967     0.990 0.164     0.143     0.185 -0.109 0.850  0.908            1    1.000    0.001
-    2          GLM 0.981     0.969     0.991 0.316     0.296     0.336 -0.290 0.883  0.911            1    0.386    0.234
-    3 Maxent_H_rm4 0.980     0.968     0.990 0.247     0.231     0.264 -0.146 0.857  0.961            1    0.344    0.128
-    4 RandomForest 0.978     0.964     0.989 0.204     0.193     0.216  0.027 0.877  0.941            2    0.352    0.062
-    5          GBM 0.968     0.951     0.982 0.239     0.218     0.259 -0.162 0.820  0.978            3    0.028    0.116
-    6      BIOCLIM 0.821     0.777     0.863 0.623     0.610     0.637 -0.604 0.587  0.830            4    0.000    0.739
-    7       Random 0.457     0.396     0.523 0.522     0.495     0.549 -0.261 0.033 -0.263            4    0.000    0.896
-```
-
-In the plots, axes are oriented so that **better models are top-right**: the
-MAE axis is reversed because lower MAE is better.
-
-![All models](man/figures/pareto_example.png)
-![Zoomed on the best models](man/figures/pareto_zoom.png)
-
-In the zoomed plot, the top five models have overlapping AUC intervals, so
-AUC alone cannot separate them. MAE can. `Maxent_LQ` is on the Pareto front in
-100% of bootstrap resamples, which makes it a robust choice. `GLM`,
-`Maxent_H_rm4` and `RandomForest` reach the front only about a third of the
-time.
-
-### 19. Choosing which metrics to compare
-
-AUC vs MAE is the default, but any metric pair, or more than two metrics, can
-be compared. Give each criterion a direction: `"max"` (higher is better),
-`"min"` (lower is better) or `"zero"` (closer to 0 is better):
-
-```r
-# TSS and the Boyce index instead of AUC and MAE
-res2 <- evaluate_models(sim$models, sim$presence, sim$absence,
-                        criteria = c(TSS = "max", Boyce = "max"),
-                        n_boot = 500, seed = 1)
-plot_pareto(res2)
-
-# three criteria: AUC, MAE and bias (closer to 0 is better)
-res3 <- evaluate_models(sim$models, sim$presence, sim$absence,
-                        criteria = c(AUC = "max", MAE = "min", bias = "zero"))
-plot_pareto(res3)                         # shows AUC vs MAE, front on all three
-plot_pareto(res3, x_metric = "bias")      # any metric on either axis
-
-# your own metric, e.g. the Brier score
-brier <- function(obs, pred) mean((obs - pred)^2)
-res4 <- evaluate_models(sim$models, sim$presence, sim$absence,
-                        metrics = list(Brier = brier),
-                        criteria = c(AUC = "max", Brier = "min"))
-```
-
-![TSS vs Boyce](man/figures/pareto_tss_boyce.png)
-
-The built-in metrics are `AUC`, `MAE`, `MAEbal`, `bias`, `TSS` and
-`Boyce`. **`MAEbal`** (balanced MAE) averages the error on presences and on
-background points, `(mean(1 - pred | presence) + mean(pred | background)) / 2`.
-With thousands of background points the plain MAE is dominated by them and
-rewards narrow models; MAEbal weighs both classes equally and does not depend
-on the number of background points, so prefer it with presence-background
-data: `criteria = c(AUC = "max", MAEbal = "min")`. A custom
-metric is any `function(obs, pred)` that returns one number (`obs` is 0/1,
-`pred` the predicted suitability); one with a built-in name replaces it. The same `metrics` argument works in
-`evaluate_cv()`, and `select_models()` / `plot_selection()` take the same
-`criteria`. The bootstrap gives confidence intervals and `p_pareto` for
-whichever criteria you choose.
-
-### 20. Using your own data
-
-You need three things:
-
-1. **Model output rasters**, from Maxent, biomod2, ENMeval, `predicts`,
-   `dismo`, or any other software, even outside R. Values should be on a 0–1
-   scale (e.g. Maxent *cloglog* or *logistic* output); see
-   [Prediction scales](#prediction-scales-0-1-0-100-0-1000) below.
-2. **Presence points.**
-3. **Absence points.** If you have no true absences, use background or
-   pseudo-absence points.
-
-```r
-library(preENM)
-
-models <- c(maxent  = "M:/GIS/models/maxent_model.tif",
-            glm     = "M:/GIS/models/glm_model.tif",
-            rf      = "M:/GIS/models/rf_model.tif")
-# or: models <- terra::rast(list.files("M:/GIS/models", "\\.tif$", full.names = TRUE))
-
-res <- evaluate_models(models,
-                       presence = "D:/rs_pres.csv",
-                       absence  = "D:/rs_abs.csv",
-                       n_boot = 1000, seed = 123)
-res
-plot_pareto(res)
-
-# Save the results
-write.csv(res, "model_evaluation.csv", row.names = FALSE)
-ggplot2::ggsave("model_selection.png", plot_pareto(res),
-                width = 7, height = 5, dpi = 300)
-```
-
-Coordinate columns named `lon/lat`, `longitude/latitude`, `x/y` or
-`decimalLongitude/decimalLatitude` (GBIF) are detected automatically. Otherwise
-pass `coords = c("my_x_column", "my_y_column")`. Coordinates in a CSV are
-assumed to be WGS84 longitude/latitude. If they are not, give the CRS, e.g.
-`crs = "EPSG:3035"`. Points that fall on `NA` cells are dropped from all models
-(`na_action = "common"`), so every model is compared on the same points. Use
-`na_action = "per_model"` to drop them separately for each model instead.
-
-If you already have predicted values at your points, skip the rasters:
-
-```r
-tab <- data.frame(obs = c(1, 1, 0, 0, ...),   # 1 = presence, 0 = absence
-                  maxent = c(...), glm = c(...))
-evaluate_models(data = tab, n_boot = 1000)
-```
-
-#### Prediction scales (0-1, 0-100, 0-1000)
-
-Algorithms write their predictions on different scales: 0-1 (probability,
-Maxent cloglog), 0-100 or 0-1000 (biomod2 stores integers to save space).
-AUC does not care, but MAE, bias, calibration, thresholds and ensembles are
-only comparable on one scale. Every function that takes several models
-(`extract_predictions()`, `evaluate_models()`, `evaluate_cv()`,
-`calibration_curve()`, `ensemble_models()`, `partition_uncertainty()`)
-therefore **checks the scale of each model** from its largest value and,
-with `rescale = TRUE` (the default), divides models on 0-100 or 0-1000 by
-100 or 1000, with a message naming them. `rescale = FALSE` keeps the values
-and warns. Models whose scale cannot be recognised (negative values, or
-values above 1000 such as raw Maxent output) are left as they are, with a
-warning: use probability-like output instead. A model on 0-100 that never
-exceeds 1 cannot be recognised, so check the message.
-
-### 21. How the selection works
-
-1. **Metrics.** For each model, compute **AUC** (Mann–Whitney formulation,
-   higher is better), **MAE** (`mean(|obs − pred|)`, lower is better),
-   **MAEbal** (MAE averaged over presences and background, lower is better),
-   **bias** (`mean(obs − pred)`, closer to 0 is better), **TSS** and the
-   **Boyce index**. AUC and MAE are the default criteria; see
-   [Choosing which metrics to compare](#19-choosing-which-metrics-to-compare).
-2. **Pareto front.** Model A *dominates* model B if A is at least as good on
-   every criterion (by default AUC and MAE) and strictly better on one.
-   Models that no other model dominates form the **Pareto front**. These are
-   the defensible choices, each a different trade-off. With `tol`,
-   differences smaller than the tolerance count as ties. Dominated models can
-   be discarded. Repeating the procedure on the remaining models gives fronts 2, 3, …
-   (non-dominated sorting).
-3. **Compromise distance.** The criteria are rescaled to 0–1 and each
-   model's distance to the *ideal point* (the best value of every criterion)
-   is computed. Use it to pick one model from the front. `weights = c(AUC = 2, MAE = 1)` makes AUC
-   count twice as much.
-4. **Bootstrap robustness.** Presence and absence points are resampled with
-   replacement (stratified) `n_boot` times and everything is recomputed. This
-   gives confidence intervals for each criterion and **`p_pareto`**, the
-   proportion of resamples in which a model is on the Pareto front. Small
-   differences between models are often within sampling noise, and
-   `p_pareto` shows how much your choice depends on the particular evaluation
-   points.
-5. **Final `rank`.** Models are ordered by Pareto front, then `p_pareto`, then
-   distance.
-
-`pareto_rank()` works on any table with any number of criteria, e.g. metrics
-computed elsewhere such as AICc or omission rates:
-
-```r
-pareto_rank(my_table, maximize = c("AUC", "TSS"), minimize = c("MAE", "AICc"),
-            zero = "bias")
-```
-
-### 22. Full workflow: cross-validation, fossil validation, selection, ensemble
+### 19. Cross-validation and temporal validation: the full workflow
 
 A typical workflow for choosing the algorithms of an ensemble, building it
-and mapping it. The subsections below follow the steps in order.
+and mapping it. Steps 1 and 4 are explained in 19.1 and 19.2 below; the
+selection, the ensemble and the thresholds in sections 17, 21 and 22.
 
 1. **Spatial folds.** `spatial_folds()` splits the study area into square
    blocks (side ideally larger than the spatial autocorrelation range of the
@@ -2015,9 +2091,7 @@ and mapping it. The subsections below follow the steps in order.
    folds with balanced numbers of presences and background points.
    `environmental_folds()` clusters the records in environmental space
    instead, to test transfer to new conditions. **Audit the folds** with
-   `fold_report()` (see [Auditing the folds](#auditing-the-folds-leakage-separation-and-spatial-sorting-bias)
-   below), and `range_metrics()` the extent, occupancy and structure of the
-   range under each rule ([section 23](#23-range-metrics-for-conservation-assessment)).
+   `fold_report()` (see [19.1 Auditing the folds](#191-auditing-the-folds-leakage-separation-and-spatial-sorting-bias) below).
 2. **Fit models** on all folds but one, for each algorithm, fold and,
    optionally, several background sets. Predict on the held-out fold.
 3. **Hold-out metrics.** `evaluate_cv()` computes AUC, MAE, bias, TSS and the
@@ -2026,7 +2100,7 @@ and mapping it. The subsections below follow the steps in order.
    folds cause more variation, and AUC per fold.
 4. **Temporal validation** (optional). `temporal_validation()` checks
    hindcasts against fossil records (see
-   [Fossil (temporal) validation](#fossil-temporal-validation) below).
+   [19.2 Fossil (temporal) validation](#192-fossil-temporal-validation) below).
 5. **Selection.** `select_models()` keeps every algorithm that reaches
    conventional minimum values (default AUC >= 0.8, TSS >= 0.6), only the
    Pareto front, or both (`rule = "both"`). For an ensemble the minimum
@@ -2034,17 +2108,17 @@ and mapping it. The subsections below follow the steps in order.
    *single* models, and a model can reach it through one criterion alone,
    e.g. the best present-day fit with weak hindcasts. How the Pareto front
    and the ranking work is explained in
-   [section 21](#21-how-the-selection-works).
+   [section 17.5](#175-how-the-selection-works) above.
 6. **Plots.** `plot(sel)` draws the full view and a zoom on the best
    models; `plot_models()` draws any two or three metrics, static or
-   interactive (see [Plotting any metrics, zoom and 3-D](#plotting-any-metrics-zoom-and-3-d)).
+   interactive (see [section 17.6](#176-plotting-any-metrics-zoom-and-3-d) above).
 7. **Ensemble.** `ensemble_models()` combines the prediction rasters of the
    selected models and maps where they disagree (see
-   [Ensembles and disagreement](#ensembles-and-disagreement) below).
+   [section 21](#21-ensembles-and-disagreement) below).
 8. **Binary map** (optional). `thresholds()` gives the threshold of the
    ensemble (or any prediction) under several rules, and
    `threshold_agreement()` the cells on which they agree (see
-   [Thresholds](#thresholds-how-much-does-the-mapped-range-depend-on-the-rule)
+   [section 22](#22-thresholds-how-much-does-the-mapped-range-depend-on-the-rule)
    below).
 
 A complete example you can run with the simulated data. It compares three GLMs
@@ -2087,7 +2161,7 @@ optionally, `set`. Any modelling software's output can be put in this form.
 With biomod2, for example, project the cross-validation models on the
 evaluation points and keep, for each run, the points of its held-out fold.
 
-#### Auditing the folds: leakage, separation and spatial sorting bias
+#### 19.1 Auditing the folds: leakage, separation and spatial sorting bias
 
 Cross-validation tests a model on data it has not seen, but data leakage,
 information about the test data reaching the model during training,
@@ -2164,7 +2238,7 @@ p <- test[test$occ == 1, ][s$presence_index, ]
 b <- test[test$occ == 0, ][s$background_index, ]   # evaluate on p and b
 ```
 
-#### Fossil (temporal) validation
+#### 19.2 Fossil (temporal) validation
 
 Hindcasts can be tested against dated records, such as fossils or pollen.
 Records have no true absences, so each record is compared with background
@@ -2287,43 +2361,27 @@ Helpers for preparing the climate of each record:
 - `threshold_p10()`: the 10th-percentile training presence threshold, for
   sensitivity.
 
-#### Plotting any metrics, zoom and 3-D
+### 20. Testing the models against sampling bias
 
-When many algorithms perform alike, the plot gets crowded in one corner.
-`plot(sel)` (also drawn by `select_models()` in interactive sessions) shows
-the full view and, next to it, a **zoom on the region of the best models**:
-the Pareto fronts of the two plotted metrics are added one by one until at
-least half of the models are included. Models outside the zoom are named in
-the subtitle, and selected models are always drawn on top. Dashed lines
-mark the required minimum and maximum values. Error bars (red, `bar_colour`
-to change, `error_bars = FALSE` to hide) show, for each axis, the bootstrap
-interval (`<metric>_lower`, `<metric>_upper`) or else +/- 1 SD across runs
-(`<metric>_sd`); keep those columns when you join tables for
-`select_models()`. `evaluate_models(boot_metrics = "all")` gives intervals
-for every metric, not only the criteria.
-
-![Full view and zoom](man/figures/selection_zoom.png)
-
-`plot_models()` draws any metrics of `select_models()`, `evaluate_models()`
-or `evaluate_cv()` output (or any table with a `model` column):
+A model can reach a high AUC by predicting where people record.
+`null_model_test()` replaces the presences by random locations drawn in
+proportion to recording effort and recomputes the metrics, many times; the
+p-value is the share of these null values at least as good as the real
+one:
 
 ```r
-plot_models(sel, x = "bias", y = "AUC")                  # any pair
-plot_models(sel, x = "MAEbal", y = "AUC", zoom = TRUE)   # zoom only
-plot_models(sel, x = "MAEbal", y = "AUC", zoom = list(x = c(0.19, 0.24),
-                                                      y = c(0.89, 0.93)))
-plot_models(sel, x = "MAEbal", y = "AUC", interactive = TRUE)  # hover, zoom
-plot_models(sel, x = "MAEbal", y = "AUC", z = "fossil_AUC_deep",  # 3-D
-            file = "selection_3d.html")                 # saved, opens in browser
+tab <- extract_predictions(models, presence, background)
+null_model_test(tab, pool = models, weight = effort, n_null = 499, seed = 1)
 ```
 
-Interactive and 3-D plots use the `plotly` package
-(`install.packages("plotly")`); they open in the RStudio viewer or the
-browser, can be rotated and hovered over (all values of a model), and saved
-as one HTML file. Axes always run from worse to better. Static plots are
-`ggplot` objects: save them with `ggplot2::ggsave()`.
+`pool` supplies the predictions at candidate cells (the model rasters, or
+a table); `weight` is a recording-effort raster (see
+`gbif_effort_rasters()`) or a column of the table. Without `weight` the
+draws are uniform. The models are not refitted, so it works with
+predictions of any software; it tests the locations, not the flexibility
+of the algorithm, unlike the null models of Raes and ter Steege (2007).
 
-#### Ensembles and disagreement
+### 21. Ensembles and disagreement
 
 `ensemble_models()` takes the prediction rasters of the models (a
 SpatRaster or files/folders, from any software) and the result of
@@ -2349,7 +2407,7 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   `"mean"` or `"weighted"` (weights `1 - distance`, the compromise score of
   the evaluation, or your own `weights`). Models on 0-100 or 0-1000 are
   brought to 0-1 first (see
-  [Prediction scales](#prediction-scales-0-1-0-100-0-1000)).
+  [Prediction scales](#173-prediction-scales-0-1-0-100-0-1000)).
 - **Why weighting is not the default:** weights based on the evaluation
   reward predicting the data the models were evaluated on, which is not
   the same as predicting new areas or periods. In transfers across
@@ -2368,7 +2426,7 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   and the block size follows `terra::terraOptions(memfrac, memmax)`.
   `filename` writes the result (layers `ensemble`, `sd`, `cv`) to a GeoTIFF.
 
-#### Thresholds: how much does the mapped range depend on the rule?
+### 22. Thresholds: how much does the mapped range depend on the rule?
 
 A binary map needs a threshold, and the rules for choosing it disagree
 enough to change the mapped range considerably, so report several together
@@ -2461,27 +2519,7 @@ write_range_metrics(rm, "range_metrics")
   first (e.g. to 1 km); a noisy map of 4 million cells takes about half a
   minute per rule.
 
-### 24. Testing the models against sampling bias
-
-A model can reach a high AUC by predicting where people record.
-`null_model_test()` replaces the presences by random locations drawn in
-proportion to recording effort and recomputes the metrics, many times; the
-p-value is the share of these null values at least as good as the real
-one:
-
-```r
-tab <- extract_predictions(models, presence, background)
-null_model_test(tab, pool = models, weight = effort, n_null = 499, seed = 1)
-```
-
-`pool` supplies the predictions at candidate cells (the model rasters, or
-a table); `weight` is a recording-effort raster (see
-`gbif_effort_rasters()`) or a column of the table. Without `weight` the
-draws are uniform. The models are not refitted, so it works with
-predictions of any software; it tests the locations, not the flexibility
-of the algorithm, unlike the null models of Raes and ter Steege (2007).
-
-### 25. Is a projected change driven by the data or by the study design?
+### 24. Is a projected change driven by the data or by the study design?
 
 A model projected to another period can predict a decline (or an increase)
 that has little to do with the species. Think of a scale that shows 2 kg
@@ -2594,7 +2632,7 @@ design-driven result is not necessarily wrong (if the whole area becomes
 unsuitable, every model says so), but it does not come from your records
 and needs other evidence. Use 99 or more null models for stable intervals.
 
-### 26. Which source of uncertainty dominates a set of projections?
+### 25. Which source of uncertainty dominates a set of projections?
 
 A realistic set of projections varies at once in climate model (GCM),
 scenario, algorithm and cross-validation run, and it is hard to see which
@@ -2632,9 +2670,9 @@ plot_partition(pu, file = "partition.pdf")
 - Large stacks are processed block by block on disk; projections on 0-100
   or 0-1000 are rescaled to 0-1.
 
-#### Spread due to coordinate error
+#### 25.1 Spread due to coordinate error
 
-Fitting one model per replicate of `jitter_uncertainty()` (section 6 above)
+Fitting one model per replicate of `jitter_uncertainty()` ([section 5](#5-imprecise-records-keep-propagate-or-drop) above)
 gives predictions that differ only in where the records were placed.
 `coordinate_spread()` returns their per-cell mean, standard deviation and
 coefficient of variation, computed as the disagreement layer of
@@ -2648,14 +2686,14 @@ cs                                       # IN SHORT: how much, and compared with
 plot_coordinate_spread(cs, file = "coordinate_spread.pdf")
 ```
 
-### 27. Where are the data too sparse to trust a prediction?
+### 26. Where are the data too sparse to trust a prediction?
 
 Where few records of any species have been made, the absence of records of
 your species says little, and a prediction there rests on extrapolation.
 Maps of biogeographical ignorance show this next to the prediction
 (Tessarolo et al. 2021, *Ecography* 44, 1743-1755). `ignorance_map()`
 turns a recording-effort raster (e.g. from `gbif_effort_rasters()`,
-[section 9](#9-background-strategies-and-recording-effort)) into an
+[section 8](#8-background-strategies-and-recording-effort)) into an
 ignorance score from 0 (well recorded) to 1 (nothing recorded), and
 annotates a suitability raster with it:
 
@@ -2724,7 +2762,7 @@ rescaled to 0-1, combined as space^0.5 x environment^0.5), so records from
 similar environments inform an empty cell more; cells with records of the
 focal species carry half of the weight, as in Tessarolo et al.
 
-### 28. How different are the niches of two groups?
+### 27. How different are the niches of two groups?
 
 Comparing the niches of species, lineages, cytotypes or native and
 introduced ranges follows Broennimann et al. (2012, *Global Ecology and
@@ -2797,7 +2835,7 @@ os <- overlap_scenarios(records, env, group = "cytotype",
 os                                     # robust, or which choice flips it
 ```
 
-### 29. Reporting with ODMAP
+### 28. Reporting with ODMAP
 
 `odmap_table()` writes the entries of the ODMAP protocol (Zurell et al.
 2020) that your workflow determines, from the objects themselves, and
@@ -2813,6 +2851,7 @@ od <- odmap_table(filter = res, m = m, thinning = th, records = occ_final,
 ```
 
 ## Citation
+
 The package is still under development. You can use it but some functions may be upgraded or added in near future. Therefore we do not have a formal publication desribing the package yet. But if you wish to use it, especially if you use the model-selection method, please cite the paper
 (`citation("preENM")`):
 

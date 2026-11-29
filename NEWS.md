@@ -1,3 +1,16 @@
+# preENM 2.43.1
+
+* README reorganised as a numbered manual in workflow order: every section
+  and subsection has its own number (e.g. 4.3, 17.5), the overview table
+  lists each once with its stage (records, area, predictors, sampling bias,
+  design checks, evaluation, validation, maps, projections), and all
+  cross-references were renumbered. Evaluation now comes before
+  cross-validation, calibration, Boyce and response curves form their own
+  section, and the final sample-size checks move to the end of the
+  preparation steps.
+* New description and package title, covering preparation, diagnostics and
+  evaluation rather than data preparation alone.
+
 # preENM 2.43.0
 
 Soil predictors (Roe et al. 2022, *Journal of Biogeography* 49, 753-766;

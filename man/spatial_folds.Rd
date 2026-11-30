@@ -12,7 +12,8 @@ spatial_folds(
   n_iter = 100,
   seed = NULL,
   coords = NULL,
-  crs = "EPSG:4326"
+  crs = "EPSG:4326",
+  shift = FALSE
 )
 }
 \arguments{
@@ -34,6 +35,11 @@ an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.}
 when points are tabular. Detected automatically if \code{NULL}.}
 
 \item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+
+\item{shift}{Shift the grid of blocks by a random offset (from \code{seed})
+instead of starting it at the origin of the projection. Repeat with
+several seeds to see how much the evaluation depends on where the
+block boundaries fall (\code{\link[=cv_sensitivity]{cv_sensitivity()}}).}
 }
 \value{
 An integer vector of fold numbers (1 to \code{k}), one per point, with

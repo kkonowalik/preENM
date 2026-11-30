@@ -100,8 +100,8 @@ target_group_check <- function(focal, target, year = "year",
   fc <- cells[seq_len(nrow(f$xy))]
   gc <- cells[-seq_len(nrow(f$xy))]
   in_target <- fc %in% gc
-  nn <- dbscan::kNN(km[-seq_len(nrow(f$xy)), , drop = FALSE], k = 1,
-                    query = km[seq_len(nrow(f$xy)), , drop = FALSE])$dist[, 1]
+  nn <- nearest_km(km[seq_len(nrow(f$xy)), , drop = FALSE],
+                   km[-seq_len(nrow(f$xy)), , drop = FALSE])
   grade <- function(v, good, fair, higher = TRUE) {
     if (is.na(v)) return(NA_character_)
     if (higher) {

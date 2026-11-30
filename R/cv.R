@@ -2,7 +2,7 @@
 
 # Square blocks of `block_km` for coordinates `xy` (internal): an
 # equal-area projection centred on the points when they are longitude/latitude
-block_index <- function(xy, lonlat, block_km) {
+block_index <- function(xy, lonlat, block_km, offset = c(0, 0)) {
   xy <- as.matrix(xy)
   if (lonlat) {
     laea <- sprintf(paste0("+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 ",
@@ -12,7 +12,8 @@ block_index <- function(xy, lonlat, block_km) {
                                      laea))
   }
   size <- block_km * 1000
-  block <- paste(floor(xy[, 1] / size), floor(xy[, 2] / size))
+  block <- paste(floor((xy[, 1] + offset[1] * size) / size),
+                 floor((xy[, 2] + offset[2] * size) / size))
   match(block, unique(block))
 }
 
@@ -54,6 +55,10 @@ block_index <- function(xy, lonlat, block_km) {
 #' @param n_iter Number of random block-to-fold assignments tried.
 #' @param seed Optional random seed.
 #' @inheritParams extract_predictions
+#' @param shift Shift the grid of blocks by a random offset (from `seed`)
+#'   instead of starting it at the origin of the projection. Repeat with
+#'   several seeds to see how much the evaluation depends on where the
+#'   block boundaries fall ([cv_sensitivity()]).
 #' @return An integer vector of fold numbers (1 to `k`), one per point, with
 #'   attributes `block` (block id of each point) and `block_size_km`.
 #' @references Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017) Cross-
@@ -75,7 +80,7 @@ block_index <- function(xy, lonlat, block_km) {
 #' table(pts$fold, pts$occ)
 spatial_folds <- function(points, k = 5, block_size, occ = NULL,
                           n_iter = 100, seed = NULL, coords = NULL,
-                          crs = "EPSG:4326") {
+                          crs = "EPSG:4326", shift = FALSE) {
   if (missing(block_size) || !is.numeric(block_size) || block_size <= 0) {
     stop("Give `block_size` in km (e.g. 100). See ?spatial_folds for how ",
          "to choose it.", call. = FALSE)
@@ -86,7 +91,9 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
   if (length(occ) != n) {
     stop("`occ` must have one value per point (", n, ").", call. = FALSE)
   }
-  bi <- block_index(terra::crds(pts), terra::is.lonlat(pts), block_size)
+  off <- if (isTRUE(shift)) with_seed(seed, stats::runif(2)) else c(0, 0)
+  bi <- block_index(terra::crds(pts), terra::is.lonlat(pts), block_size,
+                    offset = off)
   ub <- unique(bi)
   if (length(ub) < k) {
     stop("Only ", length(ub), " blocks contain points, fewer than k = ", k,

@@ -85,7 +85,11 @@
 #' @param n_mess Target cells used for the novelty scores.
 #' @param use_common Also screen the non-reference data sets on the common
 #'   cells.
-#' @param max_subsets Safety limit on the number of subsets of one size.
+#' @param max_subsets Safety limit on the number of sets of one size that
+#'   pass the pair check. Only such sets are enumerated (as cliques of the
+#'   graph of compatible pairs), so the search stays exhaustive and fast
+#'   when many variables are correlated, even if the number of all subsets
+#'   is huge.
 #' @return An object of class `var_selection`; see [best_sets()],
 #'   [plot_variable_tree()], [plot_correlation()], [plot_variable_sets()] and
 #'   [write_variable_selection()]. Its elements: `sets` (all passing sets with
@@ -352,19 +356,19 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   counts <- list()
   for (k in sizes) {
     nk <- choose(nV, k)
-    if (nk > max_subsets) {
-      stop(format(nk, big.mark = ","), " subsets of size ", k, ": too many. ",
-           "Use fewer variables or smaller sizes, or raise `max_subsets`.",
-           call. = FALSE)
+    # only sets whose pairs are all compatible can pass: enumerate them
+    # directly as k-cliques of the compatibility graph, so the cost follows
+    # the number of compatible sets, not choose(nV, k)
+    cm <- compatible_sets(Cmp, k, max_subsets)
+    if (is.null(cm)) {
+      stop("More than ", format(max_subsets, big.mark = ","), " sets of ",
+           k, " variables pass the pair check (of ",
+           format(nk, big.mark = ","), " subsets): too many to score. ",
+           "Lower `thr_r`, drop variables with no ecological rationale, use ",
+           "smaller sizes, or raise `max_subsets`.", call. = FALSE)
     }
-    cm <- utils::combn(nV, k)
     ok <- rep(TRUE, ncol(cm))
-    if (k > 1) {
-      for (a in 1:(k - 1)) for (b in (a + 1):k) {
-        ok <- ok & Cmp[cbind(cm[a, ], cm[b, ])]
-      }
-    }
-    n_pair <- sum(ok)
+    n_pair <- ncol(cm)
     for (g in grp) ok <- ok & colSums(matrix(cm %in% g, nrow = k)) >= 1
     n_role <- sum(ok)
     keep <- which(ok)
@@ -377,7 +381,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
       }, logical(1))]
     }
     counts[[length(counts) + 1]] <- data.frame(
-      size = k, all_subsets = ncol(cm), pairs_compatible = n_pair,
+      size = k, all_subsets = nk, pairs_compatible = n_pair,
       with_required_groups = n_role, vif_ok = n_vif,
       regional_vif_ok = length(keep))
     for (j in keep) cand[[length(cand) + 1]] <- cm[, j]
@@ -707,3 +711,42 @@ flagged_names <- function(vars) {
   own <- grepl("(^|[_.-])(sri|synchronicity)([_.-]|$)", vars)
   vars[bio | own]
 }
+
+# All sets of k variables whose pairs are all compatible: the k-cliques of
+# the compatibility graph (internal). Depth-first extension with candidates
+# compatible with every member, so incompatible sets are never visited.
+# Returns a k x n matrix of variable indices, or NULL above `limit` sets.
+compatible_sets <- function(Cmp, k, limit) {
+  n <- nrow(Cmp)
+  if (k > n) return(matrix(integer(0), nrow = k, ncol = 0))
+  if (k == 1) return(matrix(seq_len(n), nrow = 1))
+  out <- vector("list", 1024)
+  m <- 0L
+  grow <- function(set, cand) {
+    if (length(set) == k) {
+      m <<- m + 1L
+      if (m > limit) stop("compatible_sets_limit")
+      if (m > length(out)) length(out) <<- 2 * length(out)
+      out[[m]] <<- set
+      return(invisible())
+    }
+    need <- k - length(set)
+    for (i in seq_along(cand)) {
+      if (length(cand) - i + 1 < need) break
+      v <- cand[i]
+      rest <- cand[-seq_len(i)]
+      grow(c(set, v), rest[Cmp[v, rest]])
+    }
+  }
+  res <- tryCatch({
+    grow(integer(0), seq_len(n))
+    TRUE
+  }, error = function(e) {
+    if (identical(conditionMessage(e), "compatible_sets_limit")) FALSE else
+      stop(e)
+  })
+  if (!res) return(NULL)
+  if (!m) return(matrix(integer(0), nrow = k, ncol = 0))
+  matrix(unlist(out[seq_len(m)]), nrow = k)
+}
+

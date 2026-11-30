@@ -74,7 +74,11 @@ choice) scored for comparison even if they fail the screen.}
 \item{use_common}{Also screen the non-reference data sets on the common
 cells.}
 
-\item{max_subsets}{Safety limit on the number of subsets of one size.}
+\item{max_subsets}{Safety limit on the number of sets of one size that
+pass the pair check. Only such sets are enumerated (as cliques of the
+graph of compatible pairs), so the search stays exhaustive and fast
+when many variables are correlated, even if the number of all subsets
+is huge.}
 }
 \value{
 An object of class \code{var_selection}; see \code{\link[=best_sets]{best_sets()}},

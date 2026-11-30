@@ -64,3 +64,25 @@ test_that("select_variables() warns when a flagged variable is selected", {
                            verbose = FALSE)
   expect_warning(select_variables(es, sizes = 2), "Booth")
 })
+
+test_that("compatible sets are exactly the subsets that pass the pair check", {
+  set.seed(4)
+  n <- 12
+  Cmp <- matrix(stats::runif(n * n) > 0.4, n)
+  Cmp[lower.tri(Cmp)] <- t(Cmp)[lower.tri(Cmp)]
+  diag(Cmp) <- TRUE
+  for (k in 1:5) {
+    brute <- utils::combn(n, k)
+    ok <- apply(brute, 2, function(i) all(Cmp[i, i]))
+    got <- compatible_sets(Cmp, k, 1e6)
+    key <- function(m) sort(apply(m, 2, paste, collapse = "-"))
+    expect_equal(key(got), key(brute[, ok, drop = FALSE]))
+  }
+  # above the limit: NULL (the caller stops with advice)
+  full <- matrix(TRUE, 10, 10)
+  expect_null(compatible_sets(full, 5, 100))
+  expect_equal(ncol(compatible_sets(full, 5, 1e4)), choose(10, 5))
+  # no compatible pair at all: no sets of 2
+  none <- diag(4) == 1
+  expect_equal(ncol(compatible_sets(none, 2, 10)), 0)
+})

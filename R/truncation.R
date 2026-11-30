@@ -53,6 +53,9 @@
 #' @param projections Optional named list of rasters to project to (other
 #'   periods, scenarios or regions) with the same layer names.
 #' @param edge Share of M's conditions that counts as its margin.
+#' @param edge_check Other margins at which the diagnosis is repeated; the
+#'   printout says whether truncation is found at all of them or only at
+#'   some, and `edge_stability` holds the details.
 #' @param edge_ratio `edge_*` at or above which an end is called truncated.
 #' @param min_share Share of a projection's cells beyond M above which a
 #'   truncated end is a risk.
@@ -62,8 +65,10 @@
 #' @param seed Seed for the cell samples.
 #' @return A `niche_truncation` object: a list with `variables` (one row
 #'   per layer), `projections` (one row per projection and layer, or
-#'   `NULL`), `ranges` (the quantiles drawn by [plot_niche_truncation()])
-#'   and `settings`.
+#'   `NULL`), `ranges` (the quantiles drawn by [plot_niche_truncation()]),
+#'   `edge_stability` (one row per layer and end: at how many of the
+#'   margins in `edge_check` the end is truncated, which ones, and a
+#'   verdict: all edges, some edges or no edge) and `settings`.
 #' @references Thuiller, W., Brotons, L., Araujo, M.B., Lavorel, S. (2004)
 #'   Effects of restricting environmental range of data to project current
 #'   and future species distributions. *Ecography* 27, 165-172. Chevalier,
@@ -85,6 +90,7 @@
 #' plot_niche_truncation(tr)
 niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                              edge_ratio = 1, min_share = 0.01, n = 1e5,
+                             edge_check = c(0.01, 0.025, 0.05, 0.1),
                              coords = NULL, points_crs = "EPSG:4326",
                              seed = 1) {
   r <- as_grid(env)
@@ -148,6 +154,30 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                truncated_high = high >= edge_ratio)
   }))
 
+  # is the diagnosis the same at other edges?
+  edge_check <- sort(unique(c(edge_check, edge)))
+  edge_check <- edge_check[edge_check > 0 & edge_check < 0.5]
+  stab <- do.call(rbind, lapply(vars, function(v) {
+    m <- M[, v]
+    e <- E[, v]
+    flags <- t(vapply(edge_check, function(ed) {
+      q <- stats::quantile(m, c(ed, 1 - ed), names = FALSE)
+      c(mean(e <= q[1]) / mean(m <= q[1]) >= edge_ratio,
+        mean(e >= q[2]) / mean(m >= q[2]) >= edge_ratio)
+    }, logical(2)))
+    rbind(data.frame(layer = v, end = "low", n_edges = length(edge_check),
+                     n_truncated = sum(flags[, 1]),
+                     edges_truncated = paste(edge_check[flags[, 1]],
+                                             collapse = ", ")),
+          data.frame(layer = v, end = "high", n_edges = length(edge_check),
+                     n_truncated = sum(flags[, 2]),
+                     edges_truncated = paste(edge_check[flags[, 2]],
+                                             collapse = ", ")))
+  }))
+  stab$verdict <- ifelse(stab$n_truncated == stab$n_edges, "all edges",
+                         ifelse(stab$n_truncated == 0, "no edge",
+                                "some edges"))
+
   proj <- NULL
   if (length(projections)) {
     if (is.null(names(projections)) || any(names(projections) == "")) {
@@ -177,7 +207,9 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
   }
   rownames(ranges) <- NULL
   out <- list(variables = variables, projections = proj, ranges = ranges,
+              edge_stability = stab,
               settings = list(edge = edge, edge_ratio = edge_ratio,
+                              edge_check = edge_check,
                               min_share = min_share, n_records = nrow(E),
                               n_cells = nrow(M)))
   class(out) <- "niche_truncation"
@@ -196,7 +228,28 @@ print.niche_truncation <- function(x, digits = 3, ...) {
     if (any(v$truncated_high))
       paste(v$layer[v$truncated_high], "(high end)"))
   cat("  Truncated: ", if (length(ends)) paste(ends, collapse = ", ") else
-    "none", "\n\n", sep = "")
+    "none", "\n", sep = "")
+  es <- x$edge_stability
+  if (!is.null(es) && length(st$edge_check) > 1) {
+    some <- es[es$verdict == "some edges", , drop = FALSE]
+    all <- es[es$verdict == "all edges", , drop = FALSE]
+    cat("  Other margins (", paste0(100 * st$edge_check, "%",
+                                     collapse = ", "), "): ", sep = "")
+    if (!nrow(some)) {
+      cat("the same diagnosis at every margin\n", sep = "")
+    } else {
+      cat("the diagnosis depends on the margin for ",
+          paste0(some$layer, " (", some$end, " end; truncated at ",
+                 some$edges_truncated, ")", collapse = ", "),
+          "; read these with care\n", sep = "")
+    }
+    if (nrow(all)) {
+      cat("  Truncated at every margin: ",
+          paste0(all$layer, " (", all$end, " end)", collapse = ", "),
+          "\n", sep = "")
+    }
+  }
+  cat("\n")
   num <- vapply(v, is.double, logical(1))
   v[num] <- lapply(v[num], signif, digits = digits)
   print(v, row.names = FALSE, ...)

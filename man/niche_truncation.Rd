@@ -12,6 +12,7 @@ niche_truncation(
   edge_ratio = 1,
   min_share = 0.01,
   n = 1e+05,
+  edge_check = c(0.01, 0.025, 0.05, 0.1),
   coords = NULL,
   points_crs = "EPSG:4326",
   seed = 1
@@ -36,6 +37,10 @@ truncated end is a risk.}
 
 \item{n}{Number of cells sampled from M and from each projection.}
 
+\item{edge_check}{Other margins at which the diagnosis is repeated; the
+printout says whether truncation is found at all of them or only at
+some, and \code{edge_stability} holds the details.}
+
 \item{coords}{Names of the coordinate columns, if not recognised.}
 
 \item{points_crs}{CRS of the coordinates.}
@@ -45,8 +50,10 @@ truncated end is a risk.}
 \value{
 A \code{niche_truncation} object: a list with \code{variables} (one row
 per layer), \code{projections} (one row per projection and layer, or
-\code{NULL}), \code{ranges} (the quantiles drawn by \code{\link[=plot_niche_truncation]{plot_niche_truncation()}})
-and \code{settings}.
+\code{NULL}), \code{ranges} (the quantiles drawn by \code{\link[=plot_niche_truncation]{plot_niche_truncation()}}),
+\code{edge_stability} (one row per layer and end: at how many of the
+margins in \code{edge_check} the end is truncated, which ones, and a
+verdict: all edges, some edges or no edge) and \code{settings}.
 }
 \description{
 A check to run before modelling. A model can only learn the part of a

@@ -158,3 +158,27 @@ test_that("an untruncated niche needs no remedy", {
   expect_output(print(rem), "no remedy is needed")
   expect_error(plot_truncation_remedy(rem), "nothing")
 })
+
+test_that("the diagnosis is repeated at other margins", {
+  env <- make_m()
+  set.seed(1)
+  # uniform 80-100 on `a`: truncated whatever the margin
+  occ <- data.frame(x = runif(300, 80, 100), y = rnorm(300, 25, 3))
+  occ <- occ[occ$y > 0 & occ$y < 50, ]
+  tr <- niche_truncation(occ, env, coords = c("x", "y"),
+                         points_crs = "EPSG:3035")
+  es <- tr$edge_stability
+  expect_equal(es$verdict[es$layer == "a" & es$end == "high"], "all edges")
+  expect_equal(es$verdict[es$layer == "b"], c("no edge", "no edge"))
+  expect_output(print(tr), "same diagnosis at every margin")
+  # records between 92 and 97: in the outer 5% and 10% of M, but none in
+  # the outer 2.5% or 1% (97.5 to 100)
+  occ2 <- data.frame(x = runif(300, 92, 97), y = runif(300, 10, 40))
+  tr2 <- niche_truncation(occ2, env, coords = c("x", "y"),
+                          points_crs = "EPSG:3035")
+  e2 <- tr2$edge_stability[tr2$edge_stability$layer == "a" &
+                             tr2$edge_stability$end == "high", ]
+  expect_equal(e2$verdict, "some edges")
+  expect_equal(e2$edges_truncated, "0.05, 0.1")
+  expect_output(print(tr2), "depends on the margin")
+})

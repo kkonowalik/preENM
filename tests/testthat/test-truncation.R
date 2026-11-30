@@ -182,3 +182,28 @@ test_that("the diagnosis is repeated at other margins", {
   expect_equal(e2$edges_truncated, "0.05, 0.1")
   expect_output(print(tr2), "depends on the margin")
 })
+
+test_that("recording effort qualifies the diagnosis at each end", {
+  env <- make_m()
+  set.seed(1)
+  occ <- data.frame(x = runif(300, 80, 100), y = runif(300, 10, 40))
+  # effort: intense at the high end of `a`, absent at the low end of `b`
+  eff <- terra::init(env[[1]], "x")
+  terra::values(eff) <- 1
+  xy <- terra::xyFromCell(eff, seq_len(terra::ncell(eff)))
+  eff[xy[, 1] > 95] <- 10
+  eff[xy[, 2] < 3] <- 0.1
+  tr <- niche_truncation(occ, env, coords = c("x", "y"),
+                         points_crs = "EPSG:3035", effort = eff)
+  v <- tr$variables
+  expect_true(v$truncated_high[v$layer == "a"])
+  expect_gt(v$effort_high[v$layer == "a"], 2)
+  expect_equal(v$evidence_high[v$layer == "a"],
+               "weaker: margin recorded intensely")
+  expect_false(v$truncated_low[v$layer == "b"])
+  expect_lt(v$effort_low[v$layer == "b"], 0.5)
+  expect_equal(v$evidence_low[v$layer == "b"],
+               "cannot be ruled out: margin poorly recorded")
+  expect_equal(v$evidence_low[v$layer == "a"], "effort does not explain it")
+  expect_output(print(tr), "margin recorded intensely")
+})

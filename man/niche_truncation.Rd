@@ -13,6 +13,7 @@ niche_truncation(
   min_share = 0.01,
   n = 1e+05,
   edge_check = c(0.01, 0.025, 0.05, 0.1),
+  effort = NULL,
   coords = NULL,
   points_crs = "EPSG:4326",
   seed = 1
@@ -40,6 +41,15 @@ truncated end is a risk.}
 \item{edge_check}{Other margins at which the diagnosis is repeated; the
 printout says whether truncation is found at all of them or only at
 some, and \code{edge_stability} holds the details.}
+
+\item{effort}{Optional recording-effort raster (e.g. from
+\code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}). Records crowding at a limit of M can come
+from intense recording there, and a margin without records can be
+one that nobody recorded: \code{effort_low}/\code{effort_high} give the mean
+effort in each margin relative to M, and \verb{evidence_*} grade what that
+means (above 2 for a truncated end: weaker evidence; below 0.5 for an
+end that is not truncated: truncation cannot be ruled out; preENM
+defaults, not from the literature).}
 
 \item{coords}{Names of the coordinate columns, if not recognised.}
 

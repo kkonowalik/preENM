@@ -56,6 +56,14 @@
 #' @param edge_check Other margins at which the diagnosis is repeated; the
 #'   printout says whether truncation is found at all of them or only at
 #'   some, and `edge_stability` holds the details.
+#' @param effort Optional recording-effort raster (e.g. from
+#'   [gbif_effort_rasters()]). Records crowding at a limit of M can come
+#'   from intense recording there, and a margin without records can be
+#'   one that nobody recorded: `effort_low`/`effort_high` give the mean
+#'   effort in each margin relative to M, and `evidence_*` grade what that
+#'   means (above 2 for a truncated end: weaker evidence; below 0.5 for an
+#'   end that is not truncated: truncation cannot be ruled out; preENM
+#'   defaults, not from the literature).
 #' @param edge_ratio `edge_*` at or above which an end is called truncated.
 #' @param min_share Share of a projection's cells beyond M above which a
 #'   truncated end is a risk.
@@ -91,6 +99,7 @@
 niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                              edge_ratio = 1, min_share = 0.01, n = 1e5,
                              edge_check = c(0.01, 0.025, 0.05, 0.1),
+                             effort = NULL,
                              coords = NULL, points_crs = "EPSG:4326",
                              seed = 1) {
   r <- as_grid(env)
@@ -123,9 +132,25 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                                                min(length(valid), n))]))
     M <- read_cells(x, s)
     colnames(M) <- names(x)
+    attr(M, "cells") <- s
     M
   }
   M <- cell_sample(r)
+  # recording effort at the sampled cells of M
+  eff <- NULL
+  if (!is.null(effort)) {
+    ef <- as_grid(effort)[[1]]
+    pm <- terra::vect(terra::xyFromCell(r, attr(M, "cells")),
+                      crs = terra::crs(r))
+    if (!terra::same.crs(pm, ef)) pm <- terra::project(pm, ef)
+    eff <- terra::extract(ef, pm, ID = FALSE)[[1]]
+    eff[!is.finite(eff)] <- NA
+    if (all(is.na(eff)) || mean(eff, na.rm = TRUE) <= 0) {
+      warning("`effort` has no positive values in M; ignored.",
+              call. = FALSE)
+      eff <- NULL
+    }
+  }
   probs <- c(0, 0.05, 0.5, 0.95, 1)
   qtab <- function(X, what) {
     do.call(rbind, lapply(vars, function(v) {
@@ -153,6 +178,28 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                truncated_low = low >= edge_ratio,
                truncated_high = high >= edge_ratio)
   }))
+  if (!is.null(eff)) {
+    me <- mean(eff, na.rm = TRUE)
+    ev <- function(trunc, ratio) {
+      ifelse(is.na(ratio), NA_character_,
+             ifelse(trunc & ratio > 2, "weaker: margin recorded intensely",
+                    ifelse(!trunc & ratio < 0.5,
+                           "cannot be ruled out: margin poorly recorded",
+                           "effort does not explain it")))
+    }
+    variables$effort_low <- vapply(vars, function(v) {
+      q <- stats::quantile(M[, v], edge, names = FALSE)
+      mean(eff[M[, v] <= q], na.rm = TRUE) / me
+    }, numeric(1))
+    variables$effort_high <- vapply(vars, function(v) {
+      q <- stats::quantile(M[, v], 1 - edge, names = FALSE)
+      mean(eff[M[, v] >= q], na.rm = TRUE) / me
+    }, numeric(1))
+    variables$evidence_low <- ev(variables$truncated_low,
+                                 variables$effort_low)
+    variables$evidence_high <- ev(variables$truncated_high,
+                                  variables$effort_high)
+  }
 
   # is the diagnosis the same at other edges?
   edge_check <- sort(unique(c(edge_check, edge)))
@@ -229,6 +276,19 @@ print.niche_truncation <- function(x, digits = 3, ...) {
       paste(v$layer[v$truncated_high], "(high end)"))
   cat("  Truncated: ", if (length(ends)) paste(ends, collapse = ", ") else
     "none", "\n", sep = "")
+  if ("evidence_low" %in% names(v)) {
+    note <- c(
+      paste0(v$layer, " (low end): ", v$evidence_low)[
+        !is.na(v$evidence_low) &
+          v$evidence_low != "effort does not explain it"],
+      paste0(v$layer, " (high end): ", v$evidence_high)[
+        !is.na(v$evidence_high) &
+          v$evidence_high != "effort does not explain it"])
+    cat("  Recording effort: ", if (length(note)) paste(note, collapse = "; ")
+        else "does not explain the pattern at any end", "\n", sep = "")
+    cat("  (effort_* = mean effort in the margin / in M; > 2 intense, < 0.5 ",
+        "poor: preENM defaults, not from the literature)\n", sep = "")
+  }
   es <- x$edge_stability
   if (!is.null(es) && length(st$edge_check) > 1) {
     some <- es[es$verdict == "some edges", , drop = FALSE]

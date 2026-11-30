@@ -11,7 +11,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Review § | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|---|
-| R1 | 2 | Do not claim to be first; compare functionality systematically with ENMeval, kuenm, ENMTools, ENMTML, biomod2, Wallace | Agree | Comparison table (README and paper) | 6 | todo |
+| R1 | 2 | Do not claim to be first; compare functionality systematically with ENMeval, kuenm, ENMTools, ENMTML, biomod2, Wallace | Agree | Comparison table (README and paper) | 6 | draft in `dev/package_comparison.md`, to verify |
 | R2 | 9.1 | Do not market as data cleaning; widen title | Already done | 2.43.1 | – | done |
 | R3 | 9.2 | Same transparency structure for every function (problem, principle, assumptions, limitations, parameters, sensitivity, references) | Agree, lighter form | Audit table `dev/function_audit.md` done; filling its gaps (23 references, 38 limits, 13 what-to-vary) is R71 | 1 | done |
 | R4 | 9.3 | Classify methods as established / adapted / new | Agree | Column in the audit table, a line in each help page | 1 | done |

@@ -24,7 +24,8 @@ select_variables(
   reference_sets = NULL,
   n_mess = 1e+05,
   use_common = TRUE,
-  max_subsets = 2e+06
+  max_subsets = 2e+06,
+  seed = 1
 )
 }
 \arguments{
@@ -79,6 +80,8 @@ pass the pair check. Only such sets are enumerated (as cliques of the
 graph of compatible pairs), so the search stays exhaustive and fast
 when many variables are correlated, even if the number of all subsets
 is huge.}
+
+\item{seed}{Seed for the subsample of cells (\code{n_mess}) used for novelty.}
 }
 \value{
 An object of class \code{var_selection}; see \code{\link[=best_sets]{best_sets()}},

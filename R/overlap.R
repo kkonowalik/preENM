@@ -548,6 +548,7 @@ test_columns <- function(obs, null, prefix) {
 #' @param x Suitability rasters ([terra::SpatRaster] or files), two or more
 #'   layers.
 #' @param n_sample Cells sampled for the correlation.
+#' @param seed Seed for the cell sample of the rank correlation.
 #' @return A data.frame with one row per pair of layers: `layer1`,
 #'   `layer2`, `D`, `I`, `rho`.
 #' @references Warren, D.L., Glor, R.E., Turelli, M. (2008) Environmental
@@ -562,7 +563,7 @@ test_columns <- function(obs, null, prefix) {
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
 #' prediction_overlap(sim$models[[c("GLM", "GBM", "Random")]])
-prediction_overlap <- function(x, n_sample = 1e5) {
+prediction_overlap <- function(x, n_sample = 1e5, seed = 1) {
   r <- as_grid(x)
   if (terra::nlyr(r) < 2) stop("Give at least two layers.", call. = FALSE)
   # cells with values in all layers
@@ -570,7 +571,7 @@ prediction_overlap <- function(x, n_sample = 1e5) {
   r <- terra::mask(r, m)
   s <- terra::global(r, "sum", na.rm = TRUE)[, 1]
   if (any(s <= 0)) stop("A layer sums to 0.", call. = FALSE)
-  smp <- sample_complete(r, n_sample)
+  smp <- with_seed(seed, sample_complete(r, n_sample))
   out <- do.call(rbind, utils::combn(seq_len(terra::nlyr(r)), 2,
                                      simplify = FALSE, FUN = function(k) {
     a <- r[[k[1]]] / s[k[1]]

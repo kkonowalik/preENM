@@ -193,3 +193,12 @@ test_that("plot_niche_overlap() limits", {
   lw <- lims(plot_niche_overlap(o, margin = 1))
   expect_true(lw[1] >= e[1] - 1e-9 && lw[2] <= e[2] + 1e-9)
 })
+
+test_that("prediction_overlap is reproducible whatever the random state", {
+  sim <- simulate_enm_data(seed = 1)
+  set.seed(10)
+  a <- prediction_overlap(sim$models[[1:3]], n_sample = 500)
+  set.seed(99)
+  b <- prediction_overlap(sim$models[[1:3]], n_sample = 500)
+  expect_equal(a, b)
+})

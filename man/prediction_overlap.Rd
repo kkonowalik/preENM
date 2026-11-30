@@ -4,13 +4,15 @@
 \alias{prediction_overlap}
 \title{Overlap of model predictions in geographic space}
 \usage{
-prediction_overlap(x, n_sample = 1e+05)
+prediction_overlap(x, n_sample = 1e+05, seed = 1)
 }
 \arguments{
 \item{x}{Suitability rasters (\link[terra:SpatRaster-class]{terra::SpatRaster} or files), two or more
 layers.}
 
 \item{n_sample}{Cells sampled for the correlation.}
+
+\item{seed}{Seed for the cell sample of the rank correlation.}
 }
 \value{
 A data.frame with one row per pair of layers: \code{layer1},

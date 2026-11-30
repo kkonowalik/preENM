@@ -85,6 +85,7 @@
 #' @param n_mess Target cells used for the novelty scores.
 #' @param use_common Also screen the non-reference data sets on the common
 #'   cells.
+#' @param seed Seed for the subsample of cells (`n_mess`) used for novelty.
 #' @param max_subsets Safety limit on the number of sets of one size that
 #'   pass the pair check. Only such sets are enumerated (as cliques of the
 #'   graph of compatible pairs), so the search stays exhaustive and fast
@@ -146,7 +147,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
                              agreement = NULL, criteria = NULL,
                              weights = NULL, reference_sets = NULL,
                              n_mess = 1e5, use_common = TRUE,
-                             max_subsets = 2e6) {
+                             max_subsets = 2e6, seed = 1) {
   if (!inherits(x, "env_sample")) {
     stop("`x` must come from sample_environment().", call. = FALSE)
   }
@@ -258,7 +259,8 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   S <- list()
   for (t in targets) {
     d <- x$sets[[t]]
-    i <- if (nrow(d) > n_mess) sample.int(nrow(d), n_mess) else seq_len(nrow(d))
+    i <- if (nrow(d) > n_mess) with_seed(seed, sample.int(nrow(d), n_mess)) else
+      seq_len(nrow(d))
     S[[t]] <- lapply(stats::setNames(V, V), function(v) {
       mess_var(x$sets[[ref]][[v]], d[[v]][i])
     })

@@ -205,14 +205,14 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
     }
     rules <- rules[!is.na(rules)]
     if (!length(rules)) stop("No threshold.", call. = FALSE)
-    smp <- sample_complete(r, 20000)
+    smp <- with_seed(1, sample_complete(r, 20000))
     h <- harmonise_scales(as.data.frame(smp), rescale, "predictions")
     if (any(h$divisor != 1)) {
       r <- r / unname(h$divisor[proj])
       names(r) <- proj
     }
   } else {
-    smp <- sample_complete(r, 20000)
+    smp <- with_seed(1, sample_complete(r, 20000))
     if (!all(smp %in% c(0, 1))) {
       stop("Without `thresholds`, `x` must be binary (0/1). Give ",
            "thresholds for continuous predictions.", call. = FALSE)

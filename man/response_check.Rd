@@ -20,7 +20,8 @@ response_check(
   tolerance = 0.05,
   flat = 0.05,
   max_wiggle = 3,
-  edge = 0.1
+  edge = 0.1,
+  seed = 1
 )
 }
 \arguments{
@@ -56,6 +57,8 @@ smallest rise at an edge, as a share of the curve's range.}
 
 \item{edge}{Share of the calibrated range at each end used to judge
 whether the curve is still rising.}
+
+\item{seed}{Seed for the sample of cells of a \code{projection} raster.}
 }
 \value{
 A list of class \code{response_check}: \code{shapes} (one row per curve:

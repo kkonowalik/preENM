@@ -125,6 +125,7 @@
 #' @param max_wiggle Wiggliness above which a curve is irregular.
 #' @param edge Share of the calibrated range at each end used to judge
 #'   whether the curve is still rising.
+#' @param seed Seed for the sample of cells of a `projection` raster.
 #' @return A list of class `response_check`: `shapes` (one row per curve:
 #'   `model`, `run`, `variable`, `shape`, `turning_points`, `wiggliness`,
 #'   `range`, `optimum`, `optimum_position`, `rising_low`, `rising_high`,
@@ -185,7 +186,8 @@ response_check <- function(x, variable = "variable", value = "value",
                            run = "run", pred = "pred", occurrences = NULL,
                            background = NULL, calibration = NULL,
                            projection = NULL, n_bins = 30, tolerance = 0.05,
-                           flat = 0.05, max_wiggle = 3, edge = 0.1) {
+                           flat = 0.05, max_wiggle = 3, edge = 0.1,
+                           seed = 1) {
   if (!is.data.frame(x)) stop("`x` must be a data.frame.", call. = FALSE)
   long <- all(c(variable, value, suitability) %in% names(x))
   if (long) {
@@ -254,9 +256,8 @@ response_check <- function(x, variable = "variable", value = "value",
   proj <- NULL
   if (!is.null(projection)) {
     proj <- if (inherits(projection, "SpatRaster")) {
-      as.data.frame(sample_complete(projection[[intersect(vars,
-                                                          names(projection))]],
-                                    1e5))
+      as.data.frame(with_seed(seed, sample_complete(
+        projection[[intersect(vars, names(projection))]], 1e5)))
     } else as.data.frame(projection)
   }
 

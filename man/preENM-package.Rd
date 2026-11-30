@@ -73,7 +73,9 @@ abundance) is kept through filtering.
 \item \code{\link[=export_integrated]{export_integrated()}}, \code{\link[=write_integrated]{write_integrated()}}: input for integrated SDMs
 (intSDM, PointedSDMs, biomod2), one dataset per data type.
 \item \code{\link[=thin_environment]{thin_environment()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}}, \code{\link[=write_env_thinning]{write_env_thinning()}}:
-thinning in environmental space without truncating the niche.
+thinning in environmental space without truncating the niche,
+optionally keeping the records of the rarest conditions
+(\code{protect_rare}).
 \item \code{\link[=sample_background]{sample_background()}}: background points, uniform, stratified in
 environmental space, by recording effort, or both, or a target-group
 background (raw, kernel-smoothed, observer-weighted), or an

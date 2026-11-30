@@ -525,6 +525,9 @@ You can also download the files by hand from
 climatologies*: `tasmax`, `tasmin`, `tas`, `pr` for months 01–12), or use
 WorldClim monthly `tmax`, `tmin`, `tavg`, `prec`; any 12-layer monthly data
 in °C and mm/month work. Cite CHELSA (Karger et al. 2017) when you use it.
+Every download function of preENM also adds a row per file to
+`preENM_sources.csv` in its folder (source, version, address, extent read,
+date and preENM version), so that the data can be cited exactly.
 
 **2. Compute the indices.**
 
@@ -886,6 +889,8 @@ How it works:
    axis: only density changes, not the occupied space.
 4. Always kept: protected records, the minimum and maximum of every layer,
    and the convex-hull vertices of every pair of axes (extreme combinations).
+   With `protect_rare` (e.g. 0.05), also that share of the records with the
+   most isolated combinations of conditions in the full environmental space.
 5. A geographic quota keeps at least `block_min` records in every
    `block_km` equal-area block, choosing the least represented environments
    first, so isolated areas are not lost.
@@ -1309,6 +1314,20 @@ plot_truncation_remedy(rem)          # M, the extension, the donor regions
 write_truncation_remedy(rem, "nested")   # parent/child CSV, extents, README
 ```
 
+Is the nested or extended model actually better for the region? Test both
+on independent regional records (e.g. a survey, or a spatial fold that the
+models did not see): extract the predictions of the regional and the
+whole-range (or nested) model at those points and compare them with
+`evaluate_models()`. If local adaptation is possible, a whole-range model
+can be worse in the region even when it looks better elsewhere.
+
+```r
+# predictions of both models, as SpatRaster layers named after the model
+evaluate_models(c(regional = pred_regional, nested = pred_nested),
+                presence = survey_presences, absence = survey_absences,
+                data_type = "absence")
+```
+
 ### 11. Selecting predictor variables across periods and regions
 
 Collinearity between predictors can change through time. A set that is
@@ -1647,7 +1666,11 @@ data lack although each value is within range, which range checks and
 MESS miss; `mop` grades similarity to the nearest tenth of the calibration
 data; `n_outside` and `most_novel` say how many variables are out of range
 and which is the farthest. `reference` can also be a table of the values
-at the records and background points used for fitting.
+at the records and background points used for fitting. Prefer an even
+sample of M (the rasters, or the background points) over the records
+alone: with a reference clustered like biased records, MOP distances
+nearly doubled in a simulation (`validation/validate_mop.R`), while the
+novelty flags of ExDet hardly changed.
 
 `environment_shift()` gives the summary in numbers, in both directions:
 how much of the present environment of the study area is gone in the
@@ -3066,6 +3089,16 @@ od <- odmap_table(filter = res, m = m, thinning = th, records = occ_final,
                   fields = list("Study title" = "...", "Focal Taxon" = "..."),
                   file = "odmap.csv")
 ```
+
+## How preENM is tested
+
+Every function has unit tests with known answers, including the published
+equations of the indices and metrics. The `validation/` folder of the
+repository holds simulation studies of the methods with known truth (the
+linking-distance M, environmental thinning, extrapolation diagnostics with
+a clustered reference, the handling of wrong inputs) and their results,
+including the conditions in which the methods fail; see
+`validation/README.md`.
 
 ## Citation
 

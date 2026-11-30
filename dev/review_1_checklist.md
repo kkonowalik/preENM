@@ -28,7 +28,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | R8 | L depends on sampling effort; test by removing records from well-sampled regions | Agree | Stability of L under subsampling of the records | 3 | done |
 | R9 | Search interval 100-600 km not universal; show stability across thinning grains and search intervals | Agree | Report L across intervals and thinning grains | 3 | done |
 | R10 | Delaunay geometry can join populations across unsuitable land; present M methods as alternative hypotheses, not a hierarchy | Agree | README calls simulation "conceptually closest": reword | 1 | done |
-| R11 | Validate the linking-distance M with simulated ranges (known barriers, sampling) | Agree | Validation suite | 5 | todo |
+| R11 | Validate the linking-distance M with simulated ranges (known barriers, sampling) | Agree | Validation suite | 5 | done (2.47.0) |
 | R12 | `auto_link()` returns NA with < 3 links and `m_linking()` silently uses the upper bound as L | Agree (confirmed, `R/m_area.R` ~l. 565) | Stop by default with an explanation; explicit `fallback` option; mark L as a fallback in result and printout | 1 | done |
 
 ### Environmental thinning (§3.2)
@@ -37,9 +37,9 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 |---|---|---|---|---|---|
 | R13 | PCA at 95% may drop low-variance but relevant variables; compare raw, standardised, PCA 90/95/99%, user set | Partly done (`axes = "raw"`, `pc_cumvar`) | Document; optional comparison in `bias_sensitivity()` | 3 | done |
 | R14 | Bin width depends on `radius_km`, resolution and local heterogeneity (lowland vs mountains) | Agree | Report bin width per region/record; document | 3 | done |
-| R15 | Min/max and PC-pair hulls do not guarantee rare multivariate combinations | Agree, to test | Test; option to protect low-density cells in full PC space | 5 | todo |
+| R15 | Min/max and PC-pair hulls do not guarantee rare multivariate combinations | Agree, to test | Test; option to protect low-density cells in full PC space | 5 | done (2.47.0) |
 | R16 | Say "retains observed environmental coverage", not "preserves the niche" | Agree | Wording | 1 | done |
-| R17 | Simulation comparison with geographic thinning, clustering, random removal | Partly done (`bias_sensitivity()` compares with random removal) | Validation suite | 5 | todo |
+| R17 | Simulation comparison with geographic thinning, clustering, random removal | Partly done (`bias_sensitivity()` compares with random removal) | Validation suite | 5 | done (2.47.0) |
 
 ### Climate indices (§3.3)
 
@@ -67,7 +67,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | R27 | 5% edge is a screening choice: test 1, 2.5, 5, 10% and report stability | Agree (only one `edge` now) | Accept several edges, report stability | 3 | done |
 | R28 | Separate evidence for truncation from undersampled environmental boundaries | Partly done (sampling bias mentioned) | Use recording effort near the edge where available | 4 | done |
 | R29 | Nested models can remove real limits under local adaptation, ploidy, ecotypes | Agree | Warning in `truncation_remedy()` docs and printout | 1 | done |
-| R30 | Compare whole-range and regional models against independent records | Agree | Documented recipe with existing evaluation tools | 6 | todo |
+| R30 | Compare whole-range and regional models against independent records | Agree | Documented recipe with existing evaluation tools | 6 | done (2.47.0) |
 
 ### Predictor selection (§3.6)
 
@@ -84,7 +84,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
 | R36 | Distinguish environmental novelty, model disagreement, statistical and ecological uncertainty | Agree | Consistent terms across extrapolation, ensemble, partition docs | 1 | done |
-| R37 | MOP robustness to a clustered reference sample | Agree, to test | Validation suite | 5 | todo |
+| R37 | MOP robustness to a clustered reference sample | Agree, to test | Validation suite | 5 | done (2.47.0) |
 
 ### Evaluation and selection (§3.8)
 
@@ -145,10 +145,10 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R63 | Four test levels; numerical and simulation validation | Partly done (known-answer unit tests) | Validation suite outside CRAN checks | 5 | todo |
-| R64 | Seeds and reproducibility in every stochastic function | Agree | Audit | 5 | todo |
-| R65 | Record data-source versions; offline use | Partly done (files kept, local paths accepted) | Version metadata in downloads | 5 | todo |
-| R66 | Input validation everywhere (CRS, units, alignment, empty data) | Partly done | Audit | 5 | todo |
+| R63 | Four test levels; numerical and simulation validation | Partly done (known-answer unit tests) | Validation suite outside CRAN checks | 5 | done (2.47.0) |
+| R64 | Seeds and reproducibility in every stochastic function | Agree | Audit | 5 | done (2.47.0) |
+| R65 | Record data-source versions; offline use | Partly done (files kept, local paths accepted) | Version metadata in downloads | 5 | done (2.47.0) |
+| R66 | Input validation everywhere (CRS, units, alignment, empty data) | Partly done | Audit | 5 | done (2.47.0) |
 | R67 | Resampling: continuous vs categorical; soil depth | Partly done (soil layers continuous only) | Docs | 1 | done |
 | R68 | pkgdown website, vignettes, one complete worked example | Agree | – | 6 | decide |
 | R69 | CRAN, Zenodo DOI, benchmark datasets, software paper with 3-4 demonstrations | Maintainer's decision | – | 6 | decide |

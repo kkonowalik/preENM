@@ -1,3 +1,33 @@
+# preENM 2.47.0
+
+Review 1, batch 5: validation and robustness (`dev/review_1_checklist.md`,
+items R11, R15, R17, R30, R37, R63-R66).
+
+* A validation suite in `validation/` (not part of the package build):
+  simulation studies with known truth of the linking-distance M, of
+  environmental thinning against geographic thinning and random removal,
+  of MOP and ExDet with a clustered reference sample, and of the handling
+  of wrong inputs, with their results and the conditions in which the
+  methods fail (`validation/README.md`).
+* `thin_environment(protect_rare = )`: also keep this share of the records
+  with the most isolated combinations of conditions in the full
+  environmental space (distance to the fifth-nearest record), since the
+  minima, maxima and pairwise hulls do not protect every rare multivariate
+  combination. Kept records are marked "isolated".
+* Every download function adds a row per file to `preENM_sources.csv` in
+  its folder: source, version, address, extent read, retrieval time (UTC)
+  and preENM version, so that the data can be cited exactly.
+* Seeds for the cell samples of `prediction_overlap()`, `response_check()`,
+  `select_variables()` and `range_metrics()`; results no longer depend on
+  what ran before.
+* Clear errors for points without coordinates (`as_points()` and the
+  functions that use it, `m_prepare()`) and for rasters without a cell
+  that has values in every layer (`sample_background()`).
+* README: a recipe for comparing regional and whole-range (or nested)
+  models on independent regional records with `evaluate_models()`; the
+  MOP reference should be an even sample of M; a section on how preENM is
+  tested.
+
 # preENM 2.46.0
 
 Review 1, batch 4: new diagnostics (`dev/review_1_checklist.md`, items R28,

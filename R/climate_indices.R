@@ -119,12 +119,15 @@ download_chelsa_monthly <- function(path,
                                     overwrite = FALSE) {
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   u <- chelsa_monthly_urls(vars, period, gcm, ssp)
-  download_rasters(u$url, file.path(path, u$file), extent, overwrite)
+  download_rasters(u$url, file.path(path, u$file), extent, overwrite,
+                   source = "CHELSA monthly climatologies", version = "V2.1")
 }
 
 # Download raster files, whole or only a region of each (read over the
 # internet by GDAL); existing files are kept (internal)
-download_rasters <- function(url, out, extent = NULL, overwrite = FALSE) {
+download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
+                             source = NA_character_,
+                             version = NA_character_) {
   win <- if (is.null(extent)) NULL else lonlat_window(extent)
   for (i in seq_along(url)) {
     if (file.exists(out[i]) && !overwrite) next
@@ -149,7 +152,14 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE) {
               "); run again to retry.", call. = FALSE)
       FALSE
     })
-    if (ok) file.rename(tmp, out[i]) else unlink(tmp)
+    if (ok) {
+      file.rename(tmp, out[i])
+      log_source(out[i], source, version, url[i],
+                 if (is.null(win)) "whole file" else
+                   paste0("extent ", paste(signif(win, 6), collapse = ", ")))
+    } else {
+      unlink(tmp)
+    }
   }
   invisible(out[file.exists(out)])
 }

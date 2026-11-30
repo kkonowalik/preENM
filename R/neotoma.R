@@ -58,7 +58,12 @@ download_neotoma <- function(dataset_ids, chunk = 25, cache = NULL) {
     warning(length(errs), " chunk(s) failed (first error: ", errs[1],
             "); re-run to retry.", call. = FALSE)
   }
-  if (!is.null(cache) && nrow(d)) saveRDS(d, cache)
+  if (!is.null(cache) && nrow(d)) {
+    saveRDS(d, cache)
+    log_source(cache, "Neotoma Paleoecology Database (neotoma2)",
+               NA_character_, "https://api.neotomadb.org",
+               paste(length(ids), "dataset(s)"))
+  }
   d
 }
 

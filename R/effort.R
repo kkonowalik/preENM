@@ -220,6 +220,11 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
   rgbif::occ_download_sql_prep(sql)        # validation: stops if GBIF rejects it
   dl <- rgbif::occ_download_sql(sql)
   message("GBIF download key: ", as.character(dl))
+  if (!dir.exists(path)) dir.create(path, recursive = TRUE)
+  log_source(file.path(path, "effort_table.csv"), "GBIF SQL download",
+             as.character(dl), paste0("https://www.gbif.org/occurrence/download/",
+                                      as.character(dl)),
+             "cite the download DOI from gbif.org")
   if (!wait) return(as.character(dl))
   rgbif::occ_download_wait(dl, status_ping = 60)
   z <- rgbif::occ_download_get(dl, path = path, overwrite = TRUE)

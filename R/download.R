@@ -27,7 +27,11 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
   }
   var <- var[1]
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
-  geodata::landcover(var, path = path)
+  out <- geodata::landcover(var, path = path)
+  f <- terra::sources(out)
+  log_source(f[nzchar(f)][1], "ESA WorldCover land cover via geodata",
+             NA_character_, NA_character_, paste("variable", var))
+  out
 }
 
 #' Download a detailed shoreline (GSHHG land polygons)
@@ -83,6 +87,8 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
                                  value = TRUE), exdir = path)
   if (!file.exists(shp)) stop("Unexpected archive content in ", zip,
                               call. = FALSE)
+  log_source(zip, "GSHHG shoreline", "2.3.7", NA_character_,
+             paste("resolution", resolution))
   shp
 }
 
@@ -139,4 +145,26 @@ aggregate_ghs <- function(ghs_file, path, extent = c(-180, -60, 180, 85),
       })
   }
   out
+}
+
+# Provenance of downloaded data (internal): one row per file in
+# <dir>/preENM_sources.csv, so that a study can state exactly which data
+# (source, version, address, date) it used. Rows are appended; a file
+# downloaded again gets a new row.
+log_source <- function(file, source, version = NA_character_,
+                       url = NA_character_, note = NA_character_) {
+  if (!length(file)) return(invisible(NULL))
+  dir <- dirname(file[1])
+  log <- file.path(dir, "preENM_sources.csv")
+  row <- data.frame(file = basename(file), source = source,
+                    version = version, url = url,
+                    retrieved_utc = format(Sys.time(), "%Y-%m-%d %H:%M:%S",
+                                           tz = "UTC"),
+                    preENM = as.character(utils::packageVersion("preENM")),
+                    note = note, stringsAsFactors = FALSE)
+  tryCatch(utils::write.table(row, log, sep = ",", row.names = FALSE,
+                              col.names = !file.exists(log),
+                              append = file.exists(log), qmethod = "double"),
+           error = function(e) NULL)
+  invisible(log)
 }

@@ -149,5 +149,6 @@ download_chelsa_trace21k <- function(path, vars = c("tasmax", "tasmin", "pr"),
                                      overwrite = FALSE) {
   u <- trace21k_urls(vars, kyr_bp, time_id, months)
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
-  download_rasters(u$url, file.path(path, u$file), extent, overwrite)
+  download_rasters(u$url, file.path(path, u$file), extent, overwrite,
+                   source = "CHELSA-TraCE21k", version = "V1.0")
 }

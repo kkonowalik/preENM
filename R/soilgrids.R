@@ -271,5 +271,10 @@ soilgrids_get <- function(src, out, win, template, resolution, remote,
   names(r) <- name
   terra::writeRaster(r, out, overwrite = TRUE, names = name,
                      gdal = c("COMPRESS=DEFLATE", "TILED=YES"))
+  log_source(out, "SoilGrids", if (grepl("former/2017", src)) "2017" else
+               "2.0", src,
+             if (is.null(template)) paste0("extent ", paste(signif(win, 6),
+                                                          collapse = ", "))
+             else "warped onto a template grid")
   out
 }

@@ -40,6 +40,13 @@ test_that("layers are converted to conventional units and C:N is added", {
   expect_equal(unique(v[, "bedrock_depth"]), 150, tolerance = 1e-6)
   expect_equal(terra::res(s), c(0.05, 0.05))
   expect_true(all(file.exists(file.path(d, paste0(names(s), ".tif")))))
+  # provenance: one row per downloaded file, with source and version
+  src <- utils::read.csv(file.path(d, "preENM_sources.csv"),
+                         colClasses = "character")
+  expect_setequal(src$file, c("phh2o_0_5cm.tif", "soc_0_5cm.tif",
+                              "nitrogen_0_5cm.tif", "bedrock_depth.tif"))
+  expect_equal(src$version[src$file == "phh2o_0_5cm.tif"], "2.0")
+  expect_true(all(src$source == "SoilGrids"))
   # existing files are kept (no new download)
   expect_silent(download_soilgrids(d, extent = c(10.2, 10.8, 50.2, 50.8),
                                    vars = c("phh2o", "soc", "nitrogen"),

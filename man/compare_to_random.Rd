@@ -12,7 +12,8 @@ compare_to_random(
   run = NULL,
   random = "^random",
   threshold = "max",
-  min_runs = 0.5
+  min_runs = 0.5,
+  coordinates = NULL
 )
 }
 \arguments{
@@ -37,12 +38,22 @@ random variables (e.g. \code{0.5} for their median).}
 
 \item{min_runs}{Share of the runs of an algorithm in which a predictor
 must beat random to count as supported by that algorithm.}
+
+\item{coordinates}{Optional regular expression naming coordinate layers
+fitted together with the predictors (e.g. from \code{\link[=coordinate_layers]{coordinate_layers()}}).
+They are left out of the predictors, and each predictor is also
+compared with them: one that does not beat the most important
+coordinate layer in most runs may stand in for geography rather than
+for the environment.}
 }
 \value{
 A data.frame with one row per real predictor: the share of runs
 in which it beats random, one column per algorithm; \code{algorithms} (how
 many support it); \code{mean_importance}; and \code{keep} (\code{FALSE} when most
-algorithms do not support it), ordered from the best supported.
+algorithms do not support it), ordered from the best supported. With
+\code{coordinates}: \code{beats_coordinates} (share of runs, averaged over
+algorithms, in which it beats the coordinate layers) and
+\code{geography_like} (\code{TRUE} below \code{min_runs}).
 \code{attr(, "random")} holds the threshold of every run.
 }
 \description{
@@ -67,7 +78,9 @@ to beat random because a correlated one took its importance. With one
 random variable or few runs the comparison is noisy. \strong{What to vary.}
 The number of random variables and runs, and the type of random layer in
 \code{\link[=random_variables]{random_variables()}}: spatially structured (\code{"field"}) layers are the
-stricter test.
+stricter test. With \code{coordinates}, a third reference: models that can
+use longitude and latitude directly show which predictors carry more
+than geographic position.
 }
 \examples{
 imp <- data.frame(

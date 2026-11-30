@@ -432,7 +432,9 @@ random_variables <- function(env, n = 5, method = c("field", "shuffle"),
 #' random variable or few runs the comparison is noisy. **What to vary.**
 #' The number of random variables and runs, and the type of random layer in
 #' [random_variables()]: spatially structured (`"field"`) layers are the
-#' stricter test.
+#' stricter test. With `coordinates`, a third reference: models that can
+#' use longitude and latitude directly show which predictors carry more
+#' than geographic position.
 #'
 #' @param importance A data.frame in long format: one row per variable,
 #'   algorithm and run.
@@ -450,10 +452,19 @@ random_variables <- function(env, n = 5, method = c("field", "shuffle"),
 #'   random variables (e.g. `0.5` for their median).
 #' @param min_runs Share of the runs of an algorithm in which a predictor
 #'   must beat random to count as supported by that algorithm.
+#' @param coordinates Optional regular expression naming coordinate layers
+#'   fitted together with the predictors (e.g. from [coordinate_layers()]).
+#'   They are left out of the predictors, and each predictor is also
+#'   compared with them: one that does not beat the most important
+#'   coordinate layer in most runs may stand in for geography rather than
+#'   for the environment.
 #' @return A data.frame with one row per real predictor: the share of runs
 #'   in which it beats random, one column per algorithm; `algorithms` (how
 #'   many support it); `mean_importance`; and `keep` (`FALSE` when most
-#'   algorithms do not support it), ordered from the best supported.
+#'   algorithms do not support it), ordered from the best supported. With
+#'   `coordinates`: `beats_coordinates` (share of runs, averaged over
+#'   algorithms, in which it beats the coordinate layers) and
+#'   `geography_like` (`TRUE` below `min_runs`).
 #'   `attr(, "random")` holds the threshold of every run.
 #' @references Konowalik, K. (2022) Phylogeography and colonization pattern
 #'   of subendemic round-leaved oxeye daisy from the Dinarides to the
@@ -469,7 +480,7 @@ random_variables <- function(env, n = 5, method = c("field", "shuffle"),
 compare_to_random <- function(importance, variable = "variable",
                               value = "importance", algorithm = NULL,
                               run = NULL, random = "^random", threshold = "max",
-                              min_runs = 0.5) {
+                              min_runs = 0.5, coordinates = NULL) {
   d <- as.data.frame(importance, stringsAsFactors = FALSE)
   if (is.null(algorithm) && "algorithm" %in% names(d)) algorithm <- "algorithm"
   if (is.null(run) && "run" %in% names(d)) run <- "run"
@@ -489,6 +500,12 @@ compare_to_random <- function(importance, variable = "variable",
     as.character(d[[algorithm]])
   rn <- if (is.null(run)) rep("1", nrow(d)) else as.character(d[[run]])
   is_rnd <- grepl(random, v)
+  is_crd <- if (is.null(coordinates)) rep(FALSE, length(v)) else
+    grepl(coordinates, v)
+  if (!is.null(coordinates) && !any(is_crd)) {
+    stop("No coordinate layers found (names matching \"", coordinates,
+         "\").", call. = FALSE)
+  }
   if (!any(is_rnd)) {
     stop("No random variables found (names matching \"", random, "\").",
          call. = FALSE)
@@ -505,7 +522,7 @@ compare_to_random <- function(importance, variable = "variable",
     stop(length(no_rnd), " run(s) have no random variable (e.g. ",
          sub("\r", ", run ", no_rnd[1]), ").", call. = FALSE)
   }
-  real <- !is_rnd & !is.na(imp)
+  real <- !is_rnd & !is_crd & !is.na(imp)
   beats <- imp[real] > limit[key[real]]
   algs <- unique(alg)
   vars <- unique(v[real])
@@ -525,6 +542,18 @@ compare_to_random <- function(importance, variable = "variable",
                                           mean))
   # dropped only when most of the algorithms do not support it
   out$keep <- (n_alg - out$algorithms) <= n_alg / 2
+  if (any(is_crd)) {
+    climit <- tapply(imp[is_crd], key[is_crd], max, na.rm = TRUE)
+    bc <- imp[real] > climit[key[real]]
+    out$beats_coordinates <- vapply(vars, function(x) {
+      per_alg <- vapply(algs, function(a) {
+        i <- v[real] == x & alg[real] == a & !is.na(bc)
+        if (any(i)) mean(bc[i]) else NA_real_
+      }, numeric(1))
+      mean(per_alg, na.rm = TRUE)
+    }, numeric(1))
+    out$geography_like <- out$beats_coordinates < min_runs
+  }
   out <- out[order(-out$algorithms, -rowMeans(share, na.rm = TRUE),
                    -out$mean_importance), ]
   rownames(out) <- NULL
@@ -532,5 +561,39 @@ compare_to_random <- function(importance, variable = "variable",
                     run = sub(".*\r", "", names(limit)),
                     threshold = as.vector(limit))
   attr(out, "random") <- lim
+  out
+}
+
+#' Coordinate layers to fit together with the predictors
+#'
+#' Layers of the x and y coordinate (longitude and latitude, or the
+#' coordinates of a projected grid) on the grid of the predictors. Fitted
+#' together with the real predictors in any software, they let
+#' [compare_to_random()] (`coordinates = "^coord_"`) show which predictors
+#' are more important than geographic position itself: a predictor that is
+#' not may stand in for geography rather than the environment.
+#'
+#' **Status and limits.** A preENM helper. Coordinates are a simple
+#' reference for spatial structure; spatial eigenvectors capture finer
+#' patterns. Masked to the cells where the first layer of `env` has
+#' values.
+#'
+#' @param env Predictor rasters (the grid used).
+#' @return A [terra::SpatRaster] with layers `coord_x` and `coord_y`.
+#' @seealso [compare_to_random()], [random_variables()]
+#' @references Fourcade, Y., Besnard, A.G., Secondi, J. (2018) Paintings
+#'   predict the distribution of species, or the challenge of selecting
+#'   environmental predictors and evaluation statistics. *Global Ecology and
+#'   Biogeography* 27, 245-256. \doi{10.1111/geb.12684}
+#' @examples
+#' sim <- simulate_enm_data(seed = 1)
+#' cl <- coordinate_layers(sim$env)
+#' names(cl)
+#' @export
+coordinate_layers <- function(env) {
+  r <- as_grid(env)[[1]]
+  out <- c(terra::mask(terra::init(r, "x"), r),
+           terra::mask(terra::init(r, "y"), r))
+  names(out) <- c("coord_x", "coord_y")
   out
 }

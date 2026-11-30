@@ -196,3 +196,23 @@ test_that("compare_to_random checks its input", {
   expect_error(compare_to_random(imp), "no random variable")
   expect_error(compare_to_random(imp, threshold = 2), "threshold")
 })
+
+test_that("predictors are compared with coordinate layers", {
+  imp <- expand.grid(variable = c("temp", "prec", "random_1", "coord_x",
+                                  "coord_y"), run = 1:4,
+                     algorithm = c("A", "B"), stringsAsFactors = FALSE)
+  imp$importance <- c(temp = 50, prec = 8, random_1 = 5, coord_x = 20,
+                      coord_y = 10)[imp$variable]
+  ct <- compare_to_random(imp, coordinates = "^coord_")
+  expect_setequal(ct$variable, c("temp", "prec"))       # coordinates left out
+  expect_equal(ct$beats_coordinates[ct$variable == "temp"], 1)
+  expect_equal(ct$beats_coordinates[ct$variable == "prec"], 0)
+  expect_equal(ct$geography_like[ct$variable == "prec"], TRUE)
+  expect_true(all(ct$keep))                              # both beat random
+  expect_error(compare_to_random(imp, coordinates = "^lonlat"), "coordinate")
+  sim <- simulate_enm_data(seed = 1)
+  cl <- coordinate_layers(sim$env)
+  expect_equal(names(cl), c("coord_x", "coord_y"))
+  xy <- terra::xyFromCell(cl, 1)
+  expect_equal(unname(cl$coord_x[1][[1]]), unname(xy[1, 1]))
+})

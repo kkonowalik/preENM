@@ -409,6 +409,9 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
     v <- as_points(points, coords, points_crs)
     df <- as.data.frame(v)
   }
+  if (!nrow(v)) {
+    stop("No records with coordinates.", call. = FALSE)
+  }
   ll <- terra::crds(terra::project(v, "EPSG:4326"))
   df$lon <- ll[, 1]
   df$lat <- ll[, 2]

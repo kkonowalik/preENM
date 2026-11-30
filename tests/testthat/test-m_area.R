@@ -409,3 +409,14 @@ test_that("m_simulate() takes a raster barrier on another grid", {
                    kernel_sd = 1, seed = 1)
   expect_lte(sf::st_bbox(sf::st_transform(ms$m, 4326))[["xmax"]], 4 + 1e-6)
 })
+
+test_that("wrong inputs stop with a message that says what to correct", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 30)
+  expect_error(delimit_m(sim$presence[0, ]), "No records with coordinates")
+  expect_error(sampling_aggregation(sim$presence[0, ], sim$env),
+               "No points with coordinates")
+  na <- sim$env
+  terra::values(na) <- NA
+  expect_error(suppressMessages(sample_background(na, 10)),
+               "No cell of `raster` has values")
+})

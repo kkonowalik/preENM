@@ -328,6 +328,10 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
     }
     valid <- setdiff(valid, ex)
   }
+  if (!length(valid)) {
+    stop("No cell of `raster` has values in all layers", if (!is.null(exclude))
+      " outside `exclude`", ": nothing to sample.", call. = FALSE)
+  }
   message("Cells available for background: ", length(valid))
   n_take <- min(n, length(valid))
   if (n_take < n) {

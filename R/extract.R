@@ -95,6 +95,10 @@ as_points <- function(x, coords = NULL, crs = "EPSG:4326") {
   xy <- data.frame(x = as.numeric(x[[coords[1]]]),
                    y = as.numeric(x[[coords[2]]]))
   xy <- xy[stats::complete.cases(xy), , drop = FALSE]
+  if (!nrow(xy)) {
+    stop("No points with coordinates (", nrow(x), " row(s) given, none with ",
+         "both coordinates).", call. = FALSE)
+  }
   terra::vect(xy, geom = c("x", "y"), crs = crs)
 }
 

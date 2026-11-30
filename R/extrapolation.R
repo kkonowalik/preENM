@@ -21,6 +21,15 @@
 #' the reference range. [niche_truncation()] summarises the same question
 #' per variable in a table; this function maps it.
 #'
+#' **A clustered reference.** MOP measures the distance to the nearest
+#' tenth of the reference points, so a reference made of clustered records
+#' makes everything far from the clusters look novel: in the validation in
+#' `validation/validate_mop.R` (an area sampled evenly or 20 times more
+#' densely in one corner), MOP distances nearly doubled and the two maps
+#' correlated at 0.79, while ExDet novelty agreed in 98% of cells. Use an
+#' even sample of the calibration area (the raster, or the background
+#' points) as `reference`, not the records alone.
+#'
 #' **Novelty is not uncertainty.** These maps show environmental novelty: how
 #' far conditions lie outside the reference data. A novel cell can still get
 #' similar predictions from all models, and models can disagree in familiar

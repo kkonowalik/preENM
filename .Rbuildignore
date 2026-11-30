@@ -8,3 +8,4 @@
 ^CLAUDE\.md$
 ^man/figures/(?!logo\.png$).*$
 ^dev$
+^validation$

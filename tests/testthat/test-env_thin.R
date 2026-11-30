@@ -27,7 +27,8 @@ test_that("thin_environment evens density without truncating ranges", {
   expect_lte(unname(th$report$removed_distance["100%"]),
              sqrt(th$settings$n_axes) + 1e-9)
   expect_true(all(th$data$keep_reason[th$data$kept] %in%
-                    c("protected", "extreme_minmax", "extreme_tail", "hull",
+                    c("protected", "extreme_minmax", "extreme_tail",
+                      "isolated", "hull",
                       "env_bin", "block_quota")))
   expect_true("bio12" %in% th$settings$log_vars)
   expect_output(print(th), "kept")
@@ -114,4 +115,28 @@ test_that("records in varied surroundings have a larger uncertainty and are kept
   expect_gt(u$kept_share[3], u$kept_share[1])
   expect_gt(mean(th$data$kept[right]), mean(th$data$kept[!right]))
   expect_output(print(th), "thinned more gently")
+})
+
+test_that("protect_rare keeps records with isolated combinations", {
+  # three axes: a record with a combination absent elsewhere, inside every
+  # marginal range and inside the hull of every pair of axes
+  r <- terra::rast(nrows = 60, ncols = 60, xmin = 0, xmax = 6e5, ymin = 0,
+                   ymax = 6e5, crs = "EPSG:3035")
+  set.seed(2)
+  vals <- matrix(stats::runif(3600 * 3), ncol = 3)
+  env <- terra::rast(lapply(1:3, function(j) terra::rast(r, vals = vals[, j])))
+  names(env) <- c("a", "b", "c")
+  pts <- as.data.frame(terra::xyFromCell(r, sample(3600, 400)))
+  th0 <- thin_environment(pts, env, axes = "raw", radius_km = NA, window = 1, block_min = 0,
+                          protect_hull = FALSE, protect_minmax = FALSE,
+                          seed = 1, verbose = FALSE, coords = c("x", "y"),
+                          points_crs = "EPSG:3035")
+  th1 <- thin_environment(pts, env, axes = "raw", radius_km = NA, window = 1, block_min = 0,
+                          protect_hull = FALSE, protect_minmax = FALSE,
+                          protect_rare = 0.05, seed = 1, verbose = FALSE,
+                          coords = c("x", "y"), points_crs = "EPSG:3035")
+  iso <- th1$data$keep_reason %in% "isolated"
+  expect_equal(sum(iso), ceiling(0.05 * nrow(pts)), tolerance = 2)
+  expect_true(all(th1$data$kept[iso]))
+  expect_gte(sum(th1$data$kept), sum(th0$data$kept))
 })

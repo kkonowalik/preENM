@@ -22,6 +22,7 @@ thin_environment(
   protect_minmax = TRUE,
   protect_tail = 0,
   protect_hull = TRUE,
+  protect_rare = 0,
   block_km = 50,
   block_min = 2,
   block_crs = NULL,
@@ -74,6 +75,12 @@ values (e.g. 0.005); 0 = off.}
 
 \item{protect_hull}{Keep the convex-hull vertices of every pair of axes.}
 
+\item{protect_rare}{Also keep this share of the records with the most
+isolated conditions in the full environmental space (largest distance,
+in bin widths on all axes at once, to their 5th nearest record), e.g.
+0.05; 0 = off. It guards rare combinations of conditions that the
+ranges and the pairwise hulls can miss in more than two dimensions.}
+
 \item{block_km, block_min}{Geographic quota: block size (km) and records
 kept per block (\code{block_min = 0} switches it off).}
 
@@ -93,7 +100,8 @@ a table.}
 \value{
 An object of class \code{env_thinning}: \code{data} (all records with their
 layer values \verb{env_*}, axis scores \verb{ax_*}, \code{bin}, \code{block}, \code{kept} and
-\code{keep_reason}: protected, extreme_minmax, extreme_tail, hull, env_bin,
+\code{keep_reason}: protected, extreme_minmax, extreme_tail, isolated, hull,
+env_bin,
 block_quota or \code{NA} = removed; and \code{env_uncertainty}, the record's
 environmental uncertainty in bin widths), \code{pca}, \code{bin_widths},
 \code{report} (checks; \code{uncertainty} gives the share kept in each third of

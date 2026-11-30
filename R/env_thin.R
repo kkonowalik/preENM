@@ -84,6 +84,11 @@
 #' @param protect_tail Also keep this share of each layer's lowest and highest
 #'   values (e.g. 0.005); 0 = off.
 #' @param protect_hull Keep the convex-hull vertices of every pair of axes.
+#' @param protect_rare Also keep this share of the records with the most
+#'   isolated conditions in the full environmental space (largest distance,
+#'   in bin widths on all axes at once, to their 5th nearest record), e.g.
+#'   0.05; 0 = off. It guards rare combinations of conditions that the
+#'   ranges and the pairwise hulls can miss in more than two dimensions.
 #' @param block_km,block_min Geographic quota: block size (km) and records
 #'   kept per block (`block_min = 0` switches it off).
 #' @param block_crs Equal-area CRS for the blocks (default: Lambert azimuthal
@@ -96,7 +101,8 @@
 #' @param verbose Print progress.
 #' @return An object of class `env_thinning`: `data` (all records with their
 #'   layer values `env_*`, axis scores `ax_*`, `bin`, `block`, `kept` and
-#'   `keep_reason`: protected, extreme_minmax, extreme_tail, hull, env_bin,
+#'   `keep_reason`: protected, extreme_minmax, extreme_tail, isolated, hull,
+#'   env_bin,
 #'   block_quota or `NA` = removed; and `env_uncertainty`, the record's
 #'   environmental uncertainty in bin widths), `pca`, `bin_widths`,
 #'   `report` (checks; `uncertainty` gives the share kept in each third of
@@ -125,6 +131,7 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
                              max_per_bin = 1, pick = c("central", "random"),
                              protect = NULL, protect_minmax = TRUE,
                              protect_tail = 0, protect_hull = TRUE,
+                             protect_rare = 0,
                              block_km = 50, block_min = 2, block_crs = NULL,
                              template = NULL, coords = NULL,
                              points_crs = "EPSG:4326", seed = NULL,
@@ -243,6 +250,14 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
       q <- stats::quantile(E[, v], c(protect_tail, 1 - protect_tail))
       which(E[, v] <= q[1] | E[, v] >= q[2])
     })), "extreme_tail")
+  }
+  if (protect_rare > 0 && n > 2) {
+    # the most isolated records in the full environmental space (in bin
+    # widths, all axes at once): rare combinations that the marginal and
+    # pairwise safeguards can miss
+    kk <- min(5, n - 1)
+    iso <- dbscan::kNN(B, k = kk)$dist[, kk]
+    mark(which(iso >= stats::quantile(iso, 1 - protect_rare)), "isolated")
   }
   if (protect_hull && n_ax >= 2 && n >= 3) {
     pairs <- utils::combn(n_ax, 2)
@@ -624,7 +639,8 @@ plot_env_thinning <- function(x, base_size = 10,
     if (length(ax) == 3) pairs[[2]] <- c(1, 3)
   grp <- ifelse(is.na(d$keep_reason), "removed",
                 ifelse(d$keep_reason %in% c("extreme_minmax", "extreme_tail",
-                                            "hull"), "extreme / hull",
+                                            "isolated", "hull"),
+                       "extreme / hull",
                        d$keep_reason))
   lev <- c("removed", "env_bin", "block_quota", "protected", "extreme / hull")
   grp <- factor(grp, levels = lev)

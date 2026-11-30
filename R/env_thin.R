@@ -47,7 +47,11 @@
 #' bin width follows from `radius_km`, the resolution of the layers and the
 #' local heterogeneity: a record in heterogeneous mountains has a wider
 #' environmental uncertainty than one in a uniform lowland, so thinning is
-#' gentler there. Compare settings with [bias_sensitivity()].
+#' gentler there; the printout and `report$uncertainty` show how much.
+#' Compare settings with [bias_sensitivity()], e.g. `env_thin_args =
+#' list(axes = "raw")` or `list(pc_cumvar = 0.99)` against the defaults: a
+#' variable with little overall variance can matter to the species
+#' although the PCA gives it little weight.
 #'
 #' **Status and what to vary.** A preENM method; filtering records in a
 #' gridded environmental space was proposed by Varela et al. (2014), and
@@ -93,8 +97,10 @@
 #' @return An object of class `env_thinning`: `data` (all records with their
 #'   layer values `env_*`, axis scores `ax_*`, `bin`, `block`, `kept` and
 #'   `keep_reason`: protected, extreme_minmax, extreme_tail, hull, env_bin,
-#'   block_quota or `NA` = removed), `pca`, `bin_widths`, `report` (checks)
-#'   and `settings`. Use [kept()], [plot_env_thinning()] and
+#'   block_quota or `NA` = removed; and `env_uncertainty`, the record's
+#'   environmental uncertainty in bin widths), `pca`, `bin_widths`,
+#'   `report` (checks; `uncertainty` gives the share kept in each third of
+#'   the records ordered by their uncertainty) and `settings`. Use [kept()], [plot_env_thinning()] and
 #'   [write_env_thinning()].
 #' @references Varela, S., Anderson, R.P., Garcia-Valdes, R., Fernandez-
 #'   Gonzalez, F. (2014) Environmental filters reduce the effects of
@@ -333,6 +339,26 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
   Ztab <- as.data.frame(Z)
   names(Ztab) <- paste0("ax_", ax_names)
   out <- cbind(out, Etab, Ztab)
+  # environmental uncertainty of each record in bin widths: records in
+  # varied surroundings fall into different bins more easily, so they are
+  # thinned more gently than records in uniform surroundings
+  unc_tab <- NULL
+  if (is.null(template)) {
+    rel <- rowMeans(sweep(win$axes, 2, w, "/"), na.rm = TRUE)
+    out$env_uncertainty <- rel
+    if (sum(is.finite(rel)) >= 9) {
+      terc <- cut(rel, unique(stats::quantile(rel, c(0, 1 / 3, 2 / 3, 1),
+                                              na.rm = TRUE)),
+                  include.lowest = TRUE)
+      if (nlevels(terc) == 3) {
+        unc_tab <- data.frame(
+          uncertainty = c("low", "mid", "high"),
+          median_in_bins = as.vector(tapply(rel, terc, stats::median)),
+          n = as.vector(table(terc)),
+          kept_share = as.vector(tapply(kept_flag, terc, mean)))
+      }
+    }
+  }
   out$bin <- BIN
   out$block <- BLOCK
   out$kept <- kept_flag
@@ -346,6 +372,7 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
                   removed_distance = stats::quantile(d_rm, c(0.5, 0.9, 0.95,
                                                              0.99, 1)),
                   width_sensitivity = sens, blocks = blocks,
+                  uncertainty = unc_tab,
                   blocks_below_quota = sum(blocks$n_kept < blocks$quota)),
     settings = list(vars = vars, axes = axes, n_axes = n_ax, log_vars = lv,
                     ax_names = ax_names, radius_km = radius_km,
@@ -370,6 +397,19 @@ print.env_thinning <- function(x, ...) {
   cat("Geographic quota: ", s$block_min, " per ", s$block_km,
       " km block; blocks below quota: ", x$report$blocks_below_quota, "\n\n",
       sep = "")
+  u <- x$report$uncertainty
+  if (!is.null(u)) {
+    q <- stats::quantile(x$data$env_uncertainty, c(0.1, 0.9), na.rm = TRUE)
+    cat(strwrap(paste0(
+      "Records' environmental uncertainty varies ",
+      format(signif(q[2] / q[1], 2)), "-fold (10th to 90th percentile, ",
+      signif(q[1], 2), " to ", signif(q[2], 2), " bin widths). Kept: ",
+      round(100 * u$kept_share[1]), "% of the third in the most uniform ",
+      "surroundings, ", round(100 * u$kept_share[3]), "% of the third in the ",
+      "most varied: varied places (e.g. mountains) are thinned more gently."),
+      width = 78), sep = "\n")
+    cat("\n")
+  }
   r <- x$report$reasons
   r$keep_reason <- ifelse(is.na(r$keep_reason), "removed",
                           as.character(r$keep_reason))

@@ -89,3 +89,29 @@ test_that("plot and write the thinning", {
   again <- thin_environment(make_pts(), clim, template = tpl, verbose = FALSE)
   expect_equal(again$data$kept, th$data$kept)
 })
+
+test_that("records in varied surroundings have a larger uncertainty and are kept more", {
+  r <- terra::rast(nrows = 100, ncols = 100, xmin = 0, xmax = 1e5,
+                   ymin = 0, ymax = 1e5, crs = "EPSG:3035")
+  xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
+  set.seed(1)
+  rough <- xy[, 1] > 5e4
+  a <- xy[, 1] / 1e4 + ifelse(rough, stats::rnorm(nrow(xy), 0, 1), 0)
+  b <- xy[, 2] / 1e4 + ifelse(rough, stats::rnorm(nrow(xy), 0, 1), 0)
+  env <- c(terra::rast(r, vals = a), terra::rast(r, vals = b))
+  names(env) <- c("a", "b")
+  pts <- data.frame(x = c(stats::runif(150, 5e3, 45e3),
+                          stats::runif(150, 55e3, 95e3)),
+                    y = stats::runif(300, 5e3, 95e3))
+  th <- thin_environment(pts, env, axes = "raw", radius_km = 3,
+                         block_km = 1000, seed = 1, verbose = FALSE,
+                         points_crs = "EPSG:3035", coords = c("x", "y"))
+  right <- th$data$x > 5e4
+  expect_gt(stats::median(th$data$env_uncertainty[right]),
+            2 * stats::median(th$data$env_uncertainty[!right]))
+  u <- th$report$uncertainty
+  expect_equal(u$uncertainty, c("low", "mid", "high"))
+  expect_gt(u$kept_share[3], u$kept_share[1])
+  expect_gt(mean(th$data$kept[right]), mean(th$data$kept[!right]))
+  expect_output(print(th), "thinned more gently")
+})

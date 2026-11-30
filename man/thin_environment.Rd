@@ -94,8 +94,10 @@ a table.}
 An object of class \code{env_thinning}: \code{data} (all records with their
 layer values \verb{env_*}, axis scores \verb{ax_*}, \code{bin}, \code{block}, \code{kept} and
 \code{keep_reason}: protected, extreme_minmax, extreme_tail, hull, env_bin,
-block_quota or \code{NA} = removed), \code{pca}, \code{bin_widths}, \code{report} (checks)
-and \code{settings}. Use \code{\link[=kept]{kept()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}} and
+block_quota or \code{NA} = removed; and \code{env_uncertainty}, the record's
+environmental uncertainty in bin widths), \code{pca}, \code{bin_widths},
+\code{report} (checks; \code{uncertainty} gives the share kept in each third of
+the records ordered by their uncertainty) and \code{settings}. Use \code{\link[=kept]{kept()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}} and
 \code{\link[=write_env_thinning]{write_env_thinning()}}.
 }
 \description{
@@ -147,7 +149,10 @@ guarantee every rare combination of conditions in higher dimensions. The
 bin width follows from \code{radius_km}, the resolution of the layers and the
 local heterogeneity: a record in heterogeneous mountains has a wider
 environmental uncertainty than one in a uniform lowland, so thinning is
-gentler there. Compare settings with \code{\link[=bias_sensitivity]{bias_sensitivity()}}.
+gentler there; the printout and \code{report$uncertainty} show how much.
+Compare settings with \code{\link[=bias_sensitivity]{bias_sensitivity()}}, e.g. \code{env_thin_args = list(axes = "raw")} or \code{list(pc_cumvar = 0.99)} against the defaults: a
+variable with little overall variance can matter to the species
+although the PCA gives it little weight.
 
 \strong{Status and what to vary.} A preENM method; filtering records in a
 gridded environmental space was proposed by Varela et al. (2014), and

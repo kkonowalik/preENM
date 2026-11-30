@@ -13,6 +13,8 @@
 # * centroid bias: distance of the mean of the kept records from the true
 #   optimum, in standard deviations of the niche;
 # * geographic coverage: share of 50 km blocks with records that keep one.
+# Four scenarios: a smooth or a rugged landscape, crossed with recording
+# bias in geographic space (one corner) or in environmental space.
 #
 # Run from the package root: Rscript validation/validate_thinning.R
 
@@ -23,10 +25,21 @@ r <- terra::rast(nrows = 200, ncols = 200, xmin = 4e6, xmax = 5e6,
 xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
 u <- (xy[, 1] - 4e6) / 1e6
 v <- (xy[, 2] - 2.5e6) / 1e6
+n_rep <- 10
+scenario <- function(landscape, bias) {
 set.seed(1)
 noise <- function(sd) stats::rnorm(nrow(xy), 0, sd)
-a <- 10 * u + 2 * sin(6 * v) + noise(0.3)
-b <- 7 * u + 4 * v + 2 * cos(5 * u) + noise(0.3)      # correlated with a
+# rugged: an elevation-like field varying over 15-40 km, which both
+# variables follow (as temperature and moisture follow relief)
+relief <- 0
+if (landscape == "rugged") {
+  z <- terra::rast(r, vals = stats::rnorm(nrow(xy)))
+  z <- terra::focal(z, w = 7, fun = "mean", na.rm = TRUE)
+  z <- terra::focal(z, w = 5, fun = "mean", na.rm = TRUE)
+  relief <- as.vector(scale(terra::values(z, mat = FALSE)))
+}
+a <- 10 * u + 2 * sin(6 * v) + 3 * relief + noise(0.3)
+b <- 7 * u + 4 * v + 2 * cos(5 * u) + 2 * relief + noise(0.3)
 env <- c(terra::rast(r, vals = a), terra::rast(r, vals = b))
 names(env) <- c("a", "b")
 # niche: Gaussian around (5, 5.5) with correlated axes
@@ -37,13 +50,14 @@ dz <- cbind(a - mu[1], b - mu[2])
 suit <- exp(-0.5 * rowSums((dz %*% Si) * dz))
 # rare combinations: high a with low b relative to the correlation
 rare_cell <- suit > 0.1 & (dz[, 1] - 0.6 * dz[, 2]) > 1.8
-# recording effort: one corner ten times more intense
-effort <- ifelse(u < 0.35 & v > 0.65, 10, 1)
+# recording effort ten times more intense in one corner (geographic) or
+# in the lowest third of variable a (environmental: e.g. valleys)
+effort <- if (bias == "corner") ifelse(u < 0.35 & v > 0.65, 10, 1) else
+  ifelse(a - 10 * u < stats::quantile(a - 10 * u, 1 / 3), 10, 1)
 grid_a <- seq(min(a), max(a), length.out = 25)
 grid_b <- seq(min(b), max(b), length.out = 25)
 bin_of <- function(x, y) paste(findInterval(x, grid_a), findInterval(y, grid_b))
 niche_bins <- unique(bin_of(a[suit > 0.1], b[suit > 0.1]))
-n_rep <- 10
 one <- function(rep) {
   set.seed(rep)
   cells <- sample(seq_along(suit), 600, prob = suit * effort)
@@ -91,24 +105,34 @@ one <- function(rep) {
 }
 res <- do.call(rbind, lapply(seq_len(n_rep), one))
 summ <- do.call(rbind, lapply(split(res, res$method), function(d) {
-  data.frame(method = d$method[1], kept = stats::median(d$kept),
+  data.frame(landscape = landscape, bias = bias,
+             method = d$method[1], kept = stats::median(d$kept),
              niche_coverage = mean(d$niche_coverage),
              rare_kept = mean(d$rare_kept, na.rm = TRUE),
              centroid_bias_sd = mean(d$centroid_bias_sd),
              geo_coverage = mean(d$geo_coverage))
 }))
-summ <- summ[match(c("all records", "environmental",
-                     "environmental + protect_rare 0.05", "geographic",
-                     "random"), summ$method), ]
+summ[match(c("all records", "environmental",
+             "environmental + protect_rare 0.05", "geographic",
+             "random"), summ$method), ]
+}
+summ <- rbind(scenario("smooth", "corner"), scenario("smooth", "environment"),
+              scenario("rugged", "corner"), scenario("rugged", "environment"))
 out <- c("# Validation: environmental thinning (R15, R17)", "",
          paste0("Run ", format(Sys.time(), "%Y-%m-%d"), ", preENM ",
                 utils::packageVersion("preENM"), ", ", n_rep,
-                " replicates of 600 biased records (one corner recorded ",
-                "10x more). Geographic thinning and random removal keep ",
+                " replicates of 600 biased records per scenario. ",
+                "Landscape smooth: both variables change gradually with ",
+                "position; rugged: both also follow an elevation-like ",
+                "field varying over 15-40 km. Bias corner: one corner ",
+                "recorded 10x more; bias environment: the lowest third of ",
+                "variable a relative to its trend (e.g. valleys) recorded ",
+                "10x more. Geographic thinning and random removal keep ",
                 "about as many records as environmental thinning."),
-         "", "| method | records kept | niche coverage | rare combinations kept | centroid bias (SD) | geographic coverage |",
-         "|---|---|---|---|---|---|",
-         sprintf("| %s | %.0f | %.2f | %.2f | %.2f | %.2f |", summ$method,
+         "", "| landscape | bias | method | records kept | niche coverage | rare combinations kept | centroid bias (SD) | geographic coverage |",
+         "|---|---|---|---|---|---|---|---|",
+         sprintf("| %s | %s | %s | %.0f | %.2f | %.2f | %.2f | %.2f |",
+                 summ$landscape, summ$bias, summ$method,
                  summ$kept, summ$niche_coverage, summ$rare_kept,
                  summ$centroid_bias_sd, summ$geo_coverage),
          "", "Niche coverage is counted on a 25 x 25 grid of the two variables,",

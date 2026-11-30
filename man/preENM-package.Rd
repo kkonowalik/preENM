@@ -16,6 +16,9 @@ including tests of the names.
 \item \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=linking_distance]{linking_distance()}}, \code{\link[=m_scenarios]{m_scenarios()}}, \code{\link[=plot_m_area]{plot_m_area()}},
 \code{\link[=write_m_area]{write_m_area()}}, \code{\link[=crop_to_m]{crop_to_m()}}: the accessible area (M); compare
 several with \code{\link[=m_scenarios]{m_scenarios()}} as a matter of course.
+\item \code{\link[=linking_stability]{linking_stability()}}, \code{\link[=plot_linking_stability]{plot_linking_stability()}}: how stable the
+linking distance L is across thinning grains, search ranges and
+subsamples of the records.
 \item \code{\link[=m_simulate]{m_simulate()}}: M by simulated dispersal, in a stable climate or
 through a glacial cycle; \code{\link[=m_minimal]{m_minimal()}}: the smallest
 extent whose environment has stabilised; \code{\link[=m_availability]{m_availability()}},
@@ -80,10 +83,13 @@ and target-group records from GBIF with \code{\link[=gbif_effort_sql]{gbif_effor
 \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}.
 \item \code{\link[=background_sufficiency]{background_sufficiency()}}, \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}: how many
 background points represent the environment of M.
+\item \code{\link[=target_group_check]{target_group_check()}}, \code{\link[=plot_target_group]{plot_target_group()}}: whether a target group
+was recorded where, when and how the focal species was.
 \item \code{\link[=bias_sensitivity]{bias_sensitivity()}}, \code{\link[=plot_bias_sensitivity]{plot_bias_sensitivity()}}: how thinning and
 background choices change the data design (no model is fitted).
 \item \code{\link[=download_neotoma]{download_neotoma()}}, \code{\link[=neotoma_records]{neotoma_records()}}, \code{\link[=fossil_site_bins]{fossil_site_bins()}},
-\code{\link[=site_bin_slices]{site_bin_slices()}}: dated fossil records for \code{\link[=temporal_validation]{temporal_validation()}}.
+\code{\link[=site_bin_slices]{site_bin_slices()}}, \code{\link[=age_slice_weights]{age_slice_weights()}}: dated fossil records for
+\code{\link[=temporal_validation]{temporal_validation()}}, each climate slice weighted by the dating.
 }
 }
 \details{
@@ -95,8 +101,10 @@ the predictors.
 \item \code{\link[=fold_report]{fold_report()}}, \code{\link[=plot_folds]{plot_folds()}}, \code{\link[=environmental_folds]{environmental_folds()}},
 \code{\link[=spatial_sorting_bias]{spatial_sorting_bias()}}: audit of cross-validation folds for leakage,
 spatial and environmental separation and spatial sorting bias.
-\item \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=plot_ensemble]{plot_ensemble()}}: ensemble of the selected
-models and the disagreement between them.
+\item \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=plot_ensemble]{plot_ensemble()}}, \code{\link[=plot_ensemble_pca]{plot_ensemble_pca()}}:
+ensemble of the selected models and the disagreement between them;
+\code{\link[=ensemble_scenarios]{ensemble_scenarios()}}, \code{\link[=plot_ensemble_scenarios]{plot_ensemble_scenarios()}}: how much it
+depends on the method of combination.
 \item \code{\link[=partition_uncertainty]{partition_uncertainty()}}, \code{\link[=plot_partition]{plot_partition()}}: which source (GCM,
 scenario, algorithm, run) dominates the variance of projections, and
 where.

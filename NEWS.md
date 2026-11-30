@@ -1,3 +1,38 @@
+# preENM 2.45.0
+
+Review 1, batch 3: sensitivity extensions (`dev/review_1_checklist.md`,
+items R8, R9, R13, R14, R22, R25, R27, R48, R49, R55).
+
+* `linking_stability()` and `plot_linking_stability()`: the linking
+  distance L across thinning grains and search ranges, and on subsamples
+  that drop records at random or mostly from densely recorded areas;
+  graded as stable, moderately stable or unstable (within 10% / 25%,
+  preENM defaults).
+* `niche_truncation(edge_check = )`: the diagnosis is repeated at margins
+  of 1%, 2.5%, 5% and 10%; `edge_stability` and the printout say whether a
+  truncated end is found at every margin or only at some.
+* `climate_indices()`: `tp_correlation`, the correlation of the monthly
+  cycles of temperature and precipitation, a continuous alternative to the
+  flagged `synchronicity` (no ties, no switching months).
+* `thin_environment()`: each record's environmental uncertainty in bin
+  widths (`env_uncertainty`) and, in the printout and
+  `report$uncertainty`, how much more gently records in varied
+  surroundings are thinned; the help shows how to compare PCA settings
+  with `bias_sensitivity()`.
+* `target_group_check()` and `plot_target_group()`: whether a target group
+  was recorded where, when and how the focal species was (Phillips et al.
+  2009), before it is used as background.
+* `ensemble_models()`: PCAm explained mathematically, with the share of
+  variance of the consensus axis (`pc_share`, a warning below 50%) and
+  `plot_ensemble_pca()`. `ensemble_scenarios()` and
+  `plot_ensemble_scenarios()` compare PCAm, median, mean and weighted
+  ensembles on one sample of cells (differences, rank correlation,
+  suitable share, AUC at independent points).
+* `temporal_validation(weight = )` and `age_slice_weights()`: each climate
+  slice of a record counts by the probability of the record's age falling
+  in it, from a calendar age and its error or a calibrated radiocarbon
+  age.
+
 # preENM 2.44.0
 
 Review 1, batch 2: evaluation statistics (`dev/review_1_checklist.md`, items

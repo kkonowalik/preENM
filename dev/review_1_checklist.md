@@ -25,8 +25,8 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
 | R7 | L is a spatial connectivity threshold from the records, not a dispersal distance | Agree | Wording in docs and printout | 1 | done |
-| R8 | L depends on sampling effort; test by removing records from well-sampled regions | Agree | Stability of L under subsampling of the records | 3 | todo |
-| R9 | Search interval 100-600 km not universal; show stability across thinning grains and search intervals | Agree | Report L across intervals and thinning grains | 3 | todo |
+| R8 | L depends on sampling effort; test by removing records from well-sampled regions | Agree | Stability of L under subsampling of the records | 3 | done |
+| R9 | Search interval 100-600 km not universal; show stability across thinning grains and search intervals | Agree | Report L across intervals and thinning grains | 3 | done |
 | R10 | Delaunay geometry can join populations across unsuitable land; present M methods as alternative hypotheses, not a hierarchy | Agree | README calls simulation "conceptually closest": reword | 1 | done |
 | R11 | Validate the linking-distance M with simulated ranges (known barriers, sampling) | Agree | Validation suite | 5 | todo |
 | R12 | `auto_link()` returns NA with < 3 links and `m_linking()` silently uses the upper bound as L | Agree (confirmed, `R/m_area.R` ~l. 565) | Stop by default with an explanation; explicit `fallback` option; mark L as a fallback in result and printout | 1 | done |
@@ -35,8 +35,8 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R13 | PCA at 95% may drop low-variance but relevant variables; compare raw, standardised, PCA 90/95/99%, user set | Partly done (`axes = "raw"`, `pc_cumvar`) | Document; optional comparison in `bias_sensitivity()` | 3 | todo |
-| R14 | Bin width depends on `radius_km`, resolution and local heterogeneity (lowland vs mountains) | Agree | Report bin width per region/record; document | 3 | todo |
+| R13 | PCA at 95% may drop low-variance but relevant variables; compare raw, standardised, PCA 90/95/99%, user set | Partly done (`axes = "raw"`, `pc_cumvar`) | Document; optional comparison in `bias_sensitivity()` | 3 | done |
+| R14 | Bin width depends on `radius_km`, resolution and local heterogeneity (lowland vs mountains) | Agree | Report bin width per region/record; document | 3 | done |
 | R15 | Min/max and PC-pair hulls do not guarantee rare multivariate combinations | Agree, to test | Test; option to protect low-density cells in full PC space | 5 | todo |
 | R16 | Say "retains observed environmental coverage", not "preserves the niche" | Agree | Wording | 1 | done |
 | R17 | Simulation comparison with geographic thinning, clustering, random removal | Partly done (`bias_sensitivity()` compares with random removal) | Validation suite | 5 | todo |
@@ -49,7 +49,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | R19 | Hargreaves-Samani PET/CMD is not Penman-Monteith | Agree | Wording | 1 | done |
 | R20 | BIO15 uses SD(P+1)/mean(P+1); "conventional" is SD(P)/mean(P) | **Disagree.** O'Donnell & Ignizio (2012, eq. 16) define BIO15 = SD(P) / (1 + mean P) x 100; SD(P+1) = SD(P), so preENM's formula is identical. Plain SD/mean is undefined in hyper-arid cells | Show the eq. 16 form in docs; known-answer test against it | 1 | done |
 | R21 | Kira's coldness index should be positive | **Probably disagree.** Kira's index is conventionally negative (limit of evergreen broad-leaved forest about -10); preENM docs already state the sign | Verified: Kira (1991, Fig. 6) defines CI = -sum(5 - t); kept, documented, tested | 1 | done |
-| R22 | Synchronicity: ties and switching months; offer a continuous alternative from the whole monthly cycles | Agree (already flagged) | Phase difference of the first annual harmonics of T and P: continuous, no ties | 3 | todo |
+| R22 | Synchronicity: ties and switching months; offer a continuous alternative from the whole monthly cycles | Agree (already flagged) | Phase difference of the first annual harmonics of T and P: continuous, no ties | 3 | done |
 | R23 | Smooth seasonal indices are own constructions; validate; maybe a short paper | Partly done (labelled as own) | Paper is the maintainer's choice | – | decide |
 
 ### Background and sampling bias (§3.4)
@@ -57,14 +57,14 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
 | R24 | Distinguish geographic availability, effort, environmental representation and the model's reference distribution; envstrat is not "better" | Agree | Docs (section 8 and `sample_background()`) | 1 | done |
-| R25 | Target group must share the focal species' observation process; diagnostic comparing spatial and temporal coverage | Agree | Diagnostic of focal vs target group (space, years, basis of record) | 3 | todo |
+| R25 | Target group must share the focal species' observation process; diagnostic comparing spatial and temporal coverage | Agree | Diagnostic of focal vs target group (space, years, basis of record) | 3 | done |
 | R26 | `background_sufficiency()` measures environmental coverage, not model convergence | Agree | Printout and docs | 1 | done |
 
 ### Niche truncation (§3.5)
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R27 | 5% edge is a screening choice: test 1, 2.5, 5, 10% and report stability | Agree (only one `edge` now) | Accept several edges, report stability | 3 | todo |
+| R27 | 5% edge is a screening choice: test 1, 2.5, 5, 10% and report stability | Agree (only one `edge` now) | Accept several edges, report stability | 3 | done |
 | R28 | Separate evidence for truncation from undersampled environmental boundaries | Partly done (sampling bias mentioned) | Use recording effort near the edge where available | 4 | todo |
 | R29 | Nested models can remove real limits under local adaptation, ploidy, ecotypes | Agree | Warning in `truncation_remedy()` docs and printout | 1 | done |
 | R30 | Compare whole-range and regional models against independent records | Agree | Documented recipe with existing evaluation tools | 6 | todo |
@@ -110,8 +110,8 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
 | R47 | Call the SD "model disagreement", not uncertainty | Agree | Wording | 1 | done |
-| R48 | Explain PCAm mathematically; diagnostic of PCA and retained models | Agree | Docs and plot | 3 | todo |
-| R49 | Compare median, mean, PCAm, weighted ensembles (maps, range, validation) | Agree | Ensemble sensitivity function | 3 | todo |
+| R48 | Explain PCAm mathematically; diagnostic of PCA and retained models | Agree | Docs and plot | 3 | done |
+| R49 | Compare median, mean, PCAm, weighted ensembles (maps, range, validation) | Agree | Ensemble sensitivity function | 3 | done |
 | R50 | Separate IUCN-compatible metrics from general ones; grid locations are a proxy, not IUCN locations | Partly done | Wording | 1 | done |
 | R51 | AOO grid-origin sensitivity | **Already done** (grid shifted, smallest count kept) | Document clearly | 1 | done |
 
@@ -127,7 +127,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R55 | Propagate age uncertainty with weights over the calibrated interval | Partly done (mean over spanned slices, equal weights) | Weights from the calibrated age distribution | 3 | todo |
+| R55 | Propagate age uncertainty with weights over the calibrated interval | Partly done (mean over spanned slices, equal weights) | Weights from the calibrated age distribution | 3 | done |
 | R56 | Fossil identification, spatial and preservation uncertainty; circularity with palaeoclimate models | Agree | Docs | 1 | done |
 
 ## C. New tools (§4)

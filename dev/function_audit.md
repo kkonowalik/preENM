@@ -11,13 +11,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
   test sensitivity. This first pass was by keyword search of the help
   pages; every "no" is checked by hand when its gap is filled.
 - **Gap:** what to add. Utility functions need no limits or sensitivity
-  section; data downloads cite their data source. Bookkeeping helpers
-  (accessors, settings, file lists, query builders) have no reference to
-  cite and are listed as "no" under References on purpose.
-- First pass: 23 missing references, 38 missing statements of limits, 13
-  missing "what to vary" (v2.43.2). All filled in v2.43.3; the "yes" values
-  come from a search of the help pages for the added paragraphs
-  (Status, Assumptions and limits, What to vary).
+  section; data downloads need the reference of the data source.
 
 | Section | Function | Method | Status | Origin | References | Limits | What to vary | Gap |
 |---|---|---|---|---|---|---|---|---|
@@ -39,6 +33,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
 | 2 | `koppen_geiger_labels()` | Labels | utility | - | **no** | - | - | - |
 | 2 | `linking_distance()` | Linking distance L from the spanning tree of records | new | preENM | yes | yes | yes | - |
+| 2 | `linking_stability()` | Stability of L across settings and subsamples | new | preENM | yes | yes | yes | - |
 | 2 | `m_availability()` | Availability of the records' conditions in M | adapted | after Jimenez & Soberon (2022) | yes | yes | yes | - |
 | 2 | `m_class_shares()` | Land-cover/biome classes in M | utility | - | **no** | - | - | - |
 | 2 | `m_minimal()` | Smallest extent with stable environment | adapted | - | yes | yes | yes | - |
@@ -72,6 +67,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 8 | `gbif_effort_sql()` | Effort query | utility | - | **no** | - | - | - |
 | 8 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
 | 8 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation) | established | Phillips et al. (2009), Xu et al. (2024); envstrat and enveffort preENM | yes | yes | yes | - |
+| 8 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
 | 9 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | - |
 | 10 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
 | 10 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
@@ -109,9 +105,10 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 19 | `environmental_folds()` | Environmental folds | established | Roberts et al. (2017) | yes | yes | **no** | - |
 | 19 | `evaluate_cv()` | Hold-out metrics per run | established | - | yes | yes | yes | - |
 | 19 | `spatial_folds()` | Spatial block folds | established | Roberts et al. (2017), Valavi et al. (2019) | yes | yes | **no** | - |
-| 19 | `suggest_block_size()` | Block size from predictor autocorrelation | established | Valavi et al. (2019) | yes | yes | **no** | - |
+| 19 | `suggest_block_size()` | Block size from predictor autocorrelation | established | Valavi et al. (2019) | yes | yes | yes | - |
 | 19.1 | `fold_report()` | Leakage, separation, SSB of folds | adapted | Stock et al. (2023), Hijmans (2012) | yes | yes | yes | - |
 | 19.1 | `spatial_sorting_bias()` | Spatial sorting bias | established | Hijmans (2012) | yes | yes | **no** | - |
+| 19.2 | `age_slice_weights()` | Slice probabilities from dating | adapted | calibration after Reimer et al. (2020); weighting preENM | yes | yes | yes | - |
 | 19.2 | `age_to_period()` | Helper | utility | - | **no** | - | - | - |
 | 19.2 | `calibrate_radiocarbon()` | Radiocarbon calibration | established | IntCal curves | yes | yes | **no** | - |
 | 19.2 | `download_neotoma()` | Neotoma download | utility | Williams et al. (2018) | yes | - | - | - |
@@ -121,6 +118,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 19.2 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
+| 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |
 | 22 | `threshold_agreement()` | Cells on which rules agree | new | - | yes | yes | yes | - |
 | 22 | `threshold_p10()` | 10th percentile threshold | established | - | yes | yes | yes | - |
 | 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005), Hellegers et al. (2025) | yes | yes | yes | - |
@@ -140,7 +138,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 116 functions: 31 established, 22 adapted, 17 new, 46 utility.
+- 120 functions: 31 established, 23 adapted, 20 new, 46 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

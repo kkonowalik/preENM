@@ -9,6 +9,9 @@
 #' * [delimit_m()], [linking_distance()], [m_scenarios()], [plot_m_area()],
 #'   [write_m_area()], [crop_to_m()]: the accessible area (M); compare
 #'   several with [m_scenarios()] as a matter of course.
+#' * [linking_stability()], [plot_linking_stability()]: how stable the
+#'   linking distance L is across thinning grains, search ranges and
+#'   subsamples of the records.
 #' * [m_simulate()]: M by simulated dispersal, in a stable climate or
 #'   through a glacial cycle; [m_minimal()]: the smallest
 #'   extent whose environment has stabilised; [m_availability()],
@@ -73,10 +76,13 @@
 #'   [gbif_effort_rasters()].
 #' * [background_sufficiency()], [plot_background_sufficiency()]: how many
 #'   background points represent the environment of M.
+#' * [target_group_check()], [plot_target_group()]: whether a target group
+#'   was recorded where, when and how the focal species was.
 #' * [bias_sensitivity()], [plot_bias_sensitivity()]: how thinning and
 #'   background choices change the data design (no model is fitted).
 #' * [download_neotoma()], [neotoma_records()], [fossil_site_bins()],
-#'   [site_bin_slices()]: dated fossil records for [temporal_validation()].
+#'   [site_bin_slices()], [age_slice_weights()]: dated fossil records for
+#'   [temporal_validation()], each climate slice weighted by the dating.
 #'
 #' Model evaluation and selection:
 #' * [suggest_block_size()], [spatial_folds()], [evaluate_cv()]: spatial
@@ -85,8 +91,10 @@
 #' * [fold_report()], [plot_folds()], [environmental_folds()],
 #'   [spatial_sorting_bias()]: audit of cross-validation folds for leakage,
 #'   spatial and environmental separation and spatial sorting bias.
-#' * [ensemble_models()], [plot_ensemble()]: ensemble of the selected
-#'   models and the disagreement between them.
+#' * [ensemble_models()], [plot_ensemble()], [plot_ensemble_pca()]:
+#'   ensemble of the selected models and the disagreement between them;
+#'   [ensemble_scenarios()], [plot_ensemble_scenarios()]: how much it
+#'   depends on the method of combination.
 #' * [partition_uncertainty()], [plot_partition()]: which source (GCM,
 #'   scenario, algorithm, run) dominates the variance of projections, and
 #'   where.

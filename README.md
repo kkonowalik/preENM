@@ -52,7 +52,7 @@ section. Every step can also be used on its own.
 |---|---|---|---|
 | **Before fitting** | | | |
 | Records | [1](#1-point-filtering) | **Name matching and point filtering** (especially GBIF) | `read_gbif()`, `match_names()`, `filter_occurrences()`, `filter_settings()`, `filter_layers()` |
-| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive or simulated; several compared as a matter of course | `linking_distance()`, `delimit_m()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
+| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive or simulated; several compared as a matter of course | `linking_distance()`, `linking_stability()`, `delimit_m()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
 | Area | [3](#3-cutting-raster-files-to-m) | **Cutting raster files to M** | `crop_rasters()`, `crop_to_m()` |
 | Predictors | [4.1](#41-climate-indices-from-monthly-data) | **Climate indices** from monthly climatologies (water balance, heat, cold, season, light, bioclim; present, future and past) | `download_chelsa_monthly()`, `download_chelsa_trace21k()`, `monthly_files()`, `climate_indices()`, `climate_index_names()` |
 | Predictors | [4.2](#42-composite-bioclimatic-variables-and-smooth-substitutes) | **Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes | `climate_index_names(flagged = )`, `climate_indices()` |
@@ -62,7 +62,7 @@ section. Every step can also be used on its own.
 | Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
 | Sampling bias | [7](#7-environmental-thinning) | **Environmental thinning**, keeping the records' environmental coverage | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
-| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()` |
+| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
 | Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Bias-correction sensitivity**: thinning and background choices compared | `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
 | Design checks | [11](#11-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
@@ -81,9 +81,9 @@ section. Every step can also be used on its own.
 | Evaluation | [18.3](#183-response-curves-are-they-ecologically-plausible) | **Plausibility of response curves** | `response_check()`, `plot_response_check()` |
 | Validation | [19](#19-cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, hold-out metrics | `suggest_block_size()`, `spatial_folds()`, `environmental_folds()`, `evaluate_cv()` |
 | Validation | [19.1](#191-auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing the folds** (leakage, separation, spatial sorting bias) | `fold_report()`, `plot_folds()`, `spatial_sorting_bias()` |
-| Validation | [19.2](#192-fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | `temporal_validation()`, `download_neotoma()`, `neotoma_records()`, `calibrate_radiocarbon()`, `fossil_site_bins()`, `site_bin_slices()` |
+| Validation | [19.2](#192-fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | `temporal_validation()`, `download_neotoma()`, `neotoma_records()`, `calibrate_radiocarbon()`, `age_slice_weights()`, `fossil_site_bins()`, `site_bin_slices()` |
 | Validation | [20](#20-testing-the-models-against-sampling-bias) | **Significance against sampling bias** | `null_model_test()` |
-| Maps | [21](#21-ensembles-and-disagreement) | **Ensemble** of the selected models and the disagreement between them | `ensemble_models()`, `plot_ensemble()` |
+| Maps | [21](#21-ensembles-and-disagreement) | **Ensemble** of the selected models and the disagreement between them; the methods compared | `ensemble_models()`, `plot_ensemble()`, `plot_ensemble_pca()`, `ensemble_scenarios()` |
 | Maps | [22](#22-thresholds-how-much-does-the-mapped-range-depend-on-the-rule) | **Thresholds under several rules** and the cells on which they agree | `thresholds()`, `threshold_agreement()`, `plot_thresholds()` |
 | Maps | [23](#23-range-metrics-for-conservation-assessment) | **Range metrics** (EOO, AOO, locations, fragmentation) per threshold rule, change, IUCN thresholds | `range_metrics()`, `plot_range_metrics()`, `write_range_metrics()` |
 | Projections | [24](#24-is-a-projected-change-driven-by-the-data-or-by-the-study-design) | **Design bias of projections** (models of random points with the records' sampling bias) | `null_occurrences()`, `transfer_bias_test()`, `plot_transfer_bias()` |
@@ -244,6 +244,14 @@ stops and lists the longest links instead of choosing a value; with
 fallback in every printout. The methods below are alternative hypotheses
 about accessibility, best compared side by side with `m_scenarios()`.
 
+`linking_stability()` shows how much L depends on these choices: it
+recomputes L at every combination of thinning grain and search range, and
+on subsamples that drop a fifth of the records at random or mostly from
+densely recorded areas (as if the range were recorded less intensively
+there). An L that moves by more than a quarter rests on the recording
+pattern as much as on the range, and alternative M then deserve as much
+weight.
+
 | Method | What it draws |
 |---|---|
 | `"delaunay"` (default) | Delaunay triangles with all edges up to L, plus L/2 buffers, closed by L/2, holes filled. Follows concave outlines; e.g. the M of alpine plant *Dryas octopetala* in Europe (L = 340 km). |
@@ -275,6 +283,8 @@ occ$time <- ifelse(occ$source == "Neotoma", "fossil", "modern")
 lk <- linking_distance(occ, group = "time")   # diagnostics: is L sensible?
 lk
 plot_linking(lk)                              # the jump at L
+st <- linking_stability(occ, group = "time")  # L across grains, ranges, subsamples
+plot_linking_stability(st)
 
 m <- delimit_m(occ, group = "time",
                extent = c(-26, 74, 38, 82),                  # lon/lat box
@@ -878,6 +888,16 @@ How it works:
    `block_km` equal-area block, choosing the least represented environments
    first, so isolated areas are not lost.
 
+The bin width is one for all records, but each record's own environmental
+uncertainty is not: in varied surroundings (mountains) it spans several
+bins, in uniform ones (lowlands) a fraction of one. Records in varied
+places therefore fall into different bins more easily and are thinned more
+gently; the printout gives the spread of the uncertainty and the share kept
+in the most uniform and the most varied third. The PCA keeps the axes with
+95% of the variance, and a variable with little overall variance can still
+matter to the species: compare `axes = "raw"` or `pc_cumvar = 0.99` with
+`bias_sensitivity(env_thin_args = ...)`.
+
 The report shows that the ranges of all layers are identical before and
 after, how far removed records are from kept ones, and how the number of
 occupied bins changes with the bin width. Pass `template = th` to thin a
@@ -911,7 +931,15 @@ stratification gives each environmental class equal weight, which changes
 the distribution the presences are compared with rather than representing
 availability better. A target group is only a good correction if it shares
 the focal species' observation process (the same recorders, methods and
-periods).
+periods). `target_group_check()` compares the two sets of records where
+(the share of focal records in grid cells with target records), when (the
+distribution of years) and how (the mix of `basisOfRecord`) they were made:
+
+```r
+tg <- target_group_check(focal_records, target_records, grid_km = 10)
+tg                                   # same where, when and how?
+plot_target_group(tg, "years")
+```
 
 ```r
 bg <- sample_background(env, n = 10000, n_sets = 10, exclude = pres,
@@ -1086,6 +1114,11 @@ plot_niche_truncation(tr)
   the limit of M, as a share of M's range.
 * For each projection, the share of cells beyond M and beyond the records,
   and `risk_low` / `risk_high` where a truncated end is exceeded.
+* The 5% margin is a screening choice: the diagnosis is repeated at margins
+  of 1%, 2.5%, 5% and 10% (`edge_check`), and the printout says whether a
+  truncated end is found at every margin or only at some
+  (`edge_stability`). Records crowding at a limit can also come from
+  sampling bias near it, so read the result with the recording effort.
 
 For a flagged variable, consider a larger M, another variable, or clamping
 and a cautious reading of the projection. The flags are a screening aid: a
@@ -2401,6 +2434,23 @@ sites <- site_bin_slices(sb)                  # record x TraCE21k slice
 # add each slice's prediction to `sites` (column pred), then temporal_validation()
 ```
 
+A dated record rarely belongs to one slice with certainty.
+`age_slice_weights()` turns an age with its error (or a radiocarbon age,
+calibrated with IntCal20) into the probability of each slice, and
+`temporal_validation(weight = )` then counts each slice of a record by
+how likely it is instead of equally:
+
+```r
+w <- age_slice_weights(age = 12000, sd = 100)   # or c14 = , err =
+w
+#>   id slice weight
+#> 1  1  -102  0.065
+#> 2  1  -101  0.232
+#> 3  1  -100  0.405
+#> 4  1   -99  0.232
+#> 5  1   -98  0.065
+```
+
 Each sample keeps its own age and age window (radiocarbon ages are
 calibrated with IntCal20) and is matched to the CHELSA-TraCE21k century
 slices it covers (`trace21k_id()`; use `slice_fun` for other climate data).
@@ -2467,7 +2517,10 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   left out (`use = "all"` keeps them all).
 - **How they are combined:** `"pcam"` (default: the median of the half of
   the models closest to their common trend, the first principal component
-  of the predictions; with fewer than three models the median), `"median"`,
+  of the standardised predictions; with fewer than three models the
+  median; `plot_ensemble_pca()` shows the loadings, and the printout warns
+  when the first component explains less than half of the variance, so that
+  there is hardly a common trend), `"median"`,
   `"mean"` or `"weighted"` (weights `1 - distance`, the compromise score of
   the evaluation, or your own `weights`). Models on 0-100 or 0-1000 are
   brought to 0-1 first (see
@@ -2489,6 +2542,18 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   above 10 million cells every intermediate layer goes to a temporary file,
   and the block size follows `terra::terraOptions(memfrac, memmax)`.
   `filename` writes the result (layers `ensemble`, `sd`, `cv`) to a GeoTIFF.
+
+How much does the ensemble depend on the method? `ensemble_scenarios()`
+combines the same models with every method on one sample of cells and
+gives the mean absolute difference and rank correlation between methods,
+the suitable share at a threshold, and the AUC at independent points:
+
+```r
+es <- ensemble_scenarios(sim$models, sel, threshold = 0.5,
+                         presence = test_pres, absence = test_bg)
+es
+plot_ensemble_scenarios(es)          # each method against the median
+```
 
 ### 22. Thresholds: how much does the mapped range depend on the rule?
 

@@ -270,7 +270,7 @@ test_that("day-length indices handle cells without a growing season", {
 
 test_that("climate_index_names chooses indices and groups", {
   all <- suppressMessages(climate_index_names(source = "monthly"))
-  expect_length(all, 25 - 2 + 4 + 19 - 4)   # 2 flagged, 4 smooth, bioclim
+  expect_length(all, 25 - 2 + 5 + 19 - 4)   # 2 flagged, 5 smooth, bioclim
   expect_equal(climate_index_names("cold"),
                c("cold_stress", "frost_months", "kira_coldness"))
   expect_equal(climate_index_names(drop = c("light", "emberger"),
@@ -400,4 +400,46 @@ test_that("BIO15 and Kira's indices follow their published equations", {
   k <- climate_indices(cold + 3, cold - 3, cold * 0 + 50,
                        indices = "kira_coldness")
   expect_equal(k$kira_coldness[1][[1]], -10)
+})
+
+test_that("tp_correlation is the correlation of the monthly cycles", {
+  d <- make_months()
+  ci <- climate_indices(d$tmax, d$tmin, d$prec, indices = "tp_correlation")
+  for (cell in c(1, 40, 64)) {
+    tm <- (as.numeric(d$tmax[cell]) + as.numeric(d$tmin[cell])) / 2
+    p <- as.numeric(d$prec[cell])
+    expect_equal(ci$tp_correlation[cell][[1]], stats::cor(tm, p),
+                 tolerance = 1e-6)
+  }
+  # summer rain +1, winter rain -1, no seasonality of rain 0
+  r <- terra::rast(nrows = 1, ncols = 3, crs = "EPSG:4326")
+  tcycle <- 10 + 10 * sin((1:12 - 4) / 12 * 2 * pi)
+  pr <- list(50 + 4 * (tcycle - 10), 50 - 4 * (tcycle - 10), rep(50, 12))
+  mk <- function(f) terra::rast(lapply(1:12, function(m) {
+    x <- terra::rast(r)
+    terra::values(x) <- f(m)
+    x
+  }))
+  tm <- mk(function(m) rep(tcycle[m], 3))
+  pp <- mk(function(m) c(pr[[1]][m], pr[[2]][m], pr[[3]][m]))
+  v <- terra::values(climate_indices(tm + 2, tm - 2, pp,
+                                     indices = "tp_correlation"))[, 1]
+  expect_equal(v, c(1, -1, 0), tolerance = 1e-9)
+  # where the wettest month flips between neighbouring cells,
+  # synchronicity jumps and tp_correlation barely moves
+  r2 <- terra::rast(nrows = 1, ncols = 2, crs = "EPSG:4326")
+  p1 <- c(40, 40, 40, 60, 80, 99.9, 100, 80, 60, 40, 40, 40)
+  p2 <- c(40, 40, 40, 60, 80, 100, 99.9, 80, 60, 40, 40, 40)
+  t2 <- c(0, 2, 6, 10, 14, 17, 15, 12, 8, 4, 1, 0)
+  mk2 <- function(a, b) terra::rast(lapply(1:12, function(m) {
+    x <- terra::rast(r2)
+    terra::values(x) <- c(a[m], b[m])
+    x
+  }))
+  tt <- mk2(t2, t2)
+  out <- suppressMessages(climate_indices(tt + 2, tt - 2, mk2(p1, p2),
+                          indices = c("synchronicity", "tp_correlation")))
+  v2 <- terra::values(out)
+  expect_gt(abs(diff(v2[, "synchronicity"])), 0.1)
+  expect_lt(abs(diff(v2[, "tp_correlation"])), 0.01)
 })

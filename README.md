@@ -424,6 +424,7 @@ are not needed.
 | `t_dry` | season | mean temperature weighted by monthly dryness, max(P) − P (smooth bio9) | °C | temperature of the dry season | this package; after Booth 2022 |
 | `p_warm` | season | precipitation weighted by monthly warmth, T − min(T), × 3 (smooth bio18) | mm/quarter | rain in the warm season, like bio18 and `sri` | this package; after Booth 2022 |
 | `p_cold` | season | precipitation weighted by monthly coldness, max(T) − T, × 3 (smooth bio19) | mm/quarter | rain in the cold season, like bio19 | this package; after Booth 2022 |
+| `tp_correlation` | season | correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth synchronicity) | −1 to 1 | rain in the warm season (+1) or the cold season (−1), from the whole cycle | this package; after Paruelo & Lauenroth 1996 |
 | `bio1` … `bio19` | bioclim | the standard bioclimatic variables from the same monthly layers; bio8, bio9, bio18, bio19 ⚑ | °C, mm | the usual predictors, on exactly the grid and period of the other indices | Busby 1991; Hijmans et al. 2005; O'Donnell & Ignizio 2012 |
 | `gdd` | heat | growing degree days: monthly Tmean above `gdd_base` × days | °C × days | heat sum for growth and development: cold range limits of plants, number of insect generations | Woodward 1987; Prentice et al. 1992 |
 | `cold_stress` | cold | sum over months of Tmin below `frost_threshold` | °C × months | winter severity: frost-sensitive plants, survival of overwintering stages | Woodward 1987; Sakai & Larcher 1987 |
@@ -612,8 +613,12 @@ As substitutes, `t_wet`, `t_dry`, `p_warm` and `p_cold` keep the
 contrast of the four variables without choosing a quarter: every month
 counts, weighted by how wet, dry, warm or cold it is. They change smoothly
 where the quarters switch, so they can replace bio8, bio9, bio18 (and
-`sri`) and bio19 in a model. They are our construction after Booth's
-suggestions, not variables from the literature.
+`sri`) and bio19 in a model. `tp_correlation`, the correlation of the 12
+monthly temperatures with the 12 monthly precipitation sums, replaces
+`synchronicity`: +1 when the warm months are the wet ones, −1 when they are
+the dry ones, from the whole cycle and so without ties or switching months.
+They are our construction after Booth's suggestions, not variables from
+the literature.
 
 ```r
 ci <- climate_indices(tmax, tmin, prec, indices = c("season", "bioclim"))

@@ -40,7 +40,7 @@ all of them, those of some groups, or all but some.
    \code{water} \tab \code{vpd}, \code{pet}, \code{cmd}, \code{aridity}, \code{dry_months}, \code{emberger}, \code{ellenberg} \cr
    \code{heat} \tab \code{heat_stress}, \code{gdd}, \code{kira_warmth}, \code{continentality} \cr
    \code{cold} \tab \code{cold_stress}, \code{frost_months}, \code{kira_coldness} \cr
-   \code{season} \tab \code{t_wet}, \code{t_dry}, \code{p_warm}, \code{p_cold}, \code{lgp}; flagged: \code{sri}, \code{synchronicity} \cr
+   \code{season} \tab \code{t_wet}, \code{t_dry}, \code{p_warm}, \code{p_cold}, \code{tp_correlation}, \code{lgp}; flagged: \code{sri}, \code{synchronicity} \cr
    \code{light} \tab \code{ra}, \code{ra_gs}, \code{daylength_start}, \code{daylength_end}, \code{daylength_gs}, \code{daylight_gs}, \code{daylength_max}, \code{days_to_solstice} \cr
    \code{bioclim} \tab \code{bio1} to \code{bio19}; flagged: \code{bio8}, \code{bio9}, \code{bio18}, \code{bio19} \cr
    \code{terrain} \tab \code{slope}, \code{northness}, \code{eastness}, \code{tri}, \code{tpi}, \code{dev}, \code{twi}, \code{hli}: from an elevation raster with \code{\link[=topo_indices]{topo_indices()}} \cr
@@ -57,8 +57,10 @@ of the maxima) share the problem. They are left out unless
 \code{flagged = TRUE}, with a message once per session. Booth advises to
 check their maps in the study area rather than to drop them everywhere;
 the smooth \code{t_wet}, \code{t_dry}, \code{p_warm} and \code{p_cold} measure the same
-contrasts without choosing a quarter (our construction, not from the
-literature). \code{\link[=select_variables]{select_variables()}} warns if a selected set contains one.
+contrasts without choosing a quarter, and \code{tp_correlation} (the
+correlation of the monthly cycles of temperature and precipitation)
+replaces \code{synchronicity} without the months of the maxima (our
+constructions, not from the literature). \code{\link[=select_variables]{select_variables()}} warns if a selected set contains one.
 }
 \examples{
 climate_index_names()

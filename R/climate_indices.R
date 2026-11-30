@@ -521,7 +521,8 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
             ": they combine temperature and precipitation over periods ",
             "that switch between neighbouring cells, which creates spatial ",
             "artefacts in some regions (Booth 2022). Check their maps ",
-            "before use, or use t_wet, t_dry, p_warm and p_cold.")
+            "before use, or use t_wet, t_dry, p_warm, p_cold and ",
+            "tp_correlation.")
   }
   monthly <- function(x, what) {
     if (is.character(x)) x <- terra::rast(x)
@@ -609,6 +610,14 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
     d <- abs(terra::which.max(tmax) - terra::which.max(prec))
     d <- terra::ifel(d > 6, 12 - d, d)
     make("synchronicity", (6 - d) / 6)
+  }
+  # smooth alternative: correlation of the monthly cycles of temperature
+  # and precipitation (no ties, no switching months)
+  if ("tp_correlation" %in% indices) {
+    dt <- tmean - terra::mean(tmean)
+    dp <- prec - terra::mean(prec)
+    den <- sqrt(sum(dt * dt) * sum(dp * dp))
+    make("tp_correlation", terra::ifel(den > 0, sum(dt * dp) / den, 0))
   }
   # smooth seasonal indices: monthly weights instead of the warmest or
   # wettest quarter, so that no period switches between neighbouring cells
@@ -761,7 +770,7 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
 #' | `water` | `vpd`, `pet`, `cmd`, `aridity`, `dry_months`, `emberger`, `ellenberg` |
 #' | `heat` | `heat_stress`, `gdd`, `kira_warmth`, `continentality` |
 #' | `cold` | `cold_stress`, `frost_months`, `kira_coldness` |
-#' | `season` | `t_wet`, `t_dry`, `p_warm`, `p_cold`, `lgp`; flagged: `sri`, `synchronicity` |
+#' | `season` | `t_wet`, `t_dry`, `p_warm`, `p_cold`, `tp_correlation`, `lgp`; flagged: `sri`, `synchronicity` |
 #' | `light` | `ra`, `ra_gs`, `daylength_start`, `daylength_end`, `daylength_gs`, `daylight_gs`, `daylength_max`, `days_to_solstice` |
 #' | `bioclim` | `bio1` to `bio19`; flagged: `bio8`, `bio9`, `bio18`, `bio19` |
 #' | `terrain` | `slope`, `northness`, `eastness`, `tri`, `tpi`, `dev`, `twi`, `hli`: from an elevation raster with [topo_indices()] |
@@ -776,8 +785,10 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
 #' `flagged = TRUE`, with a message once per session. Booth advises to
 #' check their maps in the study area rather than to drop them everywhere;
 #' the smooth `t_wet`, `t_dry`, `p_warm` and `p_cold` measure the same
-#' contrasts without choosing a quarter (our construction, not from the
-#' literature). [select_variables()] warns if a selected set contains one.
+#' contrasts without choosing a quarter, and `tp_correlation` (the
+#' correlation of the monthly cycles of temperature and precipitation)
+#' replaces `synchronicity` without the months of the maxima (our
+#' constructions, not from the literature). [select_variables()] warns if a selected set contains one.
 #'
 #' @param groups Groups to return (default: all).
 #' @param drop Indices or groups to leave out.
@@ -828,8 +839,8 @@ climate_index_names <- function(groups = NULL, drop = NULL, table = FALSE,
             "coldest, wettest or driest quarter (or month), which can switch ",
             "between neighbouring cells and create spatial artefacts ",
             "(Booth 2022). flagged = TRUE includes them; the smooth ",
-            "t_wet, t_dry, p_warm and p_cold measure the same contrasts ",
-            "without switching. (Shown once per session.)")
+            "t_wet, t_dry, p_warm, p_cold and tp_correlation measure the ",
+            "same contrasts without switching. (Shown once per session.)")
     .preenm_env$flag_note <- TRUE
   }
   keep <- keep & !out_fl
@@ -1013,20 +1024,23 @@ climate_index_table <- function() {
 # Smooth seasonal indices (internal)
 smooth_season_table <- function() {
   data.frame(
-    index = c("t_wet", "t_dry", "p_warm", "p_cold"),
+    index = c("t_wet", "t_dry", "p_warm", "p_cold", "tp_correlation"),
     group = "season",
     meaning = c(
       "mean temperature weighted by monthly precipitation (smooth bio8)",
       "mean temperature weighted by monthly dryness, max(P) - P (smooth bio9)",
       "precipitation weighted by monthly warmth, T - min(T), x 3 (smooth bio18)",
-      "precipitation weighted by monthly coldness, max(T) - T, x 3 (smooth bio19)"),
-    unit = c("degC", "degC", "mm/quarter", "mm/quarter"),
+      "precipitation weighted by monthly coldness, max(T) - T, x 3 (smooth bio19)",
+      "correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth synchronicity)"),
+    unit = c("degC", "degC", "mm/quarter", "mm/quarter", "-1 to 1"),
     relevance = c(
       "temperature when water is available: the contrast of bio8 without switching quarters",
       "temperature of the dry season: the contrast of bio9 without switching quarters",
       "rain in the warm season: the contrast of bio18 (and sri) without switching quarters",
-      "rain in the cold season: the contrast of bio19 without switching quarters"),
-    reference = "this package; after Booth 2022",
+      "rain in the cold season: the contrast of bio19 without switching quarters",
+      "rain in the warm season (+1) or the cold season (-1), from the whole cycle: summer-rain versus winter-rain floras without the ties of synchronicity"),
+    reference = c(rep("this package; after Booth 2022", 4),
+                  "this package; after Paruelo & Lauenroth 1996"),
     stringsAsFactors = FALSE)
 }
 

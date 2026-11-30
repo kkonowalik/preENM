@@ -498,7 +498,8 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
               "period that switches between cells (warmest/wettest ",
               "quarter or month) and can show spatial artefacts (Booth ",
               "2022). Check their maps, or use the smooth t_wet, t_dry, ",
-              "p_warm and p_cold of climate_indices() instead.",
+              "p_warm, p_cold and tp_correlation of climate_indices() ",
+              "instead.",
               call. = FALSE)
     }
   }

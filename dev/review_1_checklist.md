@@ -65,7 +65,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
 | R27 | 5% edge is a screening choice: test 1, 2.5, 5, 10% and report stability | Agree (only one `edge` now) | Accept several edges, report stability | 3 | done |
-| R28 | Separate evidence for truncation from undersampled environmental boundaries | Partly done (sampling bias mentioned) | Use recording effort near the edge where available | 4 | todo |
+| R28 | Separate evidence for truncation from undersampled environmental boundaries | Partly done (sampling bias mentioned) | Use recording effort near the edge where available | 4 | done |
 | R29 | Nested models can remove real limits under local adaptation, ploidy, ecotypes | Agree | Warning in `truncation_remedy()` docs and printout | 1 | done |
 | R30 | Compare whole-range and regional models against independent records | Agree | Documented recipe with existing evaluation tools | 6 | todo |
 
@@ -73,7 +73,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R31 | Exhaustive subset search explodes; screen first, then search; heuristics for large sets | Partly done (pairwise screening, then compatible subsets only; `max_subsets`) | Document limits; greedy fallback above `max_subsets` | 4 | todo |
+| R31 | Exhaustive subset search explodes; screen first, then search; heuristics for large sets | Partly done (pairwise screening, then compatible subsets only; `max_subsets`) | Document limits; greedy fallback above `max_subsets` | 4 | done |
 | R32 | Sets pass collinearity criteria; they are not "independent" | Agree | Wording check | 1 | done |
 | R33 | Document VIF variants (raw, rank, per region, across periods) | Agree | Docs | 1 | done |
 | R34 | Gradient stability is a property of the data, not of the species' response | Agree | Docs | 1 | done |
@@ -102,8 +102,8 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
 | R44 | Block size from predictors' autocorrelation only; also occurrences/residuals and the intended transfer distance | Agree | `suggest_block_size()` reports all three when given | 2 | done |
-| R45 | Leave-one-region-out, lineage-out, temporal, buffered CV, repeated block placement | Agree (spatial and environmental folds exist) | New fold designs | 4 | todo |
-| R46 | `cv_sensitivity()`: how evaluation changes with the CV design | Agree | Compares `evaluate_cv()` results from the user's runs | 4 | todo |
+| R45 | Leave-one-region-out, lineage-out, temporal, buffered CV, repeated block placement | Agree (spatial and environmental folds exist) | New fold designs | 4 | done |
+| R46 | `cv_sensitivity()`: how evaluation changes with the CV design | Agree | Compares `evaluate_cv()` results from the user's runs | 4 | done |
 
 ### Ensembles, thresholds, range metrics (§3.10-3.11)
 
@@ -121,7 +121,7 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 |---|---|---|---|---|---|
 | R52 | State the null hypothesis of each test | Agree | Docs and printout | 1 | done |
 | R53 | Uniform random points are an inadequate null for biased GBIF records | **Already done** (`null_model_test(weight = effort)`) | Document | 1 | done |
-| R54 | More nulls: distance to training points (Hijmans 2012), cluster-preserving nulls | Partly done (`spatial_sorting_bias()`) | Geographic-distance null comparison | 4 | todo |
+| R54 | More nulls: distance to training points (Hijmans 2012), cluster-preserving nulls | Partly done (`spatial_sorting_bias()`) | Geographic-distance null comparison | 4 | done |
 
 ### Fossil validation (§3.13)
 
@@ -134,12 +134,12 @@ Verdicts: **Agree**, **Partly done** (preENM already does part of it),
 
 | # | Point | Verdict | Action | Batch | Status |
 |---|---|---|---|---|---|
-| R57 | `assess_enm_data()`: one diagnostic report, no single score | Agree | Collects existing results | 4 | todo |
-| R58 | Spatial sampling-bias diagnostics at several grains | Partly done | Multi-grain clustering index | 4 | todo |
+| R57 | `assess_enm_data()`: one diagnostic report, no single score | Agree | Collects existing results | 4 | done |
+| R58 | Spatial sampling-bias diagnostics at several grains | Partly done | Multi-grain clustering index | 4 | done |
 | R59 | General `environmental_coverage()` | Partly done (`niche_coverage()`, `m_availability()`, `background_sufficiency()`) | Prefer linking existing functions over a new one | 4 | decide |
 | R60 | Coordinate uncertainty vs raster resolution | Partly done (`uncertainty_environment()`) | Docs | 1 | done |
-| R61 | Predictors vs spatial structure: lat/lon, spatial eigenvectors | Partly done (`random_variables(method = "field")` is spatially structured) | Add lat/lon comparison | 4 | todo |
-| R62 | Stability of variable importance across algorithms, folds, regions (from importance tables) | Agree | New function taking importance tables | 4 | todo |
+| R61 | Predictors vs spatial structure: lat/lon, spatial eigenvectors | Partly done (`random_variables(method = "field")` is spatially structured) | Add lat/lon comparison | 4 | done |
+| R62 | Stability of variable importance across algorithms, folds, regions (from importance tables) | Agree | New function taking importance tables | 4 | done |
 
 ## D. Software and dissemination (§6-§10)
 

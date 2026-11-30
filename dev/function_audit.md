@@ -69,6 +69,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 8 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation) | established | Phillips et al. (2009), Xu et al. (2024); envstrat and enveffort preENM | yes | yes | yes | - |
 | 8 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
 | 9 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | - |
+| 9 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
 | 10 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
 | 10 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
 | 10 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021) | yes | yes | yes | - |
@@ -80,11 +81,13 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 11 | `sample_environment()` | Environment sampled for selection | utility | - | yes | - | - | - |
 | 11 | `select_variables()` | Exhaustive search of sets passing collinearity limits, Pareto ranking on transferability | new | preENM; collinearity limits after Dormann et al. (2013) | yes | yes | yes | - |
 | 12 | `compare_to_random()` | Predictors against random variables | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
+| 12 | `coordinate_layers()` | Coordinate layers as a reference | new | preENM | yes | yes | yes | - |
 | 12 | `random_variables()` | Spatially structured random predictors | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
 | 12 | `variable_relevance()` | Relevance of predictors | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
 | 13 | `grain_sensitivity()` | Design under coarser grains | new | - | yes | yes | yes | - |
 | 14 | `environment_shift()` | Disappearing and novel conditions | established | Williams et al. (2007) | yes | yes | yes | - |
 | 14 | `extrapolation_risk()` | ExDet, MOP | established | Mesgaran et al. (2014), Owens et al. (2013) | yes | yes | yes | - |
+| 15 | `assess_enm_data()` | One report of the diagnostics | new | preENM | yes | yes | yes | - |
 | 15 | `check_sample_size()` | Minimum sample sizes | established | van Proosdij et al. (2016); per predictor/fold conventions | yes | yes | yes | - |
 | 15 | `match_climate_period()` | Record years against climate period | utility | - | **no** | - | - | - |
 | 16 | `export_integrated()` | Input of integrated SDMs | utility | intSDM, PointedSDMs, biomod2 formats | yes | - | - | - |
@@ -102,6 +105,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 18.1 | `calibration_curve()` | Reliability diagram, calibration slope/intercept | established | Silva Filho et al. (2023) | yes | yes | yes | - |
 | 18.2 | `boyce_index()` | Continuous and smoothed Boyce index | established | Hirzel et al. (2006), Liu et al. (2024) | yes | yes | yes | - |
 | 18.3 | `response_check()` | Plausibility of response curves | new | preENM; motivated by Fiorentino et al. (2025) | yes | yes | yes | - |
+| 18.4 | `importance_stability()` | Stability of variable importance | new | preENM; Kendall W (1939) | yes | yes | yes | - |
 | 19 | `environmental_folds()` | Environmental folds | established | Roberts et al. (2017) | yes | yes | **no** | - |
 | 19 | `evaluate_cv()` | Hold-out metrics per run | established | - | yes | yes | yes | - |
 | 19 | `spatial_folds()` | Spatial block folds | established | Roberts et al. (2017), Valavi et al. (2019) | yes | yes | **no** | - |
@@ -110,11 +114,16 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 19.1 | `spatial_sorting_bias()` | Spatial sorting bias | established | Hijmans (2012) | yes | yes | **no** | - |
 | 19.2 | `age_slice_weights()` | Slice probabilities from dating | adapted | calibration after Reimer et al. (2020); weighting preENM | yes | yes | yes | - |
 | 19.2 | `age_to_period()` | Helper | utility | - | **no** | - | - | - |
+| 19.2 | `buffer_exclusion()` | Buffered cross-validation | established | Roberts et al. (2017) | yes | yes | yes | - |
 | 19.2 | `calibrate_radiocarbon()` | Radiocarbon calibration | established | IntCal curves | yes | yes | **no** | - |
+| 19.2 | `cv_sensitivity()` | Evaluation across CV designs | new | preENM | yes | yes | yes | - |
 | 19.2 | `download_neotoma()` | Neotoma download | utility | Williams et al. (2018) | yes | - | - | - |
 | 19.2 | `fossil_site_bins()` | Age bins | utility | - | **no** | - | - | - |
+| 19.2 | `geographic_null()` | Geographic-distance null AUC | established | Hijmans (2012) | yes | yes | yes | - |
+| 19.2 | `group_folds()` | Leave-one-group-out folds | established | Roberts et al. (2017) | yes | yes | yes | - |
 | 19.2 | `neotoma_records()` | Neotoma records | utility | - | yes | - | - | - |
 | 19.2 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
+| 19.2 | `temporal_folds()` | Temporal blocks | established | Roberts et al. (2017) | yes | yes | yes | - |
 | 19.2 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
@@ -138,7 +147,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 120 functions: 31 established, 23 adapted, 20 new, 46 utility.
+- 129 functions: 35 established, 24 adapted, 24 new, 46 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

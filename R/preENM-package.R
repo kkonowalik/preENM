@@ -76,6 +76,9 @@
 #'   [gbif_effort_rasters()].
 #' * [background_sufficiency()], [plot_background_sufficiency()]: how many
 #'   background points represent the environment of M.
+#' * [sampling_aggregation()], [plot_sampling_aggregation()]: aggregation of
+#'   the records across grains, against random points and a target group.
+#' * [assess_enm_data()]: all data diagnostics in one report.
 #' * [target_group_check()], [plot_target_group()]: whether a target group
 #'   was recorded where, when and how the focal species was.
 #' * [bias_sensitivity()], [plot_bias_sensitivity()]: how thinning and
@@ -88,6 +91,13 @@
 #' * [suggest_block_size()], [spatial_folds()], [evaluate_cv()]: spatial
 #'   block cross-validation with a block size from the autocorrelation of
 #'   the predictors.
+#' * [group_folds()], [temporal_folds()], [buffer_exclusion()]: folds that
+#'   hold out regions, lineages or periods, or keep a buffer around the test
+#'   fold; [cv_sensitivity()], [plot_cv_sensitivity()]: how much the
+#'   evaluation depends on the design; [geographic_null()]: the AUC of
+#'   distance to known records alone.
+#' * [importance_stability()], [plot_importance_stability()]: stability of
+#'   variable importance across algorithms, runs and regions.
 #' * [fold_report()], [plot_folds()], [environmental_folds()],
 #'   [spatial_sorting_bias()]: audit of cross-validation folds for leakage,
 #'   spatial and environmental separation and spatial sorting bias.

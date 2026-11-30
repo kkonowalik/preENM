@@ -2,7 +2,7 @@ Package: preENM
 Type: Package
 Title: Data Preparation, Diagnostics and Evaluation for Ecological Niche and
     Species Distribution Models
-Version: 2.45.0
+Version: 2.46.0
 Authors@R:
     person("Kamil", "Konowalik", role = c("aut", "cre", "cph"),
            email = "kamil.konowalik@gmail.com")
@@ -82,7 +82,12 @@ Description: Tools for the steps around fitting ecological niche models /
     selection by conventional minimum values or Pareto optimality on
     user-chosen metrics, with point or spatial-block bootstrap estimates of
     selection robustness; a block size from the spatial autocorrelation of
-    the predictors and the records and the intended transfer distance; maps
+    the predictors and the records and the intended transfer distance;
+    buffered, group and temporal cross-validation folds, the sensitivity of
+    the evaluation to the design and a geographic-distance null model; the
+    stability of variable importance across algorithms, runs and regions;
+    the aggregation of records across grains; one report of all data
+    diagnostics; maps
     of extrapolation risk in projections; significance of the metrics
     against random locations drawn by recording effort; and the 'ODMAP'
     reporting protocol filled from the objects of the workflow.

@@ -63,13 +63,13 @@ section. Every step can also be used on its own.
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
 | Sampling bias | [7](#7-environmental-thinning) | **Environmental thinning**, keeping the records' environmental coverage | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
 | Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
-| Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Bias-correction sensitivity**: thinning and background choices compared | `bias_sensitivity()`, `plot_bias_sensitivity()` |
+| Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | `sampling_aggregation()`, `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
 | Design checks | [11](#11-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
-| Design checks | [12](#12-are-the-selected-predictors-better-than-random-variables) | **Predictors against random variables** | `variable_relevance()`, `random_variables()`, `compare_to_random()` |
+| Design checks | [12](#12-are-the-selected-predictors-better-than-random-variables) | **Predictors against random variables** | `variable_relevance()`, `random_variables()`, `compare_to_random()`, `coordinate_layers()` |
 | Design checks | [13](#13-does-the-design-depend-on-the-grain) | **Grain sensitivity** of records, uncertainty, correlation and the selected variables | `grain_sensitivity()`, `plot_grain_sensitivity()`, `write_grain_sensitivity()` |
 | Design checks | [14](#14-mapping-where-a-projection-extrapolates) | **Extrapolation risk of projections** (ExDet, MOP; disappearing and new conditions) | `extrapolation_risk()`, `environment_shift()` |
-| Design checks | [15](#15-final-checks-sample-size-and-climate-period) | **Final checks**: sample size, record years against the climate period | `check_sample_size()`, `match_climate_period()` |
+| Design checks | [15](#15-final-checks-sample-size-and-climate-period) | **Final checks**: sample size, record years against the climate period; all diagnostics in one report | `check_sample_size()`, `match_climate_period()`, `assess_enm_data()` |
 | Export | [16](#16-preparing-data-for-integrated-models) | **Data for integrated SDMs** (presence-only, presence-absence and counts for intSDM, PointedSDMs or biomod2) | `merge_occurrences(data_type = )`, `export_integrated()`, `write_integrated()` |
 | **After fitting** | | | |
 | Evaluation | [17](#17-evaluating-and-selecting-models) | **Evaluating and selecting models**: any metrics, Pareto front or minimum values, bootstrap | `evaluate_models()`, `select_models()`, `plot_pareto()`, `plot_selection()` |
@@ -79,9 +79,11 @@ section. Every step can also be used on its own.
 | Evaluation | [18.1](#181-calibration-can-the-predictions-be-read-as-probabilities) | **Calibration** (reliability diagram, calibration slope and intercept, Brier decomposition) | `calibration_curve()`, `brier_decompose()`, `brier_score()`, `plot_calibration()` |
 | Evaluation | [18.2](#182-the-boyce-index-with-few-presences) | **Boyce index with few presences** (smoothed P/E curve, bootstrap interval) | `boyce_index(smooth = , n_boot = )`, `plot_boyce()` |
 | Evaluation | [18.3](#183-response-curves-are-they-ecologically-plausible) | **Plausibility of response curves** | `response_check()`, `plot_response_check()` |
+| Evaluation | [18.4](#184-is-variable-importance-stable) | **Stability of variable importance** across algorithms, runs and regions | `importance_stability()`, `plot_importance_stability()` |
 | Validation | [19](#19-cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, hold-out metrics | `suggest_block_size()`, `spatial_folds()`, `environmental_folds()`, `evaluate_cv()` |
 | Validation | [19.1](#191-auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing the folds** (leakage, separation, spatial sorting bias) | `fold_report()`, `plot_folds()`, `spatial_sorting_bias()` |
-| Validation | [19.2](#192-fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | `temporal_validation()`, `download_neotoma()`, `neotoma_records()`, `calibrate_radiocarbon()`, `age_slice_weights()`, `fossil_site_bins()`, `site_bin_slices()` |
+| Validation | [19.2](#192-other-fold-designs-and-how-much-they-change-the-result) | **Other fold designs** (buffered, groups, periods, shifted blocks), how much the evaluation depends on the design, geographic-distance null | `buffer_exclusion()`, `group_folds()`, `temporal_folds()`, `cv_sensitivity()`, `plot_cv_sensitivity()`, `geographic_null()` |
+| Validation | [19.3](#193-fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | `temporal_validation()`, `download_neotoma()`, `neotoma_records()`, `calibrate_radiocarbon()`, `age_slice_weights()`, `fossil_site_bins()`, `site_bin_slices()` |
 | Validation | [20](#20-testing-the-models-against-sampling-bias) | **Significance against sampling bias** | `null_model_test()` |
 | Maps | [21](#21-ensembles-and-disagreement) | **Ensemble** of the selected models and the disagreement between them; the methods compared | `ensemble_models()`, `plot_ensemble()`, `plot_ensemble_pca()`, `ensemble_scenarios()` |
 | Maps | [22](#22-thresholds-how-much-does-the-mapped-range-depend-on-the-rule) | **Thresholds under several rules** and the cells on which they agree | `thresholds()`, `threshold_agreement()`, `plot_thresholds()` |
@@ -1047,6 +1049,20 @@ number mattered little for projections to future climates
 
 ### 9. Which bias correction? Sensitivity of the data design
 
+First, how aggregated are the records, and is it the species or the
+recording? `sampling_aggregation()` measures Morisita's index of the
+records at several grains against random points in the area; with
+`target` (records of a group recorded in the same way) it tells clustering
+that follows recording from a species that is patchier than recording, as
+in a fragmented distribution:
+
+```r
+sa <- sampling_aggregation(pres, env_m, target = target_records,
+                           grains = c(5, 10, 25, 50, 100))
+sa
+plot_sampling_aggregation(sa)
+```
+
 Sections 6 to 8 offer several corrections of sampling bias, and none can
 be chosen from first principles: there is no optimal spatial filtering
 distance (Lamboley & Fourcade 2024, *Journal of Biogeography* 51,
@@ -1118,7 +1134,11 @@ plot_niche_truncation(tr)
   of 1%, 2.5%, 5% and 10% (`edge_check`), and the printout says whether a
   truncated end is found at every margin or only at some
   (`edge_stability`). Records crowding at a limit can also come from
-  sampling bias near it, so read the result with the recording effort.
+  sampling bias near it: give `effort` (a recording-effort raster) and
+  each end gets `effort_low`/`effort_high`, the effort in the margin
+  relative to M, with a reading: truncation at an intensely recorded margin
+  is weaker evidence, and a margin without records that was barely
+  recorded may still be truncated.
 
 For a flagged variable, consider a larger M, another variable, or clamping
 and a cautious reading of the projection. The flags are a screening aid: a
@@ -1308,6 +1328,9 @@ grounds, instead of one automatic answer.
    rank-based VIF is at most 5 in every data set. Inside regions the limits
    are softer (0.85 and 10). Optionally, every set must contain at least one
    variable of each group, e.g. one temperature and one moisture variable.
+   Only sets whose pairs are all compatible are enumerated (as cliques of
+   the graph of compatible pairs), so the search stays exhaustive and fast
+   with many candidates, as long as the limits rule out most pairs.
 3. **Scores:**
    - `novelty`: the share of cells of the target period outside present
      conditions (MESS < 0);
@@ -1553,6 +1576,12 @@ those, make new random variables, fit again, and repeat until every
 predictor is kept, because importance is shared among predictors and
 changes when one is removed.
 
+A third reference is geographic position itself: fit the models with
+`coordinate_layers(env)` as well, and `compare_to_random(..., coordinates =
+"^coord_")` adds `beats_coordinates`, the share of runs in which each
+predictor is more important than the coordinates. A predictor that is not
+may stand in for geography rather than for the environment.
+
 ### 13. Does the design depend on the grain?
 
 The grain (cell size) of a model is usually whatever resolution the rasters
@@ -1657,6 +1686,18 @@ minimum numbers of van Proosdij et al. (2016; 14 for narrow-ranged, 25 for
 widespread species), with 10 records per predictor and with 5 per fold.
 `match_climate_period()` adds `period_match` (`within`, `before`, `after`,
 `unknown`) and `years_outside`, and prints the counts.
+
+`assess_enm_data()` gathers the diagnostics you ran into one table: for
+each, the area of the data, a status (ok, review, issue or info), the
+finding and what to do. Each status is the verdict of the function that
+made the result; there is deliberately no overall score, and a diagnostic
+that was not run is absent, not "ok".
+
+```r
+assess_enm_data(sample_size = ss, m = m, l_stability = st,
+                truncation = tr, predictors = sel, background = bs,
+                target_group = tg, aggregation = sa)
+```
 
 ### 16. Preparing data for integrated models
 
@@ -1988,13 +2029,14 @@ browser, can be rotated and hovered over (all values of a model), and saved
 as one HTML file. Axes always run from worse to better. Static plots are
 `ggplot` objects: save them with `ggplot2::ggsave()`.
 
-### 18. Beyond discrimination: calibration, Boyce index, response curves
+### 18. Beyond discrimination: calibration, Boyce index, response curves, importance
 
 Discrimination metrics such as AUC tell whether presences rank above
-absences. Three further questions decide whether a model can be trusted
-as a map: are its values probabilities (18.1), is the Boyce index
-reliable with the presences available (18.2), and does the model respond
-to the environment in a plausible way (18.3)?
+absences. Four further questions decide whether a model can be trusted
+as a map and read ecologically: are its values probabilities (18.1), is
+the Boyce index reliable with the presences available (18.2), does the
+model respond to the environment in a plausible way (18.3), and is the
+importance of the variables stable (18.4)?
 
 #### 18.1 Calibration: can the predictions be read as probabilities?
 
@@ -2163,10 +2205,28 @@ evenly in environmental space (`sample_background(method = "envstrat")`)
 gives response curves closer to the species' true response (Broussin et al.
 2024, *Ecological Modelling* 498, 110865).
 
+#### 18.4 Is variable importance stable?
+
+Importance from one run is a weak basis for interpretation: it changes
+between algorithms, folds and replicates, and between regions or
+scenarios. `importance_stability()` takes importance from any software as a
+long table (variable, importance, and optionally algorithm, run and group)
+and gives each variable's mean share of importance, its mean rank and rank
+spread, how often it ranks first, and Kendall's W, the agreement of the
+rankings over runs. With `group` it says whether the most important
+variable differs between regions or scenarios.
+
+```r
+st <- importance_stability(importance, algorithm = "algorithm", run = "fold",
+                           group = "region")
+st
+plot_importance_stability(st)
+```
+
 ### 19. Cross-validation and temporal validation: the full workflow
 
 A typical workflow for choosing the algorithms of an ensemble, building it
-and mapping it. Steps 1 and 4 are explained in 19.1 and 19.2 below; the
+and mapping it. Steps 1 and 4 are explained in 19.1 to 19.3 below; the
 selection, the ensemble and the thresholds in sections 17, 21 and 22.
 
 1. **Spatial folds.** `spatial_folds()` splits the study area into square
@@ -2188,7 +2248,7 @@ selection, the ensemble and the thresholds in sections 17, 21 and 22.
    folds cause more variation, and AUC per fold.
 4. **Temporal validation** (optional). `temporal_validation()` checks
    hindcasts against fossil records (see
-   [19.2 Fossil (temporal) validation](#192-fossil-temporal-validation) below).
+   [19.3 Fossil (temporal) validation](#193-fossil-temporal-validation) below).
 5. **Selection.** `select_models()` keeps every algorithm that reaches
    conventional minimum values (default AUC >= 0.8, TSS >= 0.6; widely used
    conventions rather than validated limits, so make them stricter or
@@ -2328,7 +2388,35 @@ p <- test[test$occ == 1, ][s$presence_index, ]
 b <- test[test$occ == 0, ][s$background_index, ]   # evaluate on p and b
 ```
 
-#### 19.2 Fossil (temporal) validation
+#### 19.2 Other fold designs, and how much they change the result
+
+Spatial blocks test transfer between nearby areas. Other questions need
+other folds (Roberts et al. 2017, *Ecography* 40, 913-929):
+
+| Design | Function | Tests |
+|---|---|---|
+| Spatial blocks, boundaries shifted | `spatial_folds(shift = TRUE, seed = )` | whether the result depends on where the blocks fall |
+| Buffered blocks | `buffer_exclusion(points, fold, buffer_km)` | transfer at least `buffer_km` from any training point (drop the marked training points) |
+| Environmental folds | `environmental_folds()` | transfer to new conditions |
+| Leave one group out | `group_folds(region)` | transfer between regions, populations, lineages, cytotypes |
+| Temporal blocks | `temporal_folds(year, k)` | prediction forward in time |
+
+`cv_sensitivity()` takes the `evaluate_cv()` results of the same models
+under several designs and says how much the metric and the ranking change,
+and whether the best model stays the same. `geographic_null()` gives the
+AUC of predicting by distance to the nearest training presence alone
+(Hijmans 2012): models must beat it, and a high value means the folds
+reward closeness to known records.
+
+```r
+cs <- cv_sensitivity(random = cv_random, blocks = cv_blocks,
+                     buffered = cv_buffered, regions = cv_regions)
+cs                                     # does the best model depend on the design?
+plot_cv_sensitivity(cs)
+geographic_null(pts, pts$fold, pts$occ, cv = cv_blocks)
+```
+
+#### 19.3 Fossil (temporal) validation
 
 Hindcasts can be tested against dated records, such as fossils or pollen.
 Records have no true absences, so each record is compared with background

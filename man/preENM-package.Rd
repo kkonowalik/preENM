@@ -83,6 +83,9 @@ and target-group records from GBIF with \code{\link[=gbif_effort_sql]{gbif_effor
 \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}.
 \item \code{\link[=background_sufficiency]{background_sufficiency()}}, \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}: how many
 background points represent the environment of M.
+\item \code{\link[=sampling_aggregation]{sampling_aggregation()}}, \code{\link[=plot_sampling_aggregation]{plot_sampling_aggregation()}}: aggregation of
+the records across grains, against random points and a target group.
+\item \code{\link[=assess_enm_data]{assess_enm_data()}}: all data diagnostics in one report.
 \item \code{\link[=target_group_check]{target_group_check()}}, \code{\link[=plot_target_group]{plot_target_group()}}: whether a target group
 was recorded where, when and how the focal species was.
 \item \code{\link[=bias_sensitivity]{bias_sensitivity()}}, \code{\link[=plot_bias_sensitivity]{plot_bias_sensitivity()}}: how thinning and
@@ -98,6 +101,13 @@ Model evaluation and selection:
 \item \code{\link[=suggest_block_size]{suggest_block_size()}}, \code{\link[=spatial_folds]{spatial_folds()}}, \code{\link[=evaluate_cv]{evaluate_cv()}}: spatial
 block cross-validation with a block size from the autocorrelation of
 the predictors.
+\item \code{\link[=group_folds]{group_folds()}}, \code{\link[=temporal_folds]{temporal_folds()}}, \code{\link[=buffer_exclusion]{buffer_exclusion()}}: folds that
+hold out regions, lineages or periods, or keep a buffer around the test
+fold; \code{\link[=cv_sensitivity]{cv_sensitivity()}}, \code{\link[=plot_cv_sensitivity]{plot_cv_sensitivity()}}: how much the
+evaluation depends on the design; \code{\link[=geographic_null]{geographic_null()}}: the AUC of
+distance to known records alone.
+\item \code{\link[=importance_stability]{importance_stability()}}, \code{\link[=plot_importance_stability]{plot_importance_stability()}}: stability of
+variable importance across algorithms, runs and regions.
 \item \code{\link[=fold_report]{fold_report()}}, \code{\link[=plot_folds]{plot_folds()}}, \code{\link[=environmental_folds]{environmental_folds()}},
 \code{\link[=spatial_sorting_bias]{spatial_sorting_bias()}}: audit of cross-validation folds for leakage,
 spatial and environmental separation and spatial sorting bias.

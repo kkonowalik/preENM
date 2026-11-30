@@ -1,3 +1,40 @@
+# preENM 2.46.0
+
+Review 1, batch 4: new diagnostics (`dev/review_1_checklist.md`, items R28,
+R31, R45, R46, R54, R57, R58, R61, R62; R59 awaits a decision).
+
+* Cross-validation designs: `group_folds()` (leave one region, population
+  or lineage out), `temporal_folds()` (blocks of consecutive years),
+  `buffer_exclusion()` (training points to drop within a buffer of the test
+  fold) and `spatial_folds(shift = TRUE)` (random grid origin, to repeat
+  block placement).
+* `cv_sensitivity()` and `plot_cv_sensitivity()`: how much the metric and
+  the ranking of the same models change between cross-validation designs,
+  and whether the best model stays the same.
+* `geographic_null()`: the AUC of predicting by distance to the nearest
+  training presence alone (Hijmans 2012) for your folds, which a model must
+  beat; computed, not fitted.
+* `importance_stability()` and `plot_importance_stability()`: mean share
+  and rank of each variable's importance, how often it ranks first, and
+  Kendall's W of the rankings over runs, per algorithm and with groups
+  (regions, scenarios); takes importance tables from any software.
+* `sampling_aggregation()` and `plot_sampling_aggregation()`: Morisita's
+  index of the records at several grains against random points in the
+  area, and against a target group to tell uneven recording from a
+  fragmented distribution.
+* `assess_enm_data()`: one table of the diagnostics run, with the status
+  each function gives, the finding and what to do; no overall score.
+* `niche_truncation(effort = )`: recording effort in each margin of M
+  qualifies the diagnosis (truncation at an intensely recorded margin is
+  weaker evidence; a barely recorded margin without records may still be
+  truncated).
+* `compare_to_random(coordinates = )` and `coordinate_layers()`: whether
+  each predictor is more important than geographic position itself.
+* `select_variables()` enumerates only the sets whose pairs are all
+  compatible (cliques of the graph of compatible pairs), so the search
+  stays exhaustive with many candidates; `max_subsets` now limits the
+  compatible sets, not all subsets.
+
 # preENM 2.45.0
 
 Review 1, batch 3: sensitivity extensions (`dev/review_1_checklist.md`,

@@ -68,7 +68,8 @@ A list of class \code{enm_ensemble}: \code{raster} (a
 \link[terra:SpatRaster-class]{terra::SpatRaster} with layers \code{ensemble}, \code{sd} and \code{cv}), \code{models}
 (the models used), \code{left_out}, \code{method}, \code{weights} (for \code{"weighted"}),
 \code{loadings} (for \code{"pcam"}: loading of each model on the consensus axis
-and whether it was kept), \code{summary} (quantiles of \code{sd} and \code{cv}),
+and whether it was kept), \code{pc_share} (for \code{"pcam"}: share of variance
+of each principal component), \code{summary} (quantiles of \code{sd} and \code{cv}),
 \code{by_level} (mean \code{sd} per class of the ensemble prediction), \code{area}
 (area with \code{sd} above each level, km^2 and share), \code{departure} (mean
 absolute difference of each model from the ensemble), \code{scales} (the
@@ -97,7 +98,17 @@ predictions (on a sample of cells) is computed and the models with the
 highest loadings on the first component, the consensus axis, are kept
 (Thuiller 2004; Araujo et al. 2005). Zhu et al. (2021) found it the
 most reliable consensus in transfers to new areas. Needs at least three
-models; with fewer, the default falls back to the median.
+models; with fewer, the default falls back to the median. In detail:
+the predictions of the \code{n} models at the sampled cells are centred and
+scaled, so the PCA is that of their correlation matrix and models with
+different spreads of values count alike; the first axis is oriented so
+that its loadings sum to a positive value; the \code{ceiling(n / 2)} models
+with the highest loadings are kept, and the ensemble is their median
+in every cell. \code{pc_share} gives the share of variance of each axis: a
+first axis that explains little means there is hardly a common trend
+to follow (the printout warns below 50\%, a preENM default, not from
+the literature); \code{\link[=plot_ensemble_pca]{plot_ensemble_pca()}} shows the loadings. Compare the
+methods with \code{\link[=ensemble_scenarios]{ensemble_scenarios()}}.
 \item \code{"median"}: the median prediction per cell; robust to a single model
 with extreme values.
 \item \code{"mean"}: the unweighted mean.

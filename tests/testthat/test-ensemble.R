@@ -133,3 +133,44 @@ test_that("PCAm is the default; models on other scales are rescaled", {
   s3[["D"]] <- s[["D"]] - 5
   expect_warning(ensemble_models(s3, method = "mean"), "cannot be recognised")
 })
+
+test_that("ensemble methods agree for identical models, and PCAm is explained", {
+  sim <- simulate_enm_data(seed = 1)
+  m1 <- sim$models[[1]]
+  same <- c(m1, m1, m1)
+  names(same) <- c("a", "b", "c")
+  es <- suppressMessages(ensemble_scenarios(same, n_sample = 2000))
+  expect_equal(es$pairs$mean_abs_diff, rep(0, nrow(es$pairs)))
+  expect_equal(es$methods$method, c("pcam", "median", "mean"))
+  expect_output(print(es), "negligible")
+  ens <- ensemble_models(same)
+  expect_equal(ens$pc_share[1], 1, tolerance = 1e-9)
+  expect_equal(sum(ens$pc_share), 1, tolerance = 1e-9)
+  expect_s3_class(plot_ensemble_pca(ens), "ggplot")
+  expect_error(plot_ensemble_pca(ensemble_models(same, method = "mean")),
+               "pcam")
+})
+
+test_that("ensemble_scenarios matches ensemble_models and hand computations", {
+  sim <- simulate_enm_data(seed = 1)
+  ev <- evaluate_models(sim$models, sim$presence, sim$absence)
+  es <- ensemble_scenarios(sim$models, ev, use = "all", threshold = 0.5,
+                           presence = sim$presence, absence = sim$absence,
+                           n_sample = 3000)
+  ens <- ensemble_models(sim$models, ev, use = "all", n_sample = 3000)
+  expect_setequal(es$settings$members, ens$members)
+  expect_equal(es$methods$method, c("pcam", "median", "mean", "weighted"))
+  # the mean ensemble is the row mean of the models at the sampled cells
+  smp <- with_seed(1, sample_complete(sim$models, 3000))
+  expect_equal(unname(es$sample[, "mean"]), unname(rowMeans(smp)))
+  expect_equal(es$methods$suitable_share[es$methods$method == "mean"],
+               mean(rowMeans(smp) >= 0.5))
+  # AUC of the median ensemble at the points, by hand
+  tab <- extract_predictions(sim$models, sim$presence, sim$absence)
+  med <- apply(as.matrix(tab[-1]), 1, stats::median)
+  expect_equal(es$methods$AUC[es$methods$method == "median"],
+               auc_score(tab$obs, med))
+  expect_gt(max(es$pairs$mean_abs_diff), 0)
+  expect_s3_class(plot_ensemble_scenarios(es), "ggplot")
+  expect_output(print(es), "AUC at the independent points")
+})

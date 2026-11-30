@@ -21,7 +21,17 @@
 #'   highest loadings on the first component, the consensus axis, are kept
 #'   (Thuiller 2004; Araujo et al. 2005). Zhu et al. (2021) found it the
 #'   most reliable consensus in transfers to new areas. Needs at least three
-#'   models; with fewer, the default falls back to the median.
+#'   models; with fewer, the default falls back to the median. In detail:
+#'   the predictions of the `n` models at the sampled cells are centred and
+#'   scaled, so the PCA is that of their correlation matrix and models with
+#'   different spreads of values count alike; the first axis is oriented so
+#'   that its loadings sum to a positive value; the `ceiling(n / 2)` models
+#'   with the highest loadings are kept, and the ensemble is their median
+#'   in every cell. `pc_share` gives the share of variance of each axis: a
+#'   first axis that explains little means there is hardly a common trend
+#'   to follow (the printout warns below 50%, a preENM default, not from
+#'   the literature); [plot_ensemble_pca()] shows the loadings. Compare the
+#'   methods with [ensemble_scenarios()].
 #' * `"median"`: the median prediction per cell; robust to a single model
 #'   with extreme values.
 #' * `"mean"`: the unweighted mean.
@@ -93,7 +103,8 @@
 #'   [terra::SpatRaster] with layers `ensemble`, `sd` and `cv`), `models`
 #'   (the models used), `left_out`, `method`, `weights` (for `"weighted"`),
 #'   `loadings` (for `"pcam"`: loading of each model on the consensus axis
-#'   and whether it was kept), `summary` (quantiles of `sd` and `cv`),
+#'   and whether it was kept), `pc_share` (for `"pcam"`: share of variance
+#'   of each principal component), `summary` (quantiles of `sd` and `cv`),
 #'   `by_level` (mean `sd` per class of the ensemble prediction), `area`
 #'   (area with `sd` above each level, km^2 and share), `departure` (mean
 #'   absolute difference of each model from the ensemble), `scales` (the
@@ -132,36 +143,10 @@ ensemble_models <- function(models, evaluation = NULL,
   available <- names(x)
 
   # models to use
-  chosen <- available
-  left_out <- character(0)
-  score <- NULL
-  if (!is.null(evaluation)) {
-    if (!is.data.frame(evaluation) || !"model" %in% names(evaluation)) {
-      stop("`evaluation` must come from select_models() or ",
-           "evaluate_models().", call. = FALSE)
-    }
-    ev <- as.data.frame(evaluation)
-    miss <- setdiff(ev$model, available)
-    if (length(miss)) {
-      stop("No raster for model(s) of the evaluation: ",
-           paste(miss, collapse = ", "), ". Rasters: ",
-           paste(available, collapse = ", "), call. = FALSE)
-    }
-    keep <- if (use == "all") rep(TRUE, nrow(ev)) else
-      if ("selected" %in% names(ev)) ev$selected else
-        if ("pareto_front" %in% names(ev)) ev$pareto_front %in% 1 else
-          stop("`evaluation` has neither `selected` nor `pareto_front`.",
-               call. = FALSE)
-    chosen <- ev$model[keep]
-    left_out <- c(ev$model[!keep], setdiff(available, ev$model))
-    crit <- attr(evaluation, "criteria")
-    if (!is.null(crit)) {
-      crit <- crit[names(crit) %in% names(ev)]
-      d <- pareto_core(to_minimise(ev, crit))$distance
-      score <- stats::setNames(1 - d, ev$model)
-    }
-  }
-  if (!length(chosen)) stop("No model to combine.", call. = FALSE)
+  ch <- ens_choose(available, evaluation, use)
+  chosen <- ch$chosen
+  left_out <- ch$left_out
+  score <- ch$score
   x <- x[[chosen]]
   # large stacks: keep intermediate layers in temporary files, so memory
   # stays bounded however many layers are combined
@@ -195,42 +180,14 @@ ensemble_models <- function(models, evaluation = NULL,
 
   w <- NULL
   loadings <- NULL
-  if (method == "weighted") {
-    w <- if (!is.null(weights)) weights else score
-    if (is.null(w)) {
-      stop("method = \"weighted\" needs `weights` or an evaluation with ",
-           "criteria.", call. = FALSE)
-    }
-    if (is.null(names(w)) || !all(chosen %in% names(w))) {
-      stop("`weights` must be named and cover the models: ",
-           paste(chosen, collapse = ", "), call. = FALSE)
-    }
-    w <- pmax(w[chosen], 0)
-    if (sum(w) == 0) {
-      warning("All weights are 0; equal weights used.", call. = FALSE)
-      w[] <- 1
-    }
-    w <- w / sum(w)
-  }
+  pc_share <- NULL
+  if (method == "weighted") w <- ens_weights(weights, score, chosen)
   members <- chosen
   if (method == "pcam") {
-    if (n < 3) stop("method = \"pcam\" needs at least three models.",
-                    call. = FALSE)
-    sds <- apply(smp, 2, stats::sd)
-    if (any(sds == 0)) {
-      stop("A model is constant over the sampled cells; use another method.",
-           call. = FALSE)
-    }
-    pc <- stats::prcomp(smp, center = TRUE, scale. = TRUE)
-    l1 <- pc$rotation[, 1]
-    if (sum(l1) < 0) l1 <- -l1          # orient the consensus axis
-    k <- ceiling(n / 2)
-    members <- names(sort(l1, decreasing = TRUE))[seq_len(k)]
-    loadings <- data.frame(model = names(l1), loading = unname(l1),
-                           kept = names(l1) %in% members,
-                           stringsAsFactors = FALSE)
-    loadings <- loadings[order(-loadings$loading), , drop = FALSE]
-    rownames(loadings) <- NULL
+    pm <- pcam_members(smp)
+    members <- pm$members
+    loadings <- pm$loadings
+    pc_share <- pm$pc_share
   }
 
   # combine (block by block, on disk when needed)
@@ -262,11 +219,7 @@ ensemble_models <- function(models, evaluation = NULL,
   }
 
   # summaries on the sample
-  e_s <- switch(method,
-                median = apply(smp, 1, stats::median),
-                mean = rowMeans(smp),
-                pcam = apply(smp[, members, drop = FALSE], 1, stats::median),
-                weighted = drop(smp %*% w))
+  e_s <- ens_combine(smp, method, members, w)
   sd_s <- if (n > 1) apply(smp, 1, stats::sd) else rep(0, nrow(smp))
   mn_s <- rowMeans(smp)
   cv_s <- ifelse(mn_s == 0, NA_real_, sd_s / mn_s)
@@ -311,10 +264,100 @@ ensemble_models <- function(models, evaluation = NULL,
   structure(list(raster = out, models = chosen, members = members,
                  scales = h$table,
                  left_out = left_out, method = method, weights = w,
-                 loadings = loadings, summary = summ, by_level = by_level,
+                 loadings = loadings, pc_share = pc_share,
+                 summary = summ, by_level = by_level,
                  area = area, departure = departure, scale01 = scale01,
                  n_sample = nrow(smp)),
             class = "enm_ensemble")
+}
+
+# Models of an evaluation to combine (internal)
+ens_choose <- function(available, evaluation, use) {
+  chosen <- available
+  left_out <- character(0)
+  score <- NULL
+  if (!is.null(evaluation)) {
+    if (!is.data.frame(evaluation) || !"model" %in% names(evaluation)) {
+      stop("`evaluation` must come from select_models() or ",
+           "evaluate_models().", call. = FALSE)
+    }
+    ev <- as.data.frame(evaluation)
+    miss <- setdiff(ev$model, available)
+    if (length(miss)) {
+      stop("No raster for model(s) of the evaluation: ",
+           paste(miss, collapse = ", "), ". Rasters: ",
+           paste(available, collapse = ", "), call. = FALSE)
+    }
+    keep <- if (use == "all") rep(TRUE, nrow(ev)) else
+      if ("selected" %in% names(ev)) ev$selected else
+        if ("pareto_front" %in% names(ev)) ev$pareto_front %in% 1 else
+          stop("`evaluation` has neither `selected` nor `pareto_front`.",
+               call. = FALSE)
+    chosen <- ev$model[keep]
+    left_out <- c(ev$model[!keep], setdiff(available, ev$model))
+    crit <- attr(evaluation, "criteria")
+    if (!is.null(crit)) {
+      crit <- crit[names(crit) %in% names(ev)]
+      d <- pareto_core(to_minimise(ev, crit))$distance
+      score <- stats::setNames(1 - d, ev$model)
+    }
+  }
+  if (!length(chosen)) stop("No model to combine.", call. = FALSE)
+  list(chosen = chosen, left_out = left_out, score = score)
+}
+
+# Normalised weights of the models (internal)
+ens_weights <- function(weights, score, chosen) {
+  w <- if (!is.null(weights)) weights else score
+  if (is.null(w)) {
+    stop("method = \"weighted\" needs `weights` or an evaluation with ",
+         "criteria.", call. = FALSE)
+  }
+  if (is.null(names(w)) || !all(chosen %in% names(w))) {
+    stop("`weights` must be named and cover the models: ",
+         paste(chosen, collapse = ", "), call. = FALSE)
+  }
+  w <- pmax(w[chosen], 0)
+  if (sum(w) == 0) {
+    warning("All weights are 0; equal weights used.", call. = FALSE)
+    w[] <- 1
+  }
+  w / sum(w)
+}
+
+# PCAm (internal): PCA of the standardised predictions (their correlation
+# matrix), first axis oriented so that the loadings sum to a positive
+# value, and the ceiling(n / 2) models with the highest loadings kept
+pcam_members <- function(smp) {
+  n <- ncol(smp)
+  if (n < 3) stop("method = \"pcam\" needs at least three models.",
+                  call. = FALSE)
+  sds <- apply(smp, 2, stats::sd)
+  if (any(sds == 0)) {
+    stop("A model is constant over the sampled cells; use another method.",
+         call. = FALSE)
+  }
+  pc <- stats::prcomp(smp, center = TRUE, scale. = TRUE)
+  l1 <- pc$rotation[, 1]
+  if (sum(l1) < 0) l1 <- -l1          # orient the consensus axis
+  k <- ceiling(n / 2)
+  members <- names(sort(l1, decreasing = TRUE))[seq_len(k)]
+  loadings <- data.frame(model = names(l1), loading = unname(l1),
+                         kept = names(l1) %in% members,
+                         stringsAsFactors = FALSE)
+  loadings <- loadings[order(-loadings$loading), , drop = FALSE]
+  rownames(loadings) <- NULL
+  list(members = members, loadings = loadings,
+       pc_share = pc$sdev^2 / sum(pc$sdev^2))
+}
+
+# Ensemble of a matrix of predictions (rows = cells or points) (internal)
+ens_combine <- function(M, method, members, w = NULL) {
+  switch(method,
+         median = apply(M, 1, stats::median),
+         mean = rowMeans(M),
+         pcam = apply(M[, members, drop = FALSE], 1, stats::median),
+         weighted = drop(M[, names(w), drop = FALSE] %*% w))
 }
 
 # Values of all layers at up to `n` random cells with values in every layer
@@ -401,6 +444,10 @@ print.enm_ensemble <- function(x, digits = 3, ...) {
   }
   if (x$method == "pcam") {
     cat("  Median of: ", paste(x$members, collapse = ", "), "\n", sep = "")
+    if (!is.null(x$pc_share)) {
+      cat("  Consensus axis (PC1): ", round(100 * x$pc_share[1]),
+          "% of the variance of the standardised predictions\n", sep = "")
+    }
   }
   if (!is.null(x$weights)) {
     cat("  Weights: ", paste(names(x$weights), f(x$weights), sep = " = ",
@@ -408,6 +455,15 @@ print.enm_ensemble <- function(x, digits = 3, ...) {
   }
   cat("\nIN SHORT\n")
   n <- length(x$models)
+  if (identical(x$method, "pcam") && !is.null(x$pc_share) &&
+      x$pc_share[1] < 0.5) {
+    say(paste0("The consensus axis explains only ",
+               round(100 * x$pc_share[1]), "% of the variance: the models ",
+               "share little common trend, so the choice of PCAm members is ",
+               "weakly determined (below 50%, a preENM default, not from ",
+               "the literature). Compare the methods with ",
+               "ensemble_scenarios()."))
+  }
   if (n < 2) {
     say("One model only: there is no disagreement to measure.")
   } else {
@@ -547,4 +603,270 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
     return(invisible(p))
   }
   p
+}
+
+#' Plot the principal component analysis behind a PCAm ensemble
+#'
+#' The loading of each model on the consensus axis (the first principal
+#' component of the standardised predictions), with the models whose
+#' median forms the ensemble marked, and the share of variance of the axis.
+#'
+#' @param x An `enm_ensemble` object made with `method = "pcam"`.
+#' @param base_size Base font size.
+#' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
+#'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
+#'   name without extension is saved as PNG and PDF.
+#' @param width,height Figure size in inches when saving.
+#' @return A ggplot object.
+#' @seealso [ensemble_models()], [ensemble_scenarios()]
+#' @references Thuiller, W. (2004) Patterns and uncertainties of species'
+#'   range shifts under climate change. *Global Change Biology* 10,
+#'   2020-2027. \doi{10.1111/j.1365-2486.2004.00859.x}
+#' @examples
+#' sim <- simulate_enm_data(seed = 1)
+#' ens <- ensemble_models(sim$models)
+#' plot_ensemble_pca(ens)
+#' @export
+plot_ensemble_pca <- function(x, base_size = 11, file = NULL, width = 6,
+                              height = 4) {
+  if (!is.null(file)) {
+    return(save_call(match.call(), parent.frame(), file, width, height))
+  }
+  if (!inherits(x, "enm_ensemble") || is.null(x$loadings)) {
+    stop("`x` must be an ensemble made with method = \"pcam\".",
+         call. = FALSE)
+  }
+  l <- x$loadings
+  nk <- sum(l$kept)
+  lab <- c(sprintf("in the median (n = %d)", nk),
+           sprintf("left out (n = %d)", nrow(l) - nk))
+  l$group <- factor(ifelse(l$kept, lab[1], lab[2]), levels = lab)
+  l$model <- factor(l$model, levels = rev(l$model))
+  ggplot2::ggplot(l, ggplot2::aes(x = .data$loading, y = .data$model,
+                                  fill = .data$group)) +
+    ggplot2::geom_col(width = 0.7) +
+    ggplot2::geom_vline(xintercept = 0, colour = "#7f7f7f") +
+    ggplot2::scale_fill_manual(values = stats::setNames(
+      c("#1b9e77", "#bdbdbd"), lab), name = NULL) +
+    ggplot2::labs(x = "Loading on the consensus axis (PC1)", y = NULL,
+                  title = "PCAm: models along their common trend",
+                  subtitle = sprintf("PC1: %.0f%% of the variance of the %d standardised predictions",
+                                     100 * x$pc_share[1], nrow(l))) +
+    theme_enm(base_size, "#2b2b2b", "#6b6b6b") +
+    ggplot2::theme(legend.position = "bottom")
+}
+
+#' How much does the ensemble depend on the method?
+#'
+#' [ensemble_models()] offers four ways to combine models (PCAm, median,
+#' mean, weighted mean), and none is best everywhere (Zhu et al. 2021).
+#' `ensemble_scenarios()` combines the same models with each method on one
+#' sample of cells and compares the results:
+#'
+#' * per pair of methods: the mean absolute difference of the ensembles
+#'   and their rank correlation over the cells;
+#' * with `threshold`: the share of cells at or above it under each method
+#'   (the suitable share of the area when the cells represent it);
+#' * with `presence` and `absence` (independent points): the AUC of each
+#'   ensemble at these points.
+#'
+#' It works on a sample of cells (`n_sample`) and reads the rasters only
+#' there, so global layers are no problem.
+#'
+#' **Status and limits.** A preENM sensitivity design over the methods of
+#' [ensemble_models()]. The grades of the largest mean absolute difference
+#' (below 0.02 negligible, below 0.05 small, otherwise noticeable, for
+#' predictions on the 0-1 scale) are preENM defaults, not from the
+#' literature. Agreement between methods is not accuracy: all can be wrong
+#' together. **What to vary.** The models given (`use`), `threshold`, and
+#' the independent points.
+#'
+#' @inheritParams ensemble_models
+#' @param methods Methods compared (`"weighted"` needs `weights` or an
+#'   evaluation with criteria; it is skipped otherwise).
+#' @param threshold Optional threshold (0-1 scale) for the suitable share.
+#' @param presence,absence Optional independent points (data frames with
+#'   coordinates, `sf` or `SpatVector`) for the AUC of each ensemble.
+#' @param coords,crs Coordinate columns and CRS of the points.
+#' @return An object of class `ensemble_scenarios`: `pairs` (one row per
+#'   pair of methods: `mean_abs_diff`, `spearman`), `methods` (one row per
+#'   method: `suitable_share`, `AUC`, the PCAm members), `sample` (the
+#'   ensembles of every method at the sampled cells) and `settings`.
+#' @seealso [ensemble_models()], [plot_ensemble_pca()]
+#' @references Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
+#'   individual ecological niche models in ensemble forecasting. *Ecological
+#'   Modelling* 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
+#' @examples
+#' sim <- simulate_enm_data(seed = 1)
+#' ev <- evaluate_models(sim$models, sim$presence, sim$absence)
+#' es <- ensemble_scenarios(sim$models, ev, use = "all", threshold = 0.5,
+#'                          presence = sim$presence, absence = sim$absence,
+#'                          n_sample = 5000)
+#' es
+#' plot_ensemble_scenarios(es)
+#' @export
+ensemble_scenarios <- function(models, evaluation = NULL,
+                               methods = c("pcam", "median", "mean",
+                                           "weighted"),
+                               use = c("selected", "all"), weights = NULL,
+                               threshold = NULL, presence = NULL,
+                               absence = NULL, coords = NULL,
+                               crs = "EPSG:4326", n_sample = 1e5,
+                               pattern = "\\.tif{1,2}$", recursive = FALSE,
+                               seed = 1, rescale = TRUE) {
+  use <- match.arg(use)
+  methods <- match.arg(methods, several.ok = TRUE)
+  x <- ensemble_stack(models, pattern, recursive)
+  ch <- ens_choose(names(x), evaluation, use)
+  x <- x[[ch$chosen]]
+  smp <- with_seed(seed, sample_complete(x, n_sample))
+  if (!nrow(smp)) stop("No cell has predictions of all models.",
+                       call. = FALSE)
+  h <- harmonise_scales(as.data.frame(smp), rescale, "prediction rasters")
+  div <- h$divisor[ch$chosen]
+  smp <- sweep(smp, 2, div, "/")
+  if ("pcam" %in% methods && ncol(smp) < 3) {
+    message("Fewer than three models: PCAm is left out.")
+    methods <- setdiff(methods, "pcam")
+  }
+  w <- NULL
+  if ("weighted" %in% methods) {
+    w <- tryCatch(ens_weights(weights, ch$score, ch$chosen),
+                  error = function(e) NULL)
+    if (is.null(w)) {
+      message("No weights or evaluation criteria: \"weighted\" is left out.")
+      methods <- setdiff(methods, "weighted")
+    }
+  }
+  if (length(methods) < 2) {
+    stop("At least two methods are needed to compare.", call. = FALSE)
+  }
+  members <- if ("pcam" %in% methods) pcam_members(smp)$members else
+    ch$chosen
+  E <- vapply(methods, function(m) ens_combine(smp, m, members, w),
+              numeric(nrow(smp)))
+  pairs <- do.call(rbind, utils::combn(methods, 2, simplify = FALSE,
+                                        FUN = function(pr) {
+    data.frame(method_1 = pr[1], method_2 = pr[2],
+               mean_abs_diff = mean(abs(E[, pr[1]] - E[, pr[2]])),
+               max_abs_diff = max(abs(E[, pr[1]] - E[, pr[2]])),
+               spearman = suppressWarnings(stats::cor(E[, pr[1]], E[, pr[2]],
+                                                      method = "spearman")))
+  }))
+  mt <- data.frame(method = methods,
+                   suitable_share = if (is.null(threshold)) NA_real_ else
+                     colMeans(E >= threshold),
+                   AUC = NA_real_)
+  if (!is.null(presence) && !is.null(absence)) {
+    tab <- extract_predictions(x, presence, absence, coords = coords,
+                               crs = crs, rescale = rescale)
+    P <- as.matrix(tab[ch$chosen])
+    mt$AUC <- vapply(methods, function(m) {
+      auc_score(tab$obs, ens_combine(P, m, members, w))
+    }, numeric(1))
+  }
+  structure(list(pairs = pairs, methods = mt, sample = E,
+                 settings = list(models = ch$chosen, members = members,
+                                 threshold = threshold,
+                                 n_sample = nrow(smp),
+                                 scale01 = all(smp >= 0 & smp <= 1))),
+            class = "ensemble_scenarios")
+}
+
+#' @export
+print.ensemble_scenarios <- function(x, digits = 3, ...) {
+  s <- x$settings
+  say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
+                                   exdent = 2), sep = "\n")
+  cat("Ensemble methods compared: ", paste(x$methods$method, collapse = ", "),
+      "; ", length(s$models), " models, ", s$n_sample, " cells\n\nIN SHORT\n",
+      sep = "")
+  pr <- x$pairs
+  worst <- pr[which.max(pr$mean_abs_diff), ]
+  g <- if (!s$scale01) NA_character_ else
+    if (worst$mean_abs_diff < 0.02) "negligible" else
+      if (worst$mean_abs_diff < 0.05) "small" else "noticeable"
+  say(paste0("The choice of method matters ",
+             if (is.na(g)) "to an extent that cannot be graded off the 0-1 scale" else g,
+             ": the largest mean absolute difference between two methods ",
+             "is ", formatC(worst$mean_abs_diff, format = "f", digits = 3),
+             " (", worst$method_1, " against ", worst$method_2, "); rank ",
+             "correlations ", formatC(min(pr$spearman), format = "f",
+                                      digits = 2), " to ",
+             formatC(max(pr$spearman), format = "f", digits = 2), "."))
+  if (!is.null(s$threshold)) {
+    sh <- x$methods$suitable_share
+    say(paste0("At the threshold ", s$threshold, " the suitable share is ",
+               paste0(x$methods$method, " ", share_label(sh),
+                      collapse = ", "), "."))
+  }
+  if (any(!is.na(x$methods$AUC))) {
+    say(paste0("AUC at the independent points: ",
+               paste0(x$methods$method, " ",
+                      formatC(x$methods$AUC, format = "f", digits = 3),
+                      collapse = ", "),
+               ". Agreement between methods is not accuracy: they can all ",
+               "be wrong together."))
+  }
+  cat("\n")
+  show <- pr
+  num <- vapply(show, is.double, logical(1))
+  show[num] <- lapply(show[num], round, digits)
+  print(show, row.names = FALSE)
+  if ("pcam" %in% x$methods$method) {
+    cat("\nPCAm members: ", paste(s$members, collapse = ", "), "\n", sep = "")
+  }
+  cat("", strwrap(paste0(
+    "mean_abs_diff = mean absolute difference of the two ensembles over the ",
+    "sampled cells. Grades of the largest one (below 0.02 negligible, below ",
+    "0.05 small) are preENM defaults for the 0-1 scale, not from the ",
+    "literature."), width = 76), sep = "\n")
+  invisible(x)
+}
+
+#' Plot the differences between ensemble methods
+#'
+#' Each ensemble method against the median, cell by cell, over the sampled
+#' cells of [ensemble_scenarios()], with the 1:1 line.
+#'
+#' @param x An `ensemble_scenarios` object.
+#' @param base_size Base font size.
+#' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
+#'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
+#'   name without extension is saved as PNG and PDF.
+#' @param width,height Figure size in inches when saving.
+#' @return A ggplot object.
+#' @seealso [ensemble_scenarios()]
+#' @references Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
+#'   individual ecological niche models in ensemble forecasting. *Ecological
+#'   Modelling* 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
+#' @examples
+#' # see ?ensemble_scenarios
+#' @export
+plot_ensemble_scenarios <- function(x, base_size = 11, file = NULL,
+                                    width = 8, height = 3.5) {
+  if (!is.null(file)) {
+    return(save_call(match.call(), parent.frame(), file, width, height))
+  }
+  if (!inherits(x, "ensemble_scenarios")) {
+    stop("`x` must come from ensemble_scenarios().", call. = FALSE)
+  }
+  E <- x$sample
+  ref <- if ("median" %in% colnames(E)) "median" else colnames(E)[1]
+  others <- setdiff(colnames(E), ref)
+  d <- do.call(rbind, lapply(others, function(m) {
+    data.frame(method = m, ref = E[, ref], value = E[, m])
+  }))
+  d$method <- factor(d$method, levels = others)
+  ggplot2::ggplot(d, ggplot2::aes(x = .data$ref, y = .data$value)) +
+    ggplot2::geom_abline(slope = 1, intercept = 0, colour = "#d95f02",
+                         linetype = "dashed") +
+    ggplot2::geom_point(size = 0.4, alpha = 0.3, colour = "#1b9e77") +
+    ggplot2::facet_wrap(~method, nrow = 1) +
+    ggplot2::coord_equal() +
+    ggplot2::labs(x = paste0("Ensemble (", ref, ")"), y = "Ensemble",
+                  title = "Ensemble methods compared cell by cell",
+                  subtitle = sprintf("%s sampled cells; dashed: 1:1 line",
+                                     format(nrow(E), big.mark = ","))) +
+    theme_enm(base_size, "#2b2b2b", "#6b6b6b")
 }

@@ -23,7 +23,8 @@ temporal_validation(
   margin = 0,
   seed = NULL,
   prefix = "temporal",
-  rescale = TRUE
+  rescale = TRUE,
+  weight = NULL
 )
 }
 \arguments{
@@ -84,6 +85,12 @@ paired interval. Set it before looking at the results.}
 (0-100 or 0-1000 are divided by 100 or 1000, with a message; see
 \code{\link[=extract_predictions]{extract_predictions()}}); \code{thresholds} given on the model's scale are
 divided by the same factor.}
+
+\item{weight}{Optional column of \code{sites} with the weight of each
+record-slice row, e.g. the probability of the slice from the dating of
+the record (\code{\link[=age_slice_weights]{age_slice_weights()}}); a record's score is then the
+weighted mean of its slice scores. \code{NULL} (default) weighs the slices
+of a record equally.}
 }
 \value{
 A data.frame with one row per model: \verb{<prefix>_AUC}, per-period and
@@ -109,7 +116,10 @@ proportion of background cells of that slice with lower predicted
 suitability (ties count half). 0.5 = random, 1 = the record is more
 suitable than every background cell.
 \item A record that spans several slices (e.g. a 1000-year bin covering ten
-100-year climate slices) gets the mean of its slice scores.
+100-year climate slices) gets the mean of its slice scores, or, with
+\code{weight}, their weighted mean: the probability of each slice from the
+record's dating (\code{\link[=age_slice_weights]{age_slice_weights()}}), so that a record whose age is
+uncertain counts each plausible slice by how likely it is.
 \item The temporal AUC of a model is the mean over records. It equals the
 probability that a record is more suitable than a random background
 cell of its time, which is the definition of AUC.

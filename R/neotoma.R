@@ -271,6 +271,98 @@ calibrate_radiocarbon <- function(c14, err, curve = NULL) {
   data.frame(age = res[, 1], older = res[, 2], younger = res[, 3])
 }
 
+#' Probability of each climate slice from the age of a record
+#'
+#' A dated record is rarely certain to belong to one climate time slice:
+#' its age has an error, and a radiocarbon age becomes an irregular
+#' calendar-age distribution after calibration. `age_slice_weights()` gives,
+#' for every record, the probability that its true age falls in each slice,
+#' to be used as `weight` in [temporal_validation()] so that each plausible
+#' slice counts by how likely it is (rather than a single slice, or all
+#' slices of a bin equally).
+#'
+#' Calendar ages (`age`, `sd`) are taken as normal; radiocarbon ages (`c14`,
+#' `err`) are calibrated as in [calibrate_radiocarbon()] (IntCal20 by
+#' default, or `curve`). The calendar-age density is evaluated on a grid of
+#' `step` years, each grid age is assigned to its slice with `slice_fun`
+#' (by default the 100-year slices of CHELSA-TraCE21k, [trace21k_id()]),
+#' and the probabilities of the slices are summed and normalised to 1.
+#' Slices with a probability below `min_weight` are dropped (and the rest
+#' renormalised).
+#'
+#' **Status and limits.** Calibration follows Reimer et al. (2020); the
+#' weighting of slices is a preENM addition to [temporal_validation()]. It
+#' covers dating uncertainty only, not identification or reworking of the
+#' fossil. **What to vary.** `min_weight`, and compare with equal weights.
+#'
+#' @param age,sd Calendar ages (years BP) and their standard deviations.
+#' @param c14,err Radiocarbon ages and errors (instead of `age`, `sd`).
+#' @param curve Calibration curve for `c14` (columns: calendar age BP,
+#'   radiocarbon age, error); default IntCal20 from the `rintcal` package.
+#' @param slice_fun Function giving the slice of a calendar age.
+#' @param step Grid step (years) of the calendar-age density.
+#' @param min_weight Smallest slice probability kept.
+#' @return A data.frame with `id` (the position of the age in the input),
+#'   `slice` and `weight` (summing to 1 for each `id`).
+#' @references Reimer, P.J., Austin, W.E.N., Bard, E., et al. (2020) The
+#'   IntCal20 Northern Hemisphere radiocarbon age calibration curve (0-55
+#'   cal kBP). *Radiocarbon* 62, 725-757. \doi{10.1017/RDC.2020.41}
+#' @seealso [temporal_validation()], [site_bin_slices()]
+#' @examples
+#' # an age of 12000 +/- 100 years spreads over three 100-year slices
+#' age_slice_weights(age = 12000, sd = 100)
+#' @export
+age_slice_weights <- function(age = NULL, sd = NULL, c14 = NULL, err = NULL,
+                              curve = NULL, slice_fun = trace21k_id,
+                              step = 5, min_weight = 0.01) {
+  if (!is.null(c14)) {
+    if (is.null(curve)) {
+      if (!requireNamespace("rintcal", quietly = TRUE)) {
+        stop("Install rintcal or give a `curve`.", call. = FALSE)
+      }
+      curve <- rintcal::ccurve(1)
+    }
+    cc <- as.matrix(curve)[, 1:3]
+    grid <- seq(0, max(cc[, 1]), by = step)
+    mu <- stats::approx(cc[, 1], cc[, 2], grid)$y
+    sg <- stats::approx(cc[, 1], cc[, 3], grid)$y
+    err <- rep_len(err, length(c14))
+    dens <- lapply(seq_along(c14), function(i) {
+      stats::dnorm(c14[i], mu, sqrt(err[i]^2 + sg^2))
+    })
+  } else {
+    if (is.null(age) || is.null(sd)) {
+      stop("Give `age` and `sd`, or `c14` and `err`.", call. = FALSE)
+    }
+    sd <- rep_len(sd, length(age))
+    dens <- lapply(seq_along(age), function(i) {
+      lo <- max(0, age[i] - 5 * sd[i])
+      g <- seq(lo, age[i] + 5 * sd[i], by = step)
+      attr(g, "p") <- stats::dnorm(g, age[i], sd[i])
+      g
+    })
+    grid <- NULL
+  }
+  out <- lapply(seq_along(dens), function(i) {
+    if (is.null(grid)) {
+      g <- as.vector(dens[[i]])
+      p <- attr(dens[[i]], "p")
+    } else {
+      g <- grid
+      p <- dens[[i]]
+    }
+    p[!is.finite(p)] <- 0
+    if (sum(p) == 0) return(NULL)
+    w <- tapply(p, slice_fun(g), sum)
+    w <- w / sum(w)
+    w <- w[w >= min_weight]
+    data.frame(id = i, slice = as.numeric(names(w)), weight = unname(w / sum(w)))
+  })
+  res <- do.call(rbind, out)
+  rownames(res) <- NULL
+  res
+}
+
 #' CHELSA-TraCE21k time-slice ID of an age
 #'
 #' The century IDs of CHELSA-TraCE21k: ID 20 = 1900-1990 CE (0 ka BP),

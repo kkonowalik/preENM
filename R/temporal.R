@@ -13,7 +13,10 @@
 #'    suitability (ties count half). 0.5 = random, 1 = the record is more
 #'    suitable than every background cell.
 #' 2. A record that spans several slices (e.g. a 1000-year bin covering ten
-#'    100-year climate slices) gets the mean of its slice scores.
+#'    100-year climate slices) gets the mean of its slice scores, or, with
+#'    `weight`, their weighted mean: the probability of each slice from the
+#'    record's dating ([age_slice_weights()]), so that a record whose age is
+#'    uncertain counts each plausible slice by how likely it is.
 #' 3. The temporal AUC of a model is the mean over records. It equals the
 #'    probability that a record is more suitable than a random background
 #'    cell of its time, which is the definition of AUC.
@@ -105,6 +108,11 @@
 #'   (0-100 or 0-1000 are divided by 100 or 1000, with a message; see
 #'   [extract_predictions()]); `thresholds` given on the model's scale are
 #'   divided by the same factor.
+#' @param weight Optional column of `sites` with the weight of each
+#'   record-slice row, e.g. the probability of the slice from the dating of
+#'   the record ([age_slice_weights()]); a record's score is then the
+#'   weighted mean of its slice scores. `NULL` (default) weighs the slices
+#'   of a record equally.
 #' @return A data.frame with one row per model: `<prefix>_AUC`, per-period and
 #'   combined columns `<prefix>_AUC_<period>`, `<prefix>_AUC_analog`,
 #'   `<prefix>_sens`, `<prefix>_area`, `<prefix>_lift`, `<prefix>_n_records`,
@@ -141,8 +149,9 @@ temporal_validation <- function(sites, background, model = "model",
                                 thresholds = NULL, combine = NULL,
                                 pool = NULL, n_boot = 0, conf = 0.95,
                                 compare = NULL, margin = 0, seed = NULL,
-                                prefix = "temporal", rescale = TRUE) {
-  need_s <- c(model, run, record, slice, pred, period, novel)
+                                prefix = "temporal", rescale = TRUE,
+                                weight = NULL) {
+  need_s <- c(model, run, record, slice, pred, period, novel, weight)
   need_b <- c(model, run, slice, pred)
   miss <- c(setdiff(need_s, names(sites)), setdiff(need_b, names(background)))
   if (length(miss)) {
@@ -257,32 +266,39 @@ temporal_validation <- function(sites, background, model = "model",
     rec <- as.character(sites[[record]][si])
     mod <- as.character(sites[[model]][si[1]])
     rn <- run_s[si[1]]
+    # weight of each record-slice row (equal unless `weight` is given)
+    wt <- if (is.null(weight)) rep(1, length(si)) else
+      as.numeric(sites[[weight]][si])
+    rec_mean <- function(v, keep = rep(TRUE, length(v))) {
+      k <- keep & !is.na(v) & !is.na(wt) & wt > 0
+      num <- tapply(v[k] * wt[k], rec[k], sum)
+      den <- tapply(wt[k], rec[k], sum)
+      out <- rep(NA_real_, length(rt$record))
+      names(out) <- rt$record
+      out[names(num)] <- num / den
+      unname(out)
+    }
     # one row per record: its score and what the metrics need
     rt <- data.frame(record = names(tapply(score, rec, length)),
                      stringsAsFactors = FALSE)
-    rt$score <- as.vector(tapply(score, rec, mean, na.rm = TRUE)[rt$record])
+    rt$score <- rec_mean(score)
     rt$period <- if (is.null(period)) NA_character_ else
       as.vector(tapply(as.character(sites[[period]][si]), rec,
                        `[`, 1)[rt$record])
     rt$analog <- NA_real_
     if (!is.null(novel)) {
       an <- !as.logical(sites[[novel]][si])
-      if (any(an)) {
-        ra <- tapply(score[an], rec[an], mean, na.rm = TRUE)
-        rt$analog <- as.vector(ra[rt$record])
-      }
+      if (any(an)) rt$analog <- rec_mean(score, an)
     }
     rt$above <- rt$area <- NA_real_
     if (!is.null(thresholds)) {
       thr <- thr_lookup(mod, rn)
       if (!is.na(thr)) {
-        rt$above <- as.vector(tapply(x, rec, mean,
-                                     na.rm = TRUE)[rt$record]) >= thr
+        rt$above <- rec_mean(x) >= thr
         # predicted area: share of background cells above the threshold in
         # each record's slices
         a_sl <- vapply(bvals, function(v) mean(v >= thr), numeric(1))
-        rt$area <- as.vector(tapply(unname(a_sl[sl]), rec, mean,
-                                    na.rm = TRUE)[rt$record])
+        rt$area <- rec_mean(unname(a_sl[sl]))
       }
     }
     rt[] <- lapply(rt, function(v) {

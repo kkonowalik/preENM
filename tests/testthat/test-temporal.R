@@ -219,3 +219,42 @@ test_that("temporal_validation() rescales predictions and thresholds", {
   expect_equal(tv$temporal_sens, ref$temporal_sens)
   expect_equal(tv$temporal_area, ref$temporal_area)
 })
+
+test_that("slice weights from the dating weigh a record's slice scores", {
+  b <- data.frame(model = "m", slice = rep(1:2, each = 4),
+                  pred = c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8))
+  s <- data.frame(model = "m", record = c("r1", "r1", "r2"),
+                  slice = c(1, 2, 2), pred = c(0.35, 0.65, 0.9),
+                  w = c(0.9, 0.1, 1))
+  # r1: 0.9 * 3/4 + 0.1 * 2/4 = 0.725 ; r2: 1 ; mean = 0.8625
+  expect_equal(temporal_validation(s, b, weight = "w")$temporal_AUC, 0.8625)
+  # equal weights give the unweighted result
+  s$w <- 1
+  expect_equal(temporal_validation(s, b, weight = "w")$temporal_AUC, 0.8125)
+})
+
+test_that("age_slice_weights spreads an age over the slices it may fall in", {
+  # a precise age: all in one slice (12000 BP = TraCE21k slice -100)
+  w1 <- age_slice_weights(age = 12000, sd = 5)
+  expect_equal(w1$slice, -100)
+  expect_equal(w1$weight, 1)
+  # +/- 100 years: the central slice holds P(|z| < 0.5) of a normal, the
+  # two neighbours share the rest symmetrically (100-year slices)
+  w2 <- age_slice_weights(age = 12000, sd = 100, min_weight = 0)
+  expect_equal(sum(w2$weight), 1)
+  mid <- w2$weight[w2$slice == -100]
+  # (on the 5-year grid both boundaries of the slice round into it, so the
+  # discrete share is slightly above the continuous 0.383)
+  expect_equal(mid, diff(stats::pnorm(c(-0.5, 0.5))), tolerance = 0.06)
+  expect_equal(w2$weight[w2$slice == -101], w2$weight[w2$slice == -99],
+               tolerance = 0.01)
+  # radiocarbon with an identity curve and no curve error = the normal case
+  curve <- cbind(cal = seq(0, 20000, 5), c14 = seq(0, 20000, 5), err = 0)
+  w3 <- age_slice_weights(c14 = 12000, err = 100, curve = curve,
+                          min_weight = 0)
+  m <- merge(w2, w3, by = "slice")
+  expect_equal(m$weight.x, m$weight.y, tolerance = 0.01)
+  expect_equal(unique(age_slice_weights(age = c(5000, 9000), sd = 50)$id),
+               1:2)
+  expect_error(age_slice_weights(age = 1000), "sd")
+})

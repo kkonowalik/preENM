@@ -21,7 +21,8 @@ record_ignorance(
   threshold = 0.5,
   suitability_threshold = 0.5,
   coords = NULL,
-  crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  crs = NULL
 )
 }
 \arguments{
@@ -71,7 +72,11 @@ divided by its largest value in the area, combined as
 \item{suitability_threshold}{Suitability at or above which a cell counts
 as suitable (for \code{class}).}
 
-\item{coords, crs}{Coordinate columns and their CRS (detected by default).}
+\item{coords, points_crs}{Coordinate columns and their CRS (detected by
+default).}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 An \code{ignorance_map} (see \code{\link[=ignorance_map]{ignorance_map()}}); \code{settings} lists the

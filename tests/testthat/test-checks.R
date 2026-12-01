@@ -65,7 +65,7 @@ test_that("suggest_block_size finds the range of a patchy layer", {
   # usable directly in spatial_folds()
   pts <- as.data.frame(terra::spatSample(env, 200, xy = TRUE)[, c("x", "y")])
   f <- spatial_folds(pts, k = 3, block_size = b$block_size_km,
-                     crs = "EPSG:3035", seed = 1)
+                     points_crs = "EPSG:3035", seed = 1)
   expect_equal(sort(unique(as.vector(f))), 1:3)
 })
 

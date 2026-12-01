@@ -23,7 +23,8 @@ niche_overlap(
   predictions = NULL,
   seed = NULL,
   coords = NULL,
-  crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  crs = NULL
 )
 }
 \arguments{
@@ -90,7 +91,11 @@ in the niche dynamics (0 = none; 0.25 = above the 25th percentile).}
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 A list of class \code{niche_overlap}: \code{pairs} (one row per pair of

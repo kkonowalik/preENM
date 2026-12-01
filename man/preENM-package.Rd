@@ -15,7 +15,9 @@ local backbone (accepted name, rank, synonyms, fuzzy matches).
 including tests of the names.
 \item \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=linking_distance]{linking_distance()}}, \code{\link[=m_scenarios]{m_scenarios()}}, \code{\link[=plot_m_area]{plot_m_area()}},
 \code{\link[=write_m_area]{write_m_area()}}, \code{\link[=crop_to_m]{crop_to_m()}}: the accessible area (M); compare
-several with \code{\link[=m_scenarios]{m_scenarios()}} as a matter of course.
+several with \code{\link[=m_scenarios]{m_scenarios()}} as a matter of course. With \code{effort}, gaps
+between records that were recorded without finding the species are
+not bridged.
 \item \code{\link[=linking_stability]{linking_stability()}}, \code{\link[=plot_linking_stability]{plot_linking_stability()}}: how stable the
 linking distance L is across thinning grains, search ranges and
 subsamples of the records.
@@ -75,7 +77,8 @@ abundance) is kept through filtering.
 \item \code{\link[=thin_environment]{thin_environment()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}}, \code{\link[=write_env_thinning]{write_env_thinning()}}:
 thinning in environmental space without truncating the niche,
 optionally keeping the records of the rarest conditions
-(\code{protect_rare}).
+(\code{protect_rare}); \code{\link[=thin_distance]{thin_distance()}}: thinning by distance as in spThin,
+with replicate runs.
 \item \code{\link[=sample_background]{sample_background()}}: background points, uniform, stratified in
 environmental space, by recording effort, or both, or a target-group
 background (raw, kernel-smoothed, observer-weighted), or an

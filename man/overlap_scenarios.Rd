@@ -15,8 +15,9 @@ overlap_scenarios(
   alpha = 0.05,
   seed = NULL,
   coords = NULL,
-  crs = "EPSG:4326",
-  ...
+  points_crs = "EPSG:4326",
+  ...,
+  crs = NULL
 )
 }
 \arguments{
@@ -45,10 +46,14 @@ tables, one per group.}
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
 
 \item{...}{Passed to \code{\link[=niche_overlap]{niche_overlap()}} (e.g. \code{n_rep}, \code{vars},
 \code{marginal_env}).}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 A list of class \code{overlap_scenarios}: \code{results} (one row per

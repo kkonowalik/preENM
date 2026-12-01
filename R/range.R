@@ -20,7 +20,11 @@
 #' * `area_km2`: total suitable area.
 #' * `EOO_km2`, extent of occurrence: the area of the minimum convex
 #'   polygon around the suitable cells, in an equal-area projection; as in
-#'   the IUCN guidelines, it is set to the AOO when smaller.
+#'   the IUCN guidelines, it is set to the AOO when smaller. A minimum
+#'   convex polygon includes unsuitable gaps and grows with the extent of
+#'   the sampling, so it overstates the range of a fragmented or disjunct
+#'   distribution (Burgman & Fox 2003); read it as the IUCN measure, not
+#'   as the area occupied.
 #' * `AOO_km2`, area of occupancy: the number of cells of an `aoo_km` grid
 #'   (2 x 2 km, the IUCN standard) that contain suitable area, times their
 #'   area, in an equal-area projection. Cells coarser than the grid are
@@ -97,7 +101,12 @@
 #'   relative change of each metric from the baseline, per rule), `patches`
 #'   (area of every patch), `categories` (the criterion-B thresholds met by
 #'   EOO, AOO and locations) and `settings`.
-#' @references Curd, A., Chevalier, M., Vasquez, M., Boye, A., Firth, L.B.,
+#' @references Burgman, M.A., Fox, J.C. (2003) Bias in species range
+#'   estimates from minimum convex polygons: implications for conservation
+#'   and options for improved planning. *Animal Conservation* 6, 19-28.
+#'   \doi{10.1017/S1367943003003044}
+#'
+#'   Curd, A., Chevalier, M., Vasquez, M., Boye, A., Firth, L.B.,
 #'   Marzloff, M.P., Bricheno, L.M., Burrows, M.T., Bush, L.E., Cordier, C.,
 #'   Davies, A.J., Green, J.A.M., Hawkins, S.J., Lima, F.P., Meneghesso, C.,
 #'   Mieszkowska, N., Seabra, R., Dubois, S.F. (2023) Applying landscape
@@ -139,7 +148,8 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
                           occurrences = NULL, occupied = FALSE,
                           aoo_km = 2, threat_km = 10, shifts = 4,
                           baseline = 1, equal_area = NULL, rescale = TRUE,
-                          coords = NULL, crs = "EPSG:4326") {
+                          coords = NULL, points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   r <- as_grid(x)
   if (is.na(terra::crs(r)) || terra::crs(r) == "") {
     e <- as.vector(terra::ext(r))
@@ -224,7 +234,7 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
   if (occupied) {
     if (is.null(occurrences)) stop("`occupied = TRUE` needs `occurrences`.",
                                    call. = FALSE)
-    p <- as_points(occurrences, coords, crs)
+    p <- as_points(occurrences, coords, points_crs)
     if (!terra::same.crs(p, r)) p <- terra::project(p, r)
     occ_cells <- unique(stats::na.omit(terra::cellFromXY(r,
                                                          terra::crds(p))))

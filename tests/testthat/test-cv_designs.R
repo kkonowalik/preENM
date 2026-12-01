@@ -19,7 +19,7 @@ test_that("buffer_exclusion drops the training points near the test fold", {
   # points along the x axis, 10 km apart (projected, metres)
   pts <- data.frame(x = c(0, 10, 20, 30, 100) * 1000, y = 0)
   fold <- c(1, 2, 2, 2, 2)
-  ex <- buffer_exclusion(pts, fold, buffer_km = 15, crs = "EPSG:3035")
+  ex <- buffer_exclusion(pts, fold, buffer_km = 15, points_crs = "EPSG:3035")
   # fold 1 = point 1: points 2 (10 km) is dropped, 3 (20 km) is not
   expect_equal(ex[, 1], c(FALSE, TRUE, FALSE, FALSE, FALSE))
   # fold 2 = points 2-5: point 1 is 10 km from point 2, dropped
@@ -64,16 +64,16 @@ test_that("the geographic-distance null rewards closeness to records", {
   pts <- data.frame(x = c(0, 1, 500, 501, 1, 300) * 1000, y = 0)
   occ <- c(1, 1, 1, 1, 1, 0)
   fold <- c(1, 1, 3, 3, 2, 2)
-  g <- geographic_null(pts, fold, occ, crs = "EPSG:3035")
+  g <- geographic_null(pts, fold, occ, points_crs = "EPSG:3035")
   expect_equal(g$by_fold$AUC[g$by_fold$fold == 2], 1)
   # reversed: the background next to the records, the presence far away
   occ2 <- c(1, 1, 1, 1, 0, 1)
-  g2 <- geographic_null(pts, fold, occ2, crs = "EPSG:3035")
+  g2 <- geographic_null(pts, fold, occ2, points_crs = "EPSG:3035")
   expect_equal(g2$by_fold$AUC[g2$by_fold$fold == 2], 0)
   # folds without both classes give NA
   expect_true(is.na(g$by_fold$AUC[g$by_fold$fold == 1]))
   cv <- data.frame(model = c("m1", "m2"), AUC = c(0.95, 1.01))
-  g3 <- geographic_null(pts, fold, occ, cv = cv, crs = "EPSG:3035")
+  g3 <- geographic_null(pts, fold, occ, cv = cv, points_crs = "EPSG:3035")
   expect_equal(g3$models$above_null, c(FALSE, TRUE))
   expect_output(print(g3), "Not above the null: m1")
 })

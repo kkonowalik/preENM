@@ -23,8 +23,25 @@
 #' **Status and limits.** A preENM summary of preENM diagnostics; it adds no
 #' new judgement. A diagnostic that was not run is absent, not "ok".
 #'
-#' @param ... Results of the functions above, named (the name is shown) or
-#'   not.
+#' @param ... Results of the functions below or others, named (the name is
+#'   shown) or not; a second result of the same kind (e.g. another M) goes
+#'   here.
+#' @param records Result of [filter_occurrences()].
+#' @param uncertainty Result of [uncertainty_environment()].
+#' @param sample_size Result of [check_sample_size()].
+#' @param m Result of [delimit_m()].
+#' @param l_stability Result of [linking_stability()].
+#' @param availability Result of [m_availability()].
+#' @param truncation Result of [niche_truncation()].
+#' @param coverage Result of [niche_coverage()].
+#' @param predictors Result of [select_variables()].
+#' @param aggregation Result of [sampling_aggregation()].
+#' @param background Result of [background_sufficiency()].
+#' @param target_group Result of [target_group_check()].
+#' @param cv_design Result of [cv_sensitivity()].
+#' @param geographic_null Result of [geographic_null()].
+#' @param importance Result of [importance_stability()]. The slots must be
+#'   named in full.
 #' @return An object of class `enm_assessment`: `table` (one row per result:
 #'   `name`, `area`, `status`, `finding`, `advice`).
 #' @seealso The functions above.
@@ -39,8 +56,21 @@
 #'                            n_null = 9)
 #' assess_enm_data(sample_size = ss, truncation = tr, aggregation = sa)
 #' @export
-assess_enm_data <- function(...) {
-  res <- list(...)
+assess_enm_data <- function(..., records = NULL, uncertainty = NULL,
+                            sample_size = NULL, m = NULL, l_stability = NULL,
+                            availability = NULL, truncation = NULL,
+                            coverage = NULL, predictors = NULL,
+                            aggregation = NULL, background = NULL,
+                            target_group = NULL, cv_design = NULL,
+                            geographic_null = NULL, importance = NULL) {
+  slots <- list(records = records, uncertainty = uncertainty,
+                sample_size = sample_size, m = m, l_stability = l_stability,
+                availability = availability, truncation = truncation,
+                coverage = coverage, predictors = predictors,
+                aggregation = aggregation, background = background,
+                target_group = target_group, cv_design = cv_design,
+                geographic_null = geographic_null, importance = importance)
+  res <- c(Filter(Negate(is.null), slots), list(...))
   if (!length(res)) stop("Give one or more diagnostic results.",
                          call. = FALSE)
   nm <- names(res)

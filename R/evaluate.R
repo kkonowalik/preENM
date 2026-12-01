@@ -157,14 +157,15 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
                             metrics = NULL,
                             n_boot = 0, conf = 0.95,
                             weights = NULL, tol = 0,
-                            coords = NULL, crs = "EPSG:4326",
+                            coords = NULL, points_crs = "EPSG:4326",
                             na_action = c("common", "per_model"),
                             boot_metrics = c("criteria", "all"),
                             seed = NULL, data = NULL, rescale = TRUE,
                             data_type = c("background", "absence",
                                           "pseudo_absence"),
                             boot_blocks = NULL,
-                            rank_by = c("compromise", "front")) {
+                            rank_by = c("compromise", "front"), crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   na_action <- match.arg(na_action)
   boot_metrics <- match.arg(boot_metrics)
   data_type <- match.arg(data_type)
@@ -175,7 +176,7 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
            call. = FALSE)
     }
     data <- extract_predictions(models, presence, absence, coords = coords,
-                                crs = crs, na_action = na_action,
+                                points_crs = points_crs, na_action = na_action,
                                 rescale = rescale)
   } else {
     validate_table(data)

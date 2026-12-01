@@ -14,12 +14,13 @@ ensemble_scenarios(
   presence = NULL,
   absence = NULL,
   coords = NULL,
-  crs = "EPSG:4326",
+  points_crs = "EPSG:4326",
   n_sample = 1e+05,
   pattern = "\\\\.tif{1,2}$",
   recursive = FALSE,
   seed = 1,
-  rescale = TRUE
+  rescale = TRUE,
+  crs = NULL
 )
 }
 \arguments{
@@ -46,7 +47,7 @@ models); default: the compromise score of the evaluation.}
 \item{presence, absence}{Optional independent points (data frames with
 coordinates, \code{sf} or \code{SpatVector}) for the AUC of each ensemble.}
 
-\item{coords, crs}{Coordinate columns and CRS of the points.}
+\item{coords, points_crs}{Coordinate columns and CRS of the points.}
 
 \item{n_sample}{Number of cells sampled for the PCA of \code{"pcam"} and for
 the summaries.}
@@ -59,6 +60,9 @@ the summaries.}
 algorithms write 0-1, 0-100 or 0-1000, recognised from the largest
 value of each layer; layers on 0-100 or 0-1000 are divided by 100 or
 1000, with a message. \code{FALSE} keeps them and warns.}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 An object of class \code{ensemble_scenarios}: \code{pairs} (one row per

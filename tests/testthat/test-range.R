@@ -87,7 +87,7 @@ test_that("strict thresholds give smaller ranges; change; occupied", {
                        list(rows = 1:2, cols = 9:10)))
   occ <- data.frame(x = 1500, y = 28500)            # in the first block
   mo <- range_metrics(r2, equal_area = laea, occurrences = occ,
-                      occupied = TRUE, crs = laea)$metrics
+                      occupied = TRUE, points_crs = laea)$metrics
   expect_equal(mo$area_km2, 4)
   expect_equal(mo$n_patches, 1)
 })

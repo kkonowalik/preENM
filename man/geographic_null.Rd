@@ -4,7 +4,15 @@
 \alias{geographic_null}
 \title{AUC of a geographic-distance null model in cross-validation}
 \usage{
-geographic_null(points, fold, occ, cv = NULL, coords = NULL, crs = "EPSG:4326")
+geographic_null(
+  points,
+  fold,
+  occ,
+  cv = NULL,
+  coords = NULL,
+  points_crs = "EPSG:4326",
+  crs = NULL
+)
 }
 \arguments{
 \item{points}{Points (presences and absences or background) with
@@ -17,7 +25,10 @@ coordinates, in the order of \code{fold} and \code{occ}.}
 \item{cv}{Optional \code{\link[=evaluate_cv]{evaluate_cv()}} result of the same folds: the printout
 then says which models beat the null.}
 
-\item{coords, crs}{Coordinate columns and CRS of \code{points}.}
+\item{coords, points_crs}{Coordinate columns and CRS of \code{points}.}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 An object of class \code{geographic_null}: \code{by_fold} (fold, AUC),

@@ -80,12 +80,13 @@ block_index <- function(xy, lonlat, block_km, offset = c(0, 0)) {
 #' table(pts$fold, pts$occ)
 spatial_folds <- function(points, k = 5, block_size, occ = NULL,
                           n_iter = 100, seed = NULL, coords = NULL,
-                          crs = "EPSG:4326", shift = FALSE) {
+                          points_crs = "EPSG:4326", shift = FALSE, crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   if (missing(block_size) || !is.numeric(block_size) || block_size <= 0) {
     stop("Give `block_size` in km (e.g. 100). See ?spatial_folds for how ",
          "to choose it.", call. = FALSE)
   }
-  pts <- as_points(points, coords, crs)
+  pts <- as_points(points, coords, points_crs)
   n <- nrow(pts)
   if (is.null(occ)) occ <- rep(1L, n)
   if (length(occ) != n) {
@@ -177,7 +178,9 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
 #'   `c("lon", "lat")`): the folds are then audited with [fold_report()]
 #'   (within each `set`, on the rows of the first model), the audit is
 #'   printed with the metrics and a warning is given when leakage is found.
-#' @param crs Coordinate reference system of `coords`.
+#' @param points_crs Coordinate reference system of `coords`.
+#' @param crs Deprecated: the former name of `points_crs`, still accepted
+#'   with a warning.
 #' @param env,block_size Optional predictor rasters and block size (km) for
 #'   the audit; see [fold_report()].
 #' @param time Optional column of `data` with the date or year of each
@@ -217,11 +220,12 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
 #' evaluate_cv(d)
 evaluate_cv <- function(data, model = "model", fold = "fold", set = NULL,
                         obs = "obs", pred = "pred", threshold = NULL,
-                        metrics = NULL, coords = NULL, crs = "EPSG:4326",
+                        metrics = NULL, coords = NULL, points_crs = "EPSG:4326",
                         env = NULL, block_size = NULL, time = NULL,
                         audit = NULL, rescale = TRUE,
                         data_type = c("background", "absence",
-                                      "pseudo_absence")) {
+                                      "pseudo_absence"), crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   data_type <- match.arg(data_type)
   extra <- check_extra_metrics(metrics)
   cols <- c(model, fold, set, obs, pred, threshold)
@@ -311,7 +315,7 @@ evaluate_cv <- function(data, model = "model", fold = "fold", set = NULL,
                          block_size = block_size, env = env,
                          set = if (is.null(set)) NULL else d1[[set]],
                          time = if (is.null(time)) NULL else d1[[time]],
-                         coords = coords, crs = crs)
+                         coords = coords, points_crs = points_crs)
   }
   if (!is.null(audit)) {
     if (!inherits(audit, "fold_report")) {
@@ -538,9 +542,10 @@ nn_km <- function(Q, X, lonlat) {
 #' fold_report(pts2, f2, occ = pts2$occ)
 fold_report <- function(points, folds, occ = NULL, block_size = NULL,
                         env = NULL, set = NULL, n_bins = 20, time = NULL,
-                        coords = NULL, crs = "EPSG:4326") {
+                        coords = NULL, points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   if (is.null(block_size)) block_size <- attr(folds, "block_size_km")
-  pts <- as_points(points, coords, crs)
+  pts <- as_points(points, coords, points_crs)
   n <- nrow(pts)
   if (length(folds) != n) {
     stop("`folds` must have one value per point with coordinates (", n,
@@ -954,8 +959,9 @@ environmental_folds <- function(points, env, k = 5, occ = NULL,
                                 log_vars = NULL, pca_n = 2e5,
                                 pc_cumvar = 0.95, pc_min = 2, n_start = 25,
                                 seed = NULL, coords = NULL,
-                                crs = "EPSG:4326") {
-  pts <- as_points(points, coords, crs)
+                                points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
+  pts <- as_points(points, coords, points_crs)
   n <- nrow(pts)
   if (!is.null(occ) && length(occ) != n) {
     stop("`occ` must have one value per point (", n, ").", call. = FALSE)
@@ -1053,10 +1059,12 @@ environmental_folds <- function(points, env, k = 5, occ = NULL,
 #' # evaluate on test[s$presence_index, ] and bg[s$background_index, ]
 spatial_sorting_bias <- function(presence, background, train,
                                  tolerance = 0.33, n = 1, seed = NULL,
-                                 coords = NULL, crs = "EPSG:4326") {
-  p <- as_points(presence, coords, crs)
-  b <- as_points(background, coords, crs)
-  t <- as_points(train, coords, crs)
+                                 coords = NULL,
+                                 points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
+  p <- as_points(presence, coords, points_crs)
+  b <- as_points(background, coords, points_crs)
+  t <- as_points(train, coords, points_crs)
   if (!terra::same.crs(b, p)) b <- terra::project(b, p)
   if (!terra::same.crs(t, p)) t <- terra::project(t, p)
   sp <- dist_space(p)

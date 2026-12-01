@@ -12,7 +12,8 @@ spatial_sorting_bias(
   n = 1,
   seed = NULL,
   coords = NULL,
-  crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  crs = NULL
 )
 }
 \arguments{
@@ -34,7 +35,11 @@ matched.}
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 A list of class \code{spatial_sorting_bias}: \code{ssb}, \code{Dp}, \code{Da} (km),

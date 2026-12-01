@@ -49,3 +49,12 @@ test_that("stability, aggregation and target-group verdicts are carried over", {
   expect_equal(s[["variable importance"]], "ok")
   expect_equal(s[["validation design"]], "review")
 })
+
+test_that("assess_enm_data takes named slots and further results in dots", {
+  ss <- data.frame(check = "number of records", value = 30, required = 14,
+                   ok = TRUE)
+  x <- assess_enm_data(sample_size = ss, extra = ss)
+  expect_equal(sort(x$table$name), c("extra", "sample_size"))
+  expect_true(all(x$table$area == "sample size"))
+  expect_true("truncation" %in% names(formals(assess_enm_data)))
+})

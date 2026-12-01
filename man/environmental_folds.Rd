@@ -16,7 +16,8 @@ environmental_folds(
   n_start = 25,
   seed = NULL,
   coords = NULL,
-  crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  crs = NULL
 )
 }
 \arguments{
@@ -41,7 +42,11 @@ are read only at the points and at a sample of \code{pca_n} cells.}
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 An integer vector of fold numbers (1 to \code{k}; \code{NA} for points

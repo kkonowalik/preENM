@@ -119,7 +119,9 @@ temporal_folds <- function(years, k = 5) {
 #'   in the order of `fold`.
 #' @param fold Fold of each point.
 #' @param buffer_km Buffer distance (km).
-#' @param coords,crs Coordinate columns and CRS of `points`.
+#' @param coords,points_crs Coordinate columns and CRS of `points`.
+#' @param crs Deprecated: the former name of `points_crs`, still accepted
+#'   with a warning.
 #' @return A logical matrix with one row per point and one column per fold:
 #'   `TRUE` = drop the point from training when that fold is the test fold.
 #'   Points of the test fold itself are `FALSE` (they are not training
@@ -138,8 +140,9 @@ temporal_folds <- function(years, k = 5) {
 #' which(c(1, 2, 2, 1, 2) != 1 & !ex[, 1])
 #' @export
 buffer_exclusion <- function(points, fold, buffer_km, coords = NULL,
-                             crs = "EPSG:4326") {
-  pts <- as_points(points, coords, crs)
+                             points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
+  pts <- as_points(points, coords, points_crs)
   if (length(fold) != nrow(pts)) {
     stop("`fold` must have one value per point.", call. = FALSE)
   }
@@ -373,7 +376,9 @@ plot_cv_sensitivity <- function(x, base_size = 11, file = NULL, width = 7,
 #' @param occ 1 for presence, 0 for absence or background.
 #' @param cv Optional [evaluate_cv()] result of the same folds: the printout
 #'   then says which models beat the null.
-#' @param coords,crs Coordinate columns and CRS of `points`.
+#' @param coords,points_crs Coordinate columns and CRS of `points`.
+#' @param crs Deprecated: the former name of `points_crs`, still accepted
+#'   with a warning.
 #' @return An object of class `geographic_null`: `by_fold` (fold, AUC),
 #'   `AUC` (mean over folds) and `models` (with `cv`: the models' AUC and
 #'   whether it is above the null).
@@ -389,8 +394,9 @@ plot_cv_sensitivity <- function(x, base_size = 11, file = NULL, width = 7,
 #' geographic_null(pts, fold, pts$occ)
 #' @export
 geographic_null <- function(points, fold, occ, cv = NULL, coords = NULL,
-                            crs = "EPSG:4326") {
-  pts <- as_points(points, coords, crs)
+                            points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
+  pts <- as_points(points, coords, points_crs)
   if (length(fold) != nrow(pts) || length(occ) != nrow(pts)) {
     stop("`fold` and `occ` must have one value per point.", call. = FALSE)
   }

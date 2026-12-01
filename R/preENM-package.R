@@ -8,7 +8,9 @@
 #'   including tests of the names.
 #' * [delimit_m()], [linking_distance()], [m_scenarios()], [plot_m_area()],
 #'   [write_m_area()], [crop_to_m()]: the accessible area (M); compare
-#'   several with [m_scenarios()] as a matter of course.
+#'   several with [m_scenarios()] as a matter of course. With `effort`, gaps
+#'   between records that were recorded without finding the species are
+#'   not bridged.
 #' * [linking_stability()], [plot_linking_stability()]: how stable the
 #'   linking distance L is across thinning grains, search ranges and
 #'   subsamples of the records.
@@ -68,7 +70,8 @@
 #' * [thin_environment()], [plot_env_thinning()], [write_env_thinning()]:
 #'   thinning in environmental space without truncating the niche,
 #'   optionally keeping the records of the rarest conditions
-#'   (`protect_rare`).
+#'   (`protect_rare`); [thin_distance()]: thinning by distance as in spThin,
+#'   with replicate runs.
 #' * [sample_background()]: background points, uniform, stratified in
 #'   environmental space, by recording effort, or both, or a target-group
 #'   background (raw, kernel-smoothed, observer-weighted), or an

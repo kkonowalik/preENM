@@ -167,17 +167,19 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
                           marginal_records = 0.05, truncate = FALSE,
                           marginal_env = 0, n_rep = 100, tests = c("equivalency", "similarity"),
                           n_background = 10000, predictions = NULL,
-                          seed = NULL, coords = NULL, crs = "EPSG:4326") {
+                          seed = NULL, coords = NULL,
+                          points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   space <- match.arg(space)
   tests <- match.arg(tests, c("equivalency", "similarity"),
                      several.ok = TRUE)
   r <- as_grid(env)
-  occ <- overlap_records(records, group, r, coords, crs)
+  occ <- overlap_records(records, group, r, coords, points_crs)
   groups <- unique(occ$group)
   if (length(groups) < 2) stop("At least two groups are needed.",
                                call. = FALSE)
   bg <- with_seed(seed, overlap_background(background, groups, r,
-                                           n_background, coords, crs,
+                                           n_background, coords, points_crs,
                                            group))
   # environmental space from the pooled backgrounds
   B <- do.call(rbind, bg)
@@ -765,14 +767,16 @@ overlap_scenarios <- function(records, env, group = "group",
                               backgrounds = list(whole = NULL),
                               spaces = c("pca", "raw"), thin_km = c(0, 10),
                               grids = c(50, 100), alpha = 0.05, seed = NULL,
-                              coords = NULL, crs = "EPSG:4326", ...) {
+                              coords = NULL,
+                              points_crs = "EPSG:4326", ..., crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   if (!is.list(backgrounds) || is.null(names(backgrounds)) ||
       any(names(backgrounds) == "")) {
     stop("`backgrounds` must be a named list (NULL = the whole raster).",
          call. = FALSE)
   }
   r <- as_grid(env)
-  rec <- overlap_record_table(records, group, coords, crs)
+  rec <- overlap_record_table(records, group, coords, points_crs)
   sc <- expand.grid(background = names(backgrounds), space = spaces,
                     thin_km = thin_km, grid = grids,
                     stringsAsFactors = FALSE)
@@ -782,7 +786,7 @@ overlap_scenarios <- function(records, env, group = "group",
     no <- niche_overlap(d, r, group = "group",
                         background = backgrounds[[s$background]],
                         space = s$space, grid = s$grid, seed = seed,
-                        coords = c("x", "y"), crs = crs, ...)
+                        coords = c("x", "y"), points_crs = points_crs, ...)
     p <- no$pairs
     out <- cbind(s[rep(1, nrow(p)), , drop = FALSE],
                  p[c("group1", "group2", "n1", "n2", "D", "I", "expansion",

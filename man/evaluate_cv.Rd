@@ -14,13 +14,14 @@ evaluate_cv(
   threshold = NULL,
   metrics = NULL,
   coords = NULL,
-  crs = "EPSG:4326",
+  points_crs = "EPSG:4326",
   env = NULL,
   block_size = NULL,
   time = NULL,
   audit = NULL,
   rescale = TRUE,
-  data_type = c("background", "absence", "pseudo_absence")
+  data_type = c("background", "absence", "pseudo_absence"),
+  crs = NULL
 )
 }
 \arguments{
@@ -60,7 +61,7 @@ computed per run and summarised like the built-in ones (see
 (within each \code{set}, on the rows of the first model), the audit is
 printed with the metrics and a warning is given when leakage is found.}
 
-\item{crs}{Coordinate reference system of \code{coords}.}
+\item{points_crs}{Coordinate reference system of \code{coords}.}
 
 \item{env, block_size}{Optional predictor rasters and block size (km) for
 the audit; see \code{\link[=fold_report]{fold_report()}}.}
@@ -77,6 +78,9 @@ message); see \code{\link[=extract_predictions]{extract_predictions()}}.}
 \item{data_type}{What the zeros are: \code{"background"} (default),
 \code{"absence"} or \code{"pseudo_absence"}; see \code{\link[=evaluate_models]{evaluate_models()}}. It does
 not change the numbers, only what the printout says they mean.}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 An object of class \code{enm_cv}: a data.frame with one row per model,

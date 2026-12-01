@@ -17,7 +17,8 @@ range_metrics(
   equal_area = NULL,
   rescale = TRUE,
   coords = NULL,
-  crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  crs = NULL
 )
 }
 \arguments{
@@ -55,7 +56,11 @@ scale of the thresholds (0-100 or 0-1000 are divided; see
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 A list of class \code{range_metrics}: \code{metrics} (one row per
@@ -85,7 +90,11 @@ each projection is binarised under each rule.
 \item \code{area_km2}: total suitable area.
 \item \code{EOO_km2}, extent of occurrence: the area of the minimum convex
 polygon around the suitable cells, in an equal-area projection; as in
-the IUCN guidelines, it is set to the AOO when smaller.
+the IUCN guidelines, it is set to the AOO when smaller. A minimum
+convex polygon includes unsuitable gaps and grows with the extent of
+the sampling, so it overstates the range of a fragmented or disjunct
+distribution (Burgman & Fox 2003); read it as the IUCN measure, not
+as the area occupied.
 \item \code{AOO_km2}, area of occupancy: the number of cells of an \code{aoo_km} grid
 (2 x 2 km, the IUCN standard) that contain suitable area, times their
 area, in an equal-area projection. Cells coarser than the grid are
@@ -146,6 +155,11 @@ rm <- range_metrics(sim$models[["GLM"]], th, threat_km = 50)
 rm
 }
 \references{
+Burgman, M.A., Fox, J.C. (2003) Bias in species range
+estimates from minimum convex polygons: implications for conservation
+and options for improved planning. \emph{Animal Conservation} 6, 19-28.
+\doi{10.1017/S1367943003003044}
+
 Curd, A., Chevalier, M., Vasquez, M., Boye, A., Firth, L.B.,
 Marzloff, M.P., Bricheno, L.M., Burrows, M.T., Bush, L.E., Cordier, C.,
 Davies, A.J., Green, J.A.M., Hawkins, S.J., Lima, F.P., Meneghesso, C.,

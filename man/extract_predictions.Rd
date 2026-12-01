@@ -9,9 +9,10 @@ extract_predictions(
   presence,
   absence,
   coords = NULL,
-  crs = "EPSG:4326",
+  points_crs = "EPSG:4326",
   na_action = c("common", "per_model"),
-  rescale = TRUE
+  rescale = TRUE,
+  crs = NULL
 )
 }
 \arguments{
@@ -27,7 +28,8 @@ pseudo-absence points (same formats as \code{presence}).}
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
 
 \item{na_action}{How to handle points that fall on \code{NA} cells.
 \code{"common"} (default) drops a point for \emph{all} models if it is \code{NA} in any
@@ -42,6 +44,9 @@ or 0-1000 are divided by 100 or 1000, with a message. \code{FALSE} keeps
 the values and warns when they are not on the 0-1 scale. Models whose
 scale cannot be recognised (negative values or above 1000, e.g. raw
 Maxent output) are left as they are, with a warning.}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 A data.frame with columns \code{obs} (1 = presence, 0 = absence) and one

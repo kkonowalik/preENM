@@ -4,11 +4,60 @@
 \alias{assess_enm_data}
 \title{One report of the diagnostics of the data before modelling}
 \usage{
-assess_enm_data(...)
+assess_enm_data(
+  ...,
+  records = NULL,
+  uncertainty = NULL,
+  sample_size = NULL,
+  m = NULL,
+  l_stability = NULL,
+  availability = NULL,
+  truncation = NULL,
+  coverage = NULL,
+  predictors = NULL,
+  aggregation = NULL,
+  background = NULL,
+  target_group = NULL,
+  cv_design = NULL,
+  geographic_null = NULL,
+  importance = NULL
+)
 }
 \arguments{
-\item{...}{Results of the functions above, named (the name is shown) or
-not.}
+\item{...}{Results of the functions below or others, named (the name is
+shown) or not; a second result of the same kind (e.g. another M) goes
+here.}
+
+\item{records}{Result of \code{\link[=filter_occurrences]{filter_occurrences()}}.}
+
+\item{uncertainty}{Result of \code{\link[=uncertainty_environment]{uncertainty_environment()}}.}
+
+\item{sample_size}{Result of \code{\link[=check_sample_size]{check_sample_size()}}.}
+
+\item{m}{Result of \code{\link[=delimit_m]{delimit_m()}}.}
+
+\item{l_stability}{Result of \code{\link[=linking_stability]{linking_stability()}}.}
+
+\item{availability}{Result of \code{\link[=m_availability]{m_availability()}}.}
+
+\item{truncation}{Result of \code{\link[=niche_truncation]{niche_truncation()}}.}
+
+\item{coverage}{Result of \code{\link[=niche_coverage]{niche_coverage()}}.}
+
+\item{predictors}{Result of \code{\link[=select_variables]{select_variables()}}.}
+
+\item{aggregation}{Result of \code{\link[=sampling_aggregation]{sampling_aggregation()}}.}
+
+\item{background}{Result of \code{\link[=background_sufficiency]{background_sufficiency()}}.}
+
+\item{target_group}{Result of \code{\link[=target_group_check]{target_group_check()}}.}
+
+\item{cv_design}{Result of \code{\link[=cv_sensitivity]{cv_sensitivity()}}.}
+
+\item{geographic_null}{Result of \code{\link[=geographic_null]{geographic_null()}}.}
+
+\item{importance}{Result of \code{\link[=importance_stability]{importance_stability()}}. The slots must be
+named in full.}
 }
 \value{
 An object of class \code{enm_assessment}: \code{table} (one row per result:

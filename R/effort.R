@@ -721,7 +721,10 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
 #'   divided by its largest value in the area, combined as
 #'   `space^0.5 x environment^0.5`.
 #' @inheritParams ignorance_map
-#' @param coords,crs Coordinate columns and their CRS (detected by default).
+#' @param coords,points_crs Coordinate columns and their CRS (detected by
+#'   default).
+#' @param crs Deprecated: the former name of `points_crs`, still accepted
+#'   with a warning.
 #' @return An `ignorance_map` (see [ignorance_map()]); `settings` lists the
 #'   components used, and `records` the quality of each record.
 #' @references Tessarolo, G., Ladle, R.J., Lobo, J.M., Rangel, T.F.,
@@ -749,7 +752,8 @@ record_ignorance <- function(records, template, species = NULL,
                              min_records = 50, radius_km = 50, env = NULL,
                              suitability = NULL, threshold = 0.5,
                              suitability_threshold = 0.5, coords = NULL,
-                             crs = "EPSG:4326") {
+                             points_crs = "EPSG:4326", crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   if (is.character(records) && length(records) == 1) {
     records <- read_any_csv(records)
   }
@@ -772,7 +776,7 @@ record_ignorance <- function(records, template, species = NULL,
   lat <- as_number(df[[xy_cols[2]]])
   ok <- !is.na(lon) & !is.na(lat) & !is.na(df[[sp_col]])
   df <- df[ok, , drop = FALSE]
-  p <- terra::vect(cbind(lon[ok], lat[ok]), crs = crs)
+  p <- terra::vect(cbind(lon[ok], lat[ok]), crs = points_crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   df$.cell <- terra::cellFromXY(r, terra::crds(p))
   df <- df[!is.na(df$.cell), , drop = FALSE]

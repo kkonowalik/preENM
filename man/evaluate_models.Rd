@@ -15,7 +15,7 @@ evaluate_models(
   weights = NULL,
   tol = 0,
   coords = NULL,
-  crs = "EPSG:4326",
+  points_crs = "EPSG:4326",
   na_action = c("common", "per_model"),
   boot_metrics = c("criteria", "all"),
   seed = NULL,
@@ -23,7 +23,8 @@ evaluate_models(
   rescale = TRUE,
   data_type = c("background", "absence", "pseudo_absence"),
   boot_blocks = NULL,
-  rank_by = c("compromise", "front")
+  rank_by = c("compromise", "front"),
+  crs = NULL
 )
 }
 \arguments{
@@ -60,7 +61,8 @@ criteria in the compromise score (default: equal); see \code{\link[=pareto_rank]
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}
 
-\item{crs}{CRS of tabular coordinates (default WGS84, \code{"EPSG:4326"}).}
+\item{points_crs}{CRS of tabular coordinates (default WGS84,
+\code{"EPSG:4326"}).}
 
 \item{na_action}{How to handle points that fall on \code{NA} cells.
 \code{"common"} (default) drops a point for \emph{all} models if it is \code{NA} in any
@@ -108,6 +110,9 @@ resamples single points.}
 robustness, then the compromise distance to the ideal point.
 \code{"front"}: Pareto front (and bootstrap robustness) only; models of one
 front share a rank, and \code{distance} is reported but not used.}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 An object of class \code{enm_evaluation} (a data.frame) with one row per

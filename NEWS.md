@@ -1,3 +1,44 @@
+# preENM 2.48.0
+
+Review 2, batch 1, and a test of gaps against recording effort
+(`dev/review_2_checklist.md`, items E1, E2, A1, A2, A3, A5).
+
+* Effort-aware linking: `delimit_m()`, `linking_distance()`, `m_scenarios()`
+  and `linking_stability()` take `effort`, a raster of recording effort
+  (e.g. target-group records per cell). Each long spanning-tree link is
+  tested: the records expected in the gap along it, if the species
+  occurred there as it does around its records per unit of effort, are
+  compared with none recorded (Poisson). A gap recorded without the species
+  is taken as real: a derived L is lowered below it and no corridor crosses
+  it; a gap nobody recorded stays a possible sampling gap. `effort_alpha`
+  and `effort_min_km` set the test; the printouts say whether L was
+  lowered, and from what.
+* `thin_distance()`: thinning so that no two records are closer than a
+  distance, removing the most crowded record first as spThin does
+  (Aiello-Lammens et al. 2015), with replicate runs (`n_rep`); the run
+  keeping the most records is returned and all runs are kept.
+  `bias_sensitivity()` uses the same algorithm for its distance designs,
+  which therefore keep slightly more records than before.
+* The CRS of input coordinates is now called `points_crs` everywhere. In
+  `fold_report()`, `spatial_sorting_bias()`, `evaluate_models()`,
+  `evaluate_cv()`, `spatial_folds()`, `extract_predictions()`,
+  `buffer_exclusion()`, `range_metrics()`, `niche_overlap()`,
+  `geographic_null()`, `ensemble_scenarios()`, `environmental_folds()`,
+  `record_ignorance()` and `overlap_scenarios()` it was called `crs`; the old
+  name still works, with a deprecation warning. `crs` now names only a
+  working or output projection (`delimit_m()`, `thin_by_cell()`,
+  `sample_background()`, `export_integrated()`, ...).
+* `assess_enm_data()` names its slots (`records`, `sample_size`, `m`,
+  `truncation`, `predictors`, `background`, ...), so the signature shows
+  what the report can hold; further results still go in `...`.
+* References: spThin (Aiello-Lammens et al. 2015) with `thin_distance()`
+  and `bias_sensitivity()`; Burgman & Fox (2003) with `range_metrics()`,
+  whose EOO is a minimum convex polygon and overstates fragmented ranges.
+* Validation: environmental thinning keeps every record holding the
+  minimum or maximum of a variable, geographic thinning loses 7-25% of
+  them (`validation/validate_thinning.R`, now in four landscapes and bias
+  patterns); effort-aware linking in `validation/validate_m.R`.
+
 # preENM 2.47.0
 
 Review 1, batch 5: validation and robustness (`dev/review_1_checklist.md`,

@@ -32,7 +32,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 2 | `class_polygons()` | Class polygons | utility | - | **no** | - | - | - |
 | 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
 | 2 | `koppen_geiger_labels()` | Labels | utility | - | **no** | - | - | - |
-| 2 | `linking_distance()` | Linking distance L from the spanning tree of records | new | preENM | yes | yes | yes | - |
+| 2 | `linking_distance()` | Linking distance L from the spanning tree of records; gaps tested against recording effort | new | preENM | yes | yes | yes | - |
 | 2 | `linking_stability()` | Stability of L across settings and subsamples | new | preENM | yes | yes | yes | - |
 | 2 | `m_availability()` | Availability of the records' conditions in M | adapted | after Jimenez & Soberon (2022) | yes | yes | yes | - |
 | 2 | `m_class_shares()` | Land-cover/biome classes in M | utility | - | **no** | - | - | - |
@@ -60,6 +60,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 6 | `merge_occurrences()` | Merging sources with data types | utility | - | yes | - | - | - |
 | 6 | `outside_range()` | Helper | utility | - | **no** | - | - | - |
 | 6 | `thin_by_cell()` | One record per cell | established | common practice | yes | yes | **no** | - |
+| 7 | `thin_distance()` | Distance thinning, most crowded record removed first, replicate runs | established | Aiello-Lammens et al. (2015) | yes | yes | yes | - |
 | 7 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
 | 8 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
 | 8 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
@@ -147,7 +148,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 129 functions: 35 established, 24 adapted, 24 new, 46 utility.
+- 130 functions: 36 established, 24 adapted, 24 new, 46 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

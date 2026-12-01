@@ -102,6 +102,17 @@ as_points <- function(x, coords = NULL, crs = "EPSG:4326") {
   terra::vect(xy, geom = c("x", "y"), crs = crs)
 }
 
+# The old name `crs` for the CRS of input coordinates (internal): still
+# accepted, with a deprecation warning naming the calling function
+crs_alias <- function(crs, points_crs) {
+  if (is.null(crs)) return(points_crs)
+  fn <- tryCatch(as.character(sys.call(-1)[[1]])[1], error = function(e) "")
+  warning("`crs` is deprecated in ", fn, "(): use `points_crs` for the CRS ",
+          "of the input coordinates. `crs` now names only a working or ",
+          "output projection.", call. = FALSE)
+  crs
+}
+
 guess_coords <- function(nms) {
   low <- tolower(nms)
   # standard lon/lat first (e.g. merge_occurrences() output, which may also
@@ -136,7 +147,10 @@ guess_coords <- function(nms) {
 #'   pseudo-absence points (same formats as `presence`).
 #' @param coords Optional names of the x/longitude and y/latitude columns
 #'   when points are tabular. Detected automatically if `NULL`.
-#' @param crs CRS of tabular coordinates (default WGS84, `"EPSG:4326"`).
+#' @param points_crs CRS of tabular coordinates (default WGS84,
+#'   `"EPSG:4326"`).
+#' @param crs Deprecated: the former name of `points_crs`, still accepted
+#'   with a warning.
 #' @param na_action How to handle points that fall on `NA` cells.
 #'   `"common"` (default) drops a point for *all* models if it is `NA` in any
 #'   model, so every model is evaluated on exactly the same points (a fair
@@ -160,13 +174,14 @@ guess_coords <- function(nms) {
 #' tab <- extract_predictions(sim$models, sim$presence, sim$absence)
 #' head(tab)
 extract_predictions <- function(models, presence, absence, coords = NULL,
-                                crs = "EPSG:4326",
+                                points_crs = "EPSG:4326",
                                 na_action = c("common", "per_model"),
-                                rescale = TRUE) {
+                                rescale = TRUE, crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   na_action <- match.arg(na_action)
   mods <- as_model_list(models)
-  pres <- as_points(presence, coords, crs)
-  abs <- as_points(absence, coords, crs)
+  pres <- as_points(presence, coords, points_crs)
+  abs <- as_points(absence, coords, points_crs)
   pts <- rbind(pres, abs)
   obs <- c(rep(1L, nrow(pres)), rep(0L, nrow(abs)))
 

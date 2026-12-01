@@ -61,7 +61,7 @@ section. Every step can also be used on its own.
 | Predictors | [4.5](#45-soil-variables) | **Soil variables** from SoilGrids for a region and depth | `download_soilgrids()` |
 | Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
-| Sampling bias | [7](#7-environmental-thinning) | **Environmental thinning**, keeping the records' environmental coverage | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()` |
+| Sampling bias | [7](#7-environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records' environmental coverage, and **thinning by distance** | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()`, `thin_distance()` |
 | Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
 | Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | `sampling_aggregation()`, `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
@@ -245,6 +245,27 @@ stops and lists the longest links instead of choosing a value; with
 `link_fallback = "upper"` it takes the upper end of the range, marked as a
 fallback in every printout. The methods below are alternative hypotheses
 about accessibility, best compared side by side with `m_scenarios()`.
+
+A long link may be a sampling gap (nobody looked) or a real gap (people
+looked and did not find the species), and the records alone cannot tell
+them apart: in simulations, sparse records joined populations that were
+truly separate in up to 40% of runs (`validation/`). Give `effort`, a
+raster of recording effort such as the records of a target group per cell
+(`gbif_effort_rasters()`), and every long link is tested: the number of
+records expected in the gap along it is the effort there times the records
+per unit of effort around the records. If several were expected and none
+was recorded (Poisson probability of none below `effort_alpha`, 0.05), the
+gap is taken as real, a derived L is lowered below it and no corridor
+crosses it; a gap nobody recorded stays a possible sampling gap. A gap of
+unsuitable habitat is real for the records but may still be crossed by
+dispersal, so links shorter than the distance the species is known to
+cross can be left untested with `effort_min_km`.
+
+```r
+eff <- gbif_effort_rasters(target_table, extent = ext)   # or any effort raster
+m <- delimit_m(pres, effort = eff$n_records)
+m                                   # says whether L was lowered, and from what
+```
 
 `linking_stability()` shows how much L depends on these choices: it
 recomputes L at every combination of thinning grain and search range, and
@@ -854,7 +875,7 @@ rasters, or in cells where any layer has no value, are dropped.
 `sample_background()` draws only from cells where all layers have values, one
 point per cell, with an independent, reproducible seed for each set.
 
-### 7. Environmental thinning
+### 7. Environmental thinning and thinning by distance
 
 One record per cell still leaves densely sampled regions (e.g. typically Western Europe, North America etc.) over-represented in environmental space. `thin_environment()`
 evens out that density without choosing a target number, while keeping the
@@ -909,6 +930,23 @@ The report shows that the ranges of all layers are identical before and
 after, how far removed records are from kept ones, and how the number of
 occupied bins changes with the bin width. Pass `template = th` to thin a
 subset (e.g. one lineage) in exactly the same space.
+
+Thinning by distance, the most widely used alternative, keeps no two
+records closer than a distance. `thin_distance()` removes the record with
+the most neighbours within it first, as spThin does (Aiello-Lammens et al.
+2015), and repeats the thinning: the run that keeps the most records is
+returned, and all runs are kept, so that models can be fitted to several
+and their predictions compared. It evens out records on the map, not in
+environmental space: in simulations it lost 7-25% of the records holding
+the minimum or maximum of a variable, which `thin_environment()` keeps by
+design (`validation/`). `bias_sensitivity()` compares both, and other
+designs, on the same records.
+
+```r
+td <- thin_distance(pres, dist_km = 10, n_rep = 20)
+td                                    # records kept, spread among the runs
+pres_10km <- td$data[td$data$kept, ]
+```
 
 ### 8. Background strategies and recording effort
 
@@ -1615,7 +1653,7 @@ grains and reports how the design changes. At each grain it:
    `crop_rasters()` does), to the mean of the native cells, in floating
    point so that averages of integer layers are not rounded;
 2. keeps one record per cell (`thin_by_cell()`, [section 6](#6-one-point-per-raster-cell-and-background-points)) and thins the
-   records in environmental space (`thin_environment()`, [section 7](#7-environmental-thinning));
+   records in environmental space (`thin_environment()`, [section 7](#7-environmental-thinning-and-thinning-by-distance));
 3. counts the records whose coordinate uncertainty spans too much of the
    niche at that grain (`uncertainty_environment()`, [section 5](#5-imprecise-records-keep-propagate-or-drop));
 4. samples the layers and runs the variable selection
@@ -1896,7 +1934,7 @@ Coordinate columns named `lon/lat`, `longitude/latitude`, `x/y` or
 `decimalLongitude/decimalLatitude` (GBIF) are detected automatically. Otherwise
 pass `coords = c("my_x_column", "my_y_column")`. Coordinates in a CSV are
 assumed to be WGS84 longitude/latitude. If they are not, give the CRS, e.g.
-`crs = "EPSG:3035"`. Points that fall on `NA` cells are dropped from all models
+`points_crs = "EPSG:3035"`. Points that fall on `NA` cells are dropped from all models
 (`na_action = "common"`), so every model is compared on the same points. Use
 `na_action = "per_model"` to drop them separately for each model instead.
 

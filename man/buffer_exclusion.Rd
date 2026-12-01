@@ -4,7 +4,14 @@
 \alias{buffer_exclusion}
 \title{Training points to exclude around each test fold (buffered CV)}
 \usage{
-buffer_exclusion(points, fold, buffer_km, coords = NULL, crs = "EPSG:4326")
+buffer_exclusion(
+  points,
+  fold,
+  buffer_km,
+  coords = NULL,
+  points_crs = "EPSG:4326",
+  crs = NULL
+)
 }
 \arguments{
 \item{points}{Points (data frame with coordinates, \code{sf} or \code{SpatVector})
@@ -14,7 +21,10 @@ in the order of \code{fold}.}
 
 \item{buffer_km}{Buffer distance (km).}
 
-\item{coords, crs}{Coordinate columns and CRS of \code{points}.}
+\item{coords, points_crs}{Coordinate columns and CRS of \code{points}.}
+
+\item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
+with a warning.}
 }
 \value{
 A logical matrix with one row per point and one column per fold:

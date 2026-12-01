@@ -687,7 +687,9 @@ plot_ensemble_pca <- function(x, base_size = 11, file = NULL, width = 6,
 #' @param threshold Optional threshold (0-1 scale) for the suitable share.
 #' @param presence,absence Optional independent points (data frames with
 #'   coordinates, `sf` or `SpatVector`) for the AUC of each ensemble.
-#' @param coords,crs Coordinate columns and CRS of the points.
+#' @param coords,points_crs Coordinate columns and CRS of the points.
+#' @param crs Deprecated: the former name of `points_crs`, still accepted
+#'   with a warning.
 #' @return An object of class `ensemble_scenarios`: `pairs` (one row per
 #'   pair of methods: `mean_abs_diff`, `spearman`), `methods` (one row per
 #'   method: `suitable_share`, `AUC`, the PCAm members), `sample` (the
@@ -711,9 +713,10 @@ ensemble_scenarios <- function(models, evaluation = NULL,
                                use = c("selected", "all"), weights = NULL,
                                threshold = NULL, presence = NULL,
                                absence = NULL, coords = NULL,
-                               crs = "EPSG:4326", n_sample = 1e5,
+                               points_crs = "EPSG:4326", n_sample = 1e5,
                                pattern = "\\.tif{1,2}$", recursive = FALSE,
-                               seed = 1, rescale = TRUE) {
+                               seed = 1, rescale = TRUE, crs = NULL) {
+  points_crs <- crs_alias(crs, points_crs)
   use <- match.arg(use)
   methods <- match.arg(methods, several.ok = TRUE)
   x <- ensemble_stack(models, pattern, recursive)
@@ -759,7 +762,7 @@ ensemble_scenarios <- function(models, evaluation = NULL,
                    AUC = NA_real_)
   if (!is.null(presence) && !is.null(absence)) {
     tab <- extract_predictions(x, presence, absence, coords = coords,
-                               crs = crs, rescale = rescale)
+                               points_crs = points_crs, rescale = rescale)
     P <- as.matrix(tab[ch$chosen])
     mt$AUC <- vapply(methods, function(m) {
       auc_score(tab$obs, ens_combine(P, m, members, w))

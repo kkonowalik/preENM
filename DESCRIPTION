@@ -5,7 +5,7 @@ Title: Data Preparation, Diagnostics and Evaluation for Ecological Niche and
 Version: 2.52.0
 Authors@R:
     person("Kamil", "Konowalik", role = c("aut", "cre", "cph"),
-           email = "kamil.konowalik@gmail.com")
+           email = "kamil.konowalik@upwr.edu.pl")
 Description: Tools for the steps around fitting ecological niche models /
     species distribution models (ENM/SDM) with any software. Data
     preparation: transparent, rule-based filtering of occurrence records

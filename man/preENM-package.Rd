@@ -190,7 +190,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Kamil Konowalik \email{kamil.konowalik@gmail.com} [copyright holder]
+\strong{Maintainer}: Kamil Konowalik \email{kamil.konowalik@upwr.edu.pl} [copyright holder]
 
 }
 \keyword{internal}

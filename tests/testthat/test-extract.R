@@ -8,3 +8,12 @@ test_that("the old name crs still works, with a deprecation warning", {
                       points_crs = "EPSG:4326", seed = 1)
   expect_identical(f, f2)
 })
+
+test_that("extract_predictions says which class of points is missing", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60)
+  expect_error(extract_predictions(sim$models, sim$presence,
+                                   sim$presence[0, ]),
+               "No absence or background points")
+  expect_error(extract_predictions(sim$models, sim$presence[0, ],
+                                   sim$absence), "No presence points")
+})

@@ -82,7 +82,10 @@
 #' @param model For a [thresholds()] result of several models, the model to
 #'   use.
 #' @param occurrences Optional records (data.frame with coordinates, `sf`,
-#'   SpatVector or CSV path), for `occupied`.
+#'   SpatVector or CSV path), for `occupied` and for the EOO of the records
+#'   themselves (`settings$EOO_records_km2`, the minimum convex polygon of
+#'   the occurrences, which is what IUCN assessments usually report; the
+#'   EOO of the metrics is that of the predicted suitable area).
 #' @param occupied Keep only patches containing at least one record.
 #' @param aoo_km Side of the AOO grid (km).
 #' @param threat_km Side of the grid of locations (km).
@@ -240,6 +243,18 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
   }
 
   occ_cells <- NULL
+  eoo_rec <- NULL
+  if (!is.null(occurrences)) {
+    # the EOO of the records themselves, as IUCN assessments usually do
+    pe <- terra::crds(terra::project(as_points(occurrences, coords,
+                                               points_crs), equal_area))
+    pe <- unique(pe / 1000)
+    eoo_rec <- if (nrow(pe) >= 3) {
+      h <- grDevices::chull(pe)
+      abs(sum(pe[h, 1] * c(pe[h[-1], 2], pe[h[1], 2]) -
+                c(pe[h[-1], 1], pe[h[1], 1]) * pe[h, 2])) / 2
+    } else 0
+  }
   if (occupied) {
     if (is.null(occurrences)) stop("`occupied = TRUE` needs `occurrences`.",
                                    call. = FALSE)
@@ -306,7 +321,8 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
                                  occupied = occupied, baseline = proj[b0],
                                  continuous = cont, rules = rules,
                                  landscape_km2 = land_km2,
-                                 equal_area = equal_area)),
+                                 equal_area = equal_area,
+                                 EOO_records_km2 = eoo_rec)),
             class = "range_metrics")
 }
 
@@ -508,6 +524,12 @@ print.range_metrics <- function(x, digits = 1, ...) {
   cat("Range metrics: ", length(unique(m$projection)), " projection(s) x ",
       nr, " threshold rule(s)", if (s$occupied) "; occupied patches only",
       "\n\nIN SHORT\n", sep = "")
+  if (!is.null(s$EOO_records_km2)) {
+    say(paste0("EOO of the records (minimum convex polygon of the ",
+               "occurrences, the usual basis of IUCN assessments): ",
+               f(s$EOO_records_km2), " km2. The EOO below is that of the ",
+               "predicted suitable area."))
+  }
   for (pj in unique(m$projection)) {
     t <- m[m$projection == pj, , drop = FALSE]
     cg <- x$categories[x$categories$projection == pj, , drop = FALSE]

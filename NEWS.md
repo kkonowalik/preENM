@@ -1,3 +1,27 @@
+# preENM 2.53.0
+
+Review 3 (`dev/review_3_checklist.md`): fixes for small and coarse inputs,
+clearer errors, and the EOO of the records.
+
+* `thin_environment()` failed with its defaults on rasters coarser than
+  `radius_km` (e.g. 1 km accuracy on 5 or 10 km cells), because the window
+  of a record was its own cell only. The window now reaches at least the
+  3 x 3 cells around each record, with a message.
+* `thin_environment()` no longer fails when a single record is kept (e.g.
+  many records in the same place) or when the records' uncertainties are
+  all equal; with fewer than three records it says there is nothing to
+  thin.
+* `range_metrics(occurrences = )` also reports the EOO of the records
+  themselves (`settings$EOO_records_km2`), the minimum convex polygon of
+  the occurrences that IUCN assessments usually use, beside the EOO of the
+  predicted suitable area.
+* Clearer errors: `sample_background()` with `n` below 1;
+  `extract_predictions()` and `evaluate_models()` without presence or
+  without absence/background points.
+* Help: in `select_variables()`, a group of one variable in
+  `require_one_of` forces it into every set; `thin_environment()` should be
+  given the predictors the models will use.
+
 # preENM 2.52.0
 
 Review 2, item D, and downloads of biogeographic regions.

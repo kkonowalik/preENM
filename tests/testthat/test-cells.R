@@ -249,3 +249,8 @@ test_that("background thickening draws in proportion to presences nearby", {
   expect_match(i2$radius_from, "semivariogram")
   expect_error(sample_background(r, 10, method = "thickening"), "presences")
 })
+
+test_that("sample_background asks for a positive number of points", {
+  sim <- simulate_enm_data(seed = 1)
+  expect_error(sample_background(sim$env, n = 0), "positive number")
+})

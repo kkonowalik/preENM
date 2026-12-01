@@ -138,3 +138,14 @@ test_that("the concave EOO is printed when computed", {
   expect_output(print(range_metrics(r, equal_area = laea, eoo_concave = 0.1)),
                 "concave")
 })
+
+test_that("the EOO of the records is the convex polygon of the occurrences", {
+  r <- landscape(list(list(rows = 3:12, cols = 3:12)))
+  # three records forming a right triangle with 10 km legs: 50 km2
+  occ <- data.frame(x = c(5000, 15000, 5000), y = c(5000, 5000, 15000))
+  m <- range_metrics(r, equal_area = laea, occurrences = occ,
+                     points_crs = laea)
+  expect_equal(m$settings$EOO_records_km2, 50)
+  expect_output(print(m), "EOO of the records")
+  expect_null(range_metrics(r, equal_area = laea)$settings$EOO_records_km2)
+})

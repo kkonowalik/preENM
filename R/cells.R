@@ -320,6 +320,10 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
                               env_total_bins = 3000, env_min_bin = 5,
                               log_vars = NULL) {
   method <- match.arg(method)
+  if (!is.numeric(n) || length(n) != 1 || !(n >= 1)) {
+    stop("`n` must be a positive number of background points.",
+         call. = FALSE)
+  }
   r <- as_grid(raster)
   if (method %in% c("effort", "enveffort") && is.null(effort)) {
     stop("method = \"", method, "\" needs an `effort` raster.", call. = FALSE)

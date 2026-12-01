@@ -948,7 +948,9 @@ How it works:
    log-transformed) gives the environmental space; the first PCs with 95% of
    the variance are used (`axes = "raw"` for standardised layers).
 2. **The bin width comes from the data**: the range of each axis among the
-   cells within `radius_km` of a record is its environmental uncertainty;
+   cells within `radius_km` of a record (at least the 3 x 3 cells around
+   it, since its position within its cell is unknown) is its environmental
+   uncertainty;
    the median over records is the bin width. Two records in one bin differ
    less than one record's own uncertainty.
 3. One record per occupied bin is kept (the most central). Every removed
@@ -2896,6 +2898,8 @@ write_range_metrics(rm, "range_metrics")
   The minimum convex polygon spans the gaps of a disjunct or fragmented
   range and overstates it (Burgman & Fox 2003, *Animal Conservation* 6,
   19-28); `eoo_concave = 0.3` adds a concave EOO beside the IUCN one.
+  With `occurrences`, the EOO of the records themselves (the usual basis
+  of an IUCN assessment) is reported too.
 - **Area and landscape structure** (Curd et al. 2023): total suitable area,
   number and sizes of patches, largest patch index, edge density, distance
   to the nearest other patch and, for continuous input, mean suitability

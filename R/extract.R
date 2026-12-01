@@ -180,6 +180,14 @@ extract_predictions <- function(models, presence, absence, coords = NULL,
   points_crs <- crs_alias(crs, points_crs)
   na_action <- match.arg(na_action)
   mods <- as_model_list(models)
+  empty <- function(p) {
+    (is.data.frame(p) || inherits(p, "SpatVector")) && nrow(p) == 0
+  }
+  if (empty(presence)) stop("No presence points given.", call. = FALSE)
+  if (empty(absence)) {
+    stop("No absence or background points given: discrimination and ",
+         "error metrics need both classes.", call. = FALSE)
+  }
   pres <- as_points(presence, coords, points_crs)
   abs <- as_points(absence, coords, points_crs)
   pts <- rbind(pres, abs)

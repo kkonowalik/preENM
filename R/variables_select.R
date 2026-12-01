@@ -68,7 +68,9 @@
 #'   under the ice at the Last Glacial Maximum.
 #' @param screen_sets Data sets used in the screen (default: all).
 #' @param require_one_of Optional named list of variable groups; every set
-#'   must contain at least one variable of each group.
+#'   must contain at least one variable of each group. A group of a single
+#'   variable forces that variable into every set, e.g.
+#'   `list(heat = "gdd")` for a predictor known to limit the species.
 #' @param targets Data sets whose novelty is scored (default: all but the
 #'   reference).
 #' @param gradient_pairs List of data-set pairs compared on common cells for

@@ -39,7 +39,8 @@ thin_environment(
 \code{\link[=thin_by_cell]{thin_by_cell()}}), a CSV path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.}
 
 \item{env}{Predictor rasters (\link[terra:SpatRaster-class]{terra::SpatRaster} or file paths), clipped
-to the accessible area.}
+to the accessible area: the predictors the models will use, since
+thinning keeps the extremes and coverage only of the layers given.}
 
 \item{axes}{\code{"pca"} (default) or \code{"raw"} (standardised layers).}
 
@@ -53,8 +54,11 @@ bio14, bio16, bio17, bio18, bio19) by name; \code{character(0)} for none.}
 of the variance, but at least \code{pc_min} of them.}
 
 \item{radius_km}{Positional accuracy of a record (km); the window of a
-record is every cell within this distance of its cell. \code{NA} uses a fixed
-window of \code{window} cells around the record's cell.}
+record is every cell within this distance of its cell, and at least the
+3 x 3 cells around it (a record's position within its cell is unknown,
+so on rasters coarser than the accuracy the window is one cell around
+it). \code{NA} uses a fixed window of \code{window} cells around the record's
+cell.}
 
 \item{window}{Window half-width in cells when \code{radius_km = NA} (1 = 3 x 3).}
 

@@ -64,9 +64,11 @@ test_that("protected records, raw axes, templates and errors", {
   fixed <- thin_environment(pts, clim, radius_km = NA, window = 1,
                             verbose = FALSE)
   expect_s3_class(fixed, "env_thinning")
-  # a 1 km radius on ~50 km cells covers only the record's own cell
-  expect_error(thin_environment(pts, clim, radius_km = 1, verbose = FALSE),
-               "bin width is 0")
+  # a 1 km radius on ~50 km cells: the window is widened to the 3 x 3
+  # cells, as with the fixed window of one cell
+  expect_message(w1 <- thin_environment(pts, clim, radius_km = 1,
+                                        verbose = FALSE), "3 x 3 cells")
+  expect_true(all(w1$bin_widths > 0))
   r1 <- thin_environment(pts, clim, radius_km = 30, pick = "random",
                          seed = 5, verbose = FALSE)
   r2 <- thin_environment(pts, clim, radius_km = 30, pick = "random",
@@ -157,4 +159,18 @@ test_that("replicate runs keep the extremes and vary within bins", {
   # random picks within bins: the runs differ
   expect_gt(length(unique(th$replicates)), 1)
   expect_output(print(th), "replicate runs")
+})
+
+test_that("coarse rasters, few records and identical records are handled", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60)
+  # 1 km accuracy on ~10 km cells: the window becomes the 3 x 3 cells
+  expect_message(th <- thin_environment(sim$presence, sim$env,
+                                        verbose = FALSE),
+                 "3 x 3 cells")
+  expect_gt(sum(th$data$kept), 1)
+  # twenty records in the same place: one bin, kept by the bin and quota
+  same <- sim$presence[rep(1, 20), ]
+  th2 <- suppressMessages(thin_environment(same, sim$env, verbose = FALSE))
+  expect_lt(sum(th2$data$kept), 20)
+  expect_gte(sum(th2$data$kept), 1)
 })

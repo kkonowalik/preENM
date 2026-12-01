@@ -62,7 +62,8 @@
 #' @param points Presence records: a data.frame with coordinates (e.g. from
 #'   [thin_by_cell()]), a CSV path, an `sf` object or a [terra::SpatVector].
 #' @param env Predictor rasters ([terra::SpatRaster] or file paths), clipped
-#'   to the accessible area.
+#'   to the accessible area: the predictors the models will use, since
+#'   thinning keeps the extremes and coverage only of the layers given.
 #' @param axes `"pca"` (default) or `"raw"` (standardised layers).
 #' @param log_vars Layers log-transformed (`log1p`) for the thinning space:
 #'   names, or `NULL` to detect bioclim precipitation amounts (bio12, bio13,
@@ -71,8 +72,11 @@
 #' @param pc_cumvar,pc_min Keep the first PCs explaining at least `pc_cumvar`
 #'   of the variance, but at least `pc_min` of them.
 #' @param radius_km Positional accuracy of a record (km); the window of a
-#'   record is every cell within this distance of its cell. `NA` uses a fixed
-#'   window of `window` cells around the record's cell.
+#'   record is every cell within this distance of its cell, and at least the
+#'   3 x 3 cells around it (a record's position within its cell is unknown,
+#'   so on rasters coarser than the accuracy the window is one cell around
+#'   it). `NA` uses a fixed window of `window` cells around the record's
+#'   cell.
 #' @param window Window half-width in cells when `radius_km = NA` (1 = 3 x 3).
 #' @param width_quantile Quantile of the window ranges used as bin width.
 #' @param width_mult Multiplier of the bin widths (sensitivity runs only).
@@ -236,9 +240,12 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
     w <- apply(win$axes, 2, stats::quantile, probs = width_quantile,
                na.rm = TRUE) * width_mult
     if (any(!is.finite(w) | w <= 0)) {
-      stop("A bin width is 0 or not finite: the layers barely vary within ",
-           "the window. Increase `radius_km` (or `window`) or ",
-           "`width_quantile`.", call. = FALSE)
+      stop(if (nrow(df) < 3) paste0("Only ", nrow(df), " record(s): ",
+                                    "nothing to thin.") else
+             paste0("A bin width is 0 or not finite: the layers barely ",
+                    "vary within the windows of the records. Increase ",
+                    "`radius_km` (or `window`) or `width_quantile`."),
+           call. = FALSE)
     }
     names(w) <- ax_names
     win_tab <- data.frame(layer = vars,
@@ -387,10 +394,9 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
   if (is.null(template)) {
     rel <- rowMeans(sweep(win$axes, 2, w, "/"), na.rm = TRUE)
     out$env_uncertainty <- rel
-    if (sum(is.finite(rel)) >= 9) {
-      terc <- cut(rel, unique(stats::quantile(rel, c(0, 1 / 3, 2 / 3, 1),
-                                              na.rm = TRUE)),
-                  include.lowest = TRUE)
+    brk <- unique(stats::quantile(rel, c(0, 1 / 3, 2 / 3, 1), na.rm = TRUE))
+    if (sum(is.finite(rel)) >= 9 && length(brk) == 4) {
+      terc <- cut(rel, brk, include.lowest = TRUE)
       if (nlevels(terc) == 3) {
         unc_tab <- data.frame(
           uncertainty = c("low", "mid", "high"),
@@ -584,6 +590,15 @@ window_ranges <- function(r, cell, lat, radius_km, window, to_axes, geo) {
       ns <- terra::res(r)[2] / 1000
       ew <- rep(terra::res(r)[1] / 1000, n)
     }
+    # a record's position within its cell is unknown: the window reaches
+    # at least the eight neighbouring cells
+    half_diag <- sqrt(ns^2 + max(ew)^2) / 2
+    if (radius_km < half_diag) {
+      message("radius_km (", radius_km, " km) is smaller than half a cell ",
+              "(", signif(half_diag, 3), " km): the window is the 3 x 3 ",
+              "cells around each record.")
+      radius_km <- half_diag
+    }
     Dr <- ceiling(radius_km / ns) + 1
     Dc <- ceiling(radius_km / min(ew)) + 1
   } else {
@@ -622,6 +637,10 @@ window_ranges <- function(r, cell, lat, radius_km, window, to_axes, geo) {
 nn_dist <- function(Q, X) {
   if (!nrow(Q)) return(numeric(0))
   if (!nrow(X)) return(rep(Inf, nrow(Q)))
+  if (nrow(X) == 1) {
+    # dbscan::kNN() needs at least two reference points
+    return(sqrt(rowSums(sweep(Q, 2, X[1, ])^2)))
+  }
   as.vector(dbscan::kNN(X, k = 1, query = Q)$dist)
 }
 

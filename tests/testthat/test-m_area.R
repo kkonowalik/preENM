@@ -420,3 +420,56 @@ test_that("wrong inputs stop with a message that says what to correct", {
   expect_error(suppressMessages(sample_background(na, 10)),
                "No cell of `raster` has values")
 })
+
+test_that("a gap recorded without the species lowers a derived L", {
+  # two 5 x 5 grids of records 20 km apart, 100 km between them, and a third
+  # far away: the largest jump is to the far one, so L = 100 km joins the
+  # two grids; recorded evenly, the 100 km gap should hold about six
+  # records, so it is a real gap and L drops to 20 km
+  g <- expand.grid(i = 0:4, j = 0:4)
+  grid_at <- function(x0) data.frame(x = 4e6 + x0 + g$i * 2e4,
+                                     y = 3e6 + g$j * 2e4)
+  pts <- rbind(grid_at(0), grid_at(1.8e5), grid_at(1.5e6))
+  r <- terra::rast(xmin = 3.9e6, xmax = 5.7e6, ymin = 2.9e6, ymax = 3.2e6,
+                   res = 5000, crs = "EPSG:3035")
+  even <- terra::rast(r, vals = 1)
+  xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
+  unvisited <- terra::rast(r, vals = ifelse(xy[, 1] > 4.085e6 &
+                                              xy[, 1] < 4.175e6, 0, 1))
+  lk <- function(e, ...) {
+    linking_distance(pts, link_search = c(10, 1600), thin_km = 1,
+                     crs = "EPSG:3035", coords = c("x", "y"),
+                     points_crs = "EPSG:3035", effort = e, ...)
+  }
+  base <- lk(NULL)
+  expect_equal(base$L, 100, tolerance = 1e-6)
+  expect_equal(base$n_clusters, 2)
+  capped <- lk(even)
+  expect_equal(capped$L, 20, tolerance = 1e-6)
+  expect_equal(capped$L_uncapped, 100, tolerance = 1e-6)
+  expect_equal(capped$n_clusters, 3)
+  gap <- capped$effort_gaps[which.min(abs(capped$effort_gaps$km - 100)), ]
+  expect_true(gap$surveyed_gap)
+  expect_gt(gap$expected, 3)
+  expect_output(print(capped), "lowered from 100 km")
+  expect_output(print(capped), "2 of [0-9]+ links tested cross a surveyed gap \\(100, 1240 km\\)")
+  # the gap was never visited: it may be a sampling gap, L is kept
+  open_gap <- lk(unvisited)
+  expect_equal(open_gap$L, 100, tolerance = 1e-6)
+  expect_null(open_gap$L_uncapped)
+  # a link_km set by hand is kept, with a warning
+  expect_warning(set <- lk(even, link_km = 150), "kept as set")
+  expect_equal(set$L, 150)
+  # the M polygon follows: two parts without effort is one less
+  m0 <- suppressWarnings(delimit_m(pts, link_search = c(10, 1600),
+                                   thin_km = 1, crs = "EPSG:3035",
+                                   coords = c("x", "y"),
+                                   points_crs = "EPSG:3035"))
+  m1 <- suppressWarnings(delimit_m(pts, link_search = c(10, 1600),
+                                   thin_km = 1, crs = "EPSG:3035",
+                                   coords = c("x", "y"),
+                                   points_crs = "EPSG:3035", effort = even))
+  parts <- function(m) length(sf::st_cast(m$m, "POLYGON"))
+  expect_equal(parts(m0), 2)
+  expect_equal(parts(m1), 3)
+})

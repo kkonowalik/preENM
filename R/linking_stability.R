@@ -60,6 +60,7 @@ linking_stability <- function(points, thin_km = c(5, 10, 20),
                               link2_max_km = 1000, group = NULL,
                               extent = NULL, exclude = NULL, crs = "auto",
                               coords = NULL, points_crs = "EPSG:4326",
+                              effort = NULL, effort_alpha = 0.05,
                               seed = 1) {
   if (is.numeric(link_search)) link_search <- list(link_search)
   if (is.null(base)) {
@@ -77,7 +78,8 @@ linking_stability <- function(points, thin_km = c(5, 10, 20),
   L_of <- function(prep, ls) {
     tryCatch(m_linking(prep, link_km = NULL, link_search = ls,
                        link2_max_km = max(link2_max_km, ls[2]),
-                       link_fallback = "stop")$L,
+                       link_fallback = "stop", effort = effort,
+                       effort_alpha = effort_alpha)$L,
              error = function(e) NA_real_)
   }
   grains <- sort(unique(c(thin_km, base$thin_km)))

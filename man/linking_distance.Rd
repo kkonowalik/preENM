@@ -18,7 +18,10 @@ linking_distance(
   exclude = NULL,
   crs = "auto",
   coords = NULL,
-  points_crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  effort = NULL,
+  effort_alpha = 0.05,
+  effort_min_km = NULL
 )
 }
 \arguments{
@@ -61,6 +64,22 @@ azimuthal equal-area centred on the data (polar for circumpolar data).}
 
 \item{coords, points_crs}{Coordinate columns and their CRS when \code{points} is
 a table.}
+
+\item{effort}{Optional recording effort: a \link[terra:SpatRaster-class]{terra::SpatRaster} (or a
+path) whose first layer gives the effort per cell in any unit, e.g. the
+records of a target group per cell from \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}. With
+it, each spanning-tree link of at least \code{effort_min_km} is tested for
+crossing a gap that was recorded without finding the species, and a
+derived L is lowered so that it does not reach across such a gap (see
+Details).}
+
+\item{effort_alpha}{The gap is taken as surveyed when the probability
+of recording no record there, if the species occurred there, is below
+this value (default 0.05, i.e. about three records expected).}
+
+\item{effort_min_km}{Shortest link tested (default: the lower end of
+\code{link_search}). Links shorter than a known dispersal distance can be
+left untested by setting it to that distance.}
 }
 \value{
 An object of class \code{m_linking}: a list with \code{L} and \code{L2} (km),

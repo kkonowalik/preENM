@@ -26,6 +26,24 @@
 #' and treat the M methods as alternative hypotheses about accessibility,
 #' compared with [m_scenarios()].
 #'
+#' **Recording effort.** A long link may be a sampling gap (nobody looked)
+#' or a real gap (people looked and did not find the species). The records
+#' alone cannot tell the two apart, so a sparsely recorded range can be
+#' joined across a real gap. With `effort` (e.g. the records of a target
+#' group recorded in the same way), each long link is tested: the area
+#' along the link farther than the typical spacing of the records (the
+#' median link) from every record is the gap, and the number of records
+#' expected there is the effort in the gap times the records per unit of
+#' effort around the records. If none was recorded although several were
+#' expected (Poisson probability of none below `effort_alpha`), the gap is
+#' taken as real: a derived L is lowered to the longest link shorter than
+#' the shortest such gap, and no corridor crosses it. A gap that was not
+#' recorded remains a possible sampling gap. The test assumes the species
+#' would be recorded per unit of effort in the gap as around its records;
+#' a gap of unsuitable habitat is real for the records but may still be
+#' crossed by dispersal, so set `effort_min_km` to the distance the species
+#' is known to cross. (A preENM method.)
+#'
 #' Whatever the method, compare it with others in [m_scenarios()]: the
 #' calibration area strongly affects model accuracy (Luna et al. 2024).
 #'
@@ -134,6 +152,19 @@
 #'   azimuthal equal-area centred on the data (polar for circumpolar data).
 #' @param coords,points_crs Coordinate columns and their CRS when `points` is
 #'   a table.
+#' @param effort Optional recording effort: a [terra::SpatRaster] (or a
+#'   path) whose first layer gives the effort per cell in any unit, e.g. the
+#'   records of a target group per cell from [gbif_effort_rasters()]. With
+#'   it, each spanning-tree link of at least `effort_min_km` is tested for
+#'   crossing a gap that was recorded without finding the species, and a
+#'   derived L is lowered so that it does not reach across such a gap (see
+#'   Details).
+#' @param effort_alpha The gap is taken as surveyed when the probability
+#'   of recording no record there, if the species occurred there, is below
+#'   this value (default 0.05, i.e. about three records expected).
+#' @param effort_min_km Shortest link tested (default: the lower end of
+#'   `link_search`). Links shorter than a known dispersal distance can be
+#'   left untested by setting it to that distance.
 #' @return An object of class `m_area`: a list with `m` (the final M, `sfc`
 #'   in `crs`), `automatic` (before expert additions), `corridors`, `points`
 #'   (thinned records with their cluster), `all_points` (all records used),
@@ -178,7 +209,8 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                       extent = NULL, land = NULL, thin_km = 10, group = NULL,
                       priority = NULL, priority_col = "source",
                       crs = "auto", coords = NULL,
-                      points_crs = "EPSG:4326") {
+                      points_crs = "EPSG:4326", effort = NULL,
+                      effort_alpha = 0.05, effort_min_km = NULL) {
   method <- match.arg(method)
   prep <- m_prepare(points, extent = extent, exclude = exclude,
                     thin_km = thin_km, group = group, priority = priority,
@@ -186,7 +218,8 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                     points_crs = points_crs)
   lk <- m_linking(prep, link_km = link_km, link_search = link_search,
                   link2_max_km = link2_max_km,
-                  link_fallback = match.arg(link_fallback))
+                  link_fallback = match.arg(link_fallback), effort = effort,
+                  effort_alpha = effort_alpha, effort_min_km = effort_min_km)
   sim <- NULL
   if (method == "simulation") {
     if (is.null(env)) {
@@ -252,14 +285,16 @@ linking_distance <- function(points, link_km = NULL,
                              thin_km = 10, group = NULL, priority = NULL,
                              priority_col = "source", extent = NULL,
                              exclude = NULL, crs = "auto", coords = NULL,
-                             points_crs = "EPSG:4326") {
+                             points_crs = "EPSG:4326", effort = NULL,
+                             effort_alpha = 0.05, effort_min_km = NULL) {
   prep <- m_prepare(points, extent = extent, exclude = exclude,
                     thin_km = thin_km, group = group, priority = priority,
                     priority_col = priority_col, crs = crs, coords = coords,
                     points_crs = points_crs)
   m_linking(prep, link_km = link_km, link_search = link_search,
             link2_max_km = link2_max_km,
-            link_fallback = match.arg(link_fallback))
+            link_fallback = match.arg(link_fallback), effort = effort,
+            effort_alpha = effort_alpha, effort_min_km = effort_min_km)
 }
 
 #' Compare several M scenarios
@@ -314,7 +349,9 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
                         link2_max_km = 1000, thin_km = 10, group = NULL,
                         priority = NULL, priority_col = "source",
                         extent = NULL, exclude = NULL, crs = "auto",
-                        coords = NULL, points_crs = "EPSG:4326", ...) {
+                        coords = NULL, points_crs = "EPSG:4326",
+                        effort = NULL, effort_alpha = 0.05,
+                        effort_min_km = NULL, ...) {
   if (is.null(scenarios)) {
     scenarios <- list(
       delaunay = list(),
@@ -339,7 +376,8 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
                     points_crs = points_crs)
   lk <- m_linking(prep, link_km = link_km, link_search = link_search,
                   link2_max_km = link2_max_km,
-                  link_fallback = match.arg(link_fallback))
+                  link_fallback = match.arg(link_fallback), effort = effort,
+                  effort_alpha = effort_alpha, effort_min_km = effort_min_km)
   common <- list(...)
   areas <- lapply(names(scenarios), function(nm) {
     args <- utils::modifyList(common, scenarios[[nm]])
@@ -598,12 +636,81 @@ l_source_label <- function(lk) {
   src <- if (is.null(lk$L_source)) {
     if (isTRUE(lk$auto)) "data" else "user"
   } else lk$L_source
+  if (!is.null(lk$L_uncapped)) {
+    return(paste0(" (derived from the records and lowered from ",
+                  round(lk$L_uncapped), " km, which would reach across a ",
+                  "gap recorded without the species)"))
+  }
   switch(src,
          data = paste0(" (derived from the records, searched in ",
                        lk$link_search[1], "-", lk$link_search[2], " km)"),
          user = " (set by hand)",
          fallback = paste0(" (FALLBACK: upper end of the search range, ",
                            "not estimated from the records)"))
+}
+
+# Gaps that recorders visited without finding the species (internal). For
+# each spanning-tree link of at least `min_km`, the part of a band around
+# the link (half-width rho, the median link) farther than rho from every
+# record is the gap. If the species occurred there with as many records
+# per unit of effort as around its records, the gap would hold
+# `expected` records; with none recorded, P(none) = exp(-expected) under a
+# Poisson model, and links with P(none) < alpha cross a surveyed gap.
+effort_gaps <- function(th, links, crs, effort, min_km, alpha,
+                        max_points = 1e6) {
+  if (!inherits(effort, "SpatRaster")) effort <- terra::rast(effort)
+  effort <- effort[[1]]
+  out <- data.frame(from = links$from, to = links$to, km = links$km,
+                    expected = NA_real_, p_none = NA_real_,
+                    surveyed_gap = FALSE)
+  cand <- which(links$km >= min_km)
+  if (!length(cand) || nrow(th) < 3) return(out)
+  rho <- max(stats::median(links$km), 1) * 1000
+  # a regular grid of points (spacing rho/3, coarser if needed to stay
+  # below max_points), its distance to the nearest record and its effort:
+  # values are read only at these points
+  xr <- range(th$x) + c(-rho, rho)
+  yr <- range(th$y) + c(-rho, rho)
+  g <- max(rho / 3, sqrt(diff(xr) * diff(yr) / max_points))
+  G <- as.matrix(expand.grid(x = seq(xr[1], xr[2], by = g),
+                             y = seq(yr[1], yr[2], by = g)))
+  near <- dbscan::kNN(cbind(th$x, th$y), k = 1, query = G)$dist[, 1] <= rho
+  v <- terra::extract(effort, terra::project(terra::vect(G, crs = crs),
+                                             terra::crs(effort)),
+                      ID = FALSE)[[1]]
+  v[is.na(v)] <- 0
+  E_near <- sum(v[near])
+  if (!(E_near > 0)) {
+    warning("`effort` is zero or missing around all records; links not ",
+            "tested.", call. = FALSE)
+    return(out)
+  }
+  Gf <- G[!near, , drop = FALSE]
+  vf <- v[!near]
+  for (j in cand) {
+    a <- c(th$x[links$from[j]], th$y[links$from[j]])
+    b <- c(th$x[links$to[j]], th$y[links$to[j]])
+    k <- which(Gf[, 1] >= min(a[1], b[1]) - rho &
+                 Gf[, 1] <= max(a[1], b[1]) + rho &
+                 Gf[, 2] >= min(a[2], b[2]) - rho &
+                 Gf[, 2] <= max(a[2], b[2]) + rho)
+    if (!length(k)) {
+      out$expected[j] <- 0
+      next
+    }
+    ab <- b - a
+    t <- ((Gf[k, 1] - a[1]) * ab[1] + (Gf[k, 2] - a[2]) * ab[2]) /
+      sum(ab^2)
+    t <- pmin(pmax(t, 0), 1)
+    d <- sqrt((Gf[k, 1] - a[1] - t * ab[1])^2 +
+                (Gf[k, 2] - a[2] - t * ab[2])^2)
+    # records expected in the gap: the records per unit of effort near the
+    # records times the effort in the gap (equal point areas cancel)
+    out$expected[j] <- nrow(th) * sum(vf[k][d <= rho]) / E_near
+  }
+  out$p_none <- exp(-out$expected)
+  out$surveyed_gap <- !is.na(out$p_none) & out$p_none < alpha
+  out
 }
 
 # Last link before the largest relative jump within [lo, hi]
@@ -615,10 +722,20 @@ auto_link <- function(h, lo, hi) {
 }
 
 m_linking <- function(prep, link_km, link_search, link2_max_km,
-                      link_fallback = "stop") {
+                      link_fallback = "stop", effort = NULL,
+                      effort_alpha = 0.05, effort_min_km = NULL) {
   th <- prep$thin
   ms <- mst_edges(th$x, th$y)
   h <- ms$mst$km
+  gaps <- NULL
+  if (!is.null(effort)) {
+    if (is.null(effort_min_km)) effort_min_km <- link_search[1]
+    gaps <- effort_gaps(th, ms$mst, prep$crs, effort, effort_min_km,
+                        effort_alpha)
+    ms$mst$surveyed_gap <- gaps$surveyed_gap
+  } else {
+    ms$mst$surveyed_gap <- rep(FALSE, nrow(ms$mst))
+  }
   auto <- is.null(link_km)
   source <- if (auto) "data" else "user"
   if (auto) {
@@ -646,10 +763,25 @@ m_linking <- function(prep, link_km, link_search, link2_max_km,
   } else {
     L <- link_km
   }
+  # surveyed gaps: a derived L may not reach across them; a set L is kept
+  L_uncapped <- NULL
+  sg <- ms$mst$km[ms$mst$surveyed_gap]
+  if (length(sg) && min(sg) <= L) {
+    if (source == "user") {
+      warning(sum(sg <= L), " spanning-tree link(s) up to L = ", round(L),
+              " km cross gaps that were recorded without finding the ",
+              "species (shortest ", round(min(sg)), " km); `link_km` is ",
+              "kept as set.", call. = FALSE)
+    } else {
+      L_uncapped <- L
+      below <- h[h < min(sg) & !ms$mst$surveyed_gap]
+      L <- if (length(below)) max(below) else min(sg) * 0.99
+    }
+  }
   # L2: the next jump above L; with only one or two longer links within
   # link2_max_km, the longest of them (so that isolated parts within reach
   # can still be joined by corridors)
-  cand2 <- sort(h[h > L & h <= link2_max_km])
+  cand2 <- sort(h[h > L & h <= link2_max_km & !ms$mst$surveyed_gap])
   L2 <- if (length(cand2) >= 3) {
     c2 <- c(L, cand2)
     c2[which.max(c2[-1] / c2[-length(c2)]) + 1]
@@ -667,6 +799,7 @@ m_linking <- function(prep, link_km, link_search, link2_max_km,
   th$cluster <- cl
   out <- list(L = L, L2 = L2, auto = source == "data",
               L_source = source, link_search = link_search,
+              L_uncapped = L_uncapped, effort_gaps = gaps,
               n_clusters = max(cl), table = tab, links = ms$mst,
               tri = ms$tri, points = th, crs = prep$crs)
   class(out) <- "m_linking"
@@ -677,6 +810,14 @@ m_linking <- function(prep, link_km, link_search, link2_max_km,
 print.m_linking <- function(x, ...) {
   cat("Linking distance L = ", round(x$L), " km",
       l_source_label(x), "\n", sep = "")
+  if (!is.null(x$effort_gaps)) {
+    g <- x$effort_gaps[x$effort_gaps$surveyed_gap, , drop = FALSE]
+    cat("Recording effort: ", nrow(g), " of ",
+        sum(!is.na(x$effort_gaps$expected)), " links tested cross a ",
+        "surveyed gap", if (nrow(g)) paste0(" (",
+          paste(round(sort(g$km)), collapse = ", "), " km)"), "\n",
+        sep = "")
+  }
   cat("Second linking distance L2 = ", round(x$L2), " km\n", sep = "")
   cat(nrow(x$points), " thinned records form ", x$n_clusters,
       " cluster(s) at L\n", sep = "")
@@ -790,7 +931,8 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
   corr <- sf::st_sfc(crs = crs)
   L2 <- lk$L2
   if (corridors) {
-    ce <- lk$links[lk$links$km > L & lk$links$km <= L2, , drop = FALSE]
+    ce <- lk$links[lk$links$km > L & lk$links$km <= L2 &
+                     !(lk$links$surveyed_gap %in% TRUE), , drop = FALSE]
     if (nrow(ce)) {
       corr <- sf::st_sfc(lapply(seq_len(nrow(ce)), function(i) {
         sf::st_linestring(rbind(c(th$x[ce$from[i]], th$y[ce$from[i]]),

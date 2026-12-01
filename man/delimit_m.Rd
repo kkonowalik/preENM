@@ -36,7 +36,10 @@ delimit_m(
   priority_col = "source",
   crs = "auto",
   coords = NULL,
-  points_crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  effort = NULL,
+  effort_alpha = 0.05,
+  effort_min_km = NULL
 )
 }
 \arguments{
@@ -119,6 +122,22 @@ azimuthal equal-area centred on the data (polar for circumpolar data).}
 
 \item{coords, points_crs}{Coordinate columns and their CRS when \code{points} is
 a table.}
+
+\item{effort}{Optional recording effort: a \link[terra:SpatRaster-class]{terra::SpatRaster} (or a
+path) whose first layer gives the effort per cell in any unit, e.g. the
+records of a target group per cell from \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}. With
+it, each spanning-tree link of at least \code{effort_min_km} is tested for
+crossing a gap that was recorded without finding the species, and a
+derived L is lowered so that it does not reach across such a gap (see
+Details).}
+
+\item{effort_alpha}{The gap is taken as surveyed when the probability
+of recording no record there, if the species occurred there, is below
+this value (default 0.05, i.e. about three records expected).}
+
+\item{effort_min_km}{Shortest link tested (default: the lower end of
+\code{link_search}). Links shorter than a known dispersal distance can be
+left untested by setting it to that distance.}
 }
 \value{
 An object of class \code{m_area}: a list with \code{m} (the final M, \code{sfc}
@@ -152,6 +171,24 @@ need not be a biogeographical barrier (nor every barrier the largest
 gap). Check its stability with other \code{thin_km} and \code{link_search} values,
 and treat the M methods as alternative hypotheses about accessibility,
 compared with \code{\link[=m_scenarios]{m_scenarios()}}.
+
+\strong{Recording effort.} A long link may be a sampling gap (nobody looked)
+or a real gap (people looked and did not find the species). The records
+alone cannot tell the two apart, so a sparsely recorded range can be
+joined across a real gap. With \code{effort} (e.g. the records of a target
+group recorded in the same way), each long link is tested: the area
+along the link farther than the typical spacing of the records (the
+median link) from every record is the gap, and the number of records
+expected there is the effort in the gap times the records per unit of
+effort around the records. If none was recorded although several were
+expected (Poisson probability of none below \code{effort_alpha}), the gap is
+taken as real: a derived L is lowered to the longest link shorter than
+the shortest such gap, and no corridor crosses it. A gap that was not
+recorded remains a possible sampling gap. The test assumes the species
+would be recorded per unit of effort in the gap as around its records;
+a gap of unsuitable habitat is real for the records but may still be
+crossed by dispersal, so set \code{effort_min_km} to the distance the species
+is known to cross. (A preENM method.)
 
 Whatever the method, compare it with others in \code{\link[=m_scenarios]{m_scenarios()}}: the
 calibration area strongly affects model accuracy (Luna et al. 2024).

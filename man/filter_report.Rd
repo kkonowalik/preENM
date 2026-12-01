@@ -22,11 +22,14 @@ split by a grouping column such as \code{countryCode}. Use it to see which tests
 remove records where, e.g. whether one country loses far more than others.
 }
 \examples{
+\donttest{
+# the country check buffers the world map of countries (several seconds)
 occ <- data.frame(decimalLongitude = c(10.123, 10.123, 0, 11.456),
                   decimalLatitude = c(46.123, 46.123, 0, 46.789),
                   countryCode = c("AT", "AT", "IT", "IT"))
 res <- filter_occurrences(occ, filter_settings(cc_tests = "zeros"),
-                           verbose = FALSE)
+                          verbose = FALSE)
 filter_report(res)
 filter_report(res, by = "countryCode")
+}
 }

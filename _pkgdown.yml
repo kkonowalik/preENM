@@ -1,0 +1,258 @@
+url: https://kkonowalik.github.io/preENM/
+
+template:
+  bootstrap: 5
+  bootswatch: spacelab
+
+home:
+  title: "preENM: data preparation, diagnostics and evaluation for ENM/SDM"
+
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+    right: [search, github]
+
+articles:
+- title: Before modelling
+  navbar: Before modelling
+  contents:
+  - articles/records-and-m
+  - articles/predictors
+  - articles/sampling-bias
+  - articles/design-checks
+- title: After modelling
+  navbar: After modelling
+  contents:
+  - articles/evaluation
+  - articles/validation
+  - articles/maps-and-uncertainty
+  - articles/niches-and-reporting
+- title: Across the workflow
+  navbar: Across the workflow
+  contents:
+  - articles/sensitivity
+
+reference:
+- title: "Overview"
+  desc: >
+    The package, simulated data and the sensitivity analyses
+  contents:
+  - 'sensitivity_analyses'
+  - 'simulate_enm_data'
+- title: "Records"
+  desc: >
+    Name matching, filtering and the records (article: Records and the accessible area)
+  contents:
+  - 'aggregate_ghs'
+  - 'download_landcover'
+  - 'download_shoreline'
+  - 'filter_layers'
+  - 'filter_occurrences'
+  - 'filter_report'
+  - 'filter_sensitivity'
+  - 'filter_settings'
+  - 'filter_tests'
+  - 'match_names'
+  - 'read_gbif'
+  - 'record_fate'
+  - 'write_filter_results'
+- title: "Accessible area (M)"
+  desc: >
+    Delimiting M and cutting rasters to it
+  contents:
+  - 'class_polygons'
+  - 'crop_rasters'
+  - 'crop_to_m'
+  - 'delimit_m'
+  - 'download_regions'
+  - 'koppen_geiger_labels'
+  - 'linking_distance'
+  - 'linking_stability'
+  - 'm_availability'
+  - 'm_class_shares'
+  - 'm_minimal'
+  - 'm_report'
+  - 'm_scenarios'
+  - 'm_simulate'
+  - 'plot.m_minimal'
+  - 'plot.m_simulation'
+  - 'plot_linking'
+  - 'plot_linking_stability'
+  - 'plot_m_area'
+  - 'plot_m_availability'
+  - 'write_m_area'
+- title: "Predictors"
+  desc: >
+    Climate indices, climate products, terrain and soil
+  contents:
+  - 'anomaly_climate'
+  - 'chelsa_monthly_urls'
+  - 'climate_index_names'
+  - 'climate_indices'
+  - 'climate_source_compare'
+  - 'download_chelsa_monthly'
+  - 'download_chelsa_trace21k'
+  - 'download_soilgrids'
+  - 'monthly_files'
+  - 'plot_climate_sources'
+  - 'topo_indices'
+  - 'trace21k_id'
+  - 'trace21k_time'
+  - 'trace21k_urls'
+  - 'write_climate_sources'
+- title: "Imprecise records and sampling bias"
+  desc: >
+    Coordinate uncertainty, thinning, background and effort
+  contents:
+  - 'accessibility_effort'
+  - 'background_sufficiency'
+  - 'bias_sensitivity'
+  - 'download_gbif_effort'
+  - 'effort_layers'
+  - 'gbif_effort_rasters'
+  - 'gbif_effort_sql'
+  - 'gbif_target_group_sql'
+  - 'jitter_uncertainty'
+  - 'kept.env_thinning'
+  - 'merge_occurrences'
+  - 'outside_range'
+  - 'plot_background_sufficiency'
+  - 'plot_bias_sensitivity'
+  - 'plot_env_thinning'
+  - 'plot_jitter'
+  - 'plot_sampling_aggregation'
+  - 'plot_target_group'
+  - 'record_weights'
+  - 'sample_background'
+  - 'sampling_aggregation'
+  - 'target_group_check'
+  - 'thin_by_cell'
+  - 'thin_distance'
+  - 'thin_environment'
+  - 'uncertainty_environment'
+  - 'write_env_thinning'
+  - 'write_jitter'
+- title: "Checking the design"
+  desc: >
+    Niche truncation, predictor selection, grain, extrapolation, final checks
+  contents:
+  - 'assess_enm_data'
+  - 'best_sets'
+  - 'check_sample_size'
+  - 'classify_points'
+  - 'compare_to_random'
+  - 'coordinate_layers'
+  - 'correlation_by_region'
+  - 'environment_shift'
+  - 'export_integrated'
+  - 'extrapolation_risk'
+  - 'grain_sensitivity'
+  - 'match_climate_period'
+  - 'niche_coverage'
+  - 'niche_truncation'
+  - 'plot_correlation'
+  - 'plot_grain_sensitivity'
+  - 'plot_niche_coverage'
+  - 'plot_niche_truncation'
+  - 'plot_truncation_remedy'
+  - 'plot_variable_sets'
+  - 'plot_variable_tree'
+  - 'random_variables'
+  - 'recommend_sets'
+  - 'sample_environment'
+  - 'select_variables'
+  - 'truncation_remedy'
+  - 'unfilled_records'
+  - 'variable_relevance'
+  - 'write_grain_sensitivity'
+  - 'write_integrated'
+  - 'write_truncation_remedy'
+  - 'write_variable_selection'
+- title: "Evaluating and selecting models"
+  desc: >
+    Metrics, Pareto selection, calibration, Boyce, responses, importance
+  contents:
+  - 'auc_score'
+  - 'bias_score'
+  - 'boyce_index'
+  - 'brier_decompose'
+  - 'brier_score'
+  - 'calibration_curve'
+  - 'evaluate_models'
+  - 'extract_predictions'
+  - 'importance_stability'
+  - 'mae_balanced'
+  - 'mae_score'
+  - 'pareto_rank'
+  - 'plot_boyce'
+  - 'plot_calibration'
+  - 'plot_importance_stability'
+  - 'plot_pareto'
+  - 'plot_response_check'
+  - 'plot_selection'
+  - 'response_check'
+  - 'select_models'
+  - 'tss_score'
+- title: "Validation"
+  desc: >
+    Cross-validation designs, fossil validation, null and bias tests
+  contents:
+  - 'age_slice_weights'
+  - 'age_to_period'
+  - 'buffer_exclusion'
+  - 'calibrate_radiocarbon'
+  - 'cv_sensitivity'
+  - 'download_neotoma'
+  - 'environmental_folds'
+  - 'evaluate_cv'
+  - 'fold_report'
+  - 'fossil_site_bins'
+  - 'geographic_null'
+  - 'group_folds'
+  - 'neotoma_records'
+  - 'null_model_test'
+  - 'plot_cv_sensitivity'
+  - 'plot_folds'
+  - 'site_bin_slices'
+  - 'spatial_folds'
+  - 'spatial_sorting_bias'
+  - 'suggest_block_size'
+  - 'temporal_folds'
+  - 'temporal_validation'
+- title: "Maps, ranges and uncertainty"
+  desc: >
+    Ensembles, thresholds, range metrics, projected change, uncertainty, sparseness
+  contents:
+  - 'coordinate_spread'
+  - 'ensemble_models'
+  - 'ensemble_scenarios'
+  - 'ignorance_map'
+  - 'null_occurrences'
+  - 'partition_uncertainty'
+  - 'plot_coordinate_spread'
+  - 'plot_ensemble'
+  - 'plot_ensemble_pca'
+  - 'plot_ensemble_scenarios'
+  - 'plot_ignorance'
+  - 'plot_models'
+  - 'plot_partition'
+  - 'plot_range_metrics'
+  - 'plot_thresholds'
+  - 'plot_transfer_bias'
+  - 'range_metrics'
+  - 'record_ignorance'
+  - 'taxon_complexity'
+  - 'threshold_agreement'
+  - 'threshold_p10'
+  - 'thresholds'
+  - 'transfer_bias_test'
+  - 'write_range_metrics'
+- title: "Niche comparison and reporting"
+  desc: >
+    Niche overlap, ODMAP and the assessment report
+  contents:
+  - 'niche_overlap'
+  - 'odmap_table'
+  - 'overlap_scenarios'
+  - 'plot_niche_overlap'
+  - 'prediction_overlap'

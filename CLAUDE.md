@@ -5,7 +5,8 @@ and in every session.
 
 ## Before writing code
 - Read DESCRIPTION (for the current version), NAMESPACE, NEWS.md and
-  README.md, then the specific R/ files the task names.
+  README.md (and the article of the step), then the specific R/ files the
+  task names.
 - Repository: github.com/kkonowalik/preENM. Releases go to `main`; check
   that the GitHub Actions run (R-CMD-check) passes after every push.
 
@@ -44,12 +45,19 @@ and in every session.
 - Regenerate NAMESPACE and man/ with roxygen (`devtools::document()`).
 - Examples fast and runnable; wrap anything slow or network-dependent in
   `\donttest{}`.
-- Update with every change: README (the manual; the overview table and the
-  section of the step), NEWS.md (a new version section in the voice of the
+- Update with every change: the manual (the article of the step in
+  `vignettes/articles/`, and the overview table in README.md), the
+  reference index in `_pkgdown.yml` for a new function, NEWS.md (a new
+  version section in the voice of the
   existing entries: minor version for a feature, patch for a fix), the
   Version and, for a feature, the Description field in DESCRIPTION, and the
   package help (`R/preENM-package.R`).
-- Keep the README a coherent manual, ordered as the workflow is done:
+- The manual is the website (pkgdown, Bootswatch Spacelab): the short
+  README.md is its home page and overview, the articles in
+  `vignettes/articles/` hold the numbered sections (1-16 before modelling,
+  17-28 after), and `vignettes/preENM.Rmd` is a runnable "Get started" on
+  simulated data. Keep the manual coherent, ordered as the workflow is
+  done:
   - Insert a new part where it belongs in the workflow, not simply after
     the last addition. Move existing sections or subsections when that
     keeps the order logical, and renumber the sections when needed.
@@ -57,9 +65,15 @@ and in every session.
     numbered list of steps must match the subsections, and the
     cross-references between them must say "below"/"above" correctly.
   - Never leave other parts broken: after any change, update every link
-    and section number in the overview table and in the text. Check that
-    each `](#anchor)` link matches a heading (GitHub anchors: lower case,
-    punctuation removed, spaces as hyphens).
+    and section number in the overview table and in the text. Every
+    section heading in an article carries an explicit ID: the heading in
+    lower case, punctuation removed, spaces as hyphens and the leading
+    section number dropped (`## 2. Accessible area (M)
+    {#accessible-area-m}`; pkgdown would prefix IDs that start with a
+    digit); links within an article use `](#anchor)`, links to another
+    article `](other.html#anchor)`, and the README links to
+    `https://kkonowalik.github.io/preENM/articles/...`.
+    Check that every link matches a heading.
   - Section numbers in the overview table must match the headings, and its
     rows must follow the manual's order.
 

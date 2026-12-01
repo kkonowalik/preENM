@@ -1,0 +1,113 @@
+---
+title: "Get started with preENM"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with preENM}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, message = FALSE)
+```
+
+preENM covers the steps around fitting an ecological niche or species
+distribution model, in any software, but never fits a model itself. This
+vignette runs a short workflow on simulated data, so that every step can be
+reproduced offline in a few seconds. The articles of the website explain
+each step in detail and on real data.
+
+```{r}
+library(preENM)
+sim <- simulate_enm_data(seed = 1, n_presence = 150)
+names(sim)
+```
+
+`sim$presence` and `sim$absence` are records with coordinates, `sim$env` two
+predictor layers, and `sim$models` the predictions of three models fitted
+elsewhere: preENM takes such predictions from any software.
+
+## Before modelling
+
+**The accessible area.** M is delimited from the records; here the linking
+distance L is set by hand for the small example (by default it is derived
+from the records).
+
+```{r}
+m <- delimit_m(sim$presence, link_km = 120, thin_km = 5)
+m
+```
+
+**How much does M matter?** Several delimitations, compared side by side:
+one of preENM's sensitivity analyses.
+
+```{r}
+sc <- m_scenarios(sim$presence, link_km = 120, thin_km = 5,
+                  scenarios = list(delaunay = list(),
+                                   hull = list(method = "convex_hull"),
+                                   buffer_50 = list(method = "buffer",
+                                                    buffer_km = 50)))
+sc$comparison[c("scenario", "area_km2", "jaccard_with_reference")]
+```
+
+**Thinning.** Records are thinned in environmental space, keeping the
+extremes of every predictor.
+
+```{r}
+th <- thin_environment(sim$presence, sim$env, radius_km = 30,
+                       verbose = FALSE)
+th
+```
+
+**Background.** Background points uniform over the predictors' grid (with
+`method = "effort"`, `"target_group"` or `"thickening"` they correct for
+sampling bias).
+
+```{r}
+bg <- sample_background(sim$env, n = 2000, seed = 1)
+head(bg)
+```
+
+**Is the niche truncated by the study area?**
+
+```{r}
+tr <- niche_truncation(sim$presence, sim$env)
+tr
+```
+
+## After modelling
+
+The models were fitted elsewhere; preENM evaluates their predictions at the
+presence and absence points.
+
+```{r}
+ev <- evaluate_models(sim$models, sim$presence, sim$absence,
+                      data_type = "absence")
+ev
+```
+
+Selection by minimum values and by the Pareto front of AUC and MAE:
+
+```{r}
+sel <- select_models(ev, rule = "both")
+sel
+```
+
+**Thresholds and range metrics** for one model (GLM), under several
+threshold rules:
+
+```{r}
+tab <- extract_predictions(sim$models, sim$presence, sim$absence)
+thr <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
+rm <- range_metrics(sim$models[["GLM"]], thr, model = "GLM", threat_km = 50)
+rm
+```
+
+## Where next
+
+- The articles follow the workflow: records and the accessible area,
+  predictors, sampling bias, design checks, evaluation, validation, maps
+  and uncertainty, niche comparison and reporting.
+- `?sensitivity_analyses` lists every step whose choices preENM can test.
+- `assess_enm_data()` gathers the diagnostics of the data in one table.

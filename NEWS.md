@@ -1,3 +1,21 @@
+# preENM 2.53.1
+
+The manual moves to a website (review 1 R68, review 2 A4).
+
+* A pkgdown website, <https://kkonowalik.github.io/preENM/>, with the
+  manual as nine articles in the order of the workflow (records and the
+  accessible area, predictors, sampling bias, design checks, evaluation,
+  validation, maps and uncertainty, niche comparison and reporting) plus
+  one on the sensitivity analyses, and the function reference grouped by
+  step. The section numbers and their order are unchanged.
+* A "Get started" vignette that runs a short workflow on simulated data,
+  offline and in seconds.
+* The README is now the short home page: what preENM does, installation,
+  the overview table linking to the articles, the sensitivity analyses,
+  testing and citation.
+* All examples, including those in `\donttest{}`, run without error in
+  `R CMD check --as-cran` (review 4).
+
 # preENM 2.53.0
 
 Review 3 (`dev/review_3_checklist.md`): fixes for small and coarse inputs,

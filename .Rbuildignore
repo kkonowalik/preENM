@@ -9,3 +9,7 @@
 ^man/figures/(?!logo\.png$).*$
 ^dev$
 ^validation$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$

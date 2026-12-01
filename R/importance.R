@@ -207,6 +207,7 @@ print.importance_stability <- function(x, digits = 2, ...) {
     "top_share = share of runs in which the variable ranks first. Kendall's ",
     "W at least 0.7 strong, 0.4 moderate: preENM defaults, not from the ",
     "literature."), width = 76), sep = "\n")
+  sensitivity_footer("the algorithm, run and region behind variable importance")
   invisible(x)
 }
 

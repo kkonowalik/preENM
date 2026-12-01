@@ -251,6 +251,7 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
     " draws. Saturation = within ", st$tol, " of the coverage at the largest ",
     "n: a preENM default, not from the literature."), width = 76),
     sep = "\n")
+  sensitivity_footer("the number of background points")
   invisible(x)
 }
 

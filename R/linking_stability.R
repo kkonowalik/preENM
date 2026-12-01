@@ -189,6 +189,7 @@ print.linking_stability <- function(x, ...) {
     "reference stable, within 25% moderately stable; preENM defaults, not ",
     "from the literature; subsamples are graded by their 5-95% range."),
     width = 76), sep = "\n")
+  sensitivity_footer("the records, grain and search range behind the linking distance L")
   invisible(x)
 }
 

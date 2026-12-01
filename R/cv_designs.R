@@ -304,6 +304,7 @@ print.cv_sensitivity <- function(x, digits = 3, ...) {
     "Rankings agree when every rank correlation between designs is at ",
     "least 0.8; a change above 0.05 is noticeable. preENM defaults, not ",
     "from the literature."), width = 76), sep = "\n")
+  sensitivity_footer("the cross-validation design")
   invisible(x)
 }
 

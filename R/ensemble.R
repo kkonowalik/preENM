@@ -824,6 +824,7 @@ print.ensemble_scenarios <- function(x, digits = 3, ...) {
     "sampled cells. Grades of the largest one (below 0.02 negligible, below ",
     "0.05 small) are preENM defaults for the 0-1 scale, not from the ",
     "literature."), width = 76), sep = "\n")
+  sensitivity_footer("how the ensemble is built")
   invisible(x)
 }
 

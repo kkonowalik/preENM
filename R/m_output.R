@@ -29,6 +29,7 @@ print.m_scenarios <- function(x, ...) {
   cat("M scenarios (reference: ", x$reference, "); L = ", round(x$linking$L),
       " km, L2 = ", round(x$linking$L2), " km\n\n", sep = "")
   print(x$comparison, row.names = FALSE)
+  sensitivity_footer("how M is delimited")
   invisible(x)
 }
 

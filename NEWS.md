@@ -1,3 +1,24 @@
+# preENM 2.52.0
+
+Review 2, item D, and downloads of biogeographic regions.
+
+* The sensitivity analyses are named as one family: the help page
+  `?sensitivity_analyses` and a README section list, for each choice the
+  data do not settle (filter thresholds, M, climate product, coordinate
+  error, thinning, background, grain, importance, folds, ensemble,
+  threshold, study design, sources of uncertainty, niche comparison), the
+  function that tests it; their printouts end by naming the choice they
+  test.
+* `download_regions()`: polygons for `delimit_m(method = "regions")`:
+  RESOLVE Ecoregions 2017 (the update of the WWF terrestrial ecoregions)
+  and the biomes and realms dissolved from it; the four levels of the TDWG
+  World Geographical Scheme for Recording Plant Distributions (e.g.
+  botanical countries); and HydroBASINS river basins for freshwater taxa.
+  Cropped to an extent and logged in `preENM_sources.csv`. The help points
+  to sources that cannot be fetched by a script (the original WWF file,
+  the zoogeographic regions of Holt et al. 2013, freshwater and marine
+  ecoregions).
+
 # preENM 2.51.0
 
 Review 2, batch 3 (`dev/review_2_checklist.md`, B1a, B1b, B1d, B2b).

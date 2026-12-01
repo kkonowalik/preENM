@@ -52,7 +52,7 @@ section. Every step can also be used on its own.
 |---|---|---|---|
 | **Before fitting** | | | |
 | Records | [1](#1-point-filtering) | **Name matching and point filtering** (especially GBIF) | `read_gbif()`, `match_names()`, `filter_occurrences()`, `filter_settings()`, `filter_layers()` |
-| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive, simulated or from biogeographic regions; several compared as a matter of course | `linking_distance()`, `linking_stability()`, `delimit_m()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
+| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive, simulated or from biogeographic regions; several compared as a matter of course | `linking_distance()`, `linking_stability()`, `delimit_m()`, `download_regions()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
 | Area | [3](#3-cutting-raster-files-to-m) | **Cutting raster files to M** | `crop_rasters()`, `crop_to_m()` |
 | Predictors | [4.1](#41-climate-indices-from-monthly-data) | **Climate indices** from monthly climatologies (water balance, heat, cold, season, light, bioclim; present, future and past) | `download_chelsa_monthly()`, `download_chelsa_trace21k()`, `monthly_files()`, `climate_indices()`, `climate_index_names()` |
 | Predictors | [4.2](#42-composite-bioclimatic-variables-and-smooth-substitutes) | **Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes | `climate_index_names(flagged = )`, `climate_indices()` |
@@ -104,6 +104,33 @@ Points are re-projected to each raster automatically.
 without extension (`file = "figure"`) for both PNG and PDF; `width` and
 `height` set the size in inches. The plot is still returned and can be
 changed further with ggplot2.
+
+## How much does the result depend on your choices?
+
+Many steps rest on a choice that the data do not settle. For each of them
+preENM runs the step under the reasonable alternatives and reports how much
+the result changes, and whether the conclusion stays the same. Together
+these sensitivity analyses are what preENM adds to the modelling software;
+report them with the result. Their printouts end by naming the choice they
+test, and `?sensitivity_analyses` lists them all.
+
+| Choice | Function | Section |
+|---|---|---|
+| Filter thresholds for the records | `filter_sensitivity()` | [1](#1-point-filtering) |
+| How M is delimited; what L rests on | `m_scenarios()`, `linking_stability()` | [2](#2-accessible-area-m) |
+| The climate data product | `climate_source_compare()` | [4.3](#43-which-climate-product-comparing-sources-before-choosing-one) |
+| Where imprecise records really lie | `jitter_uncertainty()`, `coordinate_spread()` | [5](#5-imprecise-records-keep-propagate-or-drop), [25.1](#251-spread-due-to-coordinate-error) |
+| Which records survive thinning | `thin_distance()`, `thin_environment(n_rep = )` | [7](#7-environmental-thinning-and-thinning-by-distance) |
+| The number of background points | `background_sufficiency()` | [8](#8-background-strategies-and-recording-effort) |
+| The thinning and background design | `bias_sensitivity()` | [9](#9-which-bias-correction-sensitivity-of-the-data-design) |
+| The grain of the rasters | `grain_sensitivity()` | [13](#13-does-the-design-depend-on-the-grain) |
+| Algorithm, run and region behind variable importance | `importance_stability()` | [18.4](#184-is-variable-importance-stable) |
+| The cross-validation design | `cv_sensitivity()` | [19.2](#192-other-fold-designs-and-how-much-they-change-the-result) |
+| How the ensemble is built | `ensemble_scenarios()` | [21](#21-ensembles-and-disagreement) |
+| The threshold rule | `thresholds()`, `range_metrics()` | [22](#22-thresholds-how-much-does-the-mapped-range-depend-on-the-rule), [23](#23-range-metrics-for-conservation-assessment) |
+| Data versus study design in a projected change | `transfer_bias_test()` | [24](#24-is-a-projected-change-driven-by-the-data-or-by-the-study-design) |
+| Data, algorithm, climate model and scenario | `partition_uncertainty()` | [25](#25-which-source-of-uncertainty-dominates-a-set-of-projections) |
+| Background and space of a niche comparison | `overlap_scenarios()` | [27](#27-how-different-are-the-niches-of-two-groups) |
 
 ## Before modelling
 
@@ -286,9 +313,15 @@ weight.
 | `"cluster_hull"` | convex (or concave, `hull_ratio < 1`) hull of each cluster linked at L: fills hollows inside a cluster automatically |
 | `"convex_hull"` | one convex hull around all records: the most generous M |
 | `"buffer"` | buffers of fixed radius (`buffer_km`), e.g. as a reference |
-| `"regions"` | the biogeographic units that hold records (Barve et al. 2011): ecoregions, biomes or, for freshwater taxa, river basins (e.g. HydroBASINS) given as `regions`, those with at least `region_min` records, optionally cut to buffers of `region_buffer_km` around the records |
+| `"regions"` | the biogeographic units that hold records (Barve et al. 2011): ecoregions, biomes or, for freshwater taxa, river basins (e.g. HydroBASINS) given as `regions`, those with at least `region_min` records, optionally cut to buffers of `region_buffer_km` around the records. `download_regions()` fetches RESOLVE ecoregions (the update of the WWF ecoregions), biomes and realms, the botanical countries and other levels of the TDWG scheme for plants, and HydroBASINS |
 | `"simulation"` | dispersal simulated from the records over the landscape (`env`), with a niche ellipsoid, a dispersal kernel and optional barriers (Machado-Stredel et al. 2021, *Frontiers of Biogeography* 13, e48814; `m_simulate()`): it models accessibility explicitly, but its result depends on the niche, kernel and barrier assumptions |
 | `"adaptive"` | spatially adaptive buffers for unevenly surveyed areas (Barbosa 2026, *Biodiversity Informatics* 20): each cluster linked at L buffered by the mean distance between its records, isolated records by a small circle (`adaptive_min_km`), so unsurveyed land is not pulled into M; generous for one large, well-surveyed cluster |
+
+```r
+eco <- download_regions("ecoregions", path = "data", extent = c(-10, 40, 35, 72))
+m_eco <- delimit_m(pres, method = "regions", regions = eco, region_min = 3)
+bc <- download_regions("wgsrpd3", path = "data")     # botanical countries
+```
 
 For several species, lineages or cytotypes, build one M per group (call
 `delimit_m()` on each subset): individual accessible areas improved

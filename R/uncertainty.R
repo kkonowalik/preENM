@@ -924,6 +924,7 @@ print.coordinate_spread <- function(x, digits = 3, ...) {
     "records, so the spread is due to coordinate error alone. The grades ",
     "(median sd below 0.02 negligible, 0.05 small, 0.1 moderate) are preENM ",
     "defaults for predictions on the 0-1 scale, not from the literature."), width = 76), sep = "\n")
+  sensitivity_footer("where imprecise records really lie")
   invisible(x)
 }
 

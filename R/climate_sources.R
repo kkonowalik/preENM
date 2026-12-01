@@ -477,6 +477,7 @@ print.climate_source_compare <- function(x, digits = 2, ...) {
     "defaults, not from the literature. All metrics, per domain, in ",
     "x$metrics; the geographic pattern in x$geography."), width = 76),
     sep = "\n")
+  sensitivity_footer("the climate data product")
   invisible(x)
 }
 

@@ -457,6 +457,7 @@ print.bias_sensitivity <- function(x, digits = 2, ...) {
     "0.1 for a choice that barely matters) are preENM defaults, not from ",
     "the literature."),
     width = 76), sep = "\n")
+  sensitivity_footer("the thinning and background design")
   invisible(x)
 }
 

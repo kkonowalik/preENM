@@ -503,6 +503,7 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
     "Jaccard index (1 the same set, 0.5 or less mostly different) are ",
     "preENM defaults, not from the literature."), width = 76),
     sep = "\n")
+  sensitivity_footer("the grain of the rasters")
   invisible(x)
 }
 

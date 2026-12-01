@@ -1,5 +1,9 @@
 #' preENM: data preparation and model selection for ENM/SDM
 #'
+#' Throughout, preENM reports how much a result depends on the choices the
+#' analyst makes (M, grain, climate product, thinning, background, folds,
+#' ensemble, threshold): see [sensitivity_analyses].
+#'
 #' Data preparation:
 #' * [match_names()]: scientific names matched to GBIF, ChecklistBank or a
 #'   local backbone (accepted name, rank, synonyms, fuzzy matches).
@@ -9,7 +13,9 @@
 #' * [delimit_m()], [linking_distance()], [m_scenarios()], [plot_m_area()],
 #'   [write_m_area()], [crop_to_m()]: the accessible area (M); compare
 #'   several with [m_scenarios()] as a matter of course; M can also be the
-#'   biogeographic regions that hold records. With `effort`, gaps
+#'   biogeographic regions that hold records, downloaded with
+#'   [download_regions()] (ecoregions, biomes, realms, TDWG botanical
+#'   countries, HydroBASINS). With `effort`, gaps
 #'   between records that were recorded without finding the species are
 #'   not bridged.
 #' * [linking_stability()], [plot_linking_stability()]: how stable the

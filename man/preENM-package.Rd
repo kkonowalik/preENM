@@ -6,6 +6,11 @@
 \alias{preENM-package}
 \title{preENM: data preparation and model selection for ENM/SDM}
 \description{
+Throughout, preENM reports how much a result depends on the choices the
+analyst makes (M, grain, climate product, thinning, background, folds,
+ensemble, threshold): see \link{sensitivity_analyses}.
+}
+\details{
 Data preparation:
 \itemize{
 \item \code{\link[=match_names]{match_names()}}: scientific names matched to GBIF, ChecklistBank or a
@@ -16,7 +21,9 @@ including tests of the names.
 \item \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=linking_distance]{linking_distance()}}, \code{\link[=m_scenarios]{m_scenarios()}}, \code{\link[=plot_m_area]{plot_m_area()}},
 \code{\link[=write_m_area]{write_m_area()}}, \code{\link[=crop_to_m]{crop_to_m()}}: the accessible area (M); compare
 several with \code{\link[=m_scenarios]{m_scenarios()}} as a matter of course; M can also be the
-biogeographic regions that hold records. With \code{effort}, gaps
+biogeographic regions that hold records, downloaded with
+\code{\link[=download_regions]{download_regions()}} (ecoregions, biomes, realms, TDWG botanical
+countries, HydroBASINS). With \code{effort}, gaps
 between records that were recorded without finding the species are
 not bridged.
 \item \code{\link[=linking_stability]{linking_stability()}}, \code{\link[=plot_linking_stability]{plot_linking_stability()}}: how stable the
@@ -107,8 +114,7 @@ background choices change the data design (no model is fitted).
 \code{\link[=site_bin_slices]{site_bin_slices()}}, \code{\link[=age_slice_weights]{age_slice_weights()}}: dated fossil records for
 \code{\link[=temporal_validation]{temporal_validation()}}, each climate slice weighted by the dating.
 }
-}
-\details{
+
 Model evaluation and selection:
 \itemize{
 \item \code{\link[=suggest_block_size]{suggest_block_size()}}, \code{\link[=spatial_folds]{spatial_folds()}}, \code{\link[=evaluate_cv]{evaluate_cv()}}: spatial

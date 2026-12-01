@@ -941,6 +941,7 @@ print.overlap_scenarios <- function(x, digits = 2, ...) {
     "in every scenario does not depend on these choices; one that changes ",
     "is a result of the choices as much as of the organisms (Lo Parrino et ",
     "al. 2023)."), width = 78), sep = "\n")
+  sensitivity_footer("the background and environmental space of the niche comparison")
   invisible(x)
 }
 

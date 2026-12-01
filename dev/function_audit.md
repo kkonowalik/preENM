@@ -31,6 +31,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 1 | `removed()` | Accessor | utility | - | **no** | - | - | - |
 | 2 | `class_polygons()` | Class polygons | utility | - | **no** | - | - | - |
 | 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal, regions | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
+| 2 | `download_regions()` | Ecoregions, biomes, realms, TDWG plant regions, HydroBASINS | utility | Dinerstein et al. (2017), Brummitt (2001), Lehner & Grill (2013) | yes | - | - | - |
 | 2 | `koppen_geiger_labels()` | Labels | utility | - | **no** | - | - | - |
 | 2 | `linking_distance()` | Linking distance L from the spanning tree of records; gaps tested against recording effort | new | preENM | yes | yes | yes | - |
 | 2 | `linking_stability()` | Stability of L across settings and subsamples | new | preENM | yes | yes | yes | - |
@@ -151,7 +152,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 133 functions: 37 established, 25 adapted, 25 new, 46 utility.
+- 134 functions: 37 established, 25 adapted, 25 new, 47 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

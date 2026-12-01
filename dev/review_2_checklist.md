@@ -28,7 +28,7 @@ thinning (E2).
 | B3a | Replicate thinning to show the arbitrariness within a design | `thin_environment(pick = "random")` gives one solution | `n_rep` in `thin_distance()` (2.48.0) and `thin_environment()`, replicate datasets for the uncertainty machinery | 2 | done (2.50.0) |
 | B3b | Weights inversely proportional to record density instead of removal | Confirmed absent | `record_weights()` | 2 | done (2.50.0) |
 | C | What not to add (environmental_coverage, thresholds, indices, connectivity, occupancy, deep learning, ensembles) | Agree | – | – | no |
-| D | Name the sensitivity family (11 functions) with a shared section, print idiom and vignette | Agree | README section and package help naming the family; common closing line in the printouts; vignette with the website | 4 | todo |
+| D | Name the sensitivity family (11 functions) with a shared section, print idiom and vignette | Agree | README section and package help naming the family; common closing line in the printouts; vignette with the website | 4 | done (2.52.0) |
 
 ## Batches
 
@@ -58,6 +58,10 @@ and Evolution* 6, 366-379, 10.1111/2041-210X.12352; Fernandez & Nakamura
 
 Note: Crossref dates Cooper & Soberon and Stolar & Nielsen by their
 online versions (2017, 2014); the volumes are 2018 and 2015.
+
+Also in 2.52.0, at the maintainer's request: `download_regions()`
+(ecoregions, biomes, realms, TDWG plant regions, HydroBASINS) for M from
+regions.
 
 Also in 2.50.0, at the maintainer's request: `delimit_m(closing_mode =
 "strict")`, so that the closing does not join clusters that L separates

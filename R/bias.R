@@ -58,7 +58,8 @@
 #' @param env Predictor layers clipped to M ([terra::SpatRaster] or files).
 #' @param thin Thinning methods: `"none"` (the uncorrected records),
 #'   `"cell"` (one per raster cell, [thin_by_cell()]), `"distance"`
-#'   (spatial filtering: no two records closer than each of `thin_km`) and
+#'   (spatial filtering: no two records closer than each of `thin_km`, as
+#'   in [thin_distance()] and spThin, Aiello-Lammens et al. 2015) and
 #'   `"environment"` ([thin_environment()] on the cell-thinned records, at
 #'   each of `env_mult`).
 #' @param thin_km Filtering distances (km) for `"distance"`.
@@ -83,7 +84,12 @@
 #'   `effects` (how much each choice changes each measure), `records` (the
 #'   kept records of each thinning design) and `settings`. See
 #'   [plot_bias_sensitivity()].
-#' @references Baker, D.J., Maclean, I.M.D., Gaston, K.J. (2024) Effective
+#' @references Aiello-Lammens, M.E., Boria, R.A., Radosavljevic, A.,
+#'   Vilela, B., Anderson, R.P. (2015) spThin: an R package for spatial
+#'   thinning of species occurrence records for use in ecological niche
+#'   models. *Ecography* 38, 541-545. \doi{10.1111/ecog.01132}
+#'
+#'   Baker, D.J., Maclean, I.M.D., Gaston, K.J. (2024) Effective
 #'   strategies for correcting spatial sampling bias in species
 #'   distribution models without independent test data. *Diversity and
 #'   Distributions* 30, e13802. \doi{10.1111/ddi.13802}
@@ -185,7 +191,7 @@ bias_sensitivity <- function(records, env,
     X3 <- km_space(base$lon, base$lat)
     for (d in sort(thin_km)) {
       designs[[paste0("distance_", d, "km")]] <-
-        with_seed(seed, thin_distance(X3, d))
+        with_seed(seed, thin_dist_idx(X3, d))
     }
   }
   if ("environment" %in% thin) {
@@ -350,23 +356,6 @@ km_space <- function(lon, lat) {
   lo <- lon * pi / 180
   la <- lat * pi / 180
   cbind(cos(la) * cos(lo), cos(la) * sin(lo), sin(la)) * 6371.0088
-}
-
-# Spatial filtering (internal): records in random order, each kept unless a
-# kept record lies within `d` km, so no two kept records are closer than d
-thin_distance <- function(X, d) {
-  n <- nrow(X)
-  if (n < 2) return(seq_len(n))
-  nb <- dbscan::frNN(X, eps = d)$id
-  ord <- sample.int(n)
-  removed <- logical(n)
-  keep <- logical(n)
-  for (i in ord) {
-    if (removed[i]) next
-    keep[i] <- TRUE
-    removed[nb[[i]]] <- TRUE
-  }
-  which(keep)
 }
 
 #' @export

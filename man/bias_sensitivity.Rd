@@ -31,7 +31,8 @@ path, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}.}
 
 \item{thin}{Thinning methods: \code{"none"} (the uncorrected records),
 \code{"cell"} (one per raster cell, \code{\link[=thin_by_cell]{thin_by_cell()}}), \code{"distance"}
-(spatial filtering: no two records closer than each of \code{thin_km}) and
+(spatial filtering: no two records closer than each of \code{thin_km}, as
+in \code{\link[=thin_distance]{thin_distance()}} and spThin, Aiello-Lammens et al. 2015) and
 \code{"environment"} (\code{\link[=thin_environment]{thin_environment()}} on the cell-thinned records, at
 each of \code{env_mult}).}
 
@@ -136,6 +137,11 @@ plot_bias_sensitivity(bs)
 }
 }
 \references{
+Aiello-Lammens, M.E., Boria, R.A., Radosavljevic, A.,
+Vilela, B., Anderson, R.P. (2015) spThin: an R package for spatial
+thinning of species occurrence records for use in ecological niche
+models. \emph{Ecography} 38, 541-545. \doi{10.1111/ecog.01132}
+
 Baker, D.J., Maclean, I.M.D., Gaston, K.J. (2024) Effective
 strategies for correcting spatial sampling bias in species
 distribution models without independent test data. \emph{Diversity and

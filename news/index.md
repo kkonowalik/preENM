@@ -1,0 +1,1927 @@
+# Changelog
+
+## preENM 2.53.1
+
+The manual moves to a website (review 1 R68, review 2 A4).
+
+- A pkgdown website, <https://kkonowalik.github.io/preENM/>, with the
+  manual as nine articles in the order of the workflow (records and the
+  accessible area, predictors, sampling bias, design checks, evaluation,
+  validation, maps and uncertainty, niche comparison and reporting) plus
+  one on the sensitivity analyses, and the function reference grouped by
+  step. The section numbers and their order are unchanged.
+- A “Get started” vignette that runs a short workflow on simulated data,
+  offline and in seconds.
+- The README is now the short home page: what preENM does, installation,
+  the overview table linking to the articles, the sensitivity analyses,
+  testing and citation.
+- All examples, including those in `\donttest{}`, run without error in
+  `R CMD check --as-cran` (review 4).
+
+## preENM 2.53.0
+
+Review 3 (`dev/review_3_checklist.md`): fixes for small and coarse
+inputs, clearer errors, and the EOO of the records.
+
+- [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md)
+  failed with its defaults on rasters coarser than `radius_km` (e.g. 1
+  km accuracy on 5 or 10 km cells), because the window of a record was
+  its own cell only. The window now reaches at least the 3 x 3 cells
+  around each record, with a message.
+- [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md)
+  no longer fails when a single record is kept (e.g. many records in the
+  same place) or when the records’ uncertainties are all equal; with
+  fewer than three records it says there is nothing to thin.
+- `range_metrics(occurrences = )` also reports the EOO of the records
+  themselves (`settings$EOO_records_km2`), the minimum convex polygon of
+  the occurrences that IUCN assessments usually use, beside the EOO of
+  the predicted suitable area.
+- Clearer errors:
+  [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+  with `n` below 1;
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  and
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  without presence or without absence/background points.
+- Help: in
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md),
+  a group of one variable in `require_one_of` forces it into every set;
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md)
+  should be given the predictors the models will use.
+
+## preENM 2.52.0
+
+Review 2, item D, and downloads of biogeographic regions.
+
+- The sensitivity analyses are named as one family: the help page
+  [`?sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
+  and a README section list, for each choice the data do not settle
+  (filter thresholds, M, climate product, coordinate error, thinning,
+  background, grain, importance, folds, ensemble, threshold, study
+  design, sources of uncertainty, niche comparison), the function that
+  tests it; their printouts end by naming the choice they test.
+- [`download_regions()`](https://kkonowalik.github.io/preENM/reference/download_regions.md):
+  polygons for `delimit_m(method = "regions")`: RESOLVE Ecoregions 2017
+  (the update of the WWF terrestrial ecoregions) and the biomes and
+  realms dissolved from it; the four levels of the TDWG World
+  Geographical Scheme for Recording Plant Distributions (e.g. botanical
+  countries); and HydroBASINS river basins for freshwater taxa. Cropped
+  to an extent and logged in `preENM_sources.csv`. The help points to
+  sources that cannot be fetched by a script (the original WWF file, the
+  zoogeographic regions of Holt et al. 2013, freshwater and marine
+  ecoregions).
+
+## preENM 2.51.0
+
+Review 2, batch 3 (`dev/review_2_checklist.md`, B1a, B1b, B1d, B2b).
+
+- `delimit_m(method = "regions")`: M as the biogeographic units that
+  hold records (Barve et al. 2011), from any polygons (ecoregions,
+  biomes, river basins such as HydroBASINS for freshwater taxa), with
+  `region_min` records per unit and an optional cut to
+  `region_buffer_km` around the records.
+- `range_metrics(eoo_concave = )`: a concave EOO beside the IUCN minimum
+  convex polygon, which overstates disjunct and fragmented ranges
+  (Burgman & Fox 2003); printed beside it.
+- [`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md):
+  recording effort from the proximity to roads and paths, settlements
+  and water (Monsarrat et al. 2019), for data without a target group.
+  Sources are supplied as vectors or rasters (e.g. an OpenStreetMap
+  extract with tracks and paths, or the built-up layer of
+  [`aggregate_ghs()`](https://kkonowalik.github.io/preENM/reference/aggregate_ghs.md)),
+  or the main roads and places of OpenStreetMap are downloaded with
+  [`geodata::osm()`](https://rspatial.github.io/geodata/reference/osm.html)
+  (`country`) and logged. The result can be passed wherever an effort
+  raster is expected.
+- References: Cooper & Soberon (2018) on one M per taxon, in
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+  with a note on building M per group; Qiao et al. (2017) on M in niche
+  comparisons, in
+  [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md).
+
+## preENM 2.50.0
+
+Review 2, batch 2 (`dev/review_2_checklist.md`, B2c, B3a, B3b), and a
+choice of closing for the accessible area.
+
+- `sample_background(method = "thickening")`: background thickening of
+  Vollering et al. (2019). Each cell is drawn with a probability
+  proportional to the number of presences within `thickening_km`; by
+  default the radius is the mean range of the semivariograms of the
+  layers, as in the paper. No presence is discarded, which suits small
+  samples.
+- `thin_environment(n_rep = )`: replicate runs in the same space and
+  bins with a random record per bin, kept in `replicates`, to see how
+  much the predictions depend on which records survived.
+- [`record_weights()`](https://kkonowalik.github.io/preENM/reference/record_weights.md):
+  weights inversely proportional to the number of records within a
+  distance (uniform or Gaussian kernel), scaled to a mean of 1, with the
+  effective sample size; a cluster counts about as much as the one
+  record thinning would keep, and nothing is discarded.
+- `delimit_m(closing_mode = )`: `"generous"` (default, as before) closes
+  M as a whole, which also joins clusters whose records are up to about
+  2L apart; `"strict"` closes each cluster on its own, so the patches of
+  M are the clusters linked at L. The printout states the mode.
+
+## preENM 2.49.0
+
+Review 2, batch 2 (first part; `dev/review_2_checklist.md`, B2a), and a
+refinement of the effort test of 2.48.0.
+
+- [`effort_layers()`](https://kkonowalik.github.io/preENM/reference/effort_layers.md):
+  recording effort as a covariate, for model-based control of observer
+  bias (Warton et al. 2013). It aligns an effort raster to the
+  predictors, transforms it (log by default) and returns the layer to
+  fit with and a constant layer to predict with (the maximum effort or a
+  high quantile), with the correlation of effort with each predictor and
+  a warning where the model could not separate the two. No record is
+  discarded; preENM fits nothing.
+- The gap test of `delimit_m(effort = )` and
+  `linking_distance(effort = )` now compares each gap with the records
+  per unit of effort around that link (within five typical spacings, or
+  the link length), not over the whole range, so that a population
+  recorded less per unit of effort is not mistaken for one with real
+  gaps.
+- Validation (`validation/validate_m.R`): with the gap between two
+  populations recorded, effort-aware linking kept them apart in every
+  run where sparse records had joined them in 40% of runs; with the gap
+  not recorded nothing changed. A recorded habitat gap that dispersal
+  crosses is split unless `effort_min_km` is set above the distance
+  between records across it; both limits are in the help of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md).
+
+## preENM 2.48.0
+
+Review 2, batch 1, and a test of gaps against recording effort
+(`dev/review_2_checklist.md`, items E1, E2, A1, A2, A3, A5).
+
+- Effort-aware linking:
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md),
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md)
+  and
+  [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md)
+  take `effort`, a raster of recording effort (e.g. target-group records
+  per cell). Each long spanning-tree link is tested: the records
+  expected in the gap along it, if the species occurred there as it does
+  around its records per unit of effort, are compared with none recorded
+  (Poisson). A gap recorded without the species is taken as real: a
+  derived L is lowered below it and no corridor crosses it; a gap nobody
+  recorded stays a possible sampling gap. `effort_alpha` and
+  `effort_min_km` set the test; the printouts say whether L was lowered,
+  and from what.
+- [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md):
+  thinning so that no two records are closer than a distance, removing
+  the most crowded record first as spThin does (Aiello-Lammens et
+  al. 2015), with replicate runs (`n_rep`); the run keeping the most
+  records is returned and all runs are kept.
+  [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md)
+  uses the same algorithm for its distance designs, which therefore keep
+  slightly more records than before.
+- The CRS of input coordinates is now called `points_crs` everywhere. In
+  [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),
+  [`spatial_sorting_bias()`](https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.md),
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md),
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md),
+  [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md),
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+  [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
+  [`geographic_null()`](https://kkonowalik.github.io/preENM/reference/geographic_null.md),
+  [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md),
+  [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md),
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+  and
+  [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md)
+  it was called `crs`; the old name still works, with a deprecation
+  warning. `crs` now names only a working or output projection
+  ([`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md),
+  [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md),
+  [`export_integrated()`](https://kkonowalik.github.io/preENM/reference/export_integrated.md),
+  …).
+- [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md)
+  names its slots (`records`, `sample_size`, `m`, `truncation`,
+  `predictors`, `background`, …), so the signature shows what the report
+  can hold; further results still go in `...`.
+- References: spThin (Aiello-Lammens et al. 2015) with
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md)
+  and
+  [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md);
+  Burgman & Fox (2003) with
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+  whose EOO is a minimum convex polygon and overstates fragmented
+  ranges.
+- Validation: environmental thinning keeps every record holding the
+  minimum or maximum of a variable, geographic thinning loses 7-25% of
+  them (`validation/validate_thinning.R`, now in four landscapes and
+  bias patterns); effort-aware linking in `validation/validate_m.R`.
+
+## preENM 2.47.0
+
+Review 1, batch 5: validation and robustness
+(`dev/review_1_checklist.md`, items R11, R15, R17, R30, R37, R63-R66).
+
+- A validation suite in `validation/` (not part of the package build):
+  simulation studies with known truth of the linking-distance M, of
+  environmental thinning against geographic thinning and random removal,
+  of MOP and ExDet with a clustered reference sample, and of the
+  handling of wrong inputs, with their results and the conditions in
+  which the methods fail (`validation/README.md`).
+- `thin_environment(protect_rare = )`: also keep this share of the
+  records with the most isolated combinations of conditions in the full
+  environmental space (distance to the fifth-nearest record), since the
+  minima, maxima and pairwise hulls do not protect every rare
+  multivariate combination. Kept records are marked “isolated”.
+- Every download function adds a row per file to `preENM_sources.csv` in
+  its folder: source, version, address, extent read, retrieval time
+  (UTC) and preENM version, so that the data can be cited exactly.
+- Seeds for the cell samples of
+  [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md),
+  [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md),
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  and
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md);
+  results no longer depend on what ran before.
+- Clear errors for points without coordinates (`as_points()` and the
+  functions that use it, `m_prepare()`) and for rasters without a cell
+  that has values in every layer
+  ([`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)).
+- README: a recipe for comparing regional and whole-range (or nested)
+  models on independent regional records with
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md);
+  the MOP reference should be an even sample of M; a section on how
+  preENM is tested.
+
+## preENM 2.46.0
+
+Review 1, batch 4: new diagnostics (`dev/review_1_checklist.md`, items
+R28, R31, R45, R46, R54, R57, R58, R61, R62; R59 awaits a decision).
+
+- Cross-validation designs:
+  [`group_folds()`](https://kkonowalik.github.io/preENM/reference/group_folds.md)
+  (leave one region, population or lineage out),
+  [`temporal_folds()`](https://kkonowalik.github.io/preENM/reference/temporal_folds.md)
+  (blocks of consecutive years),
+  [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md)
+  (training points to drop within a buffer of the test fold) and
+  `spatial_folds(shift = TRUE)` (random grid origin, to repeat block
+  placement).
+- [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md)
+  and
+  [`plot_cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_cv_sensitivity.md):
+  how much the metric and the ranking of the same models change between
+  cross-validation designs, and whether the best model stays the same.
+- [`geographic_null()`](https://kkonowalik.github.io/preENM/reference/geographic_null.md):
+  the AUC of predicting by distance to the nearest training presence
+  alone (Hijmans 2012) for your folds, which a model must beat;
+  computed, not fitted.
+- [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
+  and
+  [`plot_importance_stability()`](https://kkonowalik.github.io/preENM/reference/plot_importance_stability.md):
+  mean share and rank of each variable’s importance, how often it ranks
+  first, and Kendall’s W of the rankings over runs, per algorithm and
+  with groups (regions, scenarios); takes importance tables from any
+  software.
+- [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md)
+  and
+  [`plot_sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/plot_sampling_aggregation.md):
+  Morisita’s index of the records at several grains against random
+  points in the area, and against a target group to tell uneven
+  recording from a fragmented distribution.
+- [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md):
+  one table of the diagnostics run, with the status each function gives,
+  the finding and what to do; no overall score.
+- `niche_truncation(effort = )`: recording effort in each margin of M
+  qualifies the diagnosis (truncation at an intensely recorded margin is
+  weaker evidence; a barely recorded margin without records may still be
+  truncated).
+- `compare_to_random(coordinates = )` and
+  [`coordinate_layers()`](https://kkonowalik.github.io/preENM/reference/coordinate_layers.md):
+  whether each predictor is more important than geographic position
+  itself.
+- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  enumerates only the sets whose pairs are all compatible (cliques of
+  the graph of compatible pairs), so the search stays exhaustive with
+  many candidates; `max_subsets` now limits the compatible sets, not all
+  subsets.
+
+## preENM 2.45.0
+
+Review 1, batch 3: sensitivity extensions (`dev/review_1_checklist.md`,
+items R8, R9, R13, R14, R22, R25, R27, R48, R49, R55).
+
+- [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md)
+  and
+  [`plot_linking_stability()`](https://kkonowalik.github.io/preENM/reference/plot_linking_stability.md):
+  the linking distance L across thinning grains and search ranges, and
+  on subsamples that drop records at random or mostly from densely
+  recorded areas; graded as stable, moderately stable or unstable
+  (within 10% / 25%, preENM defaults).
+- `niche_truncation(edge_check = )`: the diagnosis is repeated at
+  margins of 1%, 2.5%, 5% and 10%; `edge_stability` and the printout say
+  whether a truncated end is found at every margin or only at some.
+- [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md):
+  `tp_correlation`, the correlation of the monthly cycles of temperature
+  and precipitation, a continuous alternative to the flagged
+  `synchronicity` (no ties, no switching months).
+- [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md):
+  each record’s environmental uncertainty in bin widths
+  (`env_uncertainty`) and, in the printout and `report$uncertainty`, how
+  much more gently records in varied surroundings are thinned; the help
+  shows how to compare PCA settings with
+  [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md).
+- [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md)
+  and
+  [`plot_target_group()`](https://kkonowalik.github.io/preENM/reference/plot_target_group.md):
+  whether a target group was recorded where, when and how the focal
+  species was (Phillips et al. 2009), before it is used as background.
+- [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md):
+  PCAm explained mathematically, with the share of variance of the
+  consensus axis (`pc_share`, a warning below 50%) and
+  [`plot_ensemble_pca()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_pca.md).
+  [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md)
+  and
+  [`plot_ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_scenarios.md)
+  compare PCAm, median, mean and weighted ensembles on one sample of
+  cells (differences, rank correlation, suitable share, AUC at
+  independent points).
+- `temporal_validation(weight = )` and
+  [`age_slice_weights()`](https://kkonowalik.github.io/preENM/reference/age_slice_weights.md):
+  each climate slice of a record counts by the probability of the
+  record’s age falling in it, from a calendar age and its error or a
+  calibrated radiocarbon age.
+
+## preENM 2.44.0
+
+Review 1, batch 2: evaluation statistics (`dev/review_1_checklist.md`,
+items R38, R41, R42, R44).
+
+- `evaluate_models(boot_blocks = )`: a block (cluster) bootstrap. Give a
+  block size in km, or one block id per evaluation point (e.g.
+  `attr(spatial_folds(...), "block")`); whole blocks are resampled, so
+  nearby points, which are not independent, move together. A test with
+  every point duplicated ten times shows the block bootstrap recovering
+  the intervals of the original data while the point bootstrap shrinks
+  them about threefold. The printout says which bootstrap was used.
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  keeps the coordinates of the points for this.
+- `evaluate_models(data_type = )` and `evaluate_cv(data_type = )`:
+  `"background"` (default), `"absence"` or `"pseudo_absence"`. The
+  numbers do not change; the printout says what the metrics mean for
+  that kind of data (with background points MAE, bias and calibration
+  compare models on the same background, not absolute errors).
+- `evaluate_models(rank_by = "front")`: ranking by the Pareto front (and
+  bootstrap robustness) only, without the compromise distance; models of
+  one front share a rank.
+- [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md)
+  gains `points`, `value` and `transfer_km`: next to the autocorrelation
+  range of the predictors it reports the scale over which the records
+  are more clustered than random points in the same area (a
+  pair-correlation comparison with an envelope of random sets), or the
+  variogram range of a column such as model residuals, and the intended
+  transfer distance, and suggests the largest. Without them the result
+  is unchanged.
+
+## preENM 2.43.3
+
+Review 1, item R71: the gaps found by the function audit are filled.
+
+- Every method’s help now says whether it is an established method, an
+  adaptation or a preENM method, what it assumes and where it can
+  mislead, and what to vary to test it. New references (all checked
+  against Crossref) for the metrics (Hanley & McNeil 1982; Fielding &
+  Bell 1997; Lobo et al. 2008; Allouche et al. 2006), cross-validation
+  (Roberts et al. 2017; Valavi et al. 2019), Pareto ranking (Deb et
+  al. 2002), selection limits (Hosmer & Lemeshow 2000; Landis & Koch
+  1977), thinning (Boria et al. 2014; Varela et al. 2014), the
+  accessible area (Barve et al. 2011), thresholds (Liu et al. 2005;
+  Pearson et al. 2007), radiocarbon calibration (Reimer et al. 2020),
+  hindcasting (Nogues-Bravo 2009), the anomaly method (Maraun & Widmann
+  2018), collinearity (Dormann et al. 2013), random predictors (Fourcade
+  et al. 2018) and the data sources (CHELSA, CHELSA-TraCE21k, Neotoma,
+  ESA WorldCover).
+- The default criteria of
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  stay AUC and MAE, the pair that agreed best with independent
+  verification in Konowalik & Nosol (2021); the help says it is a
+  default, not the best pair for every study. The default minimum values
+  of
+  [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
+  stay AUC \>= 0.8 and TSS \>= 0.6; the help and the printout call them
+  conventions and point to `min_metrics` to change them.
+
+## preENM 2.43.2
+
+Batch 1 of the first methodological review
+(`dev/review_1_checklist.md`): corrections and clearer statements of
+what each method assumes.
+
+- [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md)
+  and
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md):
+  when fewer than three spanning-tree links fall within `link_search`,
+  they now stop and list the longest links instead of silently using the
+  upper end of the search range as L. `link_fallback = "upper"` keeps
+  the old behaviour explicitly; the result records where L came from
+  (`L_source`: data, user or fallback) and every printout marks a
+  fallback. The help and the README say that L is a connectivity
+  threshold derived from the records, not a dispersal distance, and
+  present the M methods as alternative hypotheses.
+- BIO15 is documented in the form of O’Donnell & Ignizio (2012, eq. 16),
+  SD(P) / (1 + mean P), which the implementation already computed (as
+  the CV of P + 1); Kira’s warmth and coldness indices in Kira’s (1991)
+  form, the coldness index negative as Kira defined it. New tests check
+  all three against the published equations.
+- “Rule of thumb” is replaced everywhere by “preENM default, not from
+  the literature”.
+- New paragraphs in the help (and the README where it applies) on what
+  each result does and does not show: environmental thinning keeps the
+  records’ observed environmental coverage, not the niche; variable sets
+  pass collinearity limits but are not independent, the VIF is
+  rank-based per data set and region, and gradient stability describes
+  the data, not the species; background methods represent different
+  reference distributions; background coverage is not model convergence;
+  nested models can remove real regional limits; environmental novelty
+  is not prediction uncertainty, and the ensemble spread is model
+  disagreement; MAEbal does not turn background into absences; grid
+  locations are a proxy for IUCN locations; the null hypothesis of
+  [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md);
+  uncertainty of fossil records; coordinate uncertainty versus grain;
+  VPD and Hargreaves-Samani PET as approximations; soil layers are
+  continuous and depth intervals are not merged.
+- `dev/function_audit.md`: every exported function classified as an
+  established, adapted, new or utility method, with the gaps in its
+  references, stated limits and sensitivity advice.
+
+## preENM 2.43.1
+
+- README reorganised as a numbered manual in workflow order: every
+  section and subsection has its own number (e.g. 4.3, 17.5), the
+  overview table lists each once with its stage (records, area,
+  predictors, sampling bias, design checks, evaluation, validation,
+  maps, projections), and all cross-references were renumbered.
+  Evaluation now comes before cross-validation, calibration, Boyce and
+  response curves form their own section, and the final sample-size
+  checks move to the end of the preparation steps.
+- New description and package title, covering preparation, diagnostics
+  and evaluation rather than data preparation alone.
+
+## preENM 2.43.0
+
+Soil predictors (Roe et al. 2022, *Journal of Biogeography* 49, 753-766;
+Poggio et al. 2021, *SOIL* 7, 217-240):
+
+- [`download_soilgrids()`](https://kkonowalik.github.io/preENM/reference/download_soilgrids.md):
+  SoilGrids 2.0 layers (pH, organic carbon, nitrogen, CEC, clay, sand,
+  silt; bulk density, coarse fragments and organic carbon density on
+  request) for a region only, at any of the six depth intervals (top 5
+  cm by default) and as the mean, median, 5% or 95% quantile or
+  uncertainty. Values are converted to conventional units, the C:N ratio
+  is added, and the depth to bedrock comes from SoilGrids 2017. With
+  `template` the layers are warped onto the climate grid by averaging.
+  The server is checked first; failed layers give a warning and are
+  fetched again on the next run.
+- The layers form the `soil` group of
+  `climate_index_names(table = TRUE)` (`source = "soilgrids"`);
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  points to
+  [`download_soilgrids()`](https://kkonowalik.github.io/preENM/reference/download_soilgrids.md)
+  when asked for them.
+
+## preENM 2.42.0
+
+Three additions to the predictor layer (Booth 2022, *Austral Ecology*
+47, 1506-1514; Schwager & Berg 2021, *Basic and Applied Ecology* 54,
+1-13; Rodriguez-Rey & Jimenez-Valverde 2024, *Ecological Informatics*
+79, 102387):
+
+- [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md):
+  terrain predictors from an elevation raster: slope, northness and
+  eastness (0 on flat ground), Riley’s ruggedness index, topographic
+  position at user-chosen radii in cells or km (`tpi_<r>`), its
+  scale-free form DEV (`dev_<r>`), the topographic wetness index with
+  its own D8 flow accumulation (upslope area from true cell areas, so
+  correct on longitude/latitude grids) and McCune & Keon’s heat load
+  index with each cell’s latitude and aspect folded by hemisphere. They
+  form the `terrain` group of `climate_index_names(table = TRUE)`.
+- Composite bioclimatic variables flagged: bio8, bio9, bio18 and bio19
+  combine temperature and precipitation over a quarter that switches
+  between neighbouring cells, which creates artefacts in some regions
+  (Booth 2022); `sri` and `synchronicity` share the problem.
+  `climate_index_names(table = TRUE)` gains `flag` and `source` columns;
+  [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md)
+  leaves the flagged variables out unless `flagged = TRUE` and explains
+  why;
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  warns when a top-ranked set contains one.
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  now also computes bio1-bio19 and four smooth substitutes, `t_wet`,
+  `t_dry`, `p_warm` and `p_cold`, which weight every month by how wet,
+  dry, warm or cold it is instead of choosing a quarter. By default
+  (`"all"`) it computes the unflagged indices.
+- [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md):
+  samples two or more climate products at the records and across M and
+  reports per variable Lin’s concordance (graded after McBride 2005),
+  Pearson and Spearman correlation, the offset and RMSE, the overlapping
+  index of the distributions, the range covered, the Mantel correlation
+  of the collinearity structure and the geographic pattern of
+  disagreement.
+  [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md)
+  draws a summary, a map of the standardised difference with the records
+  and the largest disagreements marked, a scatter against the reference
+  and the distributions;
+  [`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md)
+  writes the tables.
+
+## preENM 2.41.0
+
+Acting on a truncated niche (Chevalier et al. 2021, *Ecological
+Applications* 31, e02427; Goicolea et al. 2025, *Ecography* e07328;
+Rousseau & Betts 2022, *Ecography* e06060; Liu et al. 2022, *Ecology*
+103, e3719; Nguyen & Leung 2022, *Global Ecology and Biogeography* 31,
+1051-1065):
+
+- [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md):
+  from a
+  [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+  result, the records, layers reaching beyond M and M itself, finds for
+  each truncated end the missing conditions (a band beyond M’s limit
+  with the other variables in the records’ range), proposes an extension
+  of M towards them and reports how much larger it is, finds donor
+  regions where they occur farther away, and advises per end: extend M
+  when the conditions are adjacent, integrate donor regions when they
+  are not, accept the truncation when they occur nowhere in the layers.
+  It also prepares the parent (whole range, coarser) and child (M)
+  datasets of a spatially nested model.
+- [`plot_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/plot_truncation_remedy.md)
+  maps M, the extension and the donor regions;
+  [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md)
+  writes the parent and child records, the extents and a README of the
+  nested workflow.
+- [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+  and
+  [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md)
+  point to each other and to
+  [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md).
+
+## preENM 2.40.0
+
+- [`m_simulate()`](https://kkonowalik.github.io/preENM/reference/m_simulate.md)
+  gains `past`, `periods` and `span_ka`: the “changing framework” of
+  Machado-Stredel et al. (2021), a glacial cycle of climatic scenarios
+  interpolated between the present and a glacial climate (5, 10, 5 and
+  10 thousand years by default), with extinction where a scenario is
+  unsuitable and dispersal over cells that had values only in the past
+  (land bridges); M is the accessed cells with values today, and the
+  report counts the others and the replicates in which the species went
+  extinct. Without `past` the simulation is unchanged.
+- `sample_background(method = "aggregation")`: the aggregation
+  background of Xu et al. (2024, *Ecological Informatics* 81, 102604),
+  which weights cells by the kernel density of the presences in
+  environmental space, each presence weighted by the inverse of its
+  geographic distance (`aggregation_k`, `aggregation_r_km`;
+  `aggregation_k = 0` gives their similarity background). Uses the
+  existing `presences` argument.
+- [`m_simulate()`](https://kkonowalik.github.io/preENM/reference/m_simulate.md)
+  and raster barriers on another grid: fixed the grid comparison
+  (`terra::compareGeom(stopOnError = FALSE)`).
+
+## preENM 2.39.0
+
+The calibration area beyond geometry (Machado-Stredel et al. 2021,
+*Frontiers of Biogeography* 13, e48814; Rotllan-Puig & Traveset 2021,
+*Ecological Modelling* 439, 109353; Jimenez & Soberon 2022, *Ecological
+Modelling* 464, 109823; Luna et al. 2024, *Biodiversity Informatics* 18,
+43-55):
+
+- [`m_simulate()`](https://kkonowalik.github.io/preENM/reference/m_simulate.md):
+  M by simulated dispersal from the records (stable-climate version of
+  Machado-Stredel et al.): a niche ellipsoid on the first principal
+  components, starting populations from random halves of the records,
+  dispersal with a normal kernel over `n_events`, colonisation of
+  suitable cells only, barriers that cannot be crossed, and the cells
+  accessed most often as M; the cells of all records are always added
+  and reported. Large grids are aggregated on disk.
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. Also
+  available as `delimit_m(method = "simulation", env = )`, so
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md)
+  compares it with the geometric methods.
+- [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md):
+  circles growing around the centre of the records in steps of records
+  included (MinBAR), and the first extent from which the available
+  environment no longer changes (consecutive extents not distinguishable
+  by a Kolmogorov-Smirnov test), without fitting models.
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+- [`m_availability()`](https://kkonowalik.github.io/preENM/reference/m_availability.md)
+  and
+  [`plot_m_availability()`](https://kkonowalik.github.io/preENM/reference/plot_m_availability.md):
+  per predictor, how much of the records’ range M offers evenly and how
+  much thinly, with gaps and evenness, flagging variables for which M
+  gives a distorted view of availability; `m_report(env = )` attaches
+  it.
+- The documentation and README recommend
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md)
+  as the default practice for choosing M.
+
+## preENM 2.38.0
+
+Bias-correction decision support (Lamboley & Fourcade 2024, *Journal of
+Biogeography* 51, 1783-1794; Ten Caten & Dallas 2023, *Ecosphere* 14,
+e4703; Inman et al. 2021, *Ecosphere* 12, e03422; Baker et al. 2024,
+*Diversity and Distributions* 30, e13802):
+
+- [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md):
+  applies a grid of corrections (no thinning, one record per cell,
+  spatial filtering at several distances, environmental thinning at
+  several bin widths; background strategies and sizes) and reports how
+  each changes the data, without fitting a model: records kept, coverage
+  of the environmental bins of M and of the records’ own bins, the
+  coverage of random subsets of the same size (is thinning better than
+  random removal?), Clark-Evans ratio, range kept and gaps to the limits
+  of M (as
+  [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)),
+  shift from the uncorrected records, and for backgrounds their
+  coverage, shift from uniform and overlap with the records. The
+  printout names the choices that change the design most and least, and
+  the thinning designs that leave the niche intact.
+- [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md):
+  the designs on any two of these measures.
+- Internal: the environmental binning of
+  [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md)
+  is shared with
+  [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md).
+
+## preENM 2.37.0
+
+Target-group background, background sufficiency and adaptive M (Barber
+et al. 2021, *Diversity and Distributions* 28, 128-141; Balej et
+al. 2025, *Ecography* e08202; Whitford et al. 2024, *Ecological
+Modelling* 488, 110604; Rausell-Moreno et al. 2025, *Ecological
+Modelling* 507, 111177; Barbosa 2026, *Biodiversity Informatics* 20,
+81-88):
+
+- `sample_background(method = "target_group")`: background weighted by
+  the records of a target group (`target`: records or a raster of
+  counts), per cell (`target_bandwidth_km = 0`, the classic target-group
+  background) or smoothed by a Gaussian kernel (TGOB+ of Balej et al.);
+  with `target_observer` and `presences`, each observer’s normalised
+  density weighted by their share of the focal species’ records
+  (PW-OOA); `target_stratify = TRUE` combines it with the environmental
+  bins of `"enveffort"`. Densities are computed only at a random pool of
+  cells, so global layers stay within memory.
+- [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md):
+  the GBIF SQL download of a genus, family or other group without the
+  focal species, record by record (with `recordedBy`) or counted per
+  cell; run with
+  [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md).
+- [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md):
+  draws the background (any method) at an increasing series of `n` and
+  returns the saturation curve of the coverage of the environmental
+  space of M (bins and area) and of the largest Kolmogorov-Smirnov
+  distance of the marginal distributions; the printout recommends the
+  `n` at which coverage saturates and says whether the curve saturated
+  within the range tested.
+  [`plot_background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.md).
+- `delimit_m(method = "adaptive")`: spatially adaptive buffers for
+  unevenly surveyed areas (Barbosa’s cluster mean distance), with
+  `adaptive_mult`, `adaptive_weight` and `adaptive_min_km`.
+
+## preENM 2.36.0
+
+Preparing data for integrated species distribution models (Zulian et al.
+2021, *Diversity and Distributions* 27, 2498-2509; Morera-Pujol et al.
+2023, *Ecography* e06451; Mostert et al. 2025, *Ecology and Evolution*
+15, e71029; Gueguen et al. 2026, *Ecography* e08588; Makinen et
+al. 2026, *Diversity and Distributions* e70157):
+
+- [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md)
+  gains `data_type` (per source: `"presence_only"`,
+  `"presence_absence"`, `"abundance"` or a label of your own) and
+  `response`; the new columns `data_type` and `response` are read from
+  `occurrenceStatus`, `present`, `individualCount` or a named column.
+  Presence-only records with status `ABSENT` are reported.
+- [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  accepts a list of settings named by data type (and `default`),
+  filtering each type with its own tests and thresholds. Absences are
+  exempt from the presence-plausibility tests (range, isolation, climate
+  limits) and are not duplicates of presences at the same place.
+- [`filter_report()`](https://kkonowalik.github.io/preENM/reference/filter_report.md)
+  gives one column per data type,
+  [`record_fate()`](https://kkonowalik.github.io/preENM/reference/record_fate.md)
+  the data type and response, the printout a summary per type, and
+  [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md)
+  the removals per type.
+- [`export_integrated()`](https://kkonowalik.github.io/preENM/reference/export_integrated.md):
+  one dataset per data type (or source) in the input structure of intSDM
+  (`$addStructured()` arguments), PointedSDMs (`sf` datasets with
+  `present` / `counts`, and the matching `startISDM()` arguments) or
+  biomod2 (`BIOMOD_FormatingData()` arguments with `data.type`), without
+  depending on those packages; warns about presence-absence data without
+  absences, extreme prevalence and small datasets.
+  [`write_integrated()`](https://kkonowalik.github.io/preENM/reference/write_integrated.md)
+  writes them to CSV.
+
+## preENM 2.35.0
+
+Propagating coordinate uncertainty (Gabor et al. 2023, *Ecography*
+e06358; Wu et al. 2026, *Environmental Modelling & Software* 204,
+107096):
+
+- [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md):
+  `n` replicate datasets in which every record is moved to a random
+  point within its own uncertainty circle (uniform over its area),
+  optionally only inside M, on land and in cells with values in every
+  layer; records with an uncertainty of 0 do not move, records without
+  one stay fixed or get `na_uncertainty`. Reports how much the
+  environment at each record changes across the replicates, relative to
+  the niche breadth (the scale of
+  [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md)),
+  and says whether propagating is worth the extra model runs.
+  `propagate = "variable"` moves only records whose environment varies
+  within the radius. With
+  [`plot_jitter()`](https://kkonowalik.github.io/preENM/reference/plot_jitter.md)
+  and
+  [`write_jitter()`](https://kkonowalik.github.io/preENM/reference/write_jitter.md).
+- [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md):
+  from one prediction per replicate, the per-cell mean, standard
+  deviation and coefficient of variation due to coordinate error alone,
+  computed as the disagreement layer of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  and optionally compared with it;
+  [`plot_coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.md).
+- [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md)
+  adds `unc_action`: `"keep"` (uniform environment), `"propagate"` (it
+  varies) or `"drop"` (radius above `max_radius_km`).
+
+## preENM 2.34.0
+
+Taxonomic name matching (Fuehrding-Potschkat et al. 2022, *Ecology and
+Evolution* 12, e9168; Van Eupen et al. 2021, *Ecological Modelling* 444,
+109453; Lipinski 2026, *Conservation* 6, 40):
+
+- [`match_names()`](https://kkonowalik.github.io/preENM/reference/match_names.md):
+  resolves the scientific names of occurrence records against GBIF
+  (rgbif), a ChecklistBank dataset (by default the Catalogue of Life) or
+  a local Darwin Core table (e.g. the World Flora Online backbone,
+  without internet). Adds the matched and accepted name, the accepted
+  species, rank, status, match type (exact, fuzzy, higher rank, none),
+  confidence and flags for synonyms, hybrids, aggregates, higher-rank
+  and fuzzy matches. Each distinct name is looked up once; results are
+  cached for the session and optionally in a file.
+- Three name tests run first in
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md):
+  `name_unmatched` (not resolved, or only above the genus; optionally
+  fuzzy matches and low confidence), `name_synonym_conflict` (resolves
+  to an accepted name other than `target_taxon`; hybrid names) and
+  `rank_conflict` (identified only to a coarser rank than `target_rank`,
+  an infraspecific taxon out of scope, or optionally an aggregate). New
+  settings: `target_taxon`, `target_rank`, `infraspecific_include`,
+  `infraspecific_exclude`, `aggregates_in_scope`, `hybrids_in_scope`,
+  `accept_fuzzy`, `min_name_confidence`. Without the columns of
+  [`match_names()`](https://kkonowalik.github.io/preENM/reference/match_names.md)
+  the tests are skipped and reported as such.
+- [`record_fate()`](https://kkonowalik.github.io/preENM/reference/record_fate.md)
+  shows the queried and accepted name, match type and rank.
+- jsonlite added to Suggests (for ChecklistBank).
+
+## preENM 2.33.0
+
+- [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md):
+  new `truncate` option computes D, I and breadth from densities set to
+  0 outside the occupied envelope (`marginal_records`), as ecospat does
+  with `th.sp`; the tests use the same choice. It is off by default: in
+  simulations with known overlap it lowered D in every case (true D 0.5
+  estimated as 0.40 instead of 0.48 with 200 records per group) and only
+  brought fully separate niches from 0.007 to exactly 0.
+- [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md):
+  `limits = "available"` (default, all available environments),
+  `"niches"` (zoom to the occupied envelopes of the pair) or
+  `c(xmin, xmax, ymin, ymax)`, with a `margin` around the automatic
+  windows.
+
+## preENM 2.32.0
+
+Grain sensitivity (Henderson et al. 2023, *Forest Ecology and
+Management* 529, 120741; Brambilla et al. 2023, *Ecology* 105, e4224;
+Ferrer-Ferrando et al. 2025, *Ecography* e07766):
+
+- [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md):
+  aggregates the predictor layers to a series of coarser grains, on disk
+  with GDAL and one grain at a time, and repeats cell thinning,
+  environmental thinning, the coordinate-uncertainty check and the
+  variable selection at each. It reports the records kept, the share of
+  records too uncertain for the grain, the collinear pairs and the
+  change of Spearman rho, the selected variable set and its Jaccard
+  agreement with the finest grain, and says up to which grain the
+  selected set stays the same. Ties for the top rank are flagged, with
+  the agreement of all passing sets as the safer measure there.
+- [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md)
+  and
+  [`write_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/write_grain_sensitivity.md).
+
+## preENM 2.31.1
+
+- [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md)
+  uses the ColorBrewer diverging palette RdYlBu: the niche of the first
+  group only in blue, of the second only in red, the shared niche in
+  yellow, and the legend in that order.
+
+## preENM 2.31.0
+
+Niche overlap between groups (Broennimann et al. 2012, *Global Ecology
+and Biogeography* 21, 481-497; Warren et al. 2008, *Evolution* 62,
+2868-2883; Warren et al. 2021, *Ecography* 44, 504-511; Rodder and
+Engler 2011, *Global Ecology and Biogeography* 20, 915-927; Guisan et
+al. 2014, *Trends in Ecology & Evolution* 29, 260-269; Lo Parrino et
+al. 2023, *Ecography* e06432):
+
+- [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md):
+  two or more groups of records (a grouping column, e.g. lineages or
+  cytotypes, or a named list) in a shared PCA (or raw) environmental
+  space built from their pooled backgrounds; kernel densities of records
+  and environments; Schoener’s D and the corrected Hellinger I, graded
+  with the classes of Rodder and Engler; Levins’ breadth; expansion,
+  stability and unfilling; equivalency and similarity tests (in both
+  directions) with null distributions, p-values and standardised effect
+  sizes; with `predictions`, D, I and rank correlation of model
+  predictions in geographic space.
+- [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md):
+  the same over a grid of choices (background, space, thinning, grid
+  size), saying whether each verdict holds in every scenario or which
+  choice changes it.
+- [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md):
+  the niches of a pair in the shared space with the available
+  environments;
+  [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md):
+  overlap of suitability rasters (ENMTools).
+
+Ignorance maps (requested):
+
+- [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md):
+  the number of synonyms and of subspecies and varieties of each species
+  in World Flora Online (WorldFlora package, now in Suggests) or another
+  Darwin Core backbone, as a reliability weight for
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md);
+  a rule of thumb, not a published weighting.
+- `record_ignorance(env = )`: empty cells interpolated with the
+  spatio-environmental distance of Tessarolo et al. (2021); cells with
+  records of the focal species carry half of the weight, as in their
+  method.
+
+## preENM 2.30.0
+
+Range metrics for conservation assessment (Curd et al. 2023, *Global
+Change Biology* 29, 631-647; Dauby et al. 2017, *Ecology and Evolution*
+7, 11292-11303; Omar and Elgamal 2021, *Kew Bulletin* 76, 477-496;
+Auffret et al. 2024, *Diversity and Distributions* 30, e13834):
+
+- [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md):
+  from binary maps, or continuous maps with the result of
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
+  under every threshold rule: suitable area, extent of occurrence
+  (minimum convex polygon), area of occupancy on the IUCN 2 x 2 km grid
+  and the number of locations on a grid of the size of one threat (both
+  in an equal-area projection, with the grid placed to give the fewest
+  cells, as in ConR), and the landscape structure of the range: number
+  and sizes of patches, largest patch index, edge density, distance to
+  the nearest patch and mean suitability per patch. With several
+  projections, the change of every metric from the baseline. The
+  printout says when the threshold rule changes the Red List threshold
+  met (the category would then depend on the rule), notes that projected
+  changes are uncertain in both directions (Auffret et al. 2024) and
+  that the suitable area is larger than the occupied area;
+  `occupied = TRUE` keeps only the patches with records.
+- [`plot_range_metrics()`](https://kkonowalik.github.io/preENM/reference/plot_range_metrics.md):
+  a metric under each rule with the criterion-B thresholds;
+  [`write_range_metrics()`](https://kkonowalik.github.io/preENM/reference/write_range_metrics.md)
+  writes the tables and the plot.
+
+Requested additions:
+
+- The scale check (0-1, 0-100, 0-1000) now also covers
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
+  [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md)
+  (pool divided like the data),
+  [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
+  and
+  [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md)
+  (thresholds given on the model’s scale divided alike).
+- [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md):
+  maps of biogeographical ignorance from occurrence records (e.g. a GBIF
+  download of the reference group), with the components of Tessarolo et
+  al. (2021): completeness of each cell’s inventory (from the species
+  accumulation curve), age of the records, optional taxonomic
+  reliability weights and the precision of the coordinates; the best
+  record of the focal species per cell, and interpolation of empty
+  cells.
+- [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md)
+  and the manual explain which response shapes are plausible for direct,
+  resource and indirect gradients and for a niche covered on one side
+  only, and that a curve should follow how much more often the species
+  occurs at a value than the value is available, not the distribution of
+  the raster.
+
+## preENM 2.29.0
+
+Plausibility of response curves (Fiorentino et al. 2025, *Ecological
+Modelling* 508, 111207; Chollet Ramampiandra et al. 2023, *Ecological
+Modelling* 481, 110353; Allyn et al. 2025, *Diversity and Distributions*
+31, e70036; Yau et al. 2026, *Ecological Informatics* 99, 104008;
+Broussin et al. 2024, *Ecological Modelling* 498, 110865):
+
+- [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md):
+  for the response curves exported by any modelling software (or binned
+  from raw predictions), per variable, model and run: the shape
+  (increasing, decreasing, unimodal, U-shaped, irregular, flat), the
+  number of turning points, a wiggliness measure, the optimum and its
+  position in the calibrated range, and whether the curve is still
+  rising at an edge of that range. With records (and background) it says
+  whether each curve follows the records along the gradient; with a
+  projection, how much of it lies beyond a rising edge. For binned
+  curves, reversals within the sampling noise of the bins are not
+  counted. The printout names the implausible curves first.
+- [`plot_response_check()`](https://kkonowalik.github.io/preENM/reference/plot_response_check.md):
+  the curves with their shapes, the calibrated range and the density of
+  records beneath; `file` saves it.
+
+## preENM 2.28.0
+
+Projection uncertainty and maps of ignorance (Wilson et al. 2024,
+*Ecological Informatics* 80, 102537; Tessarolo et al. 2021, *Ecography*
+44, 1743-1755):
+
+- [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md):
+  splits, in every cell, the variance of a set of projections among
+  factors such as GCM, scenario, algorithm and run (an analysis of
+  variance with the factors as main effects; interactions and residual
+  as the rest). Returns a share map per factor, the total variance and
+  the dominant source of each cell, and the shares pooled over the area
+  and an optional `region`, each cell weighted by its variance. Warns
+  when the design is unbalanced (shares then depend on the order of the
+  factors) and notes that the share of scenarios depends on which
+  scenarios were chosen. Rasters are processed block by block on disk.
+- [`plot_partition()`](https://kkonowalik.github.io/preENM/reference/plot_partition.md):
+  the dominant-source map next to a stacked bar of the pooled shares;
+  `file` saves it.
+- [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md):
+  turns a recording-effort raster (e.g. from
+  [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md))
+  into a score of biogeographical ignorance from 0 (well recorded) to 1
+  (nothing recorded), with the half-ignorance, log-normalised or
+  normalised algorithms of Ruete (2015), optionally from records per
+  species and with effort counting within a radius. With a suitability
+  raster it adds the suitability where ignorance is low and a joint map
+  (suitable or not, known or ignorant).
+  [`plot_ignorance()`](https://kkonowalik.github.io/preENM/reference/plot_ignorance.md)
+  draws both.
+
+Prediction scales and ensembles:
+
+- Algorithms write predictions on different scales (0-1, 0-100, 0-1000).
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md),
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
+  [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md),
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  and
+  [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)
+  now recognise the scale of each model from its largest value and, with
+  `rescale = TRUE` (default), divide models on 0-100 or 0-1000 by 100 or
+  1000, with a message naming them; `rescale = FALSE` keeps the values
+  and warns. Unrecognised scales (negative values or above 1000,
+  e.g. raw Maxent output) are left as they are, with a warning. Before,
+  only a pooled warning about values outside 0-1 was given.
+- [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  now uses PCAm by default (the median of the models closest to their
+  common trend; Zhu et al. 2021); with fewer than three models it falls
+  back to the median, with a message. **Results of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  with the default method change.**
+- The figures of the manual (README) are no longer built into the
+  package, which kept the installed size above 5 MB; they stay on
+  GitHub.
+
+## preENM 2.27.1
+
+The manual is reordered to follow the workflow:
+
+- “How the selection works” is now section 18, before the full workflow
+  (now section 19), which uses it.
+- The subsections of the full workflow follow its steps: auditing the
+  folds, fossil (temporal) validation, plotting, ensembles, and
+  thresholds (moved from section 14, as a binary map is usually made
+  from the final ensemble; a new step 8 says so).
+- The overview table follows the order of the manual, and every internal
+  link is checked (one link to “Choosing which metrics to compare” was
+  broken).
+- A test of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  compared file paths literally and failed on macOS, where temporary
+  files lie under `/private/var`; it now compares normalised paths.
+
+## preENM 2.27.0
+
+Ensembles and the disagreement between models (Zhu et al. 2021,
+*Ecological Modelling* 448, 109502):
+
+- [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md):
+  combines the prediction rasters of the selected models
+  ([`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md))
+  or of the Pareto front
+  ([`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md));
+  dominated or unselected models are left out. Methods: median
+  (default), unweighted mean, PCAm (the median of the half of the models
+  closest to the first principal component of the predictions,
+  recommended by Zhu et al.) and the mean weighted by the compromise
+  score of the evaluation. The help page explains why the weighted mean
+  is not the default. Returns the ensemble with the standard deviation
+  and coefficient of variation between models per cell; the printout
+  says how much and where the models disagree (by level of the ensemble
+  prediction, the area above levels of disagreement, the model that
+  departs most). Rasters are read from files or folders and combined
+  block by block; large stacks keep every intermediate layer on disk.
+- [`plot_ensemble()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble.md):
+  the ensemble and the disagreement side by side; `file` saves it.
+
+## preENM 2.26.1
+
+Completing the audit against Table 1 of Stock et al. (2023):
+
+- [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md)
+  gains `time`: the share of training records dated after the earliest
+  test record, per fold. For a model to be projected forward in time,
+  folds should be ordered in time; for a model of one period it does not
+  matter, so it is reported, not called leakage. `evaluate_cv(time = )`
+  passes a column of dates or years to the audit.
+- `fold_report(env = )` names predictors that look like coordinates or
+  time (`lon`, `lat`, `x`, `y`, `year`, `doy`, …), which let a model
+  learn where and when records were made rather than the response to the
+  environment. Only the names are checked.
+- [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md)
+  and the manual say that, when models are cross-validated, the test
+  should be run on the training records of each fold: selecting
+  predictors on all records is feature selection on the response before
+  cross-validation, a form of data leakage.
+- The year of Yoo and Koo is 2025 (*Cartography and Geographic
+  Information Science* 52, 596-609), not 2024.
+
+## preENM 2.26.0
+
+Auditing cross-validation folds (Stock et al. 2023, *Nature Ecology &
+Evolution* 7, 1743-1745; Yoo and Koo 2025; Koldasbayeva and Zaytsev
+2025; Hijmans 2012, *Ecology* 93, 679-688):
+
+- [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md):
+  checks a fold assignment for leakage (records with the same
+  coordinates, or in the same raster cell, in more than one fold) and
+  reports per fold the numbers of training and testing records, the
+  distance from test to nearest training records against the block size
+  and the spacing of the records, the overlap of the predictor
+  distributions between training and testing, the share of test records
+  outside the training range, and the spatial sorting bias. The printout
+  says plainly whether leakage was found and in which folds.
+- [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
+  gains `coords` (and `env`, `block_size`, `audit`): the folds are
+  audited alongside the metrics, the audit is printed with them, and a
+  warning is given when leakage is found. The metrics themselves do not
+  change.
+- [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md):
+  folds by k-means clustering in the environmental space of
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md),
+  as a complement to
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md).
+- [`spatial_sorting_bias()`](https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.md):
+  Hijmans’ SSB (mean distance from test presences to the nearest
+  training presence divided by that from test background) and a
+  background sample matched by pairwise distance, so that a corrected
+  evaluation can be run.
+- [`plot_folds()`](https://kkonowalik.github.io/preENM/reference/plot_folds.md):
+  map of the folds with the leaking records marked; `file` saves it.
+- Distances are great-circle distances for longitude/latitude, computed
+  by nearest-neighbour search (fast for tens of thousands of records).
+- Internal: the PCA of
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md)
+  is now a shared helper; its results do not change.
+
+## preENM 2.25.0
+
+Smoothed Boyce index (Liu et al. 2024, *Ecography* 2025, e07218):
+
+- [`boyce_index()`](https://kkonowalik.github.io/preENM/reference/boyce_index.md)
+  gains `smooth`: besides the moving window (`"none"`, the default,
+  unchanged, so existing results do not change), the P/E curve can be
+  estimated by a penalised logistic regression spline (`"spline"`,
+  without extra packages), the thin plate spline of Liu et al. (`"gam"`,
+  needs mgcv, now in Suggests) or loess (`"loess"`). With few presences
+  the smoothed index is much less variable and not underestimated.
+- `n_boot` gives a bootstrap confidence interval of the index (presences
+  and background resampled separately) and, for smoothed curves, a band
+  around the P/E curve. With `n_boot > 0` or `details = TRUE` the result
+  is a `boyce_index` object with the P/E curve, the interval and a test
+  of a flat curve; the printout says in plain words how the frequency of
+  presences changes with the prediction, and warns when a smoothed curve
+  is not distinguishable from flat (its index can then be anywhere
+  between -1 and 1) and when the moving window has fewer than 50
+  presences.
+- [`plot_boyce()`](https://kkonowalik.github.io/preENM/reference/plot_boyce.md):
+  the P/E curve with its bootstrap band; `file` saves it.
+- `Boyce_smooth`: optional metric for
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
+  and
+  [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md)
+  (`metrics = "Boyce_smooth"` or a criterion), next to the moving-window
+  `Boyce`.
+- Why the default stays: in simulated random models with 50 presences
+  the smoothed index was 0.9 or more in a third of the runs (the moving
+  window never), and good models often score exactly 1 and tie.
+
+## preENM 2.24.0
+
+Calibration diagnostics (Silva Filho et al. 2023, *Machine Learning*
+112, 3211-3260), completing the evaluation with discrimination,
+calibration and ranking:
+
+- [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md):
+  the reliability diagram of one model or of every model in an
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  table, with bins of equal width or equal count, the observed frequency
+  against the mean prediction of each bin and binomial (Clopper-Pearson)
+  intervals; plus the calibration slope and intercept with confidence
+  intervals. The printout says in plain words whether a model is over-
+  or under-confident and whether its predictions are too high or too low
+  on average, and says when the slope is not different from 0, so
+  calibration cannot be judged.
+- [`brier_decompose()`](https://kkonowalik.github.io/preENM/reference/brier_decompose.md):
+  the Brier score split into reliability, resolution and uncertainty,
+  with the two within-bin terms of Stephenson et al.
+  2008. that make the sum exact.
+        [`brier_score()`](https://kkonowalik.github.io/preENM/reference/brier_score.md):
+        the Brier score.
+- [`plot_calibration()`](https://kkonowalik.github.io/preENM/reference/plot_calibration.md):
+  the reliability diagram with the 1:1 line, one panel per model; `file`
+  saves it.
+- [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
+  and
+  [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md)
+  accept `calibration_slope`, `calibration_intercept` and `brier` as
+  optional metrics, computed when named in `criteria` or in `metrics`
+  (e.g. `metrics = "brier"`), so they can be Pareto criteria.
+- New criterion direction `"one"` (closer to 1 is better), for the
+  calibration slope; also in
+  [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md),
+  `pareto_rank(one = )` and the plots (dotted reference line at 1).
+- The help pages note that with background instead of absences these
+  values compare models evaluated on the same background only
+  (Jimenez-Valverde 2025, 2026).
+
+## preENM 2.23.0
+
+Thresholds under several rules (Hellegers et al. 2025, *Diversity and
+Distributions* 31, e70019; Yu et al. 2024, *Ecology and Evolution* 14,
+e11208):
+
+- [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md):
+  the threshold of a continuous prediction under nine rules (maxSSS,
+  maxTSS, equal sensitivity and specificity, maxMCC, maxF, prevalence,
+  fixed sensitivity, p10 and the mutation point of the P/E curve found
+  by threshold regression, BTQR), with sensitivity, specificity, TSS,
+  MCC, F and the predicted-suitable share of each. Takes two vectors or
+  the table of
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  for several models at once; `rules` restricts the set. The printout
+  says how much the mapped range varies between the most and the least
+  inclusive rule.
+- [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md):
+  for a prediction raster, the number of rules that call each cell
+  suitable, and the area suitable under all rules, under most and under
+  at least one.
+- [`plot_thresholds()`](https://kkonowalik.github.io/preENM/reference/plot_thresholds.md):
+  the predicted-suitable share under each rule, or the map of the
+  agreement.
+
+## preENM 2.22.1
+
+- [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md):
+  the subtitle of the map is shorter and wrapped, so it fits in the
+  panel; shares below 1% in the legends get one decimal (e.g. 245 of
+  49501 records: 0.5%, not 0%).
+
+## preENM 2.22.0
+
+[`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md):
+
+- **Much less memory and time** with large rasters: values are read only
+  at the records and at random locations in the region, and whether a
+  record lies in the region is a point-in-polygon test. Before, the
+  region was rasterized onto the whole grid and every valid cell was
+  listed, which could fail with `std::bad_alloc` on global 30 arc-second
+  layers. In a test with 200 million cells: peak memory 9.3 GB -\> 0.6
+  GB, 67 s -\> 2 s, identical result.
+- **Graded advice**: small, moderate, large and very large gap
+  (`limits = c(0.1, 0.25, 0.5)`; two limits as before are still
+  accepted). Only the last limit is from Goicolea et al. (2025); the
+  printout says so.
+- **Automatic grid**: `n_bins = "auto"` (20 x 20, coarser with fewer
+  than about 1,200 records). The unfilling is also given for a coarser
+  and a finer grid, and the printout sums up the range over grids and
+  `min_records` (“19% to 36%: from a moderate to a large gap”).
+- The note on what a nested model adds now explains its main use,
+  regional projections (future conditions of the region that the species
+  occupies elsewhere), and its assumption (no strong local adaptation).
+- Figure for papers: no advice in the subtitle; legends with counts and
+  percentages; the region in ColorBrewer green on grey land, its outline
+  drawn above the records.
+
+## preENM 2.21.0
+
+[`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md)
+extended after its first use on a real circumpolar species:
+
+- **How serious is the gap?** A bootstrap 95% interval of `unfilling`
+  (`n_boot`) and a null comparison: the unfilling that a random sample
+  of the whole-range records of the size of the regional records would
+  leave (`n_null`), with SES and p-value. A large SES means the region
+  lacks conditions of the niche; a small one that the gap is about what
+  the number of regional records alone would leave.
+- **Robustness:** the unfilling for `min_records` = 1, 2, 3 and 5, with
+  a note when the advice changes (sparse, remote records can decide it).
+- [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md):
+  the whole-range records in unfilled niche cells, with coordinates, to
+  map and check them.
+- [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md)
+  (and [`predict()`](https://rdrr.io/r/stats/predict.html)): places new
+  points (the region under another climate, evaluation or fossil sites)
+  in the fitted niche space and grid, in seven categories (filled;
+  occupied elsewhere with the conditions available in the region or
+  absent from it; region only; available but unoccupied; unoccupied
+  inside the space; outside it), with the regional record density of
+  each point’s cell. With `predicted` it counts the misses per category,
+  i.e. whether a nested model could help. Unit guard: warns when points
+  land far beyond the whole range in the niche space or a variable’s
+  median is far from that of the records (e.g. Kelvin against degrees
+  Celsius).
+- `log_vars`: variables log-transformed before the PCA (`"auto"` for
+  bioclim precipitation amounts).
+- Per niche cell (`bins`): records, regional records, regional density
+  percentile and category; the advice text mentions the sensitivity to
+  sparse records and when a nested model helps.
+- [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md)
+  draws the niche space **and a map** of the whole-range records
+  coloured by their niche cell, with the region outlined
+  (`type = "both"`, `"pca"` or `"map"`).
+
+## preENM 2.20.0
+
+- [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md):
+  **`unfilling` and `not_available` now count cells of environmental
+  space, not records.** Each cell occupied by the species counts once,
+  however many records it holds. Before, they were shares of records,
+  which can never exceed the share of records outside the region: with a
+  well-sampled region (often 90% or more of the records) a large part of
+  the niche known from few records elsewhere hardly counted, and the
+  advice could wrongly say that a regional model is enough. The
+  record-based shares are still given (`unfilling_records`,
+  `not_available_records`) for comparison. New `min_records` (records a
+  cell needs to count) and `bins` (one row per niche cell).
+- [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md)
+  frames the niche cells without regional records in red, with their
+  number in the legend; regional records are drawn smaller so the
+  records below stay visible.
+- The printout explains why the per-variable shares are smaller than
+  those of the niche (single variables against combinations of
+  conditions).
+
+## preENM 2.19.0
+
+- **Every plotting function can save its figure**: `file = "fig.pdf"`
+  (PNG, JPEG, TIFF, SVG by extension), several files at once
+  (`c("fig.png", "fig.pdf")`), or a name without extension for PNG and
+  PDF; `width` and `height` in inches. Added to
+  [`plot_pareto()`](https://kkonowalik.github.io/preENM/reference/plot_pareto.md),
+  [`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md),
+  the [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods
+  of selections and evaluations (both panels),
+  [`plot_models()`](https://kkonowalik.github.io/preENM/reference/plot_models.md)
+  (static plots too),
+  [`plot_env_thinning()`](https://kkonowalik.github.io/preENM/reference/plot_env_thinning.md),
+  [`plot_m_area()`](https://kkonowalik.github.io/preENM/reference/plot_m_area.md),
+  [`plot_linking()`](https://kkonowalik.github.io/preENM/reference/plot_linking.md),
+  [`plot_niche_truncation()`](https://kkonowalik.github.io/preENM/reference/plot_niche_truncation.md),
+  [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md),
+  [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md),
+  [`plot_transfer_bias()`](https://kkonowalik.github.io/preENM/reference/plot_transfer_bias.md),
+  [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md);
+  [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md)
+  accepts several files.
+- [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md):
+  - reports records that lie outside the layers (they were left out
+    silently) and warns when all remaining records lie in the region:
+    the region then trivially contains their niche, and the advice is
+    now “cannot be judged” instead of “regional model sufficient”;
+  - `region_points`: a separate regional data set (e.g. a national
+    survey), compared with the records of the whole range and drawn as
+    crosses;
+  - `file` saves the plot directly;
+  - clearer printout (plain sentences, definitions at the end) and plot
+    (legend with the numbers of records, “whole-range records inside /
+    outside the region”).
+
+## preENM 2.18.0
+
+- [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md)
+  and
+  [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md):
+  for a widespread species modelled in one region (e.g. a country), how
+  much of its niche the region contains: `unfilling` (share of the
+  whole-range niche without regional records, as in Goicolea et
+  al. 2025, *Ecography* e07328), the share in conditions the region
+  lacks, per-variable coverage, and advice on whether a spatially nested
+  (hierarchical) model is needed. Manual section 10 explains nested
+  models and when to use them.
+- [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md):
+  `sizes` shows only some set sizes (e.g. `sizes = 2:3`), `n = "all"`
+  shows every passing set, and `file` saves the plot (PDF, PNG, SVG, …
+  by extension; height from the number of rows). The legend and subtitle
+  of the score card now say what the shading means: darker = better,
+  i.e. the lowest value where lower is better and the highest where
+  higher is better.
+- `write_variable_selection(format = )`: figures as PNG, PDF or both.
+
+## preENM 2.17.0
+
+How large is a design bias?
+[`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md)
+now measures how far the change predicted from the real records is from
+that of random points, and how much of it the design produces:
+
+- `ses`: standardised effect size, (observed - null mean) / null SD. Not
+  limited by the number of null models, unlike the p-value, so “just
+  outside” and “far outside” the null interval can be told apart, and
+  comparable between projections and metrics.
+- `design_share`: the part of the predicted change that random points
+  reproduce (1 = all of it; above 1 they predict more change than the
+  records; below 0 the opposite direction).
+- `prob_exceed`: probability that a model of the real records predicts a
+  change beyond that of a model of random points. `observed` can now be
+  a list of models of the real records (e.g. cross-validation runs),
+  whose variation then enters this probability.
+- A fourth verdict, **design-dominated**: outside the null interval, but
+  random points reproduce at least `dominance` (default half) of the
+  change, or more. **Changed:** such results were called “data-driven”
+  before; a prediction whose change random points reproduce (or exceed)
+  is not evidence about the species even when it differs from them.
+- [`plot_transfer_bias()`](https://kkonowalik.github.io/preENM/reference/plot_transfer_bias.md)
+  labels each projection with its SES and design share and colours the
+  point by the verdict; the printed summary explains each projection in
+  these terms.
+
+## preENM 2.16.0
+
+Design bias of projections, after Warren et al. (2021, *Methods in
+Ecology and Evolution* 12, 985-995) and Warren et al. (2026, *Ecography*
+e08559):
+
+- [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md)
+  asks whether a projected change (to another period, scenario or
+  region) is driven by the records or by the study design. It compares
+  the change predicted from the real records with the change predicted
+  by the same models fitted to random points, for the mean change of
+  suitability, the share of cells with falling suitability and the
+  change of suitable area, for the whole area and an optional region. It
+  returns a verdict per projection (design-driven, not distinguishable,
+  data-driven), a summary in plain words and maps of the mean and spread
+  of the change across the null models. The predictions can come from
+  any software (rasters or files), or from your own fitting function.
+  [`plot_transfer_bias()`](https://kkonowalik.github.io/preENM/reference/plot_transfer_bias.md)
+  draws the result.
+- [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md)
+  draws the random point sets: uniformly, in proportion to recording
+  effort (`method = "bias"`, the remedy of Warren et al. 2026 for the
+  inflated false positive rates of null models that ignore sampling
+  bias) or by moving and turning the real point pattern
+  (`method = "pattern"`), which keeps its clustering.
+- [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md)
+  is a check before modelling: per projection and variable, the share of
+  present conditions that disappear and the share of projected
+  conditions that are new (Williams et al. 2007), with the design bias
+  to expect.
+
+## preENM 2.15.0
+
+Variable selection
+([`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md),
+[`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)):
+
+- The printed selection leads with the result: the best sets of every
+  size, then a summary in plain words (“IN SHORT”), then the details
+  (clusters, filter counts, regions).
+  [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md)
+  returns the summary: the suggested set and its scores, close
+  alternatives, the sizes for which nothing passes and why, variables
+  shared by the good sets or never passing, correlations that change
+  between data sets, and the regions in which pairs are excluded only by
+  the regional screen.
+- `best_sets(vs, size = k)` no longer returns `NULL` when no set of that
+  size passes: it returns a table without rows and says at which filter
+  the sets were lost.
+- Masks for single data sets: `sample_environment(exclude = , keep = )`
+  leaves out cells (e.g. the ice sheet of a period) or restricts a data
+  set (e.g. to the land of a period), with polygons or rasters in any
+  CRS. `select_variables(skip_regions = )` leaves a region out of the
+  regional screen, in all data sets or in one (`"LGM | Scandes"`). Data
+  sets that look like past periods and have no mask give a warning,
+  because palaeoclimate layers usually have values under the ice and
+  over the sea (`options(preENM.past_warning = FALSE)` switches it off).
+- A misplaced argument such as `bounds = list(fix_scale = TRUE)` is now
+  reported instead of being ignored silently; `bounds` and `ratio_vars`
+  without anomalies give a note.
+- [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md)
+  draws a score card by default: the best sets as rows, the scores as
+  columns, shaded by how good each value is among the passing sets. The
+  scatter (`type = "scatter"`) labels the best sets with their rank and
+  gives the key below the plot, and chooses the two scores with the most
+  distinct values, so the points no longer fall on lines.
+- [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md)
+  shows the best sets of each size as rows of dots below the tree and
+  shades the clusters of collinear variables; several sets, e.g. your
+  own next to the best, can be given.
+- [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
+  also writes `_best_sets.csv`, `_summary.txt` and `_sets_scatter.png`.
+
+## preENM 2.14.0
+
+- Five new day-length indices in
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  (25 in total), all in the `light` group and computed from latitude and
+  the temperature season, without extra data: `daylength_end`
+  (photoperiod when the growing season ends), `daylength_gs` (mean day
+  length of the season), `daylight_gs` (hours of daylight in the
+  season), `daylength_max` (the longest day) and `days_to_solstice`
+  (days from the start of the season to the summer solstice, with the
+  start interpolated between monthly means).
+- `climate_index_names(table = TRUE)` and the index table of the manual
+  now give, for every index, its group, what it is useful for and its
+  source in the literature; indices defined here are marked “this
+  package”. The references of
+  [`?climate_indices`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  are complete for all indices.
+- [`download_chelsa_trace21k()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_trace21k.md),
+  [`trace21k_urls()`](https://kkonowalik.github.io/preENM/reference/trace21k_urls.md),
+  [`trace21k_time()`](https://kkonowalik.github.io/preENM/reference/trace21k_time.md):
+  CHELSA-TraCE21k (monthly layers and bioclimatic variables of any
+  century of the last 22,000 years), for a region only if wanted, so the
+  climate indices can be computed for the past.
+  [`monthly_files()`](https://kkonowalik.github.io/preENM/reference/monthly_files.md)
+  also finds months written without a leading zero.
+- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  reports the regions explicitly: the printed summary lists every region
+  of every data set with its cells, strongest correlation and pair;
+  [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md)
+  gives the same table for all variables or for a chosen set; sets carry
+  `regional_maxr` and `worst_region`, pairs `regional_driver`; regions
+  too small to be screened are listed as such.
+  [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
+  writes both tables.
+- `variable_relevance(null = "noise")`: the classic random variable
+  without spatial structure, as an option. The default is unchanged.
+- The manual (README) is reordered into the steps of a project:
+  installation, an overview table with links, the steps before
+  modelling, the steps after modelling. One index table instead of two,
+  generic examples (three periods instead of names from one study), new
+  figures.
+
+## preENM 2.13.0
+
+Are the selected predictors better than random variables? The
+elimination procedure of Konowalik (2022, Scientific Reports 12, 16443),
+before modelling and inside the models:
+
+- [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md):
+  a test that needs no model. For each layer, the Kolmogorov-Smirnov
+  distance between the values at the records and in the calibration area
+  is compared with the same distance for random layers with the same
+  spatial structure: smooth random surfaces with the layer’s
+  autocorrelation range (`null = "field"`) or the layer itself shifted
+  around the raster (`null = "shift"`, torus translation). White noise
+  is not used as the null, because any smooth layer beats it at
+  clustered records.
+- [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md):
+  random layers for any modelling software. Each has exactly the values
+  and empty cells of a real layer, arranged in smooth random patches of
+  the same size (`method = "field"`) or cell by cell
+  (`method = "shuffle"`, the classic random variable).
+- [`compare_to_random()`](https://kkonowalik.github.io/preENM/reference/compare_to_random.md):
+  summary of variable importance from models with random variables, over
+  algorithms and runs: the share of runs in which each predictor beats
+  the random variables, and `keep`, which drops a predictor only when
+  most algorithms do not support it.
+
+## preENM 2.12.0
+
+Six additions around the model, all working with any modelling software:
+
+- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md):
+  maps where a projection (period, scenario or region) leaves the
+  calibration conditions: ExDet novelty of single variables (`nt1`) and
+  of their combinations (`nt2`, Mahalanobis distance), mobility-oriented
+  parity (`mop`), the number of variables outside their range and the
+  most novel variable.
+- [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md):
+  significance of AUC, MAEbal or any metric against a null model in
+  which the presences are random locations, drawn uniformly or in
+  proportion to recording effort. With effort, a model that only
+  predicts where people record is no longer significant.
+- [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md):
+  a block size for
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md)
+  from the range of spatial autocorrelation of the predictors (empirical
+  semivariograms, median range over the layers), without further
+  packages.
+- [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md):
+  the number of records (as occupied cells) against the minimum numbers
+  of van Proosdij et al. (2016), records per predictor and records per
+  fold.
+- [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md):
+  labels records collected within, before or after the period of the
+  climate data.
+- [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md):
+  the ODMAP protocol (Zurell et al. 2020) with the entries on cleaning,
+  clipping (M), thinning, background, predictors, collinearity, novelty,
+  partitioning, performance and selection written from the objects of
+  your workflow; your own entries through `fields`; the rest left empty
+  to fill. Optionally written to CSV.
+
+## preENM 2.11.0
+
+Two new data-preparation checks and five more climate indices:
+
+- [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md):
+  judges coordinate uncertainty in environmental terms. For each record
+  it measures how much every predictor varies among the cells that the
+  uncertainty circle touches, relative to the breadth of the species’
+  niche on that predictor, and marks as usable (`unc_ok`) the records
+  whose true conditions cannot be far from the recorded ones. Imprecise
+  records on flat terrain are kept; precise-looking ones on steep
+  gradients can be dropped.
+- [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+  and
+  [`plot_niche_truncation()`](https://kkonowalik.github.io/preENM/reference/plot_niche_truncation.md):
+  before modelling, reports for each predictor whether the records are
+  still frequent where the conditions of the calibration area (M) end (a
+  truncated response), how far the records stay from the limits of M,
+  and which share of each projection (period, scenario or region) lies
+  beyond M and beyond the records. Truncated ends that a projection goes
+  beyond are flagged.
+- [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md):
+  Kira’s warmth and coldness indices (`kira_warmth`, `kira_coldness`),
+  extraterrestrial radiation over the year and over the growing season
+  (`ra`, `ra_gs`) and the day length at the start of the growing season
+  (`daylength_start`).
+- [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md):
+  lists the twenty indices, by group (`water`, `heat`, `cold`, `season`,
+  `light`), with `drop` to leave some out and `table = TRUE` for their
+  meaning and units. `indices` in
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  also accepts group names, e.g. `indices = c("cold", "gdd")`.
+- **Changed default:**
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  now computes all indices (before: the seven of version 2.9.0). For the
+  previous result use `indices = climate_index_names()[1:7]`.
+
+## preENM 2.10.0
+
+New climate indices and faster computation (results unchanged):
+
+- `climate_indices(indices = "all")` adds eight indices of limits shared
+  by many organisms: growing degree days (`gdd`, base `gdd_base`), frost
+  severity and duration (`cold_stress`, `frost_months`, below
+  `frost_threshold`), `continentality`, the Bagnouls-Gaussen dry season
+  (`dry_months`), the FAO length of the growing period (`lgp`), and the
+  Emberger and Ellenberg quotients. The default remains the seven
+  indices of 2.9.0.
+- Faster, with identical results:
+  - Pareto fronts
+    ([`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+    [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md),
+    [`pareto_rank()`](https://kkonowalik.github.io/preENM/reference/pareto_rank.md),
+    [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+    and their bootstraps): dominance is computed once in blocks instead
+    of once per point and per front (about 10 times faster for 300
+    models on two criteria).
+  - [`boyce_index()`](https://kkonowalik.github.io/preENM/reference/boyce_index.md):
+    windows counted by binary search on sorted values (about 14 times
+    faster with 100,000 background points), which also speeds up
+    bootstraps with `boot_metrics = "all"`.
+  - [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md):
+    nearest kept record found with a k-d tree
+    ([`dbscan::kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.html))
+    instead of a full distance matrix, and bins named in one vectorised
+    step (about 6 times faster for 30,000 records).
+  - [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md):
+    the novelty (MESS) of each candidate set is computed on the distinct
+    patterns of novel variables instead of on every sampled cell (about
+    20 times faster for that step with thousands of candidate sets).
+- Fixed: with `tol > 0`, three or more models could dominate each other
+  in a circle (each better than the next by more than `tol` on one
+  criterion), and the Pareto ranking then never finished. Such models
+  now share a front.
+
+## preENM 2.9.0
+
+Derived climate variables, generalised from the C3/C4 workflow:
+
+- [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md):
+  vapour pressure deficit, potential evapotranspiration
+  (Hargreaves-Samani, FAO-56), climatic moisture deficit, aridity index,
+  heat stress, summer rain index and heat-rain synchronicity from
+  monthly Tmax, Tmin, (Tmean) and precipitation; any CRS (latitude per
+  cell); written to files and resumable; temperature units checked
+  (Kelvin converted, values divided by 10 by mistake detected).
+- [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md):
+  CHELSA V2.1 monthly climatologies for the present or any future
+  period, GCM and scenario, optionally only for a region (read remotely
+  with GDAL, values, scale and offset kept exactly), resumable.
+  [`chelsa_monthly_urls()`](https://kkonowalik.github.io/preENM/reference/chelsa_monthly_urls.md)
+  finds the files on the CHELSA server.
+- [`monthly_files()`](https://kkonowalik.github.io/preENM/reference/monthly_files.md):
+  the 12 monthly files of a variable in a folder, in order, optionally
+  filtered by GCM, scenario or period.
+
+## preENM 2.8.0
+
+- [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
+  reports selected models that are far worse than the other selected
+  models on a criterion without a required value (e.g. a model with good
+  AUC and fossil AUC but much higher MAEbal) and suggests the
+  `max_metrics`/`min_metrics` to add (`attr(x, "outliers")`). Criteria
+  only decide the Pareto front and the ranking; models pass through the
+  required values.
+- Error bars in
+  [`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md),
+  [`plot_pareto()`](https://kkonowalik.github.io/preENM/reference/plot_pareto.md),
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
+  [`plot_models()`](https://kkonowalik.github.io/preENM/reference/plot_models.md):
+  drawn in a distinct colour (`bar_colour`, default red) so they no
+  longer blend with grid and reference lines; taken from the bootstrap
+  interval (`_lower`, `_upper`) or else +/- 1 SD (`_sd`) for any metric
+  on either axis; `error_bars = FALSE` hides them. The subtitle says
+  which kind each axis shows.
+- `evaluate_models(boot_metrics = "all")`: bootstrap intervals for every
+  metric (MAE, MAEbal, bias, TSS, Boyce), not only the criteria.
+
+## preENM 2.7.0
+
+- [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md):
+  **paired record bootstrap** (`n_boot`, `conf`, `seed`). The records
+  are resampled and the same resampled records are scored for every
+  model. Every metric gets a percentile interval, and the `compare`
+  metric (default: the first `combine` group) gets the gap to the best
+  model with a paired interval, `_p_best`, `_p_worse` and `_worse` (the
+  gap exceeds `margin`). Replicates in `attr(x, "bootstrap")`.
+- `select_models(max_metrics =)`: upper limits for “lower is better”
+  metrics, e.g. `c(MAEbal = 0.3)`, so one rule can require
+  discrimination and calibration. Shown in the printout and as dashed
+  lines in plots.
+- Documentation: the background strategies are presented as choices to
+  compare, not with a recommended winner.
+
+## preENM 2.6.0
+
+Improvements to model selection, prompted by a comparison with the
+*Dryas octopetala* algorithm selection:
+
+- [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md):
+  out-of-fold records are now **pooled across runs** (new `pool`,
+  default: pooled when no record is scored by more than one run of a
+  model). Before, the run values were averaged, so a few records in a
+  small fold weighed as much as many records in a large one; with
+  unevenly sized folds this lowered e.g. the deep fossil AUC by about
+  0.04. `pool = FALSE` gives the previous values. Per-record scores are
+  in `attr(x, "records")`.
+- New built-in metric **`MAEbal`**
+  ([`mae_balanced()`](https://kkonowalik.github.io/preENM/reference/mae_balanced.md)):
+  the MAE averaged over presences and background, independent of the
+  number of background points. A user metric with a built-in name now
+  replaces it (with a message) instead of being an error.
+- [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md):
+  `rule = "both"` (minimum values and Pareto front); documentation on
+  when the Pareto front is the right tool (best single models) and when
+  minimum values are (ensembles); `plot = interactive()` draws the
+  selection.
+- **Zoom**: `plot_selection(zoom = TRUE)` and `plot_pareto(zoom = TRUE)`
+  show the region of the best models (or given limits) and name the
+  models outside it; `plot(sel)` / `plot(evaluation)` draw the full view
+  and the zoom side by side. Selected models are drawn on top of the
+  others, bars are lighter in the zoom, and a `"zero"` metric (bias)
+  gets a reference line.
+- New
+  [`plot_models()`](https://kkonowalik.github.io/preENM/reference/plot_models.md):
+  any two or three metrics of a selection, evaluation or plain table;
+  static (`ggplot`) or interactive and 3-D (`plotly`, opens in the
+  viewer or browser, saved as one HTML file with `file`).
+- [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md):
+  models with missing predictions are evaluated on their own points
+  (also in the bootstrap); the printout lists models with fewer points.
+  Rows with an `NA` in one model should not be dropped.
+
+## preENM 2.5.0
+
+Environmental thinning and background strategies, generalised from the
+*Dryas octopetala* workflow and its background experiments:
+
+- [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md):
+  thins presence records in a PCA (or standardised) environmental space.
+  The bin width is not arbitrary: it is the median environmental
+  uncertainty of a record (the range of each axis within the record’s
+  positional accuracy, `radius_km`). One record per occupied bin is
+  kept, so density is evened out while every removed record has a kept
+  neighbour within one bin. Always kept: protected records (e.g. genetic
+  samples), the minimum and maximum of every layer, convex-hull vertices
+  of every pair of axes, and a geographic quota per equal-area block, so
+  the niche is not truncated environmentally or geographically.
+  Templates re-use the same space for subsets.
+  [`plot_env_thinning()`](https://kkonowalik.github.io/preENM/reference/plot_env_thinning.md),
+  [`write_env_thinning()`](https://kkonowalik.github.io/preENM/reference/write_env_thinning.md),
+  [`kept()`](https://kkonowalik.github.io/preENM/reference/kept.md)/[`removed()`](https://kkonowalik.github.io/preENM/reference/kept.md)
+  (now generics).
+- [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+  gains `method`: `"uniform"` (default, unchanged), `"envstrat"` (even
+  coverage of environmental bins), `"effort"` (proportional to recording
+  effort, a target-group-like background) and `"enveffort"`
+  (environmental bins with effort-weighted cells inside each bin; the
+  best combination for *Dryas*, reducing the sampling bias).
+- [`gbif_effort_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_sql.md),
+  [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md),
+  [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md):
+  recording-effort layers (records, species, target group per cell) from
+  one aggregated GBIF SQL download. Credentials are read from
+  `~/.Renviron` (`GBIF_USER`, `GBIF_PWD`, `GBIF_EMAIL`), never from
+  scripts.
+- [`download_neotoma()`](https://kkonowalik.github.io/preENM/reference/download_neotoma.md),
+  [`neotoma_records()`](https://kkonowalik.github.io/preENM/reference/neotoma_records.md),
+  [`calibrate_radiocarbon()`](https://kkonowalik.github.io/preENM/reference/calibrate_radiocarbon.md)
+  (IntCal20 via ‘rintcal’),
+  [`trace21k_id()`](https://kkonowalik.github.io/preENM/reference/trace21k_id.md),
+  [`fossil_site_bins()`](https://kkonowalik.github.io/preENM/reference/fossil_site_bins.md),
+  [`site_bin_slices()`](https://kkonowalik.github.io/preENM/reference/site_bin_slices.md):
+  dated fossil records with their own age windows, flags and time
+  slices, ready for
+  [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md).
+- [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
+  with `thresholds` also gives the predicted area (`_area`) and `_lift`
+  = sensitivity / area, so a model cannot score well by predicting
+  everything as suitable.
+
+## preENM 2.4.1
+
+- Fix:
+  [`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md)
+  failed for every file with recent GDAL versions (“Failed to parse ’ 2’
+  as number”), because numbers passed to GDAL were padded with spaces.
+  Affected 2.3.0 and 2.4.0 on Linux and Windows.
+
+## preENM 2.4.0
+
+Selection of predictor variables across periods, scenarios and regions,
+generalised from the correlation workflow for *Dryas octopetala*:
+
+- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md):
+  area-proportional random cells from several data sets (present, past
+  periods, future scenarios), cells common to all, anomaly (“delta”)
+  data sets built at those cells, regions from polygons or tiles, layers
+  matched by name, rasters read block by block, and a check for
+  variables stored x 10 in one data set.
+- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md):
+  systematic search of every variable subset: a pair and VIF screen in
+  every data set and region, optional required groups (e.g. temperature
+  and moisture), and scores for novelty (MESS), gradient stability,
+  agreement between data sources and VIF. Results: the Pareto front,
+  mean rank, variable frequencies, reference sets, a pair table (rho per
+  data set, driver, sign changes), consistency between data sources, and
+  the union dendrogram.
+- [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md),
+  [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md),
+  [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md),
+  [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md),
+  [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
+  (CSV, Newick tree, PNG).
+
+## preENM 2.3.0
+
+- [`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md):
+  batch cropping and masking of raster files (e.g. all CHELSA-TraCE21k
+  time slices) to M or any polygon, file to file with GDAL (low memory),
+  skipping finished files on re-runs, selecting variables by name, and
+  continuing past failing files. Raw values, data type, scale/offset and
+  NoData are kept exactly on the input grid; reading scaled integer
+  rasters into R and writing them back in their integer type can
+  silently round them and drop the scale and offset.
+
+## preENM 2.2.0
+
+Delimitation of the accessible area (M), generalised from the M-area
+workflow for *Dryas octopetala*:
+
+- [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md):
+  M from the records with a data-derived linking distance L (minimum
+  spanning tree / single-linkage clustering). Methods `"delaunay"`
+  (default: Delaunay triangles with edges up to L plus L/2 buffers,
+  closed by L/2, holes filled), `"cluster_hull"` (convex or concave),
+  `"convex_hull"` and `"buffer"`. Expert intervention: added polygons
+  and sites, corridors up to a second linking distance L2, exclusions,
+  extent, land trimming, manual
+  12. 
+- [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md)
+  and
+  [`plot_linking()`](https://kkonowalik.github.io/preENM/reference/plot_linking.md):
+  the connectivity diagnostics.
+- [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md):
+  several M variants compared (area, records inside per group, overlap
+  and Jaccard with a reference).
+- [`plot_m_area()`](https://kkonowalik.github.io/preENM/reference/plot_m_area.md),
+  [`m_report()`](https://kkonowalik.github.io/preENM/reference/m_report.md),
+  [`m_class_shares()`](https://kkonowalik.github.io/preENM/reference/m_class_shares.md)
+  (e.g. Koppen-Geiger shares, with
+  [`koppen_geiger_labels()`](https://kkonowalik.github.io/preENM/reference/koppen_geiger_labels.md)),
+  [`class_polygons()`](https://kkonowalik.github.io/preENM/reference/class_polygons.md),
+  [`write_m_area()`](https://kkonowalik.github.io/preENM/reference/write_m_area.md)
+  (GeoPackage, CSV, PNG) and
+  [`crop_to_m()`](https://kkonowalik.github.io/preENM/reference/crop_to_m.md).
+- The spanning tree is computed from the Delaunay triangulation
+  (identical to single linkage on the full distance matrix, but with
+  memory growing linearly), and buffers of many points are merged tile
+  by tile, so tens of thousands of records are handled in seconds with
+  modest memory.
+- [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md)
+  repairs text that is not valid UTF-8 (`encoding`).
+- `sf` is now imported.
+
+## preENM 2.1.0
+
+Point filtering, one point per cell and background points, generalised
+from a complete GBIF workflow for *Dryas octopetala*:
+
+- [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md):
+  rule-based filtering of occurrence records, designed especially for
+  GBIF downloads. 29 tests in a fixed order (each record keeps the first
+  one it fails), each optional, with adjustable thresholds: duplicates,
+  atlas grid cell centres, GBIF issues, basis of record, establishment
+  means, coordinate uncertainty and decimals, garden and settlement
+  text, country names as localities, record year, manual lists, gridded
+  datasets (uncertainty blocks, lattices, stacked datasets),
+  CoordinateCleaner tests, range polygon, distance to the shoreline,
+  water, climate, built-up, cropland and GHS settlement layers,
+  isolation and climate limits with a refuge rule.
+- [`filter_settings()`](https://kkonowalik.github.io/preENM/reference/filter_settings.md)
+  with the presets `"strict"` and `"lenient"`;
+  [`filter_layers()`](https://kkonowalik.github.io/preENM/reference/filter_layers.md)
+  for the optional layers;
+  [`filter_tests()`](https://kkonowalik.github.io/preENM/reference/filter_tests.md).
+- Results:
+  [`kept()`](https://kkonowalik.github.io/preENM/reference/kept.md),
+  [`removed()`](https://kkonowalik.github.io/preENM/reference/kept.md),
+  [`filter_report()`](https://kkonowalik.github.io/preENM/reference/filter_report.md),
+  [`filter_sensitivity()`](https://kkonowalik.github.io/preENM/reference/filter_sensitivity.md),
+  [`record_fate()`](https://kkonowalik.github.io/preENM/reference/record_fate.md),
+  [`write_filter_results()`](https://kkonowalik.github.io/preENM/reference/write_filter_results.md).
+- [`read_gbif()`](https://kkonowalik.github.io/preENM/reference/read_gbif.md)
+  reads GBIF downloads (`.csv` or `.zip`) keeping coordinates as
+  written.
+- [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md),
+  [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md)
+  (one record per raster cell, with source priority, centred in the
+  cell) and
+  [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+  (random background sets from cells valid in all layers).
+- Optional download helpers:
+  [`download_shoreline()`](https://kkonowalik.github.io/preENM/reference/download_shoreline.md)
+  (GSHHG),
+  [`download_landcover()`](https://kkonowalik.github.io/preENM/reference/download_landcover.md)
+  (via geodata) and
+  [`aggregate_ghs()`](https://kkonowalik.github.io/preENM/reference/aggregate_ghs.md)
+  (GHS-BUILT-S).
+- `dbscan` is now imported; CoordinateCleaner, countrycode, geodata,
+  readr, rnaturalearth and stringi are suggested.
+
+## preENM 2.0.0
+
+- The package is renamed from `ENMselect` to **`preENM`** and the
+  repository moved to <https://github.com/kkonowalik/preENM>. The
+  package will grow into a toolkit for data preparation for ENM/SDM
+  (point filtering, background point selection, environmental thinning,
+  correlation analysis); the existing evaluation and model-selection
+  functions are unchanged. Replace
+  [`library(ENMselect)`](https://rdrr.io/r/base/library.html) with
+  [`library(preENM)`](https://kkonowalik.github.io/preENM/).
+- New hex logo.
+- Horizontal error bars use `geom_errorbar(orientation = "y")` instead
+  of `geom_errorbarh()`, which is deprecated in ggplot2 4.0.
+- `Metrics` is declared in Suggests (used only in a test that checks
+  AUC, MAE and bias against it).

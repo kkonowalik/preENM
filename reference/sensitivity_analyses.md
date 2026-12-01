@@ -1,0 +1,50 @@
+# How much does the result depend on the analyst's choices?
+
+Many steps of niche modelling rest on a choice that the data do not
+settle: which records to keep, where M ends, which climate product,
+grain, background, folds, ensemble or threshold to use. preENM answers
+the same question for each of them: run the step under the reasonable
+alternatives and report how much the result changes, and whether the
+conclusion stays the same. These functions form one family; their
+printouts end by naming the choice they test. Report them with the
+result, so that a reader can see which choices mattered and which did
+not.
+
+## Details
+
+|  |  |  |
+|----|----|----|
+| Choice | Function | README |
+| filter thresholds for the records | [`filter_sensitivity()`](https://kkonowalik.github.io/preENM/reference/filter_sensitivity.md) | 1 |
+| how M is delimited | [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md) | 2 |
+| records, grain and search range behind the linking distance L | [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md) | 2 |
+| the climate data product | [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md) | 4.3 |
+| where imprecise records really lie | [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md), [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md) | 5, 25.1 |
+| which records survive thinning | [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md), `thin_environment(n_rep = )` | 7 |
+| the number of background points | [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md) | 8 |
+| the thinning and background design | [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md) | 9 |
+| the grain of the rasters | [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md) | 13 |
+| algorithm, run and region behind variable importance | [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md) | 18.4 |
+| the cross-validation design | [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md) | 19.2 |
+| how the ensemble is built | [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md) | 21 |
+| the threshold rule | [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md), [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md) | 22, 23 |
+| data versus study design in a projected change | [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md) | 24 |
+| data, algorithm, climate model and scenario in projections | [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md) | 25 |
+| background and environmental space of a niche comparison | [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md) | 27 |
+
+The calibration area alone explained half of the variance of model
+accuracy in the simulations of Luna et al. (2024), and no thinning
+distance was best in general (Lamboley & Fourcade 2024): such choices
+are part of the result, not technical details.
+
+## References
+
+Luna, S., Pena-Peniche, A., Mendoza-Alfaro, R. (2024) Species
+distribution model accuracy is strongly influenced by the choice of
+calibration area. *Biodiversity Informatics* 18, 43-55.
+[doi:10.17161/bi.v18i.22655](https://doi.org/10.17161/bi.v18i.22655)
+
+Lamboley, Q., Fourcade, Y. (2024) No optimal spatial filtering distance
+for mitigating sampling bias in ecological niche models. *Journal of
+Biogeography* 51, 1783-1794.
+[doi:10.1111/jbi.14854](https://doi.org/10.1111/jbi.14854)

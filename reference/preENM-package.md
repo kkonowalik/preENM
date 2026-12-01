@@ -1,0 +1,350 @@
+# preENM: data preparation and model selection for ENM/SDM
+
+Throughout, preENM reports how much a result depends on the choices the
+analyst makes (M, grain, climate product, thinning, background, folds,
+ensemble, threshold): see
+[sensitivity_analyses](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md).
+
+## Details
+
+Data preparation:
+
+- [`match_names()`](https://kkonowalik.github.io/preENM/reference/match_names.md):
+  scientific names matched to GBIF, ChecklistBank or a local backbone
+  (accepted name, rank, synonyms, fuzzy matches).
+
+- [`read_gbif()`](https://kkonowalik.github.io/preENM/reference/read_gbif.md),
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md),
+  [`filter_settings()`](https://kkonowalik.github.io/preENM/reference/filter_settings.md),
+  [`filter_layers()`](https://kkonowalik.github.io/preENM/reference/filter_layers.md):
+  rule-based filtering of occurrence records, including tests of the
+  names.
+
+- [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md),
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md),
+  [`plot_m_area()`](https://kkonowalik.github.io/preENM/reference/plot_m_area.md),
+  [`write_m_area()`](https://kkonowalik.github.io/preENM/reference/write_m_area.md),
+  [`crop_to_m()`](https://kkonowalik.github.io/preENM/reference/crop_to_m.md):
+  the accessible area (M); compare several with
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md)
+  as a matter of course; M can also be the biogeographic regions that
+  hold records, downloaded with
+  [`download_regions()`](https://kkonowalik.github.io/preENM/reference/download_regions.md)
+  (ecoregions, biomes, realms, TDWG botanical countries, HydroBASINS).
+  With `effort`, gaps between records that were recorded without finding
+  the species are not bridged.
+
+- [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md),
+  [`plot_linking_stability()`](https://kkonowalik.github.io/preENM/reference/plot_linking_stability.md):
+  how stable the linking distance L is across thinning grains, search
+  ranges and subsamples of the records.
+
+- [`m_simulate()`](https://kkonowalik.github.io/preENM/reference/m_simulate.md):
+  M by simulated dispersal, in a stable climate or through a glacial
+  cycle;
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md):
+  the smallest extent whose environment has stabilised;
+  [`m_availability()`](https://kkonowalik.github.io/preENM/reference/m_availability.md),
+  [`plot_m_availability()`](https://kkonowalik.github.io/preENM/reference/plot_m_availability.md):
+  how evenly M offers the records' conditions.
+
+- [`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md):
+  cut folders of raster files to M, keeping values exact.
+
+- [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md),
+  [`download_chelsa_trace21k()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_trace21k.md),
+  [`monthly_files()`](https://kkonowalik.github.io/preENM/reference/monthly_files.md),
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md):
+  derived climate variables (water balance, heat, cold, season, light
+  and the 19 bioclimatic variables, the composite bio8, bio9, bio18 and
+  bio19 flagged and replaced by smooth substitutes; see
+  [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md))
+  from monthly climatologies of the present, the future or the past.
+
+- [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md):
+  terrain predictors from an elevation raster (slope, northness,
+  eastness, TRI, TPI and DEV at several radii, TWI, HLI).
+
+- [`download_soilgrids()`](https://kkonowalik.github.io/preENM/reference/download_soilgrids.md):
+  SoilGrids soil layers (pH, organic carbon, nitrogen, C:N, CEC,
+  texture, depth to bedrock) for a region and depth, optionally on the
+  grid of the climate layers.
+
+- [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md),
+  [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md),
+  [`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md):
+  how much two or more climate products disagree at the records and
+  across M, before choosing one.
+
+- [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md):
+  coordinate uncertainty judged by how much the predictors vary within
+  it (keep, propagate or drop).
+
+- [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md),
+  [`plot_jitter()`](https://kkonowalik.github.io/preENM/reference/plot_jitter.md),
+  [`write_jitter()`](https://kkonowalik.github.io/preENM/reference/write_jitter.md):
+  replicate datasets with records moved within their uncertainty, to
+  propagate it into the models.
+
+- [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md),
+  [`plot_niche_truncation()`](https://kkonowalik.github.io/preENM/reference/plot_niche_truncation.md):
+  is the niche cut off by the calibration area, and do projections go
+  beyond it?
+
+- [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md),
+  [`plot_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/plot_truncation_remedy.md),
+  [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md):
+  what to do about a truncated niche (extend M, donor regions, or
+  accept) and the datasets of a spatially nested model.
+
+- [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md),
+  [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md),
+  [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md),
+  [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md):
+  how much of a widespread species' niche a region of interest contains;
+  is a nested (hierarchical) model needed, and would it help the points
+  you predict for?
+
+- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md):
+  maps of novel conditions in a projection (ExDet and MOP).
+
+- [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md),
+  [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md):
+  enough records, and from the period of the climate data?
+
+- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md),
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md),
+  [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md),
+  [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md):
+  predictor sets uncorrelated in every period, scenario and region,
+  ranked.
+
+- [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md),
+  [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md),
+  [`compare_to_random()`](https://kkonowalik.github.io/preENM/reference/compare_to_random.md):
+  are the predictors more informative than random variables, before
+  modelling and inside the models?
+
+- [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md),
+  [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md),
+  [`write_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/write_grain_sensitivity.md):
+  how records kept, records too uncertain, correlation structure and the
+  selected variable set change at coarser grains, and up to which grain
+  the selection is stable.
+
+- [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md),
+  [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md):
+  one record per raster cell; the data type of each source
+  (presence-only, presence-absence, abundance) is kept through
+  filtering.
+
+- [`export_integrated()`](https://kkonowalik.github.io/preENM/reference/export_integrated.md),
+  [`write_integrated()`](https://kkonowalik.github.io/preENM/reference/write_integrated.md):
+  input for integrated SDMs (intSDM, PointedSDMs, biomod2), one dataset
+  per data type.
+
+- [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md),
+  [`plot_env_thinning()`](https://kkonowalik.github.io/preENM/reference/plot_env_thinning.md),
+  [`write_env_thinning()`](https://kkonowalik.github.io/preENM/reference/write_env_thinning.md):
+  thinning in environmental space without truncating the niche,
+  optionally keeping the records of the rarest conditions
+  (`protect_rare`), with replicate runs (`n_rep`);
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md):
+  thinning by distance as in spThin, with replicate runs;
+  [`record_weights()`](https://kkonowalik.github.io/preENM/reference/record_weights.md):
+  weights inversely proportional to the local density of records,
+  keeping every record.
+
+- [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md):
+  background points, uniform, stratified in environmental space, by
+  recording effort, or both, or a target-group background (raw,
+  kernel-smoothed, observer-weighted), an aggregation background from
+  the presences themselves, or background thickening around the
+  presences; effort layers and target-group records from GBIF with
+  [`gbif_effort_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_sql.md),
+  [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md),
+  [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md)
+  and
+  [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md).
+
+- [`effort_layers()`](https://kkonowalik.github.io/preENM/reference/effort_layers.md):
+  recording effort as a covariate to fit with and a constant layer to
+  predict with (model-based bias control);
+  [`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md):
+  effort from the proximity to roads, paths, settlements and water,
+  supplied or from OpenStreetMap.
+
+- [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md),
+  [`plot_background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.md):
+  how many background points represent the environment of M.
+
+- [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md),
+  [`plot_sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/plot_sampling_aggregation.md):
+  aggregation of the records across grains, against random points and a
+  target group.
+
+- [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md):
+  all data diagnostics in one report.
+
+- [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md),
+  [`plot_target_group()`](https://kkonowalik.github.io/preENM/reference/plot_target_group.md):
+  whether a target group was recorded where, when and how the focal
+  species was.
+
+- [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md),
+  [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md):
+  how thinning and background choices change the data design (no model
+  is fitted).
+
+- [`download_neotoma()`](https://kkonowalik.github.io/preENM/reference/download_neotoma.md),
+  [`neotoma_records()`](https://kkonowalik.github.io/preENM/reference/neotoma_records.md),
+  [`fossil_site_bins()`](https://kkonowalik.github.io/preENM/reference/fossil_site_bins.md),
+  [`site_bin_slices()`](https://kkonowalik.github.io/preENM/reference/site_bin_slices.md),
+  [`age_slice_weights()`](https://kkonowalik.github.io/preENM/reference/age_slice_weights.md):
+  dated fossil records for
+  [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md),
+  each climate slice weighted by the dating.
+
+Model evaluation and selection:
+
+- [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md),
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md):
+  spatial block cross-validation with a block size from the
+  autocorrelation of the predictors.
+
+- [`group_folds()`](https://kkonowalik.github.io/preENM/reference/group_folds.md),
+  [`temporal_folds()`](https://kkonowalik.github.io/preENM/reference/temporal_folds.md),
+  [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md):
+  folds that hold out regions, lineages or periods, or keep a buffer
+  around the test fold;
+  [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md),
+  [`plot_cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_cv_sensitivity.md):
+  how much the evaluation depends on the design;
+  [`geographic_null()`](https://kkonowalik.github.io/preENM/reference/geographic_null.md):
+  the AUC of distance to known records alone.
+
+- [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md),
+  [`plot_importance_stability()`](https://kkonowalik.github.io/preENM/reference/plot_importance_stability.md):
+  stability of variable importance across algorithms, runs and regions.
+
+- [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),
+  [`plot_folds()`](https://kkonowalik.github.io/preENM/reference/plot_folds.md),
+  [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md),
+  [`spatial_sorting_bias()`](https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.md):
+  audit of cross-validation folds for leakage, spatial and environmental
+  separation and spatial sorting bias.
+
+- [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
+  [`plot_ensemble()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble.md),
+  [`plot_ensemble_pca()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_pca.md):
+  ensemble of the selected models and the disagreement between them;
+  [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md),
+  [`plot_ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_scenarios.md):
+  how much it depends on the method of combination.
+
+- [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md),
+  [`plot_partition()`](https://kkonowalik.github.io/preENM/reference/plot_partition.md):
+  which source (GCM, scenario, algorithm, run) dominates the variance of
+  projections, and where.
+
+- [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md),
+  [`plot_coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.md):
+  spread of the predictions due to coordinate error, from models fitted
+  to jittered replicates.
+
+- [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
+  [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md),
+  [`plot_ignorance()`](https://kkonowalik.github.io/preENM/reference/plot_ignorance.md):
+  biogeographical ignorance from recording effort or from the records
+  (completeness, age, reliability, precision), and the suitability where
+  the data are sparse.
+
+- [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+  [`plot_range_metrics()`](https://kkonowalik.github.io/preENM/reference/plot_range_metrics.md),
+  [`write_range_metrics()`](https://kkonowalik.github.io/preENM/reference/write_range_metrics.md):
+  EOO, AOO, locations and the patch structure of the range under each
+  threshold rule, and their change between projections.
+
+- [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
+  [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),
+  [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md),
+  [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md):
+  niche overlap between groups of records, its tests and its sensitivity
+  to methodological choices.
+
+- [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md):
+  are the models better than expected from where records are collected?
+
+- [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md),
+  [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md),
+  [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md):
+  is a projected change driven by the records or by the study design?
+
+- [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md):
+  the ODMAP reporting protocol filled from the objects of your workflow.
+
+- [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md):
+  AUC, MAE and bias for one or many models, Pareto ranking and bootstrap
+  robustness.
+
+- [`plot_pareto()`](https://kkonowalik.github.io/preENM/reference/plot_pareto.md):
+  publication-ready AUC-MAE plot with the Pareto front.
+
+- [`boyce_index()`](https://kkonowalik.github.io/preENM/reference/boyce_index.md),
+  [`plot_boyce()`](https://kkonowalik.github.io/preENM/reference/plot_boyce.md):
+  the continuous Boyce index by moving window or smoothed P/E curve,
+  with bootstrap interval.
+
+- [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md),
+  [`plot_response_check()`](https://kkonowalik.github.io/preENM/reference/plot_response_check.md):
+  are the response curves ecologically plausible (shape, turning points,
+  rising edges)?
+
+- [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md),
+  [`brier_decompose()`](https://kkonowalik.github.io/preENM/reference/brier_decompose.md),
+  [`plot_calibration()`](https://kkonowalik.github.io/preENM/reference/plot_calibration.md):
+  calibration of the predictions (reliability diagram, calibration slope
+  and intercept, Brier score decomposition).
+
+- [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
+  [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md),
+  [`plot_thresholds()`](https://kkonowalik.github.io/preENM/reference/plot_thresholds.md):
+  the threshold of a prediction under several rules, and the cells on
+  which they agree.
+
+- [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md),
+  [`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md),
+  [`plot_models()`](https://kkonowalik.github.io/preENM/reference/plot_models.md):
+  selection by minimum values or Pareto front; any two or three metrics,
+  zoom, static or interactive 3-D plots.
+
+- [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md):
+  model predictions at evaluation points.
+
+- [`pareto_rank()`](https://kkonowalik.github.io/preENM/reference/pareto_rank.md):
+  generic multi-criteria Pareto ranking.
+
+- [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md):
+  example data.
+
+Please cite Konowalik & Nosol (2021)
+[doi:10.1038/s41598-020-80062-1](https://doi.org/10.1038/s41598-020-80062-1)
+when using this package (see `citation("preENM")`).
+
+## See also
+
+Useful links:
+
+- <https://kkonowalik.github.io/preENM/>
+
+- <https://github.com/kkonowalik/preENM>
+
+- Report bugs at <https://github.com/kkonowalik/preENM/issues>
+
+## Author
+
+**Maintainer**: Kamil Konowalik <kamil.konowalik@upwr.edu.pl>
+\[copyright holder\]

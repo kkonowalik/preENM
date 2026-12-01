@@ -1,0 +1,25 @@
+# Authors and Citation
+
+## Authors
+
+- **Kamil Konowalik**. Author, maintainer, copyright holder.
+
+## Citation
+
+Source:
+[`inst/CITATION`](https://github.com/kkonowalik/preENM/blob/main/inst/CITATION)
+
+Konowalik, K., Nosol, A. (2021). Evaluation metrics and validation of
+presence-only species distribution models based on distributional maps
+with varying coverage. Scientific Reports 11, 1482.
+https://doi.org/10.1038/s41598-020-80062-1
+
+    @Article{,
+      title = {Evaluation metrics and validation of presence-only species distribution models based on distributional maps with varying coverage},
+      author = {Kamil Konowalik and Agata Nosol},
+      journal = {Scientific Reports},
+      year = {2021},
+      volume = {11},
+      pages = {1482},
+      doi = {10.1038/s41598-020-80062-1},
+    }

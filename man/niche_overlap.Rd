@@ -41,7 +41,10 @@ whole raster, the same for all groups), one area for all groups, a
 named list of areas per group (polygons, \code{sf}, SpatVector, an
 \code{m_area} from \code{\link[=delimit_m]{delimit_m()}}, or a raster whose non-\code{NA}, non-0 cells
 are the area), or a data.frame of background points with coordinates
-and the \code{group} column.}
+and the \code{group} column. Comparisons of groups with different
+histories (e.g. native and invaded ranges) should give each group its
+own accessible area; the choice of M changes overlap and similarity
+tests markedly (Qiao et al. 2017).}
 
 \item{space}{\code{"pca"} or \code{"raw"}.}
 
@@ -194,6 +197,11 @@ Warren, D.L., Glor, R.E., Turelli, M. (2008) Environmental niche
 equivalency versus conservatism: quantitative approaches to niche
 evolution. \emph{Evolution} 62, 2868-2883.
 \doi{10.1111/j.1558-5646.2008.00482.x}
+
+Qiao, H., Escobar, L.E., Peterson, A.T. (2017) Accessible areas in
+ecological niche comparisons of invasive species: recognized but still
+overlooked. \emph{Scientific Reports} 7, 1213.
+\doi{10.1038/s41598-017-01313-2}
 
 Warren, D.L. et al. (2021) ENMTools 1.0: an R package for comparative
 ecological biogeography. \emph{Ecography} 44, 504-511.

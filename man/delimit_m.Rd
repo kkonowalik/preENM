@@ -7,7 +7,7 @@
 delimit_m(
   points,
   method = c("delaunay", "buffer", "cluster_hull", "convex_hull", "adaptive",
-    "simulation"),
+    "simulation", "regions"),
   link_km = NULL,
   link_search = c(100, 600),
   link_fallback = c("stop", "upper"),
@@ -19,6 +19,9 @@ delimit_m(
   adaptive_min_km = 1,
   env = NULL,
   simulation = list(),
+  regions = NULL,
+  region_min = 1,
+  region_buffer_km = NULL,
   hull_ratio = 1,
   corridors = FALSE,
   closing_km = NULL,
@@ -50,7 +53,7 @@ detected column names), a CSV path, an \code{sf} object or a
 should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}).}
 
 \item{method}{\code{"delaunay"}, \code{"buffer"}, \code{"cluster_hull"},
-\code{"convex_hull"}, \code{"adaptive"} or \code{"simulation"}.}
+\code{"convex_hull"}, \code{"adaptive"}, \code{"simulation"} or \code{"regions"}.}
 
 \item{link_km}{Linking distance L in km; \code{NULL} (default) = derived from the
 data.}
@@ -77,6 +80,11 @@ radius (km) of single-record clusters.}
 
 \item{env, simulation}{For \code{"simulation"}: the predictor layers and a
 list of further arguments for \code{\link[=m_simulate]{m_simulate()}}.}
+
+\item{regions, region_min, region_buffer_km}{For \code{"regions"}: polygons
+(\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a path, any CRS), the fewest records a
+region must hold to be included, and an optional buffer radius (km)
+around the records to which the regions are cut.}
 
 \item{hull_ratio}{For \code{"cluster_hull"}: 1 = convex, smaller = more concave
 (needs GEOS >= 3.11).}
@@ -208,6 +216,13 @@ distance between records across a gap the species is known to cross
 sparse records had joined in 40\% of runs kept them apart in every run;
 a gap nobody recorded changed nothing. (A preENM method.)
 
+\strong{Several taxa.} \code{group} thins and reports groups (e.g. modern and
+fossil records) separately but builds one M. For several species,
+lineages or cytotypes, build one M per group (call \code{delimit_m()} on each
+subset): individual accessible areas improved stacked models (Cooper &
+Soberon 2018), and niche comparisons should use each group's own M
+(\code{\link[=niche_overlap]{niche_overlap()}} with a list of areas).
+
 Whatever the method, compare it with others in \code{\link[=m_scenarios]{m_scenarios()}}: the
 calibration area strongly affects model accuracy (Luna et al. 2024).
 
@@ -228,6 +243,15 @@ most generous M).
 landscape in \code{env} (\code{\link[=m_simulate]{m_simulate()}}, Machado-Stredel et al. 2021); give
 its settings in \code{simulation}, e.g. \code{simulation = list(kernel_sd = 2, n_events = 30, barrier = mountains)}. L is still computed and
 reported but does not shape this M.
+\item \code{"regions"}: the biogeographic units that hold records (Barve et
+al. 2011): of the polygons in \code{regions} (e.g. ecoregions, Dinerstein
+et al. 2017; biomes; or river basins such as HydroBASINS, Lehner &
+Grill 2013, for freshwater taxa), those with at least \code{region_min}
+records, optionally intersected with buffers of \code{region_buffer_km}
+around the records (units that are huge relative to the species'
+dispersal). L is still computed and reported but does not shape this
+M. A region holding a single stray record is included like any other:
+raise \code{region_min}, or filter the records first.
 \item \code{"adaptive"}: spatially adaptive buffers for unevenly surveyed areas
 (Barbosa 2026, "cluster mean distance"): around each cluster of records
 linked at L, a buffer whose radius is the mean distance between the
@@ -290,4 +314,22 @@ Luna, S., Pena-Peniche, A., Mendoza-Alfaro, R. (2024) Species
 distribution model accuracy is strongly influenced by the choice of
 calibration area. \emph{Biodiversity Informatics} 18, 43-55.
 \doi{10.17161/bi.v18i.22655}
+
+Barve, N., Barve, V., Jimenez-Valverde, A., et al. (2011) The crucial
+role of the accessible area in ecological niche modeling and species
+distribution modeling. \emph{Ecological Modelling} 222, 1810-1819.
+\doi{10.1016/j.ecolmodel.2011.02.011}
+
+Cooper, J.C., Soberon, J. (2018) Creating individual accessible area
+hypotheses improves stacked species distribution model performance.
+\emph{Global Ecology and Biogeography} 27, 156-165. \doi{10.1111/geb.12678}
+
+Dinerstein, E., Olson, D., Joshi, A., et al. (2017) An ecoregion-based
+approach to protecting half the terrestrial realm. \emph{BioScience} 67,
+534-545. \doi{10.1093/biosci/bix014}
+
+Lehner, B., Grill, G. (2013) Global river hydrography and network
+routing: baseline data and new approaches to study the world's large
+river systems. \emph{Hydrological Processes} 27, 2171-2186.
+\doi{10.1002/hyp.9740}
 }

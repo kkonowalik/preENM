@@ -52,6 +52,13 @@
 #' sparse records had joined in 40% of runs kept them apart in every run;
 #' a gap nobody recorded changed nothing. (A preENM method.)
 #'
+#' **Several taxa.** `group` thins and reports groups (e.g. modern and
+#' fossil records) separately but builds one M. For several species,
+#' lineages or cytotypes, build one M per group (call `delimit_m()` on each
+#' subset): individual accessible areas improved stacked models (Cooper &
+#' Soberon 2018), and niche comparisons should use each group's own M
+#' ([niche_overlap()] with a list of areas).
+#'
 #' Whatever the method, compare it with others in [m_scenarios()]: the
 #' calibration area strongly affects model accuracy (Luna et al. 2024).
 #'
@@ -72,6 +79,15 @@
 #'   its settings in `simulation`, e.g. `simulation = list(kernel_sd = 2,
 #'   n_events = 30, barrier = mountains)`. L is still computed and
 #'   reported but does not shape this M.
+#' * `"regions"`: the biogeographic units that hold records (Barve et
+#'   al. 2011): of the polygons in `regions` (e.g. ecoregions, Dinerstein
+#'   et al. 2017; biomes; or river basins such as HydroBASINS, Lehner &
+#'   Grill 2013, for freshwater taxa), those with at least `region_min`
+#'   records, optionally intersected with buffers of `region_buffer_km`
+#'   around the records (units that are huge relative to the species'
+#'   dispersal). L is still computed and reported but does not shape this
+#'   M. A region holding a single stray record is included like any other:
+#'   raise `region_min`, or filter the records first.
 #' * `"adaptive"`: spatially adaptive buffers for unevenly surveyed areas
 #'   (Barbosa 2026, "cluster mean distance"): around each cluster of records
 #'   linked at L, a buffer whose radius is the mean distance between the
@@ -112,9 +128,13 @@
 #'   [terra::SpatVector]. Combine modern and fossil records beforehand if both
 #'   should shape M (e.g. with [merge_occurrences()]).
 #' @param method `"delaunay"`, `"buffer"`, `"cluster_hull"`,
-#'   `"convex_hull"`, `"adaptive"` or `"simulation"`.
+#'   `"convex_hull"`, `"adaptive"`, `"simulation"` or `"regions"`.
 #' @param env,simulation For `"simulation"`: the predictor layers and a
 #'   list of further arguments for [m_simulate()].
+#' @param regions,region_min,region_buffer_km For `"regions"`: polygons
+#'   (`sf`, [terra::SpatVector] or a path, any CRS), the fewest records a
+#'   region must hold to be included, and an optional buffer radius (km)
+#'   around the records to which the regions are cut.
 #' @param link_km Linking distance L in km; `NULL` (default) = derived from the
 #'   data.
 #' @param link_search Range (km) in which the automatic L is searched.
@@ -201,6 +221,24 @@
 #'   distribution model accuracy is strongly influenced by the choice of
 #'   calibration area. *Biodiversity Informatics* 18, 43-55.
 #'   \doi{10.17161/bi.v18i.22655}
+#'
+#'   Barve, N., Barve, V., Jimenez-Valverde, A., et al. (2011) The crucial
+#'   role of the accessible area in ecological niche modeling and species
+#'   distribution modeling. *Ecological Modelling* 222, 1810-1819.
+#'   \doi{10.1016/j.ecolmodel.2011.02.011}
+#'
+#'   Cooper, J.C., Soberon, J. (2018) Creating individual accessible area
+#'   hypotheses improves stacked species distribution model performance.
+#'   *Global Ecology and Biogeography* 27, 156-165. \doi{10.1111/geb.12678}
+#'
+#'   Dinerstein, E., Olson, D., Joshi, A., et al. (2017) An ecoregion-based
+#'   approach to protecting half the terrestrial realm. *BioScience* 67,
+#'   534-545. \doi{10.1093/biosci/bix014}
+#'
+#'   Lehner, B., Grill, G. (2013) Global river hydrography and network
+#'   routing: baseline data and new approaches to study the world's large
+#'   river systems. *Hydrological Processes* 27, 2171-2186.
+#'   \doi{10.1002/hyp.9740}
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1, n_presence = 150)
@@ -214,12 +252,14 @@
 #' m_report(m2)
 delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                                          "convex_hull", "adaptive",
-                                         "simulation"),
+                                         "simulation", "regions"),
                       link_km = NULL, link_search = c(100, 600),
                       link_fallback = c("stop", "upper"),
                       link2_max_km = 1000, link_mult = 1, buffer_km = NULL,
                       adaptive_mult = 1, adaptive_weight = FALSE,
                       adaptive_min_km = 1, env = NULL, simulation = list(),
+                      regions = NULL, region_min = 1,
+                      region_buffer_km = NULL,
                       hull_ratio = 1, corridors = FALSE, closing_km = NULL,
                       closing_mode = c("generous", "strict"),
                       close_km = 25, fill_holes = TRUE, add = NULL,
@@ -247,7 +287,13 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
     sim <- do.call(m_simulate, c(list(points = prep$all[c("lon", "lat")],
                                       env = env), simulation))
   }
+  if (method == "regions" && is.null(regions)) {
+    stop("method = \"regions\" needs `regions`: polygons such as ",
+         "ecoregions, biomes or river basins.", call. = FALSE)
+  }
   out <- m_build(prep, lk, method = method, link_mult = link_mult, sim = sim,
+          regions = regions, region_min = region_min,
+          region_buffer_km = region_buffer_km,
           buffer_km = buffer_km, adaptive = list(
             mult = adaptive_mult, weight = adaptive_weight,
             min_km = adaptive_min_km), hull_ratio = hull_ratio,
@@ -678,7 +724,7 @@ l_source_label <- function(lk) {
 # Poisson model, and links with P(none) < alpha cross a surveyed gap.
 effort_gaps <- function(th, links, crs, effort, min_km, alpha,
                         max_points = 1e6) {
-  if (!inherits(effort, "SpatRaster")) effort <- terra::rast(effort)
+  effort <- as_grid(effort)
   effort <- effort[[1]]
   out <- data.frame(from = links$from, to = links$to, km = links$km,
                     expected = NA_real_, p_none = NA_real_,
@@ -864,6 +910,7 @@ print.m_linking <- function(x, ...) {
 # --- building M -------------------------------------------------------------------
 
 m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
+                    regions = NULL, region_min = 1, region_buffer_km = NULL,
                     buffer_km = NULL, adaptive = list(mult = 1, weight = FALSE,
                                                       min_km = 1),
                     hull_ratio = 1, corridors = FALSE,
@@ -872,7 +919,8 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
                     closing_mode = "generous") {
   closing_mode <- match.arg(closing_mode, c("generous", "strict"))
   method <- match.arg(method, c("delaunay", "buffer", "cluster_hull",
-                                "convex_hull", "adaptive", "simulation"))
+                                "convex_hull", "adaptive", "simulation",
+                                "regions"))
   crs <- prep$crs
   th <- lk$points
   L <- lk$L * link_mult
@@ -942,6 +990,28 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
     convex_hull = buffer_geom(sf::st_convex_hull(union_geom(pts_of(all_i))),
                               r),
     simulation = union_geom(sf::st_transform(sim$m, crs)),
+    regions = {
+      if (is.null(regions)) {
+        stop("method = \"regions\" needs `regions`.", call. = FALSE)
+      }
+      rg <- sf::st_transform(as_sfc(regions, "regions"), crs)
+      ap <- sf::st_as_sf(prep$all, coords = c("x", "y"), crs = crs)
+      n_in <- lengths(sf::st_intersects(rg, ap))
+      sel <- rg[n_in >= region_min]
+      if (!length(sel)) {
+        stop("No region holds at least ", region_min, " record(s).",
+             call. = FALSE)
+      }
+      region_info <- list(n_regions = length(rg), n_selected = length(sel),
+                          region_min = region_min,
+                          region_buffer_km = region_buffer_km)
+      g <- union_geom(sel)
+      if (!is.null(region_buffer_km)) {
+        g <- union_geom(safe_intersection(
+          g, buffer_points(all_i, region_buffer_km * 1000)))
+      }
+      g
+    },
     adaptive = {
       cl <- if (link_mult == 1) th$cluster else
         link_components(nrow(th), lk$links, L)
@@ -1019,7 +1089,9 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
   added <- if (length(extra)) safe_difference(final, auto_m) else
     sf::st_sfc(crs = crs)
 
+  if (method != "regions") region_info <- NULL
   m <- list(m = final, automatic = auto_m, added = added, corridors = corr,
+            regions = region_info,
             points = th, all_points = prep$all, linking = lk,
             settings = list(method = method, L = L, L2 = L2,
                             link_mult = link_mult, buffer_km = buffer_km,

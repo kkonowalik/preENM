@@ -112,3 +112,29 @@ test_that("Red List thresholds and their sensitivity to the rule", {
   z <- range_metrics(r, c(never = 2), equal_area = laea)
   expect_equal(z$categories$B2_AOO, "no suitable area")
 })
+
+test_that("a concave EOO is smaller than the convex one for a disjunct range", {
+  # two 4 x 4 km blocks in opposite corners: the convex polygon spans the
+  # empty diagonal, the concave hull hugs the blocks
+  r <- landscape(list(list(rows = 1:4, cols = 1:4),
+                      list(rows = 27:30, cols = 27:30)))
+  m <- range_metrics(r, equal_area = laea, eoo_concave = 0.1)$metrics
+  expect_equal(m$AOO_km2, 32)
+  expect_gt(m$EOO_km2, 200)                    # spans the empty diagonal
+  expect_lt(m$EOO_concave_km2, m$EOO_km2)
+  expect_gte(m$EOO_concave_km2, m$AOO_km2)
+  # one compact block: both hulls are the block
+  r1 <- landscape(list(list(rows = 3:12, cols = 3:12)))
+  m1 <- range_metrics(r1, equal_area = laea, eoo_concave = 0.1)$metrics
+  expect_equal(m1$EOO_concave_km2, m1$EOO_km2, tolerance = 0.05)
+  # not asked: no column
+  expect_false("EOO_concave_km2" %in% names(
+    range_metrics(r1, equal_area = laea)$metrics))
+})
+
+test_that("the concave EOO is printed when computed", {
+  r <- landscape(list(list(rows = 1:4, cols = 1:4),
+                      list(rows = 27:30, cols = 27:30)))
+  expect_output(print(range_metrics(r, equal_area = laea, eoo_concave = 0.1)),
+                "concave")
+})

@@ -30,7 +30,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 1 | `record_fate()` | Fate of each record | utility | - | **no** | - | - | - |
 | 1 | `removed()` | Accessor | utility | - | **no** | - | - | - |
 | 2 | `class_polygons()` | Class polygons | utility | - | **no** | - | - | - |
-| 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
+| 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal, regions | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
 | 2 | `koppen_geiger_labels()` | Labels | utility | - | **no** | - | - | - |
 | 2 | `linking_distance()` | Linking distance L from the spanning tree of records; gaps tested against recording effort | new | preENM | yes | yes | yes | - |
 | 2 | `linking_stability()` | Stability of L across settings and subsamples | new | preENM | yes | yes | yes | - |
@@ -63,6 +63,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 7 | `record_weights()` | Inverse local density weights for records | new | preENM helper; rationale of not discarding records after Vollering et al. (2019) | yes | yes | yes | - |
 | 7 | `thin_distance()` | Distance thinning, most crowded record removed first, replicate runs | established | Aiello-Lammens et al. (2015) | yes | yes | yes | - |
 | 7 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
+| 8 | `accessibility_effort()` | Effort from proximity to roads, settlements, water | adapted | Monsarrat et al. (2019); decay and defaults preENM | yes | yes | yes | - |
 | 8 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
 | 8 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
 | 8 | `effort_layers()` | Effort covariate to fit and constant to predict (model-based bias control) | established | Warton et al. (2013); alignment, transform and constant preENM | yes | yes | yes | - |
@@ -150,7 +151,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 132 functions: 37 established, 24 adapted, 25 new, 46 utility.
+- 133 functions: 37 established, 25 adapted, 25 new, 46 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

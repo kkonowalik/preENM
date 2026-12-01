@@ -736,6 +736,7 @@ extract_xy <- function(r, xy, crs) {
 
 # Read predictor layers as one SpatRaster (internal)
 as_grid <- function(raster) {
+  if (inherits(raster, "accessibility_effort")) raster <- raster$layer
   if (is.character(raster)) raster <- terra::rast(raster)
   if (inherits(raster, c("RasterLayer", "RasterStack", "RasterBrick"))) {
     raster <- terra::rast(raster)

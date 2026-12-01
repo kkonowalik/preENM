@@ -1155,3 +1155,218 @@ print.effort_layers <- function(x, ...) {
       " is a preENM default, not from the literature.\n", sep = "")
   invisible(x)
 }
+
+#' Recording effort from accessibility: roads, paths, settlements, water
+#'
+#' Where no record of a target group is available (herbarium data,
+#' national databases, historical records), recording effort can be
+#' estimated from how accessible each place is. Following Monsarrat et al.
+#' (2018), who mapped the accessibility of a region as the mean of the
+#' proximities to settlements and fresh water and found it predicted where
+#' historical records came from, `accessibility_effort()` turns the
+#' distance of each cell to the nearest road (or path, track, railway),
+#' settlement and water body into a proximity, `exp(-distance / scale_km)`
+#' (1 on the source, 0.37 at `scale_km`), and combines the proximities by
+#' their mean (or maximum).
+#'
+#' **Sources.** Each of `roads`, `settlements` and `water` can be lines,
+#' points or polygons (`sf`, [terra::SpatVector] or a path, e.g. a
+#' shapefile) or a raster whose cells above `source_min` are sources (e.g.
+#' the built-up layer of [aggregate_ghs()]). Roads and paths are best taken
+#' from OpenStreetMap: national extracts (e.g. from Geofabrik,
+#' <https://download.geofabrik.de>) include tracks and mountain paths,
+#' which matter for remote terrain. With `country` and no `roads` or
+#' `settlements`, the main roads ("highways") and places of OpenStreetMap
+#' are downloaded per country with `geodata::osm()` (needs the geodata
+#' package and internet), and the files are logged in
+#' `preENM_sources.csv`. Recording a century ago followed the roads,
+#' rivers and settlements of that time: for historical records use
+#' historical sources if available.
+#'
+#' **Use.** The result goes to [sample_background()] (`method = "effort"`)
+#' or [effort_layers()] as the effort raster, and to [delimit_m()]
+#' (`effort`) for the gap test.
+#'
+#' **Status, assumptions and limits.** Adapted from Monsarrat et al.
+#' (2018); the exponential decay and `scale_km = 5` are preENM defaults,
+#' not from the literature. Fernandez & Nakamura (2015) instead estimated
+#' effort from presence-only records and accessibility with a fitted
+#' model, which preENM does not do. Distances are straight lines, not
+#' travel time: terrain, rivers and borders that slow access are ignored,
+#' and OpenStreetMap is incomplete in places. Accessibility is often
+#' correlated with the environment (valleys, lowlands, coasts); check this
+#' with [effort_layers()] before using it as a covariate. Distances need
+#' the whole grid, so use rasters cropped to the study area, not global
+#' layers.
+#'
+#' **What to vary.** `scale_km` (e.g. 1, 5 and 20 km: how far recorders
+#' walk from a road), `combine`, the sources, and compare backgrounds drawn
+#' with it in [bias_sensitivity()].
+#'
+#' @param env Predictor rasters: the grid the result is computed on.
+#' @param roads,settlements,water Sources of access (see Details); `NULL`
+#'   to leave one out.
+#' @param country With `roads` or `settlements` missing: country names or
+#'   ISO3 codes whose OpenStreetMap roads and places are downloaded with
+#'   `geodata::osm()`.
+#' @param path Folder for downloads.
+#' @param scale_km Distance (km) at which the proximity falls to 1/e; one
+#'   value, or one per source in the order roads, settlements, water.
+#' @param combine `"mean"` (Monsarrat et al. 2018) or `"max"` of the
+#'   proximities.
+#' @param source_min For raster sources: cells above this value are
+#'   sources.
+#' @param n_sample Number of cells sampled for the summary.
+#' @param seed Seed for the sample.
+#' @return An object of class `accessibility_effort`: `layer` (a
+#'   [terra::SpatRaster] `accessibility`, 0-1), `components` (the proximity
+#'   to each source), `summary` (per source: source cells, median distance
+#'   in km over a sample of cells) and `settings`. It can be passed wherever
+#'   an effort raster is expected.
+#' @seealso [effort_layers()], [sample_background()], [aggregate_ghs()],
+#'   [gbif_effort_rasters()]
+#' @references Monsarrat, S., Boshoff, A.F., Kerley, G.I.H. (2019)
+#'   Accessibility maps as a tool to predict sampling bias in historical
+#'   biodiversity occurrence records. *Ecography* 42, 125-136.
+#'   \doi{10.1111/ecog.03944}
+#'
+#'   Fernandez, D., Nakamura, M. (2015) Estimation of spatial sampling
+#'   effort based on presence-only data and accessibility. *Ecological
+#'   Modelling* 299, 147-155. \doi{10.1016/j.ecolmodel.2014.12.017}
+#' @examples
+#' sim <- simulate_enm_data(seed = 1)
+#' road <- terra::vect("LINESTRING (15 50, 23 54)", crs = "EPSG:4326")
+#' town <- terra::vect("POINT (18 52)", crs = "EPSG:4326")
+#' acc <- accessibility_effort(sim$env, roads = road, settlements = town,
+#'                             scale_km = 20)
+#' acc
+#' \donttest{
+#' # OpenStreetMap main roads and places of a country (internet)
+#' # acc <- accessibility_effort(env, country = "POL", path = "data")
+#' }
+#' @export
+accessibility_effort <- function(env, roads = NULL, settlements = NULL,
+                                 water = NULL, country = NULL,
+                                 path = tempdir(), scale_km = 5,
+                                 combine = c("mean", "max"), source_min = 0,
+                                 n_sample = 1e4, seed = 1) {
+  combine <- match.arg(combine)
+  r <- as_grid(env)[[1]]
+  if (!is.null(country) && (is.null(roads) || is.null(settlements))) {
+    if (!requireNamespace("geodata", quietly = TRUE)) {
+      stop("Install the geodata package: install.packages(\"geodata\")",
+           call. = FALSE)
+    }
+    osm_get <- function(var) {
+      v <- lapply(country, function(cn) geodata::osm(cn, var, path))
+      v <- Filter(Negate(is.null), v)
+      if (!length(v)) {
+        stop("No OpenStreetMap ", var, " could be downloaded for ",
+             paste(country, collapse = ", "), ".", call. = FALSE)
+      }
+      f <- list.files(path, pattern = paste0("_", var, "\\.gpkg$"),
+                      recursive = TRUE, full.names = TRUE)
+      log_source(f, "OpenStreetMap via geodata::osm()", format(Sys.Date()),
+                 "https://geodata.ucdavis.edu",
+                 paste(var, "for", paste(country, collapse = ", ")))
+      do.call(rbind, v)
+    }
+    if (is.null(roads)) roads <- osm_get("highways")
+    if (is.null(settlements)) settlements <- osm_get("places")
+  }
+  srcs <- Filter(Negate(is.null), list(roads = roads,
+                                       settlements = settlements,
+                                       water = water))
+  if (!length(srcs)) {
+    stop("Give `roads`, `settlements` or `water` (or `country`).",
+         call. = FALSE)
+  }
+  sc <- rep_len(scale_km, 3)
+  names(sc) <- c("roads", "settlements", "water")
+  if (any(!(sc > 0))) stop("`scale_km` must be positive.", call. = FALSE)
+  dists <- lapply(names(srcs), function(nm) {
+    g <- access_sources(srcs[[nm]], r, source_min)
+    n_src <- sum(!is.na(terra::values(g, mat = FALSE)))
+    if (!n_src) {
+      warning("No ", nm, " within the grid: its proximity is 0 everywhere.",
+              call. = FALSE)
+      return(list(d = terra::mask(terra::init(r, Inf), r), n = 0))
+    }
+    list(d = terra::mask(terra::distance(g) / 1000, r), n = n_src)
+  })
+  names(dists) <- names(srcs)
+  comp <- terra::rast(lapply(names(srcs), function(nm) {
+    exp(-dists[[nm]]$d / sc[[nm]])
+  }))
+  names(comp) <- names(srcs)
+  acc <- if (combine == "mean") terra::mean(comp) else max(comp)
+  names(acc) <- "accessibility"
+  smp <- with_seed(seed, sample_complete(terra::rast(lapply(dists,
+                                                             `[[`, "d")),
+                                         n_sample))
+  summ <- data.frame(source = names(srcs),
+                     source_cells = vapply(dists, `[[`, numeric(1), "n"),
+                     scale_km = unname(sc[names(srcs)]),
+                     median_km = apply(smp, 2, stats::median),
+                     share_within_scale = vapply(seq_along(srcs), function(j) {
+                       mean(smp[, j] <= sc[[names(srcs)[j]]])
+                     }, numeric(1)))
+  rownames(summ) <- NULL
+  structure(list(layer = acc, components = comp, summary = summ,
+                 settings = list(combine = combine, source_min = source_min,
+                                 country = country, n_sample = nrow(smp))),
+            class = "accessibility_effort")
+}
+
+# Cells of the grid holding a source of access, 1, else NA (internal)
+access_sources <- function(x, r, source_min) {
+  if (is.character(x) && length(x) == 1 &&
+      grepl("\\.(tif|tiff|grd|nc|asc|img|vrt)$", tolower(x))) {
+    x <- terra::rast(x)
+  }
+  if (inherits(x, "SpatRaster")) {
+    x <- x[[1]]
+    if (!terra::same.crs(x, r)) x <- terra::project(x, r, method = "max")
+    if (!terra::compareGeom(x, r, stopOnError = FALSE)) {
+      fine <- prod(terra::res(x)) < prod(terra::res(r))
+      x <- terra::resample(x, r, method = if (fine) "max" else "near")
+    }
+    return(terra::ifel(x > source_min, 1, NA))
+  }
+  if (is.character(x)) x <- terra::vect(x)
+  if (inherits(x, "sf") || inherits(x, "sfc")) x <- terra::vect(x)
+  if (!inherits(x, "SpatVector")) {
+    stop("Sources must be sf, SpatVector, a file path or a SpatRaster.",
+         call. = FALSE)
+  }
+  if (!terra::same.crs(x, r)) x <- terra::project(x, r)
+  terra::rasterize(x, r, field = 1, touches = TRUE, background = NA)
+}
+
+#' @export
+print.accessibility_effort <- function(x, ...) {
+  s <- x$summary
+  say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
+                                   exdent = 2), sep = "\n")
+  cat("Recording effort from accessibility (", x$settings$combine,
+      " of the proximities)\n\nIN SHORT\n", sep = "")
+  say(paste0("Accessibility from ", paste(s$source, collapse = ", "),
+             ": 1 on a source, falling to 0.37 at ",
+             paste0(s$scale_km, " km (", s$source, ")", collapse = ", "),
+             "."))
+  for (i in seq_len(nrow(s))) {
+    say(paste0(s$source[i], ": median distance ", round(s$median_km[i], 1),
+               " km; ", share_label(s$share_within_scale[i]),
+               " of the cells within ", s$scale_km[i], " km."))
+  }
+  if (any(s$source_cells == 0)) {
+    say(paste0("No source inside the grid for ",
+               paste(s$source[s$source_cells == 0], collapse = ", "),
+               ": check the extent and CRS."))
+  }
+  cat("\nUse `x$layer` (or `x` itself) as the effort raster in",
+      "sample_background(),\neffort_layers() and delimit_m(). Distances",
+      "are straight lines, not travel time;\nthe decay and its scale are",
+      "preENM defaults, not from the literature.\n")
+  invisible(x)
+}

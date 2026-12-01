@@ -15,7 +15,8 @@ local backbone (accepted name, rank, synonyms, fuzzy matches).
 including tests of the names.
 \item \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=linking_distance]{linking_distance()}}, \code{\link[=m_scenarios]{m_scenarios()}}, \code{\link[=plot_m_area]{plot_m_area()}},
 \code{\link[=write_m_area]{write_m_area()}}, \code{\link[=crop_to_m]{crop_to_m()}}: the accessible area (M); compare
-several with \code{\link[=m_scenarios]{m_scenarios()}} as a matter of course. With \code{effort}, gaps
+several with \code{\link[=m_scenarios]{m_scenarios()}} as a matter of course; M can also be the
+biogeographic regions that hold records. With \code{effort}, gaps
 between records that were recorded without finding the species are
 not bridged.
 \item \code{\link[=linking_stability]{linking_stability()}}, \code{\link[=plot_linking_stability]{plot_linking_stability()}}: how stable the
@@ -90,7 +91,9 @@ and target-group records from GBIF with \code{\link[=gbif_effort_sql]{gbif_effor
 \code{\link[=gbif_target_group_sql]{gbif_target_group_sql()}}, \code{\link[=download_gbif_effort]{download_gbif_effort()}} and
 \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}.
 \item \code{\link[=effort_layers]{effort_layers()}}: recording effort as a covariate to fit with and a
-constant layer to predict with (model-based bias control).
+constant layer to predict with (model-based bias control);
+\code{\link[=accessibility_effort]{accessibility_effort()}}: effort from the proximity to roads, paths,
+settlements and water, supplied or from OpenStreetMap.
 \item \code{\link[=background_sufficiency]{background_sufficiency()}}, \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}: how many
 background points represent the environment of M.
 \item \code{\link[=sampling_aggregation]{sampling_aggregation()}}, \code{\link[=plot_sampling_aggregation]{plot_sampling_aggregation()}}: aggregation of

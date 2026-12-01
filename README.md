@@ -52,7 +52,7 @@ section. Every step can also be used on its own.
 |---|---|---|---|
 | **Before fitting** | | | |
 | Records | [1](#1-point-filtering) | **Name matching and point filtering** (especially GBIF) | `read_gbif()`, `match_names()`, `filter_occurrences()`, `filter_settings()`, `filter_layers()` |
-| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive or simulated; several compared as a matter of course | `linking_distance()`, `linking_stability()`, `delimit_m()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
+| Area | [2](#2-accessible-area-m) | **Accessible area (M)**: data-derived, adaptive, simulated or from biogeographic regions; several compared as a matter of course | `linking_distance()`, `linking_stability()`, `delimit_m()`, `m_scenarios()`, `m_simulate()`, `m_minimal()`, `m_availability()`, `plot_m_area()`, `m_report()`, `write_m_area()` |
 | Area | [3](#3-cutting-raster-files-to-m) | **Cutting raster files to M** | `crop_rasters()`, `crop_to_m()` |
 | Predictors | [4.1](#41-climate-indices-from-monthly-data) | **Climate indices** from monthly climatologies (water balance, heat, cold, season, light, bioclim; present, future and past) | `download_chelsa_monthly()`, `download_chelsa_trace21k()`, `monthly_files()`, `climate_indices()`, `climate_index_names()` |
 | Predictors | [4.2](#42-composite-bioclimatic-variables-and-smooth-substitutes) | **Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes | `climate_index_names(flagged = )`, `climate_indices()` |
@@ -62,7 +62,7 @@ section. Every step can also be used on its own.
 | Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
 | Sampling bias | [7](#7-environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records' environmental coverage, **thinning by distance**, replicate thinning and record weights | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()`, `thin_distance()`, `record_weights()` |
-| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, background thickening, effort as a covariate, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `effort_layers()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
+| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `accessibility_effort()`, `effort_layers()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
 | Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | `sampling_aggregation()`, `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
 | Design checks | [11](#11-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
@@ -286,8 +286,16 @@ weight.
 | `"cluster_hull"` | convex (or concave, `hull_ratio < 1`) hull of each cluster linked at L: fills hollows inside a cluster automatically |
 | `"convex_hull"` | one convex hull around all records: the most generous M |
 | `"buffer"` | buffers of fixed radius (`buffer_km`), e.g. as a reference |
+| `"regions"` | the biogeographic units that hold records (Barve et al. 2011): ecoregions, biomes or, for freshwater taxa, river basins (e.g. HydroBASINS) given as `regions`, those with at least `region_min` records, optionally cut to buffers of `region_buffer_km` around the records |
 | `"simulation"` | dispersal simulated from the records over the landscape (`env`), with a niche ellipsoid, a dispersal kernel and optional barriers (Machado-Stredel et al. 2021, *Frontiers of Biogeography* 13, e48814; `m_simulate()`): it models accessibility explicitly, but its result depends on the niche, kernel and barrier assumptions |
 | `"adaptive"` | spatially adaptive buffers for unevenly surveyed areas (Barbosa 2026, *Biodiversity Informatics* 20): each cluster linked at L buffered by the mean distance between its records, isolated records by a small circle (`adaptive_min_km`), so unsurveyed land is not pulled into M; generous for one large, well-surveyed cluster |
+
+For several species, lineages or cytotypes, build one M per group (call
+`delimit_m()` on each subset): individual accessible areas improved
+stacked models (Cooper & Soberon 2018, *Global Ecology and Biogeography*
+27, 156-165), and niche comparisons should give each group its own M
+(`niche_overlap()` with a list of areas; Qiao et al. 2017, *Scientific
+Reports* 7, 1213).
 
 **Room for expert judgement.** The automatic M can leave out areas the
 species could have crossed, e.g. a hollow between two mountain chains. You
@@ -1095,6 +1103,28 @@ lost to it with 250, so it suits small samples:
 bg <- sample_background(env, n = 10000, method = "thickening",
                         presences = pres, seed = 123)
 attr(bg, "background")$thickening$radius_km
+```
+
+**Effort from accessibility.** Without records of a target group
+(herbarium data, national databases, historical records), effort can be
+estimated from how accessible each place is. `accessibility_effort()`
+turns the distance to the nearest road or path, settlement and water body
+into a proximity that falls to 0.37 at `scale_km` and averages them, as
+Monsarrat et al. (2019, *Ecography* 42, 125-136) did for historical
+records. Supply roads and paths yourself (e.g. an OpenStreetMap extract
+from <https://download.geofabrik.de>, which includes tracks and mountain
+paths), settlements as points or as the built-up layer of
+`aggregate_ghs()`; or give `country` to download the main roads and
+places of OpenStreetMap with `geodata::osm()`. The result is an effort
+raster for `sample_background()`, `effort_layers()` and
+`delimit_m(effort = )`:
+
+```r
+acc <- accessibility_effort(env, roads = "roads_and_paths.shp",
+                            settlements = ghs[["mean"]], source_min = 500,
+                            scale_km = 5)
+acc                                  # distances to each source
+bg <- sample_background(env, n = 10000, method = "effort", effort = acc)
 ```
 
 **Effort as a covariate.** The corrections above change which records
@@ -2830,6 +2860,9 @@ write_range_metrics(rm, "range_metrics")
   event (`threat_km`). All three are computed in an equal-area projection
   (a warning or message says when one is set up), and the grids are placed
   to give the fewest cells, as ConR does. EOO is never smaller than AOO.
+  The minimum convex polygon spans the gaps of a disjunct or fragmented
+  range and overstates it (Burgman & Fox 2003, *Animal Conservation* 6,
+  19-28); `eoo_concave = 0.3` adds a concave EOO beside the IUCN one.
 - **Area and landscape structure** (Curd et al. 2023): total suitable area,
   number and sizes of patches, largest patch index, edge density, distance
   to the nearest other patch and, for continuous input, mean suitability

@@ -89,6 +89,14 @@
 #' @param shifts Number of grid origins tried per axis.
 #' @param baseline The projection (layer name or number) changes are
 #'   computed from.
+#' @param eoo_concave Optional ratio (0-1) for a second, concave EOO
+#'   (`EOO_concave_km2`): the concave hull of the suitable cells
+#'   ([sf::st_concave_hull()], smaller = tighter; e.g. 0.3), widened by half
+#'   a cell, kept between the AOO and the convex EOO. The minimum convex
+#'   polygon of the IUCN overstates disjunct and fragmented ranges, and a
+#'   concave (alpha-type) hull is the usual refinement (Burgman & Fox 2003);
+#'   it is not the IUCN measure, so report it beside `EOO_km2`. `NULL`
+#'   (default) = not computed.
 #' @param equal_area Optional equal-area CRS for EOO, AOO and locations
 #'   (default: a Lambert azimuthal equal-area projection centred on the
 #'   raster).
@@ -148,7 +156,8 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
                           occurrences = NULL, occupied = FALSE,
                           aoo_km = 2, threat_km = 10, shifts = 4,
                           baseline = 1, equal_area = NULL, rescale = TRUE,
-                          coords = NULL, points_crs = "EPSG:4326", crs = NULL) {
+                          coords = NULL, points_crs = "EPSG:4326",
+                          eoo_concave = NULL, crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
   r <- as_grid(x)
   if (is.na(terra::crs(r)) || terra::crs(r) == "") {
@@ -249,7 +258,7 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
       b <- r[[i]] >= rules[[k]]
       m <- binary_range_metrics(b, if (cont) r[[i]] else NULL, equal_area,
                                 aoo_km, threat_km, shifts, occ_cells,
-                                land_km2, lonlat)
+                                land_km2, lonlat, eoo_concave)
       rows[[length(rows) + 1]] <- cbind(
         data.frame(projection = proj[i], rule = names(rules)[k],
                    threshold = if (cont) unname(rules[[k]]) else NA_real_,
@@ -312,14 +321,17 @@ iucn_class <- function(v, lim) {
 
 # Metrics of one binary map (internal)
 binary_range_metrics <- function(b, cont, ea, aoo_km, threat_km, shifts,
-                                 occ_cells, land_km2, lonlat) {
-  empty <- data.frame(area_km2 = 0, EOO_km2 = 0, AOO_km2 = 0, locations = 0,
+                                 occ_cells, land_km2, lonlat,
+                                 eoo_concave = NULL) {
+  empty <- data.frame(area_km2 = 0, EOO_km2 = 0, EOO_concave_km2 = 0,
+                      AOO_km2 = 0, locations = 0,
                       n_patches = 0, mean_patch_km2 = NA_real_,
                       median_patch_km2 = NA_real_,
                       largest_patch_km2 = NA_real_,
                       largest_patch_index = 0, edge_density = 0,
                       mean_nn_km = NA_real_,
                       mean_patch_suitability = NA_real_)
+  if (is.null(eoo_concave)) empty$EOO_concave_km2 <- NULL
   pt <- terra::patches(b, directions = 8, zeroAsNA = TRUE)
   cells <- as.vector(terra::cells(pt))
   if (!length(cells)) {
@@ -387,6 +399,17 @@ binary_range_metrics <- function(b, cont, ea, aoo_km, threat_km, shifts,
   aoo <- grid_count(aoo_km) * aoo_km^2
   loc <- grid_count(threat_km)
   if (eoo < aoo) eoo <- aoo                       # IUCN guidelines
+  # a concave hull of the cell centres, widened by half a cell (Burgman &
+  # Fox 2003: less biased than the convex polygon for disjunct ranges)
+  eoo_cc <- NULL
+  if (!is.null(eoo_concave)) {
+    eoo_cc <- if (nrow(pxy) >= 3) {
+      mp <- sf::st_sfc(sf::st_multipoint(pxy))
+      geom_area(sf::st_buffer(hull_of(mp, eoo_concave),
+                              stats::median(side) / 2))
+    } else eoo
+    eoo_cc <- min(max(eoo_cc, aoo), eoo)
+  }
 
   # edges between suitable and unsuitable cells (inside the landscape)
   res <- terra::res(b)
@@ -458,7 +481,9 @@ binary_range_metrics <- function(b, cont, ea, aoo_km, threat_km, shifts,
     sv <- terra::extract(cont, cells)[[1]]
     ms <- mean(tapply(sv, pid, mean))
   }
-  met <- data.frame(area_km2 = area, EOO_km2 = eoo, AOO_km2 = aoo,
+  met <- data.frame(area_km2 = area, EOO_km2 = eoo,
+                    EOO_concave_km2 = if (is.null(eoo_cc)) NA_real_ else
+                      eoo_cc, AOO_km2 = aoo,
                     locations = loc, n_patches = length(pa),
                     mean_patch_km2 = mean(pa),
                     median_patch_km2 = stats::median(pa),
@@ -466,6 +491,7 @@ binary_range_metrics <- function(b, cont, ea, aoo_km, threat_km, shifts,
                     largest_patch_index = 100 * max(pa) / land_km2,
                     edge_density = ed, mean_nn_km = nn,
                     mean_patch_suitability = ms)
+  if (is.null(eoo_concave)) met$EOO_concave_km2 <- NULL
   list(metrics = met,
        patches = data.frame(patch = as.integer(names(pa)),
                             area_km2 = as.vector(pa)))
@@ -491,7 +517,9 @@ print.range_metrics <- function(x, digits = 1, ...) {
                f(max(v)), unit, " (", t$rule[which.max(v)], ")")
     }
     say(paste0(pj, ": suitable area ", rng(t$area_km2), "; EOO ",
-               rng(t$EOO_km2), "; AOO ", rng(t$AOO_km2), "; ",
+               rng(t$EOO_km2),
+               if (!is.null(t$EOO_concave_km2)) paste0(" (concave ",
+                 rng(t$EOO_concave_km2), ")"), "; AOO ", rng(t$AOO_km2), "; ",
                rng(t$locations, " locations"), "; ",
                if (length(unique(t$n_patches)) == 1)
                  paste0(t$n_patches[1], " patch", if (t$n_patches[1] != 1)

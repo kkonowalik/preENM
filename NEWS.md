@@ -1,3 +1,26 @@
+# preENM 2.51.0
+
+Review 2, batch 3 (`dev/review_2_checklist.md`, B1a, B1b, B1d, B2b).
+
+* `delimit_m(method = "regions")`: M as the biogeographic units that hold
+  records (Barve et al. 2011), from any polygons (ecoregions, biomes, river
+  basins such as HydroBASINS for freshwater taxa), with `region_min`
+  records per unit and an optional cut to `region_buffer_km` around the
+  records.
+* `range_metrics(eoo_concave = )`: a concave EOO beside the IUCN minimum
+  convex polygon, which overstates disjunct and fragmented ranges (Burgman
+  & Fox 2003); printed beside it.
+* `accessibility_effort()`: recording effort from the proximity to roads
+  and paths, settlements and water (Monsarrat et al. 2019), for data
+  without a target group. Sources are supplied as vectors or rasters (e.g.
+  an OpenStreetMap extract with tracks and paths, or the built-up layer of
+  `aggregate_ghs()`), or the main roads and places of OpenStreetMap are
+  downloaded with `geodata::osm()` (`country`) and logged. The result can
+  be passed wherever an effort raster is expected.
+* References: Cooper & Soberon (2018) on one M per taxon, in `delimit_m()`
+  with a note on building M per group; Qiao et al. (2017) on M in niche
+  comparisons, in `niche_overlap()`.
+
 # preENM 2.50.0
 
 Review 2, batch 2 (`dev/review_2_checklist.md`, B2c, B3a, B3b), and a

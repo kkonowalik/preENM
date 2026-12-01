@@ -495,3 +495,33 @@ test_that("strict closing keeps clusters that L separates apart", {
   expect_lt(geom_area(str$m), geom_area(gen$m))
   expect_equal(str$settings$closing_mode, "strict")
 })
+
+test_that("M from regions keeps the regions that hold records", {
+  # four 100 x 100 km squares; records in two of them (one with a single
+  # record)
+  sq <- function(x0, y0) sf::st_polygon(list(rbind(c(x0, y0), c(x0 + 1e5, y0),
+    c(x0 + 1e5, y0 + 1e5), c(x0, y0 + 1e5), c(x0, y0))))
+  rg <- sf::st_sfc(sq(4e6, 3e6), sq(4.1e6, 3e6), sq(4e6, 3.1e6),
+                   sq(4.1e6, 3.1e6), crs = "EPSG:3035")
+  set.seed(1)
+  pts <- rbind(data.frame(x = runif(20, 4.01e6, 4.09e6),
+                          y = runif(20, 3.01e6, 3.09e6)),
+               data.frame(x = 4.15e6, y = 3.15e6))
+  mk <- function(...) {
+    suppressWarnings(delimit_m(pts, method = "regions", regions = rg,
+                               link_km = 50, thin_km = 1, crs = "EPSG:3035",
+                               coords = c("x", "y"),
+                               points_crs = "EPSG:3035", ...))
+  }
+  m1 <- mk()
+  expect_equal(geom_area(m1$m) / 1e6, 2e4, tolerance = 0.01)  # two squares
+  expect_equal(m1$regions$n_selected, 2)
+  m2 <- mk(region_min = 2)
+  expect_equal(geom_area(m2$m) / 1e6, 1e4, tolerance = 0.01)  # one square
+  # cut to 10 km buffers around the records: smaller than the squares
+  m3 <- mk(region_buffer_km = 10)
+  expect_lt(geom_area(m3$m), geom_area(m1$m))
+  expect_error(delimit_m(pts, method = "regions", link_km = 50,
+                         coords = c("x", "y"), points_crs = "EPSG:3035"),
+               "needs `regions`")
+})

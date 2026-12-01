@@ -242,3 +242,32 @@ test_that("effort_layers aligns, transforms and holds effort constant", {
   expect_equal(el4$correlation$r, 1, tolerance = 1e-6)
   expect_error(effort_layers(ea - 100, a), "negative")
 })
+
+test_that("accessibility_effort decays with distance to the sources", {
+  r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 40000, ymin = 0,
+                   ymax = 40000, crs = "EPSG:3035")
+  r <- terra::init(r, 1)
+  # a road along x = 10.5 km (the centre of column 11)
+  road <- terra::vect("LINESTRING (10500 0, 10500 40000)", crs = "EPSG:3035")
+  acc <- accessibility_effort(r, roads = road, scale_km = 5)
+  expect_s3_class(acc, "accessibility_effort")
+  v <- terra::extract(acc$layer, cbind(c(10500, 20500, 30500), 20500))[[1]]
+  # 0, 10 and 20 km from the road: exp(0), exp(-2), exp(-4)
+  expect_equal(v, exp(-c(0, 10, 20) / 5), tolerance = 1e-6)
+  # a settlement raster: the mean of two proximities
+  town <- terra::init(r, 0)
+  town[terra::cellFromXY(town, cbind(30500, 20500))] <- 1000
+  acc2 <- accessibility_effort(r, roads = road, settlements = town,
+                               scale_km = 5)
+  v2 <- terra::extract(acc2$layer, cbind(30500, 20500))[[1]]
+  expect_equal(v2, mean(c(exp(-4), 1)), tolerance = 1e-6)
+  acc3 <- accessibility_effort(r, roads = road, settlements = town,
+                               scale_km = 5, combine = "max")
+  expect_equal(terra::extract(acc3$layer, cbind(30500, 20500))[[1]], 1)
+  expect_equal(acc2$summary$source_cells, c(40, 1))
+  expect_output(print(acc2), "IN SHORT")
+  # usable directly as an effort raster
+  el <- suppressWarnings(effort_layers(acc2, r, transform = "none"))
+  expect_equal(el$value, max(terra::values(acc2$layer), na.rm = TRUE))
+  expect_error(accessibility_effort(r), "Give")
+})

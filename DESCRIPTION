@@ -2,7 +2,7 @@ Package: preENM
 Type: Package
 Title: Data Preparation, Diagnostics and Evaluation for Ecological Niche and
     Species Distribution Models
-Version: 2.50.0
+Version: 2.51.0
 Authors@R:
     person("Kamil", "Konowalik", role = c("aut", "cre", "cph"),
            email = "kamil.konowalik@gmail.com")
@@ -24,7 +24,8 @@ Description: Tools for the steps around fitting ecological niche models /
     the pattern (extending the area, donor regions or a nested design); delimitation of the accessible
     area (M) from a data-derived linking distance (with its stability across
     settings and subsamples, and gaps that were recorded without finding
-    the species kept unbridged), spatially adaptive
+    the species kept unbridged), biogeographic regions holding records,
+    spatially adaptive
     buffers or simulated dispersal, with room for expert additions, the
     minimal extent whose environment has stabilised, and how evenly M
     offers the conditions of the records; exact batch cropping of raster files to M; derived climate
@@ -60,7 +61,8 @@ Description: Tools for the steps around fitting ecological niche models /
     or from the aggregation of the presences themselves, or thickened
     around the presences,
     with a check of how many points represent the environment of the
-    calibration area; recording effort as a covariate to hold constant
+    calibration area; recording effort from accessibility (roads,
+    paths, settlements, water) and as a covariate to hold constant
     in prediction; a sensitivity analysis of how thinning and background
     choices change the data design; and preparation of
     dated fossil records from 'Neotoma' with radiocarbon calibration. Model evaluation and selection: the

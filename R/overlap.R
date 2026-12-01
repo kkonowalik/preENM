@@ -76,7 +76,10 @@
 #'   named list of areas per group (polygons, `sf`, SpatVector, an
 #'   `m_area` from [delimit_m()], or a raster whose non-`NA`, non-0 cells
 #'   are the area), or a data.frame of background points with coordinates
-#'   and the `group` column.
+#'   and the `group` column. Comparisons of groups with different
+#'   histories (e.g. native and invaded ranges) should give each group its
+#'   own accessible area; the choice of M changes overlap and similarity
+#'   tests markedly (Qiao et al. 2017).
 #' @param space `"pca"` or `"raw"`.
 #' @param vars For `space = "raw"`, the two predictors (default: the first
 #'   two layers).
@@ -127,6 +130,11 @@
 #'   equivalency versus conservatism: quantitative approaches to niche
 #'   evolution. *Evolution* 62, 2868-2883.
 #'   \doi{10.1111/j.1558-5646.2008.00482.x}
+#'
+#'   Qiao, H., Escobar, L.E., Peterson, A.T. (2017) Accessible areas in
+#'   ecological niche comparisons of invasive species: recognized but still
+#'   overlooked. *Scientific Reports* 7, 1213.
+#'   \doi{10.1038/s41598-017-01313-2}
 #'
 #'   Warren, D.L. et al. (2021) ENMTools 1.0: an R package for comparative
 #'   ecological biogeography. *Ecography* 44, 504-511.

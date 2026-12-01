@@ -18,6 +18,7 @@ range_metrics(
   rescale = TRUE,
   coords = NULL,
   points_crs = "EPSG:4326",
+  eoo_concave = NULL,
   crs = NULL
 )
 }
@@ -58,6 +59,15 @@ when points are tabular. Detected automatically if \code{NULL}.}
 
 \item{points_crs}{CRS of tabular coordinates (default WGS84,
 \code{"EPSG:4326"}).}
+
+\item{eoo_concave}{Optional ratio (0-1) for a second, concave EOO
+(\code{EOO_concave_km2}): the concave hull of the suitable cells
+(\code{\link[sf:geos_unary]{sf::st_concave_hull()}}, smaller = tighter; e.g. 0.3), widened by half
+a cell, kept between the AOO and the convex EOO. The minimum convex
+polygon of the IUCN overstates disjunct and fragmented ranges, and a
+concave (alpha-type) hull is the usual refinement (Burgman & Fox 2003);
+it is not the IUCN measure, so report it beside \code{EOO_km2}. \code{NULL}
+(default) = not computed.}
 
 \item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
 with a warning.}

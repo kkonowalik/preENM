@@ -218,3 +218,34 @@ test_that("aggregation background follows the presences in both spaces", {
                             log_vars = character(0))$weight
   expect_gt(w1[1], w1[2])                 # nearer the presences
 })
+
+test_that("background thickening draws in proportion to presences nearby", {
+  r <- terra::rast(nrows = 300, ncols = 300, xmin = 0, xmax = 3e5, ymin = 0,
+                   ymax = 3e5, crs = "EPSG:3035")
+  r <- c(terra::init(r, "x"), terra::init(r, "y"))
+  names(r) <- c("a", "b")
+  # nine presences at A, one at B, 250 km apart; radius 30 km: the cells
+  # around A weigh nine times as much as those around B, none elsewhere
+  pres <- terra::vect(data.frame(x = c(rep(6e4, 9), 2.4e5),
+                                y = c(rep(6e4, 9), 2.4e5)),
+                     geom = c("x", "y"), crs = "EPSG:3035")
+  bg <- suppressMessages(sample_background(r, n = 400, method = "thickening",
+                                           presences = pres,
+                                           thickening_km = 30, seed = 1,
+                                           crs = "EPSG:3035"))
+  dA <- sqrt((bg$lon - 6e4)^2 + (bg$lat - 6e4)^2)
+  dB <- sqrt((bg$lon - 2.4e5)^2 + (bg$lat - 2.4e5)^2)
+  expect_true(all(dA <= 30500 | dB <= 30500))
+  expect_equal(mean(dA <= 30500), 0.9, tolerance = 0.05)
+  info <- attr(bg, "background")$thickening
+  expect_equal(info$radius_km, 30)
+  expect_equal(info$n_presences, 10)
+  # default radius from the semivariograms of the layers
+  bg2 <- suppressMessages(sample_background(r, n = 50, method = "thickening",
+                                            presences = pres, seed = 1,
+                                            crs = "EPSG:3035"))
+  i2 <- attr(bg2, "background")$thickening
+  expect_true(is.finite(i2$radius_km) && i2$radius_km > 0)
+  expect_match(i2$radius_from, "semivariogram")
+  expect_error(sample_background(r, 10, method = "thickening"), "presences")
+})

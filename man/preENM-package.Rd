@@ -77,12 +77,15 @@ abundance) is kept through filtering.
 \item \code{\link[=thin_environment]{thin_environment()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}}, \code{\link[=write_env_thinning]{write_env_thinning()}}:
 thinning in environmental space without truncating the niche,
 optionally keeping the records of the rarest conditions
-(\code{protect_rare}); \code{\link[=thin_distance]{thin_distance()}}: thinning by distance as in spThin,
-with replicate runs.
+(\code{protect_rare}), with replicate runs (\code{n_rep}); \code{\link[=thin_distance]{thin_distance()}}:
+thinning by distance as in spThin, with replicate runs;
+\code{\link[=record_weights]{record_weights()}}: weights inversely proportional to the local
+density of records, keeping every record.
 \item \code{\link[=sample_background]{sample_background()}}: background points, uniform, stratified in
 environmental space, by recording effort, or both, or a target-group
-background (raw, kernel-smoothed, observer-weighted), or an
-aggregation background from the presences themselves; effort layers
+background (raw, kernel-smoothed, observer-weighted), an
+aggregation background from the presences themselves, or background
+thickening around the presences; effort layers
 and target-group records from GBIF with \code{\link[=gbif_effort_sql]{gbif_effort_sql()}},
 \code{\link[=gbif_target_group_sql]{gbif_target_group_sql()}}, \code{\link[=download_gbif_effort]{download_gbif_effort()}} and
 \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}.

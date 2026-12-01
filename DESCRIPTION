@@ -2,7 +2,7 @@ Package: preENM
 Type: Package
 Title: Data Preparation, Diagnostics and Evaluation for Ecological Niche and
     Species Distribution Models
-Version: 2.49.0
+Version: 2.50.0
 Authors@R:
     person("Kamil", "Konowalik", role = c("aut", "cre", "cph"),
            email = "kamil.konowalik@gmail.com")
@@ -50,13 +50,15 @@ Description: Tools for the steps around fitting ecological niche models /
     modelling and inside the models; one record per raster cell; thinning of
     records in environmental space that evens out sampling density without
     truncating the niche environmentally or geographically, optionally
-    protecting the rarest combinations of conditions, or by distance
-    with replicate runs; background
+    protecting the rarest combinations of conditions, or by distance,
+    with replicate runs, or weights inversely proportional to the density
+    of records; background
     points drawn uniformly, evenly across environmental space, by
     recording effort (e.g. GBIF effort layers) or both, or from the
     records of a target group (raw, kernel-smoothed or observer-weighted,
     with a check that it was recorded like the focal species)
-    or from the aggregation of the presences themselves,
+    or from the aggregation of the presences themselves, or thickened
+    around the presences,
     with a check of how many points represent the environment of the
     calibration area; recording effort as a covariate to hold constant
     in prediction; a sensitivity analysis of how thinning and background

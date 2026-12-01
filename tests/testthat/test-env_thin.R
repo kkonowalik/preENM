@@ -140,3 +140,21 @@ test_that("protect_rare keeps records with isolated combinations", {
   expect_true(all(th1$data$kept[iso]))
   expect_gte(sum(th1$data$kept), sum(th0$data$kept))
 })
+
+test_that("replicate runs keep the extremes and vary within bins", {
+  pts <- make_pts()
+  th <- thin_environment(pts, clim, radius_km = 30, block_km = 200,
+                         seed = 1, verbose = FALSE, n_rep = 4)
+  expect_length(th$replicates, 4)
+  one <- thin_environment(pts, clim, radius_km = 30, block_km = 200,
+                          seed = 1, verbose = FALSE)
+  expect_identical(th$data$kept, one$data$kept)       # main run unchanged
+  ext <- which(th$data$keep_reason %in% "extreme_minmax")
+  for (k in th$replicates) {
+    expect_true(all(ext %in% k))                       # extremes always kept
+    expect_equal(length(k), sum(th$data$kept), tolerance = 0.1)
+  }
+  # random picks within bins: the runs differ
+  expect_gt(length(unique(th$replicates)), 1)
+  expect_output(print(th), "replicate runs")
+})

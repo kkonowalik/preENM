@@ -33,3 +33,24 @@ test_that("thin_distance checks the distance and drops rows without coordinates"
   expect_equal(nrow(th$data), 2)
   expect_error(thin_distance(pts, -1, coords = c("x", "y")), "positive")
 })
+
+test_that("record_weights gives a cluster the weight of one record", {
+  # four records within 1 km and one isolated record 100 km away
+  pts <- data.frame(x = c(0, 500, 0, 500, 1e5), y = c(0, 0, 500, 500, 0))
+  rw <- record_weights(pts, dist_km = 5, coords = c("x", "y"),
+                       points_crs = "EPSG:3035")
+  expect_s3_class(rw, "record_weights")
+  expect_equal(rw$data$density, c(4, 4, 4, 4, 1))
+  # raw weights 1/4 each and 1, scaled to mean 1
+  raw <- c(rep(0.25, 4), 1)
+  expect_equal(rw$data$weight, raw / mean(raw))
+  # the cluster together weighs as much as the isolated record
+  expect_equal(sum(rw$data$weight[1:4]), rw$data$weight[5])
+  expect_equal(rw$summary$sum_inverse_density, 2)
+  expect_equal(rw$summary$effective_n, sum(raw)^2 / sum(raw^2))
+  expect_output(print(rw), "thinning would keep about 2")
+  g <- record_weights(pts, dist_km = 5, kernel = "gaussian",
+                      coords = c("x", "y"), points_crs = "EPSG:3035")
+  expect_lt(g$data$weight[1], g$data$weight[5])
+  expect_error(record_weights(pts, 0, coords = c("x", "y")), "positive")
+})

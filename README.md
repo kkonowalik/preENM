@@ -61,8 +61,8 @@ section. Every step can also be used on its own.
 | Predictors | [4.5](#45-soil-variables) | **Soil variables** from SoilGrids for a region and depth | `download_soilgrids()` |
 | Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
-| Sampling bias | [7](#7-environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records' environmental coverage, and **thinning by distance** | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()`, `thin_distance()` |
-| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, effort as a covariate, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `effort_layers()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
+| Sampling bias | [7](#7-environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records' environmental coverage, **thinning by distance**, replicate thinning and record weights | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()`, `thin_distance()`, `record_weights()` |
+| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, background thickening, effort as a covariate, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `effort_layers()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
 | Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | `sampling_aggregation()`, `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
 | Design checks | [11](#11-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
@@ -282,7 +282,7 @@ weight.
 
 | Method | What it draws |
 |---|---|
-| `"delaunay"` (default) | Delaunay triangles with all edges up to L, plus L/2 buffers, closed by L/2, holes filled. Follows concave outlines; e.g. the M of alpine plant *Dryas octopetala* in Europe (L = 340 km). |
+| `"delaunay"` (default) | Delaunay triangles with all edges up to L, plus L/2 buffers, closed by L/2, holes filled. Follows concave outlines; e.g. the M of alpine plant *Dryas octopetala* in Europe (L = 340 km). The closing also joins clusters whose records are up to about 2L apart, including area that may have been accessible though the records do not show it; `closing_mode = "strict"` closes each cluster on its own, so the patches of M are the clusters linked at L. |
 | `"cluster_hull"` | convex (or concave, `hull_ratio < 1`) hull of each cluster linked at L: fills hollows inside a cluster automatically |
 | `"convex_hull"` | one convex hull around all records: the most generous M |
 | `"buffer"` | buffers of fixed radius (`buffer_km`), e.g. as a reference |
@@ -953,6 +953,22 @@ td                                    # records kept, spread among the runs
 pres_10km <- td$data[td$data$kept, ]
 ```
 
+Any single thinning is one of many valid solutions. `thin_distance()`
+keeps all its runs, and `thin_environment(n_rep = 10)` adds ten runs in
+the same space and bins with a random record per bin; fit a model to
+several and compare the predictions (e.g. with `coordinate_spread()`) to
+see how much they depend on which records survived. To keep every record
+instead, `record_weights()` weights each by the inverse of the number of
+records within a distance: a cluster then counts about as much as the
+one record thinning would keep, and the weights go to the modelling
+software as case weights of the presences.
+
+```r
+rw <- record_weights(pres, dist_km = 10)
+rw                                    # effective sample size
+pres$weight <- rw$data$weight
+```
+
 ### 8. Background strategies and recording effort
 
 `sample_background(method = ...)` offers six ways to draw background
@@ -1065,6 +1081,20 @@ filtering with up to about 70 presences:
 ```r
 bg <- sample_background(env, n = 10000, method = "aggregation",
                         presences = pres, seed = 123)
+```
+
+**Background thickening.** Instead of removing clustered presences, the
+background can be clustered like them: `method = "thickening"` draws each
+cell with a probability proportional to the number of presences within a
+radius, by default the mean range of the semivariograms of the layers
+(Vollering et al. 2019, *Ecography* 42, 1717-1727). No presence is
+discarded; in their simulations it beat thinning with 25 presences and
+lost to it with 250, so it suits small samples:
+
+```r
+bg <- sample_background(env, n = 10000, method = "thickening",
+                        presences = pres, seed = 123)
+attr(bg, "background")$thickening$radius_km
 ```
 
 **Effort as a covariate.** The corrections above change which records

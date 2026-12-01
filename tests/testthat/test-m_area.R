@@ -473,3 +473,25 @@ test_that("a gap recorded without the species lowers a derived L", {
   expect_equal(parts(m0), 2)
   expect_equal(parts(m1), 3)
 })
+
+test_that("strict closing keeps clusters that L separates apart", {
+  # two 3 x 3 grids of records 10 km apart, 150 km between them; with
+  # L = 100 km they are two clusters, but the generous closing (L/2) joins
+  # buffers whose edges are 50 km apart
+  g <- expand.grid(i = 0:2, j = 0:2)
+  pts <- rbind(data.frame(x = 4e6 + g$i * 1e4, y = 3e6 + g$j * 1e4),
+               data.frame(x = 4e6 + 1.7e5 + g$i * 1e4, y = 3e6 + g$j * 1e4))
+  mk <- function(mode) {
+    delimit_m(pts, link_km = 100, thin_km = 1, crs = "EPSG:3035",
+              coords = c("x", "y"), points_crs = "EPSG:3035",
+              closing_mode = mode)
+  }
+  gen <- mk("generous")
+  str <- mk("strict")
+  parts <- function(m) length(sf::st_cast(m$m, "POLYGON"))
+  expect_equal(gen$linking$n_clusters, 2)
+  expect_equal(parts(gen), 1)
+  expect_equal(parts(str), 2)
+  expect_lt(geom_area(str$m), geom_area(gen$m))
+  expect_equal(str$settings$closing_mode, "strict")
+})

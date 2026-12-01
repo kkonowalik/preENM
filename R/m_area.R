@@ -87,7 +87,8 @@
 #' **Steps after the method**, in order: corridors between clusters
 #' (`corridors = TRUE`: the spanning-tree links between L and L2, buffered by
 #' r), a closing (buffer out and back in by `closing_km`; fills bays and gaps
-#' narrower than twice that), filling of interior holes, the expert additions
+#' narrower than twice that, also between clusters unless
+#' `closing_mode = "strict"`), filling of interior holes, the expert additions
 #' (`add` polygons and `add_sites`), sealing slivers between them
 #' (`seal_km`), filling holes again, and finally clipping to `extent`, removing
 #' `exclude` and trimming to `land`.
@@ -135,6 +136,14 @@
 #' @param corridors Join clusters lying within L2 of each other by corridors.
 #' @param closing_km Closing radius (km). Default: L/2 for `"delaunay"` (or
 #'   L2/2 with corridors), 0 otherwise.
+#' @param closing_mode `"generous"` (default): the closing works on M as a
+#'   whole, so it also bridges separate clusters whose buffers lie less
+#'   than twice `closing_km` apart (with the default closing of L/2,
+#'   records up to about 2L apart end up in one patch), including in M area
+#'   that may have been accessible but is not shown by the records.
+#'   `"strict"`: each separate part is closed on its own, so the patches
+#'   of M are the clusters linked at L (and corridors); use it when other
+#'   evidence says that clusters farther apart than L are separate.
 #' @param close_km Small closing (km) applied to the raw buffers to smooth
 #'   them (default 25).
 #' @param fill_holes Fill interior holes.
@@ -212,6 +221,7 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                       adaptive_mult = 1, adaptive_weight = FALSE,
                       adaptive_min_km = 1, env = NULL, simulation = list(),
                       hull_ratio = 1, corridors = FALSE, closing_km = NULL,
+                      closing_mode = c("generous", "strict"),
                       close_km = 25, fill_holes = TRUE, add = NULL,
                       add_sites = NULL, seal_km = 5, exclude = NULL,
                       extent = NULL, land = NULL, thin_km = 10, group = NULL,
@@ -242,6 +252,7 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
             mult = adaptive_mult, weight = adaptive_weight,
             min_km = adaptive_min_km), hull_ratio = hull_ratio,
           corridors = corridors, closing_km = closing_km,
+          closing_mode = match.arg(closing_mode),
           close_km = close_km, fill_holes = fill_holes, add = add,
           add_sites = add_sites, seal_km = seal_km, land = land)
   if (!is.null(sim)) out$simulation <- sim
@@ -857,7 +868,9 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
                                                       min_km = 1),
                     hull_ratio = 1, corridors = FALSE,
                     closing_km = NULL, close_km = 25, fill_holes = TRUE,
-                    add = NULL, add_sites = NULL, seal_km = 5, land = NULL) {
+                    add = NULL, add_sites = NULL, seal_km = 5, land = NULL,
+                    closing_mode = "generous") {
+  closing_mode <- match.arg(closing_mode, c("generous", "strict"))
   method <- match.arg(method, c("delaunay", "buffer", "cluster_hull",
                                 "convex_hull", "adaptive", "simulation"))
   crs <- prep$crs
@@ -967,7 +980,13 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
     closing_km <- if (corridors) L2 / 2 else if (method == "delaunay") L / 2
     else 0
   }
-  auto_m <- close_up(base, closing_km)
+  auto_m <- if (closing_mode == "strict" && closing_km > 0) {
+    # each separate part closed on its own: no bridge between parts
+    parts <- as_polygons(base)
+    union_geom(do.call(c, lapply(seq_along(parts), function(i) {
+      close_up(parts[i], closing_km)
+    })))
+  } else close_up(base, closing_km)
   if (fill_holes) auto_m <- drop_holes(auto_m)
   auto_m <- clip_m(auto_m, prep)
 
@@ -1006,6 +1025,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
                             link_mult = link_mult, buffer_km = buffer_km,
                             hull_ratio = hull_ratio, corridors = corridors,
                             closing_km = closing_km, close_km = close_km,
+                            closing_mode = closing_mode,
                             fill_holes = fill_holes, seal_km = seal_km,
                             thin_km = prep$thin_km, group = prep$group,
                             n_input = prep$n_input,

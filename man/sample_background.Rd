@@ -11,7 +11,8 @@ sample_background(
   exclude = NULL,
   seed = NULL,
   crs = "EPSG:4326",
-  method = c("uniform", "envstrat", "effort", "enveffort", "target_group", "aggregation"),
+  method = c("uniform", "envstrat", "effort", "enveffort", "target_group", "aggregation",
+    "thickening"),
   effort = NULL,
   effort_floor = 1,
   effort_power = 1,
@@ -23,6 +24,7 @@ sample_background(
   target_stratify = FALSE,
   aggregation_k = 1,
   aggregation_r_km = NULL,
+  thickening_km = NULL,
   env_pool = 1e+06,
   env_cumvar = 0.95,
   env_axes = NULL,
@@ -87,6 +89,10 @@ bins (as \code{"enveffort"} does with \code{effort}).}
 of the geographic distance weighting (1 = aggregation background, 0 =
 similarity background) and the distance (km) added to it (default:
 one cell).}
+
+\item{thickening_km}{For \code{"thickening"}: the radius (km) around each
+presence; \code{NULL} (default) = the mean semivariogram range of the
+layers.}
 
 \item{env_pool}{Size of the random pool of cells for the weighted methods.}
 
@@ -167,6 +173,15 @@ in their simulations and spatial filtering with up to about 70
 presences; it puts background where presences are dense in both
 spaces, so read the models for overcompensation as with any bias
 correction.
+\item \code{"thickening"}: background thickening of Vollering et al. (2019):
+each cell is drawn with probability proportional to the number of
+presences within \code{thickening_km} of it, so the background is as
+clustered as the presences and no presence is discarded. By default
+the radius is the mean range of the semivariograms of the layers (as
+in the paper; ranges of hundreds of km are usual), estimated on a
+sample of cells; cells with no presence within the radius are not
+sampled. It beat presence thinning with 25 presences and lost to it
+with 250 in their simulations, so it suits small samples.
 }
 
 No method is best for every species and data set; compare the
@@ -212,6 +227,10 @@ Rocchini, D., Simova, P. (2025) Species-observer link and kernel
 density estimation of background points allow for sampling bias
 correction in bird species distribution models. \emph{Ecography} 2025,
 e08202. \doi{10.1002/ecog.08202}
+
+Vollering, J., Halvorsen, R., Auestad, I., Rydgren, K. (2019) Bunching
+up the background betters bias in species distribution models.
+\emph{Ecography} 42, 1717-1727. \doi{10.1111/ecog.04503}
 
 Xu, Q., Wang, X., Yi, J., Wang, Y. (2024) Bias correction in species
 distribution models based on geographic and environmental

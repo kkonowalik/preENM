@@ -78,6 +78,13 @@
 #' @param width_mult Multiplier of the bin widths (sensitivity runs only).
 #' @param max_per_bin Records kept per occupied bin (protected ones count).
 #' @param pick `"central"` or `"random"`.
+#' @param n_rep Number of replicate runs. With more than one, the result is
+#'   the run with `pick` as given, and `replicates` holds the records kept
+#'   in each of `n_rep` further runs in the same space and bins with a
+#'   random record per bin (seeds `seed + 1`, `seed + 2`, ...): fit a model
+#'   to several and compare the predictions, e.g. with
+#'   [coordinate_spread()], to see how much they depend on which records
+#'   were kept.
 #' @param protect Records always kept: a logical vector, or a named list of
 #'   values per column, e.g. `list(source = "sNMF")`.
 #' @param protect_minmax Keep the minimum and maximum of every layer.
@@ -106,8 +113,9 @@
 #'   block_quota or `NA` = removed; and `env_uncertainty`, the record's
 #'   environmental uncertainty in bin widths), `pca`, `bin_widths`,
 #'   `report` (checks; `uncertainty` gives the share kept in each third of
-#'   the records ordered by their uncertainty) and `settings`. Use [kept()], [plot_env_thinning()] and
-#'   [write_env_thinning()].
+#'   the records ordered by their uncertainty), `settings` and, with
+#'   `n_rep > 1`, `replicates` (row numbers of the records kept in each
+#'   run). Use [kept()], [plot_env_thinning()] and [write_env_thinning()].
 #' @references Varela, S., Anderson, R.P., Garcia-Valdes, R., Fernandez-
 #'   Gonzalez, F. (2014) Environmental filters reduce the effects of
 #'   sampling bias and improve predictions of ecological niche models.
@@ -135,9 +143,27 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
                              block_km = 50, block_min = 2, block_crs = NULL,
                              template = NULL, coords = NULL,
                              points_crs = "EPSG:4326", seed = NULL,
-                             verbose = TRUE) {
+                             verbose = TRUE, n_rep = 1) {
   axes <- match.arg(axes)
   pick <- match.arg(pick)
+  if (n_rep > 1) {
+    # replicate runs: the same space and bins (template), a random record
+    # per bin in each run
+    mc <- match.call()
+    pf <- parent.frame()
+    mc$n_rep <- 1
+    main <- eval(mc, pf)
+    mc$template <- main
+    mc$pick <- "random"
+    mc$verbose <- FALSE
+    base <- if (is.null(seed)) 0 else seed
+    main$replicates <- lapply(seq_len(n_rep), function(i) {
+      mc$seed <- base + i
+      which(eval(mc, pf)$data$kept)
+    })
+    main$settings$n_rep <- n_rep
+    return(main)
+  }
   say <- function(...) if (verbose) message(...)
   if (max_per_bin < 1) stop("`max_per_bin` must be at least 1.", call. = FALSE)
   r <- as_grid(env)
@@ -412,6 +438,17 @@ print.env_thinning <- function(x, ...) {
   cat("Geographic quota: ", s$block_min, " per ", s$block_km,
       " km block; blocks below quota: ", x$report$blocks_below_quota, "\n\n",
       sep = "")
+  if (!is.null(x$replicates)) {
+    nk <- lengths(x$replicates)
+    always <- Reduce(intersect, x$replicates)
+    cat(strwrap(paste0(
+      length(nk), " replicate runs with a random record per bin kept ",
+      min(nk), " to ", max(nk), " records; ", length(always), " (",
+      round(100 * length(always) / max(nk)), "%) were kept in every run ",
+      "(the extremes, protected and isolated records and records alone in ",
+      "their bin). `replicates` holds them all."), width = 78), sep = "\n")
+    cat("\n")
+  }
   u <- x$report$uncertainty
   if (!is.null(u)) {
     q <- stats::quantile(x$data$env_uncertainty, c(0.1, 0.9), na.rm = TRUE)

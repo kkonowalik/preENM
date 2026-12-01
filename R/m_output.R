@@ -13,7 +13,9 @@ print.m_area <- function(x, ...) {
   cat("Records: ", s$n_input, " read, ", s$n_dropped,
       " outside the extent or excluded, ", nrow(x$points),
       " after thinning to ", s$thin_km, " km\n", sep = "")
-  cat("Closing ", round(s$closing_km), " km; holes filled: ", s$fill_holes,
+  cat("Closing ", round(s$closing_km), " km",
+      if (identical(s$closing_mode, "strict")) " (each cluster on its own)",
+      "; holes filled: ", s$fill_holes,
       "; corridors: ", s$corridors,
       if (length(s$expert)) paste0("; expert additions: ",
                                   paste(s$expert, collapse = ", ")),

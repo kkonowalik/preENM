@@ -70,12 +70,15 @@
 #' * [thin_environment()], [plot_env_thinning()], [write_env_thinning()]:
 #'   thinning in environmental space without truncating the niche,
 #'   optionally keeping the records of the rarest conditions
-#'   (`protect_rare`); [thin_distance()]: thinning by distance as in spThin,
-#'   with replicate runs.
+#'   (`protect_rare`), with replicate runs (`n_rep`); [thin_distance()]:
+#'   thinning by distance as in spThin, with replicate runs;
+#'   [record_weights()]: weights inversely proportional to the local
+#'   density of records, keeping every record.
 #' * [sample_background()]: background points, uniform, stratified in
 #'   environmental space, by recording effort, or both, or a target-group
-#'   background (raw, kernel-smoothed, observer-weighted), or an
-#'   aggregation background from the presences themselves; effort layers
+#'   background (raw, kernel-smoothed, observer-weighted), an
+#'   aggregation background from the presences themselves, or background
+#'   thickening around the presences; effort layers
 #'   and target-group records from GBIF with [gbif_effort_sql()],
 #'   [gbif_target_group_sql()], [download_gbif_effort()] and
 #'   [gbif_effort_rasters()].

@@ -1,3 +1,26 @@
+# preENM 2.50.0
+
+Review 2, batch 2 (`dev/review_2_checklist.md`, B2c, B3a, B3b), and a
+choice of closing for the accessible area.
+
+* `sample_background(method = "thickening")`: background thickening of
+  Vollering et al. (2019). Each cell is drawn with a probability
+  proportional to the number of presences within `thickening_km`; by
+  default the radius is the mean range of the semivariograms of the
+  layers, as in the paper. No presence is discarded, which suits small
+  samples.
+* `thin_environment(n_rep = )`: replicate runs in the same space and bins
+  with a random record per bin, kept in `replicates`, to see how much the
+  predictions depend on which records survived.
+* `record_weights()`: weights inversely proportional to the number of
+  records within a distance (uniform or Gaussian kernel), scaled to a mean
+  of 1, with the effective sample size; a cluster counts about as much as
+  the one record thinning would keep, and nothing is discarded.
+* `delimit_m(closing_mode = )`: `"generous"` (default, as before) closes M
+  as a whole, which also joins clusters whose records are up to about 2L
+  apart; `"strict"` closes each cluster on its own, so the patches of M
+  are the clusters linked at L. The printout states the mode.
+
 # preENM 2.49.0
 
 Review 2, batch 2 (first part; `dev/review_2_checklist.md`, B2a), and a

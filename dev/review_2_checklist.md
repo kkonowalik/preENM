@@ -24,9 +24,9 @@ thinning (E2).
 | B1d | Cite Cooper & Soberon 2017 (`delimit_m(group = )`) and Qiao et al. 2017 (`niche_overlap(background = )`) | Confirmed uncited; DOIs verified | Add the references | 3 | todo |
 | B2a | Model-based control of observer bias (Warton et al. 2013; Stolar & Nielsen 2014): effort as a covariate, predicted at a constant | Confirmed absent | `effort_layers()` in the style of `coordinate_layers()`: aligned effort covariate and the value to predict at; recipe and assumptions in the help; compare with design-based corrections | 2 | done (2.49.0) |
 | B2b | Effort from accessibility where no GBIF effort exists (Fernandez & Nakamura 2015; Monsarrat et al. 2018) | GHS settlements and shorelines are downloaded; no roads | `accessibility_effort()` from user-supplied roads/settlements (and terrain) | 4 | decide |
-| B2c | Bunched background (Vollering et al. 2019) | Confirmed absent | A further method of `sample_background()` after reading the paper's method | 2 | decide: the paper (Vollering et al. 2019) could not be reached from here; its method is needed before implementing |
-| B3a | Replicate thinning to show the arbitrariness within a design | `thin_environment(pick = "random")` gives one solution | `n_rep` in `thin_distance()` and `thin_environment()`, replicate datasets for the uncertainty machinery | 2 | todo |
-| B3b | Weights inversely proportional to record density instead of removal | Confirmed absent | `record_weights()` | 2 | todo |
+| B2c | Bunched background (Vollering et al. 2019) | Confirmed absent | A further method of `sample_background()` after reading the paper's method | 2 | done (2.50.0) |
+| B3a | Replicate thinning to show the arbitrariness within a design | `thin_environment(pick = "random")` gives one solution | `n_rep` in `thin_distance()` (2.48.0) and `thin_environment()`, replicate datasets for the uncertainty machinery | 2 | done (2.50.0) |
+| B3b | Weights inversely proportional to record density instead of removal | Confirmed absent | `record_weights()` | 2 | done (2.50.0) |
 | C | What not to add (environmental_coverage, thresholds, indices, connectivity, occupancy, deep learning, ensembles) | Agree | – | – | no |
 | D | Name the sensitivity family (11 functions) with a shared section, print idiom and vignette | Agree | README section and package help naming the family; common closing line in the printouts; vignette with the website | 4 | todo |
 
@@ -58,3 +58,7 @@ and Evolution* 6, 366-379, 10.1111/2041-210X.12352; Fernandez & Nakamura
 
 Note: Crossref dates Cooper & Soberon and Stolar & Nielsen by their
 online versions (2017, 2014); the volumes are 2018 and 2015.
+
+Also in 2.50.0, at the maintainer's request: `delimit_m(closing_mode =
+"strict")`, so that the closing does not join clusters that L separates
+(the default stays generous).

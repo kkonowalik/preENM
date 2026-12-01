@@ -30,7 +30,8 @@ thin_environment(
   coords = NULL,
   points_crs = "EPSG:4326",
   seed = NULL,
-  verbose = TRUE
+  verbose = TRUE,
+  n_rep = 1
 )
 }
 \arguments{
@@ -96,6 +97,14 @@ a table.}
 \item{seed}{Optional random seed.}
 
 \item{verbose}{Print progress.}
+
+\item{n_rep}{Number of replicate runs. With more than one, the result is
+the run with \code{pick} as given, and \code{replicates} holds the records kept
+in each of \code{n_rep} further runs in the same space and bins with a
+random record per bin (seeds \code{seed + 1}, \code{seed + 2}, ...): fit a model
+to several and compare the predictions, e.g. with
+\code{\link[=coordinate_spread]{coordinate_spread()}}, to see how much they depend on which records
+were kept.}
 }
 \value{
 An object of class \code{env_thinning}: \code{data} (all records with their
@@ -105,8 +114,9 @@ env_bin,
 block_quota or \code{NA} = removed; and \code{env_uncertainty}, the record's
 environmental uncertainty in bin widths), \code{pca}, \code{bin_widths},
 \code{report} (checks; \code{uncertainty} gives the share kept in each third of
-the records ordered by their uncertainty) and \code{settings}. Use \code{\link[=kept]{kept()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}} and
-\code{\link[=write_env_thinning]{write_env_thinning()}}.
+the records ordered by their uncertainty), \code{settings} and, with
+\code{n_rep > 1}, \code{replicates} (row numbers of the records kept in each
+run). Use \code{\link[=kept]{kept()}}, \code{\link[=plot_env_thinning]{plot_env_thinning()}} and \code{\link[=write_env_thinning]{write_env_thinning()}}.
 }
 \description{
 Dense sampling (e.g. the Alps, Scandinavia) puts many records into the same

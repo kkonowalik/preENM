@@ -60,6 +60,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 6 | `merge_occurrences()` | Merging sources with data types | utility | - | yes | - | - | - |
 | 6 | `outside_range()` | Helper | utility | - | **no** | - | - | - |
 | 6 | `thin_by_cell()` | One record per cell | established | common practice | yes | yes | **no** | - |
+| 7 | `record_weights()` | Inverse local density weights for records | new | preENM helper; rationale of not discarding records after Vollering et al. (2019) | yes | yes | yes | - |
 | 7 | `thin_distance()` | Distance thinning, most crowded record removed first, replicate runs | established | Aiello-Lammens et al. (2015) | yes | yes | yes | - |
 | 7 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
 | 8 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
@@ -68,7 +69,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 8 | `gbif_effort_rasters()` | Effort rasters | utility | - | **no** | - | - | - |
 | 8 | `gbif_effort_sql()` | Effort query | utility | - | **no** | - | - | - |
 | 8 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
-| 8 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation) | established | Phillips et al. (2009), Xu et al. (2024); envstrat and enveffort preENM | yes | yes | yes | - |
+| 8 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation, thickening) | established | Phillips et al. (2009), Xu et al. (2024), Vollering et al. (2019); envstrat and enveffort preENM | yes | yes | yes | - |
 | 8 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
 | 9 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | - |
 | 9 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
@@ -149,7 +150,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 131 functions: 37 established, 24 adapted, 24 new, 46 utility.
+- 132 functions: 37 established, 24 adapted, 25 new, 46 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

@@ -22,6 +22,7 @@ delimit_m(
   hull_ratio = 1,
   corridors = FALSE,
   closing_km = NULL,
+  closing_mode = c("generous", "strict"),
   close_km = 25,
   fill_holes = TRUE,
   add = NULL,
@@ -84,6 +85,15 @@ list of further arguments for \code{\link[=m_simulate]{m_simulate()}}.}
 
 \item{closing_km}{Closing radius (km). Default: L/2 for \code{"delaunay"} (or
 L2/2 with corridors), 0 otherwise.}
+
+\item{closing_mode}{\code{"generous"} (default): the closing works on M as a
+whole, so it also bridges separate clusters whose buffers lie less
+than twice \code{closing_km} apart (with the default closing of L/2,
+records up to about 2L apart end up in one patch), including in M area
+that may have been accessible but is not shown by the records.
+\code{"strict"}: each separate part is closed on its own, so the patches
+of M are the clusters linked at L (and corridors); use it when other
+evidence says that clusters farther apart than L are separate.}
 
 \item{close_km}{Small closing (km) applied to the raw buffers to smooth
 them (default 25).}
@@ -234,7 +244,8 @@ ranges and conservative for scattered records.
 \strong{Steps after the method}, in order: corridors between clusters
 (\code{corridors = TRUE}: the spanning-tree links between L and L2, buffered by
 r), a closing (buffer out and back in by \code{closing_km}; fills bays and gaps
-narrower than twice that), filling of interior holes, the expert additions
+narrower than twice that, also between clusters unless
+\code{closing_mode = "strict"}), filling of interior holes, the expert additions
 (\code{add} polygons and \code{add_sites}), sealing slivers between them
 (\code{seal_km}), filling holes again, and finally clipping to \code{extent}, removing
 \code{exclude} and trimming to \code{land}.

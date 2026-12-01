@@ -191,6 +191,16 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #'   spaces, so read the models for overcompensation as with any bias
 #'   correction.
 #'
+#' * `"thickening"`: background thickening of Vollering et al. (2019):
+#'   each cell is drawn with probability proportional to the number of
+#'   presences within `thickening_km` of it, so the background is as
+#'   clustered as the presences and no presence is discarded. By default
+#'   the radius is the mean range of the semivariograms of the layers (as
+#'   in the paper; ranges of hundreds of km are usual), estimated on a
+#'   sample of cells; cells with no presence within the radius are not
+#'   sampled. It beat presence thinning with 25 presences and lost to it
+#'   with 250 in their simulations, so it suits small samples.
+#'
 #' No method is best for every species and data set; compare the
 #' backgrounds on the same hold-out folds (and independent records, if you
 #' have them), with `"uniform"` as the reference.
@@ -249,6 +259,9 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #'   of the geographic distance weighting (1 = aggregation background, 0 =
 #'   similarity background) and the distance (km) added to it (default:
 #'   one cell).
+#' @param thickening_km For `"thickening"`: the radius (km) around each
+#'   presence; `NULL` (default) = the mean semivariogram range of the
+#'   layers.
 #' @param env_pool Size of the random pool of cells for the weighted methods.
 #' @param env_cumvar,env_axes PCs used for the bins: those explaining
 #'   `env_cumvar` of the variance, or exactly `env_axes` PCs.
@@ -269,6 +282,10 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #'   density estimation of background points allow for sampling bias
 #'   correction in bird species distribution models. *Ecography* 2025,
 #'   e08202. \doi{10.1002/ecog.08202}
+#'
+#'   Vollering, J., Halvorsen, R., Auestad, I., Rydgren, K. (2019) Bunching
+#'   up the background betters bias in species distribution models.
+#'   *Ecography* 42, 1717-1727. \doi{10.1111/ecog.04503}
 #'
 #'   Xu, Q., Wang, X., Yi, J., Wang, Y. (2024) Bias correction in species
 #'   distribution models based on geographic and environmental
@@ -291,13 +308,14 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
                               seed = NULL, crs = "EPSG:4326",
                               method = c("uniform", "envstrat", "effort",
                                          "enveffort", "target_group",
-                                         "aggregation"),
+                                         "aggregation", "thickening"),
                               effort = NULL, effort_floor = 1,
                               effort_power = 1, target = NULL,
                               target_bandwidth_km = 0, target_floor = 0,
                               target_observer = NULL, presences = NULL,
                               target_stratify = FALSE, aggregation_k = 1,
-                              aggregation_r_km = NULL, env_pool = 1e6,
+                              aggregation_r_km = NULL, thickening_km = NULL,
+                              env_pool = 1e6,
                               env_cumvar = 0.95, env_axes = NULL,
                               env_total_bins = 3000, env_min_bin = 5,
                               log_vars = NULL) {
@@ -306,8 +324,8 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
   if (method %in% c("effort", "enveffort") && is.null(effort)) {
     stop("method = \"", method, "\" needs an `effort` raster.", call. = FALSE)
   }
-  if (method == "aggregation" && is.null(presences)) {
-    stop("method = \"aggregation\" needs `presences`.", call. = FALSE)
+  if (method %in% c("aggregation", "thickening") && is.null(presences)) {
+    stop("method = \"", method, "\" needs `presences`.", call. = FALSE)
   }
   if (method == "target_group" && is.null(target)) {
     stop("method = \"target_group\" needs `target`: records of the target ",
@@ -381,6 +399,14 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
       e <- ag$weight
       info$aggregation <- ag$info
     }
+    if (method == "thickening") {
+      tk <- with_seed(seed, thickening_weights(r, pool, presences,
+                                               thickening_km))
+      e <- tk$weight
+      info$thickening <- tk$info
+      message("Background thickening: radius ", round(tk$info$radius_km),
+              " km (", tk$info$radius_from, ")")
+    }
     stratified <- function(e) {
       tot <- stats::ave(e, bin, FUN = sum)
       ifelse(tot > 0, e / tot, 0) * pmin(1, cnt / env_min_bin)
@@ -390,7 +416,8 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
       effort = e,
       enveffort = stratified(e),
       target_group = if (target_stratify) stratified(e) else e,
-      aggregation = e)
+      aggregation = e,
+      thickening = e)
     keep <- w > 0
     pool <- pool[keep]
     w <- w[keep]
@@ -548,6 +575,53 @@ aggregation_weights <- function(r, pool, presences, k, r_km, log_vars) {
   w <- if (diff(rng) > 0) (w - rng[1]) / diff(rng) else rep(1, length(w))
   list(weight = w, info = list(n_presences = n, k = k, r_km = r_km,
                                bandwidth = h))
+}
+
+# Weights of background thickening (Vollering et al. 2019) at pool cells
+# (internal): the number of presences within the radius of each cell. The
+# default radius is the mean range of the semivariograms of the layers
+# (variance reaching 95% of the sill; the largest distance tested when it
+# does not), estimated on a sample of cells as in the paper.
+thickening_weights <- function(r, pool, presences, radius_km,
+                               n_vario = 1500) {
+  pp <- as_points(presences)
+  if (!terra::same.crs(pp, r)) pp <- terra::project(pp, r)
+  pxy <- terra::crds(pp)
+  pc <- terra::cellFromXY(r, pxy)
+  pxy <- pxy[!is.na(pc), , drop = FALSE]
+  if (!nrow(pxy)) stop("No presence falls on the raster.", call. = FALSE)
+  geo <- terra::is.lonlat(r)
+  from <- "set by hand"
+  ranges <- NULL
+  if (is.null(radius_km)) {
+    s <- pool[sample.int(length(pool), min(n_vario, length(pool)))]
+    sxy <- to_km(terra::xyFromCell(r, s), geo)
+    vals <- read_cells(r, s)
+    max_km <- max(stats::dist(sxy)) / 2
+    ranges <- vapply(seq_len(ncol(vals)), function(j) {
+      variogram_range(sxy, vals[, j], 30, max_km, 0.95)
+    }, numeric(1))
+    names(ranges) <- names(r)
+    radius_km <- mean(ranges, na.rm = TRUE)
+    from <- "mean semivariogram range of the layers"
+    if (!is.finite(radius_km)) {
+      stop("No semivariogram range could be estimated; set `thickening_km`.",
+           call. = FALSE)
+    }
+  }
+  km <- function(xy) if (geo) km_space(xy[, 1], xy[, 2]) else xy / 1000
+  Pk <- km(pxy)
+  w <- numeric(length(pool))
+  step <- 20000
+  for (s0 in seq(1, length(pool), by = step)) {
+    i <- s0:min(length(pool), s0 + step - 1)
+    Qk <- km(terra::xyFromCell(r, pool[i]))
+    w[i] <- lengths(dbscan::frNN(Pk, eps = radius_km, query = Qk)$id)
+  }
+  list(weight = w, info = list(n_presences = nrow(pxy),
+                               radius_km = radius_km, radius_from = from,
+                               ranges_km = ranges,
+                               share_cells_weighted = mean(w > 0)))
 }
 
 # Target-group records as coordinates in the raster's CRS with counts

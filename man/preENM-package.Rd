@@ -86,6 +86,8 @@ aggregation background from the presences themselves; effort layers
 and target-group records from GBIF with \code{\link[=gbif_effort_sql]{gbif_effort_sql()}},
 \code{\link[=gbif_target_group_sql]{gbif_target_group_sql()}}, \code{\link[=download_gbif_effort]{download_gbif_effort()}} and
 \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}.
+\item \code{\link[=effort_layers]{effort_layers()}}: recording effort as a covariate to fit with and a
+constant layer to predict with (model-based bias control).
 \item \code{\link[=background_sufficiency]{background_sufficiency()}}, \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}: how many
 background points represent the environment of M.
 \item \code{\link[=sampling_aggregation]{sampling_aggregation()}}, \code{\link[=plot_sampling_aggregation]{plot_sampling_aggregation()}}: aggregation of

@@ -209,3 +209,36 @@ test_that("gbif_target_group_sql() builds record and cell queries", {
   expect_error(gbif_target_group_sql(c(5, 17, 43, 48), c(tribe = "X")),
                "Unknown rank")
 })
+
+test_that("effort_layers aligns, transforms and holds effort constant", {
+  env <- terra::rast(nrows = 20, ncols = 40, xmin = 0, xmax = 40, ymin = 0,
+                     ymax = 20, crs = "EPSG:3035")
+  a <- terra::init(env, "y")                 # predictor along y
+  names(a) <- "a"
+  # effort on a coarser grid, rising along x: independent of a
+  ec <- terra::rast(nrows = 10, ncols = 20, xmin = 0, xmax = 40, ymin = 0,
+                    ymax = 20, crs = "EPSG:3035")
+  ec <- terra::init(ec, "x")
+  el <- effort_layers(ec, a, transform = "none", predict_at = "max")
+  expect_s3_class(el, "effort_layers")
+  expect_equal(names(el$layers), c("effort", "effort_constant"))
+  expect_true(terra::compareGeom(el$layers, a))
+  expect_equal(el$value, 39)                  # coarse cell centres 1..39
+  cv <- unique(terra::values(el$layers$effort_constant))
+  expect_equal(as.vector(cv), 39)
+  expect_lt(abs(el$correlation$r), 0.05)      # independent by construction
+  expect_output(print(el), "IN SHORT")
+  # log1p: the constant is the log of the maximum
+  el2 <- effort_layers(ec, a, predict_at = "max")
+  expect_equal(el2$value, log1p(39))
+  # a quantile is at most the maximum
+  el3 <- effort_layers(ec, a, transform = "none", predict_at = "quantile",
+                       q = 0.5)
+  expect_lt(el3$value, el$value)
+  # effort that follows the predictor is flagged
+  ea <- terra::init(env, "y")
+  expect_warning(el4 <- effort_layers(ea, a, transform = "none"),
+                 "correlated with a")
+  expect_equal(el4$correlation$r, 1, tolerance = 1e-6)
+  expect_error(effort_layers(ea - 100, a), "negative")
+})

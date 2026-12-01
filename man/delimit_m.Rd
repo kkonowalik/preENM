@@ -184,11 +184,19 @@ effort around the records. If none was recorded although several were
 expected (Poisson probability of none below \code{effort_alpha}), the gap is
 taken as real: a derived L is lowered to the longest link shorter than
 the shortest such gap, and no corridor crosses it. A gap that was not
-recorded remains a possible sampling gap. The test assumes the species
-would be recorded per unit of effort in the gap as around its records;
-a gap of unsuitable habitat is real for the records but may still be
-crossed by dispersal, so set \code{effort_min_km} to the distance the species
-is known to cross. (A preENM method.)
+recorded remains a possible sampling gap. The records per unit of
+effort are counted around each link (within five typical spacings, or
+the link length), so parts of the range recorded at different rates are
+each judged by their own. The test assumes the species would be
+recorded per unit of effort in the gap as around the link; where a
+population is recorded rarely per unit of effort, gaps within it can
+look real. A gap of unsuitable habitat is real for the records but may
+still be crossed by dispersal: set \code{effort_min_km} somewhat above the
+distance between records across a gap the species is known to cross
+(records lie farther apart than the edges of the gap). In simulations
+(\code{validation/validate_m.R}), a recorded gap between populations that
+sparse records had joined in 40\% of runs kept them apart in every run;
+a gap nobody recorded changed nothing. (A preENM method.)
 
 Whatever the method, compare it with others in \code{\link[=m_scenarios]{m_scenarios()}}: the
 calibration area strongly affects model accuracy (Luna et al. 2024).

@@ -62,7 +62,7 @@ section. Every step can also be used on its own.
 | Records | [5](#5-imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | `uncertainty_environment()`, `jitter_uncertainty()`, `plot_jitter()`, `write_jitter()` |
 | Sampling bias | [6](#6-one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | `merge_occurrences()`, `thin_by_cell()`, `sample_background()` |
 | Sampling bias | [7](#7-environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records' environmental coverage, and **thinning by distance** | `thin_environment()`, `plot_env_thinning()`, `write_env_thinning()`, `thin_distance()` |
-| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
+| Sampling bias | [8](#8-background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, effort as a covariate, how many background points | `sample_background(method = )`, `gbif_effort_sql()`, `gbif_target_group_sql()`, `download_gbif_effort()`, `gbif_effort_rasters()`, `effort_layers()`, `background_sufficiency()`, `plot_background_sufficiency()`, `target_group_check()` |
 | Sampling bias | [9](#9-which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | `sampling_aggregation()`, `bias_sensitivity()`, `plot_bias_sensitivity()` |
 | Design checks | [10](#10-checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | `niche_truncation()`, `niche_coverage()`, `classify_points()`, `unfilled_records()`, `truncation_remedy()` and their plots |
 | Design checks | [11](#11-selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | `sample_environment()`, `select_variables()`, `best_sets()`, `recommend_sets()`, `correlation_by_region()`, `plot_variable_tree()`, `plot_correlation()`, `plot_variable_sets()`, `write_variable_selection()` |
@@ -256,10 +256,15 @@ records expected in the gap along it is the effort there times the records
 per unit of effort around the records. If several were expected and none
 was recorded (Poisson probability of none below `effort_alpha`, 0.05), the
 gap is taken as real, a derived L is lowered below it and no corridor
-crosses it; a gap nobody recorded stays a possible sampling gap. A gap of
-unsuitable habitat is real for the records but may still be crossed by
-dispersal, so links shorter than the distance the species is known to
-cross can be left untested with `effort_min_km`.
+crosses it; a gap nobody recorded stays a possible sampling gap. The
+records per unit of effort are counted around each link, so parts of the
+range recorded at different rates are each judged by their own. In the
+simulations, a recorded gap between populations that sparse records had
+joined in 40% of runs kept them apart in every run, and a gap nobody
+recorded changed nothing. A gap of unsuitable habitat is real for the
+records but may still be crossed by dispersal: leave such links untested
+with `effort_min_km`, set somewhat above the distance between records
+across the gap (records lie farther apart than its edges).
 
 ```r
 eff <- gbif_effort_rasters(target_table, extent = ext)   # or any effort raster
@@ -1060,6 +1065,26 @@ filtering with up to about 70 presences:
 ```r
 bg <- sample_background(env, n = 10000, method = "aggregation",
                         presences = pres, seed = 123)
+```
+
+**Effort as a covariate.** The corrections above change which records
+or background points enter the model. The other family keeps every record
+and lets the model separate the species from the recording: effort enters
+as a further predictor, and the map is predicted with effort held at the
+same value everywhere (Warton et al. 2013, *PLoS ONE* 8, e79168). This
+discards no record, which matters most for small samples. `effort_layers()`
+aligns an effort raster to the predictors, transforms it (log by default)
+and returns the layer to fit with and a constant layer to predict with,
+set to the maximum effort or, more conservatively, a high quantile. It
+also reports how strongly effort follows each predictor: where it does,
+the model cannot tell recording from the environment, and part of the
+environmental response is removed with the bias.
+
+```r
+el <- effort_layers(effort$n_records, env, predict_at = "quantile", q = 0.95)
+el                                   # the recipe and the correlations
+# fit:     predictors + el$layers$effort
+# predict: predictors + el$layers$effort_constant, renamed to "effort"
 ```
 
 **How many background points?** The number and the spread of background

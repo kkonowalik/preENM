@@ -1,3 +1,27 @@
+# preENM 2.49.0
+
+Review 2, batch 2 (first part; `dev/review_2_checklist.md`, B2a), and a
+refinement of the effort test of 2.48.0.
+
+* `effort_layers()`: recording effort as a covariate, for model-based
+  control of observer bias (Warton et al. 2013). It aligns an effort
+  raster to the predictors, transforms it (log by default) and returns the
+  layer to fit with and a constant layer to predict with (the maximum
+  effort or a high quantile), with the correlation of effort with each
+  predictor and a warning where the model could not separate the two. No
+  record is discarded; preENM fits nothing.
+* The gap test of `delimit_m(effort = )` and `linking_distance(effort = )`
+  now compares each gap with the records per unit of effort around that
+  link (within five typical spacings, or the link length), not over the
+  whole range, so that a population recorded less per unit of effort is
+  not mistaken for one with real gaps.
+* Validation (`validation/validate_m.R`): with the gap between two
+  populations recorded, effort-aware linking kept them apart in every run
+  where sparse records had joined them in 40% of runs; with the gap not
+  recorded nothing changed. A recorded habitat gap that dispersal crosses
+  is split unless `effort_min_km` is set above the distance between records
+  across it; both limits are in the help of `delimit_m()`.
+
 # preENM 2.48.0
 
 Review 2, batch 1, and a test of gaps against recording effort

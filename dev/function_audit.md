@@ -64,6 +64,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 7 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
 | 8 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
 | 8 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
+| 8 | `effort_layers()` | Effort covariate to fit and constant to predict (model-based bias control) | established | Warton et al. (2013); alignment, transform and constant preENM | yes | yes | yes | - |
 | 8 | `gbif_effort_rasters()` | Effort rasters | utility | - | **no** | - | - | - |
 | 8 | `gbif_effort_sql()` | Effort query | utility | - | **no** | - | - | - |
 | 8 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
@@ -148,7 +149,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 130 functions: 36 established, 24 adapted, 24 new, 46 utility.
+- 131 functions: 37 established, 24 adapted, 24 new, 46 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

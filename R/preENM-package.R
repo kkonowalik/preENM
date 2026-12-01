@@ -79,6 +79,8 @@
 #'   and target-group records from GBIF with [gbif_effort_sql()],
 #'   [gbif_target_group_sql()], [download_gbif_effort()] and
 #'   [gbif_effort_rasters()].
+#' * [effort_layers()]: recording effort as a covariate to fit with and a
+#'   constant layer to predict with (model-based bias control).
 #' * [background_sufficiency()], [plot_background_sufficiency()]: how many
 #'   background points represent the environment of M.
 #' * [sampling_aggregation()], [plot_sampling_aggregation()]: aggregation of

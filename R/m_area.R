@@ -38,11 +38,19 @@
 #' expected (Poisson probability of none below `effort_alpha`), the gap is
 #' taken as real: a derived L is lowered to the longest link shorter than
 #' the shortest such gap, and no corridor crosses it. A gap that was not
-#' recorded remains a possible sampling gap. The test assumes the species
-#' would be recorded per unit of effort in the gap as around its records;
-#' a gap of unsuitable habitat is real for the records but may still be
-#' crossed by dispersal, so set `effort_min_km` to the distance the species
-#' is known to cross. (A preENM method.)
+#' recorded remains a possible sampling gap. The records per unit of
+#' effort are counted around each link (within five typical spacings, or
+#' the link length), so parts of the range recorded at different rates are
+#' each judged by their own. The test assumes the species would be
+#' recorded per unit of effort in the gap as around the link; where a
+#' population is recorded rarely per unit of effort, gaps within it can
+#' look real. A gap of unsuitable habitat is real for the records but may
+#' still be crossed by dispersal: set `effort_min_km` somewhat above the
+#' distance between records across a gap the species is known to cross
+#' (records lie farther apart than the edges of the gap). In simulations
+#' (`validation/validate_m.R`), a recorded gap between populations that
+#' sparse records had joined in 40% of runs kept them apart in every run;
+#' a gap nobody recorded changed nothing. (A preENM method.)
 #'
 #' Whatever the method, compare it with others in [m_scenarios()]: the
 #' calibration area strongly affects model accuracy (Luna et al. 2024).
@@ -653,7 +661,8 @@ l_source_label <- function(lk) {
 # each spanning-tree link of at least `min_km`, the part of a band around
 # the link (half-width rho, the median link) farther than rho from every
 # record is the gap. If the species occurred there with as many records
-# per unit of effort as around its records, the gap would hold
+# per unit of effort as around the link's ends (within max(5 rho, link)),
+# the gap would hold
 # `expected` records; with none recorded, P(none) = exp(-expected) under a
 # Poisson model, and links with P(none) < alpha cross a surveyed gap.
 effort_gaps <- function(th, links, crs, effort, min_km, alpha,
@@ -687,9 +696,22 @@ effort_gaps <- function(th, links, crs, effort, min_km, alpha,
   }
   Gf <- G[!near, , drop = FALSE]
   vf <- v[!near]
+  Gn <- G[near, , drop = FALSE]
+  vn <- v[near]
+  within <- function(P, a, b, R) {
+    (P[, 1] - a[1])^2 + (P[, 2] - a[2])^2 <= R^2 |
+      (P[, 1] - b[1])^2 + (P[, 2] - b[2])^2 <= R^2
+  }
   for (j in cand) {
     a <- c(th$x[links$from[j]], th$y[links$from[j]])
     b <- c(th$x[links$to[j]], th$y[links$to[j]])
+    # the records per unit of effort around this link: records and effort
+    # within R of its ends (local, so parts of the range recorded at
+    # different rates per unit of effort are each judged by their own)
+    R <- max(5 * rho, links$km[j] * 1000)
+    n_loc <- sum(within(cbind(th$x, th$y), a, b, R))
+    E_loc <- sum(vn[within(Gn, a, b, R)])
+    if (!(E_loc > 0)) next
     k <- which(Gf[, 1] >= min(a[1], b[1]) - rho &
                  Gf[, 1] <= max(a[1], b[1]) + rho &
                  Gf[, 2] >= min(a[2], b[2]) - rho &
@@ -706,7 +728,7 @@ effort_gaps <- function(th, links, crs, effort, min_km, alpha,
                 (Gf[k, 2] - a[2] - t * ab[2])^2)
     # records expected in the gap: the records per unit of effort near the
     # records times the effort in the gap (equal point areas cancel)
-    out$expected[j] <- nrow(th) * sum(vf[k][d <= rho]) / E_near
+    out$expected[j] <- n_loc * sum(vf[k][d <= rho]) / E_loc
   }
   out$p_none <- exp(-out$expected)
   out$surveyed_gap <- !is.na(out$p_none) & out$p_none < alpha

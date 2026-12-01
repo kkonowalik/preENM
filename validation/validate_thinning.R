@@ -12,7 +12,10 @@
 #   (an off-diagonal corner of the correlated variables) that are kept;
 # * centroid bias: distance of the mean of the kept records from the true
 #   optimum, in standard deviations of the niche;
-# * geographic coverage: share of 50 km blocks with records that keep one.
+# * geographic coverage: share of 50 km blocks with records that keep one;
+# * extremes kept: share of the four records holding the minimum and
+#   maximum of each variable that are kept; range kept: share of each
+#   variable's range spanned by the kept records (mean of the two).
 # Four scenarios: a smooth or a rugged landscape, crossed with recording
 # bias in geographic space (one corner) or in environmental space.
 #
@@ -79,14 +82,20 @@ one <- function(rep) {
   # geographic thinning: the distance that keeps about k records
   X <- as.matrix(pts) / 1000
   d_try <- seq(2, 100, by = 1)
-  n_at <- vapply(d_try, function(d) length(thin_distance(X, d)), 1)
+  n_at <- vapply(d_try, function(d) length(thin_dist_idx(X, d)), 1)
   d <- d_try[which.min(abs(n_at - k))]
-  keep_geo <- thin_distance(X, d)
+  keep_geo <- thin_dist_idx(X, d)
   keep_rnd <- sample(nrow(pts), k)
+  all_c <- cells
+  ends <- c(which.min(a[all_c]), which.max(a[all_c]), which.min(b[all_c]),
+            which.max(b[all_c]))
   meas <- function(i) {
     ci <- cells[i]
     data.frame(
       kept = length(i),
+      extremes_kept = mean(ends %in% i),
+      range_kept = mean(c(diff(range(a[ci])) / diff(range(a[all_c])),
+                          diff(range(b[ci])) / diff(range(b[all_c])))),
       niche_coverage = mean(niche_bins %in% bin_of(a[ci], b[ci])),
       rare_kept = if (any(rare_cell[cells])) sum(rare_cell[ci]) /
         sum(rare_cell[cells]) else NA,
@@ -108,6 +117,8 @@ summ <- do.call(rbind, lapply(split(res, res$method), function(d) {
   data.frame(landscape = landscape, bias = bias,
              method = d$method[1], kept = stats::median(d$kept),
              niche_coverage = mean(d$niche_coverage),
+             extremes_kept = mean(d$extremes_kept),
+             range_kept = mean(d$range_kept),
              rare_kept = mean(d$rare_kept, na.rm = TRUE),
              centroid_bias_sd = mean(d$centroid_bias_sd),
              geo_coverage = mean(d$geo_coverage))
@@ -129,11 +140,12 @@ out <- c("# Validation: environmental thinning (R15, R17)", "",
                 "variable a relative to its trend (e.g. valleys) recorded ",
                 "10x more. Geographic thinning and random removal keep ",
                 "about as many records as environmental thinning."),
-         "", "| landscape | bias | method | records kept | niche coverage | rare combinations kept | centroid bias (SD) | geographic coverage |",
-         "|---|---|---|---|---|---|---|---|",
-         sprintf("| %s | %s | %s | %.0f | %.2f | %.2f | %.2f | %.2f |",
+         "", "| landscape | bias | method | records kept | niche coverage | extremes kept | range kept | rare combinations kept | centroid bias (SD) | geographic coverage |",
+         "|---|---|---|---|---|---|---|---|---|---|",
+         sprintf("| %s | %s | %s | %.0f | %.2f | %.2f | %.3f | %.2f | %.2f | %.2f |",
                  summ$landscape, summ$bias, summ$method,
-                 summ$kept, summ$niche_coverage, summ$rare_kept,
+                 summ$kept, summ$niche_coverage, summ$extremes_kept,
+                 summ$range_kept, summ$rare_kept,
                  summ$centroid_bias_sd, summ$geo_coverage),
          "", "Niche coverage is counted on a 25 x 25 grid of the two variables,",
          "finer than the bins of thin_environment(), so a thinned set covers",

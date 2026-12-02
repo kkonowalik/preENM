@@ -6,3 +6,6 @@
 preENM_*.tar.gz
 Rplots.pdf
 docs/
+dev/overview/*.pptx
+dev/overview/*.docx
+dev/overview/*.pdf

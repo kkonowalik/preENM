@@ -1,0 +1,1174 @@
+{
+  "version": "2.55.0",
+  "n_functions": 182,
+  "groups": [
+    {
+      "title": "Overview",
+      "desc": "The package, simulated data and the sensitivity analyses\n",
+      "functions": [
+        {
+          "name": "to_biomod2",
+          "title": "Arguments for biomod2 from a preENM data design"
+        },
+        {
+          "name": "simulate_enm_data",
+          "title": "Simulate example data for trying the package"
+        }
+      ]
+    },
+    {
+      "title": "Records",
+      "desc": "Name matching, filtering and the records (article: Records and the accessible area)\n",
+      "functions": [
+        {
+          "name": "aggregate_ghs",
+          "title": "Aggregate GHS-BUILT-S to ~1 km settlement layers"
+        },
+        {
+          "name": "download_landcover",
+          "title": "Download ~1 km land-cover layers (built-up, cropland, water)"
+        },
+        {
+          "name": "download_shoreline",
+          "title": "Download a detailed shoreline (GSHHG land polygons)"
+        },
+        {
+          "name": "filter_layers",
+          "title": "External layers for occurrence filtering"
+        },
+        {
+          "name": "filter_occurrences",
+          "title": "Filter occurrence records with transparent, ordered rules"
+        },
+        {
+          "name": "filter_report",
+          "title": "Summary tables of a filtering run"
+        },
+        {
+          "name": "filter_sensitivity",
+          "title": "How many records would a threshold remove?"
+        },
+        {
+          "name": "filter_settings",
+          "title": "Settings for occurrence filtering"
+        },
+        {
+          "name": "filter_tests",
+          "title": "All filtering tests, in the order they are run"
+        },
+        {
+          "name": "match_names",
+          "title": "Match the scientific names of occurrence records to a taxonomic backbone"
+        },
+        {
+          "name": "read_gbif",
+          "title": "Read a GBIF occurrence download"
+        },
+        {
+          "name": "record_fate",
+          "title": "Fate of selected records"
+        },
+        {
+          "name": "write_filter_results",
+          "title": "Write the results of a filtering run to CSV files"
+        }
+      ]
+    },
+    {
+      "title": "Accessible area (M)",
+      "desc": "Delimiting M and cutting rasters to it\n",
+      "functions": [
+        {
+          "name": "class_polygons",
+          "title": "Polygons of selected raster classes"
+        },
+        {
+          "name": "crop_rasters",
+          "title": "Crop and mask many raster files to M (or any polygon), safely and on disk"
+        },
+        {
+          "name": "crop_to_m",
+          "title": "Clip rasters to the accessible area (M)"
+        },
+        {
+          "name": "delimit_m",
+          "title": "Delimit the accessible area (M) from occurrence records"
+        },
+        {
+          "name": "download_regions",
+          "title": "Download biogeographic regions for an accessible area"
+        },
+        {
+          "name": "koppen_geiger_labels",
+          "title": "Koppen-Geiger class labels"
+        },
+        {
+          "name": "linking_distance",
+          "title": "Linking distance of occurrence records"
+        },
+        {
+          "name": "linking_stability",
+          "title": "Stability of the linking distance L"
+        },
+        {
+          "name": "m_availability",
+          "title": "How evenly does M offer the conditions the species occupies?"
+        },
+        {
+          "name": "m_class_shares",
+          "title": "Shares of raster classes within M (e.g. Koppen-Geiger climates)"
+        },
+        {
+          "name": "m_minimal",
+          "title": "Smallest calibration area whose environment has stabilised"
+        },
+        {
+          "name": "m_report",
+          "title": "Report of an accessible area (M)"
+        },
+        {
+          "name": "m_scenarios",
+          "title": "Compare several M scenarios"
+        },
+        {
+          "name": "m_simulate",
+          "title": "Accessible area (M) by simulating dispersal from the records"
+        },
+        {
+          "name": "plot_linking",
+          "title": "Plot the linking-distance diagnostics"
+        },
+        {
+          "name": "plot_linking_stability",
+          "title": "Plot the stability of the linking distance L"
+        },
+        {
+          "name": "plot_m_area",
+          "title": "Preview of an accessible area (M) or of M scenarios"
+        },
+        {
+          "name": "plot_m_availability",
+          "title": "Plot the availability of the records' conditions in M"
+        },
+        {
+          "name": "write_m_area",
+          "title": "Write an accessible area (M) and its reports to files"
+        }
+      ]
+    },
+    {
+      "title": "Predictors",
+      "desc": "Climate indices, climate products, terrain and soil\n",
+      "functions": [
+        {
+          "name": "anomaly_climate",
+          "title": "Past climate from present climate and a climate-model anomaly"
+        },
+        {
+          "name": "chelsa_monthly_urls",
+          "title": "URLs of CHELSA V2.1 monthly climatologies"
+        },
+        {
+          "name": "climate_index_names",
+          "title": "Names of the climate indices, by group"
+        },
+        {
+          "name": "climate_indices",
+          "title": "Derived climate variables from monthly climatologies"
+        },
+        {
+          "name": "climate_source_compare",
+          "title": "Compare climate products at the records and across M"
+        },
+        {
+          "name": "download_chelsa_monthly",
+          "title": "Download CHELSA V2.1 monthly climatologies, optionally for a region only"
+        },
+        {
+          "name": "download_chelsa_trace21k",
+          "title": "Download CHELSA-TraCE21k for past periods, optionally for a region only"
+        },
+        {
+          "name": "download_soilgrids",
+          "title": "Download SoilGrids soil layers for a region"
+        },
+        {
+          "name": "monthly_files",
+          "title": "Find the 12 monthly files of a variable"
+        },
+        {
+          "name": "plot_climate_sources",
+          "title": "Plot a comparison of climate products"
+        },
+        {
+          "name": "topo_indices",
+          "title": "Terrain indices from an elevation raster"
+        },
+        {
+          "name": "trace21k_id",
+          "title": "CHELSA-TraCE21k time-slice ID of an age"
+        },
+        {
+          "name": "trace21k_time",
+          "title": "Time steps of CHELSA-TraCE21k"
+        },
+        {
+          "name": "trace21k_urls",
+          "title": "URLs of CHELSA-TraCE21k files"
+        },
+        {
+          "name": "write_climate_sources",
+          "title": "Write a comparison of climate products to CSV files"
+        }
+      ]
+    },
+    {
+      "title": "Imprecise records and sampling bias",
+      "desc": "Coordinate uncertainty, thinning, background and effort\n",
+      "functions": [
+        {
+          "name": "accessibility_effort",
+          "title": "Recording effort from accessibility: roads, paths, settlements, water"
+        },
+        {
+          "name": "background_sufficiency",
+          "title": "How many background points are enough to represent the environment of M?"
+        },
+        {
+          "name": "bias_sensitivity",
+          "title": "How do sampling-bias corrections change the data you will model?"
+        },
+        {
+          "name": "download_gbif_effort",
+          "title": "Download a GBIF recording-effort table"
+        },
+        {
+          "name": "effort_layers",
+          "title": "Recording effort as a covariate, to fit and then hold constant"
+        },
+        {
+          "name": "gbif_effort_rasters",
+          "title": "Recording-effort rasters from a GBIF effort table"
+        },
+        {
+          "name": "gbif_effort_sql",
+          "title": "SQL query for a GBIF recording-effort layer"
+        },
+        {
+          "name": "gbif_target_group_sql",
+          "title": "SQL query for a GBIF target-group download"
+        },
+        {
+          "name": "jitter_uncertainty",
+          "title": "Replicate datasets with each record moved within its coordinate uncertainty"
+        },
+        {
+          "name": "kept",
+          "title": "Kept or removed records of a filtering or thinning run"
+        },
+        {
+          "name": "removed",
+          "title": "Kept or removed records of a filtering or thinning run"
+        },
+        {
+          "name": "merge_occurrences",
+          "title": "Merge occurrence records from several sources"
+        },
+        {
+          "name": "outside_range",
+          "title": "Flag values outside the calibration range (non-analog climate)"
+        },
+        {
+          "name": "plot_background_sufficiency",
+          "title": "Plot the saturation curve of background coverage"
+        },
+        {
+          "name": "plot_bias_sensitivity",
+          "title": "Plot the designs of a bias-correction sensitivity analysis"
+        },
+        {
+          "name": "plot_env_thinning",
+          "title": "Plot an environmental thinning"
+        },
+        {
+          "name": "plot_jitter",
+          "title": "Plot how much the environment of each record varies when jittered"
+        },
+        {
+          "name": "plot_sampling_aggregation",
+          "title": "Plot the spatial aggregation of records across grains"
+        },
+        {
+          "name": "plot_target_group",
+          "title": "Plot a target group check"
+        },
+        {
+          "name": "record_weights",
+          "title": "Weights for records inversely proportional to their local density"
+        },
+        {
+          "name": "sample_background",
+          "title": "Background (pseudo-absence) points: uniform, environmental, effort-based"
+        },
+        {
+          "name": "sampling_aggregation",
+          "title": "Spatial aggregation of records at several grains"
+        },
+        {
+          "name": "target_group_check",
+          "title": "Does the target group share the focal species' observation process?"
+        },
+        {
+          "name": "thin_by_cell",
+          "title": "Keep one record per raster cell, centred in the cell"
+        },
+        {
+          "name": "thin_distance",
+          "title": "Thin records so that no two are closer than a distance"
+        },
+        {
+          "name": "thin_environment",
+          "title": "Thin presence records in environmental space, keeping their environmental coverage"
+        },
+        {
+          "name": "uncertainty_environment",
+          "title": "Coordinate uncertainty in environmental terms"
+        },
+        {
+          "name": "write_env_thinning",
+          "title": "Write an environmental thinning to files"
+        },
+        {
+          "name": "write_jitter",
+          "title": "Write jittered replicate datasets to CSV files"
+        }
+      ]
+    },
+    {
+      "title": "Checking the design",
+      "desc": "Niche truncation, predictor selection, grain, extrapolation, final checks\n",
+      "functions": [
+        {
+          "name": "assess_enm_data",
+          "title": "One report of the diagnostics of the data before modelling"
+        },
+        {
+          "name": "best_sets",
+          "title": "The best variable sets of a selection"
+        },
+        {
+          "name": "check_sample_size",
+          "title": "Are there enough records?"
+        },
+        {
+          "name": "classify_points",
+          "title": "Place new points in the niche space of a niche_coverage result"
+        },
+        {
+          "name": "compare_to_random",
+          "title": "Which predictors are more important than random variables in the models?"
+        },
+        {
+          "name": "coordinate_layers",
+          "title": "Coordinate layers to fit together with the predictors"
+        },
+        {
+          "name": "correlation_by_region",
+          "title": "Correlation of the variables inside every region"
+        },
+        {
+          "name": "environment_shift",
+          "title": "How much does the available environment change between two periods?"
+        },
+        {
+          "name": "export_integrated",
+          "title": "Shape occurrence data for integrated species distribution models"
+        },
+        {
+          "name": "extrapolation_risk",
+          "title": "Where does a projection leave the conditions of the calibration data?"
+        },
+        {
+          "name": "grain_sensitivity",
+          "title": "How the modelling design changes with grain"
+        },
+        {
+          "name": "match_climate_period",
+          "title": "Do the records come from the period of the climate data?"
+        },
+        {
+          "name": "niche_coverage",
+          "title": "How much of a species' niche does a region contain?"
+        },
+        {
+          "name": "niche_truncation",
+          "title": "Is the niche truncated by the calibration area?"
+        },
+        {
+          "name": "plot_correlation",
+          "title": "Heatmap of the correlations between variables"
+        },
+        {
+          "name": "plot_grain_sensitivity",
+          "title": "Plot how the modelling design changes with grain"
+        },
+        {
+          "name": "plot_niche_coverage",
+          "title": "Plot the niche coverage of a region"
+        },
+        {
+          "name": "plot_niche_truncation",
+          "title": "Plot of a niche truncation report"
+        },
+        {
+          "name": "plot_truncation_remedy",
+          "title": "Map the remedies for a truncated niche"
+        },
+        {
+          "name": "plot_variable_sets",
+          "title": "Plot the scored variable sets"
+        },
+        {
+          "name": "plot_variable_tree",
+          "title": "Dendrogram of the variables, with the best sets below it"
+        },
+        {
+          "name": "random_variables",
+          "title": "Random variables with the values and the spatial structure of real ones"
+        },
+        {
+          "name": "recommend_sets",
+          "title": "The outcome of a variable selection in plain words"
+        },
+        {
+          "name": "sample_environment",
+          "title": "Sample environmental values across periods, scenarios and regions"
+        },
+        {
+          "name": "select_variables",
+          "title": "Search all variable sets that pass collinearity limits in every period and region"
+        },
+        {
+          "name": "truncation_remedy",
+          "title": "What to do about a niche truncated by the calibration area"
+        },
+        {
+          "name": "unfilled_records",
+          "title": "Records of the whole range in the unfilled part of the niche"
+        },
+        {
+          "name": "variable_relevance",
+          "title": "Does the species respond to each predictor, or could it be chance?"
+        },
+        {
+          "name": "write_grain_sensitivity",
+          "title": "Write the grain-sensitivity results to CSV files"
+        },
+        {
+          "name": "write_integrated",
+          "title": "Write the datasets for integrated SDMs to files"
+        },
+        {
+          "name": "write_truncation_remedy",
+          "title": "Write the parent and child datasets of a nested design"
+        },
+        {
+          "name": "write_variable_selection",
+          "title": "Write a variable selection to files"
+        }
+      ]
+    },
+    {
+      "title": "Evaluating and selecting models",
+      "desc": "Metrics, Pareto selection, calibration, Boyce, responses, importance\n",
+      "functions": [
+        {
+          "name": "auc_score",
+          "title": "Area under the ROC curve"
+        },
+        {
+          "name": "bias_score",
+          "title": "Bias"
+        },
+        {
+          "name": "boyce_index",
+          "title": "Continuous Boyce index"
+        },
+        {
+          "name": "brier_decompose",
+          "title": "Brier score decomposition"
+        },
+        {
+          "name": "brier_score",
+          "title": "Brier score"
+        },
+        {
+          "name": "calibration_curve",
+          "title": "Calibration curve (reliability diagram) of a prediction"
+        },
+        {
+          "name": "evaluate_models",
+          "title": "Evaluate one or many models and rank them by Pareto optimality"
+        },
+        {
+          "name": "extract_predictions",
+          "title": "Extract model predictions at presence and absence/background points"
+        },
+        {
+          "name": "importance_stability",
+          "title": "How stable is variable importance across runs, algorithms and regions?"
+        },
+        {
+          "name": "mae_balanced",
+          "title": "Balanced mean absolute error (MAEbal)"
+        },
+        {
+          "name": "mae_score",
+          "title": "Mean absolute error"
+        },
+        {
+          "name": "pareto_rank",
+          "title": "Pareto ranking and compromise score for multi-criteria model selection"
+        },
+        {
+          "name": "plot_boyce",
+          "title": "Plot the P/E curve of the Boyce index"
+        },
+        {
+          "name": "plot_calibration",
+          "title": "Reliability diagram"
+        },
+        {
+          "name": "plot_importance_stability",
+          "title": "Plot the stability of variable importance"
+        },
+        {
+          "name": "plot_pareto",
+          "title": "Plot models in the space of two metrics with the Pareto front"
+        },
+        {
+          "name": "plot_response_check",
+          "title": "Plot response curves with their shape and the density of records"
+        },
+        {
+          "name": "plot_selection",
+          "title": "Plot a model selection for any pair of metrics"
+        },
+        {
+          "name": "response_check",
+          "title": "Check the shape of response curves"
+        },
+        {
+          "name": "select_models",
+          "title": "Select models or algorithms by minimum values or Pareto optimality"
+        },
+        {
+          "name": "tss_score",
+          "title": "True skill statistic (TSS)"
+        }
+      ]
+    },
+    {
+      "title": "Validation",
+      "desc": "Cross-validation designs, fossil validation, null and bias tests\n",
+      "functions": [
+        {
+          "name": "age_slice_weights",
+          "title": "Probability of each climate slice from the age of a record"
+        },
+        {
+          "name": "age_to_period",
+          "title": "Assign ages to named periods"
+        },
+        {
+          "name": "buffer_exclusion",
+          "title": "Training points to exclude around each test fold (buffered CV)"
+        },
+        {
+          "name": "calibrate_radiocarbon",
+          "title": "Calibrate radiocarbon ages with IntCal20"
+        },
+        {
+          "name": "cv_sensitivity",
+          "title": "How much does the evaluation depend on the cross-validation design?"
+        },
+        {
+          "name": "download_neotoma",
+          "title": "Download Neotoma samples"
+        },
+        {
+          "name": "environmental_folds",
+          "title": "Assign points to environmentally separated folds"
+        },
+        {
+          "name": "evaluate_cv",
+          "title": "Evaluate cross-validated models on their held-out folds"
+        },
+        {
+          "name": "fold_report",
+          "title": "Audit a cross-validation fold assignment for leakage"
+        },
+        {
+          "name": "fossil_site_bins",
+          "title": "One fossil record per site and time bin"
+        },
+        {
+          "name": "geographic_null",
+          "title": "AUC of a geographic-distance null model in cross-validation"
+        },
+        {
+          "name": "group_folds",
+          "title": "Leave-one-group-out folds (regions, populations, lineages)"
+        },
+        {
+          "name": "neotoma_records",
+          "title": "Prepare fossil samples from Neotoma for temporal validation"
+        },
+        {
+          "name": "null_model_test",
+          "title": "Are the models better than expected from where records are collected?"
+        },
+        {
+          "name": "plot_cv_sensitivity",
+          "title": "Plot how the evaluation changes with the cross-validation design"
+        },
+        {
+          "name": "plot_folds",
+          "title": "Map of cross-validation folds"
+        },
+        {
+          "name": "site_bin_slices",
+          "title": "Expand fossil site-bins to one row per climate time slice"
+        },
+        {
+          "name": "spatial_folds",
+          "title": "Assign points to spatial cross-validation folds"
+        },
+        {
+          "name": "spatial_sorting_bias",
+          "title": "Spatial sorting bias and a distance-matched background"
+        },
+        {
+          "name": "suggest_block_size",
+          "title": "A block size for spatial cross-validation"
+        },
+        {
+          "name": "temporal_folds",
+          "title": "Temporal folds: blocks of consecutive years"
+        },
+        {
+          "name": "temporal_validation",
+          "title": "Validate hindcasts against dated records (e.g. fossils)"
+        }
+      ]
+    },
+    {
+      "title": "Maps, ranges and uncertainty",
+      "desc": "Ensembles, thresholds, range metrics, projected change, uncertainty, sparseness\n",
+      "functions": [
+        {
+          "name": "coordinate_spread",
+          "title": "Spread of predictions attributable to coordinate error"
+        },
+        {
+          "name": "ensemble_models",
+          "title": "Combine model predictions into an ensemble, with their disagreement"
+        },
+        {
+          "name": "ensemble_scenarios",
+          "title": "How much does the ensemble depend on the method?"
+        },
+        {
+          "name": "ignorance_map",
+          "title": "Map of biogeographical ignorance from recording effort"
+        },
+        {
+          "name": "null_occurrences",
+          "title": "Random \"occurrences\" for null models, with the sampling bias of the records"
+        },
+        {
+          "name": "partition_uncertainty",
+          "title": "Which source of uncertainty dominates a set of projections, and where?"
+        },
+        {
+          "name": "plot_coordinate_spread",
+          "title": "Plot the prediction spread due to coordinate error"
+        },
+        {
+          "name": "plot_ensemble",
+          "title": "Plot an ensemble and the disagreement between its models"
+        },
+        {
+          "name": "plot_ensemble_pca",
+          "title": "Plot the principal component analysis behind a PCAm ensemble"
+        },
+        {
+          "name": "plot_ensemble_scenarios",
+          "title": "Plot the differences between ensemble methods"
+        },
+        {
+          "name": "plot_ignorance",
+          "title": "Plot a map of biogeographical ignorance"
+        },
+        {
+          "name": "plot_models",
+          "title": "Plot models on any two or three metrics, static or interactive"
+        },
+        {
+          "name": "plot_partition",
+          "title": "Plot the partition of projection uncertainty"
+        },
+        {
+          "name": "plot_range_metrics",
+          "title": "Plot range metrics under each threshold rule"
+        },
+        {
+          "name": "plot_thresholds",
+          "title": "Plot thresholds or their agreement"
+        },
+        {
+          "name": "plot_transfer_bias",
+          "title": "Plot the design bias of a projected change"
+        },
+        {
+          "name": "range_metrics",
+          "title": "Range metrics of a predicted distribution"
+        },
+        {
+          "name": "record_ignorance",
+          "title": "Map of biogeographical ignorance from occurrence records"
+        },
+        {
+          "name": "taxon_complexity",
+          "title": "Taxonomic complexity of species names"
+        },
+        {
+          "name": "threshold_agreement",
+          "title": "How many threshold rules call each cell suitable?"
+        },
+        {
+          "name": "threshold_p10",
+          "title": "Threshold at a given percentile of presence predictions"
+        },
+        {
+          "name": "thresholds",
+          "title": "Thresholds of a continuous prediction under several rules"
+        },
+        {
+          "name": "transfer_bias_test",
+          "title": "Is a projected change driven by the data or by the study design?"
+        },
+        {
+          "name": "write_range_metrics",
+          "title": "Write range metrics to files"
+        }
+      ]
+    },
+    {
+      "title": "Niche comparison and reporting",
+      "desc": "Niche overlap, ODMAP and the assessment report\n",
+      "functions": [
+        {
+          "name": "niche_overlap",
+          "title": "Niche overlap between groups of records"
+        },
+        {
+          "name": "odmap_table",
+          "title": "Fill the ODMAP reporting protocol from your preENM workflow"
+        },
+        {
+          "name": "overlap_scenarios",
+          "title": "Sensitivity of niche overlap to methodological choices"
+        },
+        {
+          "name": "plot_niche_overlap",
+          "title": "Plot niche overlap in environmental space"
+        },
+        {
+          "name": "prediction_overlap",
+          "title": "Overlap of model predictions in geographic space"
+        }
+      ]
+    }
+  ],
+  "overview": [
+    {
+      "stage": "Records",
+      "section": "1",
+      "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#point-filtering",
+      "what": "**Name matching and point filtering** (especially GBIF)",
+      "functions": ["`read_gbif()`", "`match_names()`", "`filter_occurrences()`", "`filter_settings()`", "`filter_layers()`"]
+    },
+    {
+      "stage": "Area",
+      "section": "2",
+      "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#accessible-area-m",
+      "what": "**Accessible area (M)**: data-derived, adaptive, simulated or from biogeographic regions; several compared as a matter of course",
+      "functions": ["`linking_distance()`", "`linking_stability()`", "`delimit_m()`", "`download_regions()`", "`m_scenarios()`", "`m_simulate()`", "`m_minimal()`", "`m_availability()`", "`plot_m_area()`", "`m_report()`", "`write_m_area()`"]
+    },
+    {
+      "stage": "Area",
+      "section": "3",
+      "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#cutting-raster-files-to-m",
+      "what": "**Cutting raster files to M**",
+      "functions": ["`crop_rasters()`", "`crop_to_m()`"]
+    },
+    {
+      "stage": "Predictors",
+      "section": "4.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#climate-indices-from-monthly-data",
+      "what": "**Climate indices** from monthly climatologies (water balance, heat, cold, season, light, bioclim; present, future and past)",
+      "functions": ["`download_chelsa_monthly()`", "`download_chelsa_trace21k()`", "`monthly_files()`", "`climate_indices()`", "`climate_index_names()`"]
+    },
+    {
+      "stage": "Predictors",
+      "section": "4.2",
+      "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#composite-bioclimatic-variables-and-smooth-substitutes",
+      "what": "**Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes",
+      "functions": ["`climate_index_names(flagged = )`", "`climate_indices()`"]
+    },
+    {
+      "stage": "Predictors",
+      "section": "4.3",
+      "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#which-climate-product-comparing-sources-before-choosing-one",
+      "what": "**Comparing climate products** at the records and across M (agreement, offset, collinearity, map of disagreement)",
+      "functions": ["`climate_source_compare()`", "`plot_climate_sources()`", "`write_climate_sources()`"]
+    },
+    {
+      "stage": "Predictors",
+      "section": "4.4",
+      "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#terrain-variables",
+      "what": "**Terrain variables** from a DEM (slope, aspect, TRI, TPI and DEV at several radii, TWI, heat load)",
+      "functions": "`topo_indices()`"
+    },
+    {
+      "stage": "Predictors",
+      "section": "4.5",
+      "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#soil-variables",
+      "what": "**Soil variables** from SoilGrids for a region and depth",
+      "functions": "`download_soilgrids()`"
+    },
+    {
+      "stage": "Records",
+      "section": "5",
+      "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop",
+      "what": "**Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop",
+      "functions": ["`uncertainty_environment()`", "`jitter_uncertainty()`", "`plot_jitter()`", "`write_jitter()`"]
+    },
+    {
+      "stage": "Sampling bias",
+      "section": "6",
+      "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#one-point-per-raster-cell-and-background-points",
+      "what": "**One point per raster cell, background points**",
+      "functions": ["`merge_occurrences()`", "`thin_by_cell()`", "`sample_background()`"]
+    },
+    {
+      "stage": "Sampling bias",
+      "section": "7",
+      "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance",
+      "what": "**Environmental thinning**, keeping the records' environmental coverage, **thinning by distance**, replicate thinning and record weights",
+      "functions": ["`thin_environment()`", "`plot_env_thinning()`", "`write_env_thinning()`", "`thin_distance()`", "`record_weights()`"]
+    },
+    {
+      "stage": "Sampling bias",
+      "section": "8",
+      "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort",
+      "what": "**Background strategies and recording effort**, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points",
+      "functions": ["`sample_background(method = )`", "`gbif_effort_sql()`", "`gbif_target_group_sql()`", "`download_gbif_effort()`", "`gbif_effort_rasters()`", "`accessibility_effort()`", "`effort_layers()`", "`background_sufficiency()`", "`plot_background_sufficiency()`", "`target_group_check()`"]
+    },
+    {
+      "stage": "Sampling bias",
+      "section": "9",
+      "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design",
+      "what": "**Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared",
+      "functions": ["`sampling_aggregation()`", "`bias_sensitivity()`", "`plot_bias_sensitivity()`"]
+    },
+    {
+      "stage": "Design checks",
+      "section": "10",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m",
+      "what": "**Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets)",
+      "functions": ["`niche_truncation()`", "`niche_coverage()`", "`classify_points()`", "`unfilled_records()`", "`truncation_remedy()`"]
+    },
+    {
+      "stage": "Design checks",
+      "section": "11",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#selecting-predictor-variables-across-periods-and-regions",
+      "what": "**Correlation analysis and variable selection** across periods, scenarios and regions",
+      "functions": ["`sample_environment()`", "`select_variables()`", "`best_sets()`", "`recommend_sets()`", "`correlation_by_region()`", "`plot_variable_tree()`", "`plot_correlation()`", "`plot_variable_sets()`", "`write_variable_selection()`"]
+    },
+    {
+      "stage": "Design checks",
+      "section": "12",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#are-the-selected-predictors-better-than-random-variables",
+      "what": "**Predictors against random variables**",
+      "functions": ["`variable_relevance()`", "`random_variables()`", "`compare_to_random()`", "`coordinate_layers()`"]
+    },
+    {
+      "stage": "Design checks",
+      "section": "13",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#does-the-design-depend-on-the-grain",
+      "what": "**Grain sensitivity** of records, uncertainty, correlation and the selected variables",
+      "functions": ["`grain_sensitivity()`", "`plot_grain_sensitivity()`", "`write_grain_sensitivity()`"]
+    },
+    {
+      "stage": "Design checks",
+      "section": "14",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates",
+      "what": "**Extrapolation risk of projections** (ExDet, MOP; disappearing and new conditions)",
+      "functions": ["`extrapolation_risk()`", "`environment_shift()`"]
+    },
+    {
+      "stage": "Design checks",
+      "section": "15",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#final-checks-sample-size-and-climate-period",
+      "what": "**Final checks**: sample size, record years against the climate period; all diagnostics in one report",
+      "functions": ["`check_sample_size()`", "`match_climate_period()`", "`assess_enm_data()`"]
+    },
+    {
+      "stage": "Export",
+      "section": "16",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#preparing-data-for-integrated-models",
+      "what": "**Data for integrated SDMs** (presence-only, presence-absence and counts for intSDM, PointedSDMs or biomod2)",
+      "functions": ["`merge_occurrences(data_type = )`", "`export_integrated()`", "`write_integrated()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "17",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#evaluating-and-selecting-models",
+      "what": "**Evaluating and selecting models**: any metrics, Pareto front or minimum values, bootstrap",
+      "functions": ["`evaluate_models()`", "`select_models()`", "`plot_pareto()`", "`plot_selection()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "17.3",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#prediction-scales-0-1-0-100-0-1000",
+      "what": "**Prediction scales** checked per model; 0-100 and 0-1000 rescaled to 0-1",
+      "functions": ["`rescale = TRUE`", "`evaluate_models()`", "`ensemble_models()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "17.5",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#how-the-selection-works",
+      "what": "**How the selection works** (Pareto front, compromise distance, bootstrap robustness)",
+      "functions": "`pareto_rank()`"
+    },
+    {
+      "stage": "Evaluation",
+      "section": "17.6",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#plotting-any-metrics-zoom-and-3-d",
+      "what": "**Plotting any metrics**, zoom on the best models, 3-D",
+      "functions": ["`plot_models()`", "`plot(sel)`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "18.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#calibration-can-the-predictions-be-read-as-probabilities",
+      "what": "**Calibration** (reliability diagram, calibration slope and intercept, Brier decomposition)",
+      "functions": ["`calibration_curve()`", "`brier_decompose()`", "`brier_score()`", "`plot_calibration()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "18.2",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#the-boyce-index-with-few-presences",
+      "what": "**Boyce index with few presences** (smoothed P/E curve, bootstrap interval)",
+      "functions": ["`boyce_index(smooth = , n_boot = )`", "`plot_boyce()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "18.3",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#response-curves-are-they-ecologically-plausible",
+      "what": "**Plausibility of response curves**",
+      "functions": ["`response_check()`", "`plot_response_check()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "18.4",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#is-variable-importance-stable",
+      "what": "**Stability of variable importance** across algorithms, runs and regions",
+      "functions": ["`importance_stability()`", "`plot_importance_stability()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow",
+      "what": "**Cross-validation**: spatial or environmental folds, hold-out metrics",
+      "functions": ["`suggest_block_size()`", "`spatial_folds()`", "`environmental_folds()`", "`evaluate_cv()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias",
+      "what": "**Auditing the folds** (leakage, separation, spatial sorting bias)",
+      "functions": ["`fold_report()`", "`plot_folds()`", "`spatial_sorting_bias()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19.2",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result",
+      "what": "**Other fold designs** (buffered, groups, periods, shifted blocks), how much the evaluation depends on the design, geographic-distance null",
+      "functions": ["`buffer_exclusion()`", "`group_folds()`", "`temporal_folds()`", "`cv_sensitivity()`", "`plot_cv_sensitivity()`", "`geographic_null()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19.3",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation",
+      "what": "**Validation with fossil records** (hindcasts)",
+      "functions": ["`temporal_validation()`", "`download_neotoma()`", "`neotoma_records()`", "`calibrate_radiocarbon()`", "`age_slice_weights()`", "`fossil_site_bins()`", "`site_bin_slices()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "20",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#testing-the-models-against-sampling-bias",
+      "what": "**Significance against sampling bias**",
+      "functions": "`null_model_test()`"
+    },
+    {
+      "stage": "Maps",
+      "section": "21",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#ensembles-and-disagreement",
+      "what": "**Ensemble** of the selected models and the disagreement between them; the methods compared",
+      "functions": ["`ensemble_models()`", "`plot_ensemble()`", "`plot_ensemble_pca()`", "`ensemble_scenarios()`"]
+    },
+    {
+      "stage": "Maps",
+      "section": "22",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#thresholds-how-much-does-the-mapped-range-depend-on-the-rule",
+      "what": "**Thresholds under several rules** and the cells on which they agree",
+      "functions": ["`thresholds()`", "`threshold_agreement()`", "`plot_thresholds()`"]
+    },
+    {
+      "stage": "Maps",
+      "section": "23",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#range-metrics-for-conservation-assessment",
+      "what": "**Range metrics** (EOO, AOO, locations, fragmentation) per threshold rule, change, IUCN thresholds",
+      "functions": ["`range_metrics()`", "`plot_range_metrics()`", "`write_range_metrics()`"]
+    },
+    {
+      "stage": "Projections",
+      "section": "24",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design",
+      "what": "**Design bias of projections** (models of random points with the records' sampling bias)",
+      "functions": ["`null_occurrences()`", "`transfer_bias_test()`", "`plot_transfer_bias()`"]
+    },
+    {
+      "stage": "Projections",
+      "section": "25",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections",
+      "what": "**Partitioning projection uncertainty** (GCM, scenario, algorithm, run)",
+      "functions": ["`partition_uncertainty()`", "`plot_partition()`"]
+    },
+    {
+      "stage": "Projections",
+      "section": "25.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error",
+      "what": "**Spread due to coordinate error**, compared with the disagreement between models",
+      "functions": ["`coordinate_spread()`", "`plot_coordinate_spread()`"]
+    },
+    {
+      "stage": "Projections",
+      "section": "26",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-are-the-data-too-sparse-to-trust-a-prediction",
+      "what": "**Maps of biogeographical ignorance** from recording effort, joint map with suitability",
+      "functions": ["`ignorance_map()`", "`record_ignorance()`", "`taxon_complexity()`", "`plot_ignorance()`"]
+    },
+    {
+      "stage": "Comparison",
+      "section": "27",
+      "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups",
+      "what": "**Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices",
+      "functions": ["`niche_overlap()`", "`overlap_scenarios()`", "`plot_niche_overlap()`", "`prediction_overlap()`"]
+    },
+    {
+      "stage": "Reporting",
+      "section": "28",
+      "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap",
+      "what": "**Reporting** (ODMAP protocol filled from the workflow)",
+      "functions": "`odmap_table()`"
+    },
+    {
+      "stage": "With biomod2",
+      "section": "article",
+      "url": "https://kkonowalik.github.io/preENM/articles/biomod2.html",
+      "what": "**preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM",
+      "functions": "`to_biomod2()`"
+    }
+  ],
+  "sensitivity": [
+    {
+      "choice": "Filter thresholds for the records",
+      "functions": "`filter_sensitivity()`",
+      "section": "1"
+    },
+    {
+      "choice": "How M is delimited; what L rests on",
+      "functions": ["`m_scenarios()`", "`linking_stability()`"],
+      "section": "2"
+    },
+    {
+      "choice": "The climate data product",
+      "functions": "`climate_source_compare()`",
+      "section": "4.3"
+    },
+    {
+      "choice": "Where imprecise records really lie",
+      "functions": ["`jitter_uncertainty()`", "`coordinate_spread()`"],
+      "section": "5"
+    },
+    {
+      "choice": "Which records survive thinning",
+      "functions": ["`thin_distance()`", "`thin_environment(n_rep = )`"],
+      "section": "7"
+    },
+    {
+      "choice": "The number of background points",
+      "functions": "`background_sufficiency()`",
+      "section": "8"
+    },
+    {
+      "choice": "The thinning and background design",
+      "functions": "`bias_sensitivity()`",
+      "section": "9"
+    },
+    {
+      "choice": "The grain of the rasters",
+      "functions": "`grain_sensitivity()`",
+      "section": "13"
+    },
+    {
+      "choice": "Algorithm, run and region behind variable importance",
+      "functions": "`importance_stability()`",
+      "section": "18.4"
+    },
+    {
+      "choice": "The cross-validation design",
+      "functions": "`cv_sensitivity()`",
+      "section": "19.2"
+    },
+    {
+      "choice": "How the ensemble is built",
+      "functions": "`ensemble_scenarios()`",
+      "section": "21"
+    },
+    {
+      "choice": "The threshold rule",
+      "functions": ["`thresholds()`", "`range_metrics()`"],
+      "section": "22"
+    },
+    {
+      "choice": "Data versus study design in a projected change",
+      "functions": "`transfer_bias_test()`",
+      "section": "24"
+    },
+    {
+      "choice": "Data, algorithm, climate model and scenario",
+      "functions": "`partition_uncertainty()`",
+      "section": "25"
+    },
+    {
+      "choice": "Background and space of a niche comparison",
+      "functions": "`overlap_scenarios()`",
+      "section": "27"
+    }
+  ]
+}

@@ -30,3 +30,10 @@
 
 - [preENM with
   biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md):
+
+### Learning materials
+
+- [Function
+  overview](https://kkonowalik.github.io/preENM/articles/overview.md):
+
+  Every function of preENM on slides, in the order of the workflow.

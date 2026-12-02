@@ -25,7 +25,9 @@ be judged, and states which limits come from the literature and which
 need more research.
 
 **Documentation:** <https://kkonowalik.github.io/preENM/> (articles,
-function reference and news).
+function reference and news), and every function on slides in the
+[function
+overview](https://kkonowalik.github.io/preENM/articles/overview.html).
 
 ## Installation
 
@@ -666,3 +668,10 @@ Niche overlap, ODMAP and the assessment report
 
 - [preENM with
   biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md):
+
+### Learning materials
+
+- [Function
+  overview](https://kkonowalik.github.io/preENM/articles/overview.md):
+
+  Every function of preENM on slides, in the order of the workflow.

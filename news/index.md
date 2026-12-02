@@ -1,5 +1,12 @@
 # Changelog
 
+## preENM 2.56.1
+
+- Website: a new “Learn” menu with the function overview, every function
+  on 32 slides in the order of the workflow, to view in the browser or
+  download as PDF. Tutorials with real species and videos will be added
+  to this menu.
+
 ## preENM 2.56.0
 
 - Manual: selecting predictor variables across periods and regions is

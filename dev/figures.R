@@ -1,0 +1,127 @@
+# Figures of the articles that are made from simulated data.
+# Run from the package root: Rscript dev/figures.R
+# Each figure is written to man/figures/ and shown in the article named in
+# the comment above it.
+
+suppressMessages(devtools::load_all(quiet = TRUE))
+out <- function(f) file.path("man", "figures", f)
+base_png <- function(f, w = 2400, h = 1200, expr) {
+  grDevices::png(out(f), width = w, height = h, res = 160)
+  on.exit(grDevices::dev.off())
+  expr
+}
+sim <- simulate_enm_data(seed = 1, n_presence = 200)
+
+# 2. Accessible area: link lengths and clusters; stability of L; availability
+lk <- linking_distance(sim$presence, thin_km = 5, link_search = c(20, 200))
+plot_linking(lk, file = out("linking.png"), width = 2100, height = 1500)
+st <- linking_stability(sim$presence, thin_km = c(2, 5, 10),
+                        link_search = list(c(10, 100), c(20, 200),
+                                           c(40, 300)), n_rep = 10)
+plot_linking_stability(st, file = out("linking_stability.png"),
+                       width = 2100, height = 1350)
+skewed <- sim$env
+skewed$env1 <- skewed$env1^6          # most of M at low values of env1
+av <- m_availability(skewed, sim$presence)
+plot_m_availability(av, file = out("m_availability.png"), width = 2400,
+                    height = 1500)
+
+# 4.2 Composite bioclim: bio8 switches quarters, t_wet does not.
+# Two rainy seasons, a cold early spring and a warm late summer, whose
+# sizes change gradually from west to east: the wettest quarter switches
+# from spring to summer in the middle. Temperature falls to the north.
+r <- terra::rast(nrows = 80, ncols = 120, xmin = 0, xmax = 12, ymin = 40,
+                 ymax = 48, nlyrs = 12)
+x <- terra::init(r[[1]], "x") / 12
+y <- terra::init(r[[1]], "y")
+season <- sin((1:12 - 4) / 12 * 2 * pi)
+tmax <- terra::rast(lapply(1:12, function(m) 34 - 1.5 * (y - 40) +
+                               11 * season[m]))
+tmin <- tmax - 10
+spring <- exp(-((1:12 - 3)^2) / 2)
+summer <- exp(-((1:12 - 8)^2) / 2)
+prec <- terra::rast(lapply(1:12, function(m) {
+  20 + 90 * (1 - x) * spring[m] + 90 * x * summer[m]
+}))
+ci <- climate_indices(tmax, tmin, prec, indices = c("bio8", "t_wet"))
+base_png("bio8_t_wet.png", 2400, 1000, terra::plot(
+  ci[[c("bio8", "t_wet")]],
+  main = c("bio8: mean temperature of the wettest quarter",
+           "t_wet: precipitation-weighted mean temperature")))
+
+# 4.4 Terrain indices from real relief: the volcano data of R (Maunga
+# Whau, Auckland; 10 m grid)
+dem <- terra::rast(t(volcano)[ncol(volcano):1, ], crs = "EPSG:2193",
+                   extent = terra::ext(0, 870, 0, 610))
+ti <- topo_indices(dem, radius = c(3, 10))
+base_png("terrain.png", 2700, 1500, terra::plot(
+  c(dem, ti[[c("slope", "northness", "tpi_10", "twi", "hli")]]),
+  main = c("elevation (m)", "slope (degrees)", "northness", "TPI (10 cells)",
+           "wetness index", "heat load index"), nc = 3))
+
+# 5. Imprecise records: replicates within each record's uncertainty
+occ <- sim$presence[1:90, ]
+occ$coordinateUncertaintyInMeters <- rep(c(0, 5000, 25000), 30)
+j <- jitter_uncertainty(occ, sim$env, n = 10, seed = 1)
+plot_jitter(j, file = out("jitter.png"), width = 2100, height = 1350)
+
+# 8. Was the target group recorded like the focal species?
+set.seed(1)
+target <- data.frame(lon = runif(3000, 14, 24), lat = runif(3000, 49, 55),
+                     year = sample(1950:2024, 3000, replace = TRUE),
+                     basisOfRecord = sample(c("HUMAN_OBSERVATION",
+                                              "PRESERVED_SPECIMEN"), 3000,
+                                            replace = TRUE))
+focal <- target[sample(3000, 200), ]
+focal$year <- sample(2005:2024, 200, replace = TRUE)
+focal$basisOfRecord <- "HUMAN_OBSERVATION"
+tg <- target_group_check(focal, target)
+plot_target_group(tg, file = out("target_group.png"), width = 2100,
+                  height = 1200)
+
+# 9. Aggregation of the records against random points
+sa <- sampling_aggregation(sim$presence, sim$env,
+                           grains = c(10, 25, 50, 100), n_null = 49)
+plot_sampling_aggregation(sa, file = out("sampling_aggregation.png"),
+                          width = 1800, height = 1200)
+
+# 14. Where a projection extrapolates (calibration area: the west)
+m <- terra::crop(sim$env, terra::ext(14, 20, 49, 55))
+proj <- sim$env
+proj$env1 <- proj$env1 + 0.1
+ex <- extrapolation_risk(m, proj)
+base_png("extrapolation.png", 2700, 950, terra::plot(
+  ex[[c("nt1", "nt2", "mop")]], nc = 3,
+  main = c("NT1: outside the range (< 0)", "NT2: Mahalanobis (> 1 novel)",
+           "MOP: distance to the reference")))
+
+# 18.4 Stability of variable importance over runs and algorithms
+set.seed(1)
+imp <- expand.grid(variable = c("bio1", "bio12", "gdd", "slope", "soil_ph"),
+                   run = 1:10, algorithm = c("GLM", "RF", "Maxent"),
+                   stringsAsFactors = FALSE)
+imp$importance <- c(bio1 = 35, bio12 = 30, gdd = 18, slope = 10,
+                    soil_ph = 7)[imp$variable] +
+  stats::rnorm(nrow(imp), 0, 7)
+is <- importance_stability(imp, algorithm = "algorithm", run = "run")
+plot_importance_stability(is, file = out("importance_stability.png"),
+                          width = 2100, height = 1350)
+
+# 19.2 How much the evaluation depends on the fold design
+mk <- function(auc) structure(data.frame(model = c("GLM", "GAM", "RF",
+                                                   "Maxent", "BRT"),
+                                         AUC = auc),
+                              class = c("enm_cv", "data.frame"))
+cs <- cv_sensitivity(random = mk(c(0.90, 0.92, 0.95, 0.93, 0.94)),
+                     blocks = mk(c(0.82, 0.85, 0.79, 0.86, 0.81)),
+                     buffered = mk(c(0.80, 0.83, 0.75, 0.84, 0.78)),
+                     environmental = mk(c(0.74, 0.78, 0.66, 0.77, 0.70)))
+plot_cv_sensitivity(cs, file = out("cv_sensitivity.png"), width = 2100,
+                    height = 1350)
+
+# 25.1 Spread due to coordinate error against disagreement between models
+reps <- c(sim$models[[1]], sim$models[[1]] * 0.95,
+          sim$models[[1]] * 0.9 + 0.05, sim$models[[1]] * 0.98,
+          sim$models[[1]] * 0.92 + 0.02)
+sp <- coordinate_spread(reps, ensemble = ensemble_models(sim$models))
+plot_coordinate_spread(sp, file = out("coordinate_spread.png"))

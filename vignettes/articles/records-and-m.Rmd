@@ -249,6 +249,10 @@ write_m_area(m, "M_area", "species_M")     # GeoPackage, CSV reports, PNG maps
 env_m <- crop_to_m(env, m)               # predictors clipped to M
 ```
 
+![The linking distance L across thinning grains, search ranges and subsamples](../reference/figures/linking_stability.png)
+
+![The 40 longest links of the spanning tree, with L and L2](../reference/figures/linking.png)
+
 ![M scenarios](../reference/figures/m_scenarios.png)
 
 The example above uses simulated records with a hollow between two arms of the
@@ -319,6 +323,8 @@ av <- m_availability(env, occ, m = m)
 av                                   # flagged predictors, in plain words
 plot_m_availability(av)
 ```
+
+![Availability in M of the conditions of the records, per predictor](../reference/figures/m_availability.png)
 
 ## 3. Cutting raster files to M {#cutting-raster-files-to-m}
 

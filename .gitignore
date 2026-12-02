@@ -5,3 +5,4 @@
 *.Rcheck/
 preENM_*.tar.gz
 Rplots.pdf
+docs/

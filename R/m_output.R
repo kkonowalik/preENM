@@ -767,7 +767,8 @@ plot_m_availability <- function(x, base_size = 11, file = NULL, width = 2400,
   lab <- c("Well represented", "Thinly represented")
   b$cls <- factor(ifelse(b$ratio >= th, lab[1], lab[2]), lab)
   cnt <- table(b$cls)
-  ll <- paste0(lab, ": ", as.integer(cnt), " bins (",
+  ll <- paste0(lab, ": ", as.integer(cnt),
+               ifelse(as.integer(cnt) == 1, " bin (", " bins ("),
                share_label(as.integer(cnt) / nrow(b)), ")")
   b$cls <- factor(b$cls, lab, ll)
   fl <- x$variables$layer[x$variables$distorted %in% TRUE]
@@ -783,7 +784,13 @@ plot_m_availability <- function(x, base_size = 11, file = NULL, width = 2400,
     ggplot2::geom_hline(yintercept = th, linetype = "dashed",
                         colour = "#d95f02") +
     ggplot2::facet_wrap(~panel, scales = "free_x") +
-    ggplot2::scale_y_log10() +
+    ggplot2::scale_y_log10(labels = function(v) format(v, scientific = FALSE,
+                                                    drop0trailing = TRUE,
+                                                    trim = TRUE)) +
+    ggplot2::scale_x_continuous(breaks = function(l) {
+      b <- pretty(l, 4)
+      b[b > l[1] + 0.02 * diff(l) & b < l[2] - 0.02 * diff(l)]
+    }) +
     ggplot2::scale_fill_manual(values = stats::setNames(
       c("#7570b3", "#d95f02"), ll), name = NULL) +
     ggplot2::labs(x = "Value (range of the records)",

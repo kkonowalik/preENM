@@ -562,6 +562,8 @@ terra::plot(ex[[c("nt1", "nt2", "mop")]])
 novel <- ex$nt1 < 0 | ex$nt2 > 1          # outside a range, or a new combination
 ```
 
+![NT1, NT2 and MOP for a projection beyond the calibration area](../reference/figures/extrapolation.png)
+
 `nt1` (ExDet) is 0 inside the range of every variable and negative
 outside; `nt2` above 1 marks combinations of values that the calibration
 data lack although each value is within range, which range checks and

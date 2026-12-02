@@ -27,7 +27,8 @@ Every result is printed in plain words first, says when something cannot
 be judged, and states which limits come from the literature and which need more research.
 
 **Documentation:** <https://kkonowalik.github.io/preENM/> (articles,
-function reference and news).
+function reference and news), and every function on slides in the
+[function overview](https://kkonowalik.github.io/preENM/articles/overview.html).
 
 ## Installation
 

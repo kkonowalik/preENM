@@ -14,8 +14,14 @@ home:
 
 navbar:
   structure:
-    left: [intro, articles, reference, news]
+    left: [intro, articles, learn, reference, news]
     right: [search, github, lightswitch]
+  components:
+    learn:
+      text: Learn
+      menu:
+      - text: Function overview (slides)
+        href: articles/overview.html
 
 articles:
 - title: Before modelling
@@ -40,6 +46,10 @@ articles:
   navbar: With modelling packages
   contents:
   - articles/biomod2
+- title: Learning materials
+  navbar: ~
+  contents:
+  - articles/overview
 
 reference:
 - title: "Overview"

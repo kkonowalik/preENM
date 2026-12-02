@@ -1,0 +1,44 @@
+---
+title: "Function overview"
+description: >
+  Every function of preENM on slides, in the order of the workflow.
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Every function of preENM on 32 slides, in the order of the workflow:
+what the package does and does not do, the sections of the manual with
+their functions and figures, the sensitivity analyses, preENM together
+with biomod2, and an appendix with all functions and the title of their
+help pages. The slides are made from the package itself and show the
+version they describe.
+
+<p>
+<a class="btn btn-primary" href="../preENM_overview.pdf" download>Download the slides (PDF)</a>
+<a class="btn btn-outline-primary" href="../preENM_overview.pdf" target="_blank" rel="noopener">Open in a new tab</a>
+</p>
+
+<object data="../preENM_overview.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 10; min-height: 420px;" aria-label="Slides: preENM function overview">
+<p><a href="../preENM_overview.pdf"><img src="../reference/figures/overview_cover.png" alt="First slide of the preENM function overview; opens the PDF" width="100%"></a></p>
+<p>Your browser does not show PDF files here: <a href="../preENM_overview.pdf">open the slides</a>.</p>
+</object>
+
+## What the slides cover {#what-the-slides-cover}
+
+- **The idea:** preENM never fits a model; it prepares the data before
+  your modelling software and judges the results after it.
+- **Before modelling** (sections 1-16): records and the accessible area,
+  predictors and their selection, imprecise records and sampling bias,
+  checks of the design.
+- **After modelling** (sections 17-28): evaluation and selection of
+  models, validation, maps, ranges and uncertainty, niches and reporting.
+- **Across the workflow:** [how much the result depends on your
+  choices](sensitivity.html), and the round trip [with
+  biomod2](biomod2.html).
+- **All functions**, grouped as in the [function
+  reference](../reference/index.html).
+
+The details of each step are in the articles of the manual; the
+[Get started](preENM.html) vignette runs the main steps on simulated data.

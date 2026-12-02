@@ -1,5 +1,5 @@
 {
-  "version": "2.55.0",
+  "version": "2.56.1",
   "n_functions": 182,
   "groups": [
     {
@@ -158,11 +158,15 @@
     },
     {
       "title": "Predictors",
-      "desc": "Climate indices, climate products, terrain and soil\n",
+      "desc": "Climate indices, climate products, terrain and soil, and the selection of predictors across periods and regions\n",
       "functions": [
         {
           "name": "anomaly_climate",
           "title": "Past climate from present climate and a climate-model anomaly"
+        },
+        {
+          "name": "best_sets",
+          "title": "The best variable sets of a selection"
         },
         {
           "name": "chelsa_monthly_urls",
@@ -179,6 +183,10 @@
         {
           "name": "climate_source_compare",
           "title": "Compare climate products at the records and across M"
+        },
+        {
+          "name": "correlation_by_region",
+          "title": "Correlation of the variables inside every region"
         },
         {
           "name": "download_chelsa_monthly",
@@ -201,6 +209,30 @@
           "title": "Plot a comparison of climate products"
         },
         {
+          "name": "plot_correlation",
+          "title": "Heatmap of the correlations between variables"
+        },
+        {
+          "name": "plot_variable_sets",
+          "title": "Plot the scored variable sets"
+        },
+        {
+          "name": "plot_variable_tree",
+          "title": "Dendrogram of the variables, with the best sets below it"
+        },
+        {
+          "name": "recommend_sets",
+          "title": "The outcome of a variable selection in plain words"
+        },
+        {
+          "name": "sample_environment",
+          "title": "Sample environmental values across periods, scenarios and regions"
+        },
+        {
+          "name": "select_variables",
+          "title": "Search all variable sets that pass collinearity limits in every period and region"
+        },
+        {
           "name": "topo_indices",
           "title": "Terrain indices from an elevation raster"
         },
@@ -219,6 +251,10 @@
         {
           "name": "write_climate_sources",
           "title": "Write a comparison of climate products to CSV files"
+        },
+        {
+          "name": "write_variable_selection",
+          "title": "Write a variable selection to files"
         }
       ]
     },
@@ -346,15 +382,11 @@
     },
     {
       "title": "Checking the design",
-      "desc": "Niche truncation, predictor selection, grain, extrapolation, final checks\n",
+      "desc": "Niche truncation, predictors against random variables, grain, extrapolation, final checks\n",
       "functions": [
         {
           "name": "assess_enm_data",
           "title": "One report of the diagnostics of the data before modelling"
-        },
-        {
-          "name": "best_sets",
-          "title": "The best variable sets of a selection"
         },
         {
           "name": "check_sample_size",
@@ -371,10 +403,6 @@
         {
           "name": "coordinate_layers",
           "title": "Coordinate layers to fit together with the predictors"
-        },
-        {
-          "name": "correlation_by_region",
-          "title": "Correlation of the variables inside every region"
         },
         {
           "name": "environment_shift",
@@ -405,10 +433,6 @@
           "title": "Is the niche truncated by the calibration area?"
         },
         {
-          "name": "plot_correlation",
-          "title": "Heatmap of the correlations between variables"
-        },
-        {
           "name": "plot_grain_sensitivity",
           "title": "Plot how the modelling design changes with grain"
         },
@@ -425,28 +449,8 @@
           "title": "Map the remedies for a truncated niche"
         },
         {
-          "name": "plot_variable_sets",
-          "title": "Plot the scored variable sets"
-        },
-        {
-          "name": "plot_variable_tree",
-          "title": "Dendrogram of the variables, with the best sets below it"
-        },
-        {
           "name": "random_variables",
           "title": "Random variables with the values and the spatial structure of real ones"
-        },
-        {
-          "name": "recommend_sets",
-          "title": "The outcome of a variable selection in plain words"
-        },
-        {
-          "name": "sample_environment",
-          "title": "Sample environmental values across periods, scenarios and regions"
-        },
-        {
-          "name": "select_variables",
-          "title": "Search all variable sets that pass collinearity limits in every period and region"
         },
         {
           "name": "truncation_remedy",
@@ -471,10 +475,6 @@
         {
           "name": "write_truncation_remedy",
           "title": "Write the parent and child datasets of a nested design"
-        },
-        {
-          "name": "write_variable_selection",
-          "title": "Write a variable selection to files"
         }
       ]
     },
@@ -849,53 +849,53 @@
       "functions": "`download_soilgrids()`"
     },
     {
-      "stage": "Records",
+      "stage": "Predictors",
       "section": "5",
+      "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#selecting-predictor-variables-across-periods-and-regions",
+      "what": "**Correlation analysis and variable selection** across periods, scenarios and regions",
+      "functions": ["`sample_environment()`", "`select_variables()`", "`best_sets()`", "`recommend_sets()`", "`correlation_by_region()`", "`plot_variable_tree()`", "`plot_correlation()`", "`plot_variable_sets()`", "`write_variable_selection()`"]
+    },
+    {
+      "stage": "Records",
+      "section": "6",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop",
       "what": "**Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop",
       "functions": ["`uncertainty_environment()`", "`jitter_uncertainty()`", "`plot_jitter()`", "`write_jitter()`"]
     },
     {
       "stage": "Sampling bias",
-      "section": "6",
+      "section": "7",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#one-point-per-raster-cell-and-background-points",
       "what": "**One point per raster cell, background points**",
       "functions": ["`merge_occurrences()`", "`thin_by_cell()`", "`sample_background()`"]
     },
     {
       "stage": "Sampling bias",
-      "section": "7",
+      "section": "8",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance",
       "what": "**Environmental thinning**, keeping the records' environmental coverage, **thinning by distance**, replicate thinning and record weights",
       "functions": ["`thin_environment()`", "`plot_env_thinning()`", "`write_env_thinning()`", "`thin_distance()`", "`record_weights()`"]
     },
     {
       "stage": "Sampling bias",
-      "section": "8",
+      "section": "9",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort",
       "what": "**Background strategies and recording effort**, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points",
       "functions": ["`sample_background(method = )`", "`gbif_effort_sql()`", "`gbif_target_group_sql()`", "`download_gbif_effort()`", "`gbif_effort_rasters()`", "`accessibility_effort()`", "`effort_layers()`", "`background_sufficiency()`", "`plot_background_sufficiency()`", "`target_group_check()`"]
     },
     {
       "stage": "Sampling bias",
-      "section": "9",
+      "section": "10",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design",
       "what": "**Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared",
       "functions": ["`sampling_aggregation()`", "`bias_sensitivity()`", "`plot_bias_sensitivity()`"]
     },
     {
       "stage": "Design checks",
-      "section": "10",
+      "section": "11",
       "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m",
       "what": "**Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets)",
       "functions": ["`niche_truncation()`", "`niche_coverage()`", "`classify_points()`", "`unfilled_records()`", "`truncation_remedy()`"]
-    },
-    {
-      "stage": "Design checks",
-      "section": "11",
-      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#selecting-predictor-variables-across-periods-and-regions",
-      "what": "**Correlation analysis and variable selection** across periods, scenarios and regions",
-      "functions": ["`sample_environment()`", "`select_variables()`", "`best_sets()`", "`recommend_sets()`", "`correlation_by_region()`", "`plot_variable_tree()`", "`plot_correlation()`", "`plot_variable_sets()`", "`write_variable_selection()`"]
     },
     {
       "stage": "Design checks",
@@ -1101,8 +1101,8 @@
       "section": "1"
     },
     {
-      "choice": "How M is delimited; what L rests on",
-      "functions": ["`m_scenarios()`", "`linking_stability()`"],
+      "choice": "How M is delimited and how far it extends; what L rests on",
+      "functions": ["`m_scenarios()`", "`m_minimal()`", "`linking_stability()`"],
       "section": "2"
     },
     {
@@ -1113,27 +1113,37 @@
     {
       "choice": "Where imprecise records really lie",
       "functions": ["`jitter_uncertainty()`", "`coordinate_spread()`"],
-      "section": "5"
+      "section": "6"
     },
     {
       "choice": "Which records survive thinning",
-      "functions": ["`thin_distance()`", "`thin_environment(n_rep = )`"],
-      "section": "7"
+      "functions": ["`thin_distance(n_rep = )`", "`thin_environment(n_rep = )`"],
+      "section": "8"
     },
     {
       "choice": "The number of background points",
       "functions": "`background_sufficiency()`",
-      "section": "8"
+      "section": "9"
     },
     {
       "choice": "The thinning and background design",
       "functions": "`bias_sensitivity()`",
-      "section": "9"
+      "section": "10"
+    },
+    {
+      "choice": "The margin that defines the edge of M",
+      "functions": "`niche_truncation(edge_check = )`",
+      "section": "11"
     },
     {
       "choice": "The grain of the rasters",
       "functions": "`grain_sensitivity()`",
       "section": "13"
+    },
+    {
+      "choice": "The evaluation points behind the ranking of models",
+      "functions": "`evaluate_models(n_boot = )`",
+      "section": "17.5"
     },
     {
       "choice": "Algorithm, run and region behind variable importance",

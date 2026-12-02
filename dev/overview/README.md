@@ -16,5 +16,10 @@ from the package itself, so it can be remade after every release:
    docx on `NODE_PATH`.
 4. PDFs: open the files in PowerPoint and Word and export, or
    `soffice --headless --convert-to pdf <file>`.
+5. Website: the PDF of the slides is published as
+   `pkgdown/assets/preENM_overview.pdf` (shown in
+   `vignettes/articles/overview.Rmd`, menu "Learn"), with the first slide
+   as `man/figures/overview_cover.png`. Copy both again after
+   regenerating, so the slides show the current version.
 
 The generated files are not kept in git (see `.gitignore`).

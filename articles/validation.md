@@ -244,6 +244,11 @@ plot_cv_sensitivity(cs)
 geographic_null(pts, pts$fold, pts$occ, cv = cv_blocks)
 ```
 
+![AUC of the same models under four cross-validation
+designs](../reference/figures/cv_sensitivity.png)
+
+AUC of the same models under four cross-validation designs
+
 ### 19.3 Fossil (temporal) validation
 
 Hindcasts can be tested against dated records, such as fossils or

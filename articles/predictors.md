@@ -270,6 +270,12 @@ ci <- climate_indices(tmax, tmin, prec, indices = c("season", "bioclim"))
 climate_indices(tmax, tmin, prec, indices = c("bio8", "bio18"))
 ```
 
+![bio8 switches where the wettest quarter changes; its smooth substitute
+t_wet does not](../reference/figures/bio8_t_wet.png)
+
+bio8 switches where the wettest quarter changes; its smooth substitute
+t_wet does not
+
 ### 4.3 Which climate product? Comparing sources before choosing one
 
 WorldClim, CHELSA, regional atlases and reanalyses differ, most where
@@ -351,6 +357,11 @@ and
 ti <- topo_indices(dem, radius = c(0.5, 2, 5), radius_unit = "km",
                    path = "terrain", prefix = "DEM_")
 ```
+
+![Terrain indices from an elevation model (the volcano data of
+R)](../reference/figures/terrain.png)
+
+Terrain indices from an elevation model (the volcano data of R)
 
 Compared with
 [`terra::terrain()`](https://rspatial.github.io/terra/reference/terrain.html),

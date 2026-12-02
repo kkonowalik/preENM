@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -623,6 +623,10 @@ literature.</p>
 <code class="sourceCode R"><span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"season"</span>, <span class="st">"bioclim"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># flagged variables only on request (then check their maps)</span></span>
 <span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio8"</span>, <span class="st">"bio18"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/bio8_t_wet.png" alt="bio8 switches where the wettest quarter changes; its smooth substitute t_wet does not"><div class="figcaption">bio8 switches where the wettest quarter changes;
+its smooth substitute t_wet does not</div>
+</div>
 </div>
 <div class="section level3">
 <h3 id="which-climate-product-comparing-sources-before-choosing-one">4.3 Which climate product? Comparing sources before choosing
@@ -756,6 +760,10 @@ latitude</td>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ti</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/topo_indices.html">topo_indices</a></span><span class="op">(</span><span class="va">dem</span>, radius <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, radius_unit <span class="op">=</span> <span class="st">"km"</span>,</span>
 <span>                   path <span class="op">=</span> <span class="st">"terrain"</span>, prefix <span class="op">=</span> <span class="st">"DEM_"</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/terrain.png" alt="Terrain indices from an elevation model (the volcano data of R)"><div class="figcaption">Terrain indices from an elevation model (the
+volcano data of R)</div>
+</div>
 <p>Compared with <code><a href="https://rspatial.github.io/terra/reference/terrain.html" class="external-link">terra::terrain()</a></code>,
 <code><a href="../reference/topo_indices.html">topo_indices()</a></code> adds:</p>
 <ul>

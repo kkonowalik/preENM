@@ -63,6 +63,11 @@ for (d in j$replicates) {
 write_jitter(j, "jittered")                       # or one CSV per replicate
 ```
 
+![How much the predictors vary at the replicates of each moved
+record](../reference/figures/jitter.png)
+
+How much the predictors vary at the replicates of each moved record
+
 The printout answers the practical question: how many records change
 their environment by more than `max_rel` of the niche breadth across the
 replicates (the same scale as
@@ -266,6 +271,11 @@ tg                                   # same where, when and how?
 plot_target_group(tg, "years")
 ```
 
+![Years of the focal and the target-group
+records](../reference/figures/target_group.png)
+
+Years of the focal and the target-group records
+
 ``` r
 
 bg <- sample_background(env, n = 10000, n_sets = 10, exclude = pres,
@@ -464,6 +474,11 @@ sa <- sampling_aggregation(pres, env_m, target = target_records,
 sa
 plot_sampling_aggregation(sa)
 ```
+
+![Morisita index of the records across grains, relative to random
+points](../reference/figures/sampling_aggregation.png)
+
+Morisita index of the records across grains, relative to random points
 
 Sections 6 to 8 offer several corrections of sampling bias, and none can
 be chosen from first principles: there is no optimal spatial filtering

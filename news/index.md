@@ -1,5 +1,19 @@
 # Changelog
 
+## preENM 2.54.1
+
+- A new logo, on the website, in the README and as favicons.
+- Twelve more figures in the articles: link lengths and the stability of
+  L, the availability of the records’ conditions in M, bio8 against its
+  smooth substitute, terrain indices, coordinate replicates, the target
+  group, aggregation across grains, extrapolation maps, the stability of
+  variable importance, cross-validation designs and the spread due to
+  coordinate error. They are made from simulated data by
+  `dev/figures.R`.
+- [`plot_m_availability()`](https://kkonowalik.github.io/preENM/reference/plot_m_availability.md):
+  axis labels no longer collide between panels, the availability axis is
+  in plain numbers, and “1 bin” is singular.
+
 ## preENM 2.54.0
 
 - Figure sizes are now in pixels: every function that draws a figure

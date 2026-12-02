@@ -523,3 +523,8 @@ st <- importance_stability(importance, algorithm = "algorithm", run = "fold",
 st
 plot_importance_stability(st)
 ```
+
+![Rank of each variable over runs and algorithms, with Kendall
+W](../reference/figures/importance_stability.png)
+
+Rank of each variable over runs and algorithms, with Kendall W

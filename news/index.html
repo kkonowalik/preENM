@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,13 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.54.1" id="preenm-2541">preENM 2.54.1<a class="anchor" aria-label="anchor" href="#preenm-2541"></a></h2>
+<ul><li>A new logo, on the website, in the README and as favicons.</li>
+<li>Twelve more figures in the articles: link lengths and the stability of L, the availability of the records’ conditions in M, bio8 against its smooth substitute, terrain indices, coordinate replicates, the target group, aggregation across grains, extrapolation maps, the stability of variable importance, cross-validation designs and the spread due to coordinate error. They are made from simulated data by <code>dev/figures.R</code>.</li>
+<li>
+<code><a href="../reference/plot_m_availability.html">plot_m_availability()</a></code>: axis labels no longer collide between panels, the availability axis is in plain numbers, and “1 bin” is singular.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.54.0" id="preenm-2540">preENM 2.54.0<a class="anchor" aria-label="anchor" href="#preenm-2540"></a></h2>
 <ul><li>Figure sizes are now in pixels: every function that draws a figure takes <code>width</code> and <code>height</code> in pixels (e.g. <code>width = 2100, height = 1500</code>; PDF and SVG files get the same size at 300 pixels per inch). Values up to 50 are still read as inches, the former unit, with a message, so older scripts keep working.</li>

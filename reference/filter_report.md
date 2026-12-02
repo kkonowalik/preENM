@@ -37,10 +37,6 @@ occ <- data.frame(decimalLongitude = c(10.123, 10.123, 0, 11.456),
                   countryCode = c("AT", "AT", "IT", "IT"))
 res <- filter_occurrences(occ, filter_settings(cc_tests = "zeros"),
                           verbose = FALSE)
-#> The rnaturalearthdata package needs to be installed.
-#> Installing the rnaturalearthdata package.
-#> Installing package into ‘/home/runner/work/_temp/Library’
-#> (as ‘lib’ is unspecified)
 #> Warning: [vect] guessed crs
 filter_report(res)
 #>                  outcome n

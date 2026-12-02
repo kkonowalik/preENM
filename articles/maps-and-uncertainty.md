@@ -382,6 +382,11 @@ cs                                       # IN SHORT: how much, and compared with
 plot_coordinate_spread(cs, file = "coordinate_spread.pdf")
 ```
 
+![Mean prediction and spread due to coordinate
+error](../reference/figures/coordinate_spread.png)
+
+Mean prediction and spread due to coordinate error
+
 ## 26. Where are the data too sparse to trust a prediction?
 
 Where few records of any species have been made, the absence of records

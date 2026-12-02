@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,6 +147,10 @@ a default radius (<code>na_uncertainty</code>):</p>
 <span>  <span class="co"># thin_by_cell(d, env), fit the model in your software, predict, save</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="../reference/write_jitter.html">write_jitter</a></span><span class="op">(</span><span class="va">j</span>, <span class="st">"jittered"</span><span class="op">)</span>                       <span class="co"># or one CSV per replicate</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/jitter.png" alt="How much the predictors vary at the replicates of each moved record"><div class="figcaption">How much the predictors vary at the replicates
+of each moved record</div>
+</div>
 <p>The printout answers the practical question: how many records change
 their environment by more than <code>max_rel</code> of the niche breadth
 across the replicates (the same scale as
@@ -359,6 +363,10 @@ how (the mix of <code>basisOfRecord</code>) they were made:</p>
 <code class="sourceCode R"><span><span class="va">tg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/target_group_check.html">target_group_check</a></span><span class="op">(</span><span class="va">focal_records</span>, <span class="va">target_records</span>, grid_km <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">tg</span>                                   <span class="co"># same where, when and how?</span></span>
 <span><span class="fu"><a href="../reference/plot_target_group.html">plot_target_group</a></span><span class="op">(</span><span class="va">tg</span>, <span class="st">"years"</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/target_group.png" alt="Years of the focal and the target-group records"><div class="figcaption">Years of the focal and the target-group
+records</div>
+</div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">10000</span>, n_sets <span class="op">=</span> <span class="fl">10</span>, exclude <span class="op">=</span> <span class="va">pres</span>,</span>
 <span>                        method <span class="op">=</span> <span class="st">"enveffort"</span>, effort <span class="op">=</span> <span class="va">effort</span><span class="op">$</span><span class="va">n_species</span>,</span>
@@ -522,6 +530,10 @@ than recording, as in a fragmented distribution:</p>
 <span>                           grains <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sa</span></span>
 <span><span class="fu"><a href="../reference/plot_sampling_aggregation.html">plot_sampling_aggregation</a></span><span class="op">(</span><span class="va">sa</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/sampling_aggregation.png" alt="Morisita index of the records across grains, relative to random points"><div class="figcaption">Morisita index of the records across grains,
+relative to random points</div>
+</div>
 <p>Sections 6 to 8 offer several corrections of sampling bias, and none
 can be chosen from first principles: there is no optimal spatial
 filtering distance (Lamboley &amp; Fourcade 2024, <em>Journal of

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -454,6 +454,14 @@ it can be reported as expert-based.</p>
 <span><span class="fu"><a href="../reference/write_m_area.html">write_m_area</a></span><span class="op">(</span><span class="va">m</span>, <span class="st">"M_area"</span>, <span class="st">"species_M"</span><span class="op">)</span>     <span class="co"># GeoPackage, CSV reports, PNG maps</span></span>
 <span><span class="va">env_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/crop_to_m.html">crop_to_m</a></span><span class="op">(</span><span class="va">env</span>, <span class="va">m</span><span class="op">)</span>               <span class="co"># predictors clipped to M</span></span></code></pre></div>
 <div class="float">
+<img src="../reference/figures/linking_stability.png" alt="The linking distance L across thinning grains, search ranges and subsamples"><div class="figcaption">The linking distance L across thinning grains,
+search ranges and subsamples</div>
+</div>
+<div class="float">
+<img src="../reference/figures/linking.png" alt="The 40 longest links of the spanning tree, with L and L2"><div class="figcaption">The 40 longest links of the spanning tree, with
+L and L2</div>
+</div>
+<div class="float">
 <img src="../reference/figures/m_scenarios.png" alt="M scenarios"><div class="figcaption">M scenarios</div>
 </div>
 <p>The example above uses simulated records with a hollow between two
@@ -522,6 +530,10 @@ background stratified in environmental space.</p>
 <code class="sourceCode R"><span><span class="va">av</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_availability.html">m_availability</a></span><span class="op">(</span><span class="va">env</span>, <span class="va">occ</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">av</span>                                   <span class="co"># flagged predictors, in plain words</span></span>
 <span><span class="fu"><a href="../reference/plot_m_availability.html">plot_m_availability</a></span><span class="op">(</span><span class="va">av</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/m_availability.png" alt="Availability in M of the conditions of the records, per predictor"><div class="figcaption">Availability in M of the conditions of the
+records, per predictor</div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="cutting-raster-files-to-m">3. Cutting raster files to M<a class="anchor" aria-label="anchor" href="#cutting-raster-files-to-m"></a>

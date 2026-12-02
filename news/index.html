@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,9 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Across the workflow</h6></li>
     <li><a class="dropdown-item" href="../articles/sensitivity.html">How much does the result depend on your choices?</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
+    <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -56,6 +59,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.55.0" id="preenm-2550">preENM 2.55.0<a class="anchor" aria-label="anchor" href="#preenm-2550"></a></h2>
+<ul><li>
+<code><a href="../reference/to_biomod2.html">to_biomod2()</a></code> hands preENM’s data design to biomod2: the records and true absences as the response, each background set of <code>sample_background(n_sets = )</code> as a user-defined pseudo-absence set, the predictors, and the folds of <code><a href="../reference/spatial_folds.html">spatial_folds()</a></code>, <code><a href="../reference/environmental_folds.html">environmental_folds()</a></code>, <code><a href="../reference/group_folds.html">group_folds()</a></code> or <code><a href="../reference/temporal_folds.html">temporal_folds()</a></code> as user-defined cross-validation runs. It returns lists of arguments for <code><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html" class="external-link">BIOMOD_FormatingData()</a></code> and <code><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_Modeling.html" class="external-link">BIOMOD_Modeling()</a></code>; preENM still fits nothing.</li>
+<li>A new article, “preENM with biomod2”, follows the round trip: the data design into biomod2, and biomod2’s predictions and variable importance back into <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>, <code><a href="../reference/select_models.html">select_models()</a></code>, <code><a href="../reference/ensemble_models.html">ensemble_models()</a></code>, <code><a href="../reference/thresholds.html">thresholds()</a></code> and <code><a href="../reference/importance_stability.html">importance_stability()</a></code>. biomod2 is in Suggests.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.54.1" id="preenm-2541">preENM 2.54.1<a class="anchor" aria-label="anchor" href="#preenm-2541"></a></h2>
 <ul><li>A new logo, on the website, in the README and as favicons.</li>
@@ -305,7 +314,7 @@
 <li>
 <code><a href="../reference/filter_report.html">filter_report()</a></code> gives one column per data type, <code><a href="../reference/record_fate.html">record_fate()</a></code> the data type and response, the printout a summary per type, and <code><a href="../reference/odmap_table.html">odmap_table()</a></code> the removals per type.</li>
 <li>
-<code><a href="../reference/export_integrated.html">export_integrated()</a></code>: one dataset per data type (or source) in the input structure of intSDM (<code>$addStructured()</code> arguments), PointedSDMs (<code>sf</code> datasets with <code>present</code> / <code>counts</code>, and the matching <code>startISDM()</code> arguments) or biomod2 (<code>BIOMOD_FormatingData()</code> arguments with <code>data.type</code>), without depending on those packages; warns about presence-absence data without absences, extreme prevalence and small datasets. <code><a href="../reference/write_integrated.html">write_integrated()</a></code> writes them to CSV.</li>
+<code><a href="../reference/export_integrated.html">export_integrated()</a></code>: one dataset per data type (or source) in the input structure of intSDM (<code>$addStructured()</code> arguments), PointedSDMs (<code>sf</code> datasets with <code>present</code> / <code>counts</code>, and the matching <code>startISDM()</code> arguments) or biomod2 (<code><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html" class="external-link">BIOMOD_FormatingData()</a></code> arguments with <code>data.type</code>), without depending on those packages; warns about presence-absence data without absences, extreme prevalence and small datasets. <code><a href="../reference/write_integrated.html">write_integrated()</a></code> writes them to CSV.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.35.0" id="preenm-2350">preENM 2.35.0<a class="anchor" aria-label="anchor" href="#preenm-2350"></a></h2>

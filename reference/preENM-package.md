@@ -327,6 +327,15 @@ Model evaluation and selection:
 - [`pareto_rank()`](https://kkonowalik.github.io/preENM/reference/pareto_rank.md):
   generic multi-criteria Pareto ranking.
 
+- [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md):
+  the records, background sets, predictors and folds of preENM as
+  arguments of biomod2; its predictions and variable importance go back
+  into
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  and
+  [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
+  (article "preENM with biomod2").
+
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md):
   example data.
 

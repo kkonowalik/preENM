@@ -1,5 +1,33 @@
 # Changelog
 
+## preENM 2.55.0
+
+- [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
+  hands preENM’s data design to biomod2: the records and true absences
+  as the response, each background set of `sample_background(n_sets = )`
+  as a user-defined pseudo-absence set, the predictors, and the folds of
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md),
+  [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md),
+  [`group_folds()`](https://kkonowalik.github.io/preENM/reference/group_folds.md)
+  or
+  [`temporal_folds()`](https://kkonowalik.github.io/preENM/reference/temporal_folds.md)
+  as user-defined cross-validation runs. It returns lists of arguments
+  for
+  [`BIOMOD_FormatingData()`](https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html)
+  and
+  [`BIOMOD_Modeling()`](https://biomodhub.github.io/biomod2/reference/BIOMOD_Modeling.html);
+  preENM still fits nothing.
+- A new article, “preENM with biomod2”, follows the round trip: the data
+  design into biomod2, and biomod2’s predictions and variable importance
+  back into
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md),
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  and
+  [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md).
+  biomod2 is in Suggests.
+
 ## preENM 2.54.1
 
 - A new logo, on the website, in the README and as favicons.
@@ -759,9 +787,11 @@ al. 2026, *Diversity and Distributions* e70157):
   one dataset per data type (or source) in the input structure of intSDM
   (`$addStructured()` arguments), PointedSDMs (`sf` datasets with
   `present` / `counts`, and the matching `startISDM()` arguments) or
-  biomod2 (`BIOMOD_FormatingData()` arguments with `data.type`), without
-  depending on those packages; warns about presence-absence data without
-  absences, extreme prevalence and small datasets.
+  biomod2
+  ([`BIOMOD_FormatingData()`](https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html)
+  arguments with `data.type`), without depending on those packages;
+  warns about presence-absence data without absences, extreme prevalence
+  and small datasets.
   [`write_integrated()`](https://kkonowalik.github.io/preENM/reference/write_integrated.md)
   writes them to CSV.
 

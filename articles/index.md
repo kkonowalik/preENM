@@ -25,3 +25,8 @@
 
 - [How much does the result depend on your
   choices?](https://kkonowalik.github.io/preENM/articles/sensitivity.md):
+
+### With modelling packages
+
+- [preENM with
+  biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md):

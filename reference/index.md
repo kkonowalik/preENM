@@ -4,6 +4,8 @@
 
 The package, simulated data and the sensitivity analyses
 
+- [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
+  : Arguments for biomod2 from a preENM data design
 - [`sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   [`sensitivity`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   : How much does the result depend on the analyst's choices?

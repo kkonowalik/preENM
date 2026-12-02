@@ -11,7 +11,7 @@ ensemble, threshold): see sensitivity_analyses."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,9 @@ ensemble, threshold): see sensitivity_analyses."><meta property="og:image" conte
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Across the workflow</h6></li>
     <li><a class="dropdown-item" href="../articles/sensitivity.html">How much does the result depend on your choices?</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
+    <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -228,6 +231,10 @@ minimum values or Pareto front; any two or three metrics, zoom, static
 or interactive 3-D plots.</p></li>
 <li><p><code><a href="extract_predictions.html">extract_predictions()</a></code>: model predictions at evaluation points.</p></li>
 <li><p><code><a href="pareto_rank.html">pareto_rank()</a></code>: generic multi-criteria Pareto ranking.</p></li>
+<li><p><code><a href="to_biomod2.html">to_biomod2()</a></code>: the records, background sets, predictors and folds of
+preENM as arguments of biomod2; its predictions and variable
+importance go back into <code><a href="evaluate_models.html">evaluate_models()</a></code> and
+<code><a href="importance_stability.html">importance_stability()</a></code> (article "preENM with biomod2").</p></li>
 <li><p><code><a href="simulate_enm_data.html">simulate_enm_data()</a></code>: example data.</p></li>
 </ul><p>Please cite Konowalik &amp; Nosol (2021) <a href="https://doi.org/10.1038/s41598-020-80062-1" class="external-link">doi:10.1038/s41598-020-80062-1</a>
 

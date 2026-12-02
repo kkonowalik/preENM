@@ -4,7 +4,7 @@
 \alias{plot_thresholds}
 \title{Plot thresholds or their agreement}
 \usage{
-plot_thresholds(x, base_size = 11, file = NULL, width = 7, height = 5)
+plot_thresholds(x, base_size = 11, file = NULL, width = 2100, height = 1500)
 }
 \arguments{
 \item{x}{A result of \code{\link[=thresholds]{thresholds()}} or \code{\link[=threshold_agreement]{threshold_agreement()}}.}
@@ -16,7 +16,8 @@ plot_thresholds(x, base_size = 11, file = NULL, width = 7, height = 5)
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

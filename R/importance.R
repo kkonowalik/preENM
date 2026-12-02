@@ -221,7 +221,8 @@ print.importance_stability <- function(x, digits = 2, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [importance_stability()]
 #' @references Kendall, M.G., Babington Smith, B. (1939) The problem of m
@@ -231,7 +232,7 @@ print.importance_stability <- function(x, digits = 2, ...) {
 #' # see ?importance_stability
 #' @export
 plot_importance_stability <- function(x, base_size = 11, file = NULL,
-                                      width = 7, height = 4.5) {
+                                      width = 2100, height = 1350) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

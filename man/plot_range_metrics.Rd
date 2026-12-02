@@ -9,8 +9,8 @@ plot_range_metrics(
   metric = "AOO_km2",
   base_size = 11,
   file = NULL,
-  width = 7,
-  height = 4.5
+  width = 2100,
+  height = 1350
 )
 }
 \arguments{
@@ -25,7 +25,8 @@ another column of \code{x$metrics}.}
 \code{c("fig.png", "fig.pdf")}; the format follows the extension, and a
 name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

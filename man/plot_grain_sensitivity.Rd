@@ -4,7 +4,13 @@
 \alias{plot_grain_sensitivity}
 \title{Plot how the modelling design changes with grain}
 \usage{
-plot_grain_sensitivity(x, base_size = 11, file = NULL, width = 7, height = 5.5)
+plot_grain_sensitivity(
+  x,
+  base_size = 11,
+  file = NULL,
+  width = 2100,
+  height = 1650
+)
 }
 \arguments{
 \item{x}{A \code{grain_sensitivity} from \code{\link[=grain_sensitivity]{grain_sensitivity()}}.}
@@ -14,7 +20,8 @@ plot_grain_sensitivity(x, base_size = 11, file = NULL, width = 7, height = 5.5)
 \item{file}{Optional file name(s) to save the figure; the format follows
 the extension, a name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Size of the saved figure in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object (invisibly the saved file names when \code{file} is

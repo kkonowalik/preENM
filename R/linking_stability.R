@@ -203,7 +203,8 @@ print.linking_stability <- function(x, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [linking_stability()]
 #' @references Barve, N., Barve, V., Jimenez-Valverde, A., et al. (2011) The
@@ -218,7 +219,7 @@ print.linking_stability <- function(x, ...) {
 #' plot_linking_stability(st)
 #' @export
 plot_linking_stability <- function(x, base_size = 11, file = NULL,
-                                   width = 7, height = 4.5) {
+                                   width = 2100, height = 1350) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

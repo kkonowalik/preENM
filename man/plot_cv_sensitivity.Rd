@@ -4,7 +4,13 @@
 \alias{plot_cv_sensitivity}
 \title{Plot how the evaluation changes with the cross-validation design}
 \usage{
-plot_cv_sensitivity(x, base_size = 11, file = NULL, width = 7, height = 4.5)
+plot_cv_sensitivity(
+  x,
+  base_size = 11,
+  file = NULL,
+  width = 2100,
+  height = 1350
+)
 }
 \arguments{
 \item{x}{A \code{cv_sensitivity} object.}
@@ -15,7 +21,8 @@ plot_cv_sensitivity(x, base_size = 11, file = NULL, width = 7, height = 4.5)
 \code{c("fig.png", "fig.pdf")}; the format follows the extension, and a
 name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Figure size in inches when saving.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

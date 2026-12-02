@@ -254,6 +254,7 @@ and some algorithms are more sensitive to the choice than others
 `climate_source_compare()` shows how exposed your data are before you
 commit to one. It reads every product at the records and at a sample of
 cells of M, only at those points, and reports per variable:
+
 - agreement (Lin's concordance correlation, graded after McBride 2005);
 - Pearson and Spearman correlation;
 - the systematic offset and the RMSE, in units and in SD of the reference;
@@ -316,6 +317,7 @@ ti <- topo_indices(dem, radius = c(0.5, 2, 5), radius_unit = "km",
 ```
 
 Compared with `terra::terrain()`, `topo_indices()` adds:
+
 - TPI at several radii, in cells or km, with round windows on
   longitude/latitude grids;
 - its scale-free form, DEV;

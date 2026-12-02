@@ -238,7 +238,8 @@ recommend_sets <- function(x, print = TRUE) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object.
 #' @export
 #' @examples
@@ -247,7 +248,7 @@ recommend_sets <- function(x, print = TRUE) {
 #' # plot_variable_tree(vs, c(best = best_sets(vs)$set[1],
 #' #                          mine = "bio05 bio15 bio17"))
 plot_variable_tree <- function(x, set = NULL, n_sets = 2, base_size = 11,
-                               file = NULL, width = 8.5, height = 6.5) {
+                               file = NULL, width = 2550, height = 1950) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -391,13 +392,14 @@ dendro_segments <- function(hc) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object.
 #' @export
 #' @examples
 #' # see ?select_variables; e.g. plot_correlation(vs)
 plot_correlation <- function(x, which = "union", base_size = 10,
-                             file = NULL, width = 7.5, height = 7) {
+                             file = NULL, width = 2250, height = 2100) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -492,8 +494,9 @@ plot_correlation <- function(x, which = "union", base_size = 10,
 #'   `c("sets.png", "sets.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The height grows with
 #'   the number of rows. The plot is also returned.
-#' @param width,height Size of the saved plot in inches (`height`
-#'   default: from the number of rows).
+#' @param width,height Size of the saved figure in pixels (`height`
+#'   default: from the number of rows; PDF and SVG at 300 pixels per
+#'   inch).
 #' @return A `ggplot` object (invisibly when `file` is given).
 #' @export
 #' @examples
@@ -506,7 +509,7 @@ plot_correlation <- function(x, which = "union", base_size = 10,
 plot_variable_sets <- function(x, x_metric = NULL, y_metric = NULL,
                                n_labels = 5, base_size = 10,
                                type = c("scores", "scatter"), n = 8,
-                               sizes = NULL, file = NULL, width = 10,
+                               sizes = NULL, file = NULL, width = 3000,
                                height = NULL) {
   check_vs(x)
   type <- if (missing(type) && (!is.null(x_metric) || !is.null(y_metric))) {
@@ -530,7 +533,7 @@ plot_variable_sets <- function(x, x_metric = NULL, y_metric = NULL,
   }
   save_plot <- function(p, rows) {
     if (is.null(file)) return(p)
-    h <- if (is.null(height)) min(max(3.5, 1.6 + 0.24 * rows), 49) else height
+    h <- if (is.null(height)) 300 * min(max(3.5, 1.6 + 0.24 * rows), 49) else height
     save_figure(p, file, width, h)
   }
   crit <- x$settings$criteria

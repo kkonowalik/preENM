@@ -8,8 +8,8 @@ plot_importance_stability(
   x,
   base_size = 11,
   file = NULL,
-  width = 7,
-  height = 4.5
+  width = 2100,
+  height = 1350
 )
 }
 \arguments{
@@ -21,7 +21,8 @@ plot_importance_stability(
 \code{c("fig.png", "fig.pdf")}; the format follows the extension, and a
 name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Figure size in inches when saving.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

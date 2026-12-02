@@ -191,7 +191,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Kamil Konowalik \email{kamil.konowalik@upwr.edu.pl} [copyright holder]
+\strong{Maintainer}: Kamil Konowalik \email{kamil.konowalik@upwr.edu.pl} (\href{https://orcid.org/0000-0003-4821-0608}{ORCID}) [copyright holder]
 
 }
 \keyword{internal}

@@ -507,7 +507,8 @@ print.climate_source_compare <- function(x, digits = 2, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [climate_source_compare()]
 #' @references Lin, L.I-K. (1989) A concordance correlation coefficient to

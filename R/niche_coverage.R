@@ -130,7 +130,8 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #' @param seed Seed for the cell sample and the statistics.
 #' @param file Optional file(s) to save the plot to (see
 #'   [plot_niche_coverage()]), e.g. `c("coverage.png", "coverage.pdf")`.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `niche_coverage` object: a list with `summary` (records,
 #'   `niche_cells`, `unfilling` with `unfilling_lo`/`unfilling_hi`,
 #'   `unfilling_null`, `unfilling_ses`, `unfilling_p`, `not_available`,
@@ -178,7 +179,7 @@ niche_coverage <- function(points, env, region, region_points = NULL,
                            n_bins = "auto", min_records = 1,
                            limits = c(0.1, 0.25, 0.5), n_boot = 199, n_null = 199,
                            n = 1e5, coords = NULL, points_crs = "EPSG:4326",
-                           seed = 1, file = NULL, width = 14, height = 6) {
+                           seed = 1, file = NULL, width = 4200, height = 1800) {
   r <- as_grid(env)
   vars <- names(r)
   limits <- check_limits(limits)
@@ -1014,8 +1015,9 @@ print.niche_classes <- function(x, ...) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches (default: 14 x 6
-#'   for both panels, 7.5 x 5.5 for one).
+#' @param width,height Size of the saved figure in pixels (default 4200 x
+#'   1800 for both panels, 2250 x 1650 for one; PDF and SVG at 300 pixels
+#'   per inch).
 #' @return For one panel a ggplot object; for both, the two ggplots in a
 #'   list (invisibly), after drawing them.
 #' @export
@@ -1028,8 +1030,8 @@ plot_niche_coverage <- function(x, type = c("both", "pca", "map"),
     stop("`x` must come from niche_coverage().", call. = FALSE)
   }
   type <- match.arg(type)
-  if (is.null(width)) width <- if (type == "both") 14 else 7.5
-  if (is.null(height)) height <- if (type == "both") 6 else 5.5
+  if (is.null(width)) width <- if (type == "both") 4200 else 2250
+  if (is.null(height)) height <- if (type == "both") 1800 else 1650
   if (type == "both" && is.null(x$records)) type <- "pca"
   p_pca <- if (type != "map") coverage_pca_plot(x, base_size)
   p_map <- if (type != "pca") coverage_map_plot(x, base_size)

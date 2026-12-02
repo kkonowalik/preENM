@@ -100,6 +100,25 @@
 #'   be several times L), so this method is generous for well-surveyed
 #'   ranges and conservative for scattered records.
 #'
+#' **Which arguments matter.** Every call uses the records and their
+#' preparation (`points`, `coords`, `points_crs`, `thin_km`, `group`,
+#' `priority`, `priority_col`, `extent`, `exclude`, `crs`), the linking
+#' distance (`link_km`, `link_search`, `link_fallback`, `link2_max_km`,
+#' `link_mult`, and `effort`, `effort_alpha`, `effort_min_km` to test gaps
+#' against recording effort) and the finishing steps below. The others
+#' belong to one method:
+#'
+#' | Method | Its own arguments |
+#' |---|---|
+#' | `"delaunay"` | (none beyond L) |
+#' | `"buffer"` | `buffer_km` |
+#' | `"cluster_hull"` | `hull_ratio` |
+#' | `"convex_hull"` | (none beyond L) |
+#' | `"adaptive"` | `adaptive_mult`, `adaptive_weight`, `adaptive_min_km` |
+#' | `"simulation"` | `env`, `simulation` |
+#' | `"regions"` | `regions`, `region_min`, `region_buffer_km` |
+#' | finishing (all) | `corridors`, `closing_km`, `closing_mode`, `close_km`, `fill_holes`, `add`, `add_sites`, `seal_km`, `land` |
+#'
 #' **Steps after the method**, in order: corridors between clusters
 #' (`corridors = TRUE`: the spanning-tree links between L and L2, buffered by
 #' r), a closing (buffer out and back in by `closing_km`; fills bays and gaps
@@ -1619,7 +1638,8 @@ print.m_simulation <- function(x, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @param ... Not used.
 #' @return A ggplot object.
 #' @references Machado-Stredel, F., Cobos, M.E., Peterson, A.T. (2021) A
@@ -1629,8 +1649,8 @@ print.m_simulation <- function(x, ...) {
 #' @export
 #' @examples
 #' # see ?m_simulate
-plot.m_simulation <- function(x, base_size = 11, file = NULL, width = 7,
-                              height = 6, ...) {
+plot.m_simulation <- function(x, base_size = 11, file = NULL, width = 2100,
+                              height = 1800, ...) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -1876,7 +1896,8 @@ print.m_minimal <- function(x, digits = 3, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @param ... Not used.
 #' @return A ggplot object.
 #' @references Rotllan-Puig, X., Traveset, A. (2021) Determining the minimal
@@ -1886,8 +1907,8 @@ print.m_minimal <- function(x, digits = 3, ...) {
 #' @export
 #' @examples
 #' # see ?m_minimal
-plot.m_minimal <- function(x, base_size = 11, file = NULL, width = 7,
-                           height = 4.5, ...) {
+plot.m_minimal <- function(x, base_size = 11, file = NULL, width = 2100,
+                           height = 1350, ...) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

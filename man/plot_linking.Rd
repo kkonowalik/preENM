@@ -10,8 +10,8 @@ plot_linking(
   n_links = 40,
   base_size = 11,
   file = NULL,
-  width = 8,
-  height = 6
+  width = 2400,
+  height = 1800
 )
 }
 \arguments{
@@ -28,7 +28,8 @@ plot_linking(
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A \code{ggplot} object.

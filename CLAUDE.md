@@ -50,8 +50,9 @@ and in every session.
   reference index in `_pkgdown.yml` for a new function, NEWS.md (a new
   version section in the voice of the
   existing entries: minor version for a feature, patch for a fix), the
-  Version and, for a feature, the Description field in DESCRIPTION, and the
-  package help (`R/preENM-package.R`).
+  Version in DESCRIPTION, and the package help (`R/preENM-package.R`). The
+  Description field stays one paragraph (as CRAN expects): change it only
+  when a feature changes what the package does in outline.
 - The manual is the website (pkgdown, Bootswatch Spacelab): the short
   README.md is its home page and overview, the articles in
   `vignettes/articles/` hold the numbered sections (1-16 before modelling,

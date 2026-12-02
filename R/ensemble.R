@@ -540,8 +540,9 @@ print.enm_ensemble <- function(x, digits = 3, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches (default 13 x 5.5
-#'   for both panels, 7 x 5.5 for one).
+#' @param width,height Size of the saved figure in pixels (default 3900 x
+#'   1650 for both panels, 2100 x 1650 for one; PDF and SVG at 300 pixels
+#'   per inch).
 #' @return A ggplot, or for `type = "both"` invisibly a list of two.
 #' @references Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
 #'   individual ecological niche models in ensemble forecasting. *Ecological
@@ -560,8 +561,8 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
   }
   type <- match.arg(type)
   disagreement <- match.arg(disagreement)
-  if (is.null(width)) width <- if (type == "both") 13 else 7
-  if (is.null(height)) height <- 5.5
+  if (is.null(width)) width <- if (type == "both") 3900 else 2100
+  if (is.null(height)) height <- 1650
   r <- x$raster[[c("ensemble", disagreement)]]
   if (terra::ncell(r) > max_cells) {
     r <- terra::spatSample(r, max_cells, method = "regular",
@@ -616,7 +617,8 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [ensemble_models()], [ensemble_scenarios()]
 #' @references Thuiller, W. (2004) Patterns and uncertainties of species'
@@ -627,8 +629,8 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
 #' ens <- ensemble_models(sim$models)
 #' plot_ensemble_pca(ens)
 #' @export
-plot_ensemble_pca <- function(x, base_size = 11, file = NULL, width = 6,
-                              height = 4) {
+plot_ensemble_pca <- function(x, base_size = 11, file = NULL, width = 1800,
+                              height = 1200) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -838,7 +840,8 @@ print.ensemble_scenarios <- function(x, digits = 3, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [ensemble_scenarios()]
 #' @references Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
@@ -848,7 +851,7 @@ print.ensemble_scenarios <- function(x, digits = 3, ...) {
 #' # see ?ensemble_scenarios
 #' @export
 plot_ensemble_scenarios <- function(x, base_size = 11, file = NULL,
-                                    width = 8, height = 3.5) {
+                                    width = 2400, height = 1050) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

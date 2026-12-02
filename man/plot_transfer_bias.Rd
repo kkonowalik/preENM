@@ -10,8 +10,8 @@ plot_transfer_bias(
   scope = "area",
   base_size = 11,
   file = NULL,
-  width = 8.5,
-  height = 4.8
+  width = 2550,
+  height = 1440
 )
 }
 \arguments{
@@ -28,7 +28,8 @@ plot_transfer_bias(
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

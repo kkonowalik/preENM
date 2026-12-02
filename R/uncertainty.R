@@ -699,7 +699,8 @@ print.jittered_records <- function(x, digits = 2, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Gabor, L. et al. (2023) Species distribution models affected
 #'   by positional uncertainty in species occurrences can still be
@@ -708,8 +709,8 @@ print.jittered_records <- function(x, digits = 2, ...) {
 #' @export
 #' @examples
 #' # see ?jitter_uncertainty
-plot_jitter <- function(x, base_size = 11, file = NULL, width = 7,
-                        height = 4.5) {
+plot_jitter <- function(x, base_size = 11, file = NULL, width = 2100,
+                        height = 1350) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -939,8 +940,9 @@ print.coordinate_spread <- function(x, digits = 3, ...) {
 #' @param max_cells Largest number of cells drawn.
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to.
-#' @param width,height Size of the saved plot in inches (default 13 x 5.5
-#'   for both panels, 7 x 5.5 for one).
+#' @param width,height Size of the saved figure in pixels (default 3900 x
+#'   1650 for both panels, 2100 x 1650 for one; PDF and SVG at 300 pixels
+#'   per inch).
 #' @return A ggplot, or for `type = "both"` invisibly a list of two.
 #' @references Gabor, L. et al. (2023) Species distribution models affected
 #'   by positional uncertainty in species occurrences can still be
@@ -980,16 +982,16 @@ plot_coordinate_spread <- function(x, type = c("both", "mean", "spread"),
   if (type == "both") {
     p <- list(mean = pm(one("ensemble")), spread = ps(one("disagreement")))
     if (!is.null(file)) {
-      save_figure(p, file, if (is.null(width)) 13 else width,
-                  if (is.null(height)) 5.5 else height)
+      save_figure(p, file, if (is.null(width)) 3900 else width,
+                  if (is.null(height)) 1650 else height)
     }
     print_side_by_side(p)
     return(invisible(p))
   }
   p <- if (type == "mean") pm(one("ensemble")) else ps(one("disagreement"))
   if (!is.null(file)) {
-    save_figure(p, file, if (is.null(width)) 7 else width,
-                if (is.null(height)) 5.5 else height)
+    save_figure(p, file, if (is.null(width)) 2100 else width,
+                if (is.null(height)) 1650 else height)
   }
   p
 }

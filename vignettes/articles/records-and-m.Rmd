@@ -205,6 +205,7 @@ Reports* 7, 1213).
 **Room for expert judgement.** The automatic M can leave out areas the
 species could have crossed, e.g. a hollow between two mountain chains. You
 can then:
+
 - add polygons drawn in a GIS (`add`);
 - add sites known from the literature with a radius (`add_sites`);
 - join isolated parts by corridors along the spanning tree, up to a second

@@ -25,8 +25,12 @@ names(sim)
 ```
 
 `sim$presence` and `sim$absence` are records with coordinates, `sim$env` two
-predictor layers, and `sim$models` the predictions of three models fitted
+predictor layers, and `sim$models` the predictions of seven models fitted
 elsewhere: preENM takes such predictions from any software.
+
+```{r, fig.height = 5}
+terra::plot(sim$models[[c("Maxent_LQ", "GLM", "BIOCLIM", "Random")]])
+```
 
 ## Before modelling
 
@@ -37,6 +41,7 @@ from the records).
 ```{r}
 m <- delimit_m(sim$presence, link_km = 120, thin_km = 5)
 m
+plot_m_area(m)
 ```
 
 **How much does M matter?** Several delimitations, compared side by side:
@@ -49,6 +54,7 @@ sc <- m_scenarios(sim$presence, link_km = 120, thin_km = 5,
                                    buffer_50 = list(method = "buffer",
                                                     buffer_km = 50)))
 sc$comparison[c("scenario", "area_km2", "jaccard_with_reference")]
+plot_m_area(sc)
 ```
 
 **Thinning.** Records are thinned in environmental space, keeping the
@@ -58,6 +64,10 @@ extremes of every predictor.
 th <- thin_environment(sim$presence, sim$env, radius_km = 30,
                        verbose = FALSE)
 th
+```
+
+```{r, fig.height = 6}
+plot_env_thinning(th)
 ```
 
 **Background.** Background points uniform over the predictors' grid (with
@@ -74,6 +84,7 @@ head(bg)
 ```{r}
 tr <- niche_truncation(sim$presence, sim$env)
 tr
+plot_niche_truncation(tr)
 ```
 
 ## After modelling
@@ -87,11 +98,18 @@ ev <- evaluate_models(sim$models, sim$presence, sim$absence,
 ev
 ```
 
-Selection by minimum values and by the Pareto front of AUC and MAE:
+The models are selected in two ways at once (`rule = "both"`): they must
+reach required values (by default AUC of at least 0.8 and TSS of at least
+0.6, which `min_metrics` changes), and they must lie on the Pareto front of
+the two criteria (by default AUC, higher is better, and MAE, lower is
+better; `criteria` changes them, e.g. to `c(AUC = "max", MAEbal = "min")`).
 
 ```{r}
-sel <- select_models(ev, rule = "both")
+sel <- select_models(ev, rule = "both",
+                     min_metrics = c(AUC = 0.8, TSS = 0.6),
+                     criteria = c(AUC = "max", MAE = "min"))
 sel
+plot_selection(sel)
 ```
 
 **Thresholds and range metrics** for one model (GLM), under several
@@ -102,6 +120,7 @@ tab <- extract_predictions(sim$models, sim$presence, sim$absence)
 thr <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
 rm <- range_metrics(sim$models[["GLM"]], thr, model = "GLM", threat_km = 50)
 rm
+plot_range_metrics(rm)
 ```
 
 ## Where next

@@ -11,8 +11,8 @@ plot_niche_overlap(
   margin = 0.1,
   base_size = 11,
   file = NULL,
-  width = 7.5,
-  height = 6
+  width = 2250,
+  height = 1800
 )
 }
 \arguments{
@@ -37,7 +37,8 @@ point).}
 \code{c("fig.png", "fig.pdf")}; the format follows the extension, and a
 name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

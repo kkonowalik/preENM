@@ -14,7 +14,7 @@ plot_variable_sets(
   n = 8,
   sizes = NULL,
   file = NULL,
-  width = 10,
+  width = 3000,
   height = NULL
 )
 }
@@ -43,8 +43,9 @@ that were searched.}
 name without extension is saved as PNG and PDF. The height grows with
 the number of rows. The plot is also returned.}
 
-\item{width, height}{Size of the saved plot in inches (\code{height}
-default: from the number of rows).}
+\item{width, height}{Size of the saved figure in pixels (\code{height}
+default: from the number of rows; PDF and SVG at 300 pixels per
+inch).}
 }
 \value{
 A \code{ggplot} object (invisibly when \code{file} is given).

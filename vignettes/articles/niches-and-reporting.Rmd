@@ -84,6 +84,7 @@ os                                     # robust, or which choice flips it
 ## 28. Reporting with ODMAP {#reporting-with-odmap}
 
 `odmap_table()` writes the entries of the ODMAP protocol (Zurell et al.
+
 2020) that your workflow determines, from the objects themselves, and
 leaves the others for you:
 

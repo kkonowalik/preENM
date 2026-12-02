@@ -523,7 +523,8 @@ print.response_check <- function(x, digits = 2, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Fiorentino, D., Nunez-Riboni, I., Pierce, M.E., Oesterwind,
 #'   D., Akimova, A. (2025) Improving species distribution models for
@@ -537,8 +538,8 @@ print.response_check <- function(x, digits = 2, ...) {
 #'                      suitability = exp(-(v - 15)^2 / 40))
 #' plot_response_check(response_check(curves))
 plot_response_check <- function(x, variables = NULL, models = NULL,
-                                base_size = 11, file = NULL, width = 10,
-                                height = 6) {
+                                base_size = 11, file = NULL, width = 3000,
+                                height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

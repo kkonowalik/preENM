@@ -45,7 +45,8 @@
 #'   an `.html` file. Static plots: e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; a name without extension is saved as PNG
 #'   and PDF.
-#' @param width,height Size of a saved static plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @param browse Open the saved file in the web browser.
 #' @param base_size Base font size of static plots.
 #' @return A `ggplot` (static) or `plotly` object (interactive). Printing an
@@ -69,7 +70,7 @@ plot_models <- function(object, x = NULL, y = NULL, z = NULL,
                         labels = TRUE, error_bars = TRUE,
                         bar_colour = "#c8553d", directions = NULL,
                         file = NULL, browse = interactive(),
-                        width = 7, height = 5, base_size = 12) {
+                        width = 2100, height = 1500, base_size = 12) {
   if (!is.data.frame(object) || !"model" %in% names(object)) {
     stop("`object` must be a data.frame with a `model` column, e.g. from ",
          "select_models() or evaluate_models().", call. = FALSE)

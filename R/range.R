@@ -622,7 +622,8 @@ share_signed <- function(v) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references IUCN (2012) *IUCN Red List Categories and Criteria: Version
 #'   3.1*. Second edition. IUCN, Gland and Cambridge.
@@ -634,7 +635,7 @@ share_signed <- function(v) {
 #' th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
 #' plot_range_metrics(range_metrics(sim$models[["GLM"]], th))
 plot_range_metrics <- function(x, metric = "AOO_km2", base_size = 11,
-                               file = NULL, width = 7, height = 4.5) {
+                               file = NULL, width = 2100, height = 1350) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

@@ -9,8 +9,8 @@ plot_correlation(
   which = "union",
   base_size = 10,
   file = NULL,
-  width = 7.5,
-  height = 7
+  width = 2250,
+  height = 2100
 )
 }
 \arguments{
@@ -25,7 +25,8 @@ plot_correlation(
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A \code{ggplot} object.

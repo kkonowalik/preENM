@@ -4,7 +4,7 @@
 \alias{plot_ensemble_pca}
 \title{Plot the principal component analysis behind a PCAm ensemble}
 \usage{
-plot_ensemble_pca(x, base_size = 11, file = NULL, width = 6, height = 4)
+plot_ensemble_pca(x, base_size = 11, file = NULL, width = 1800, height = 1200)
 }
 \arguments{
 \item{x}{An \code{enm_ensemble} object made with \code{method = "pcam"}.}
@@ -15,7 +15,8 @@ plot_ensemble_pca(x, base_size = 11, file = NULL, width = 6, height = 4)
 \code{c("fig.png", "fig.pdf")}; the format follows the extension, and a
 name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Figure size in inches when saving.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

@@ -96,7 +96,7 @@ test_that("plots and files are produced", {
     expect_s3_class(plot_climate_sources(cs, t), "ggplot")
   }
   f <- tempfile(fileext = ".png")
-  plot_climate_sources(cs, "map", file = f, width = 6, height = 4)
+  plot_climate_sources(cs, "map", file = f, width = 1800, height = 1200)
   expect_true(file.exists(f))
   expect_error(plot_climate_sources(cs, "map", variable = "zz"), "variable")
   dir <- tempfile("cs")

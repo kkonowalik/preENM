@@ -4,7 +4,7 @@
 \alias{plot_folds}
 \title{Map of cross-validation folds}
 \usage{
-plot_folds(x, base_size = 11, file = NULL, width = 7, height = 6)
+plot_folds(x, base_size = 11, file = NULL, width = 2100, height = 1800)
 }
 \arguments{
 \item{x}{A result of \code{\link[=fold_report]{fold_report()}}.}
@@ -16,7 +16,8 @@ plot_folds(x, base_size = 11, file = NULL, width = 7, height = 6)
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

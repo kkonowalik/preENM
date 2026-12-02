@@ -535,7 +535,8 @@ print.boyce_index <- function(x, digits = 3, ...) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Liu, C., Newell, G., White, M., Machunter, J. (2024)
 #'   Improving the estimation of the Boyce index using statistical smoothing
@@ -547,8 +548,8 @@ print.boyce_index <- function(x, digits = 3, ...) {
 #' b <- boyce_index(rbeta(30, 4, 1), runif(1000), smooth = "spline",
 #'                  details = TRUE)
 #' plot_boyce(b)
-plot_boyce <- function(x, base_size = 11, file = NULL, width = 7,
-                       height = 5) {
+plot_boyce <- function(x, base_size = 11, file = NULL, width = 2100,
+                       height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -1081,15 +1082,16 @@ print.threshold_agreement <- function(x, ...) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @export
 #' @examples
 #' set.seed(1)
 #' th <- thresholds(rbeta(200, 5, 2), rbeta(2000, 2, 4))
 #' plot_thresholds(th)
-plot_thresholds <- function(x, base_size = 11, file = NULL, width = 7,
-                            height = 5) {
+plot_thresholds <- function(x, base_size = 11, file = NULL, width = 2100,
+                            height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -1539,7 +1541,8 @@ brier_decompose <- function(obs, pred, bins = 10,
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Silva Filho, T., Song, H., Perello-Nieto, M.,
 #'   Santos-Rodriguez, R., Kull, M., Flach, P. (2023) Classifier calibration:
@@ -1551,7 +1554,7 @@ brier_decompose <- function(obs, pred, bins = 10,
 #' p <- runif(2000)
 #' plot_calibration(calibration_curve(rbinom(2000, 1, p), p))
 plot_calibration <- function(x, base_size = 11, bar_colour = "#c8553d",
-                             file = NULL, width = 7, height = 5.5) {
+                             file = NULL, width = 2100, height = 1650) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))

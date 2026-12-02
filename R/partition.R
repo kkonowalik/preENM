@@ -335,8 +335,8 @@ print.uncertainty_partition <- function(x, digits = 3, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches (default 12 x 5.5
-#'   for both panels).
+#' @param width,height Size of the saved figure in pixels (default 3600 x
+#'   1650 for both panels; PDF and SVG at 300 pixels per inch).
 #' @return A ggplot, or for `type = "both"` invisibly a list of two.
 #' @references Wilson, R.J., Kay, S., Ciavatta, S. (2024) Partitioning
 #'   climate uncertainty in ecological projections: Pacific oysters in a
@@ -360,8 +360,8 @@ plot_partition <- function(x, type = c("both", "map", "bar"),
     stop("`x` must come from partition_uncertainty().", call. = FALSE)
   }
   type <- match.arg(type)
-  if (is.null(width)) width <- if (type == "both") 12 else 6.5
-  if (is.null(height)) height <- 5.5
+  if (is.null(width)) width <- if (type == "both") 3600 else 1950
+  if (is.null(height)) height <- 1650
   ink <- "#3a3a38"
   muted <- "#8a8a86"
   src <- c(x$factors, "interactions/residual")

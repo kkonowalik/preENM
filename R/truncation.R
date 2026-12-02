@@ -343,7 +343,8 @@ print.niche_truncation <- function(x, digits = 3, ...) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object.
 #' @export
 #' @examples
@@ -353,7 +354,7 @@ print.niche_truncation <- function(x, digits = 3, ...) {
 #'                        projections = list(whole_area = sim$env))
 #' plot_niche_truncation(tr)
 plot_niche_truncation <- function(x, base_size = 12,
-                                  file = NULL, width = 9, height = 6) {
+                                  file = NULL, width = 2700, height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -882,7 +883,8 @@ print.truncation_remedy <- function(x, digits = 3, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Goicolea, T. et al. (2025) Spatially-nested hierarchical
 #'   species distribution models to overcome niche truncation in
@@ -892,7 +894,7 @@ print.truncation_remedy <- function(x, digits = 3, ...) {
 #' @examples
 #' # see ?truncation_remedy
 plot_truncation_remedy <- function(x, base_size = 11, file = NULL,
-                                   width = 7, height = 6) {
+                                   width = 2100, height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

@@ -15,8 +15,8 @@ plot_pareto(
   bar_colour = "#c8553d",
   base_size = 12,
   file = NULL,
-  width = 7,
-  height = 5
+  width = 2100,
+  height = 1500
 )
 
 \method{plot}{enm_evaluation}(
@@ -27,8 +27,8 @@ plot_pareto(
   zoom = "auto",
   ...,
   file = NULL,
-  width = 14,
-  height = 5.5
+  width = 4200,
+  height = 1650
 )
 }
 \arguments{
@@ -59,7 +59,8 @@ in the subtitle.}
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 
 \item{y}{Ignored.}
 

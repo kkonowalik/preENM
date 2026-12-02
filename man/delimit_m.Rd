@@ -265,6 +265,25 @@ be several times L), so this method is generous for well-surveyed
 ranges and conservative for scattered records.
 }
 
+\strong{Which arguments matter.} Every call uses the records and their
+preparation (\code{points}, \code{coords}, \code{points_crs}, \code{thin_km}, \code{group},
+\code{priority}, \code{priority_col}, \code{extent}, \code{exclude}, \code{crs}), the linking
+distance (\code{link_km}, \code{link_search}, \code{link_fallback}, \code{link2_max_km},
+\code{link_mult}, and \code{effort}, \code{effort_alpha}, \code{effort_min_km} to test gaps
+against recording effort) and the finishing steps below. The others
+belong to one method:\tabular{ll}{
+   Method \tab Its own arguments \cr
+   \code{"delaunay"} \tab (none beyond L) \cr
+   \code{"buffer"} \tab \code{buffer_km} \cr
+   \code{"cluster_hull"} \tab \code{hull_ratio} \cr
+   \code{"convex_hull"} \tab (none beyond L) \cr
+   \code{"adaptive"} \tab \code{adaptive_mult}, \code{adaptive_weight}, \code{adaptive_min_km} \cr
+   \code{"simulation"} \tab \code{env}, \code{simulation} \cr
+   \code{"regions"} \tab \code{regions}, \code{region_min}, \code{region_buffer_km} \cr
+   finishing (all) \tab \code{corridors}, \code{closing_km}, \code{closing_mode}, \code{close_km}, \code{fill_holes}, \code{add}, \code{add_sites}, \code{seal_km}, \code{land} \cr
+}
+
+
 \strong{Steps after the method}, in order: corridors between clusters
 (\code{corridors = TRUE}: the spanning-tree links between L and L2, buffered by
 r), a closing (buffer out and back in by \code{closing_km}; fills bays and gaps

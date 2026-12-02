@@ -10,8 +10,8 @@ plot_variable_tree(
   n_sets = 2,
   base_size = 11,
   file = NULL,
-  width = 8.5,
-  height = 6.5
+  width = 2550,
+  height = 1950
 )
 }
 \arguments{
@@ -32,7 +32,8 @@ by spaces (as in \code{\link[=best_sets]{best_sets()}}), optionally named to lab
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A \code{ggplot} object.

@@ -777,7 +777,8 @@ transfer_text <- function(r, digits = 3) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @export
 #' @examples
@@ -787,7 +788,7 @@ transfer_text <- function(r, digits = 3) {
 #' }
 plot_transfer_bias <- function(x, metric = "mean_change", scope = "area",
                                base_size = 11,
-                               file = NULL, width = 8.5, height = 4.8) {
+                               file = NULL, width = 2550, height = 1440) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))

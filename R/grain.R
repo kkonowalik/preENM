@@ -518,7 +518,8 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file name(s) to save the figure; the format follows
 #'   the extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved figure in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object (invisibly the saved file names when `file` is
 #'   given).
 #' @references Henderson, A.F., Santoro, J.A., Kremer, P. (2023) Impacts of
@@ -531,7 +532,7 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
 #' # see ?grain_sensitivity
 #' }
 plot_grain_sensitivity <- function(x, base_size = 11, file = NULL,
-                                   width = 7, height = 5.5) {
+                                   width = 2100, height = 1650) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

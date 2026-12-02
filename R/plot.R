@@ -34,7 +34,8 @@
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object that can be customised further or saved with
 #'   [ggplot2::ggsave()].
 #' @export
@@ -49,7 +50,7 @@
 plot_pareto <- function(x, x_metric = NULL, y_metric = NULL, labels = NULL,
                         error_bars = TRUE, zoom = FALSE,
                         bar_colour = "#c8553d", base_size = 12,
-                        file = NULL, width = 7, height = 5) {
+                        file = NULL, width = 2100, height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -262,7 +263,8 @@ NULL
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object; `plot()` returns a list with `all` and `zoom`
 #'   invisibly.
 #' @export
@@ -279,7 +281,7 @@ NULL
 plot_selection <- function(x, x_metric = NULL, y_metric = NULL,
                            labels = TRUE, zoom = FALSE, error_bars = TRUE,
                            bar_colour = "#c8553d", base_size = 12,
-                           file = NULL, width = 7, height = 5) {
+                           file = NULL, width = 2100, height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -387,7 +389,7 @@ plot_selection <- function(x, x_metric = NULL, y_metric = NULL,
 #' @export
 plot.enm_selection <- function(x, y, x_metric = NULL, y_metric = NULL,
                                zoom = "auto", ...,
-                               file = NULL, width = 14, height = 5.5) {
+                               file = NULL, width = 4200, height = 1650) {
   p_all <- plot_selection(x, x_metric, y_metric, ...)
   out <- list(all = p_all)
   if (!isFALSE(zoom) && !is.null(zoom)) {
@@ -412,7 +414,7 @@ plot.enm_selection <- function(x, y, x_metric = NULL, y_metric = NULL,
 #' @export
 plot.enm_evaluation <- function(x, y, x_metric = NULL, y_metric = NULL,
                                 zoom = "auto", ...,
-                                file = NULL, width = 14, height = 5.5) {
+                                file = NULL, width = 4200, height = 1650) {
   out <- list(all = plot_pareto(x, x_metric, y_metric, ...))
   if (!isFALSE(zoom) && !is.null(zoom)) {
     p_zoom <- plot_pareto(x, x_metric, y_metric, zoom = TRUE, ...)
@@ -588,8 +590,10 @@ bar_layers <- function(df, x_metric, y_metric, colour, zoomed,
 # Save a figure (internal). `file`: one or more paths; the format follows the
 # extension, and a path without extension is written as PNG and PDF. `p` is
 # a ggplot or a list of ggplots drawn side by side. Returns `p` invisibly.
-save_figure <- function(p, file, width = 7, height = 5, dpi = 300) {
+save_figure <- function(p, file, width = 2100, height = 1500, dpi = 300) {
   if (is.null(file)) return(p)
+  width <- fig_inches(width, 7, dpi)
+  height <- fig_inches(height, 5, dpi)
   file <- unlist(lapply(file, function(f) {
     if (nzchar(tools::file_ext(f))) f else paste0(f, c(".png", ".pdf"))
   }))
@@ -623,6 +627,20 @@ save_figure <- function(p, file, width = 7, height = 5, dpi = 300) {
 
 # Re-run a plotting call without `file`, `width` and `height` and save the
 # result (internal; used at the top of every plotting function)
+# Figure size in pixels to inches for the graphics devices (internal).
+# Values up to 50 are taken as inches, the unit of preENM before 2.54.0, so
+# that older scripts keep working; a message says so once per session.
+fig_inches <- function(x, default, dpi) {
+  if (is.null(x) || !length(x) || is.na(x)) return(default)
+  if (x > 50) return(x / dpi)
+  if (!isTRUE(.preenm_env$inch_note)) {
+    message("Figure sizes are now in pixels; ", x, " is read as inches ",
+            "(the former unit).")
+    .preenm_env$inch_note <- TRUE
+  }
+  x
+}
+
 save_call <- function(call, env, file, width, height) {
   call$file <- NULL
   call$width <- NULL

@@ -4,7 +4,13 @@
 \alias{plot_m_availability}
 \title{Plot the availability of the records' conditions in M}
 \usage{
-plot_m_availability(x, base_size = 11, file = NULL, width = 8, height = 5)
+plot_m_availability(
+  x,
+  base_size = 11,
+  file = NULL,
+  width = 2400,
+  height = 1500
+)
 }
 \arguments{
 \item{x}{An \code{m_availability} from \code{\link[=m_availability]{m_availability()}}.}
@@ -14,7 +20,8 @@ plot_m_availability(x, base_size = 11, file = NULL, width = 8, height = 5)
 \item{file}{Optional file(s) to save the plot to; the format follows the
 extension, a name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

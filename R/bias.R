@@ -475,7 +475,8 @@ print.bias_sensitivity <- function(x, digits = 2, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Baker, D.J., Maclean, I.M.D., Gaston, K.J. (2024) Effective
 #'   strategies for correcting spatial sampling bias in species
@@ -485,8 +486,8 @@ print.bias_sensitivity <- function(x, digits = 2, ...) {
 #' @examples
 #' # see ?bias_sensitivity
 plot_bias_sensitivity <- function(x, x_axis = "n", y_axis = "env_coverage",
-                                  base_size = 11, file = NULL, width = 7.5,
-                                  height = 5.5) {
+                                  base_size = 11, file = NULL, width = 2250,
+                                  height = 1650) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

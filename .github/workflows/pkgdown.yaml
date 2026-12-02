@@ -31,6 +31,8 @@ jobs:
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
+      - name: Leave out files that are not part of the manual
+        run: rm -f CLAUDE.md
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
@@ -38,6 +40,6 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
-          clean: false
+          clean: true
           branch: gh-pages
           folder: docs

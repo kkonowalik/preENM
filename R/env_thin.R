@@ -674,13 +674,14 @@ protect_flag <- function(protect, df) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object.
 #' @export
 #' @examples
 #' # see ?thin_environment
 plot_env_thinning <- function(x, base_size = 10,
-                              file = NULL, width = 11, height = 8) {
+                              file = NULL, width = 3300, height = 2400) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))

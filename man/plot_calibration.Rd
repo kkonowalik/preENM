@@ -9,8 +9,8 @@ plot_calibration(
   base_size = 11,
   bar_colour = "#c8553d",
   file = NULL,
-  width = 7,
-  height = 5.5
+  width = 2100,
+  height = 1650
 )
 }
 \arguments{
@@ -25,7 +25,8 @@ plot_calibration(
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

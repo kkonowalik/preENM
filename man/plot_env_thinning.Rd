@@ -4,7 +4,7 @@
 \alias{plot_env_thinning}
 \title{Plot an environmental thinning}
 \usage{
-plot_env_thinning(x, base_size = 10, file = NULL, width = 11, height = 8)
+plot_env_thinning(x, base_size = 10, file = NULL, width = 3300, height = 2400)
 }
 \arguments{
 \item{x}{An \code{env_thinning} from \code{\link[=thin_environment]{thin_environment()}}.}
@@ -16,7 +16,8 @@ plot_env_thinning(x, base_size = 10, file = NULL, width = 11, height = 8)
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A \code{ggplot} object.

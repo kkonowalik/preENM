@@ -93,6 +93,7 @@ compare_to_random(imp)
 Konowalik, K. (2022) Phylogeography and colonization pattern
 of subendemic round-leaved oxeye daisy from the Dinarides to the
 Carpathians. \emph{Scientific Reports} 12, 16443.
+\doi{10.1038/s41598-022-19619-1}
 }
 \seealso{
 \code{\link[=random_variables]{random_variables()}}, \code{\link[=variable_relevance]{variable_relevance()}}

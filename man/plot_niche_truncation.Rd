@@ -4,7 +4,13 @@
 \alias{plot_niche_truncation}
 \title{Plot of a niche truncation report}
 \usage{
-plot_niche_truncation(x, base_size = 12, file = NULL, width = 9, height = 6)
+plot_niche_truncation(
+  x,
+  base_size = 12,
+  file = NULL,
+  width = 2700,
+  height = 1800
+)
 }
 \arguments{
 \item{x}{A \code{niche_truncation} object from \code{\link[=niche_truncation]{niche_truncation()}}.}
@@ -16,7 +22,8 @@ plot_niche_truncation(x, base_size = 12, file = NULL, width = 9, height = 6)
 name without extension is saved as PNG and PDF. The plot is also
 returned.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A \code{ggplot} object.

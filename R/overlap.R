@@ -968,7 +968,8 @@ print.overlap_scenarios <- function(x, digits = 2, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Broennimann, O. et al. (2012) Measuring ecological niche
 #'   overlap from occurrence and spatial environmental data. *Global Ecology
@@ -981,7 +982,7 @@ print.overlap_scenarios <- function(x, digits = 2, ...) {
 #' plot_niche_overlap(niche_overlap(pres, sim$env, n_rep = 0))
 plot_niche_overlap <- function(x, pair = 1, limits = "available",
                                margin = 0.1, base_size = 11, file = NULL,
-                               width = 7.5, height = 6) {
+                               width = 2250, height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

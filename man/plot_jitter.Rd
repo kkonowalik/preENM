@@ -4,7 +4,7 @@
 \alias{plot_jitter}
 \title{Plot how much the environment of each record varies when jittered}
 \usage{
-plot_jitter(x, base_size = 11, file = NULL, width = 7, height = 4.5)
+plot_jitter(x, base_size = 11, file = NULL, width = 2100, height = 1350)
 }
 \arguments{
 \item{x}{A \code{jittered_records} from \code{\link[=jitter_uncertainty]{jitter_uncertainty()}} (with \code{env}).}
@@ -14,7 +14,8 @@ plot_jitter(x, base_size = 11, file = NULL, width = 7, height = 4.5)
 \item{file}{Optional file(s) to save the plot to; the format follows the
 extension, a name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A ggplot object.

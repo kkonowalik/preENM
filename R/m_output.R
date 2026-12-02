@@ -228,7 +228,8 @@ crop_to_m <- function(raster, m, filename = "") {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object.
 #' @export
 #' @examples
@@ -236,7 +237,7 @@ crop_to_m <- function(raster, m, filename = "") {
 #' m <- delimit_m(sim$presence, link_km = 120, thin_km = 5)
 #' plot_m_area(m)
 plot_m_area <- function(x, land = NULL, points = TRUE, base_size = 11,
-                        file = NULL, width = 8, height = 7) {
+                        file = NULL, width = 2400, height = 2100) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -375,7 +376,8 @@ basemap <- function(land, xl, yl, crs) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A `ggplot` object.
 #' @export
 #' @examples
@@ -385,7 +387,7 @@ basemap <- function(land, xl, yl, crs) {
 #' plot_linking(lk, "clusters")
 plot_linking <- function(x, type = c("links", "clusters"), n_links = 40,
                          base_size = 11,
-                         file = NULL, width = 8, height = 6) {
+                         file = NULL, width = 2400, height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width,
                      height))
@@ -740,7 +742,8 @@ print.m_availability <- function(x, digits = 2, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Jimenez, L., Soberon, J. (2022) Estimating the fundamental
 #'   niche: accounting for the uneven availability of existing climates in
@@ -749,8 +752,8 @@ print.m_availability <- function(x, digits = 2, ...) {
 #' @export
 #' @examples
 #' # see ?m_availability
-plot_m_availability <- function(x, base_size = 11, file = NULL, width = 8,
-                                height = 5) {
+plot_m_availability <- function(x, base_size = 11, file = NULL, width = 2400,
+                                height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

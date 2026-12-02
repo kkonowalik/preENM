@@ -317,7 +317,8 @@ print.cv_sensitivity <- function(x, digits = 3, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [cv_sensitivity()]
 #' @references Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017)
@@ -327,8 +328,8 @@ print.cv_sensitivity <- function(x, digits = 3, ...) {
 #' @examples
 #' # see ?cv_sensitivity
 #' @export
-plot_cv_sensitivity <- function(x, base_size = 11, file = NULL, width = 7,
-                                height = 4.5) {
+plot_cv_sensitivity <- function(x, base_size = 11, file = NULL, width = 2100,
+                                height = 1350) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

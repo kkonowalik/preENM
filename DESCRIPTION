@@ -2,105 +2,24 @@ Package: preENM
 Type: Package
 Title: Data Preparation, Diagnostics and Evaluation for Ecological Niche and
     Species Distribution Models
-Version: 2.53.1
+Version: 2.54.0
 Authors@R:
     person("Kamil", "Konowalik", role = c("aut", "cre", "cph"),
-           email = "kamil.konowalik@upwr.edu.pl")
-Description: Tools for the steps around fitting ecological niche models /
-    species distribution models (ENM/SDM) with any software. Data
-    preparation: transparent, rule-based filtering of occurrence records
-    (especially GBIF downloads), including detection of atlas grid data,
-    coordinate precision, settlements, sea, range and climatic outliers, with
-    optional tests from 'CoordinateCleaner'; matching of scientific names
-    to GBIF, ChecklistBank or a local taxonomic backbone, with tests for
-    unmatched names, synonyms of other taxa and ranks out of scope;
-    coordinate uncertainty judged by the variation of the predictors within
-    it, or propagated through replicate datasets with records moved within
-    their uncertainty, and the resulting spread of the predictions;
-    merging of presence-only, presence-absence and abundance data with
-    filtering settings per data type, and export of the input of integrated
-    species distribution models (for 'intSDM', 'PointedSDMs' or 'biomod2'); a check for
-    niches truncated by the calibration area, with the remedy that suits
-    the pattern (extending the area, donor regions or a nested design); delimitation of the accessible
-    area (M) from a data-derived linking distance (with its stability across
-    settings and subsamples, and gaps that were recorded without finding
-    the species kept unbridged), biogeographic regions holding records
-    (ecoregions, biomes, botanical countries or river basins, downloaded),
-    spatially adaptive
-    buffers or simulated dispersal, with room for expert additions, the
-    minimal extent whose environment has stabilised, and how evenly M
-    offers the conditions of the records; exact batch cropping of raster files to M; derived climate
-    variables (vapour pressure deficit, potential evapotranspiration,
-    moisture deficit, aridity, heat stress, summer rain, heat-rain
-    synchrony, growing degree days, frost, continentality, dry season,
-    growing period, Emberger and Ellenberg quotients, Kira's warmth
-    and coldness indices, radiation and day length, the 19 bioclimatic
-    variables with the composite ones flagged and smooth substitutes) from
-    monthly climatologies of the present, the future or the past, with
-    download of 'CHELSA' and 'CHELSA-TraCE21k' data for a region, the
-    source and version of every downloaded file logged; terrain
-    predictors from an elevation model (slope, northness, eastness,
-    ruggedness, topographic position at several radii, wetness and heat
-    load); soil layers from 'SoilGrids' for a region and depth, on the
-    climate grid; comparison of climate products at the records and across the
-    accessible area before choosing one; selection of
-    predictor variables uncorrelated in every period, scenario and region,
-    ranked by transferability; sensitivity of records kept, coordinate
-    uncertainty, correlation structure and the selected variables to the
-    grain of the rasters; tests of whether predictors are more
-    informative than spatially structured random variables, before
-    modelling and inside the models; one record per raster cell; thinning of
-    records in environmental space that evens out sampling density without
-    truncating the niche environmentally or geographically, optionally
-    protecting the rarest combinations of conditions, or by distance,
-    with replicate runs, or weights inversely proportional to the density
-    of records; background
-    points drawn uniformly, evenly across environmental space, by
-    recording effort (e.g. GBIF effort layers) or both, or from the
-    records of a target group (raw, kernel-smoothed or observer-weighted,
-    with a check that it was recorded like the focal species)
-    or from the aggregation of the presences themselves, or thickened
-    around the presences,
-    with a check of how many points represent the environment of the
-    calibration area; recording effort from accessibility (roads,
-    paths, settlements, water) and as a covariate to hold constant
-    in prediction; a sensitivity analysis of how thinning and background
-    choices change the data design; and preparation of
-    dated fossil records from 'Neotoma' with radiocarbon calibration. Model evaluation and selection: the
-    simultaneous use of the area under the ROC curve (AUC) and the mean
-    absolute error (MAE) proposed in Konowalik and Nosol (2021)
-    <doi:10.1038/s41598-020-80062-1>, the true skill statistic and the
-    continuous Boyce index (moving window or smoothed P/E curve, with
-    bootstrap intervals); calibration diagnostics (reliability
-    diagram, calibration slope and intercept, Brier score decomposition)
-    usable as Pareto criteria; thresholds of continuous predictions under
-    several rules (including the mutation point of the predicted-to-expected
-    curve) and the cells on which they agree; spatial block
-    and environmental cross-validation, with an audit of the folds for
-    data leakage, spatial and environmental separation and spatial sorting
-    bias (with a distance-matched background); ensembles of the selected
-    models (median, mean, PCAm or weighted) with maps of the disagreement
-    between them and a comparison of the methods; partition of projection uncertainty among climate
-    models, scenarios, algorithms and runs; maps of biogeographical
-    ignorance from recording effort; checks of the ecological plausibility
-    of response curves; range metrics for conservation assessment (extent
-    of occurrence, area of occupancy, locations, patch structure) under
-    several threshold rules; niche overlap between species, lineages or
-    cytotypes in environmental space with equivalency and similarity tests
-    and their sensitivity to methodological choices; temporal
-    validation of hindcasts against dated (e.g. fossil) records; and model
-    selection by conventional minimum values or Pareto optimality on
-    user-chosen metrics, with point or spatial-block bootstrap estimates of
-    selection robustness; a block size from the spatial autocorrelation of
-    the predictors and the records and the intended transfer distance;
-    buffered, group and temporal cross-validation folds, the sensitivity of
-    the evaluation to the design and a geographic-distance null model; the
-    stability of variable importance across algorithms, runs and regions;
-    the aggregation of records across grains; one report of all data
-    diagnostics; maps
-    of extrapolation risk in projections; significance of the metrics
-    against random locations drawn by recording effort; and the 'ODMAP'
-    reporting protocol filled from the objects of the workflow.
+           email = "kamil.konowalik@upwr.edu.pl",
+           comment = c(ORCID = "0000-0003-4821-0608"))
+Description: Tools for the steps around fitting ecological niche models and
+    species distribution models (ENM/SDM) with any software; the package
+    never fits a model itself. Before modelling: rule-based cleaning and
+    name matching of occurrence records, delimitation of the accessible
+    area (M), climate, terrain and soil predictors, selection of predictors
+    across periods and regions, thinning and background designs that
+    correct sampling bias, and checks of niche truncation, grain and
+    extrapolation. After modelling: evaluation and multi-criteria selection
+    of models from their predictions (Konowalik and Nosol (2021)
+    <doi:10.1038/s41598-020-80062-1>), spatial, environmental and temporal
+    validation, ensembles, thresholds, range metrics, the partitioning of
+    projection uncertainty and niche comparison. Most steps can be repeated
+    under alternative choices to show how much the result depends on them.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)

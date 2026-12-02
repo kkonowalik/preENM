@@ -266,7 +266,8 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to; the format follows the
 #'   extension, a name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Whitford, A.M., Shipley, B.R., McGuire, J.L. (2024) The
 #'   influence of the number and distribution of background points in
@@ -276,7 +277,7 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
 #' @examples
 #' # see ?background_sufficiency
 plot_background_sufficiency <- function(x, base_size = 11, file = NULL,
-                                        width = 7, height = 5) {
+                                        width = 2100, height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

@@ -188,7 +188,8 @@ print.sampling_aggregation <- function(x, digits = 2, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Figure size in inches when saving.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @seealso [sampling_aggregation()]
 #' @references Morisita, M. (1962) I-sigma-index, a measure of dispersion
@@ -198,7 +199,7 @@ print.sampling_aggregation <- function(x, digits = 2, ...) {
 #' # see ?sampling_aggregation
 #' @export
 plot_sampling_aggregation <- function(x, base_size = 11, file = NULL,
-                                      width = 6, height = 4) {
+                                      width = 1800, height = 1200) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

@@ -469,6 +469,7 @@ random_variables <- function(env, n = 5, method = c("field", "shuffle"),
 #' @references Konowalik, K. (2022) Phylogeography and colonization pattern
 #'   of subendemic round-leaved oxeye daisy from the Dinarides to the
 #'   Carpathians. *Scientific Reports* 12, 16443.
+#'   \doi{10.1038/s41598-022-19619-1}
 #' @seealso [random_variables()], [variable_relevance()]
 #' @export
 #' @examples

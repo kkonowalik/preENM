@@ -1,0 +1,5 @@
+/* keep the navigation bar visible while scrolling (pkgdown hides it when
+   scrolling down) */
+.headroom--unpinned {
+  transform: translateY(0%) !important;
+}

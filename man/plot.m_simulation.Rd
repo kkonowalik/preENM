@@ -4,7 +4,7 @@
 \alias{plot.m_simulation}
 \title{Plot a simulated accessible area}
 \usage{
-\method{plot}{m_simulation}(x, base_size = 11, file = NULL, width = 7, height = 6, ...)
+\method{plot}{m_simulation}(x, base_size = 11, file = NULL, width = 2100, height = 1800, ...)
 }
 \arguments{
 \item{x}{An \code{m_simulation} from \code{\link[=m_simulate]{m_simulate()}}.}
@@ -14,7 +14,8 @@
 \item{file}{Optional file(s) to save the plot to; the format follows the
 extension, a name without extension is saved as PNG and PDF.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 
 \item{...}{Not used.}
 }

@@ -854,7 +854,8 @@ print.fold_report <- function(x, digits = 2, ...) {
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF. The plot is also
 #'   returned.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot object.
 #' @references Stock, A., Gregr, E.J., Chan, K.M.A. (2023) Data leakage
 #'   jeopardizes ecological applications of machine learning. *Nature
@@ -865,8 +866,8 @@ print.fold_report <- function(x, digits = 2, ...) {
 #' pts <- rbind(cbind(sim$presence, occ = 1), cbind(sim$absence, occ = 0))
 #' f <- spatial_folds(pts, k = 4, block_size = 100, occ = pts$occ, seed = 1)
 #' plot_folds(fold_report(pts, f, occ = pts$occ))
-plot_folds <- function(x, base_size = 11, file = NULL, width = 7,
-                       height = 6) {
+plot_folds <- function(x, base_size = 11, file = NULL, width = 2100,
+                       height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }

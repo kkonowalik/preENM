@@ -21,8 +21,8 @@ niche_coverage(
   points_crs = "EPSG:4326",
   seed = 1,
   file = NULL,
-  width = 14,
-  height = 6
+  width = 4200,
+  height = 1800
 )
 }
 \arguments{
@@ -77,7 +77,8 @@ statistics (0 to skip).}
 \item{file}{Optional file(s) to save the plot to (see
 \code{\link[=plot_niche_coverage]{plot_niche_coverage()}}), e.g. \code{c("coverage.png", "coverage.pdf")}.}
 
-\item{width, height}{Size of the saved plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 }
 \value{
 A \code{niche_coverage} object: a list with \code{summary} (records,

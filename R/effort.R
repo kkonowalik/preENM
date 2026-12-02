@@ -553,7 +553,8 @@ print.ignorance_map <- function(x, ...) {
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
 #'   name without extension is saved as PNG and PDF.
-#' @param width,height Size of the saved plot in inches.
+#' @param width,height Size of the saved figure in pixels (PDF and SVG at
+#'   300 pixels per inch).
 #' @return A ggplot, or for `type = "both"` invisibly a list of two.
 #' @references Tessarolo, G., Ladle, R.J., Lobo, J.M., Rangel, T.F.,
 #'   Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
@@ -579,8 +580,8 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
     stop("No suitability was given to ignorance_map().", call. = FALSE)
   }
   if (type == "both" && !joint) type <- "ignorance"
-  if (is.null(width)) width <- if (type == "both") 12.5 else 6.5
-  if (is.null(height)) height <- 5.5
+  if (is.null(width)) width <- if (type == "both") 3750 else 1950
+  if (is.null(height)) height <- 1650
   ink <- "#3a3a38"
   muted <- "#8a8a86"
   r <- x$raster

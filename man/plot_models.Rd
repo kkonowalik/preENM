@@ -17,8 +17,8 @@ plot_models(
   directions = NULL,
   file = NULL,
   browse = interactive(),
-  width = 7,
-  height = 5,
+  width = 2100,
+  height = 1500,
   base_size = 12
 )
 }
@@ -57,7 +57,8 @@ and PDF.}
 
 \item{browse}{Open the saved file in the web browser.}
 
-\item{width, height}{Size of a saved static plot in inches.}
+\item{width, height}{Size of the saved figure in pixels (PDF and SVG at
+300 pixels per inch).}
 
 \item{base_size}{Base font size of static plots.}
 }

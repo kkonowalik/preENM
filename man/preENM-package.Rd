@@ -175,6 +175,10 @@ minimum values or Pareto front; any two or three metrics, zoom, static
 or interactive 3-D plots.
 \item \code{\link[=extract_predictions]{extract_predictions()}}: model predictions at evaluation points.
 \item \code{\link[=pareto_rank]{pareto_rank()}}: generic multi-criteria Pareto ranking.
+\item \code{\link[=to_biomod2]{to_biomod2()}}: the records, background sets, predictors and folds of
+preENM as arguments of biomod2; its predictions and variable
+importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
+\code{\link[=importance_stability]{importance_stability()}} (article "preENM with biomod2").
 \item \code{\link[=simulate_enm_data]{simulate_enm_data()}}: example data.
 }
 

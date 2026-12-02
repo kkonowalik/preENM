@@ -1,3 +1,17 @@
+# preENM 2.55.0
+
+* `to_biomod2()` hands preENM's data design to biomod2: the records and
+  true absences as the response, each background set of
+  `sample_background(n_sets = )` as a user-defined pseudo-absence set, the
+  predictors, and the folds of `spatial_folds()`, `environmental_folds()`,
+  `group_folds()` or `temporal_folds()` as user-defined cross-validation
+  runs. It returns lists of arguments for `BIOMOD_FormatingData()` and
+  `BIOMOD_Modeling()`; preENM still fits nothing.
+* A new article, "preENM with biomod2", follows the round trip: the data
+  design into biomod2, and biomod2's predictions and variable importance
+  back into `evaluate_models()`, `select_models()`, `ensemble_models()`,
+  `thresholds()` and `importance_stability()`. biomod2 is in Suggests.
+
 # preENM 2.54.1
 
 * A new logo, on the website, in the README and as favicons.

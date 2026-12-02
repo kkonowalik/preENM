@@ -36,12 +36,17 @@ articles:
   navbar: Across the workflow
   contents:
   - articles/sensitivity
+- title: With modelling packages
+  navbar: With modelling packages
+  contents:
+  - articles/biomod2
 
 reference:
 - title: "Overview"
   desc: >
     The package, simulated data and the sensitivity analyses
   contents:
+  - 'to_biomod2'
   - 'sensitivity_analyses'
   - 'simulate_enm_data'
 - title: "Records"

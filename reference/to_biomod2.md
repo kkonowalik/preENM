@@ -173,7 +173,9 @@ head(b2$modeling$CV.user.table)
 #> 5      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE
 #> 6      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE
 # \donttest{
-if (requireNamespace("biomod2", quietly = TRUE)) {
+# biomod2 also needs R.utils to format the data
+if (requireNamespace("biomod2", quietly = TRUE) &&
+    requireNamespace("R.utils", quietly = TRUE)) {
   b2$formating$dir.name <- tempdir()
   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
   # mod <- do.call(biomod2::BIOMOD_Modeling,
@@ -202,6 +204,7 @@ if (requireNamespace("biomod2", quietly = TRUE)) {
 #> Some data is located in the same raster cell. Please set 'filter.raster = TRUE' for automatic filtering.
 #> 
 #>  > Formating data (no evaluation)...
-#> Error in loadNamespace(x): there is no package called ‘R.utils’
+#> 
+#> -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= Done -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 # }
 ```

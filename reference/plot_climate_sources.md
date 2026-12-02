@@ -97,7 +97,6 @@ b[[1]] <- b[[1]] + 0.01 * terra::init(b[[1]], "y")
 cs <- climate_source_compare(list(A = sim$env, B = b), sim$presence,
                              n = 1500)
 plot_climate_sources(cs)
-#> `height` was translated to `width`.
 
 plot_climate_sources(cs, "map")
 

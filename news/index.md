@@ -1,5 +1,16 @@
 # Changelog
 
+## preENM 2.55.1
+
+- R.utils is in Suggests: biomod2 needs it to format the data, so the
+  example of
+  [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
+  and its test with biomod2 check for it and are skipped without it
+  instead of failing.
+- [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md)
+  draws its offset bars with `geom_errorbar()`, as `geom_errorbarh()` is
+  deprecated in ggplot2 4.0.
+
 ## preENM 2.55.0
 
 - [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)

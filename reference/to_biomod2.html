@@ -15,7 +15,7 @@ and folds chosen with preENM are the ones biomod2 uses:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -215,7 +215,9 @@ distributions. <em>Ecography</em> 32, 369-373.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"biomod2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="co"># biomod2 also needs R.utils to format the data</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"biomod2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"R.utils"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">$</span><span class="va">dir.name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="fu">biomod2</span><span class="fu">::</span><span class="va"><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html" class="external-link">BIOMOD_FormatingData</a></span>, <span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="co"># mod &lt;- do.call(biomod2::BIOMOD_Modeling,</span></span></span>
@@ -244,7 +246,8 @@ distributions. <em>Ecography</em> 32, 369-373.
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Some data is located in the same raster cell. Please set 'filter.raster = TRUE' for automatic filtering.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &gt; Formating data (no evaluation)...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in loadNamespace(x):</span> there is no package called ‘R.utils’</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-= Done -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

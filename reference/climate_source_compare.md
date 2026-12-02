@@ -219,7 +219,6 @@ cs
 #> A preENM sensitivity analysis: how much the result depends on the climate
 #> data product. The others are listed in ?sensitivity_analyses.
 plot_climate_sources(cs)
-#> `height` was translated to `width`.
 
 plot_climate_sources(cs, "map")
 ```

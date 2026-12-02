@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -205,8 +205,17 @@
 <td><code><a href="reference/download_soilgrids.html">download_soilgrids()</a></code></td>
 </tr>
 <tr>
+<td>Predictors</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/predictors.html#selecting-predictor-variables-across-periods-and-regions">5</a></td>
+<td>
+<strong>Correlation analysis and variable selection</strong> across periods, scenarios and regions</td>
+<td>
+<code><a href="reference/sample_environment.html">sample_environment()</a></code>, <code><a href="reference/select_variables.html">select_variables()</a></code>, <code><a href="reference/best_sets.html">best_sets()</a></code>, <code><a href="reference/recommend_sets.html">recommend_sets()</a></code>, <code><a href="reference/correlation_by_region.html">correlation_by_region()</a></code>, <code><a href="reference/plot_variable_tree.html">plot_variable_tree()</a></code>, <code><a href="reference/plot_correlation.html">plot_correlation()</a></code>, <code><a href="reference/plot_variable_sets.html">plot_variable_sets()</a></code>, <code><a href="reference/write_variable_selection.html">write_variable_selection()</a></code>
+</td>
+</tr>
+<tr>
 <td>Records</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop">5</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop">6</a></td>
 <td>
 <strong>Coordinate uncertainty in environmental terms</strong>: keep, propagate (jittered replicates) or drop</td>
 <td>
@@ -215,7 +224,7 @@
 </tr>
 <tr>
 <td>Sampling bias</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#one-point-per-raster-cell-and-background-points">6</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#one-point-per-raster-cell-and-background-points">7</a></td>
 <td><strong>One point per raster cell, background points</strong></td>
 <td>
 <code><a href="reference/merge_occurrences.html">merge_occurrences()</a></code>, <code><a href="reference/thin_by_cell.html">thin_by_cell()</a></code>, <code><a href="reference/sample_background.html">sample_background()</a></code>
@@ -223,7 +232,7 @@
 </tr>
 <tr>
 <td>Sampling bias</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance">7</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance">8</a></td>
 <td>
 <strong>Environmental thinning</strong>, keeping the records’ environmental coverage, <strong>thinning by distance</strong>, replicate thinning and record weights</td>
 <td>
@@ -232,7 +241,7 @@
 </tr>
 <tr>
 <td>Sampling bias</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort">8</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort">9</a></td>
 <td>
 <strong>Background strategies and recording effort</strong>, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points</td>
 <td>
@@ -241,7 +250,7 @@
 </tr>
 <tr>
 <td>Sampling bias</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design">9</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design">10</a></td>
 <td>
 <strong>Aggregation of the records</strong> at several grains, and <strong>bias-correction sensitivity</strong>: thinning and background choices compared</td>
 <td>
@@ -250,20 +259,11 @@
 </tr>
 <tr>
 <td>Design checks</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m">10</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m">11</a></td>
 <td>
 <strong>Niche truncation by M</strong> and what to do about it (extend M, donor regions, nested datasets)</td>
 <td>
 <code><a href="reference/niche_truncation.html">niche_truncation()</a></code>, <code><a href="reference/niche_coverage.html">niche_coverage()</a></code>, <code><a href="reference/classify_points.html">classify_points()</a></code>, <code><a href="reference/unfilled_records.html">unfilled_records()</a></code>, <code><a href="reference/truncation_remedy.html">truncation_remedy()</a></code> and their plots</td>
-</tr>
-<tr>
-<td>Design checks</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#selecting-predictor-variables-across-periods-and-regions">11</a></td>
-<td>
-<strong>Correlation analysis and variable selection</strong> across periods, scenarios and regions</td>
-<td>
-<code><a href="reference/sample_environment.html">sample_environment()</a></code>, <code><a href="reference/select_variables.html">select_variables()</a></code>, <code><a href="reference/best_sets.html">best_sets()</a></code>, <code><a href="reference/recommend_sets.html">recommend_sets()</a></code>, <code><a href="reference/correlation_by_region.html">correlation_by_region()</a></code>, <code><a href="reference/plot_variable_tree.html">plot_variable_tree()</a></code>, <code><a href="reference/plot_correlation.html">plot_correlation()</a></code>, <code><a href="reference/plot_variable_sets.html">plot_variable_sets()</a></code>, <code><a href="reference/write_variable_selection.html">write_variable_selection()</a></code>
-</td>
 </tr>
 <tr>
 <td>Design checks</td>
@@ -519,7 +519,7 @@
 <div class="section level2">
 <h2 id="how-much-does-the-result-depend-on-your-choices">How much does the result depend on your choices?<a class="anchor" aria-label="anchor" href="#how-much-does-the-result-depend-on-your-choices"></a>
 </h2>
-<p>Many steps rest on a choice that the data do not settle. For each of them preENM runs the step under the reasonable alternatives and reports how much the result changes, and whether the conclusion stays the same. Together these sensitivity analyses are what preENM adds to the modelling software; report them with the result. Their printouts end by naming the choice they test, and <code><a href="reference/sensitivity_analyses.html">?sensitivity_analyses</a></code> lists them all.</p>
+<p>Many steps rest on a choice that the data do not settle. For each of them preENM runs the step under the reasonable alternatives and reports how much the result changes, and whether the conclusion stays the same. Together these sensitivity analyses are what preENM adds to the modelling software; report them with the result. When a step was run under alternatives, its printout ends by naming the choice it tests, and <code><a href="reference/sensitivity_analyses.html">?sensitivity_analyses</a></code> lists them all. Choices that only fitted models can judge, such as the predictor set or model settings, are compared after modelling (<a href="https://kkonowalik.github.io/preENM/articles/sensitivity.html#choices-without-a-function-of-their-own">more</a>).</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -538,9 +538,9 @@
 <td><a href="https://kkonowalik.github.io/preENM/articles/records-and-m.html#point-filtering">1</a></td>
 </tr>
 <tr>
-<td>How M is delimited; what L rests on</td>
+<td>How M is delimited and how far it extends; what L rests on</td>
 <td>
-<code><a href="reference/m_scenarios.html">m_scenarios()</a></code>, <code><a href="reference/linking_stability.html">linking_stability()</a></code>
+<code><a href="reference/m_scenarios.html">m_scenarios()</a></code>, <code><a href="reference/m_minimal.html">m_minimal()</a></code>, <code><a href="reference/linking_stability.html">linking_stability()</a></code>
 </td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/records-and-m.html#accessible-area-m">2</a></td>
 </tr>
@@ -555,30 +555,40 @@
 <code><a href="reference/jitter_uncertainty.html">jitter_uncertainty()</a></code>, <code><a href="reference/coordinate_spread.html">coordinate_spread()</a></code>
 </td>
 <td>
-<a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop">5</a>, <a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error">25.1</a>
+<a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop">6</a>, <a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error">25.1</a>
 </td>
 </tr>
 <tr>
 <td>Which records survive thinning</td>
 <td>
-<code><a href="reference/thin_distance.html">thin_distance()</a></code>, <code>thin_environment(n_rep = )</code>
+<code>thin_distance(n_rep = )</code>, <code>thin_environment(n_rep = )</code>
 </td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance">7</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance">8</a></td>
 </tr>
 <tr>
 <td>The number of background points</td>
 <td><code><a href="reference/background_sufficiency.html">background_sufficiency()</a></code></td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort">8</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort">9</a></td>
 </tr>
 <tr>
 <td>The thinning and background design</td>
 <td><code><a href="reference/bias_sensitivity.html">bias_sensitivity()</a></code></td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design">9</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design">10</a></td>
+</tr>
+<tr>
+<td>The margin that defines the edge of M</td>
+<td><code>niche_truncation(edge_check = )</code></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m">11</a></td>
 </tr>
 <tr>
 <td>The grain of the rasters</td>
 <td><code><a href="reference/grain_sensitivity.html">grain_sensitivity()</a></code></td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#does-the-design-depend-on-the-grain">13</a></td>
+</tr>
+<tr>
+<td>The evaluation points behind the ranking of models</td>
+<td><code>evaluate_models(n_boot = )</code></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/evaluation.html#how-the-selection-works">17.5</a></td>
 </tr>
 <tr>
 <td>Algorithm, run and region behind variable importance</td>

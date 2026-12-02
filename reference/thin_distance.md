@@ -114,5 +114,8 @@ th
 #> The record with the most neighbours within the distance is removed first, ties at
 #> random (Aiello-Lammens et al. 2015); the run that keeps the most records is
 #> returned.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on which records
+#> survive thinning. The others are listed in ?sensitivity_analyses.
 kept <- th$data[th$data$kept, ]
 ```

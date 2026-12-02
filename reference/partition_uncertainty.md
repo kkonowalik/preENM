@@ -166,5 +166,9 @@ pu
 #> interactions/residual = the rest. dominant = the source with the largest
 #> share in a cell. The 0.02 limit of the standard deviation is a preENM
 #> default, not from the literature.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the data,
+#> algorithm, climate model and scenario. The others are listed in
+#> ?sensitivity_analyses.
 plot_partition(pu)
 ```

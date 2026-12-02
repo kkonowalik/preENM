@@ -11,7 +11,7 @@ ensemble, threshold): see sensitivity_analyses."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,7 +25,7 @@ ensemble, threshold): see sensitivity_analyses."><meta property="og:image" conte
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -108,6 +108,9 @@ optionally on the grid of the climate layers.</p></li>
 <li><p><code><a href="climate_source_compare.html">climate_source_compare()</a></code>, <code><a href="plot_climate_sources.html">plot_climate_sources()</a></code>,
 <code><a href="write_climate_sources.html">write_climate_sources()</a></code>: how much two or more climate products
 disagree at the records and across M, before choosing one.</p></li>
+<li><p><code><a href="sample_environment.html">sample_environment()</a></code>, <code><a href="select_variables.html">select_variables()</a></code>, <code><a href="best_sets.html">best_sets()</a></code>,
+<code><a href="recommend_sets.html">recommend_sets()</a></code>: predictor sets uncorrelated in every period,
+scenario and region, ranked.</p></li>
 <li><p><code><a href="uncertainty_environment.html">uncertainty_environment()</a></code>: coordinate uncertainty judged by how much
 the predictors vary within it (keep, propagate or drop).</p></li>
 <li><p><code><a href="jitter_uncertainty.html">jitter_uncertainty()</a></code>, <code><a href="plot_jitter.html">plot_jitter()</a></code>, <code><a href="write_jitter.html">write_jitter()</a></code>: replicate
@@ -127,9 +130,6 @@ would it help the points you predict for?</p></li>
 (ExDet and MOP).</p></li>
 <li><p><code><a href="check_sample_size.html">check_sample_size()</a></code>, <code><a href="match_climate_period.html">match_climate_period()</a></code>: enough records, and
 from the period of the climate data?</p></li>
-<li><p><code><a href="sample_environment.html">sample_environment()</a></code>, <code><a href="select_variables.html">select_variables()</a></code>, <code><a href="best_sets.html">best_sets()</a></code>,
-<code><a href="recommend_sets.html">recommend_sets()</a></code>: predictor
-sets uncorrelated in every period, scenario and region, ranked.</p></li>
 <li><p><code><a href="variable_relevance.html">variable_relevance()</a></code>, <code><a href="random_variables.html">random_variables()</a></code>, <code><a href="compare_to_random.html">compare_to_random()</a></code>:
 are the predictors more informative than random variables, before
 modelling and inside the models?</p></li>

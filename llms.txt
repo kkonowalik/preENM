@@ -74,13 +74,13 @@ be used on its own.
 | Predictors | [4.3](https://kkonowalik.github.io/preENM/articles/predictors.html#which-climate-product-comparing-sources-before-choosing-one) | **Comparing climate products** at the records and across M (agreement, offset, collinearity, map of disagreement) | [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md), [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md), [`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md) |
 | Predictors | [4.4](https://kkonowalik.github.io/preENM/articles/predictors.html#terrain-variables) | **Terrain variables** from a DEM (slope, aspect, TRI, TPI and DEV at several radii, TWI, heat load) | [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md) |
 | Predictors | [4.5](https://kkonowalik.github.io/preENM/articles/predictors.html#soil-variables) | **Soil variables** from SoilGrids for a region and depth | [`download_soilgrids()`](https://kkonowalik.github.io/preENM/reference/download_soilgrids.md) |
-| Records | [5](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md), [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md), [`plot_jitter()`](https://kkonowalik.github.io/preENM/reference/plot_jitter.md), [`write_jitter()`](https://kkonowalik.github.io/preENM/reference/write_jitter.md) |
-| Sampling bias | [6](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md), [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md), [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md) |
-| Sampling bias | [7](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records’ environmental coverage, **thinning by distance**, replicate thinning and record weights | [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md), [`plot_env_thinning()`](https://kkonowalik.github.io/preENM/reference/plot_env_thinning.md), [`write_env_thinning()`](https://kkonowalik.github.io/preENM/reference/write_env_thinning.md), [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md), [`record_weights()`](https://kkonowalik.github.io/preENM/reference/record_weights.md) |
-| Sampling bias | [8](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points | `sample_background(method = )`, [`gbif_effort_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_sql.md), [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md), [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md), [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md), [`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md), [`effort_layers()`](https://kkonowalik.github.io/preENM/reference/effort_layers.md), [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md), [`plot_background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.md), [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md) |
-| Sampling bias | [9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md), [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md), [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md) |
-| Design checks | [10](https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md), [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md), [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md), [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md), [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md) and their plots |
-| Design checks | [11](https://kkonowalik.github.io/preENM/articles/design-checks.html#selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md), [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md), [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md), [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md), [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md), [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md), [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md), [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md), [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md) |
+| Predictors | [5](https://kkonowalik.github.io/preENM/articles/predictors.html#selecting-predictor-variables-across-periods-and-regions) | **Correlation analysis and variable selection** across periods, scenarios and regions | [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md), [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md), [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md), [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md), [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md), [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md), [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md), [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md), [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md) |
+| Records | [6](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop) | **Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop | [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md), [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md), [`plot_jitter()`](https://kkonowalik.github.io/preENM/reference/plot_jitter.md), [`write_jitter()`](https://kkonowalik.github.io/preENM/reference/write_jitter.md) |
+| Sampling bias | [7](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#one-point-per-raster-cell-and-background-points) | **One point per raster cell, background points** | [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md), [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md), [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md) |
+| Sampling bias | [8](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance) | **Environmental thinning**, keeping the records’ environmental coverage, **thinning by distance**, replicate thinning and record weights | [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md), [`plot_env_thinning()`](https://kkonowalik.github.io/preENM/reference/plot_env_thinning.md), [`write_env_thinning()`](https://kkonowalik.github.io/preENM/reference/write_env_thinning.md), [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md), [`record_weights()`](https://kkonowalik.github.io/preENM/reference/record_weights.md) |
+| Sampling bias | [9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort) | **Background strategies and recording effort**, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points | `sample_background(method = )`, [`gbif_effort_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_sql.md), [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md), [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md), [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md), [`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md), [`effort_layers()`](https://kkonowalik.github.io/preENM/reference/effort_layers.md), [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md), [`plot_background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.md), [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md) |
+| Sampling bias | [10](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design) | **Aggregation of the records** at several grains, and **bias-correction sensitivity**: thinning and background choices compared | [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md), [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md), [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md) |
+| Design checks | [11](https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m) | **Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets) | [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md), [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md), [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md), [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md), [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md) and their plots |
 | Design checks | [12](https://kkonowalik.github.io/preENM/articles/design-checks.html#are-the-selected-predictors-better-than-random-variables) | **Predictors against random variables** | [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md), [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md), [`compare_to_random()`](https://kkonowalik.github.io/preENM/reference/compare_to_random.md), [`coordinate_layers()`](https://kkonowalik.github.io/preENM/reference/coordinate_layers.md) |
 | Design checks | [13](https://kkonowalik.github.io/preENM/articles/design-checks.html#does-the-design-depend-on-the-grain) | **Grain sensitivity** of records, uncertainty, correlation and the selected variables | [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md), [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md), [`write_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/write_grain_sensitivity.md) |
 | Design checks | [14](https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates) | **Extrapolation risk of projections** (ExDet, MOP; disappearing and new conditions) | [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md), [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md) |
@@ -128,21 +128,25 @@ Many steps rest on a choice that the data do not settle. For each of
 them preENM runs the step under the reasonable alternatives and reports
 how much the result changes, and whether the conclusion stays the same.
 Together these sensitivity analyses are what preENM adds to the
-modelling software; report them with the result. Their printouts end by
-naming the choice they test, and
+modelling software; report them with the result. When a step was run
+under alternatives, its printout ends by naming the choice it tests, and
 [`?sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
-lists them all.
+lists them all. Choices that only fitted models can judge, such as the
+predictor set or model settings, are compared after modelling
+([more](https://kkonowalik.github.io/preENM/articles/sensitivity.html#choices-without-a-function-of-their-own)).
 
 | Choice | Function | Section |
 |----|----|----|
 | Filter thresholds for the records | [`filter_sensitivity()`](https://kkonowalik.github.io/preENM/reference/filter_sensitivity.md) | [1](https://kkonowalik.github.io/preENM/articles/records-and-m.html#point-filtering) |
-| How M is delimited; what L rests on | [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md), [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md) | [2](https://kkonowalik.github.io/preENM/articles/records-and-m.html#accessible-area-m) |
+| How M is delimited and how far it extends; what L rests on | [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md), [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md), [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md) | [2](https://kkonowalik.github.io/preENM/articles/records-and-m.html#accessible-area-m) |
 | The climate data product | [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md) | [4.3](https://kkonowalik.github.io/preENM/articles/predictors.html#which-climate-product-comparing-sources-before-choosing-one) |
-| Where imprecise records really lie | [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md), [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md) | [5](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop), [25.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error) |
-| Which records survive thinning | [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md), `thin_environment(n_rep = )` | [7](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance) |
-| The number of background points | [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md) | [8](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort) |
-| The thinning and background design | [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md) | [9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design) |
+| Where imprecise records really lie | [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md), [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md) | [6](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop), [25.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error) |
+| Which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | [8](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#environmental-thinning-and-thinning-by-distance) |
+| The number of background points | [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md) | [9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort) |
+| The thinning and background design | [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md) | [10](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design) |
+| The margin that defines the edge of M | `niche_truncation(edge_check = )` | [11](https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m) |
 | The grain of the rasters | [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md) | [13](https://kkonowalik.github.io/preENM/articles/design-checks.html#does-the-design-depend-on-the-grain) |
+| The evaluation points behind the ranking of models | `evaluate_models(n_boot = )` | [17.5](https://kkonowalik.github.io/preENM/articles/evaluation.html#how-the-selection-works) |
 | Algorithm, run and region behind variable importance | [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md) | [18.4](https://kkonowalik.github.io/preENM/articles/evaluation.html#is-variable-importance-stable) |
 | The cross-validation design | [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md) | [19.2](https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result) |
 | How the ensemble is built | [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md) | [21](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#ensembles-and-disagreement) |
@@ -280,10 +284,13 @@ Delimiting M and cutting rasters to it
 
 ## Predictors
 
-Climate indices, climate products, terrain and soil
+Climate indices, climate products, terrain and soil, and the selection
+of predictors across periods and regions
 
 - [`anomaly_climate()`](https://kkonowalik.github.io/preENM/reference/anomaly_climate.md)
   : Past climate from present climate and a climate-model anomaly
+- [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md)
+  : The best variable sets of a selection
 - [`chelsa_monthly_urls()`](https://kkonowalik.github.io/preENM/reference/chelsa_monthly_urls.md)
   : URLs of CHELSA V2.1 monthly climatologies
 - [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md)
@@ -292,6 +299,8 @@ Climate indices, climate products, terrain and soil
   : Derived climate variables from monthly climatologies
 - [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md)
   : Compare climate products at the records and across M
+- [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md)
+  : Correlation of the variables inside every region
 - [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md)
   : Download CHELSA V2.1 monthly climatologies, optionally for a region
   only
@@ -304,6 +313,19 @@ Climate indices, climate products, terrain and soil
   : Find the 12 monthly files of a variable
 - [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md)
   : Plot a comparison of climate products
+- [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md)
+  : Heatmap of the correlations between variables
+- [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md)
+  : Plot the scored variable sets
+- [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md)
+  : Dendrogram of the variables, with the best sets below it
+- [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md)
+  : The outcome of a variable selection in plain words
+- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
+  : Sample environmental values across periods, scenarios and regions
+- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  : Search all variable sets that pass collinearity limits in every
+  period and region
 - [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md)
   : Terrain indices from an elevation raster
 - [`trace21k_id()`](https://kkonowalik.github.io/preENM/reference/trace21k_id.md)
@@ -314,6 +336,8 @@ Climate indices, climate products, terrain and soil
   : URLs of CHELSA-TraCE21k files
 - [`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md)
   : Write a comparison of climate products to CSV files
+- [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
+  : Write a variable selection to files
 
 ## Imprecise records and sampling bias
 
@@ -384,13 +408,11 @@ Coordinate uncertainty, thinning, background and effort
 
 ## Checking the design
 
-Niche truncation, predictor selection, grain, extrapolation, final
-checks
+Niche truncation, predictors against random variables, grain,
+extrapolation, final checks
 
 - [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md)
   : One report of the diagnostics of the data before modelling
-- [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md)
-  : The best variable sets of a selection
 - [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md)
   : Are there enough records?
 - [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md)
@@ -401,8 +423,6 @@ checks
   models?
 - [`coordinate_layers()`](https://kkonowalik.github.io/preENM/reference/coordinate_layers.md)
   : Coordinate layers to fit together with the predictors
-- [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md)
-  : Correlation of the variables inside every region
 - [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md)
   : How much does the available environment change between two periods?
 - [`export_integrated()`](https://kkonowalik.github.io/preENM/reference/export_integrated.md)
@@ -418,8 +438,6 @@ checks
   : How much of a species' niche does a region contain?
 - [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
   : Is the niche truncated by the calibration area?
-- [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md)
-  : Heatmap of the correlations between variables
 - [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md)
   : Plot how the modelling design changes with grain
 - [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md)
@@ -428,20 +446,9 @@ checks
   : Plot of a niche truncation report
 - [`plot_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/plot_truncation_remedy.md)
   : Map the remedies for a truncated niche
-- [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md)
-  : Plot the scored variable sets
-- [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md)
-  : Dendrogram of the variables, with the best sets below it
 - [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md)
   : Random variables with the values and the spatial structure of real
   ones
-- [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md)
-  : The outcome of a variable selection in plain words
-- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
-  : Sample environmental values across periods, scenarios and regions
-- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
-  : Search all variable sets that pass collinearity limits in every
-  period and region
 - [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md)
   : What to do about a niche truncated by the calibration area
 - [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md)
@@ -454,8 +461,6 @@ checks
   : Write the datasets for integrated SDMs to files
 - [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md)
   : Write the parent and child datasets of a nested design
-- [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
-  : Write a variable selection to files
 
 ## Evaluating and selecting models
 
@@ -635,8 +640,8 @@ Niche overlap, ODMAP and the assessment report
 
 - [Records and the accessible
   area](https://kkonowalik.github.io/preENM/articles/records-and-m.md):
-- [Predictors: climate, terrain and
-  soil](https://kkonowalik.github.io/preENM/articles/predictors.md):
+- [Predictors and their
+  selection](https://kkonowalik.github.io/preENM/articles/predictors.md):
 - [Imprecise records and sampling
   bias](https://kkonowalik.github.io/preENM/articles/sampling-bias.md):
 - [Checking the

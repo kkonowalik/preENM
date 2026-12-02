@@ -13,7 +13,7 @@ column)."><meta property="og:image" content="https://kkonowalik.github.io/preENM
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,7 +27,7 @@ column)."><meta property="og:image" content="https://kkonowalik.github.io/preENM
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -119,7 +119,10 @@ the tests that use <code>column</code>).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data.frame with <code>threshold</code>, <code>removed</code> and one column per group.</p>
+    <p>A data.frame (class <code>filter_sensitivity</code>) with <code>threshold</code>,
+<code>removed</code> and one column per group; printing it leads with the range
+of records removed across the thresholds, out of the records not
+removed by other tests.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -144,10 +147,18 @@ biological collection databases. <em>Methods in Ecology and Evolution</em> 10,
 <span class="r-in"><span>                           verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">built_pct</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">built</span>     <span class="co"># normally added by a built layer</span></span></span>
 <span class="r-in"><span><span class="fu">filter_sensitivity</span><span class="op">(</span><span class="va">res</span>, <span class="st">"built_pct"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   threshold removed</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         5       0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        10       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Records removed by `built_pct` under 3 thresholds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Every record was removed by other tests: there is nothing to judge.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  threshold removed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          1       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          5       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         10       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A preENM sensitivity analysis: how much the result depends on the filter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> threshold. The others are listed in ?sensitivity_analyses.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

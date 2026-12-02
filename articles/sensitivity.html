@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -100,9 +100,10 @@
 them preENM runs the step under the reasonable alternatives and reports
 how much the result changes, and whether the conclusion stays the same.
 Together these sensitivity analyses are what preENM adds to the
-modelling software; report them with the result. Their printouts end by
-naming the choice they test, and <code><a href="../reference/sensitivity_analyses.html">?sensitivity_analyses</a></code>
-lists them all.</p>
+modelling software; report them with the result. When a step was run
+under alternatives (several rules, replicate runs, a bootstrap, several
+margins), its printout ends by naming the choice it tests, and
+<code><a href="../reference/sensitivity_analyses.html">?sensitivity_analyses</a></code> lists them all.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -121,9 +122,10 @@ lists them all.</p>
 <td><a href="records-and-m.html#point-filtering">1</a></td>
 </tr>
 <tr class="even">
-<td>How M is delimited; what L rests on</td>
+<td>How M is delimited and how far it extends; what L rests on</td>
 <td>
-<code><a href="../reference/m_scenarios.html">m_scenarios()</a></code>, <code><a href="../reference/linking_stability.html">linking_stability()</a></code>
+<code><a href="../reference/m_scenarios.html">m_scenarios()</a></code>, <code><a href="../reference/m_minimal.html">m_minimal()</a></code>,
+<code><a href="../reference/linking_stability.html">linking_stability()</a></code>
 </td>
 <td><a href="records-and-m.html#accessible-area-m">2</a></td>
 </tr>
@@ -139,32 +141,42 @@ lists them all.</p>
 <code><a href="../reference/coordinate_spread.html">coordinate_spread()</a></code>
 </td>
 <td>
-<a href="sampling-bias.html#imprecise-records-keep-propagate-or-drop">5</a>,
+<a href="sampling-bias.html#imprecise-records-keep-propagate-or-drop">6</a>,
 <a href="maps-and-uncertainty.html#spread-due-to-coordinate-error">25.1</a>
 </td>
 </tr>
 <tr class="odd">
 <td>Which records survive thinning</td>
 <td>
-<code><a href="../reference/thin_distance.html">thin_distance()</a></code>,
+<code>thin_distance(n_rep = )</code>,
 <code>thin_environment(n_rep = )</code>
 </td>
-<td><a href="sampling-bias.html#environmental-thinning-and-thinning-by-distance">7</a></td>
+<td><a href="sampling-bias.html#environmental-thinning-and-thinning-by-distance">8</a></td>
 </tr>
 <tr class="even">
 <td>The number of background points</td>
 <td><code><a href="../reference/background_sufficiency.html">background_sufficiency()</a></code></td>
-<td><a href="sampling-bias.html#background-strategies-and-recording-effort">8</a></td>
+<td><a href="sampling-bias.html#background-strategies-and-recording-effort">9</a></td>
 </tr>
 <tr class="odd">
 <td>The thinning and background design</td>
 <td><code><a href="../reference/bias_sensitivity.html">bias_sensitivity()</a></code></td>
-<td><a href="sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design">9</a></td>
+<td><a href="sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design">10</a></td>
 </tr>
 <tr class="even">
+<td>The margin that defines the edge of M</td>
+<td><code>niche_truncation(edge_check = )</code></td>
+<td><a href="design-checks.html#checking-that-the-niche-is-not-truncated-by-m">11</a></td>
+</tr>
+<tr class="odd">
 <td>The grain of the rasters</td>
 <td><code><a href="../reference/grain_sensitivity.html">grain_sensitivity()</a></code></td>
 <td><a href="design-checks.html#does-the-design-depend-on-the-grain">13</a></td>
+</tr>
+<tr class="even">
+<td>The evaluation points behind the ranking of models</td>
+<td><code>evaluate_models(n_boot = )</code></td>
+<td><a href="evaluation.html#how-the-selection-works">17.5</a></td>
 </tr>
 <tr class="odd">
 <td>Algorithm, run and region behind variable importance</td>
@@ -207,7 +219,32 @@ lists them all.</p>
 <td><a href="niches-and-reporting.html#how-different-are-the-niches-of-two-groups">27</a></td>
 </tr>
 </tbody>
-</table></main>
+</table>
+<div class="section level2">
+<h2 id="choices-without-a-function-of-their-own">Choices without a function of their own<a class="anchor" aria-label="anchor" href="#choices-without-a-function-of-their-own"></a>
+</h2>
+<p>Some choices can be judged only by fitting models, which preENM does
+not do. Their effect is read with the same functions after
+modelling:</p>
+<ul>
+<li>
+<strong>The predictor set.</strong> <code><a href="../reference/select_variables.html">select_variables()</a></code>
+returns a ranked list of sets rather than one answer (<a href="predictors.html#selecting-predictor-variables-across-periods-and-regions">section
+5</a>). Fit the models with two or three of the best sets
+(<code><a href="../reference/best_sets.html">best_sets()</a></code>, <code><a href="../reference/recommend_sets.html">recommend_sets()</a></code>) and compare
+them with <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>; with the set as a factor,
+<code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code> says how much of the spread of the
+projections it explains.</li>
+<li>
+<strong>Model settings</strong> (e.g. regularisation, feature
+classes, number of trees). Fit the alternatives and compare them as
+models with <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> and
+<code><a href="../reference/select_models.html">select_models()</a></code>, or as runs with
+<code><a href="../reference/importance_stability.html">importance_stability()</a></code> and
+<code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>.</li>
+</ul>
+</div>
+  </main>
 </div>
 
 

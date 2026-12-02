@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -99,7 +99,7 @@
 background strategies and recording effort, and how much these choices
 change the data design.</p>
 <div class="section level2">
-<h2 id="imprecise-records-keep-propagate-or-drop">5. Imprecise records: keep, propagate or drop<a class="anchor" aria-label="anchor" href="#imprecise-records-keep-propagate-or-drop"></a>
+<h2 id="imprecise-records-keep-propagate-or-drop">6. Imprecise records: keep, propagate or drop<a class="anchor" aria-label="anchor" href="#imprecise-records-keep-propagate-or-drop"></a>
 </h2>
 <p>Records are usually dropped above a fixed coordinate uncertainty,
 e.g. 1 km. That discards many usable records, often the older ones and
@@ -170,7 +170,7 @@ against model performance (Wu et al. 2026, <em>Environmental Modelling
 the modelling software.</p>
 </div>
 <div class="section level2">
-<h2 id="one-point-per-raster-cell-and-background-points">6. One point per raster cell and background points<a class="anchor" aria-label="anchor" href="#one-point-per-raster-cell-and-background-points"></a>
+<h2 id="one-point-per-raster-cell-and-background-points">7. One point per raster cell and background points<a class="anchor" aria-label="anchor" href="#one-point-per-raster-cell-and-background-points"></a>
 </h2>
 <p>After filtering, merge your sources, keep one record per cell of the
 predictor rasters, and draw background points from the same grid:</p>
@@ -198,7 +198,7 @@ draws only from cells where all layers have values, one point per cell,
 with an independent, reproducible seed for each set.</p>
 </div>
 <div class="section level2">
-<h2 id="environmental-thinning-and-thinning-by-distance">7. Environmental thinning and thinning by distance<a class="anchor" aria-label="anchor" href="#environmental-thinning-and-thinning-by-distance"></a>
+<h2 id="environmental-thinning-and-thinning-by-distance">8. Environmental thinning and thinning by distance<a class="anchor" aria-label="anchor" href="#environmental-thinning-and-thinning-by-distance"></a>
 </h2>
 <p>One record per cell still leaves densely sampled regions
 (e.g. typically Western Europe, North America etc.) over-represented in
@@ -291,7 +291,7 @@ modelling software as case weights of the presences.</p>
 <span><span class="va">pres</span><span class="op">$</span><span class="va">weight</span> <span class="op">&lt;-</span> <span class="va">rw</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">weight</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="background-strategies-and-recording-effort">8. Background strategies and recording effort<a class="anchor" aria-label="anchor" href="#background-strategies-and-recording-effort"></a>
+<h2 id="background-strategies-and-recording-effort">9. Background strategies and recording effort<a class="anchor" aria-label="anchor" href="#background-strategies-and-recording-effort"></a>
 </h2>
 <p><code>sample_background(method = ...)</code> offers six ways to draw
 background points (each with <code>n_sets</code> reproducible sets):</p>
@@ -520,7 +520,7 @@ the number mattered little for projections to future climates
 111177).</p>
 </div>
 <div class="section level2">
-<h2 id="which-bias-correction-sensitivity-of-the-data-design">9. Which bias correction? Sensitivity of the data design<a class="anchor" aria-label="anchor" href="#which-bias-correction-sensitivity-of-the-data-design"></a>
+<h2 id="which-bias-correction-sensitivity-of-the-data-design">10. Which bias correction? Sensitivity of the data design<a class="anchor" aria-label="anchor" href="#which-bias-correction-sensitivity-of-the-data-design"></a>
 </h2>
 <p>First, how aggregated are the records, and is it the species or the
 recording? <code><a href="../reference/sampling_aggregation.html">sampling_aggregation()</a></code> measures Morisita’s index
@@ -537,7 +537,7 @@ than recording, as in a fragmented distribution:</p>
 <img src="../reference/figures/sampling_aggregation.png" alt="Morisita index of the records across grains, relative to random points"><div class="figcaption">Morisita index of the records across grains,
 relative to random points</div>
 </div>
-<p>Sections 6 to 8 offer several corrections of sampling bias, and none
+<p>Sections 7 to 9 offer several corrections of sampling bias, and none
 can be chosen from first principles: there is no optimal spatial
 filtering distance (Lamboley &amp; Fourcade 2024, <em>Journal of
 Biogeography</em> 51, 1783-1794), thinned records often did no better

@@ -206,6 +206,9 @@ th
 #>   area mapped as suitable). maxSSS and maxTSS are the same criterion; p10 is
 #>   about a fixed sensitivity of 0.90; MCC and F depend on the number of
 #>   absence/background points.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the threshold
+#> rule. The others are listed in ?sensitivity_analyses.
 plot_thresholds(th)
 
 
@@ -292,4 +295,7 @@ thresholds(tab, rules = c("maxSSS", "p10", "mutation_point"))
 #>   area mapped as suitable). maxSSS and maxTSS are the same criterion; p10 is
 #>   about a fixed sensitivity of 0.90; MCC and F depend on the number of
 #>   absence/background points.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the threshold
+#> rule. The others are listed in ?sensitivity_analyses.
 ```

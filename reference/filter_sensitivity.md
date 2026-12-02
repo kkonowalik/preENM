@@ -50,7 +50,10 @@ filter_sensitivity(
 
 ## Value
 
-A data.frame with `threshold`, `removed` and one column per group.
+A data.frame (class `filter_sensitivity`) with `threshold`, `removed`
+and one column per group; printing it leads with the range of records
+removed across the thresholds, out of the records not removed by other
+tests.
 
 ## Details
 
@@ -77,8 +80,16 @@ res <- filter_occurrences(occ, filter_settings(cc_tests = "zeros"),
                            verbose = FALSE)
 res$data$built_pct <- res$data$built     # normally added by a built layer
 filter_sensitivity(res, "built_pct", c(1, 5, 10))
-#>   threshold removed
-#> 1         1       0
-#> 2         5       0
-#> 3        10       0
+#> Records removed by `built_pct` under 3 thresholds
+#> 
+#> IN SHORT
+#> - Every record was removed by other tests: there is nothing to judge.
+#> 
+#>  threshold removed
+#>          1       0
+#>          5       0
+#>         10       0
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the filter
+#> threshold. The others are listed in ?sensitivity_analyses.
 ```

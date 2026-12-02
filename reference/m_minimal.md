@@ -165,6 +165,9 @@ mm
 #> value; ks_largest = the same against the largest extent. Stable = ks_step
 #> below the critical value for 2 consecutive steps; the minimal extent is the
 #> one before the first stable step.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the extent of
+#> M. The others are listed in ?sensitivity_analyses.
 plot(mm)
 
 # }

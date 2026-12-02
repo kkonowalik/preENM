@@ -364,7 +364,7 @@ Dominant source of variance and the pooled shares
 Fitting one model per replicate of
 [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md)
 ([section
-5](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop)
+6](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop)
 above) gives predictions that differ only in where the records were
 placed.
 [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md)
@@ -397,7 +397,7 @@ prediction (Tessarolo et al. 2021, *Ecography* 44, 1743-1755).
 turns a recording-effort raster (e.g. from
 [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md),
 [section
-8](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort))
+9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort))
 into an ignorance score from 0 (well recorded) to 1 (nothing recorded),
 and annotates a suitability raster with it:
 

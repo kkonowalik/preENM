@@ -277,4 +277,7 @@ rm
 #> patch. IUCN (2012) criterion B: EOO < 100 / 5000 / 20000 km2 and AOO < 10 /
 #> 500 / 2000 km2 (CR / EN / VU), locations 1 / <= 5 / <= 10; a threshold met is
 #> not a listing, which also needs conditions (a)-(c) and evidence on threats.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the threshold
+#> rule. The others are listed in ?sensitivity_analyses.
 ```

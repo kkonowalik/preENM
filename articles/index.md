@@ -4,8 +4,8 @@
 
 - [Records and the accessible
   area](https://kkonowalik.github.io/preENM/articles/records-and-m.md):
-- [Predictors: climate, terrain and
-  soil](https://kkonowalik.github.io/preENM/articles/predictors.md):
+- [Predictors and their
+  selection](https://kkonowalik.github.io/preENM/articles/predictors.md):
 - [Imprecise records and sampling
   bias](https://kkonowalik.github.io/preENM/articles/sampling-bias.md):
 - [Checking the

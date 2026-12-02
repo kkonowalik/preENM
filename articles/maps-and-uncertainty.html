@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -540,7 +540,7 @@ with the share of climate models (Wilson et al. 2024).</li>
 </h3>
 <p>Fitting one model per replicate of <code><a href="../reference/jitter_uncertainty.html">jitter_uncertainty()</a></code>
 (<a href="sampling-bias.html#imprecise-records-keep-propagate-or-drop">section
-5</a> above) gives predictions that differ only in where the records
+6</a> above) gives predictions that differ only in where the records
 were placed. <code><a href="../reference/coordinate_spread.html">coordinate_spread()</a></code> returns their per-cell
 mean, standard deviation and coefficient of variation, computed as the
 disagreement layer of <code><a href="../reference/ensemble_models.html">ensemble_models()</a></code>, so the two are
@@ -566,7 +566,7 @@ extrapolation. Maps of biogeographical ignorance show this next to the
 prediction (Tessarolo et al. 2021, <em>Ecography</em> 44, 1743-1755).
 <code><a href="../reference/ignorance_map.html">ignorance_map()</a></code> turns a recording-effort raster (e.g. from
 <code><a href="../reference/gbif_effort_rasters.html">gbif_effort_rasters()</a></code>, <a href="sampling-bias.html#background-strategies-and-recording-effort">section
-8</a>) into an ignorance score from 0 (well recorded) to 1 (nothing
+9</a>) into an ignorance score from 0 (well recorded) to 1 (nothing
 recorded), and annotates a suitability raster with it:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gbif_effort_rasters.html">gbif_effort_rasters</a></span><span class="op">(</span><span class="st">"effort_table.csv"</span>, <span class="va">extent</span><span class="op">)</span></span>

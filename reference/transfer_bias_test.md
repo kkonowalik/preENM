@@ -274,4 +274,8 @@ tb
 #> SES: distance from the random-point models in their SDs. design share: part of
 #> the change that random points reproduce (1 = all of it).
 #> Fewer than 99 null models: the intervals are rough.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the study
+#> design rather than the records. The others are listed in
+#> ?sensitivity_analyses.
 ```

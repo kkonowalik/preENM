@@ -77,6 +77,13 @@ Data preparation:
   how much two or more climate products disagree at the records and
   across M, before choosing one.
 
+- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md),
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md),
+  [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md),
+  [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md):
+  predictor sets uncorrelated in every period, scenario and region,
+  ranked.
+
 - [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md):
   coordinate uncertainty judged by how much the predictors vary within
   it (keep, propagate or drop).
@@ -112,13 +119,6 @@ Data preparation:
 - [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md),
   [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md):
   enough records, and from the period of the climate data?
-
-- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md),
-  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md),
-  [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md),
-  [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md):
-  predictor sets uncorrelated in every period, scenario and region,
-  ranked.
 
 - [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md),
   [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md),

@@ -290,6 +290,10 @@ res
 #>  -0.162 0.820  0.978            3     0.05    0.116
 #>  -0.604 0.587  0.830            4     0.00    0.739
 #>  -0.261 0.033 -0.263            4     0.00    0.896
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the
+#> evaluation points behind the ranking of models. The others are listed in
+#> ?sensitivity_analyses.
 plot_pareto(res)
 
 

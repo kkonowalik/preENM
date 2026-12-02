@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,7 +21,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -347,7 +347,7 @@
       </dl></div><div class="section level2">
       <h2 id="predictors">Predictors<a class="anchor" aria-label="anchor" href="#predictors"></a></h2>
 
-      <div class="section-desc"><p>Climate indices, climate products, terrain and soil</p></div>
+      <div class="section-desc"><p>Climate indices, climate products, terrain and soil, and the selection of predictors across periods and regions</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -360,6 +360,13 @@
 
         </dt>
         <dd>Past climate from present climate and a climate-model anomaly</dd>
+
+        <dt>
+
+          <code><a href="best_sets.html">best_sets()</a></code>
+
+        </dt>
+        <dd>The best variable sets of a selection</dd>
 
         <dt>
 
@@ -388,6 +395,13 @@
 
         </dt>
         <dd>Compare climate products at the records and across M</dd>
+
+        <dt>
+
+          <code><a href="correlation_by_region.html">correlation_by_region()</a></code>
+
+        </dt>
+        <dd>Correlation of the variables inside every region</dd>
 
         <dt>
 
@@ -426,6 +440,48 @@
 
         <dt>
 
+          <code><a href="plot_correlation.html">plot_correlation()</a></code>
+
+        </dt>
+        <dd>Heatmap of the correlations between variables</dd>
+
+        <dt>
+
+          <code><a href="plot_variable_sets.html">plot_variable_sets()</a></code>
+
+        </dt>
+        <dd>Plot the scored variable sets</dd>
+
+        <dt>
+
+          <code><a href="plot_variable_tree.html">plot_variable_tree()</a></code>
+
+        </dt>
+        <dd>Dendrogram of the variables, with the best sets below it</dd>
+
+        <dt>
+
+          <code><a href="recommend_sets.html">recommend_sets()</a></code>
+
+        </dt>
+        <dd>The outcome of a variable selection in plain words</dd>
+
+        <dt>
+
+          <code><a href="sample_environment.html">sample_environment()</a></code>
+
+        </dt>
+        <dd>Sample environmental values across periods, scenarios and regions</dd>
+
+        <dt>
+
+          <code><a href="select_variables.html">select_variables()</a></code>
+
+        </dt>
+        <dd>Search all variable sets that pass collinearity limits in every period and region</dd>
+
+        <dt>
+
           <code><a href="topo_indices.html">topo_indices()</a></code>
 
         </dt>
@@ -458,6 +514,13 @@
 
         </dt>
         <dd>Write a comparison of climate products to CSV files</dd>
+
+        <dt>
+
+          <code><a href="write_variable_selection.html">write_variable_selection()</a></code>
+
+        </dt>
+        <dd>Write a variable selection to files</dd>
       </dl></div><div class="section level2">
       <h2 id="imprecise-records-and-sampling-bias">Imprecise records and sampling bias<a class="anchor" aria-label="anchor" href="#imprecise-records-and-sampling-bias"></a></h2>
 
@@ -666,7 +729,7 @@
       </dl></div><div class="section level2">
       <h2 id="checking-the-design">Checking the design<a class="anchor" aria-label="anchor" href="#checking-the-design"></a></h2>
 
-      <div class="section-desc"><p>Niche truncation, predictor selection, grain, extrapolation, final checks</p></div>
+      <div class="section-desc"><p>Niche truncation, predictors against random variables, grain, extrapolation, final checks</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -679,13 +742,6 @@
 
         </dt>
         <dd>One report of the diagnostics of the data before modelling</dd>
-
-        <dt>
-
-          <code><a href="best_sets.html">best_sets()</a></code>
-
-        </dt>
-        <dd>The best variable sets of a selection</dd>
 
         <dt>
 
@@ -714,13 +770,6 @@
 
         </dt>
         <dd>Coordinate layers to fit together with the predictors</dd>
-
-        <dt>
-
-          <code><a href="correlation_by_region.html">correlation_by_region()</a></code>
-
-        </dt>
-        <dd>Correlation of the variables inside every region</dd>
 
         <dt>
 
@@ -773,13 +822,6 @@
 
         <dt>
 
-          <code><a href="plot_correlation.html">plot_correlation()</a></code>
-
-        </dt>
-        <dd>Heatmap of the correlations between variables</dd>
-
-        <dt>
-
           <code><a href="plot_grain_sensitivity.html">plot_grain_sensitivity()</a></code>
 
         </dt>
@@ -808,45 +850,10 @@
 
         <dt>
 
-          <code><a href="plot_variable_sets.html">plot_variable_sets()</a></code>
-
-        </dt>
-        <dd>Plot the scored variable sets</dd>
-
-        <dt>
-
-          <code><a href="plot_variable_tree.html">plot_variable_tree()</a></code>
-
-        </dt>
-        <dd>Dendrogram of the variables, with the best sets below it</dd>
-
-        <dt>
-
           <code><a href="random_variables.html">random_variables()</a></code>
 
         </dt>
         <dd>Random variables with the values and the spatial structure of real ones</dd>
-
-        <dt>
-
-          <code><a href="recommend_sets.html">recommend_sets()</a></code>
-
-        </dt>
-        <dd>The outcome of a variable selection in plain words</dd>
-
-        <dt>
-
-          <code><a href="sample_environment.html">sample_environment()</a></code>
-
-        </dt>
-        <dd>Sample environmental values across periods, scenarios and regions</dd>
-
-        <dt>
-
-          <code><a href="select_variables.html">select_variables()</a></code>
-
-        </dt>
-        <dd>Search all variable sets that pass collinearity limits in every period and region</dd>
 
         <dt>
 
@@ -889,13 +896,6 @@
 
         </dt>
         <dd>Write the parent and child datasets of a nested design</dd>
-
-        <dt>
-
-          <code><a href="write_variable_selection.html">write_variable_selection()</a></code>
-
-        </dt>
-        <dd>Write a variable selection to files</dd>
       </dl></div><div class="section level2">
       <h2 id="evaluating-and-selecting-models">Evaluating and selecting models<a class="anchor" aria-label="anchor" href="#evaluating-and-selecting-models"></a></h2>
 

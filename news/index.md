@@ -1,5 +1,29 @@
 # Changelog
 
+## preENM 2.56.0
+
+- Manual: selecting predictor variables across periods and regions is
+  now section 5, at the end of the article on predictors (“Predictors
+  and their selection”), right after the predictors are made; it was
+  section 11 under “Checking the design”. Sections 5 to 10 became 6 to
+  11; sections 12 to 28 keep their numbers. The selection functions
+  moved to the “Predictors” group of the function reference.
+- The sensitivity analyses were reviewed. Three were missing from the
+  table: the extent of M
+  ([`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)),
+  the margin that defines the edge of M
+  (`niche_truncation(edge_check = )`) and the evaluation points behind
+  the ranking of models (`evaluate_models(n_boot = )`). A new paragraph
+  says how to judge choices that only fitted models can judge, such as
+  the predictor set and model settings.
+- Every function in the table now ends its printout by naming the choice
+  it tests, when it was run under alternatives (several rules, replicate
+  runs, a bootstrap, several margins); a single run does not claim to be
+  a sensitivity analysis.
+  [`filter_sensitivity()`](https://kkonowalik.github.io/preENM/reference/filter_sensitivity.md)
+  has a print method that leads with the range of records removed (still
+  a data.frame).
+
 ## preENM 2.55.1
 
 - R.utils is in Suggests: biomod2 needs it to format the data, so the

@@ -95,10 +95,13 @@ Delimiting M and cutting rasters to it
 
 ## Predictors
 
-Climate indices, climate products, terrain and soil
+Climate indices, climate products, terrain and soil, and the selection
+of predictors across periods and regions
 
 - [`anomaly_climate()`](https://kkonowalik.github.io/preENM/reference/anomaly_climate.md)
   : Past climate from present climate and a climate-model anomaly
+- [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md)
+  : The best variable sets of a selection
 - [`chelsa_monthly_urls()`](https://kkonowalik.github.io/preENM/reference/chelsa_monthly_urls.md)
   : URLs of CHELSA V2.1 monthly climatologies
 - [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md)
@@ -107,6 +110,8 @@ Climate indices, climate products, terrain and soil
   : Derived climate variables from monthly climatologies
 - [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md)
   : Compare climate products at the records and across M
+- [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md)
+  : Correlation of the variables inside every region
 - [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md)
   : Download CHELSA V2.1 monthly climatologies, optionally for a region
   only
@@ -119,6 +124,19 @@ Climate indices, climate products, terrain and soil
   : Find the 12 monthly files of a variable
 - [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md)
   : Plot a comparison of climate products
+- [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md)
+  : Heatmap of the correlations between variables
+- [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md)
+  : Plot the scored variable sets
+- [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md)
+  : Dendrogram of the variables, with the best sets below it
+- [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md)
+  : The outcome of a variable selection in plain words
+- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
+  : Sample environmental values across periods, scenarios and regions
+- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  : Search all variable sets that pass collinearity limits in every
+  period and region
 - [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md)
   : Terrain indices from an elevation raster
 - [`trace21k_id()`](https://kkonowalik.github.io/preENM/reference/trace21k_id.md)
@@ -129,6 +147,8 @@ Climate indices, climate products, terrain and soil
   : URLs of CHELSA-TraCE21k files
 - [`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md)
   : Write a comparison of climate products to CSV files
+- [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
+  : Write a variable selection to files
 
 ## Imprecise records and sampling bias
 
@@ -199,13 +219,11 @@ Coordinate uncertainty, thinning, background and effort
 
 ## Checking the design
 
-Niche truncation, predictor selection, grain, extrapolation, final
-checks
+Niche truncation, predictors against random variables, grain,
+extrapolation, final checks
 
 - [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md)
   : One report of the diagnostics of the data before modelling
-- [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md)
-  : The best variable sets of a selection
 - [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md)
   : Are there enough records?
 - [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md)
@@ -216,8 +234,6 @@ checks
   models?
 - [`coordinate_layers()`](https://kkonowalik.github.io/preENM/reference/coordinate_layers.md)
   : Coordinate layers to fit together with the predictors
-- [`correlation_by_region()`](https://kkonowalik.github.io/preENM/reference/correlation_by_region.md)
-  : Correlation of the variables inside every region
 - [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md)
   : How much does the available environment change between two periods?
 - [`export_integrated()`](https://kkonowalik.github.io/preENM/reference/export_integrated.md)
@@ -233,8 +249,6 @@ checks
   : How much of a species' niche does a region contain?
 - [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
   : Is the niche truncated by the calibration area?
-- [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md)
-  : Heatmap of the correlations between variables
 - [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md)
   : Plot how the modelling design changes with grain
 - [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md)
@@ -243,20 +257,9 @@ checks
   : Plot of a niche truncation report
 - [`plot_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/plot_truncation_remedy.md)
   : Map the remedies for a truncated niche
-- [`plot_variable_sets()`](https://kkonowalik.github.io/preENM/reference/plot_variable_sets.md)
-  : Plot the scored variable sets
-- [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md)
-  : Dendrogram of the variables, with the best sets below it
 - [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md)
   : Random variables with the values and the spatial structure of real
   ones
-- [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md)
-  : The outcome of a variable selection in plain words
-- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
-  : Sample environmental values across periods, scenarios and regions
-- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
-  : Search all variable sets that pass collinearity limits in every
-  period and region
 - [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md)
   : What to do about a niche truncated by the calibration area
 - [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md)
@@ -269,8 +272,6 @@ checks
   : Write the datasets for integrated SDMs to files
 - [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md)
   : Write the parent and child datasets of a nested design
-- [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)
-  : Write a variable selection to files
 
 ## Evaluating and selecting models
 

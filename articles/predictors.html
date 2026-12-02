@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Predictors: climate, terrain and soil • preENM</title>
+<title>Predictors and their selection • preENM</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Predictors: climate, terrain and soil">
+<meta property="og:title" content="Predictors and their selection">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -86,7 +86,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Predictors: climate, terrain and soil</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Predictors and their selection</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/main/vignettes/articles/predictors.Rmd" class="external-link"><code>vignettes/articles/predictors.Rmd</code></a></small>
@@ -96,7 +96,8 @@
     
     
 <p>Climate indices from monthly data, composite bioclimatic variables,
-comparing climate products, terrain and soil layers.</p>
+comparing climate products, terrain and soil layers, and selecting
+predictor sets that stay uncorrelated across periods and regions.</p>
 <div class="section level2">
 <h2 id="predictors-climate-terrain-and-soil">4. Predictors: climate, terrain and soil<a class="anchor" aria-label="anchor" href="#predictors-climate-terrain-and-soil"></a>
 </h2>
@@ -105,8 +106,8 @@ monthly climatologies (4.1 to 4.3), terrain indices from an elevation
 model (4.4) and soil layers from SoilGrids (4.5). All are listed, with
 their meanings, units and sources, by
 <code>climate_index_names(table = TRUE)</code>, and enter variable
-selection (<a href="design-checks.html#selecting-predictor-variables-across-periods-and-regions">section
-11</a>) like any other layer.</p>
+selection (<a href="#selecting-predictor-variables-across-periods-and-regions">section
+5</a> below) like any other layer.</p>
 <div class="section level3">
 <h3 id="climate-indices-from-monthly-data">4.1 Climate indices from monthly data<a class="anchor" aria-label="anchor" href="#climate-indices-from-monthly-data"></a>
 </h3>
@@ -816,6 +817,201 @@ keeping alongside it. If the server cannot be reached, the function
 stops with an explanation; layers already downloaded are kept, and an
 interrupted run continues where it stopped.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="selecting-predictor-variables-across-periods-and-regions">5. Selecting predictor variables across periods and regions<a class="anchor" aria-label="anchor" href="#selecting-predictor-variables-across-periods-and-regions"></a>
+</h2>
+<p>Collinearity between predictors can change through time. A set that
+is uncorrelated today may be collinear at the Last Glacial Maximum or in
+2070, or inside a mountain range, and a model projected there then rests
+on unstable relationships. <code><a href="../reference/select_variables.html">select_variables()</a></code> therefore
+searches <strong>every</strong> subset of the candidate variables. It
+keeps the sets uncorrelated in all periods (or scenarios) and regions,
+scores them on transferability, and returns a <strong>ranked list of
+sets</strong> for you to choose from on ecological grounds, instead of
+one automatic answer.</p>
+<ol style="list-style-type: decimal">
+<li>
+<code><a href="../reference/sample_environment.html">sample_environment()</a></code> draws area-proportional random
+cells from each data set (e.g. present, LGM, future scenarios), plus
+cells common to all. It can add anomaly (“delta”) data sets at those
+cells, and assigns cells to regions (polygons such as mountain ranges,
+or a grid of tiles).</li>
+<li>
+<strong>Screen:</strong> a set passes when every pair has |Spearman
+rho| &lt; 0.8 and the rank-based VIF is at most 5 in every data set.
+Inside regions the limits are softer (0.85 and 10). Optionally, every
+set must contain at least one variable of each group, e.g. one
+temperature and one moisture variable. Only sets whose pairs are all
+compatible are enumerated (as cliques of the graph of compatible pairs),
+so the search stays exhaustive and fast with many candidates, as long as
+the limits rule out most pairs.</li>
+<li>
+<strong>Scores:</strong>
+<ul>
+<li>
+<code>novelty</code>: the share of cells of the target period
+outside present conditions (MESS &lt; 0);</li>
+<li>
+<code>gradient_min</code>: whether each variable keeps its spatial
+pattern between periods;</li>
+<li>
+<code>agreement_min</code>: the agreement of two data sources for
+the same period;</li>
+<li>
+<code>worst_vif</code> and <code>regional_vif</code>.</li>
+</ul>
+</li>
+<li>
+<strong>Ranking:</strong> within each set size, the Pareto front and
+a transparent mean rank. There is no hand-made total score.</li>
+</ol>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio01"</span>, <span class="st">"bio04"</span>, <span class="st">"bio05"</span>, <span class="st">"bio06"</span>, <span class="st">"bio07"</span>, <span class="st">"bio10"</span>, <span class="st">"bio11"</span>,</span>
+<span>          <span class="st">"bio12"</span>, <span class="st">"bio13"</span>, <span class="st">"bio14"</span>, <span class="st">"bio15"</span>, <span class="st">"bio16"</span>, <span class="st">"bio17"</span><span class="op">)</span></span>
+<span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="st">"regions.gpkg"</span><span class="op">)</span>     <span class="co"># polygons, e.g. mountain ranges;</span></span>
+<span>                                           <span class="co"># or tiles: list(x = c(-30, 20, 70), y = c(35, 60, 85))</span></span>
+<span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>,         <span class="co"># folders, files or SpatRasters;</span></span>
+<span>       YDS     <span class="op">=</span> <span class="st">"M_area_12ka"</span>,            <span class="co"># layers are matched by name,</span></span>
+<span>       LGM     <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,           <span class="co"># e.g. ..._bio01_... -&gt; bio01</span></span>
+<span>  vars <span class="op">=</span> <span class="va">vars</span>, regions <span class="op">=</span> <span class="va">regions</span>, n <span class="op">=</span> <span class="fl">1e5</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  fix_scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># same scale in all data sets (e.g. a layer stored x 10 in one of them)</span></span>
+<span></span>
+<span><span class="va">vs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_variables.html">select_variables</a></span><span class="op">(</span></span>
+<span>  <span class="va">es</span>, sizes <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>,</span>
+<span>  targets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"YDS"</span>, <span class="st">"LGM"</span><span class="op">)</span>,                     <span class="co"># periods scored for novelty</span></span>
+<span>  require_one_of <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    temperature <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio01"</span>, <span class="st">"bio05"</span>, <span class="st">"bio06"</span>, <span class="st">"bio10"</span>, <span class="st">"bio11"</span><span class="op">)</span>,</span>
+<span>    moisture    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio12"</span>, <span class="st">"bio13"</span>, <span class="st">"bio14"</span>, <span class="st">"bio16"</span>, <span class="st">"bio17"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  reference_sets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>first_choice <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio04"</span>, <span class="st">"bio05"</span>, <span class="st">"bio06"</span>,</span>
+<span>                                         <span class="st">"bio14"</span>, <span class="st">"bio15"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vs</span>                               <span class="co"># best sets, a summary in words, then the details</span></span>
+<span><span class="fu"><a href="../reference/best_sets.html">best_sets</a></span><span class="op">(</span><span class="va">vs</span>, n <span class="op">=</span> <span class="fl">10</span>, size <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>  <span class="co"># ranked sets of one size with their scores</span></span>
+<span><span class="fu"><a href="../reference/recommend_sets.html">recommend_sets</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>               <span class="co"># the summary alone</span></span>
+<span><span class="va">vs</span><span class="op">$</span><span class="va">frequency</span>                     <span class="co"># how often each variable is in good sets</span></span>
+<span><span class="va">vs</span><span class="op">$</span><span class="va">pairs</span>                         <span class="co"># each pair: rho per data set, driver, ...</span></span>
+<span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>           <span class="co"># score card of the best sets</span></span>
+<span><span class="fu"><a href="../reference/plot_variable_tree.html">plot_variable_tree</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>           <span class="co"># tree of the variables with the best sets below</span></span>
+<span></span>
+<span><span class="co"># save the results</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="fu"><a href="../reference/best_sets.html">best_sets</a></span><span class="op">(</span><span class="va">vs</span>, n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>, <span class="st">"best_variable_sets.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/write_variable_selection.html">write_variable_selection</a></span><span class="op">(</span><span class="va">vs</span>, <span class="st">"correlation"</span>, <span class="st">"species"</span><span class="op">)</span>   <span class="co"># all tables and figures</span></span></code></pre></div>
+<p>Printing <code>vs</code> shows the result in the order you need it:
+the <strong>best sets</strong> of every size, then <strong>in
+short</strong> a few sentences (the suggested set and how good it is,
+close alternatives, the sizes for which nothing passes and why,
+variables that the good sets share or that never pass, correlations that
+change between periods, what the regional screen excluded), then the
+details. The suggested set is the best-ranked one of the largest size
+that passes; treat it as a starting point and choose among the top sets
+on ecological grounds. If no set of a size passes,
+<code>best_sets(vs, size = 4)</code> returns no rows and says at which
+filter they were lost, e.g. that every combination of four variables
+contains a collinear pair.</p>
+<div class="float">
+<img src="../reference/figures/variable_sets.png" alt="Score card of the best sets"><div class="figcaption">Score card of the best sets</div>
+</div>
+<p>In the score card each row is a set and each column a score, and
+<code>*</code> marks the Pareto front. The shading compares the passing
+sets of one size: darker = better, i.e. the <strong>lowest</strong>
+value in columns marked “lower is better” (novelty, VIF, correlations)
+and the <strong>highest</strong> in columns marked “higher is better”.
+Choose what it shows and save it:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, sizes <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>       <span class="co"># sizes 2 and 3, 4 sets each</span></span>
+<span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, sizes <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>     <span class="co"># every passing set of size 3</span></span>
+<span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, file <span class="op">=</span> <span class="st">"variable_sets.pdf"</span><span class="op">)</span>   <span class="co"># or .png, .svg</span></span>
+<span><span class="fu"><a href="../reference/write_variable_selection.html">write_variable_selection</a></span><span class="op">(</span><span class="va">vs</span>, <span class="st">"out"</span>, format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"png"</span>, <span class="st">"pdf"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><code>plot_variable_sets(vs, type = "scatter")</code> shows all
+passing sets on two scores instead.</p>
+<div class="float">
+<img src="../reference/figures/variable_tree.png" alt="Union tree with the best sets"><div class="figcaption">Union tree with the best sets</div>
+</div>
+<p>In the tree, variables joined below the dashed line are collinear in
+at least one data set; these clusters are shaded alternately. Each row
+below the tree is one set (its size and rank on the left) and the dots
+mark its variables, so you can see that a set takes one variable from a
+cluster and which variables are interchangeable. The first row is in
+blue and its variables are in bold. Show your own choice next to the
+best set with
+<code>plot_variable_tree(vs, c(best = best_sets(vs)$set[1], mine = "bio05 bio15 bio17"))</code>.</p>
+<p><strong>Regions.</strong> Each region of each data set is reported on
+its own line, so you can see where a correlation comes from:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/correlation_by_region.html">correlation_by_region</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>        <span class="co"># all candidate variables</span></span>
+<span><span class="co">#&gt;  data_set      region cells screened max_abs_rho          pair pairs_above max_vif passes</span></span>
+<span><span class="co">#&gt;   present        Alps 12350     TRUE       0.991 bio05 ~ bio10          21   310.2  FALSE</span></span>
+<span><span class="co">#&gt;   present Carpathians  8120     TRUE       0.987 bio01 ~ bio10          19   270.8  FALSE</span></span>
+<span><span class="co">#&gt;       LGM        Alps 11980     TRUE       0.994 bio12 ~ bio16          24   402.5  FALSE</span></span>
+<span><span class="co">#&gt;   ...</span></span>
+<span><span class="fu"><a href="../reference/correlation_by_region.html">correlation_by_region</a></span><span class="op">(</span><span class="va">vs</span>, <span class="fu"><a href="../reference/best_sets.html">best_sets</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span><span class="op">$</span><span class="va">set</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>   <span class="co"># the set you chose</span></span>
+<span><span class="co">#&gt;  data_set      region cells screened max_abs_rho          pair pairs_above max_vif passes</span></span>
+<span><span class="co">#&gt;   present        Alps 12350     TRUE       0.612 bio04 ~ bio15           0    2.31   TRUE</span></span>
+<span><span class="co">#&gt;   present Carpathians  8120     TRUE       0.701 bio06 ~ bio14           0    2.87   TRUE</span></span>
+<span><span class="co">#&gt;       LGM        Alps 11980     TRUE       0.823 bio05 ~ bio14           0    4.90   TRUE</span></span>
+<span><span class="co">#&gt;   ...</span></span></code></pre></div>
+<p>(The numbers are illustrative.) The first table shows the whole pool,
+where nearly every region holds collinear pairs; the second shows a set,
+with <code>passes</code> for the regional limits.
+<code><a href="../reference/best_sets.html">best_sets()</a></code> gives for every set its largest regional
+correlation (<code>regional_maxr</code>) and the region where it occurs
+(<code>worst_region</code>), and <code>vs$pairs</code> the same for
+every pair (<code>max_abs_regional</code>,
+<code>regional_driver</code>). Regions with fewer than
+<code>min_region_n</code> sampled cells are listed with
+<code>screened = FALSE</code> and not used; draw more cells
+(<code>n</code>) or lower the limit to include them.</p>
+<p><strong>Ice and sea in past periods.</strong> Palaeoclimate layers
+usually have values under the ice sheets and over what was sea. Those
+cells are sampled like any other, and a region that was glaciated is
+screened as if it were land, which can exclude good sets for no reason.
+Leave such cells out per data set with <code>exclude</code> (polygons or
+a raster) or restrict a data set with <code>keep</code>, or leave a
+region out of the screen for one period:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>, YDS <span class="op">=</span> <span class="st">"M_area_12ka"</span>, LGM <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,</span>
+<span>  vars <span class="op">=</span> <span class="va">vars</span>, regions <span class="op">=</span> <span class="va">regions</span>, n <span class="op">=</span> <span class="fl">1e5</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>YDS <span class="op">=</span> <span class="st">"ice_12ka.gpkg"</span>,       <span class="co"># e.g. DATED-1 ice extents (Hughes et al. 2016),</span></span>
+<span>                 LGM <span class="op">=</span> <span class="st">"ice_21ka.gpkg"</span><span class="op">)</span>,      <span class="co"># or a glacier raster such as TraCE21k glz</span></span>
+<span>  keep    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>LGM <span class="op">=</span> <span class="st">"land_21ka.tif"</span><span class="op">)</span><span class="op">)</span>      <span class="co"># optional: the land of that period</span></span>
+<span></span>
+<span><span class="va">vs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_variables.html">select_variables</a></span><span class="op">(</span><span class="va">es</span>, sizes <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>,</span>
+<span>                       skip_regions <span class="op">=</span> <span class="st">"LGM | Scandes"</span><span class="op">)</span>   <span class="co"># or skip one region in one period</span></span></code></pre></div>
+<p>A raster mask takes every cell with a value other than
+<code>NA</code> and 0, so look at the layer first. Nothing is downloaded
+automatically: ice reconstructions differ between regions and authors,
+and the choice is yours. Without a mask, data sets whose names or files
+look like past periods (<code>LGM</code>, <code>21ka</code>, TraCE21k
+time ids, …) give a warning; if your layers are already cut to the land
+of each period, switch it off with
+<code>options(preENM.past_warning = FALSE)</code>. The summary also
+names the regions in which pairs are excluded only by the regional
+screen, which is where to look first.</p>
+<p><strong>Two sources for one period, and anomalies.</strong> If you
+have the calibration period from two sources (e.g. an observation-based
+climatology and the present-day step of the palaeoclimate model), add
+both and name them in <code>agreement</code>: variables on which the
+sources disagree are scored down. <code>anomalies</code> builds “delta”
+data sets at the sampled cells, the high-resolution present plus the
+model’s change:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>, model_present <span class="op">=</span> <span class="st">"M_area_0ka"</span>,</span>
+<span>       LGM <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,</span>
+<span>  vars <span class="op">=</span> <span class="va">vars</span>, n <span class="op">=</span> <span class="fl">1e5</span>, seed <span class="op">=</span> <span class="fl">1</span>, fix_scale <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  anomalies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>LGM_delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>current <span class="op">=</span> <span class="st">"present"</span>, past <span class="op">=</span> <span class="st">"LGM"</span>,</span>
+<span>                                 model_present <span class="op">=</span> <span class="st">"model_present"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  ratio_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio12"</span>, <span class="st">"bio13"</span>, <span class="st">"bio14"</span>, <span class="st">"bio16"</span>, <span class="st">"bio17"</span><span class="op">)</span><span class="op">)</span>  <span class="co"># change as a ratio</span></span>
+<span><span class="va">vs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_variables.html">select_variables</a></span><span class="op">(</span><span class="va">es</span>, sizes <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>, targets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"LGM"</span>, <span class="st">"LGM_delta"</span><span class="op">)</span>,</span>
+<span>                       agreement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"present"</span>, <span class="st">"model_present"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For future climate, use the scenarios as data sets, e.g.
+<code>list(present = ..., ssp126_2070 = ..., ssp585_2070 = ...)</code>.
+Every scenario then enters the screen, and <code>novelty</code> reports
+the worst one.</p>
+<p>The figures above use simulated climate (thirteen layers in five
+groups of collinear variables, three periods, six regions).</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

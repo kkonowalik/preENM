@@ -195,5 +195,8 @@ tr
 #>  risk_high
 #>       TRUE
 #>      FALSE
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the margin
+#> that defines the edge of M. The others are listed in ?sensitivity_analyses.
 plot_niche_truncation(tr)
 ```

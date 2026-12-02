@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -204,6 +204,9 @@ for sampling bias).</p>
 <span><span class="co">#&gt;  truncated_low truncated_high</span></span>
 <span><span class="co">#&gt;          FALSE          FALSE</span></span>
 <span><span class="co">#&gt;          FALSE          FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; A preENM sensitivity analysis: how much the result depends on the margin</span></span>
+<span><span class="co">#&gt; that defines the edge of M. The others are listed in ?sensitivity_analyses.</span></span>
 <span><span class="fu"><a href="../reference/plot_niche_truncation.html">plot_niche_truncation</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span></span></code></pre></div>
 <p><img src="preENM_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="672"></p>
 </div>
@@ -301,6 +304,9 @@ under several threshold rules:</p>
 <span><span class="co">#&gt; patch. IUCN (2012) criterion B: EOO &lt; 100 / 5000 / 20000 km2 and AOO &lt; 10 /</span></span>
 <span><span class="co">#&gt; 500 / 2000 km2 (CR / EN / VU), locations 1 / &lt;= 5 / &lt;= 10; a threshold met is</span></span>
 <span><span class="co">#&gt; not a listing, which also needs conditions (a)-(c) and evidence on threats.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; A preENM sensitivity analysis: how much the result depends on the threshold</span></span>
+<span><span class="co">#&gt; rule. The others are listed in ?sensitivity_analyses.</span></span>
 <span><span class="fu"><a href="../reference/plot_range_metrics.html">plot_range_metrics</a></span><span class="op">(</span><span class="va">rm</span><span class="op">)</span></span></code></pre></div>
 <p><img src="preENM_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="672"></p>
 </div>

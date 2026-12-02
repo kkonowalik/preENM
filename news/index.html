@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.55.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,7 +21,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
     <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors: climate, terrain and soil</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
     <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
     <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -59,6 +59,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.56.0" id="preenm-2560">preENM 2.56.0<a class="anchor" aria-label="anchor" href="#preenm-2560"></a></h2>
+<ul><li>Manual: selecting predictor variables across periods and regions is now section 5, at the end of the article on predictors (“Predictors and their selection”), right after the predictors are made; it was section 11 under “Checking the design”. Sections 5 to 10 became 6 to 11; sections 12 to 28 keep their numbers. The selection functions moved to the “Predictors” group of the function reference.</li>
+<li>The sensitivity analyses were reviewed. Three were missing from the table: the extent of M (<code><a href="../reference/m_minimal.html">m_minimal()</a></code>), the margin that defines the edge of M (<code>niche_truncation(edge_check = )</code>) and the evaluation points behind the ranking of models (<code>evaluate_models(n_boot = )</code>). A new paragraph says how to judge choices that only fitted models can judge, such as the predictor set and model settings.</li>
+<li>Every function in the table now ends its printout by naming the choice it tests, when it was run under alternatives (several rules, replicate runs, a bootstrap, several margins); a single run does not claim to be a sensitivity analysis. <code><a href="../reference/filter_sensitivity.html">filter_sensitivity()</a></code> has a print method that leads with the range of records removed (still a data.frame).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.55.1" id="preenm-2551">preENM 2.55.1<a class="anchor" aria-label="anchor" href="#preenm-2551"></a></h2>
 <ul><li>R.utils is in Suggests: biomod2 needs it to format the data, so the example of <code><a href="../reference/to_biomod2.html">to_biomod2()</a></code> and its test with biomod2 check for it and are skipped without it instead of failing.</li>

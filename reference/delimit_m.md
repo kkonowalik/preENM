@@ -350,6 +350,26 @@ patch):
   mean distance can be several times L), so this method is generous for
   well-surveyed ranges and conservative for scattered records.
 
+**Which arguments matter.** Every call uses the records and their
+preparation (`points`, `coords`, `points_crs`, `thin_km`, `group`,
+`priority`, `priority_col`, `extent`, `exclude`, `crs`), the linking
+distance (`link_km`, `link_search`, `link_fallback`, `link2_max_km`,
+`link_mult`, and `effort`, `effort_alpha`, `effort_min_km` to test gaps
+against recording effort) and the finishing steps below. The others
+belong to one method:
+
+|  |  |
+|----|----|
+| Method | Its own arguments |
+| `"delaunay"` | (none beyond L) |
+| `"buffer"` | `buffer_km` |
+| `"cluster_hull"` | `hull_ratio` |
+| `"convex_hull"` | (none beyond L) |
+| `"adaptive"` | `adaptive_mult`, `adaptive_weight`, `adaptive_min_km` |
+| `"simulation"` | `env`, `simulation` |
+| `"regions"` | `regions`, `region_min`, `region_buffer_km` |
+| finishing (all) | `corridors`, `closing_km`, `closing_mode`, `close_km`, `fill_holes`, `add`, `add_sites`, `seal_km`, `land` |
+
 **Steps after the method**, in order: corridors between clusters
 (`corridors = TRUE`: the spanning-tree links between L and L2, buffered
 by r), a closing (buffer out and back in by `closing_km`; fills bays and

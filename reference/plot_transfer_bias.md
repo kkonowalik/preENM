@@ -16,8 +16,8 @@ plot_transfer_bias(
   scope = "area",
   base_size = 11,
   file = NULL,
-  width = 8.5,
-  height = 4.8
+  width = 2550,
+  height = 1440
 )
 ```
 
@@ -49,7 +49,8 @@ plot_transfer_bias(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

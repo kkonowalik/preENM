@@ -10,7 +10,13 @@ beyond 0 or 1 asks the model for conditions M does not contain.
 ## Usage
 
 ``` r
-plot_niche_truncation(x, base_size = 12, file = NULL, width = 9, height = 6)
+plot_niche_truncation(
+  x,
+  base_size = 12,
+  file = NULL,
+  width = 2700,
+  height = 1800
+)
 ```
 
 ## Arguments
@@ -33,7 +39,8 @@ plot_niche_truncation(x, base_size = 12, file = NULL, width = 9, height = 6)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

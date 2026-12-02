@@ -20,8 +20,8 @@ plot_variable_tree(
   n_sets = 2,
   base_size = 11,
   file = NULL,
-  width = 8.5,
-  height = 6.5
+  width = 2550,
+  height = 1950
 )
 ```
 
@@ -57,7 +57,8 @@ plot_variable_tree(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

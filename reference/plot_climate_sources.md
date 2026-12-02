@@ -67,7 +67,8 @@ plot_climate_sources(
 
 - width, height:
 
-  Figure size in inches when saving.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

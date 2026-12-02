@@ -15,8 +15,15 @@ names(sim)
 ```
 
 `sim$presence` and `sim$absence` are records with coordinates, `sim$env`
-two predictor layers, and `sim$models` the predictions of three models
+two predictor layers, and `sim$models` the predictions of seven models
 fitted elsewhere: preENM takes such predictions from any software.
+
+``` r
+
+terra::plot(sim$models[[c("Maxent_LQ", "GLM", "BIOCLIM", "Random")]])
+```
+
+![](preENM_files/figure-html/unnamed-chunk-3-1.png)
 
 ## Before modelling
 
@@ -37,7 +44,10 @@ m
 #>        automatic   390427                100
 #>  added_by_expert        0                 NA
 #>                M   390427                100
+plot_m_area(m)
 ```
+
+![](preENM_files/figure-html/unnamed-chunk-4-1.png)
 
 **How much does M matter?** Several delimitations, compared side by
 side: one of preENM’s sensitivity analyses.
@@ -54,7 +64,10 @@ sc$comparison[c("scenario", "area_km2", "jaccard_with_reference")]
 #> 1  delaunay   390427                  1.000
 #> 2      hull   409762                  0.953
 #> 3 buffer_50   350657                  0.898
+plot_m_area(sc)
 ```
+
+![](preENM_files/figure-html/unnamed-chunk-5-1.png)
 
 **Thinning.** Records are thinned in environmental space, keeping the
 extremes of every predictor.
@@ -85,6 +98,13 @@ th
 #>   env1 0.093750 0.093750  0.9938   0.9938 0.2179  0.2254
 #>   env2 0.008333 0.008333  0.8917   0.8917 0.2336  0.2333
 ```
+
+``` r
+
+plot_env_thinning(th)
+```
+
+![](preENM_files/figure-html/unnamed-chunk-7-1.png)
 
 **Background.** Background points uniform over the predictors’ grid
 (with `method = "effort"`, `"target_group"` or `"thickening"` they
@@ -119,7 +139,10 @@ tr
 #>  truncated_low truncated_high
 #>          FALSE          FALSE
 #>          FALSE          FALSE
+plot_niche_truncation(tr)
 ```
+
+![](preENM_files/figure-html/unnamed-chunk-9-1.png)
 
 ## After modelling
 
@@ -148,11 +171,18 @@ ev
 #>     7       Random 0.476 0.517  0.512 -0.186 0.030 -0.131            3    0.950
 ```
 
-Selection by minimum values and by the Pareto front of AUC and MAE:
+The models are selected in two ways at once (`rule = "both"`): they must
+reach required values (by default AUC of at least 0.8 and TSS of at
+least 0.6, which `min_metrics` changes), and they must lie on the Pareto
+front of the two criteria (by default AUC, higher is better, and MAE,
+lower is better; `criteria` changes them, e.g. to
+`c(AUC = "max", MAEbal = "min")`).
 
 ``` r
 
-sel <- select_models(ev, rule = "both")
+sel <- select_models(ev, rule = "both",
+                     min_metrics = c(AUC = 0.8, TSS = 0.6),
+                     criteria = c(AUC = "max", MAE = "min"))
 sel
 #> Model selection (rule: both)
 #>   Required values: AUC >= 0.8, TSS >= 0.6 | pass: Maxent_LQ, Maxent_H_rm4, GLM, GBM, RandomForest
@@ -176,7 +206,10 @@ sel
 #>             2    0.124    5  TRUE  FALSE       3.5    FALSE
 #>             3    0.753    6 FALSE  FALSE       6.5    FALSE
 #>             3    0.950    7 FALSE  FALSE       6.5    FALSE
+plot_selection(sel)
 ```
+
+![](preENM_files/figure-html/unnamed-chunk-11-1.png)
 
 **Thresholds and range metrics** for one model (GLM), under several
 threshold rules:
@@ -214,7 +247,10 @@ rm
 #> patch. IUCN (2012) criterion B: EOO < 100 / 5000 / 20000 km2 and AOO < 10 /
 #> 500 / 2000 km2 (CR / EN / VU), locations 1 / <= 5 / <= 10; a threshold met is
 #> not a listing, which also needs conditions (a)-(c) and evidence on threats.
+plot_range_metrics(rm)
 ```
+
+![](preENM_files/figure-html/unnamed-chunk-12-1.png)
 
 ## Where next
 

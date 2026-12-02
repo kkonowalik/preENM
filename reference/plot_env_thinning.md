@@ -6,7 +6,7 @@ axes) and on the map, coloured by why each was kept.
 ## Usage
 
 ``` r
-plot_env_thinning(x, base_size = 10, file = NULL, width = 11, height = 8)
+plot_env_thinning(x, base_size = 10, file = NULL, width = 3300, height = 2400)
 ```
 
 ## Arguments
@@ -29,7 +29,8 @@ plot_env_thinning(x, base_size = 10, file = NULL, width = 11, height = 8)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

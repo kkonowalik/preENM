@@ -11,8 +11,8 @@ plot_target_group(
   type = c("years", "basis"),
   base_size = 11,
   file = NULL,
-  width = 7,
-  height = 4
+  width = 2100,
+  height = 1200
 )
 ```
 
@@ -38,7 +38,8 @@ plot_target_group(
 
 - width, height:
 
-  Figure size in inches when saving.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

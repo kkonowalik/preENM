@@ -32,8 +32,8 @@ niche_coverage(
   points_crs = "EPSG:4326",
   seed = 1,
   file = NULL,
-  width = 14,
-  height = 6
+  width = 4200,
+  height = 1800
 )
 ```
 
@@ -121,7 +121,8 @@ niche_coverage(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

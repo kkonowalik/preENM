@@ -106,8 +106,7 @@ plot_pareto(res)
 
 # Save the results
 write.csv(res, "model_evaluation.csv", row.names = FALSE)
-ggplot2::ggsave("model_selection.png", plot_pareto(res),
-                width = 7, height = 5, dpi = 300)
+plot_pareto(res, file = "model_selection.png", width = 2100, height = 1500)
 ```
 
 Coordinate columns named `lon/lat`, `longitude/latitude`, `x/y` or

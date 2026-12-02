@@ -2,7 +2,9 @@
 
 ## Authors
 
-- **Kamil Konowalik**. Author, maintainer, copyright holder.
+- **[Kamil Konowalik](https://kkonowalik.github.io/)**. Author,
+  maintainer, copyright holder.
+  [](https://orcid.org/0000-0003-4821-0608)
 
 ## Citation
 

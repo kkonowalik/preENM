@@ -12,8 +12,8 @@ plot_range_metrics(
   metric = "AOO_km2",
   base_size = 11,
   file = NULL,
-  width = 7,
-  height = 4.5
+  width = 2100,
+  height = 1350
 )
 ```
 
@@ -41,7 +41,8 @@ plot_range_metrics(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

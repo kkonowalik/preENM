@@ -347,4 +347,4 @@ Useful links:
 ## Author
 
 **Maintainer**: Kamil Konowalik <kamil.konowalik@upwr.edu.pl>
-\[copyright holder\]
+([ORCID](https://orcid.org/0000-0003-4821-0608)) \[copyright holder\]

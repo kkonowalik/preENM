@@ -7,7 +7,13 @@ conditions, coloured by donor region, from
 ## Usage
 
 ``` r
-plot_truncation_remedy(x, base_size = 11, file = NULL, width = 7, height = 6)
+plot_truncation_remedy(
+  x,
+  base_size = 11,
+  file = NULL,
+  width = 2100,
+  height = 1800
+)
 ```
 
 ## Arguments
@@ -27,7 +33,8 @@ plot_truncation_remedy(x, base_size = 11, file = NULL, width = 7, height = 6)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

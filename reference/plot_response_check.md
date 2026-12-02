@@ -15,8 +15,8 @@ plot_response_check(
   models = NULL,
   base_size = 11,
   file = NULL,
-  width = 10,
-  height = 6
+  width = 3000,
+  height = 1800
 )
 ```
 
@@ -47,7 +47,8 @@ plot_response_check(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

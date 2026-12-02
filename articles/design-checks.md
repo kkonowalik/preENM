@@ -460,8 +460,11 @@ of collinear variables, three periods, six regions).
 A set of uncorrelated predictors can still hold layers that mean nothing
 to the species. The test of Konowalik (2022) answers this by modelling
 the predictors together with random variables and removing those that
-are no more important than the random ones. preENM offers it in two
-forms.
+are no more important than the random ones (Konowalik, K. (2022)
+Phylogeography and colonization pattern of subendemic round-leaved oxeye
+daisy from the Dinarides to the Carpathians. *Scientific Reports* 12,
+16443. <https://doi.org/10.1038/s41598-022-19619-1>). preENM offers it
+in two forms.
 
 **Before any modelling.**
 [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md)

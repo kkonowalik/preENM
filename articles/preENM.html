@@ -10,21 +10,22 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Get started with preENM">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Get started with preENM">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.53.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.54.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,6 +63,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/kkonowalik/preENM/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -95,15 +104,18 @@ explain each step in detail and on real data.</p>
 <span><span class="co">#&gt; [1] "models"   "presence" "absence"  "truth"    "env"</span></span></code></pre></div>
 <p><code>sim$presence</code> and <code>sim$absence</code> are records
 with coordinates, <code>sim$env</code> two predictor layers, and
-<code>sim$models</code> the predictions of three models fitted
+<code>sim$models</code> the predictions of seven models fitted
 elsewhere: preENM takes such predictions from any software.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Maxent_LQ"</span>, <span class="st">"GLM"</span>, <span class="st">"BIOCLIM"</span>, <span class="st">"Random"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="672"></p>
 <div class="section level2">
 <h2 id="before-modelling">Before modelling<a class="anchor" aria-label="anchor" href="#before-modelling"></a>
 </h2>
 <p><strong>The accessible area.</strong> M is delimited from the
 records; here the linking distance L is set by hand for the small
 example (by default it is derived from the records).</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, link_km <span class="op">=</span> <span class="fl">120</span>, thin_km <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
 <span><span class="co">#&gt; Accessible area (M): method delaunay</span></span>
@@ -114,10 +126,12 @@ example (by default it is derived from the records).</p>
 <span><span class="co">#&gt;             part area_km2 records_inside_pct</span></span>
 <span><span class="co">#&gt;        automatic   390427                100</span></span>
 <span><span class="co">#&gt;  added_by_expert        0                 NA</span></span>
-<span><span class="co">#&gt;                M   390427                100</span></span></code></pre></div>
+<span><span class="co">#&gt;                M   390427                100</span></span>
+<span><span class="fu"><a href="../reference/plot_m_area.html">plot_m_area</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="672"></p>
 <p><strong>How much does M matter?</strong> Several delimitations,
 compared side by side: one of preENM’s sensitivity analyses.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_scenarios.html">m_scenarios</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, link_km <span class="op">=</span> <span class="fl">120</span>, thin_km <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>                  scenarios <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>delaunay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>                                   hull <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"convex_hull"</span><span class="op">)</span>,</span>
@@ -127,10 +141,12 @@ compared side by side: one of preENM’s sensitivity analyses.</p>
 <span><span class="co">#&gt;    scenario area_km2 jaccard_with_reference</span></span>
 <span><span class="co">#&gt; 1  delaunay   390427                  1.000</span></span>
 <span><span class="co">#&gt; 2      hull   409762                  0.953</span></span>
-<span><span class="co">#&gt; 3 buffer_50   350657                  0.898</span></span></code></pre></div>
+<span><span class="co">#&gt; 3 buffer_50   350657                  0.898</span></span>
+<span><span class="fu"><a href="../reference/plot_m_area.html">plot_m_area</a></span><span class="op">(</span><span class="va">sc</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
 <p><strong>Thinning.</strong> Records are thinned in environmental
 space, keeping the extremes of every predictor.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thin_environment.html">thin_environment</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, radius_km <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                       verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">th</span></span>
@@ -154,11 +170,14 @@ space, keeping the extremes of every predictor.</p>
 <span><span class="co">#&gt;  layer  min_all min_kept max_all max_kept sd_all sd_kept</span></span>
 <span><span class="co">#&gt;   env1 0.093750 0.093750  0.9938   0.9938 0.2179  0.2254</span></span>
 <span><span class="co">#&gt;   env2 0.008333 0.008333  0.8917   0.8917 0.2336  0.2333</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_env_thinning.html">plot_env_thinning</a></span><span class="op">(</span><span class="va">th</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="672"></p>
 <p><strong>Background.</strong> Background points uniform over the
 predictors’ grid (with <code>method = "effort"</code>,
 <code>"target_group"</code> or <code>"thickening"</code> they correct
 for sampling bias).</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">bg</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   set cell     lon   lat</span></span>
@@ -169,7 +188,7 @@ for sampling bias).</p>
 <span><span class="co">#&gt; 5   1  273 18.0625 54.65</span></span>
 <span><span class="co">#&gt; 6   1 3276 23.4375 50.95</span></span></code></pre></div>
 <p><strong>Is the niche truncated by the study area?</strong></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_truncation.html">niche_truncation</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span><span class="op">)</span></span>
 <span><span class="va">tr</span></span>
 <span><span class="co">#&gt; Niche truncation: 150 records, 4800 cells of M; margin = outer 5% of M's conditions</span></span>
@@ -181,14 +200,16 @@ for sampling bias).</p>
 <span><span class="co">#&gt;   env2 0.00833 0.992 0.00833   0.892  0.0000    0.102    0.533     0.000</span></span>
 <span><span class="co">#&gt;  truncated_low truncated_high</span></span>
 <span><span class="co">#&gt;          FALSE          FALSE</span></span>
-<span><span class="co">#&gt;          FALSE          FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;          FALSE          FALSE</span></span>
+<span><span class="fu"><a href="../reference/plot_niche_truncation.html">plot_niche_truncation</a></span><span class="op">(</span><span class="va">tr</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level2">
 <h2 id="after-modelling">After modelling<a class="anchor" aria-label="anchor" href="#after-modelling"></a>
 </h2>
 <p>The models were fitted elsewhere; preENM evaluates their predictions
 at the presence and absence points.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span>, <span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">absence</span>,</span>
 <span>                      data_type <span class="op">=</span> <span class="st">"absence"</span><span class="op">)</span></span>
 <span><span class="va">ev</span></span>
@@ -207,10 +228,17 @@ at the presence and absence points.</p>
 <span><span class="co">#&gt;     5 RandomForest 0.976 0.224  0.284  0.084 0.867  0.983            2    0.124</span></span>
 <span><span class="co">#&gt;     6      BIOCLIM 0.799 0.559  0.430 -0.531 0.557  0.846            3    0.753</span></span>
 <span><span class="co">#&gt;     7       Random 0.476 0.517  0.512 -0.186 0.030 -0.131            3    0.950</span></span></code></pre></div>
-<p>Selection by minimum values and by the Pareto front of AUC and
-MAE:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_models.html">select_models</a></span><span class="op">(</span><span class="va">ev</span>, rule <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
+<p>The models are selected in two ways at once
+(<code>rule = "both"</code>): they must reach required values (by
+default AUC of at least 0.8 and TSS of at least 0.6, which
+<code>min_metrics</code> changes), and they must lie on the Pareto front
+of the two criteria (by default AUC, higher is better, and MAE, lower is
+better; <code>criteria</code> changes them, e.g. to
+<code>c(AUC = "max", MAEbal = "min")</code>).</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_models.html">select_models</a></span><span class="op">(</span><span class="va">ev</span>, rule <span class="op">=</span> <span class="st">"both"</span>,</span>
+<span>                     min_metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AUC <span class="op">=</span> <span class="fl">0.8</span>, TSS <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>,</span>
+<span>                     criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AUC <span class="op">=</span> <span class="st">"max"</span>, MAE <span class="op">=</span> <span class="st">"min"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sel</span></span>
 <span><span class="co">#&gt; Model selection (rule: both)</span></span>
 <span><span class="co">#&gt;   Required values: AUC &gt;= 0.8, TSS &gt;= 0.6 | pass: Maxent_LQ, Maxent_H_rm4, GLM, GBM, RandomForest</span></span>
@@ -233,10 +261,12 @@ MAE:</p>
 <span><span class="co">#&gt;             2    0.121    4  TRUE  FALSE       3.5    FALSE</span></span>
 <span><span class="co">#&gt;             2    0.124    5  TRUE  FALSE       3.5    FALSE</span></span>
 <span><span class="co">#&gt;             3    0.753    6 FALSE  FALSE       6.5    FALSE</span></span>
-<span><span class="co">#&gt;             3    0.950    7 FALSE  FALSE       6.5    FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;             3    0.950    7 FALSE  FALSE       6.5    FALSE</span></span>
+<span><span class="fu"><a href="../reference/plot_selection.html">plot_selection</a></span><span class="op">(</span><span class="va">sel</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="672"></p>
 <p><strong>Thresholds and range metrics</strong> for one model (GLM),
 under several threshold rules:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span>, <span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">absence</span><span class="op">)</span></span>
 <span><span class="va">thr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"maxSSS"</span>, <span class="st">"p10"</span>, <span class="st">"maxMCC"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span><span class="op">[[</span><span class="st">"GLM"</span><span class="op">]</span><span class="op">]</span>, <span class="va">thr</span>, model <span class="op">=</span> <span class="st">"GLM"</span>, threat_km <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
@@ -267,7 +297,9 @@ under several threshold rules:</p>
 <span><span class="co">#&gt; edge per ha of landscape; mean_nn_km = mean distance to the nearest other</span></span>
 <span><span class="co">#&gt; patch. IUCN (2012) criterion B: EOO &lt; 100 / 5000 / 20000 km2 and AOO &lt; 10 /</span></span>
 <span><span class="co">#&gt; 500 / 2000 km2 (CR / EN / VU), locations 1 / &lt;= 5 / &lt;= 10; a threshold met is</span></span>
-<span><span class="co">#&gt; not a listing, which also needs conditions (a)-(c) and evidence on threats.</span></span></code></pre></div>
+<span><span class="co">#&gt; not a listing, which also needs conditions (a)-(c) and evidence on threats.</span></span>
+<span><span class="fu"><a href="../reference/plot_range_metrics.html">plot_range_metrics</a></span><span class="op">(</span><span class="va">rm</span><span class="op">)</span></span></code></pre></div>
+<p><img src="preENM_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level2">
 <h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
@@ -291,7 +323,7 @@ in one table.</li>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Kamil Konowalik.</p>
+  <p>Developed by <a href="https://kkonowalik.github.io/" class="external-link">Kamil Konowalik</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

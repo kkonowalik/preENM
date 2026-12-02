@@ -9,7 +9,7 @@ from
 
 ``` r
 # S3 method for class 'm_minimal'
-plot(x, base_size = 11, file = NULL, width = 7, height = 4.5, ...)
+plot(x, base_size = 11, file = NULL, width = 2100, height = 1350, ...)
 ```
 
 ## Arguments
@@ -29,7 +29,8 @@ plot(x, base_size = 11, file = NULL, width = 7, height = 4.5, ...)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 - ...:
 

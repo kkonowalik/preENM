@@ -15,7 +15,7 @@ plot_variable_sets(
   n = 8,
   sizes = NULL,
   file = NULL,
-  width = 10,
+  width = 3000,
   height = NULL
 )
 ```
@@ -62,8 +62,8 @@ plot_variable_sets(
 
 - width, height:
 
-  Size of the saved plot in inches (`height` default: from the number of
-  rows).
+  Size of the saved figure in pixels (`height` default: from the number
+  of rows; PDF and SVG at 300 pixels per inch).
 
 ## Value
 

@@ -7,7 +7,7 @@ forms the ensemble marked, and the share of variance of the axis.
 ## Usage
 
 ``` r
-plot_ensemble_pca(x, base_size = 11, file = NULL, width = 6, height = 4)
+plot_ensemble_pca(x, base_size = 11, file = NULL, width = 1800, height = 1200)
 ```
 
 ## Arguments
@@ -28,7 +28,8 @@ plot_ensemble_pca(x, base_size = 11, file = NULL, width = 6, height = 4)
 
 - width, height:
 
-  Figure size in inches when saving.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

@@ -7,7 +7,7 @@ give the number and share of records in each fold.
 ## Usage
 
 ``` r
-plot_folds(x, base_size = 11, file = NULL, width = 7, height = 6)
+plot_folds(x, base_size = 11, file = NULL, width = 2100, height = 1800)
 ```
 
 ## Arguments
@@ -30,7 +30,8 @@ plot_folds(x, base_size = 11, file = NULL, width = 7, height = 6)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

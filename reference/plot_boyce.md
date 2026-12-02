@@ -11,7 +11,7 @@ in the background.
 ## Usage
 
 ``` r
-plot_boyce(x, base_size = 11, file = NULL, width = 7, height = 5)
+plot_boyce(x, base_size = 11, file = NULL, width = 2100, height = 1500)
 ```
 
 ## Arguments
@@ -35,7 +35,8 @@ plot_boyce(x, base_size = 11, file = NULL, width = 7, height = 5)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

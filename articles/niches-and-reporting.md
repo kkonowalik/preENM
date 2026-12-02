@@ -93,9 +93,10 @@ os                                     # robust, or which choice flips it
 ## 28. Reporting with ODMAP
 
 [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md)
-writes the entries of the ODMAP protocol (Zurell et al. 2020) that your
-workflow determines, from the objects themselves, and leaves the others
-for you:
+writes the entries of the ODMAP protocol (Zurell et al.
+
+2020. that your workflow determines, from the objects themselves, and
+      leaves the others for you:
 
 ``` r
 

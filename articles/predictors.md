@@ -280,13 +280,16 @@ and some algorithms are more sensitive to the choice than others
 [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md)
 shows how exposed your data are before you commit to one. It reads every
 product at the records and at a sample of cells of M, only at those
-points, and reports per variable: - agreement (Lin’s concordance
-correlation, graded after McBride 2005); - Pearson and Spearman
-correlation; - the systematic offset and the RMSE, in units and in SD of
-the reference; - the overlapping index of the two distributions and the
-range covered; - whether the correlations among the variables, which
-guide variable selection, are the same in each product (Mantel r); -
-where the products disagree.
+points, and reports per variable:
+
+- agreement (Lin’s concordance correlation, graded after McBride 2005);
+- Pearson and Spearman correlation;
+- the systematic offset and the RMSE, in units and in SD of the
+  reference;
+- the overlapping index of the two distributions and the range covered;
+- whether the correlations among the variables, which guide variable
+  selection, are the same in each product (Mantel r);
+- where the products disagree.
 
 ``` r
 
@@ -352,12 +355,16 @@ ti <- topo_indices(dem, radius = c(0.5, 2, 5), radius_unit = "km",
 Compared with
 [`terra::terrain()`](https://rspatial.github.io/terra/reference/terrain.html),
 [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md)
-adds: - TPI at several radii, in cells or km, with round windows on
-longitude/latitude grids; - its scale-free form, DEV; - a TWI whose
-upslope area is summed from true cell areas, so it is correct on
-longitude/latitude grids; - an HLI that uses each cell’s latitude and
-folds aspect by hemisphere, so south-west slopes are warmest in the
-north and north-west slopes in the south.
+adds:
+
+- TPI at several radii, in cells or km, with round windows on
+  longitude/latitude grids;
+- its scale-free form, DEV;
+- a TWI whose upslope area is summed from true cell areas, so it is
+  correct on longitude/latitude grids;
+- an HLI that uses each cell’s latitude and folds aspect by hemisphere,
+  so south-west slopes are warmest in the north and north-west slopes in
+  the south.
 
 The TWI needs the whole DEM in memory, so it stops above `max_cells`
 (clip or aggregate the DEM first). The other indices are computed in

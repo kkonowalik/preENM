@@ -7,7 +7,7 @@ M and the records' cells.
 
 ``` r
 # S3 method for class 'm_simulation'
-plot(x, base_size = 11, file = NULL, width = 7, height = 6, ...)
+plot(x, base_size = 11, file = NULL, width = 2100, height = 1800, ...)
 ```
 
 ## Arguments
@@ -28,7 +28,8 @@ plot(x, base_size = 11, file = NULL, width = 7, height = 6, ...)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 - ...:
 

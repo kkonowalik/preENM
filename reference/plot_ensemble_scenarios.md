@@ -12,8 +12,8 @@ plot_ensemble_scenarios(
   x,
   base_size = 11,
   file = NULL,
-  width = 8,
-  height = 3.5
+  width = 2400,
+  height = 1050
 )
 ```
 
@@ -35,7 +35,8 @@ plot_ensemble_scenarios(
 
 - width, height:
 
-  Figure size in inches when saving.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

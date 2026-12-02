@@ -10,8 +10,8 @@ plot_sampling_aggregation(
   x,
   base_size = 11,
   file = NULL,
-  width = 6,
-  height = 4
+  width = 1800,
+  height = 1200
 )
 ```
 
@@ -33,7 +33,8 @@ plot_sampling_aggregation(
 
 - width, height:
 
-  Figure size in inches when saving.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

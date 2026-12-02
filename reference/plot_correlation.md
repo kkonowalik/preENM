@@ -12,8 +12,8 @@ plot_correlation(
   which = "union",
   base_size = 10,
   file = NULL,
-  width = 7.5,
-  height = 7
+  width = 2250,
+  height = 2100
 )
 ```
 
@@ -40,7 +40,8 @@ plot_correlation(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

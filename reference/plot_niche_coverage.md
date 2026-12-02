@@ -48,8 +48,8 @@ plot_niche_coverage(
 
 - width, height:
 
-  Size of the saved plot in inches (default: 14 x 6 for both panels, 7.5
-  x 5.5 for one).
+  Size of the saved figure in pixels (default 4200 x 1800 for both
+  panels, 2250 x 1650 for one; PDF and SVG at 300 pixels per inch).
 
 ## Value
 

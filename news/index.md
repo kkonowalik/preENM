@@ -1,5 +1,30 @@
 # Changelog
 
+## preENM 2.54.0
+
+- Figure sizes are now in pixels: every function that draws a figure
+  takes `width` and `height` in pixels
+  (e.g. `width = 2100, height = 1500`; PDF and SVG files get the same
+  size at 300 pixels per inch). Values up to 50 are still read as
+  inches, the former unit, with a message, so older scripts keep
+  working.
+- The Description in DESCRIPTION is one paragraph, as CRAN expects; the
+  detail is in the package help and on the website.
+- The ORCID of the author is in DESCRIPTION and on the website, and the
+  name links to the author’s page.
+- Website: a switch between light and dark themes; the navigation bar
+  stays on top while scrolling; lists render as lists; the Get started
+  vignette shows figures (the models, M and its scenarios, thinning,
+  truncation, model selection, range metrics) and explains the two
+  selection rules and their defaults.
+- The installation instructions install preENM alone, or with all
+  optional packages (`dependencies = TRUE`).
+- [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md):
+  the help says which arguments matter for which method.
+- The full reference of Konowalik (2022) with its DOI, in the article on
+  random variables and in
+  [`compare_to_random()`](https://kkonowalik.github.io/preENM/reference/compare_to_random.md).
+
 ## preENM 2.53.1
 
 The manual moves to a website (review 1 R68, review 2 A4).

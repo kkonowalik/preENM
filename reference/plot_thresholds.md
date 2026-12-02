@@ -11,7 +11,7 @@ result: the map of the number of rules that call each cell suitable.
 ## Usage
 
 ``` r
-plot_thresholds(x, base_size = 11, file = NULL, width = 7, height = 5)
+plot_thresholds(x, base_size = 11, file = NULL, width = 2100, height = 1500)
 ```
 
 ## Arguments
@@ -36,7 +36,8 @@ plot_thresholds(x, base_size = 11, file = NULL, width = 7, height = 5)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

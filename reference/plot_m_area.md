@@ -15,8 +15,8 @@ plot_m_area(
   points = TRUE,
   base_size = 11,
   file = NULL,
-  width = 8,
-  height = 7
+  width = 2400,
+  height = 2100
 )
 ```
 
@@ -47,7 +47,8 @@ plot_m_area(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

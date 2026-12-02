@@ -7,7 +7,13 @@ thin representation, and the number of records per bin.
 ## Usage
 
 ``` r
-plot_m_availability(x, base_size = 11, file = NULL, width = 8, height = 5)
+plot_m_availability(
+  x,
+  base_size = 11,
+  file = NULL,
+  width = 2400,
+  height = 1500
+)
 ```
 
 ## Arguments
@@ -28,7 +34,8 @@ plot_m_availability(x, base_size = 11, file = NULL, width = 8, height = 5)
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

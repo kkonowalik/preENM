@@ -8,7 +8,13 @@ grain (Jaccard index), and the number of collinear variable pairs.
 ## Usage
 
 ``` r
-plot_grain_sensitivity(x, base_size = 11, file = NULL, width = 7, height = 5.5)
+plot_grain_sensitivity(
+  x,
+  base_size = 11,
+  file = NULL,
+  width = 2100,
+  height = 1650
+)
 ```
 
 ## Arguments
@@ -29,7 +35,8 @@ plot_grain_sensitivity(x, base_size = 11, file = NULL, width = 7, height = 5.5)
 
 - width, height:
 
-  Size of the saved figure in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

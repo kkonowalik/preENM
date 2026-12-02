@@ -225,12 +225,15 @@ with a list of areas; Qiao et al. 2017, *Scientific Reports* 7, 1213).
 
 **Room for expert judgement.** The automatic M can leave out areas the
 species could have crossed, e.g. a hollow between two mountain chains.
-You can then: - add polygons drawn in a GIS (`add`); - add sites known
-from the literature with a radius (`add_sites`); - join isolated parts
-by corridors along the spanning tree, up to a second linking distance L2
-(`corridors = TRUE`); - choose a hull method that fills hollows; - set L
-by hand (`link_km`), remove areas (`exclude`), clip to a study `extent`,
-or trim the sea (`land`).
+You can then:
+
+- add polygons drawn in a GIS (`add`);
+- add sites known from the literature with a radius (`add_sites`);
+- join isolated parts by corridors along the spanning tree, up to a
+  second linking distance L2 (`corridors = TRUE`);
+- choose a hull method that fills hollows;
+- set L by hand (`link_km`), remove areas (`exclude`), clip to a study
+  `extent`, or trim the sea (`land`).
 
 The report states how much area the expert additions contribute, so it
 can be reported as expert-based.

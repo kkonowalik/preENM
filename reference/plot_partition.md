@@ -45,7 +45,8 @@ plot_partition(
 
 - width, height:
 
-  Size of the saved plot in inches (default 12 x 5.5 for both panels).
+  Size of the saved figure in pixels (default 3600 x 1650 for both
+  panels; PDF and SVG at 300 pixels per inch).
 
 ## Value
 

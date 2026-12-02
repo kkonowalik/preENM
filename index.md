@@ -37,8 +37,16 @@ R:
 
 install.packages("remotes")
 remotes::install_github("kkonowalik/preENM")
+```
 
-install.packages("ggrepel")   # optional: neater labels in plots
+Some steps use optional packages (e.g. CoordinateCleaner for coordinate
+tests, geodata for downloads, ggrepel for neater labels in plots); a
+function that needs one says so and how to install it. To install all of
+them at once:
+
+``` r
+
+remotes::install_github("kkonowalik/preENM", dependencies = TRUE)
 ```
 
 ## The workflow at a glance
@@ -109,8 +117,9 @@ Points are re-projected to each raster automatically.
 `file = "figure.pdf"` (or `.png`, `.jpeg`, `.tiff`, `.svg`),
 `file = c("figure.png", "figure.pdf")` for several formats, or a name
 without extension (`file = "figure"`) for both PNG and PDF; `width` and
-`height` set the size in inches. The plot is still returned and can be
-changed further with ggplot2.
+`height` set the size in pixels (e.g. `width = 2100, height = 1500`; PDF
+and SVG files get the same size at 300 pixels per inch). The plot is
+still returned and can be changed further with ggplot2.
 
 ## How much does the result depend on your choices?
 

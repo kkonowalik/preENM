@@ -52,8 +52,8 @@ plot_ensemble(
 
 - width, height:
 
-  Size of the saved plot in inches (default 13 x 5.5 for both panels, 7
-  x 5.5 for one).
+  Size of the saved figure in pixels (default 3900 x 1650 for both
+  panels, 2100 x 1650 for one; PDF and SVG at 300 pixels per inch).
 
 ## Value
 

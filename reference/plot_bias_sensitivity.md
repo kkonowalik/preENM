@@ -16,8 +16,8 @@ plot_bias_sensitivity(
   y_axis = "env_coverage",
   base_size = 11,
   file = NULL,
-  width = 7.5,
-  height = 5.5
+  width = 2250,
+  height = 1650
 )
 ```
 
@@ -45,7 +45,8 @@ plot_bias_sensitivity(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 ## Value
 

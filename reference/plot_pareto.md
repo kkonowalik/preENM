@@ -21,8 +21,8 @@ plot_pareto(
   bar_colour = "#c8553d",
   base_size = 12,
   file = NULL,
-  width = 7,
-  height = 5
+  width = 2100,
+  height = 1500
 )
 
 # S3 method for class 'enm_evaluation'
@@ -34,8 +34,8 @@ plot(
   zoom = "auto",
   ...,
   file = NULL,
-  width = 14,
-  height = 5.5
+  width = 4200,
+  height = 1650
 )
 ```
 
@@ -89,7 +89,8 @@ plot(
 
 - width, height:
 
-  Size of the saved plot in inches.
+  Size of the saved figure in pixels (PDF and SVG at 300 pixels per
+  inch).
 
 - y:
 

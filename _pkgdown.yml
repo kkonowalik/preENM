@@ -93,23 +93,32 @@ reference:
   - 'write_m_area'
 - title: "Predictors"
   desc: >
-    Climate indices, climate products, terrain and soil
+    Climate indices, climate products, terrain and soil, and the selection of predictors across periods and regions
   contents:
   - 'anomaly_climate'
+  - 'best_sets'
   - 'chelsa_monthly_urls'
   - 'climate_index_names'
   - 'climate_indices'
   - 'climate_source_compare'
+  - 'correlation_by_region'
   - 'download_chelsa_monthly'
   - 'download_chelsa_trace21k'
   - 'download_soilgrids'
   - 'monthly_files'
   - 'plot_climate_sources'
+  - 'plot_correlation'
+  - 'plot_variable_sets'
+  - 'plot_variable_tree'
+  - 'recommend_sets'
+  - 'sample_environment'
+  - 'select_variables'
   - 'topo_indices'
   - 'trace21k_id'
   - 'trace21k_time'
   - 'trace21k_urls'
   - 'write_climate_sources'
+  - 'write_variable_selection'
 - title: "Imprecise records and sampling bias"
   desc: >
     Coordinate uncertainty, thinning, background and effort
@@ -144,15 +153,13 @@ reference:
   - 'write_jitter'
 - title: "Checking the design"
   desc: >
-    Niche truncation, predictor selection, grain, extrapolation, final checks
+    Niche truncation, predictors against random variables, grain, extrapolation, final checks
   contents:
   - 'assess_enm_data'
-  - 'best_sets'
   - 'check_sample_size'
   - 'classify_points'
   - 'compare_to_random'
   - 'coordinate_layers'
-  - 'correlation_by_region'
   - 'environment_shift'
   - 'export_integrated'
   - 'extrapolation_risk'
@@ -160,24 +167,17 @@ reference:
   - 'match_climate_period'
   - 'niche_coverage'
   - 'niche_truncation'
-  - 'plot_correlation'
   - 'plot_grain_sensitivity'
   - 'plot_niche_coverage'
   - 'plot_niche_truncation'
   - 'plot_truncation_remedy'
-  - 'plot_variable_sets'
-  - 'plot_variable_tree'
   - 'random_variables'
-  - 'recommend_sets'
-  - 'sample_environment'
-  - 'select_variables'
   - 'truncation_remedy'
   - 'unfilled_records'
   - 'variable_relevance'
   - 'write_grain_sensitivity'
   - 'write_integrated'
   - 'write_truncation_remedy'
-  - 'write_variable_selection'
 - title: "Evaluating and selecting models"
   desc: >
     Metrics, Pareto selection, calibration, Boyce, responses, importance

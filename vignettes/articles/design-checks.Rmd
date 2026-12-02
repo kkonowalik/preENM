@@ -6,9 +6,9 @@ title: "Checking the design"
 knitr::opts_chunk$set(eval = FALSE)
 ```
 
-Niche truncation by M, predictor selection across periods and regions, predictors against random variables, grain, extrapolation, final checks and data for integrated models.
+Niche truncation by M, predictors against random variables, grain, extrapolation, final checks and data for integrated models.
 
-## 10. Checking that the niche is not truncated by M {#checking-that-the-niche-is-not-truncated-by-m}
+## 11. Checking that the niche is not truncated by M {#checking-that-the-niche-is-not-truncated-by-m}
 
 A model learns only the part of a species' response that the calibration
 area contains. If the records are still frequent where the conditions of M
@@ -226,192 +226,6 @@ evaluate_models(c(regional = pred_regional, nested = pred_nested),
                 data_type = "absence")
 ```
 
-## 11. Selecting predictor variables across periods and regions {#selecting-predictor-variables-across-periods-and-regions}
-
-Collinearity between predictors can change through time. A set that is
-uncorrelated today may be collinear at the Last Glacial Maximum or in 2070,
-or inside a mountain range, and a model projected there then rests on
-unstable relationships. `select_variables()` therefore searches **every**
-subset of the candidate variables. It keeps the sets uncorrelated in all
-periods (or scenarios) and regions, scores them on transferability, and
-returns a **ranked list of sets** for you to choose from on ecological
-grounds, instead of one automatic answer.
-
-1. `sample_environment()` draws area-proportional random cells from each
-   data set (e.g. present, LGM, future scenarios), plus cells common to all.
-   It can add anomaly ("delta") data sets at those cells, and assigns cells
-   to regions (polygons such as mountain ranges, or a grid of tiles).
-2. **Screen:** a set passes when every pair has |Spearman rho| < 0.8 and the
-   rank-based VIF is at most 5 in every data set. Inside regions the limits
-   are softer (0.85 and 10). Optionally, every set must contain at least one
-   variable of each group, e.g. one temperature and one moisture variable.
-   Only sets whose pairs are all compatible are enumerated (as cliques of
-   the graph of compatible pairs), so the search stays exhaustive and fast
-   with many candidates, as long as the limits rule out most pairs.
-3. **Scores:**
-   - `novelty`: the share of cells of the target period outside present
-     conditions (MESS < 0);
-   - `gradient_min`: whether each variable keeps its spatial pattern
-     between periods;
-   - `agreement_min`: the agreement of two data sources for the same period;
-   - `worst_vif` and `regional_vif`.
-4. **Ranking:** within each set size, the Pareto front and a transparent
-   mean rank. There is no hand-made total score.
-
-```r
-vars <- c("bio01", "bio04", "bio05", "bio06", "bio07", "bio10", "bio11",
-          "bio12", "bio13", "bio14", "bio15", "bio16", "bio17")
-regions <- sf::st_read("regions.gpkg")     # polygons, e.g. mountain ranges;
-                                           # or tiles: list(x = c(-30, 20, 70), y = c(35, 60, 85))
-es <- sample_environment(
-  list(present = "M_area_present",         # folders, files or SpatRasters;
-       YDS     = "M_area_12ka",            # layers are matched by name,
-       LGM     = "M_area_21ka"),           # e.g. ..._bio01_... -> bio01
-  vars = vars, regions = regions, n = 1e5, seed = 1,
-  fix_scale = TRUE)    # same scale in all data sets (e.g. a layer stored x 10 in one of them)
-
-vs <- select_variables(
-  es, sizes = 3:6,
-  targets = c("YDS", "LGM"),                     # periods scored for novelty
-  require_one_of = list(
-    temperature = c("bio01", "bio05", "bio06", "bio10", "bio11"),
-    moisture    = c("bio12", "bio13", "bio14", "bio16", "bio17")),
-  reference_sets = list(first_choice = c("bio04", "bio05", "bio06",
-                                         "bio14", "bio15")))
-vs                               # best sets, a summary in words, then the details
-best_sets(vs, n = 10, size = 4)  # ranked sets of one size with their scores
-recommend_sets(vs)               # the summary alone
-vs$frequency                     # how often each variable is in good sets
-vs$pairs                         # each pair: rho per data set, driver, ...
-plot_variable_sets(vs)           # score card of the best sets
-plot_variable_tree(vs)           # tree of the variables with the best sets below
-
-# save the results
-write.csv(best_sets(vs, n = 10), "best_variable_sets.csv", row.names = FALSE)
-write_variable_selection(vs, "correlation", "species")   # all tables and figures
-```
-
-Printing `vs` shows the result in the order you need it: the **best sets**
-of every size, then **in short** a few sentences (the suggested set and how
-good it is, close alternatives, the sizes for which nothing passes and
-why, variables that the good sets share or that never pass, correlations
-that change between periods, what the regional screen excluded), then the
-details. The suggested set is the best-ranked one of the largest size that
-passes; treat it as a starting point and choose among the top sets on
-ecological grounds. If no set of a size passes, `best_sets(vs, size = 4)`
-returns no rows and says at which filter they were lost, e.g. that every
-combination of four variables contains a collinear pair.
-
-![Score card of the best sets](../reference/figures/variable_sets.png)
-
-In the score card each row is a set and each column a score, and `*` marks
-the Pareto front. The shading compares the passing sets of one size:
-darker = better, i.e. the **lowest** value in columns marked "lower is
-better" (novelty, VIF, correlations) and the **highest** in columns marked
-"higher is better". Choose what it shows and save it:
-
-```r
-plot_variable_sets(vs, sizes = 2:3, n = 4)       # sizes 2 and 3, 4 sets each
-plot_variable_sets(vs, sizes = 3, n = "all")     # every passing set of size 3
-plot_variable_sets(vs, file = "variable_sets.pdf")   # or .png, .svg
-write_variable_selection(vs, "out", format = c("png", "pdf"))
-```
-
-`plot_variable_sets(vs, type = "scatter")` shows all passing sets on two
-scores instead.
-
-![Union tree with the best sets](../reference/figures/variable_tree.png)
-
-In the tree, variables joined below the dashed line are collinear in at
-least one data set; these clusters are shaded alternately. Each row below
-the tree is one set (its size and rank on the left) and the dots mark its
-variables, so you can see that a set takes one variable from a cluster and
-which variables are interchangeable. The first row is in blue and its
-variables are in bold. Show your own choice next to the best set with
-`plot_variable_tree(vs, c(best = best_sets(vs)$set[1], mine = "bio05 bio15 bio17"))`.
-
-**Regions.** Each region of each data set is reported on its own line, so
-you can see where a correlation comes from:
-
-```r
-correlation_by_region(vs)        # all candidate variables
-#>  data_set      region cells screened max_abs_rho          pair pairs_above max_vif passes
-#>   present        Alps 12350     TRUE       0.991 bio05 ~ bio10          21   310.2  FALSE
-#>   present Carpathians  8120     TRUE       0.987 bio01 ~ bio10          19   270.8  FALSE
-#>       LGM        Alps 11980     TRUE       0.994 bio12 ~ bio16          24   402.5  FALSE
-#>   ...
-correlation_by_region(vs, best_sets(vs)$set[1])   # the set you chose
-#>  data_set      region cells screened max_abs_rho          pair pairs_above max_vif passes
-#>   present        Alps 12350     TRUE       0.612 bio04 ~ bio15           0    2.31   TRUE
-#>   present Carpathians  8120     TRUE       0.701 bio06 ~ bio14           0    2.87   TRUE
-#>       LGM        Alps 11980     TRUE       0.823 bio05 ~ bio14           0    4.90   TRUE
-#>   ...
-```
-
-(The numbers are illustrative.) The first table shows the whole pool,
-where nearly every region holds collinear pairs; the second shows a set,
-with `passes` for the regional limits. `best_sets()` gives for every set
-its largest regional correlation (`regional_maxr`) and the region where it
-occurs (`worst_region`), and `vs$pairs` the same for every pair
-(`max_abs_regional`, `regional_driver`). Regions with fewer than
-`min_region_n` sampled cells are listed with `screened = FALSE` and not
-used; draw more cells (`n`) or lower the limit to include them.
-
-**Ice and sea in past periods.** Palaeoclimate layers usually have values
-under the ice sheets and over what was sea. Those cells are sampled like
-any other, and a region that was glaciated is screened as if it were land,
-which can exclude good sets for no reason. Leave such cells out per data
-set with `exclude` (polygons or a raster) or restrict a data set with
-`keep`, or leave a region out of the screen for one period:
-
-```r
-es <- sample_environment(
-  list(present = "M_area_present", YDS = "M_area_12ka", LGM = "M_area_21ka"),
-  vars = vars, regions = regions, n = 1e5, seed = 1,
-  exclude = list(YDS = "ice_12ka.gpkg",       # e.g. DATED-1 ice extents (Hughes et al. 2016),
-                 LGM = "ice_21ka.gpkg"),      # or a glacier raster such as TraCE21k glz
-  keep    = list(LGM = "land_21ka.tif"))      # optional: the land of that period
-
-vs <- select_variables(es, sizes = 3:6,
-                       skip_regions = "LGM | Scandes")   # or skip one region in one period
-```
-
-A raster mask takes every cell with a value other than `NA` and 0, so look
-at the layer first. Nothing is downloaded automatically: ice reconstructions
-differ between regions and authors, and the choice is yours. Without a
-mask, data sets whose names or files look like past periods (`LGM`, `21ka`,
-TraCE21k time ids, ...) give a warning; if your layers are already cut to
-the land of each period, switch it off with
-`options(preENM.past_warning = FALSE)`. The summary also names the regions
-in which pairs are excluded only by the regional screen, which is where to
-look first.
-
-**Two sources for one period, and anomalies.** If you have the calibration
-period from two sources (e.g. an observation-based climatology and the
-present-day step of the palaeoclimate model), add both and name them in
-`agreement`: variables on which the sources disagree are scored down.
-`anomalies` builds "delta" data sets at the sampled cells, the
-high-resolution present plus the model's change:
-
-```r
-es <- sample_environment(
-  list(present = "M_area_present", model_present = "M_area_0ka",
-       LGM = "M_area_21ka"),
-  vars = vars, n = 1e5, seed = 1, fix_scale = TRUE,
-  anomalies = list(LGM_delta = c(current = "present", past = "LGM",
-                                 model_present = "model_present")),
-  ratio_vars = c("bio12", "bio13", "bio14", "bio16", "bio17"))  # change as a ratio
-vs <- select_variables(es, sizes = 3:6, targets = c("LGM", "LGM_delta"),
-                       agreement = c("present", "model_present"))
-```
-
-For future climate, use the scenarios as data sets, e.g.
-`list(present = ..., ssp126_2070 = ..., ssp585_2070 = ...)`. Every scenario
-then enters the screen, and `novelty` reports the worst one.
-
-The figures above use simulated climate (thirteen layers in five groups
-of collinear variables, three periods, six regions).
-
 ## 12. Are the selected predictors better than random variables? {#are-the-selected-predictors-better-than-random-variables}
 
 A set of uncorrelated predictors can still hold layers that mean nothing to
@@ -516,12 +330,12 @@ grains and reports how the design changes. At each grain it:
 1. aggregates the layers on disk with GDAL, one grain at a time (as
    `crop_rasters()` does), to the mean of the native cells, in floating
    point so that averages of integer layers are not rounded;
-2. keeps one record per cell (`thin_by_cell()`, [section 6](sampling-bias.html#one-point-per-raster-cell-and-background-points)) and thins the
-   records in environmental space (`thin_environment()`, [section 7](sampling-bias.html#environmental-thinning-and-thinning-by-distance));
+2. keeps one record per cell (`thin_by_cell()`, [section 7](sampling-bias.html#one-point-per-raster-cell-and-background-points)) and thins the
+   records in environmental space (`thin_environment()`, [section 8](sampling-bias.html#environmental-thinning-and-thinning-by-distance));
 3. counts the records whose coordinate uncertainty spans too much of the
-   niche at that grain (`uncertainty_environment()`, [section 5](sampling-bias.html#imprecise-records-keep-propagate-or-drop));
+   niche at that grain (`uncertainty_environment()`, [section 6](sampling-bias.html#imprecise-records-keep-propagate-or-drop));
 4. samples the layers and runs the variable selection
-   (`sample_environment()`, `select_variables()`, [section 11](#selecting-predictor-variables-across-periods-and-regions)).
+   (`sample_environment()`, `select_variables()`, [section 5](predictors.html#selecting-predictor-variables-across-periods-and-regions)).
 
 ```r
 g <- grain_sensitivity(records, list(present = now, LGM = lgm),

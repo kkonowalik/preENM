@@ -164,7 +164,10 @@ filter_report <- function(x, by = NULL) {
 #'   then also given per group.
 #' @param reasons Removal reasons whose records are also counted (default:
 #'   the tests that use `column`).
-#' @return A data.frame with `threshold`, `removed` and one column per group.
+#' @return A data.frame (class `filter_sensitivity`) with `threshold`,
+#'   `removed` and one column per group; printing it leads with the range
+#'   of records removed across the thresholds, out of the records not
+#'   removed by other tests.
 #' @references Zizka, A., Silvestro, D., Andermann, T., et al. (2019)
 #'   CoordinateCleaner: standardized cleaning of occurrence records from
 #'   biological collection databases. *Methods in Ecology and Evolution* 10,
@@ -206,7 +209,35 @@ filter_sensitivity <- function(x, column, thresholds, direction = c("above",
     }
     r
   })
-  do.call(rbind, rows)
+  out <- do.call(rbind, rows)
+  structure(out, class = c("filter_sensitivity", "data.frame"),
+            column = column, direction = direction, n_records = sum(pool))
+}
+
+#' @export
+print.filter_sensitivity <- function(x, ...) {
+  n <- attr(x, "n_records")
+  cat("Records removed by `", attr(x, "column"), "` under ", nrow(x),
+      " thresholds\n\nIN SHORT\n", sep = "")
+  how <- if (identical(attr(x, "direction"), "below")) "at or below" else
+    "at or above"
+  span <- if (min(x$removed) == max(x$removed)) {
+    paste0(min(x$removed), " at every threshold")
+  } else {
+    paste0(min(x$removed), " to ", max(x$removed))
+  }
+  txt <- if (n == 0) {
+    "Every record was removed by other tests: there is nothing to judge."
+  } else {
+    paste0("Removing values ", how, " the threshold would remove ", span,
+           " of the ", n, " records not removed by other tests.")
+  }
+  cat(strwrap(txt, width = 76, initial = "- ", exdent = 2), sep = "\n")
+  cat("\n")
+  print(as.data.frame(unclass(x), check.names = FALSE), row.names = FALSE,
+        ...)
+  sensitivity_footer("the filter threshold")
+  invisible(x)
 }
 
 #' Fate of selected records

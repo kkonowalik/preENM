@@ -10,23 +10,26 @@ settle: which records to keep, where M ends, which climate product,
 grain, background, folds, ensemble or threshold to use. preENM answers
 the same question for each of them: run the step under the reasonable
 alternatives and report how much the result changes, and whether the
-conclusion stays the same. These functions form one family; their
-printouts end by naming the choice they test. Report them with the
+conclusion stays the same. These functions form one family; when a
+step was run under alternatives (several rules, replicate runs, a
+bootstrap, several margins), its printout ends by naming the choice it
+tests. Report them with the
 result, so that a reader can see which choices mattered and which did
 not.
 }
 \details{
 \tabular{lll}{
-   Choice \tab Function \tab README \cr
+   Choice \tab Function \tab Section of the manual \cr
    filter thresholds for the records \tab \code{\link[=filter_sensitivity]{filter_sensitivity()}} \tab 1 \cr
-   how M is delimited \tab \code{\link[=m_scenarios]{m_scenarios()}} \tab 2 \cr
-   records, grain and search range behind the linking distance L \tab \code{\link[=linking_stability]{linking_stability()}} \tab 2 \cr
+   how M is delimited and how far it extends; what L rests on \tab \code{\link[=m_scenarios]{m_scenarios()}}, \code{\link[=m_minimal]{m_minimal()}}, \code{\link[=linking_stability]{linking_stability()}} \tab 2 \cr
    the climate data product \tab \code{\link[=climate_source_compare]{climate_source_compare()}} \tab 4.3 \cr
-   where imprecise records really lie \tab \code{\link[=jitter_uncertainty]{jitter_uncertainty()}}, \code{\link[=coordinate_spread]{coordinate_spread()}} \tab 5, 25.1 \cr
-   which records survive thinning \tab \code{\link[=thin_distance]{thin_distance()}}, \code{thin_environment(n_rep = )} \tab 7 \cr
-   the number of background points \tab \code{\link[=background_sufficiency]{background_sufficiency()}} \tab 8 \cr
-   the thinning and background design \tab \code{\link[=bias_sensitivity]{bias_sensitivity()}} \tab 9 \cr
+   where imprecise records really lie \tab \code{\link[=jitter_uncertainty]{jitter_uncertainty()}}, \code{\link[=coordinate_spread]{coordinate_spread()}} \tab 6, 25.1 \cr
+   which records survive thinning \tab \code{thin_distance(n_rep = )}, \code{thin_environment(n_rep = )} \tab 8 \cr
+   the number of background points \tab \code{\link[=background_sufficiency]{background_sufficiency()}} \tab 9 \cr
+   the thinning and background design \tab \code{\link[=bias_sensitivity]{bias_sensitivity()}} \tab 10 \cr
+   the margin that defines the edge of M \tab \code{niche_truncation(edge_check = )} \tab 11 \cr
    the grain of the rasters \tab \code{\link[=grain_sensitivity]{grain_sensitivity()}} \tab 13 \cr
+   the evaluation points behind the ranking of models \tab \code{evaluate_models(n_boot = )} \tab 17.5 \cr
    algorithm, run and region behind variable importance \tab \code{\link[=importance_stability]{importance_stability()}} \tab 18.4 \cr
    the cross-validation design \tab \code{\link[=cv_sensitivity]{cv_sensitivity()}} \tab 19.2 \cr
    how the ensemble is built \tab \code{\link[=ensemble_scenarios]{ensemble_scenarios()}} \tab 21 \cr
@@ -41,6 +44,12 @@ The calibration area alone explained half of the variance of model
 accuracy in the simulations of Luna et al. (2024), and no thinning
 distance was best in general (Lamboley & Fourcade 2024): such choices
 are part of the result, not technical details.
+
+Choices that can be judged only by fitting models, such as the predictor
+set (a ranked list from \code{\link[=select_variables]{select_variables()}}) or the settings of an
+algorithm, are compared after modelling with \code{\link[=evaluate_models]{evaluate_models()}},
+\code{\link[=importance_stability]{importance_stability()}} and \code{\link[=partition_uncertainty]{partition_uncertainty()}}, with the
+alternative as a model or a factor.
 }
 \references{
 Luna, S., Pena-Peniche, A., Mendoza-Alfaro, R. (2024)

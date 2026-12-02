@@ -319,7 +319,7 @@ plot_partition(pu, file = "partition.pdf")
 
 ### 25.1 Spread due to coordinate error {#spread-due-to-coordinate-error}
 
-Fitting one model per replicate of `jitter_uncertainty()` ([section 5](sampling-bias.html#imprecise-records-keep-propagate-or-drop) above)
+Fitting one model per replicate of `jitter_uncertainty()` ([section 6](sampling-bias.html#imprecise-records-keep-propagate-or-drop) above)
 gives predictions that differ only in where the records were placed.
 `coordinate_spread()` returns their per-cell mean, standard deviation and
 coefficient of variation, computed as the disagreement layer of
@@ -342,7 +342,7 @@ your species says little, and a prediction there rests on extrapolation.
 Maps of biogeographical ignorance show this next to the prediction
 (Tessarolo et al. 2021, *Ecography* 44, 1743-1755). `ignorance_map()`
 turns a recording-effort raster (e.g. from `gbif_effort_rasters()`,
-[section 8](sampling-bias.html#background-strategies-and-recording-effort)) into an
+[section 9](sampling-bias.html#background-strategies-and-recording-effort)) into an
 ignorance score from 0 (well recorded) to 1 (nothing recorded), and
 annotates a suitability raster with it:
 

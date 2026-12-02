@@ -137,6 +137,7 @@ print.distance_thinning <- function(x, ...) {
   cat("\nThe record with the most neighbours within the distance is removed",
       "first, ties at\nrandom (Aiello-Lammens et al. 2015); the run that",
       "keeps the most records is\nreturned.\n")
+  if (s$n_rep > 1) sensitivity_footer("which records survive thinning")
   invisible(x)
 }
 

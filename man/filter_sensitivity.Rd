@@ -31,7 +31,10 @@ then also given per group.}
 the tests that use \code{column}).}
 }
 \value{
-A data.frame with \code{threshold}, \code{removed} and one column per group.
+A data.frame (class \code{filter_sensitivity}) with \code{threshold},
+\code{removed} and one column per group; printing it leads with the range
+of records removed across the thresholds, out of the records not
+removed by other tests.
 }
 \description{
 A sensitivity table to choose thresholds: for each candidate threshold,

@@ -7,22 +7,25 @@
 #' grain, background, folds, ensemble or threshold to use. preENM answers
 #' the same question for each of them: run the step under the reasonable
 #' alternatives and report how much the result changes, and whether the
-#' conclusion stays the same. These functions form one family; their
-#' printouts end by naming the choice they test. Report them with the
+#' conclusion stays the same. These functions form one family; when a
+#' step was run under alternatives (several rules, replicate runs, a
+#' bootstrap, several margins), its printout ends by naming the choice it
+#' tests. Report them with the
 #' result, so that a reader can see which choices mattered and which did
 #' not.
 #'
-#' | Choice | Function | README |
+#' | Choice | Function | Section of the manual |
 #' |---|---|---|
 #' | filter thresholds for the records | [filter_sensitivity()] | 1 |
-#' | how M is delimited | [m_scenarios()] | 2 |
-#' | records, grain and search range behind the linking distance L | [linking_stability()] | 2 |
+#' | how M is delimited and how far it extends; what L rests on | [m_scenarios()], [m_minimal()], [linking_stability()] | 2 |
 #' | the climate data product | [climate_source_compare()] | 4.3 |
-#' | where imprecise records really lie | [jitter_uncertainty()], [coordinate_spread()] | 5, 25.1 |
-#' | which records survive thinning | [thin_distance()], `thin_environment(n_rep = )` | 7 |
-#' | the number of background points | [background_sufficiency()] | 8 |
-#' | the thinning and background design | [bias_sensitivity()] | 9 |
+#' | where imprecise records really lie | [jitter_uncertainty()], [coordinate_spread()] | 6, 25.1 |
+#' | which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | 8 |
+#' | the number of background points | [background_sufficiency()] | 9 |
+#' | the thinning and background design | [bias_sensitivity()] | 10 |
+#' | the margin that defines the edge of M | `niche_truncation(edge_check = )` | 11 |
 #' | the grain of the rasters | [grain_sensitivity()] | 13 |
+#' | the evaluation points behind the ranking of models | `evaluate_models(n_boot = )` | 17.5 |
 #' | algorithm, run and region behind variable importance | [importance_stability()] | 18.4 |
 #' | the cross-validation design | [cv_sensitivity()] | 19.2 |
 #' | how the ensemble is built | [ensemble_scenarios()] | 21 |
@@ -35,6 +38,12 @@
 #' accuracy in the simulations of Luna et al. (2024), and no thinning
 #' distance was best in general (Lamboley & Fourcade 2024): such choices
 #' are part of the result, not technical details.
+#'
+#' Choices that can be judged only by fitting models, such as the predictor
+#' set (a ranked list from [select_variables()]) or the settings of an
+#' algorithm, are compared after modelling with [evaluate_models()],
+#' [importance_stability()] and [partition_uncertainty()], with the
+#' alternative as a model or a factor.
 #'
 #' @name sensitivity_analyses
 #' @aliases sensitivity

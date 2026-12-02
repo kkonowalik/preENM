@@ -600,6 +600,7 @@ print.range_metrics <- function(x, digits = 1, ...) {
     "VU), locations 1 / <= 5 / <= 10; a threshold met is not a listing, ",
     "which also needs conditions (a)-(c) and evidence on threats."),
     width = 78), sep = "\n")
+  if (nr > 1) sensitivity_footer("the threshold rule")
   invisible(x)
 }
 

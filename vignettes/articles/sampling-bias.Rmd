@@ -8,7 +8,7 @@ knitr::opts_chunk$set(eval = FALSE)
 
 Records with uncertain coordinates, one record per cell, thinning, background strategies and recording effort, and how much these choices change the data design.
 
-## 5. Imprecise records: keep, propagate or drop {#imprecise-records-keep-propagate-or-drop}
+## 6. Imprecise records: keep, propagate or drop {#imprecise-records-keep-propagate-or-drop}
 
 Records are usually dropped above a fixed coordinate uncertainty, e.g.
 1 km. That discards many usable records, often the older ones and those
@@ -75,7 +75,7 @@ Coordinates can also be optimised within the radius against model
 performance (Wu et al. 2026, *Environmental Modelling & Software* 204,
 107096); that needs the model and is left to the modelling software.
 
-## 6. One point per raster cell and background points {#one-point-per-raster-cell-and-background-points}
+## 7. One point per raster cell and background points {#one-point-per-raster-cell-and-background-points}
 
 After filtering, merge your sources, keep one record per cell of the
 predictor rasters, and draw background points from the same grid:
@@ -104,7 +104,7 @@ rasters, or in cells where any layer has no value, are dropped.
 `sample_background()` draws only from cells where all layers have values, one
 point per cell, with an independent, reproducible seed for each set.
 
-## 7. Environmental thinning and thinning by distance {#environmental-thinning-and-thinning-by-distance}
+## 8. Environmental thinning and thinning by distance {#environmental-thinning-and-thinning-by-distance}
 
 One record per cell still leaves densely sampled regions (e.g. typically Western Europe, North America etc.) over-represented in environmental space. `thin_environment()`
 evens out that density without choosing a target number, while keeping the
@@ -195,7 +195,7 @@ rw                                    # effective sample size
 pres$weight <- rw$data$weight
 ```
 
-## 8. Background strategies and recording effort {#background-strategies-and-recording-effort}
+## 9. Background strategies and recording effort {#background-strategies-and-recording-effort}
 
 `sample_background(method = ...)` offers six ways to draw background
 points (each with `n_sets` reproducible sets):
@@ -395,7 +395,7 @@ in simulations the most accurate current predictions came from about
 number mattered little for projections to future climates
 (Rausell-Moreno et al. 2025, *Ecological Modelling* 507, 111177).
 
-## 9. Which bias correction? Sensitivity of the data design {#which-bias-correction-sensitivity-of-the-data-design}
+## 10. Which bias correction? Sensitivity of the data design {#which-bias-correction-sensitivity-of-the-data-design}
 
 First, how aggregated are the records, and is it the species or the
 recording? `sampling_aggregation()` measures Morisita's index of the
@@ -413,7 +413,7 @@ plot_sampling_aggregation(sa)
 
 ![Morisita index of the records across grains, relative to random points](../reference/figures/sampling_aggregation.png)
 
-Sections 6 to 8 offer several corrections of sampling bias, and none can
+Sections 7 to 9 offer several corrections of sampling bias, and none can
 be chosen from first principles: there is no optimal spatial filtering
 distance (Lamboley & Fourcade 2024, *Journal of Biogeography* 51,
 1783-1794), thinned records often did no better than the same number of

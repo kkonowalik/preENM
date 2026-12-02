@@ -946,6 +946,7 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
     "criterion; p10 is about a fixed sensitivity of 0.90; MCC and F depend ",
     "on the number of absence/background points."), width = 78,
     prefix = "  "), sep = "\n")
+  if (length(unique(d$rule)) > 1) sensitivity_footer("the threshold rule")
   invisible(x)
 }
 

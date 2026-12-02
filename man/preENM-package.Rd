@@ -48,6 +48,9 @@ optionally on the grid of the climate layers.
 \item \code{\link[=climate_source_compare]{climate_source_compare()}}, \code{\link[=plot_climate_sources]{plot_climate_sources()}},
 \code{\link[=write_climate_sources]{write_climate_sources()}}: how much two or more climate products
 disagree at the records and across M, before choosing one.
+\item \code{\link[=sample_environment]{sample_environment()}}, \code{\link[=select_variables]{select_variables()}}, \code{\link[=best_sets]{best_sets()}},
+\code{\link[=recommend_sets]{recommend_sets()}}: predictor sets uncorrelated in every period,
+scenario and region, ranked.
 \item \code{\link[=uncertainty_environment]{uncertainty_environment()}}: coordinate uncertainty judged by how much
 the predictors vary within it (keep, propagate or drop).
 \item \code{\link[=jitter_uncertainty]{jitter_uncertainty()}}, \code{\link[=plot_jitter]{plot_jitter()}}, \code{\link[=write_jitter]{write_jitter()}}: replicate
@@ -67,9 +70,6 @@ would it help the points you predict for?
 (ExDet and MOP).
 \item \code{\link[=check_sample_size]{check_sample_size()}}, \code{\link[=match_climate_period]{match_climate_period()}}: enough records, and
 from the period of the climate data?
-\item \code{\link[=sample_environment]{sample_environment()}}, \code{\link[=select_variables]{select_variables()}}, \code{\link[=best_sets]{best_sets()}},
-\code{\link[=recommend_sets]{recommend_sets()}}: predictor
-sets uncorrelated in every period, scenario and region, ranked.
 \item \code{\link[=variable_relevance]{variable_relevance()}}, \code{\link[=random_variables]{random_variables()}}, \code{\link[=compare_to_random]{compare_to_random()}}:
 are the predictors more informative than random variables, before
 modelling and inside the models?

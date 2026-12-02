@@ -325,6 +325,9 @@ print.niche_truncation <- function(x, digits = 3, ...) {
     p[num] <- lapply(p[num], signif, digits = digits)
     print(p, row.names = FALSE, ...)
   }
+  if (!is.null(x$edge_stability) && length(st$edge_check) > 1) {
+    sensitivity_footer("the margin that defines the edge of M")
+  }
   invisible(x)
 }
 

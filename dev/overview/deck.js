@@ -177,8 +177,8 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   // 2. the workflow around the modelling software
   s = slide("Content", sec);
   s.addText("preENM never fits a model: it works around your software", { placeholder: "title" });
-  const before = [["1–3", "Records and accessible area (M)"], ["4", "Predictors: climate, terrain, soil"],
-    ["5–9", "Imprecise records and sampling bias"], ["10–16", "Checking the design"]];
+  const before = [["1–3", "Records and accessible area (M)"], ["4–5", "Predictors and their selection"],
+    ["6–10", "Imprecise records and sampling bias"], ["11–16", "Checking the design"]];
   const after = [["17–18", "Evaluating and selecting models"], ["19–20", "Validation"],
     ["21–26", "Maps, ranges and uncertainty"], ["27–28", "Niches and reporting"]];
   const col = (items, x, accent, tint, label) => {
@@ -237,9 +237,10 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Records and the accessible area (M)", "records-and-m", ["1", "2", "3"], [["m_scenarios.png", "plot_m_scenarios(): M under several methods"]]],
       ["Predictors", "predictors", ["4.1", "4.2", "4.3"], [["climate_indices.png", "climate_indices(): indices from monthly data"], ["bio8_t_wet.png", "bio8 against its smooth substitute t_wet"]]],
       ["Predictors (continued)", "predictors", ["4.4", "4.5"], [["terrain.png", "topo_indices(): terrain from a DEM"]]],
-      ["Imprecise records and sampling bias", "sampling-bias", ["5", "6", "7"], [["jitter.png", "plot_jitter(): replicates within uncertainty"], ["env_thinning.png", "plot_env_thinning(): environmental thinning"]]],
-      ["Sampling bias (continued)", "sampling-bias", ["8", "9"], [["target_group.png", "plot_target_group(): was the target group alike?"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]],
-      ["Checking the design", "design-checks", ["10", "11", "12", "13"], [["niche_truncation.png", "plot_niche_truncation(): truncation by M"], ["variable_tree.png", "plot_variable_tree(): correlated predictors"]]],
+      ["Selecting predictors", "predictors", ["5"], [["variable_sets.png", "plot_variable_sets(): sets passing in every period"], ["variable_tree.png", "plot_variable_tree(): correlated predictors"]]],
+      ["Imprecise records and sampling bias", "sampling-bias", ["6", "7", "8"], [["jitter.png", "plot_jitter(): replicates within uncertainty"], ["env_thinning.png", "plot_env_thinning(): environmental thinning"]]],
+      ["Sampling bias (continued)", "sampling-bias", ["9", "10"], [["target_group.png", "plot_target_group(): was the target group alike?"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]],
+      ["Checking the design", "design-checks", ["11", "12", "13"], [["niche_truncation.png", "plot_niche_truncation(): truncation by M"], ["random_variables.png", "random_variables(): a layer and two random ones"]]],
       ["Checking the design (continued)", "design-checks", ["14", "15", "16"], [["extrapolation.png", "extrapolation_risk(): NT1, NT2 and MOP"], ["grain_sensitivity.png", "plot_grain_sensitivity(): results by grain"]]],
     ]],
     ["After modelling", "Sections 17–28: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [

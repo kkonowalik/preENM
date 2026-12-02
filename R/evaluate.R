@@ -426,5 +426,8 @@ print.enm_evaluation <- function(x, digits = 3, ...) {
   num <- vapply(df, is.double, logical(1))
   df[num] <- lapply(df[num], round, digits = digits)
   print(df, row.names = FALSE, ...)
+  if (!is.null(nb) && nb > 0) {
+    sensitivity_footer("the evaluation points behind the ranking of models")
+  }
   invisible(x)
 }

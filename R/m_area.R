@@ -1883,6 +1883,7 @@ print.m_minimal <- function(x, digits = 3, ...) {
     "extent. Stable = ks_step below the critical value for ", s$k_stable,
     " consecutive steps; the minimal extent is the one before the first ",
     "stable step."), width = 76), sep = "\n")
+  sensitivity_footer("the extent of M")
   invisible(x)
 }
 

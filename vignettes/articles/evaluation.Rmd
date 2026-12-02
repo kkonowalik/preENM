@@ -432,7 +432,7 @@ it the data cover (Austin 2002, *Ecological Modelling* 157, 101-118):
 |---|---|
 | Direct, acting on the physiology (temperature, pH) | a bell: highest at the optimum, falling to zero beyond the tolerance; narrow or broad, skewed, with a peak or a plateau (Fiorentino et al. 2025) |
 | Resource (water, nutrients) | a rise that levels off (plateau) |
-| Covered only on one side of the niche | monotonic, **still rising at the edge**: a truncated niche, not a wrong model; the response beyond the edge is unknown (see [section 10](design-checks.html#checking-that-the-niche-is-not-truncated-by-m)) |
+| Covered only on one side of the niche | monotonic, **still rising at the edge**: a truncated niche, not a wrong model; the response beyond the edge is unknown (see [section 11](design-checks.html#checking-that-the-niche-is-not-truncated-by-m)) |
 | Indirect (elevation, latitude) | any shape; the curve says little about the species |
 | Any | irregular curves and U-shapes are rarely plausible: the model fits noise or follows where records happen to lie |
 

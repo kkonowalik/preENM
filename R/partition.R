@@ -319,6 +319,7 @@ print.uncertainty_partition <- function(x, digits = 3, ...) {
     "variance); interactions/residual = the rest. dominant = the source ",
     "with the largest share in a cell. The 0.02 limit of the standard ",
     "deviation is a preENM default, not from the literature."), width = 78), sep = "\n")
+  sensitivity_footer("the data, algorithm, climate model and scenario")
   invisible(x)
 }
 

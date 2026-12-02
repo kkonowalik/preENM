@@ -476,6 +476,9 @@ print.env_thinning <- function(x, ...) {
   rg <- x$report$ranges
   rg[-1] <- lapply(rg[-1], signif, 4)
   print(rg, row.names = FALSE)
+  if (!is.null(x$replicates)) {
+    sensitivity_footer("which records survive thinning")
+  }
   invisible(x)
 }
 

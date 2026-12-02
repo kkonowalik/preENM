@@ -710,6 +710,7 @@ print.transfer_bias <- function(x, digits = 3, ...) {
   if (x$n_null < 99) {
     cat("Fewer than 99 null models: the intervals are rough.\n")
   }
+  sensitivity_footer("the study design rather than the records")
   invisible(x)
 }
 

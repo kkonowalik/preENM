@@ -56,35 +56,35 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 4.3 | `climate_source_compare()` | Agreement of climate products (CCC, r, offset, overlap, Mantel) | adapted | metrics from Rodriguez-Rey & Jimenez-Valverde (2024), Lin (1989), Pastore & Calcagni (2019); combination preENM | yes | yes | yes | - |
 | 4.4 | `topo_indices()` | Terrain indices | established | published indices; multi-radius DEV, area-based TWI on lon/lat and hemisphere folding of HLI are preENM adaptations | yes | yes | **no** | - |
 | 4.5 | `download_soilgrids()` | SoilGrids download | utility | Poggio et al. (2021), Shangguan et al. (2017) | yes | - | - | - |
-| 5 | `jitter_uncertainty()` | Replicates jittered within uncertainty | adapted | - | yes | yes | yes | - |
-| 5 | `uncertainty_environment()` | Coordinate uncertainty in environmental terms | new | preENM; related to Gabor et al. (2023) | yes | yes | yes | - |
-| 6 | `merge_occurrences()` | Merging sources with data types | utility | - | yes | - | - | - |
-| 6 | `outside_range()` | Helper | utility | - | **no** | - | - | - |
-| 6 | `thin_by_cell()` | One record per cell | established | common practice | yes | yes | **no** | - |
-| 7 | `record_weights()` | Inverse local density weights for records | new | preENM helper; rationale of not discarding records after Vollering et al. (2019) | yes | yes | yes | - |
-| 7 | `thin_distance()` | Distance thinning, most crowded record removed first, replicate runs | established | Aiello-Lammens et al. (2015) | yes | yes | yes | - |
-| 7 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
-| 8 | `accessibility_effort()` | Effort from proximity to roads, settlements, water | adapted | Monsarrat et al. (2019); decay and defaults preENM | yes | yes | yes | - |
-| 8 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
-| 8 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
-| 8 | `effort_layers()` | Effort covariate to fit and constant to predict (model-based bias control) | established | Warton et al. (2013); alignment, transform and constant preENM | yes | yes | yes | - |
-| 8 | `gbif_effort_rasters()` | Effort rasters | utility | - | **no** | - | - | - |
-| 8 | `gbif_effort_sql()` | Effort query | utility | - | **no** | - | - | - |
-| 8 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
-| 8 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation, thickening) | established | Phillips et al. (2009), Xu et al. (2024), Vollering et al. (2019); envstrat and enveffort preENM | yes | yes | yes | - |
-| 8 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
-| 9 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | - |
-| 9 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
-| 10 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
-| 10 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
-| 10 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021) | yes | yes | yes | - |
-| 10 | `truncation_remedy()` | Remedies: extension, donors, nested design | adapted | after Chevalier et al. (2021), Goicolea et al. (2025) | yes | yes | yes | - |
-| 10 | `unfilled_records()` | Accessor | utility | - | **no** | - | - | - |
-| 11 | `best_sets()` | Accessor | utility | - | **no** | - | - | - |
-| 11 | `correlation_by_region()` | Correlation per region | established | - | yes | yes | **no** | - |
-| 11 | `recommend_sets()` | Shortlist | utility | - | **no** | - | - | - |
-| 11 | `sample_environment()` | Environment sampled for selection | utility | - | yes | - | - | - |
-| 11 | `select_variables()` | Exhaustive search of sets passing collinearity limits, Pareto ranking on transferability | new | preENM; collinearity limits after Dormann et al. (2013) | yes | yes | yes | - |
+| 5 | `best_sets()` | Accessor | utility | - | **no** | - | - | - |
+| 5 | `correlation_by_region()` | Correlation per region | established | - | yes | yes | **no** | - |
+| 5 | `recommend_sets()` | Shortlist | utility | - | **no** | - | - | - |
+| 5 | `sample_environment()` | Environment sampled for selection | utility | - | yes | - | - | - |
+| 5 | `select_variables()` | Exhaustive search of sets passing collinearity limits, Pareto ranking on transferability | new | preENM; collinearity limits after Dormann et al. (2013) | yes | yes | yes | - |
+| 6 | `jitter_uncertainty()` | Replicates jittered within uncertainty | adapted | - | yes | yes | yes | - |
+| 6 | `uncertainty_environment()` | Coordinate uncertainty in environmental terms | new | preENM; related to Gabor et al. (2023) | yes | yes | yes | - |
+| 7 | `merge_occurrences()` | Merging sources with data types | utility | - | yes | - | - | - |
+| 7 | `outside_range()` | Helper | utility | - | **no** | - | - | - |
+| 7 | `thin_by_cell()` | One record per cell | established | common practice | yes | yes | **no** | - |
+| 8 | `record_weights()` | Inverse local density weights for records | new | preENM helper; rationale of not discarding records after Vollering et al. (2019) | yes | yes | yes | - |
+| 8 | `thin_distance()` | Distance thinning, most crowded record removed first, replicate runs | established | Aiello-Lammens et al. (2015) | yes | yes | yes | - |
+| 8 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
+| 9 | `accessibility_effort()` | Effort from proximity to roads, settlements, water | adapted | Monsarrat et al. (2019); decay and defaults preENM | yes | yes | yes | - |
+| 9 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
+| 9 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
+| 9 | `effort_layers()` | Effort covariate to fit and constant to predict (model-based bias control) | established | Warton et al. (2013); alignment, transform and constant preENM | yes | yes | yes | - |
+| 9 | `gbif_effort_rasters()` | Effort rasters | utility | - | **no** | - | - | - |
+| 9 | `gbif_effort_sql()` | Effort query | utility | - | **no** | - | - | - |
+| 9 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
+| 9 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation, thickening) | established | Phillips et al. (2009), Xu et al. (2024), Vollering et al. (2019); envstrat and enveffort preENM | yes | yes | yes | - |
+| 9 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
+| 10 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | - |
+| 10 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
+| 11 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
+| 11 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
+| 11 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021) | yes | yes | yes | - |
+| 11 | `truncation_remedy()` | Remedies: extension, donors, nested design | adapted | after Chevalier et al. (2021), Goicolea et al. (2025) | yes | yes | yes | - |
+| 11 | `unfilled_records()` | Accessor | utility | - | **no** | - | - | - |
 | 12 | `compare_to_random()` | Predictors against random variables | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
 | 12 | `coordinate_layers()` | Coordinate layers as a reference | new | preENM | yes | yes | yes | - |
 | 12 | `random_variables()` | Spatially structured random predictors | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |

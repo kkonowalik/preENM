@@ -71,7 +71,9 @@
 #' names(b2$formating)
 #' head(b2$modeling$CV.user.table)
 #' \donttest{
-#' if (requireNamespace("biomod2", quietly = TRUE)) {
+#' # biomod2 also needs R.utils to format the data
+#' if (requireNamespace("biomod2", quietly = TRUE) &&
+#'     requireNamespace("R.utils", quietly = TRUE)) {
 #'   b2$formating$dir.name <- tempdir()
 #'   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
 #'   # mod <- do.call(biomod2::BIOMOD_Modeling,

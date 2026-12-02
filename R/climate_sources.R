@@ -594,10 +594,10 @@ plot_climate_sources <- function(x, type = c("summary", "map", "scatter",
                           ggplot2::aes(xintercept = .data$x),
                           linetype = "dashed", colour = "#9e9e9e",
                           linewidth = 0.4) +
-      ggplot2::geom_errorbarh(ggplot2::aes(xmin = .data$lo, xmax = .data$hi),
-                              height = 0, colour = "#7f7f7f",
-                              linewidth = 0.5, position = pd,
-                              na.rm = TRUE) +
+      ggplot2::geom_errorbar(ggplot2::aes(xmin = .data$lo, xmax = .data$hi),
+                             width = 0, orientation = "y", colour = "#7f7f7f",
+                             linewidth = 0.5, position = pd,
+                             na.rm = TRUE) +
       ggplot2::geom_point(size = 2.4, position = pd, na.rm = TRUE) +
       ggplot2::facet_wrap(~panel, nrow = 1, scales = "free_x") +
       ggplot2::scale_colour_manual(values = src_col, name = "Product") +

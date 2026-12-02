@@ -43,6 +43,7 @@ test_that("to_biomod2 builds the response, pseudo-absence and CV tables", {
 
 test_that("biomod2 accepts the arguments", {
   skip_if_not_installed("biomod2")
+  skip_if_not_installed("R.utils") # biomod2 needs it to format the data
   sim <- simulate_enm_data(seed = 1, n_presence = 60)
   bg <- sample_background(sim$env, n = 200, n_sets = 2, seed = 1)
   b2 <- to_biomod2(sim$presence, sim$env, background = bg,

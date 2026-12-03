@@ -40,7 +40,7 @@ all of them, those of some groups, or all but some.
    \code{water} \tab \code{vpd}, \code{pet}, \code{cmd}, \code{aridity}, \code{dry_months}, \code{emberger}, \code{ellenberg} \cr
    \code{heat} \tab \code{heat_stress}, \code{gdd}, \code{kira_warmth}, \code{continentality} \cr
    \code{cold} \tab \code{cold_stress}, \code{frost_months}, \code{kira_coldness} \cr
-   \code{season} \tab \code{temp_wet_weighted}, \code{temp_dry_weighted}, \code{prec_warm_weighted}, \code{prec_cold_weighted}, \code{temp_prec_corr}, \code{lgp}; flagged: \code{prec_warm_share}, \code{heat_rain_sync} \cr
+   \code{season} \tab \code{temp_wet_weighted}, \code{temp_dry_weighted}, \code{prec_warm_weighted}, \code{prec_cold_weighted}, \code{temp_wet_departure}, \code{temp_dry_departure}, \code{prec_warm_departure}, \code{prec_cold_departure}, \code{temp_prec_corr}, \code{temp_prec_angle}, \code{pet_wet_weighted}, \code{pet_dry_weighted}, \code{pet_warm_weighted}, \code{pet_cold_weighted}, \code{lgp}; flagged: \code{prec_warm_share}, \code{heat_rain_sync} \cr
    \code{light} \tab \code{ra}, \code{ra_gs}, \code{daylength_start}, \code{daylength_end}, \code{daylength_gs}, \code{daylight_gs}, \code{daylength_max}, \code{days_to_solstice} \cr
    \code{bioclim} \tab \code{bio1} to \code{bio19}; flagged: \code{bio8}, \code{bio9}, \code{bio18}, \code{bio19} \cr
    \code{terrain} \tab \code{slope}, \code{northness}, \code{eastness}, \code{tri}, \code{tpi}, \code{dev}, \code{twi}, \code{hli}: from an elevation raster with \code{\link[=topo_indices]{topo_indices()}} \cr

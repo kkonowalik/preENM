@@ -342,7 +342,55 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #' (max(P) - P); `prec_warm_weighted` and `prec_cold_weighted` are 3 x the
 #' mean precipitation weighted by warmth (T - min(T)) and coldness
 #' (max(T) - T), in mm per quarter. Without a season (equal weights of 0)
-#' they fall back to the plain mean.
+#' they fall back to the plain mean. `temp_wet_weighted` is the quantity
+#' called precipitation-weighted temperature (PWT) in ice-core and isotope
+#' climatology (Persson et al. 2011; Bronnimann et al. 2013).
+#' `pet_wet_weighted`, `pet_dry_weighted`, `pet_warm_weighted` and
+#' `pet_cold_weighted` weight the monthly PET in the same four ways (mean
+#' monthly PET, mm per month): smooth counterparts of ENVIREM's
+#' `PETWettestQuarter`, `PETDriestQuarter`, `PETWarmestQuarter` and
+#' `PETColdestQuarter` (Title & Bemmels 2018), which select a quarter and
+#' share the problem of bio8 to bio19 (see [bioclim_quarters()]). ENVIREM
+#' also offers versions of `continentality`, `emberger`, `gdd`, `aridity`
+#' and `pet`.
+#'
+#' **The weighted indices are annual means plus one synchrony term.** With
+#' \eqn{\bar T}{T} and \eqn{\bar P}{P} the means of the 12 monthly values
+#' and \eqn{C} their covariance over the 12 months (divisor 12), exactly:
+#' `temp_wet_weighted` \eqn{= \bar T + C / \mathrm{mean}(P)}{= T + C /
+#' mean(P)}; `temp_dry_weighted` \eqn{= \bar T - C / \mathrm{mean}(\max P -
+#' P)}{= T - C / mean(max P - P)}; `prec_warm_weighted` / 3
+#' \eqn{= \bar P + C / \mathrm{mean}(T - \min T)}{= P + C / mean(T - min T)};
+#' `prec_cold_weighted` / 3 \eqn{= \bar P - C / \mathrm{mean}(\max T - T)}{=
+#' P - C / mean(max T - T)}. They are therefore highly correlated with bio1
+#' (the first two) or bio12 (the last two): above 0.9 in simulated
+#' climates, so [select_variables()] rarely keeps one together with bio1 or
+#' bio12. The **departures** `temp_wet_departure`, `temp_dry_departure`,
+#' `prec_warm_departure` and `prec_cold_departure` subtract the annual mean
+#' (\eqn{\bar T}{T}, or 3 \eqn{\bar P}{P} = bio12 / 4) and keep only the
+#' synchrony term: positive when the wet months are the warm ones (and
+#' negative for the dry and cold forms). Use them when bio1 or bio12 is
+#' also among the candidates; the absolute forms are easier to read on
+#' their own. The precipitation departures are in mm per quarter, so their
+#' size grows with the amount of rain: uncorrelated with bio12, but larger
+#' where it rains more. The identities and the correlations come from this
+#' package; the construction of the departures is ours.
+#'
+#' **Two measures of synchrony.** `temp_prec_corr` is the Pearson
+#' correlation of the 12 monthly temperatures with the 12 monthly
+#' precipitation sums; it standardises away the amplitudes of both cycles
+#' (cf. Madden & Williams 1978 and Huang & van den Dool 1993 for the
+#' correlation of monthly anomalies, a related statistic). `temp_prec_angle`
+#' treats the months as directions 30 degrees apart, sums the monthly
+#' temperatures and the monthly precipitation as vectors (Markham 1970) and
+#' returns the cosine of the angle between the two resultants: +1 when the
+#' rain peaks with the heat, -1 when the peaks are six months apart. It
+#' measures timing only: the difference in phase of the annual (first
+#' harmonic) cycles, bounded, without ties, and unaffected by a second
+#' rainy season of equal size. Amplitude is carried by the departures: for
+#' two sinusoidal cycles \eqn{C = A_T A_P \cos(\Delta\phi) / 2}{C = A_T A_P
+#' cos(dphi) / 2}. A cycle without amplitude has no direction, and then
+#' `temp_prec_angle` is 0.
 #'
 #' **Former names.** Until version 2.56 these indices were called `t_wet`,
 #' `t_dry`, `p_warm`, `p_cold`, `tp_correlation`, `sri` and
@@ -404,6 +452,11 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #'   distribution models. *Austral Ecology* 47, 1506-1514.
 #'   \doi{10.1111/aec.13234}
 #'
+#' Bronnimann, S., Mariani, I., Schwikowski, M., Auchmann, R., Eichler, A.
+#'   (2013) Simulating the temperature and precipitation signal in an
+#'   Alpine ice core. *Climate of the Past* 9, 2013-2022.
+#'   \doi{10.5194/cp-9-2013-2013}
+#'
 #' Bradshaw, W.E., Holzapfel, C.M. (2007) Evolution of animal
 #'   photoperiodism. *Annual Review of Ecology, Evolution, and Systematics*
 #'   38, 1-25.
@@ -443,6 +496,11 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #'   land areas. *International Journal of Climatology* 25, 1965-1978.
 #'   \doi{10.1002/joc.1276}
 #'
+#' Huang, J., van den Dool, H.M. (1993) Monthly precipitation-temperature
+#'   relations and temperature prediction over the United States. *Journal
+#'   of Climate* 6, 1111-1132.
+#'   \doi{10.1175/1520-0442(1993)006<1111:MPTRAT>2.0.CO;2}
+#'
 #' Karger, D.N. et al. (2017) Climatologies at high resolution for the
 #'   earth's land surface areas. *Scientific Data* 4, 170122.
 #'
@@ -460,9 +518,23 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #'   supporting ecological applications in the conterminous United States.
 #'   U.S. Geological Survey Data Series 691. \doi{10.3133/ds691}
 #'
+#' Madden, R.A., Williams, J. (1978) The correlation between temperature
+#'   and precipitation in the United States and Europe. *Monthly Weather
+#'   Review* 106, 142-147.
+#'   \doi{10.1175/1520-0493(1978)106<0142:TCBTAP>2.0.CO;2}
+#'
+#' Markham, C.G. (1970) Seasonality of precipitation in the United States.
+#'   *Annals of the Association of American Geographers* 60, 593-597.
+#'   \doi{10.1111/j.1467-8306.1970.tb00743.x}
+#'
 #' Paruelo, J.M., Lauenroth, W.K. (1996) Relative abundance of plant
 #'   functional types in grasslands and shrublands of North America.
 #'   *Ecological Applications* 6, 1212-1224.
+#'
+#' Persson, A., Langen, P.L., Ditlevsen, P., Vinther, B.M. (2011) The
+#'   influence of precipitation weighting on interannual variability of
+#'   stable water isotopes in Greenland. *Journal of Geophysical Research*
+#'   116, D20120. \doi{10.1029/2010JD015517}
 #'
 #' Prentice, I.C. et al. (1992) A global biome model based on plant
 #'   physiology and dominance, soil properties and climate. *Journal of
@@ -484,6 +556,11 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #'   of C4 grasses in North America. *Oecologia* 23, 1-12.
 #'
 #' UNEP (1992) World atlas of desertification. Edward Arnold, London.
+#'
+#' Title, P.O., Bemmels, J.B. (2018) ENVIREM: an expanded set of
+#'   bioclimatic and topographic variables increases flexibility and
+#'   improves performance of ecological niche modeling. *Ecography* 41,
+#'   291-307. \doi{10.1111/ecog.02880}
 #'
 #' Walter, H., Lieth, H. (1960) Klimadiagramm-Weltatlas. Fischer, Jena.
 #'
@@ -591,7 +668,10 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
     make("vpd", terra::mean((es(tmax) + es(tmin)) / 2 -
                               es(tmin - tdew_offset)))
   }
-  need_pet <- any(c("pet", "cmd", "aridity", "lgp") %in% indices)
+  pet_weighted <- c("pet_wet_weighted", "pet_dry_weighted",
+                    "pet_warm_weighted", "pet_cold_weighted")
+  need_pet <- any(c("pet", "cmd", "aridity", "lgp", pet_weighted) %in%
+                    indices)
   if (need_pet) {
     phi <- latitude_radians(tmax[[1]])
     pet_m <- terra::rast(lapply(1:12, function(i) {
@@ -654,6 +734,58 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
   }
   if ("prec_cold_weighted" %in% indices) {
     make("prec_cold_weighted", 3 * wmean(prec, max(tmean) - tmean))
+  }
+  # departures: the weighted mean minus the plain mean, which leaves only
+  # the covariance of the monthly temperatures and precipitation divided
+  # by the mean weight (see the help); orthogonal to bio1 and bio12
+  if ("temp_wet_departure" %in% indices) {
+    make("temp_wet_departure", wmean(tmean, prec) - terra::mean(tmean))
+  }
+  if ("temp_dry_departure" %in% indices) {
+    make("temp_dry_departure",
+         wmean(tmean, max(prec) - prec) - terra::mean(tmean))
+  }
+  if ("prec_warm_departure" %in% indices) {
+    make("prec_warm_departure",
+         3 * (wmean(prec, tmean - min(tmean)) - terra::mean(prec)))
+  }
+  if ("prec_cold_departure" %in% indices) {
+    make("prec_cold_departure",
+         3 * (wmean(prec, max(tmean) - tmean) - terra::mean(prec)))
+  }
+  # vector synchrony: cosine of the angle between the resultant vectors of
+  # the monthly temperatures and precipitation, months 30 degrees apart
+  # (Markham 1970); the constant parts cancel, so it is the difference in
+  # phase of the first harmonics of the two cycles
+  if ("temp_prec_angle" %in% indices) {
+    th <- (0:11) * pi / 6
+    comp <- function(v, f) Reduce(`+`, lapply(1:12, function(i)
+      v[[i]] * f(th[i])))
+    xt <- comp(tmean, cos)
+    yt <- comp(tmean, sin)
+    xp <- comp(prec, cos)
+    yp <- comp(prec, sin)
+    den <- sqrt((xt * xt + yt * yt) * (xp * xp + yp * yp))
+    # a cycle of (almost) no amplitude has no direction: 0
+    small <- 1e-9 * (1 + abs(terra::mean(tmean))) * (1 + terra::mean(prec))
+    make("temp_prec_angle",
+         terra::clamp(terra::ifel(den > small, (xt * xp + yt * yp) / den, 0),
+                      lower = -1, upper = 1, values = TRUE))
+  }
+  # PET weighted like the four seasonal indices: smooth counterparts of
+  # ENVIREM's PET of the wettest, driest, warmest and coldest quarter
+  # (mean monthly PET, mm/month)
+  if ("pet_wet_weighted" %in% indices) {
+    make("pet_wet_weighted", wmean(pet_m, prec))
+  }
+  if ("pet_dry_weighted" %in% indices) {
+    make("pet_dry_weighted", wmean(pet_m, max(prec) - prec))
+  }
+  if ("pet_warm_weighted" %in% indices) {
+    make("pet_warm_weighted", wmean(pet_m, tmean - min(tmean)))
+  }
+  if ("pet_cold_weighted" %in% indices) {
+    make("pet_cold_weighted", wmean(pet_m, max(tmean) - tmean))
   }
   # bioclim variables (definitions of WorldClim; quarters are any three
   # consecutive months, also across the year's end)
@@ -792,7 +924,7 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
 #' | `water` | `vpd`, `pet`, `cmd`, `aridity`, `dry_months`, `emberger`, `ellenberg` |
 #' | `heat` | `heat_stress`, `gdd`, `kira_warmth`, `continentality` |
 #' | `cold` | `cold_stress`, `frost_months`, `kira_coldness` |
-#' | `season` | `temp_wet_weighted`, `temp_dry_weighted`, `prec_warm_weighted`, `prec_cold_weighted`, `temp_prec_corr`, `lgp`; flagged: `prec_warm_share`, `heat_rain_sync` |
+#' | `season` | `temp_wet_weighted`, `temp_dry_weighted`, `prec_warm_weighted`, `prec_cold_weighted`, `temp_wet_departure`, `temp_dry_departure`, `prec_warm_departure`, `prec_cold_departure`, `temp_prec_corr`, `temp_prec_angle`, `pet_wet_weighted`, `pet_dry_weighted`, `pet_warm_weighted`, `pet_cold_weighted`, `lgp`; flagged: `prec_warm_share`, `heat_rain_sync` |
 #' | `light` | `ra`, `ra_gs`, `daylength_start`, `daylength_end`, `daylength_gs`, `daylight_gs`, `daylength_max`, `days_to_solstice` |
 #' | `bioclim` | `bio1` to `bio19`; flagged: `bio8`, `bio9`, `bio18`, `bio19` |
 #' | `terrain` | `slope`, `northness`, `eastness`, `tri`, `tpi`, `dev`, `twi`, `hli`: from an elevation raster with [topo_indices()] |
@@ -1059,23 +1191,53 @@ climate_index_table <- function() {
 smooth_season_table <- function() {
   data.frame(
     index = c("temp_wet_weighted", "temp_dry_weighted",
-              "prec_warm_weighted", "prec_cold_weighted", "temp_prec_corr"),
+              "prec_warm_weighted", "prec_cold_weighted",
+              "temp_wet_departure", "temp_dry_departure",
+              "prec_warm_departure", "prec_cold_departure",
+              "temp_prec_corr", "temp_prec_angle",
+              "pet_wet_weighted", "pet_dry_weighted", "pet_warm_weighted",
+              "pet_cold_weighted"),
     group = "season",
     meaning = c(
-      "mean temperature weighted by monthly precipitation (smooth bio8)",
+      "mean temperature weighted by monthly precipitation (smooth bio8; precipitation-weighted temperature, PWT)",
       "mean temperature weighted by monthly dryness, max(P) - P (smooth bio9)",
       "precipitation weighted by monthly warmth, T - min(T), x 3 (smooth bio18)",
       "precipitation weighted by monthly coldness, max(T) - T, x 3 (smooth bio19)",
-      "correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth substitute for heat_rain_sync)"),
-    unit = c("degC", "degC", "mm/quarter", "mm/quarter", "-1 to 1"),
+      "temp_wet_weighted - mean temperature (bio1): the temperature-precipitation covariance / mean P",
+      "temp_dry_weighted - mean temperature (bio1): minus the covariance / mean(max(P) - P)",
+      "prec_warm_weighted - bio12 / 4: 3 x the covariance / mean(T - min(T))",
+      "prec_cold_weighted - bio12 / 4: minus 3 x the covariance / mean(max(T) - T)",
+      "correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth substitute for heat_rain_sync)",
+      "cosine of the angle between the annual vectors of monthly temperature and precipitation: the difference in timing of the two cycles",
+      "mean monthly PET weighted by monthly precipitation (smooth PET of the wettest quarter)",
+      "mean monthly PET weighted by monthly dryness, max(P) - P (smooth PET of the driest quarter)",
+      "mean monthly PET weighted by monthly warmth, T - min(T) (smooth PET of the warmest quarter)",
+      "mean monthly PET weighted by monthly coldness, max(T) - T (smooth PET of the coldest quarter)"),
+    unit = c("degC", "degC", "mm/quarter", "mm/quarter", "degC", "degC",
+             "mm/quarter", "mm/quarter", "-1 to 1", "-1 to 1", "mm/month",
+             "mm/month", "mm/month", "mm/month"),
     relevance = c(
       "temperature when water is available: the contrast of bio8 without switching quarters",
       "temperature of the dry season: the contrast of bio9 without switching quarters",
       "rain in the warm season: the contrast of bio18 (and prec_warm_share) without switching quarters",
       "rain in the cold season: the contrast of bio19 without switching quarters",
-      "rain in the warm season (+1) or the cold season (-1), from the whole cycle: summer-rain versus winter-rain floras without the ties of heat_rain_sync"),
-    reference = c(rep("this package; after Booth 2022", 4),
-                  "this package; after Paruelo & Lauenroth 1996"),
+      "how much warmer the wet months are than the year: use beside bio1",
+      "how much warmer the dry months are than the year (negative where the dry season is cold): use beside bio1",
+      "how much more rain falls in the warm months than on average: use beside bio12",
+      "how much more rain falls in the cold months than on average: use beside bio12",
+      "rain in the warm season (+1) or the cold season (-1), from the whole cycle: summer-rain versus winter-rain floras without the ties of heat_rain_sync",
+      "rain peaking with the heat (+1) or six months away (-1), timing only: monsoon versus Mediterranean climates",
+      "evaporative demand while water is available",
+      "evaporative demand of the dry season: drought stress",
+      "evaporative demand of the warm season",
+      "evaporative demand of the cold season"),
+    reference = c(
+      "this package, after Booth 2022; as PWT Persson et al. 2011, Bronnimann et al. 2013",
+      rep("this package; after Booth 2022", 3),
+      rep("this package", 4),
+      "this package; cf. Madden & Williams 1978, Huang & van den Dool 1993",
+      "this package; after Markham 1970",
+      rep("this package; smooth ENVIREM variable (Title & Bemmels 2018)", 4)),
     stringsAsFactors = FALSE)
 }
 

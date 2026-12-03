@@ -272,7 +272,7 @@ test_that("day-length indices handle cells without a growing season", {
 
 test_that("climate_index_names chooses indices and groups", {
   all <- suppressMessages(climate_index_names(source = "monthly"))
-  expect_length(all, 25 - 2 + 5 + 19 - 4)   # 2 flagged, 5 smooth, bioclim
+  expect_length(all, 25 - 2 + 14 + 19 - 4)  # 2 flagged, 14 smooth, bioclim
   expect_equal(climate_index_names("cold"),
                c("cold_stress", "frost_months", "kira_coldness"))
   expect_equal(climate_index_names(drop = c("light", "emberger"),
@@ -494,4 +494,139 @@ test_that("temp_prec_corr is the correlation of the monthly cycles", {
   v2 <- terra::values(out)
   expect_gt(abs(diff(v2[, "heat_rain_sync"])), 0.1)
   expect_lt(abs(diff(v2[, "temp_prec_corr"])), 0.01)
+})
+
+# monthly layers from one temperature and one precipitation cycle per cell
+# (rows of the matrices are cells, columns the 12 months)
+cycle_rasters <- function(tm, p) {
+  mk <- function(m) {
+    r <- terra::rast(nrows = 1, ncols = nrow(m), xmin = 0, xmax = nrow(m),
+                     ymin = 44, ymax = 45, nlyrs = 12)
+    terra::values(r) <- m
+    r
+  }
+  list(tmax = mk(tm + 5), tmin = mk(tm - 5), tmean = mk(tm), prec = mk(p))
+}
+
+test_that("departures and the angle: in phase, in antiphase, no season", {
+  m <- 1:12
+  tm <- 10 + 10 * cos(2 * pi * (m - 7) / 12)          # warmest in July
+  inphase <- 60 + 40 * cos(2 * pi * (m - 7) / 12)     # wettest in July
+  anti <- 60 + 40 * cos(2 * pi * (m - 1) / 12)        # wettest in January
+  flat <- rep(60, 12)
+  g <- cycle_rasters(rbind(tm, tm, tm), rbind(inphase, anti, flat))
+  ix <- c("temp_wet_departure", "temp_dry_departure", "prec_warm_departure",
+          "prec_cold_departure", "temp_prec_angle", "temp_prec_corr")
+  ci <- climate_indices(g$tmax, g$tmin, g$prec, tmean = g$tmean,
+                        indices = ix)
+  v <- as.data.frame(terra::values(ci))
+  expect_equal(v$temp_prec_angle, c(1, -1, 0), tolerance = 1e-9)
+  expect_equal(v$temp_prec_corr, c(1, -1, 0), tolerance = 1e-9)
+  # wet months warm: positive; wet months cold: negative; no season: 0
+  expect_gt(v[1, "temp_wet_departure"], 0)
+  expect_lt(v[2, "temp_wet_departure"], 0)
+  expect_gt(v[1, "prec_warm_departure"], 0)
+  expect_lt(v[2, "prec_warm_departure"], 0)
+  expect_lt(v[1, "temp_dry_departure"], 0)     # the dry months are cold
+  expect_lt(v[1, "prec_cold_departure"], 0)
+  expect_equal(unlist(v[3, 1:4], use.names = FALSE), rep(0, 4))
+  # the angle depends on timing only: halving the rain cycle, or shifting
+  # both cycles by three months, does not change it
+  g2 <- cycle_rasters(rbind(tm, 10 + 10 * cos(2 * pi * (m - 10) / 12)),
+                      rbind(60 + 20 * cos(2 * pi * (m - 7) / 12),
+                            60 + 40 * cos(2 * pi * (m - 10) / 12)))
+  a2 <- terra::values(climate_indices(g2$tmax, g2$tmin, g2$prec,
+                                      tmean = g2$tmean,
+                                      indices = "temp_prec_angle"))[, 1]
+  expect_equal(unname(a2), c(1, 1), tolerance = 1e-9)
+  # three months apart: cos(90 degrees) = 0
+  g3 <- cycle_rasters(rbind(tm), rbind(60 + 40 * cos(2 * pi * (m - 4) / 12)))
+  a3 <- terra::values(climate_indices(g3$tmax, g3$tmin, g3$prec,
+                                      tmean = g3$tmean,
+                                      indices = "temp_prec_angle"))[, 1]
+  expect_equal(unname(a3), 0, tolerance = 1e-9)
+})
+
+test_that("the weighted indices are the annual mean plus the covariance term", {
+  set.seed(11)
+  n <- 25
+  tm <- matrix(stats::runif(n * 12, -15, 30), n)
+  p <- matrix(stats::rgamma(n * 12, 1.5, 0.02), n)
+  g <- cycle_rasters(tm, p)
+  ix <- c("temp_wet_weighted", "temp_dry_weighted", "prec_warm_weighted",
+          "prec_cold_weighted", "temp_wet_departure", "temp_dry_departure",
+          "prec_warm_departure", "prec_cold_departure")
+  v <- as.data.frame(terra::values(climate_indices(g$tmax, g$tmin, g$prec,
+                                                   tmean = g$tmean,
+                                                   indices = ix)))
+  for (i in seq_len(n)) {
+    t1 <- tm[i, ]
+    p1 <- p[i, ]
+    cv <- mean((t1 - mean(t1)) * (p1 - mean(p1)))     # divisor 12
+    expect_equal(v[i, "temp_wet_weighted"], mean(t1) + cv / mean(p1),
+                 tolerance = 1e-6)
+    expect_equal(v[i, "temp_dry_weighted"],
+                 mean(t1) - cv / mean(max(p1) - p1), tolerance = 1e-6)
+    expect_equal(v[i, "prec_warm_weighted"] / 3,
+                 mean(p1) + cv / mean(t1 - min(t1)), tolerance = 1e-6)
+    expect_equal(v[i, "prec_cold_weighted"] / 3,
+                 mean(p1) - cv / mean(max(t1) - t1), tolerance = 1e-6)
+    expect_equal(v[i, "temp_wet_departure"], cv / mean(p1),
+                 tolerance = 1e-6)
+    expect_equal(v[i, "prec_warm_departure"],
+                 3 * cv / mean(t1 - min(t1)), tolerance = 1e-6)
+  }
+})
+
+test_that("the PET analogues weight the monthly PET of Hargreaves-Samani", {
+  d <- make_months()
+  ix <- c("pet_wet_weighted", "pet_dry_weighted", "pet_warm_weighted",
+          "pet_cold_weighted", "pet")
+  ci <- climate_indices(d$tmax, d$tmin, d$prec, indices = ix)
+  days <- c(31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+  for (cell in c(1, 40)) {
+    tx <- as.numeric(d$tmax[cell])
+    tn <- as.numeric(d$tmin[cell])
+    p <- as.numeric(d$prec[cell])
+    tm <- (tx + tn) / 2
+    lat <- terra::yFromCell(d$tmax, cell) * pi / 180
+    ra <- vapply(1:12, function(i) extraterrestrial_radiation(lat, i), 1)
+    pet <- pmax(0.0023 * 0.408 * ra * (tm + 17.8) * sqrt(tx - tn) * days, 0)
+    v <- function(i) ci[[i]][cell][[1]]
+    wm <- function(w) sum(pet * w) / sum(w)
+    expect_equal(v("pet_wet_weighted"), wm(p), tolerance = 1e-6)
+    expect_equal(v("pet_dry_weighted"), wm(max(p) - p), tolerance = 1e-6)
+    expect_equal(v("pet_warm_weighted"), wm(tm - min(tm)), tolerance = 1e-6)
+    expect_equal(v("pet_cold_weighted"), wm(max(tm) - tm), tolerance = 1e-6)
+  }
+  # rain spread evenly: every month weighs the same, the mean monthly PET
+  g <- cycle_rasters(matrix(10 + 8 * sin(1:12), 1), matrix(50, 1, 12))
+  ci2 <- climate_indices(g$tmax, g$tmin, g$prec, tmean = g$tmean,
+                         indices = c("pet_wet_weighted", "pet"))
+  expect_equal(ci2$pet_wet_weighted[1][[1]], ci2$pet[1][[1]] / 12,
+               tolerance = 1e-9)
+})
+
+test_that("the new indices are registered and listed", {
+  new <- c("temp_wet_departure", "temp_dry_departure", "prec_warm_departure",
+           "prec_cold_departure", "temp_prec_angle", "pet_wet_weighted",
+           "pet_dry_weighted", "pet_warm_weighted", "pet_cold_weighted")
+  tab <- climate_index_names(table = TRUE)
+  expect_true(all(new %in% tab$index))
+  expect_true(all(tab$group[tab$index %in% new] == "season"))
+  expect_true(all(nzchar(tab$unit[tab$index %in% new])))
+  expect_true(all(new %in% climate_index_names("season")))
+})
+
+test_that("select_variables names the departure when a weighted index meets bio1", {
+  p <- data.frame(var1 = c("CHELSA_bio1_1981", "temp_dry_weighted", "x"),
+                  var2 = c("temp_wet_weighted", "bio_12", "y"),
+                  max_abs = c(0.97, 0.85, 0.9))
+  expect_message(h <- weighted_collinear_note(p), "temp_wet_departure")
+  expect_equal(length(h), 1)          # temp_dry_weighted goes with bio1 only
+  p2 <- data.frame(var1 = "prec_cold_weighted", var2 = "wc2.1_30s_bio_12",
+                   max_abs = 0.95)
+  expect_message(weighted_collinear_note(p2), "prec_cold_departure")
+  expect_silent(weighted_collinear_note(p[3, ]))
+  expect_silent(weighted_collinear_note(p[0, ]))
 })

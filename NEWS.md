@@ -1,3 +1,34 @@
+# preENM 2.59.0
+
+* `climate_indices()`: the four weighted seasonal indices are exactly an
+  annual mean plus one temperature-precipitation covariance term
+  (`temp_wet_weighted` = mean T + C / mean(P), and so on; written out in
+  the help). In simulated climates they correlate above 0.9 with bio1 or
+  bio12, so `select_variables()` rarely kept them beside those. New
+  departure forms keep only the covariance term and can stand beside bio1
+  and bio12: `temp_wet_departure`, `temp_dry_departure`,
+  `prec_warm_departure` and `prec_cold_departure`. `select_variables()`
+  names the departure when a weighted index is too correlated with bio1 or
+  bio12 to share a set.
+* New `temp_prec_angle`: the cosine of the angle between the annual
+  vectors of monthly temperature and precipitation (after Markham 1970),
+  +1 when the rain peaks with the heat, -1 six months later. It measures
+  timing only and has no ties; amplitude is in the departures.
+* New PET analogues `pet_wet_weighted`, `pet_dry_weighted`,
+  `pet_warm_weighted` and `pet_cold_weighted`: the monthly PET weighted
+  like the seasonal indices, smooth counterparts of ENVIREM's PET of the
+  wettest, driest, warmest and coldest quarter. `bioclim_quarters()` names
+  them as substitutes.
+* References: ENVIREM (Title & Bemmels 2018), whose continentality,
+  Emberger's quotient, growing degree days, aridity and PET preENM also
+  computes; precipitation-weighted temperature (PWT) in ice-core
+  climatology (Persson et al. 2011; Bronnimann et al. 2013), the same
+  quantity as `temp_wet_weighted`; and Madden & Williams (1978) and Huang
+  & van den Dool (1993) for `temp_prec_corr`, which was attributed to
+  Paruelo & Lauenroth (1996) (their index is `prec_warm_share`). The
+  article said 42 indices are computed by default; there were 43, and now
+  52.
+
 # preENM 2.58.0
 
 * New `bioclim_quarters()`: a check before modelling of where bio8, bio9,

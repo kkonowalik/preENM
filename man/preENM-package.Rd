@@ -39,7 +39,9 @@ extent whose environment has stabilised; \code{\link[=m_availability]{m_availabi
 (water balance, heat, cold, season, light and the 19 bioclimatic
 variables, the composite bio8, bio9, bio18 and bio19 flagged and
 replaced by smooth substitutes; see \code{\link[=climate_index_names]{climate_index_names()}}) from
-monthly climatologies of the present, the future or the past.
+monthly climatologies of the present, the future or the past. Several
+overlap ENVIREM (Title & Bemmels 2018, \doi{10.1111/ecog.02880}),
+whose PET quarters get smooth substitutes too.
 \item \code{\link[=bioclim_quarters]{bioclim_quarters()}}, \code{\link[=plot_bioclim_quarters]{plot_bioclim_quarters()}}: where bio8, bio9,
 bio18, bio19 (and ENVIREM's PET quarters) switch quarters between
 neighbouring cells, how far, and how much they jump there.

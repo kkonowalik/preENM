@@ -147,7 +147,8 @@ above) is a preENM default, not from the literature. To test it, vary
 of \code{\link[=plot_bioclim_quarters]{plot_bioclim_quarters()}} with those of the variables themselves.
 
 The smooth substitutes of \code{\link[=climate_indices]{climate_indices()}} (\code{temp_wet_weighted},
-\code{temp_dry_weighted}, \code{prec_warm_weighted}, \code{prec_cold_weighted}) choose
+\code{temp_dry_weighted}, \code{prec_warm_weighted}, \code{prec_cold_weighted}, and
+\code{pet_wet_weighted} to \code{pet_cold_weighted} for the PET variables) choose
 no quarter and cannot switch.
 }
 \examples{

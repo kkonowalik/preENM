@@ -162,7 +162,55 @@ temperature weighted by monthly precipitation and by dryness
 (max(P) - P); \code{prec_warm_weighted} and \code{prec_cold_weighted} are 3 x the
 mean precipitation weighted by warmth (T - min(T)) and coldness
 (max(T) - T), in mm per quarter. Without a season (equal weights of 0)
-they fall back to the plain mean.
+they fall back to the plain mean. \code{temp_wet_weighted} is the quantity
+called precipitation-weighted temperature (PWT) in ice-core and isotope
+climatology (Persson et al. 2011; Bronnimann et al. 2013).
+\code{pet_wet_weighted}, \code{pet_dry_weighted}, \code{pet_warm_weighted} and
+\code{pet_cold_weighted} weight the monthly PET in the same four ways (mean
+monthly PET, mm per month): smooth counterparts of ENVIREM's
+\code{PETWettestQuarter}, \code{PETDriestQuarter}, \code{PETWarmestQuarter} and
+\code{PETColdestQuarter} (Title & Bemmels 2018), which select a quarter and
+share the problem of bio8 to bio19 (see \code{\link[=bioclim_quarters]{bioclim_quarters()}}). ENVIREM
+also offers versions of \code{continentality}, \code{emberger}, \code{gdd}, \code{aridity}
+and \code{pet}.
+
+\strong{The weighted indices are annual means plus one synchrony term.} With
+\eqn{\bar T}{T} and \eqn{\bar P}{P} the means of the 12 monthly values
+and \eqn{C} their covariance over the 12 months (divisor 12), exactly:
+\code{temp_wet_weighted} \eqn{= \bar T + C / \mathrm{mean}(P)}{= T + C /
+mean(P)}; \code{temp_dry_weighted} \eqn{= \bar T - C / \mathrm{mean}(\max P -
+P)}{= T - C / mean(max P - P)}; \code{prec_warm_weighted} / 3
+\eqn{= \bar P + C / \mathrm{mean}(T - \min T)}{= P + C / mean(T - min T)};
+\code{prec_cold_weighted} / 3 \eqn{= \bar P - C / \mathrm{mean}(\max T - T)}{=
+P - C / mean(max T - T)}. They are therefore highly correlated with bio1
+(the first two) or bio12 (the last two): above 0.9 in simulated
+climates, so \code{\link[=select_variables]{select_variables()}} rarely keeps one together with bio1 or
+bio12. The \strong{departures} \code{temp_wet_departure}, \code{temp_dry_departure},
+\code{prec_warm_departure} and \code{prec_cold_departure} subtract the annual mean
+(\eqn{\bar T}{T}, or 3 \eqn{\bar P}{P} = bio12 / 4) and keep only the
+synchrony term: positive when the wet months are the warm ones (and
+negative for the dry and cold forms). Use them when bio1 or bio12 is
+also among the candidates; the absolute forms are easier to read on
+their own. The precipitation departures are in mm per quarter, so their
+size grows with the amount of rain: uncorrelated with bio12, but larger
+where it rains more. The identities and the correlations come from this
+package; the construction of the departures is ours.
+
+\strong{Two measures of synchrony.} \code{temp_prec_corr} is the Pearson
+correlation of the 12 monthly temperatures with the 12 monthly
+precipitation sums; it standardises away the amplitudes of both cycles
+(cf. Madden & Williams 1978 and Huang & van den Dool 1993 for the
+correlation of monthly anomalies, a related statistic). \code{temp_prec_angle}
+treats the months as directions 30 degrees apart, sums the monthly
+temperatures and the monthly precipitation as vectors (Markham 1970) and
+returns the cosine of the angle between the two resultants: +1 when the
+rain peaks with the heat, -1 when the peaks are six months apart. It
+measures timing only: the difference in phase of the annual (first
+harmonic) cycles, bounded, without ties, and unaffected by a second
+rainy season of equal size. Amplitude is carried by the departures: for
+two sinusoidal cycles \eqn{C = A_T A_P \cos(\Delta\phi) / 2}{C = A_T A_P
+cos(dphi) / 2}. A cycle without amplitude has no direction, and then
+\code{temp_prec_angle} is 0.
 
 \strong{Former names.} Until version 2.56 these indices were called \code{t_wet},
 \code{t_dry}, \code{p_warm}, \code{p_cold}, \code{tp_correlation}, \code{sri} and
@@ -219,6 +267,11 @@ temperature and precipitation data before their use in species
 distribution models. \emph{Austral Ecology} 47, 1506-1514.
 \doi{10.1111/aec.13234}
 
+Bronnimann, S., Mariani, I., Schwikowski, M., Auchmann, R., Eichler, A.
+(2013) Simulating the temperature and precipitation signal in an
+Alpine ice core. \emph{Climate of the Past} 9, 2013-2022.
+\doi{10.5194/cp-9-2013-2013}
+
 Bradshaw, W.E., Holzapfel, C.M. (2007) Evolution of animal
 photoperiodism. \emph{Annual Review of Ecology, Evolution, and Systematics}
 38, 1-25.
@@ -258,6 +311,11 @@ Hijmans, R.J., Cameron, S.E., Parra, J.L., Jones, P.G., Jarvis, A.
 land areas. \emph{International Journal of Climatology} 25, 1965-1978.
 \doi{10.1002/joc.1276}
 
+Huang, J., van den Dool, H.M. (1993) Monthly precipitation-temperature
+relations and temperature prediction over the United States. \emph{Journal
+of Climate} 6, 1111-1132.
+\doi{10.1175/1520-0442(1993)006<1111:MPTRAT>2.0.CO;2}
+
 Karger, D.N. et al. (2017) Climatologies at high resolution for the
 earth's land surface areas. \emph{Scientific Data} 4, 170122.
 
@@ -275,9 +333,23 @@ O'Donnell, M.S., Ignizio, D.A. (2012) Bioclimatic predictors for
 supporting ecological applications in the conterminous United States.
 U.S. Geological Survey Data Series 691. \doi{10.3133/ds691}
 
+Madden, R.A., Williams, J. (1978) The correlation between temperature
+and precipitation in the United States and Europe. \emph{Monthly Weather
+Review} 106, 142-147.
+\doi{10.1175/1520-0493(1978)106<0142:TCBTAP>2.0.CO;2}
+
+Markham, C.G. (1970) Seasonality of precipitation in the United States.
+\emph{Annals of the Association of American Geographers} 60, 593-597.
+\doi{10.1111/j.1467-8306.1970.tb00743.x}
+
 Paruelo, J.M., Lauenroth, W.K. (1996) Relative abundance of plant
 functional types in grasslands and shrublands of North America.
 \emph{Ecological Applications} 6, 1212-1224.
+
+Persson, A., Langen, P.L., Ditlevsen, P., Vinther, B.M. (2011) The
+influence of precipitation weighting on interannual variability of
+stable water isotopes in Greenland. \emph{Journal of Geophysical Research}
+116, D20120. \doi{10.1029/2010JD015517}
 
 Prentice, I.C. et al. (1992) A global biome model based on plant
 physiology and dominance, soil properties and climate. \emph{Journal of
@@ -299,6 +371,11 @@ Teeri, J.A., Stowe, L.G. (1976) Climatic patterns and the distribution
 of C4 grasses in North America. \emph{Oecologia} 23, 1-12.
 
 UNEP (1992) World atlas of desertification. Edward Arnold, London.
+
+Title, P.O., Bemmels, J.B. (2018) ENVIREM: an expanded set of
+bioclimatic and topographic variables increases flexibility and
+improves performance of ecological niche modeling. \emph{Ecography} 41,
+291-307. \doi{10.1111/ecog.02880}
 
 Walter, H., Lieth, H. (1960) Klimadiagramm-Weltatlas. Fischer, Jena.
 

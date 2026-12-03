@@ -74,7 +74,8 @@
 #' of [plot_bioclim_quarters()] with those of the variables themselves.
 #'
 #' The smooth substitutes of [climate_indices()] (`temp_wet_weighted`,
-#' `temp_dry_weighted`, `prec_warm_weighted`, `prec_cold_weighted`) choose
+#' `temp_dry_weighted`, `prec_warm_weighted`, `prec_cold_weighted`, and
+#' `pet_wet_weighted` to `pet_cold_weighted` for the PET variables) choose
 #' no quarter and cannot switch.
 #'
 #' @param tmean,prec Monthly mean temperature and precipitation: 12-layer
@@ -657,6 +658,10 @@ quarter_grade <- function(p, n) {
 # Smooth substitute of a quarter-selected variable (internal)
 quarter_substitute <- function(index) {
   s <- c(bio8 = "temp_wet_weighted", bio9 = "temp_dry_weighted",
-         bio18 = "prec_warm_weighted", bio19 = "prec_cold_weighted")
+         bio18 = "prec_warm_weighted", bio19 = "prec_cold_weighted",
+         pet_wettest_quarter = "pet_wet_weighted",
+         pet_driest_quarter = "pet_dry_weighted",
+         pet_warmest_quarter = "pet_warm_weighted",
+         pet_coldest_quarter = "pet_cold_weighted")
   unname(s[index])
 }

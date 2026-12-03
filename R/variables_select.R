@@ -256,6 +256,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   Cmp <- matrix(TRUE, nV, nV, dimnames = list(V, V))
   Cmp[cbind(pairs$var1, pairs$var2)] <- pairs$compatible
   Cmp[cbind(pairs$var2, pairs$var1)] <- pairs$compatible
+  weighted_collinear_note(pairs[!pairs$compatible, , drop = FALSE])
 
   # per-variable ingredients: novelty, gradients, agreement
   if (is.null(targets)) targets <- setdiff(names(x$sets), ref)
@@ -718,6 +719,40 @@ flagged_names <- function(vars) {
   own <- grepl(paste0("(^|[_.-])(prec_warm_share|heat_rain_sync|sri|",
                       "synchronicity)([_.-]|$)"), vars)
   vars[bio | own]
+}
+
+# A message when a weighted seasonal index of climate_indices() cannot share
+# a set with bio1 or bio12, of which it is the annual mean plus a synchrony
+# term; its departure form keeps only that term (internal). `p`: the
+# incompatible pairs (var1, var2, max_abs).
+weighted_collinear_note <- function(p) {
+  if (!nrow(p)) return(invisible(character(0)))
+  base <- c(temp_wet_weighted = "1", temp_dry_weighted = "1",
+            prec_warm_weighted = "12", prec_cold_weighted = "12")
+  is_bio <- function(v, b) {
+    grepl(paste0("(^|[_.-])bio_?0?", b, "([_.-]|$)"), v, ignore.case = TRUE)
+  }
+  has <- function(v, a) grepl(paste0("(^|[_.-])", a, "([_.-]|$)"), v)
+  hit <- character(0)
+  for (i in seq_len(nrow(p))) {
+    for (a in names(base)) {
+      w <- if (has(p$var1[i], a)) p$var2[i] else
+        if (has(p$var2[i], a)) p$var1[i] else NA_character_
+      if (!is.na(w) && is_bio(w, base[[a]])) {
+        hit <- c(hit, sprintf("%s with %s (|rho| = %.2f; use %s)", a, w,
+                              p$max_abs[i], sub("_weighted$", "_departure",
+                                                a)))
+      }
+    }
+  }
+  if (length(hit)) {
+    message("Too correlated to share a set: ", paste(hit, collapse = "; "),
+            ". Each weighted seasonal index is the annual mean (bio1 or ",
+            "bio12) plus a temperature-precipitation synchrony term; its ",
+            "departure form keeps only that term and can stand beside bio1 ",
+            "and bio12 (see ?climate_indices).")
+  }
+  invisible(hit)
 }
 
 # All sets of k variables whose pairs are all compatible: the k-cliques of

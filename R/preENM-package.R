@@ -32,6 +32,9 @@
 #'   variables, the composite bio8, bio9, bio18 and bio19 flagged and
 #'   replaced by smooth substitutes; see [climate_index_names()]) from
 #'   monthly climatologies of the present, the future or the past.
+#' * [bioclim_quarters()], [plot_bioclim_quarters()]: where bio8, bio9,
+#'   bio18, bio19 (and ENVIREM's PET quarters) switch quarters between
+#'   neighbouring cells, how far, and how much they jump there.
 #' * [topo_indices()]: terrain predictors from an elevation raster (slope,
 #'   northness, eastness, TRI, TPI and DEV at several radii, TWI, HLI).
 #' * [download_soilgrids()]: SoilGrids soil layers (pH, organic carbon,

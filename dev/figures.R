@@ -48,6 +48,10 @@ base_png("bio8_temp_wet_weighted.png", 2400, 1000, terra::plot(
   ci[[c("bio8", "temp_wet_weighted")]],
   main = c("bio8: mean temperature of the wettest quarter",
            "temp_wet_weighted: precipitation-weighted mean temperature")))
+# where bio8 switches quarters, and by how much the quarter won
+bq <- bioclim_quarters((tmax + tmin) / 2, prec, indices = "bio8")
+plot_bioclim_quarters(bq, file = out("bioclim_quarters.png"), width = 3750,
+                      height = 1650)
 
 # 4.4 Terrain indices from real relief: the volcano data of R (Maunga
 # Whau, Auckland; 10 m grid)

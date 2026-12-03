@@ -256,6 +256,37 @@ climate_indices(tmax, tmin, prec, indices = c("bio8", "bio18"))
 
 ![bio8 switches where the wettest quarter changes; its smooth substitute temp_wet_weighted does not](../reference/figures/bio8_temp_wet_weighted.png)
 
+Whether the four are safe in your own area is measured by
+`bioclim_quarters()`: from the 12 monthly mean temperatures and
+precipitation sums it finds, for each cell, the quarter that bio8, bio9,
+bio18 and bio19 use and by how much that quarter won over the best other
+season (its margin; near zero, two seasons tie). In a sample of cells it
+then counts how often neighbouring cells use different quarters, how many
+months apart they are, and how far the variable jumps there compared with
+neighbours on the same quarter. Given monthly PET, it does the same for
+ENVIREM's PET of the wettest, driest, warmest and coldest quarter (Title &
+Bemmels 2018), which pick the quarter by rain or temperature and then
+report PET, so they can jump more than the difference that made them
+switch.
+
+```r
+bq <- bioclim_quarters(tmean, prec)          # tmean = (tmax + tmin) / 2
+bq                                           # per variable: boundaries, shifts, jumps
+bioclim_quarters(tmean, prec, pet = pet_monthly,
+                 regions = m)                # also the PET quarters; per region
+plot_bioclim_quarters(bq, "bio8")            # the selected quarter and its margin
+```
+
+The printout grades the share of cells on a boundary (none, negligible,
+local, noticeable, widespread; preENM defaults, not from the literature)
+and names the smooth substitute. Near ties, where the margin is below a
+tenth of the range of the 12 quarters, are where another climate product,
+period or calculation scheme may pick a different quarter (Merkenschlager
+et al. 2023; Bede-Fazekas & Somodi 2024): run it for each product and
+period you use.
+
+![The quarter that bio8 uses, with the cells next to a switch in black, and the margin by which the quarter won](../reference/figures/bioclim_quarters.png)
+
 ### 4.3 Which climate product? Comparing sources before choosing one {#which-climate-product-comparing-sources-before-choosing-one}
 
 WorldClim, CHELSA, regional atlases and reanalyses differ, most where

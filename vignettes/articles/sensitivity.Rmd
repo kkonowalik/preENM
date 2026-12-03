@@ -22,6 +22,7 @@ lists them all.
 |---|---|---|
 | Filter thresholds for the records | `filter_sensitivity()` | [1](records-and-m.html#point-filtering) |
 | How M is delimited and how far it extends; what L rests on | `m_scenarios()`, `m_minimal()`, `linking_stability()` | [2](records-and-m.html#accessible-area-m) |
+| The weight function of the smooth seasonal indices | `weight_sensitivity()` | [4.2](predictors.html#composite-bioclimatic-variables-and-smooth-substitutes) |
 | The climate data product | `climate_source_compare()` | [4.3](predictors.html#which-climate-product-comparing-sources-before-choosing-one) |
 | Where imprecise records really lie | `jitter_uncertainty()`, `coordinate_spread()` | [6](sampling-bias.html#imprecise-records-keep-propagate-or-drop), [25.1](maps-and-uncertainty.html#spread-due-to-coordinate-error) |
 | Which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | [8](sampling-bias.html#environmental-thinning-and-thinning-by-distance) |

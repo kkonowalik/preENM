@@ -37,6 +37,9 @@
 #' * [bioclim_quarters()], [plot_bioclim_quarters()]: where bio8, bio9,
 #'   bio18, bio19 (and ENVIREM's PET quarters) switch quarters between
 #'   neighbouring cells, how far, and how much they jump there.
+#' * [weight_sensitivity()], [plot_weight_sensitivity()]: how much the
+#'   smooth seasonal indices and their departures depend on the weights
+#'   that define "wet", "dry", "warm" and "cold".
 #' * [topo_indices()]: terrain predictors from an elevation raster (slope,
 #'   northness, eastness, TRI, TPI and DEV at several radii, TWI, HLI).
 #' * [download_soilgrids()]: SoilGrids soil layers (pH, organic carbon,

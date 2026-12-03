@@ -52,6 +52,9 @@ base_png("bio8_temp_wet_weighted.png", 2400, 1000, terra::plot(
 bq <- bioclim_quarters((tmax + tmin) / 2, prec, indices = "bio8")
 plot_bioclim_quarters(bq, file = out("bioclim_quarters.png"), width = 3750,
                       height = 1650)
+# how much the weighted indices depend on the weight function
+ws <- weight_sensitivity(tmax, tmin, prec)
+plot_weight_sensitivity(ws, file = out("weight_sensitivity.png"))
 
 # 4.4 Terrain indices from real relief: the volcano data of R (Maunga
 # Whau, Auckland; 10 m grid)

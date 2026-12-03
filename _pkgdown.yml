@@ -122,6 +122,7 @@ reference:
   - 'plot_correlation'
   - 'plot_variable_sets'
   - 'plot_variable_tree'
+  - 'plot_weight_sensitivity'
   - 'recommend_sets'
   - 'sample_environment'
   - 'select_variables'
@@ -129,6 +130,7 @@ reference:
   - 'trace21k_id'
   - 'trace21k_time'
   - 'trace21k_urls'
+  - 'weight_sensitivity'
   - 'write_climate_sources'
   - 'write_variable_selection'
 - title: "Imprecise records and sampling bias"

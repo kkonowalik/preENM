@@ -1,3 +1,17 @@
+# preENM 2.60.0
+
+* New `weight_sensitivity()` and `plot_weight_sensitivity()`: how much the
+  smooth seasonal indices, their departures and the PET analogues depend
+  on the weights that define "wet", "dry", "warm" and "cold". In a sample
+  of cells, the linear weights of `climate_indices()` are compared with
+  the rank of the month, weights rising steeply towards the extreme month
+  (inverse), only the months above or below the mean (threshold), or a
+  weight function of your own; per index and region it gives the rank
+  correlation with the linear weights, the median change, and a grade
+  (robust, moderately robust, sensitive; preENM defaults, not from the
+  literature). The printout notes when an absolute form looks robust only
+  because the annual mean dominates. Listed in `?sensitivity_analyses`.
+
 # preENM 2.59.0
 
 * `climate_indices()`: the four weighted seasonal indices are exactly an

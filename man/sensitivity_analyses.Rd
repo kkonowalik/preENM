@@ -22,6 +22,7 @@ not.
    Choice \tab Function \tab Section of the manual \cr
    filter thresholds for the records \tab \code{\link[=filter_sensitivity]{filter_sensitivity()}} \tab 1 \cr
    how M is delimited and how far it extends; what L rests on \tab \code{\link[=m_scenarios]{m_scenarios()}}, \code{\link[=m_minimal]{m_minimal()}}, \code{\link[=linking_stability]{linking_stability()}} \tab 2 \cr
+   the weight function of the smooth seasonal indices \tab \code{\link[=weight_sensitivity]{weight_sensitivity()}} \tab 4.2 \cr
    the climate data product \tab \code{\link[=climate_source_compare]{climate_source_compare()}} \tab 4.3 \cr
    where imprecise records really lie \tab \code{\link[=jitter_uncertainty]{jitter_uncertainty()}}, \code{\link[=coordinate_spread]{coordinate_spread()}} \tab 6, 25.1 \cr
    which records survive thinning \tab \code{thin_distance(n_rep = )}, \code{thin_environment(n_rep = )} \tab 8 \cr

@@ -328,6 +328,36 @@ period you use.
 
 ![The quarter that bio8 uses, with the cells next to a switch in black, and the margin by which the quarter won](../reference/figures/bioclim_quarters.png)
 
+The weighted indices rest on a choice too: the weight of a month is its
+precipitation, or its distance from the driest month, the coldest or the
+warmest, in a straight line. `weight_sensitivity()` recomputes the four
+indices and their departures (and the PET analogues when asked) with
+other weights in a sample of cells: the rank of the month (rank),
+weights that rise steeply towards the wettest, driest, warmest or coldest
+month (inverse), only the months above or below the annual mean
+(threshold), or a weight function of your own. It reports the rank
+correlation of each alternative with the linear weights and the median
+change in the value, and grades each index by its lowest correlation:
+robust (0.9 or more), moderately robust (0.7 or more) or sensitive
+(preENM defaults, not from the literature).
+
+```r
+ws <- weight_sensitivity(tmax, tmin, prec)          # 8 indices, 3 alternative schemes
+ws                                                   # which indices depend on the weights
+weight_sensitivity(tmax, tmin, prec, regions = m,    # per region, with your own weights
+                   custom = list(square = function(x, high)
+                     if (high) (x - min(x))^2 else (max(x) - x)^2))
+plot_weight_sensitivity(ws)
+```
+
+![Rank correlation of each index under three alternative weight functions with the linear weights, in a simulated climate with rain in spring in the west and in summer in the east](../reference/figures/weight_sensitivity.png)
+
+An absolute form can look robust only because its annual mean dominates
+it; the printout says so, and the departures are then the test. Where a
+departure is sensitive, its sign and size depend on how "wet" or "warm" is
+defined: report the scheme, or use `temp_prec_corr` or `temp_prec_angle`,
+which use no weights.
+
 ### 4.3 Which climate product? Comparing sources before choosing one {#which-climate-product-comparing-sources-before-choosing-one}
 
 WorldClim, CHELSA, regional atlases and reanalyses differ, most where

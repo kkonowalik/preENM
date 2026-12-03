@@ -18,6 +18,7 @@
 #' |---|---|---|
 #' | filter thresholds for the records | [filter_sensitivity()] | 1 |
 #' | how M is delimited and how far it extends; what L rests on | [m_scenarios()], [m_minimal()], [linking_stability()] | 2 |
+#' | the weight function of the smooth seasonal indices | [weight_sensitivity()] | 4.2 |
 #' | the climate data product | [climate_source_compare()] | 4.3 |
 #' | where imprecise records really lie | [jitter_uncertainty()], [coordinate_spread()] | 6, 25.1 |
 #' | which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | 8 |

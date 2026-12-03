@@ -54,6 +54,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 4.1 | `trace21k_time()` | Time ids | utility | - | yes | - | - | - |
 | 4.1 | `trace21k_urls()` | URLs | utility | - | yes | - | - | - |
 | 4.2 | `bioclim_quarters()` | Selected quarter, margin and switching between neighbouring cells of bio8, 9, 18, 19 and ENVIREM's PET quarters | new | the problem from Booth (2022), Merkenschlager et al. (2023), Bede-Fazekas & Somodi (2020, 2024); the measurements preENM | yes | yes | yes | - |
+| 4.2 | `weight_sensitivity()` | Seasonal indices and departures under alternative weight functions (rank, inverse, threshold, own) | new | preENM; the weighted indices after Booth (2022) | yes | yes | yes | - |
 | 4.3 | `climate_source_compare()` | Agreement of climate products (CCC, r, offset, overlap, Mantel) | adapted | metrics from Rodriguez-Rey & Jimenez-Valverde (2024), Lin (1989), Pastore & Calcagni (2019); combination preENM | yes | yes | yes | - |
 | 4.4 | `topo_indices()` | Terrain indices | established | published indices; multi-radius DEV, area-based TWI on lon/lat and hemisphere folding of HLI are preENM adaptations | yes | yes | **no** | - |
 | 4.5 | `download_soilgrids()` | SoilGrids download | utility | Poggio et al. (2021), Shangguan et al. (2017) | yes | - | - | - |
@@ -154,7 +155,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 136 functions: 37 established, 25 adapted, 26 new, 48 utility.
+- 137 functions: 37 established, 25 adapted, 27 new, 48 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

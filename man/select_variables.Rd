@@ -104,8 +104,9 @@ passing, Pareto and top sets), \code{reference_sets}, \code{consistency} (the tw
 \code{rho} and \code{regional_rho}.
 \strong{Flagged variables.} A top-ranked set containing a composite
 variable flagged in \code{\link[=climate_index_names]{climate_index_names()}} (bio8, bio9, bio18, bio19,
-\code{sri}, \code{synchronicity}: temperature and precipitation over a period that
-switches between cells) gives a warning (Booth 2022).
+\code{prec_warm_share}, \code{heat_rain_sync}, also under their former names
+\code{sri} and \code{synchronicity}: temperature and precipitation over a period
+that switches between cells) gives a warning (Booth 2022).
 }
 \description{
 A systematic, transparent alternative to picking predictors by hand from a

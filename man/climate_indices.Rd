@@ -74,8 +74,8 @@ are useful for any water- or heat-limited species.
    \code{cmd} \tab \code{water} \tab climatic moisture deficit: sum of monthly PET - P where positive \tab mm/year \tab drought not met by rain: forest-steppe limits, drought-sensitive trees, C3 versus C4 grasses \tab Stephenson 1990; Wang et al. 2012 \cr
    \code{aridity} \tab \code{water} \tab aridity index P / PET (< 0.05 hyper-arid, > 0.65 humid) \tab - \tab the humid-arid gradient: biome limits, dryland and desert taxa \tab UNEP 1992 \cr
    \code{heat_stress} \tab \code{heat} \tab sum over months of Tmax above \code{heat_threshold} \tab degC x months \tab exposure to hot months: upper thermal limits of alpine and boreal taxa and of ectotherms; C4 advantage \tab this package; Ehleringer et al. 1997 \cr
-   \code{sri} \tab \code{season} \tab summer rain index: precipitation of the warmest quarter / annual (bio18 / bio12) \tab 0-1 \tab rain in the warm season: C4 versus C3 grasses, monsoon versus Mediterranean taxa \tab Teeri & Stowe 1976; Paruelo & Lauenroth 1996 \cr
-   \code{synchronicity} \tab \code{season} \tab heat-rain synchrony: 1 = the warmest and the wettest month coincide, 0 = six months apart \tab 0-1 \tab whether water arrives when it is warm: summer-rain versus winter-rain floras, C3/C4 balance \tab this package; Paruelo & Lauenroth 1996 \cr
+   \code{prec_warm_share} \tab \code{season} \tab share of the annual precipitation that falls in the warmest quarter (bio18 / bio12; the summer rain index) \tab 0-1 \tab rain in the warm season: C4 versus C3 grasses, monsoon versus Mediterranean taxa \tab Teeri & Stowe 1976; Paruelo & Lauenroth 1996 \cr
+   \code{heat_rain_sync} \tab \code{season} \tab heat-rain synchrony: 1 = the warmest and the wettest month coincide, 0 = six months apart \tab 0-1 \tab whether water arrives when it is warm: summer-rain versus winter-rain floras, C3/C4 balance \tab this package; Paruelo & Lauenroth 1996 \cr
    \code{gdd} \tab \code{heat} \tab growing degree days: monthly Tmean above \code{gdd_base} x days \tab degC x days \tab heat sum for growth and development: cold range limits of plants, number of insect generations \tab Woodward 1987; Prentice et al. 1992 \cr
    \code{cold_stress} \tab \code{cold} \tab sum over months of Tmin below \code{frost_threshold} \tab degC x months \tab winter severity: frost-sensitive plants, survival of overwintering stages \tab Woodward 1987; Sakai & Larcher 1987 \cr
    \code{frost_months} \tab \code{cold} \tab number of months with Tmin below \code{frost_threshold} \tab months \tab duration of frost: evergreen versus deciduous plants, length of dormancy or hibernation \tab Woodward 1987; Sakai & Larcher 1987 \cr
@@ -120,10 +120,11 @@ annual mean of the 12 months. PET per month
 (mm/day, with extraterrestrial radiation \eqn{R_a} in MJ m-2 day-1 from
 latitude and the mid-month day, FAO-56 eq. 21; 0.408 converts it to mm
 of evaporation) times the days of the month, never below 0. The quarters
-for \code{sri} are any three consecutive months, also across the year's end
-(e.g. December-February), the warmest by mean temperature, as for
-bioclim variables: \code{sri} equals bio18 / bio12, so do not use it together
-with both. Ties in \code{synchronicity} take the first month. In \code{emberger},
+for \code{prec_warm_share} are any three consecutive months, also across the
+year's end (e.g. December-February), the warmest by mean temperature, as
+for bioclim variables: \code{prec_warm_share} equals bio18 / bio12, so do not
+use it together with both. Ties in \code{heat_rain_sync} take the first month.
+In \code{emberger},
 M is the mean maximum temperature of the warmest month and m the mean
 minimum of the coldest, P the annual precipitation. \code{gdd}, \code{lgp},
 \code{frost_months}, \code{cold_stress} and \code{dry_months} are computed from monthly
@@ -154,13 +155,20 @@ the WorldClim definitions (quarters are any three consecutive months;
 bio4 is 100 x the SD of the monthly means, bio15 is 100 x SD(P) / (1 + mean P), eq. 16 of O'Donnell &
 Ignizio 2012, which equals the CV of P + 1), so
 they match the other indices in grid and period. bio8, bio9, bio18,
-bio19, \code{sri} and \code{synchronicity} are flagged (see
+bio19, \code{prec_warm_share} and \code{heat_rain_sync} are flagged (see
 \code{\link[=climate_index_names]{climate_index_names()}}; Booth 2022) and computed only when asked by
-name. \code{t_wet} and \code{t_dry} are the mean temperature weighted by monthly
-precipitation and by dryness (max(P) - P); \code{p_warm} and \code{p_cold} are 3 x
-the mean precipitation weighted by warmth (T - min(T)) and coldness
+name. \code{temp_wet_weighted} and \code{temp_dry_weighted} are the mean
+temperature weighted by monthly precipitation and by dryness
+(max(P) - P); \code{prec_warm_weighted} and \code{prec_cold_weighted} are 3 x the
+mean precipitation weighted by warmth (T - min(T)) and coldness
 (max(T) - T), in mm per quarter. Without a season (equal weights of 0)
 they fall back to the plain mean.
+
+\strong{Former names.} Until version 2.56 these indices were called \code{t_wet},
+\code{t_dry}, \code{p_warm}, \code{p_cold}, \code{tp_correlation}, \code{sri} and
+\code{synchronicity}. The old names are still accepted in \code{indices} (and in
+\code{groups} and \code{drop} of \code{\link[=climate_index_names]{climate_index_names()}}), with a message naming
+the new ones; the layers are returned under the new names.
 
 \strong{Approximations.} \code{vpd} uses monthly mean Tmax and Tmin with Tmin
 (minus \code{tdew_offset}) as the dew point: a climatological approximation,

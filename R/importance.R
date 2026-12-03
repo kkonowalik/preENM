@@ -177,7 +177,11 @@ print.importance_stability <- function(x, digits = 2, ...) {
              round(100 * top$top_share), "% of runs",
              if (top$top_share < 0.5) "; no variable is reliably first" else "",
              "."))
-  if (!is.null(x$algorithms)) {
+  if (!is.null(x$algorithms) && all(is.na(x$algorithms$spearman))) {
+    say(paste0("Whether the algorithms agree on the order of the variables ",
+               "cannot be judged: their mean ranks tie, so the rank ",
+               "correlation is undefined."))
+  } else if (!is.null(x$algorithms)) {
     lo <- min(x$algorithms$spearman, na.rm = TRUE)
     say(paste0("Algorithms ", if (lo >= 0.8) "agree" else "disagree",
                " on the order of the variables (lowest rank correlation ",

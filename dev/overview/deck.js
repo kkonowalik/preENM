@@ -235,7 +235,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   const parts = [
     ["Before modelling", "Sections 1–16: records, the accessible area, predictors, sampling bias and checks of the design, before any model is fitted.", GREEN, [
       ["Records and the accessible area (M)", "records-and-m", ["1", "2", "3"], [["m_scenarios.png", "plot_m_scenarios(): M under several methods"]]],
-      ["Predictors", "predictors", ["4.1", "4.2", "4.3"], [["climate_indices.png", "climate_indices(): indices from monthly data"], ["bio8_t_wet.png", "bio8 against its smooth substitute t_wet"]]],
+      ["Predictors", "predictors", ["4.1", "4.2", "4.3"], [["climate_indices.png", "climate_indices(): indices from monthly data"], ["bio8_temp_wet_weighted.png", "bio8 against its smooth substitute temp_wet_weighted"]]],
       ["Predictors (continued)", "predictors", ["4.4", "4.5"], [["terrain.png", "topo_indices(): terrain from a DEM"]]],
       ["Selecting predictors", "predictors", ["5"], [["variable_sets.png", "plot_variable_sets(): sets passing in every period"], ["variable_tree.png", "plot_variable_tree(): correlated predictors"]]],
       ["Imprecise records and sampling bias", "sampling-bias", ["6", "7", "8"], [["jitter.png", "plot_jitter(): replicates within uncertainty"], ["env_thinning.png", "plot_env_thinning(): environmental thinning"]]],

@@ -1,3 +1,24 @@
+# preENM 2.57.0
+
+* The smooth seasonal indices of `climate_indices()` have names that say
+  what is averaged and what weights it: `t_wet`, `t_dry`, `p_warm` and
+  `p_cold` are now `temp_wet_weighted`, `temp_dry_weighted`,
+  `prec_warm_weighted` and `prec_cold_weighted`, and `tp_correlation` is
+  `temp_prec_corr`. `t_wet` read as "the temperature of the wet period",
+  which is what bio8 is and what the index was built to avoid.
+* Two flagged indices were renamed for the same reason: `sri` is now
+  `prec_warm_share` (the acronym is also the Standardized Runoff Index and
+  the Solar Radiation Index), and `synchronicity` is `heat_rain_sync`, as
+  its help already called it.
+* The old names still work in `indices` of `climate_indices()` and in
+  `groups` and `drop` of `climate_index_names()`, with one message per
+  call naming the new ones; the layers come back under the new names.
+  `select_variables()` recognises the flagged indices under both names.
+  The old names will be removed in a later version.
+* `print.importance_stability()` no longer reports a rank correlation of
+  `Inf` (with a warning) when the algorithms' mean ranks tie: it says that
+  their agreement cannot be judged.
+
 # preENM 2.56.1
 
 * Website: a new "Learn" menu with the function overview, every function

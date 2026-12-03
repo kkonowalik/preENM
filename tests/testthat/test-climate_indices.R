@@ -24,9 +24,10 @@ test_that("climate_indices computes every index correctly", {
     source = "monthly")))
   expect_equal(names(ci)[1:6], c("vpd", "pet", "cmd", "aridity",
                                  "heat_stress", "gdd"))
-  # the flagged sri and synchronicity, asked for by name
+  # the flagged prec_warm_share and heat_rain_sync, asked for by name
   ci <- c(ci, suppressMessages(climate_indices(
-    d$tmax, d$tmin, d$prec, indices = c("sri", "synchronicity"))))
+    d$tmax, d$tmin, d$prec,
+    indices = c("prec_warm_share", "heat_rain_sync"))))
   cell <- 1
   tx <- as.numeric(d$tmax[cell])
   tn <- as.numeric(d$tmin[cell])
@@ -45,16 +46,17 @@ test_that("climate_indices computes every index correctly", {
   expect_equal(ci$heat_stress[cell][[1]], sum(pmax(tx - 30, 0)))
   q <- function(m) ((m - 1 + 0:2) %% 12) + 1
   w <- which.max(vapply(1:12, function(m) mean(tm[q(m)]), 1))
-  expect_equal(ci$sri[cell][[1]], sum(p[q(w)]) / sum(p))
+  expect_equal(ci$prec_warm_share[cell][[1]], sum(p[q(w)]) / sum(p))
   dd <- abs(which.max(tx) - which.max(p))
-  expect_equal(ci$synchronicity[cell][[1]], (6 - min(dd, 12 - dd)) / 6)
+  expect_equal(ci$heat_rain_sync[cell][[1]], (6 - min(dd, 12 - dd)) / 6)
   # warm season dry: rain six months from the heat
-  expect_equal(ci$synchronicity[cell][[1]], 0)
+  expect_equal(ci$heat_rain_sync[cell][[1]], 0)
   # subset of indices, written to files and re-read
   dir <- tempfile()
-  ci2 <- climate_indices(d$tmax, d$tmin, d$prec, indices = c("pet", "sri"),
+  ci2 <- climate_indices(d$tmax, d$tmin, d$prec,
+                         indices = c("pet", "prec_warm_share"),
                          path = dir, prefix = "x_")
-  expect_equal(names(ci2), c("pet", "sri"))
+  expect_equal(names(ci2), c("pet", "prec_warm_share"))
   expect_true(file.exists(file.path(dir, "x_pet.tif")))
   expect_equal(terra::values(ci2$pet), terra::values(ci$pet),
                tolerance = 1e-5)
@@ -290,10 +292,12 @@ test_that("climate_index_names chooses indices and groups", {
 
 test_that("composite variables are flagged and left out by default", {
   def <- suppressMessages(climate_index_names())
-  flagged <- c("bio8", "bio9", "bio18", "bio19", "sri", "synchronicity")
+  flagged <- c("bio8", "bio9", "bio18", "bio19", "prec_warm_share",
+               "heat_rain_sync")
   expect_false(any(flagged %in% def))
   expect_true(all(flagged %in% climate_index_names(flagged = TRUE)))
-  expect_true(all(c("bio1", "bio12", "t_wet", "p_warm") %in% def))
+  expect_true(all(c("bio1", "bio12", "temp_wet_weighted",
+                    "prec_warm_weighted") %in% def))
   tab <- climate_index_names(table = TRUE, flagged = TRUE)
   expect_true(all(nzchar(tab$flag[tab$index %in% flagged])))
   expect_false(any(nzchar(tab$flag[!tab$index %in% flagged])))
@@ -306,16 +310,64 @@ test_that("composite variables are flagged and left out by default", {
   expect_message(climate_indices(d$tmax, d$tmin, d$prec, indices = "bio18"),
                  "flagged")
   expect_equal(flagged_names(c("CHELSA_bio18_1981", "bio08", "wc2.1_30s_bio_9",
-                               "bio1", "bio19", "bio180", "sri", "x")),
+                               "bio1", "bio19", "bio180", "prec_warm_share",
+                               "x", "heat_rain_sync_2070", "sri",
+                               "synchronicity", "prec_warm_weighted")),
                c("CHELSA_bio18_1981", "bio08", "wc2.1_30s_bio_9", "bio19",
-                 "sri"))
+                 "prec_warm_share", "heat_rain_sync_2070", "sri",
+                 "synchronicity"))
+})
+
+test_that("the former names of the seasonal indices still work", {
+  d <- make_months()
+  old <- c("t_wet", "t_dry", "p_warm", "p_cold", "tp_correlation", "sri",
+           "synchronicity")
+  new <- c("temp_wet_weighted", "temp_dry_weighted", "prec_warm_weighted",
+           "prec_cold_weighted", "temp_prec_corr", "prec_warm_share",
+           "heat_rain_sync")
+  expect_equal(unname(index_aliases[old]), new)
+  # every new name is a known index, and no old name is one any more
+  tab <- climate_index_table()
+  expect_true(all(new %in% tab$index))
+  expect_false(any(old %in% tab$index))
+  # old names give the same layers under the new names, with one message
+  msgs <- character(0)
+  a <- withCallingHandlers(
+    climate_indices(d$tmax, d$tmin, d$prec, indices = c(old, "gdd")),
+    message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    })
+  renamed <- grep("Renamed", msgs, value = TRUE)
+  expect_length(renamed, 1)
+  expect_match(renamed, "t_wet -> temp_wet_weighted", fixed = TRUE)
+  expect_match(renamed, "synchronicity -> heat_rain_sync", fixed = TRUE)
+  b <- suppressMessages(climate_indices(d$tmax, d$tmin, d$prec,
+                                        indices = c(new, "gdd")))
+  expect_equal(names(a), c(new, "gdd")[order(match(c(new, "gdd"),
+                                                   names(b)))])
+  expect_equal(terra::values(a), terra::values(b[[names(a)]]))
+  # a name given twice, old and new, is computed once
+  expect_equal(names(suppressMessages(climate_indices(
+    d$tmax, d$tmin, d$prec, indices = c("t_wet", "temp_wet_weighted")))),
+    "temp_wet_weighted")
+  # in drop (and groups) of climate_index_names()
+  expect_message(x <- climate_index_names("season", drop = "p_cold"),
+                 "p_cold -> prec_cold_weighted")
+  expect_false("prec_cold_weighted" %in% x)
+  expect_true("prec_warm_weighted" %in% x)
+  # no message without old names
+  .preenm_env$flag_note <- TRUE
+  expect_silent(climate_index_names("season", drop = "prec_cold_weighted"))
 })
 
 test_that("bioclim and the smooth substitutes match hand computations", {
   d <- make_months()
   ci <- suppressMessages(climate_indices(
     d$tmax, d$tmin, d$prec,
-    indices = c(paste0("bio", 1:19), "t_wet", "t_dry", "p_warm", "p_cold")))
+    indices = c(paste0("bio", 1:19), "temp_wet_weighted",
+                "temp_dry_weighted", "prec_warm_weighted",
+                "prec_cold_weighted")))
   q <- function(m) ((m - 1 + 0:2) %% 12) + 1
   for (cell in c(1, 40, 64)) {
     tx <- as.numeric(d$tmax[cell])
@@ -335,23 +387,23 @@ test_that("bioclim and the smooth substitutes match hand computations", {
                  tolerance = 1e-6)
     expect_equal(v("bio18"), pq[which.max(tq)], tolerance = 1e-6)
     expect_equal(v("bio19"), pq[which.min(tq)], tolerance = 1e-6)
-    expect_equal(v("t_wet"), sum(tm * p) / sum(p), tolerance = 1e-6)
+    expect_equal(v("temp_wet_weighted"), sum(tm * p) / sum(p), tolerance = 1e-6)
     w <- tm - min(tm)
-    expect_equal(v("p_warm"), 3 * sum(p * w) / sum(w), tolerance = 1e-6)
+    expect_equal(v("prec_warm_weighted"), 3 * sum(p * w) / sum(w), tolerance = 1e-6)
   }
   # no season: the weighted means fall back to the plain mean
   flat <- terra::rast(d$tmax[[1]], nlyrs = 12)
   terra::values(flat) <- 10
   pr <- flat * 0 + 50
   s <- climate_indices(flat + 5, flat - 5, pr,
-                       indices = c("t_dry", "p_warm"))
-  expect_equal(s$t_dry[1][[1]], 10)
-  expect_equal(s$p_warm[1][[1]], 150)
+                       indices = c("temp_dry_weighted", "prec_warm_weighted"))
+  expect_equal(s$temp_dry_weighted[1][[1]], 10)
+  expect_equal(s$prec_warm_weighted[1][[1]], 150)
 })
 
 test_that("the smooth substitutes do not jump where bio18 does", {
   # two cells whose warmest quarter flips between neighbours: bio18 jumps,
-  # p_warm changes little
+  # prec_warm_weighted changes little
   r <- terra::rast(nrows = 1, ncols = 2, xmin = 0, xmax = 2, ymin = 0,
                    ymax = 1, crs = "EPSG:4326")
   tm1 <- c(10, 11, 12, 20, 20.1, 20, 12, 11, 10, 20, 20.05, 19.9)
@@ -365,9 +417,9 @@ test_that("the smooth substitutes do not jump where bio18 does", {
   tmean <- mk(tm1, tm2)
   prec <- mk(pr, pr)
   ci <- suppressMessages(climate_indices(tmean + 1, tmean - 1, prec,
-                                         indices = c("bio18", "p_warm")))
+                                         indices = c("bio18", "prec_warm_weighted")))
   b <- terra::values(ci$bio18)[, 1]
-  pw <- terra::values(ci$p_warm)[, 1]
+  pw <- terra::values(ci$prec_warm_weighted)[, 1]
   expect_gt(abs(diff(b)) / mean(b), 0.5)
   expect_lt(abs(diff(pw)) / mean(pw), 0.05)
 })
@@ -402,13 +454,13 @@ test_that("BIO15 and Kira's indices follow their published equations", {
   expect_equal(k$kira_coldness[1][[1]], -10)
 })
 
-test_that("tp_correlation is the correlation of the monthly cycles", {
+test_that("temp_prec_corr is the correlation of the monthly cycles", {
   d <- make_months()
-  ci <- climate_indices(d$tmax, d$tmin, d$prec, indices = "tp_correlation")
+  ci <- climate_indices(d$tmax, d$tmin, d$prec, indices = "temp_prec_corr")
   for (cell in c(1, 40, 64)) {
     tm <- (as.numeric(d$tmax[cell]) + as.numeric(d$tmin[cell])) / 2
     p <- as.numeric(d$prec[cell])
-    expect_equal(ci$tp_correlation[cell][[1]], stats::cor(tm, p),
+    expect_equal(ci$temp_prec_corr[cell][[1]], stats::cor(tm, p),
                  tolerance = 1e-6)
   }
   # summer rain +1, winter rain -1, no seasonality of rain 0
@@ -423,10 +475,10 @@ test_that("tp_correlation is the correlation of the monthly cycles", {
   tm <- mk(function(m) rep(tcycle[m], 3))
   pp <- mk(function(m) c(pr[[1]][m], pr[[2]][m], pr[[3]][m]))
   v <- terra::values(climate_indices(tm + 2, tm - 2, pp,
-                                     indices = "tp_correlation"))[, 1]
+                                     indices = "temp_prec_corr"))[, 1]
   expect_equal(v, c(1, -1, 0), tolerance = 1e-9)
   # where the wettest month flips between neighbouring cells,
-  # synchronicity jumps and tp_correlation barely moves
+  # heat_rain_sync jumps and temp_prec_corr barely moves
   r2 <- terra::rast(nrows = 1, ncols = 2, crs = "EPSG:4326")
   p1 <- c(40, 40, 40, 60, 80, 99.9, 100, 80, 60, 40, 40, 40)
   p2 <- c(40, 40, 40, 60, 80, 100, 99.9, 80, 60, 40, 40, 40)
@@ -438,8 +490,8 @@ test_that("tp_correlation is the correlation of the monthly cycles", {
   }))
   tt <- mk2(t2, t2)
   out <- suppressMessages(climate_indices(tt + 2, tt - 2, mk2(p1, p2),
-                          indices = c("synchronicity", "tp_correlation")))
+                          indices = c("heat_rain_sync", "temp_prec_corr")))
   v2 <- terra::values(out)
-  expect_gt(abs(diff(v2[, "synchronicity"])), 0.1)
-  expect_lt(abs(diff(v2[, "tp_correlation"])), 0.01)
+  expect_gt(abs(diff(v2[, "heat_rain_sync"])), 0.1)
+  expect_lt(abs(diff(v2[, "temp_prec_corr"])), 0.01)
 })

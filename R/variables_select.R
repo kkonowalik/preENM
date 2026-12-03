@@ -111,8 +111,9 @@
 #'   `rho` and `regional_rho`.
 #' **Flagged variables.** A top-ranked set containing a composite
 #' variable flagged in [climate_index_names()] (bio8, bio9, bio18, bio19,
-#' `sri`, `synchronicity`: temperature and precipitation over a period that
-#' switches between cells) gives a warning (Booth 2022).
+#' `prec_warm_share`, `heat_rain_sync`, also under their former names
+#' `sri` and `synchronicity`: temperature and precipitation over a period
+#' that switches between cells) gives a warning (Booth 2022).
 #'
 #' @references Booth, T.H. (2022) Checking bioclimatic variables that
 #'   combine temperature and precipitation data before their use in species
@@ -505,8 +506,9 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
               ", which combine(s) temperature and precipitation over a ",
               "period that switches between cells (warmest/wettest ",
               "quarter or month) and can show spatial artefacts (Booth ",
-              "2022). Check their maps, or use the smooth t_wet, t_dry, ",
-              "p_warm, p_cold and tp_correlation of climate_indices() ",
+              "2022). Check their maps, or use the smooth ",
+              "temp_wet_weighted, temp_dry_weighted, prec_warm_weighted, ",
+              "prec_cold_weighted and temp_prec_corr of climate_indices() ",
               "instead.",
               call. = FALSE)
     }
@@ -707,12 +709,14 @@ best_sets <- function(x, n = 5, size = NULL, pareto_only = FALSE) {
 }
 
 # Layer names of the composite variables flagged in climate_index_table()
-# (bio8, bio9, bio18, bio19 in any common spelling, sri, synchronicity)
+# (bio8, bio9, bio18, bio19 in any common spelling, prec_warm_share and
+# heat_rain_sync, also under their former names sri and synchronicity)
 # (internal)
 flagged_names <- function(vars) {
   bio <- grepl("(^|[_.-])bio_?0?(8|9|18|19)([_.-]|$)", vars,
                ignore.case = TRUE)
-  own <- grepl("(^|[_.-])(sri|synchronicity)([_.-]|$)", vars)
+  own <- grepl(paste0("(^|[_.-])(prec_warm_share|heat_rain_sync|sri|",
+                      "synchronicity)([_.-]|$)"), vars)
   vars[bio | own]
 }
 

@@ -35,6 +35,11 @@ test_that("Kendall's W matches its formula; groups and algorithms", {
   # each variable is first in one region: mean ranks tie (1.5) in both
   # algorithms, so their rank correlation is undefined
   expect_true(is.na(sg$algorithms$spearman))
+  # the printout says so instead of a correlation of Inf, without warning
+  expect_warning(out <- capture.output(print(sg)), NA)
+  out <- gsub("\\s+", " ", paste(out, collapse = " "))
+  expect_match(out, "cannot be judged", fixed = TRUE)
+  expect_no_match(out, "Inf", fixed = TRUE)
   expect_s3_class(plot_importance_stability(sg), "ggplot")
   expect_error(importance_stability(g, group = "zone"), "not found")
 })

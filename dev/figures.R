@@ -26,7 +26,7 @@ av <- m_availability(skewed, sim$presence)
 plot_m_availability(av, file = out("m_availability.png"), width = 2400,
                     height = 1500)
 
-# 4.2 Composite bioclim: bio8 switches quarters, t_wet does not.
+# 4.2 Composite bioclim: bio8 switches quarters, temp_wet_weighted does not.
 # Two rainy seasons, a cold early spring and a warm late summer, whose
 # sizes change gradually from west to east: the wettest quarter switches
 # from spring to summer in the middle. Temperature falls to the north.
@@ -43,11 +43,11 @@ summer <- exp(-((1:12 - 8)^2) / 2)
 prec <- terra::rast(lapply(1:12, function(m) {
   20 + 90 * (1 - x) * spring[m] + 90 * x * summer[m]
 }))
-ci <- climate_indices(tmax, tmin, prec, indices = c("bio8", "t_wet"))
-base_png("bio8_t_wet.png", 2400, 1000, terra::plot(
-  ci[[c("bio8", "t_wet")]],
+ci <- climate_indices(tmax, tmin, prec, indices = c("bio8", "temp_wet_weighted"))
+base_png("bio8_temp_wet_weighted.png", 2400, 1000, terra::plot(
+  ci[[c("bio8", "temp_wet_weighted")]],
   main = c("bio8: mean temperature of the wettest quarter",
-           "t_wet: precipitation-weighted mean temperature")))
+           "temp_wet_weighted: precipitation-weighted mean temperature")))
 
 # 4.4 Terrain indices from real relief: the volcano data of R (Maunga
 # Whau, Auckland; 10 m grid)

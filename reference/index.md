@@ -134,6 +134,8 @@ of predictors across periods and regions
   : Plot the scored variable sets
 - [`plot_variable_tree()`](https://kkonowalik.github.io/preENM/reference/plot_variable_tree.md)
   : Dendrogram of the variables, with the best sets below it
+- [`plot_weight_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_weight_sensitivity.md)
+  : Plot the sensitivity of the seasonal indices to their weights
 - [`recommend_sets()`](https://kkonowalik.github.io/preENM/reference/recommend_sets.md)
   : The outcome of a variable selection in plain words
 - [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
@@ -149,6 +151,9 @@ of predictors across periods and regions
   : Time steps of CHELSA-TraCE21k
 - [`trace21k_urls()`](https://kkonowalik.github.io/preENM/reference/trace21k_urls.md)
   : URLs of CHELSA-TraCE21k files
+- [`weight_sensitivity()`](https://kkonowalik.github.io/preENM/reference/weight_sensitivity.md)
+  : How much do the weighted seasonal indices depend on the weight
+  function?
 - [`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md)
   : Write a comparison of climate products to CSV files
 - [`write_variable_selection()`](https://kkonowalik.github.io/preENM/reference/write_variable_selection.md)

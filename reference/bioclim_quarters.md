@@ -179,7 +179,8 @@ with those of the variables themselves.
 The smooth substitutes of
 [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
 (`temp_wet_weighted`, `temp_dry_weighted`, `prec_warm_weighted`,
-`prec_cold_weighted`) choose no quarter and cannot switch.
+`prec_cold_weighted`, and `pet_wet_weighted` to `pet_cold_weighted` for
+the PET variables) choose no quarter and cannot switch.
 
 ## References
 

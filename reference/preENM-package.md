@@ -61,12 +61,20 @@ Data preparation:
   bio19 flagged and replaced by smooth substitutes; see
   [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md))
   from monthly climatologies of the present, the future or the past.
+  Several overlap ENVIREM (Title & Bemmels 2018,
+  [doi:10.1111/ecog.02880](https://doi.org/10.1111/ecog.02880) ), whose
+  PET quarters get smooth substitutes too.
 
 - [`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md),
   [`plot_bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/plot_bioclim_quarters.md):
   where bio8, bio9, bio18, bio19 (and ENVIREM's PET quarters) switch
   quarters between neighbouring cells, how far, and how much they jump
   there.
+
+- [`weight_sensitivity()`](https://kkonowalik.github.io/preENM/reference/weight_sensitivity.md),
+  [`plot_weight_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_weight_sensitivity.md):
+  how much the smooth seasonal indices and their departures depend on
+  the weights that define "wet", "dry", "warm" and "cold".
 
 - [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md):
   terrain predictors from an elevation raster (slope, northness,

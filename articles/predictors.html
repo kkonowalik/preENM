@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.58.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.60.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -216,11 +216,12 @@ winter-rain floras, C3/C4 balance</td>
 <tr class="even">
 <td><code>temp_wet_weighted</code></td>
 <td>season</td>
-<td>mean temperature weighted by monthly precipitation (smooth
-bio8)</td>
+<td>mean temperature weighted by monthly precipitation (smooth bio8; the
+precipitation-weighted temperature, PWT, of ice-core climatology)</td>
 <td>°C</td>
 <td>temperature when water is available</td>
-<td>this package; after Booth 2022</td>
+<td>this package, after Booth 2022; as PWT Persson et al. 2011,
+Brönnimann et al. 2013</td>
 </tr>
 <tr class="odd">
 <td><code>temp_dry_weighted</code></td>
@@ -252,6 +253,50 @@ bio19)</td>
 <td>this package; after Booth 2022</td>
 </tr>
 <tr class="even">
+<td><code>temp_wet_departure</code></td>
+<td>season</td>
+<td>
+<code>temp_wet_weighted</code> − mean temperature (bio1): the
+temperature–precipitation covariance / mean P</td>
+<td>°C</td>
+<td>how much warmer the wet months are than the year; use beside
+bio1</td>
+<td>this package</td>
+</tr>
+<tr class="odd">
+<td><code>temp_dry_departure</code></td>
+<td>season</td>
+<td>
+<code>temp_dry_weighted</code> − mean temperature: minus the
+covariance / mean(max(P) − P)</td>
+<td>°C</td>
+<td>how much warmer the dry months are than the year; use beside
+bio1</td>
+<td>this package</td>
+</tr>
+<tr class="even">
+<td><code>prec_warm_departure</code></td>
+<td>season</td>
+<td>
+<code>prec_warm_weighted</code> − bio12 / 4: 3 × the covariance /
+mean(T − min(T))</td>
+<td>mm/quarter</td>
+<td>how much more rain falls in the warm months than on average; use
+beside bio12</td>
+<td>this package</td>
+</tr>
+<tr class="odd">
+<td><code>prec_cold_departure</code></td>
+<td>season</td>
+<td>
+<code>prec_cold_weighted</code> − bio12 / 4: minus 3 × the
+covariance / mean(max(T) − T)</td>
+<td>mm/quarter</td>
+<td>how much more rain falls in the cold months than on average; use
+beside bio12</td>
+<td>this package</td>
+</tr>
+<tr class="even">
 <td><code>temp_prec_corr</code></td>
 <td>season</td>
 <td>correlation of the 12 monthly mean temperatures with the 12 monthly
@@ -260,9 +305,58 @@ precipitation sums (smooth substitute for
 <td>−1 to 1</td>
 <td>rain in the warm season (+1) or the cold season (−1), from the whole
 cycle</td>
-<td>this package; after Paruelo &amp; Lauenroth 1996</td>
+<td>this package; cf. Madden &amp; Williams 1978, Huang &amp; van den
+Dool 1993</td>
 </tr>
 <tr class="odd">
+<td><code>temp_prec_angle</code></td>
+<td>season</td>
+<td>cosine of the angle between the annual vectors of monthly
+temperature and precipitation: the difference in timing of the two
+cycles</td>
+<td>−1 to 1</td>
+<td>rain peaking with the heat (+1) or six months away (−1), timing
+only</td>
+<td>this package; after Markham 1970</td>
+</tr>
+<tr class="even">
+<td><code>pet_wet_weighted</code></td>
+<td>season</td>
+<td>mean monthly PET weighted by monthly precipitation (smooth PET of
+the wettest quarter)</td>
+<td>mm/month</td>
+<td>evaporative demand while water is available</td>
+<td>this package; smooth ENVIREM variable (Title &amp; Bemmels
+2018)</td>
+</tr>
+<tr class="odd">
+<td><code>pet_dry_weighted</code></td>
+<td>season</td>
+<td>mean monthly PET weighted by monthly dryness, max(P) − P (smooth PET
+of the driest quarter)</td>
+<td>mm/month</td>
+<td>evaporative demand of the dry season: drought stress</td>
+<td>this package; smooth ENVIREM variable</td>
+</tr>
+<tr class="even">
+<td><code>pet_warm_weighted</code></td>
+<td>season</td>
+<td>mean monthly PET weighted by monthly warmth, T − min(T) (smooth PET
+of the warmest quarter)</td>
+<td>mm/month</td>
+<td>evaporative demand of the warm season</td>
+<td>this package; smooth ENVIREM variable</td>
+</tr>
+<tr class="odd">
+<td><code>pet_cold_weighted</code></td>
+<td>season</td>
+<td>mean monthly PET weighted by monthly coldness, max(T) − T (smooth
+PET of the coldest quarter)</td>
+<td>mm/month</td>
+<td>evaporative demand of the cold season</td>
+<td>this package; smooth ENVIREM variable</td>
+</tr>
+<tr class="even">
 <td>
 <code>bio1</code> … <code>bio19</code>
 </td>
@@ -274,7 +368,7 @@ bio8, bio9, bio18, bio19 ⚑</td>
 indices</td>
 <td>Busby 1991; Hijmans et al. 2005; O’Donnell &amp; Ignizio 2012</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>gdd</code></td>
 <td>heat</td>
 <td>growing degree days: monthly Tmean above <code>gdd_base</code> ×
@@ -284,7 +378,7 @@ days</td>
 number of insect generations</td>
 <td>Woodward 1987; Prentice et al. 1992</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>cold_stress</code></td>
 <td>cold</td>
 <td>sum over months of Tmin below <code>frost_threshold</code>
@@ -294,7 +388,7 @@ number of insect generations</td>
 stages</td>
 <td>Woodward 1987; Sakai &amp; Larcher 1987</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>frost_months</code></td>
 <td>cold</td>
 <td>number of months with Tmin below <code>frost_threshold</code>
@@ -304,7 +398,7 @@ stages</td>
 dormancy or hibernation</td>
 <td>Woodward 1987; Sakai &amp; Larcher 1987</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>continentality</code></td>
 <td>heat</td>
 <td>Tmean of the warmest month − that of the coldest</td>
@@ -313,7 +407,7 @@ dormancy or hibernation</td>
 species</td>
 <td>Rivas-Martínez et al. 2011</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>dry_months</code></td>
 <td>water</td>
 <td>months with P &lt; 2 × Tmean (the dry season of Walter-Lieth
@@ -323,7 +417,7 @@ diagrams)</td>
 drought-deciduous plants</td>
 <td>Bagnouls &amp; Gaussen 1953; Walter &amp; Lieth 1960</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>lgp</code></td>
 <td>season</td>
 <td>length of the growing period: months with Tmean ≥
@@ -333,7 +427,7 @@ drought-deciduous plants</td>
 relatives, annual plants</td>
 <td>FAO 1978</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>emberger</code></td>
 <td>water</td>
 <td>Emberger’s pluviothermic quotient 2000 P / (M² − m²), M and m in
@@ -342,7 +436,7 @@ Kelvin</td>
 <td>Mediterranean bioclimatic stages (arid to humid); lower = drier</td>
 <td>Emberger 1955; Daget 1977</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ellenberg</code></td>
 <td>water</td>
 <td>Ellenberg’s quotient: Tmean of the warmest month / annual P ×
@@ -352,7 +446,7 @@ Kelvin</td>
 30, oaks above</td>
 <td>Ellenberg 1963; Fang &amp; Lechowicz 2006</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>kira_warmth</code></td>
 <td>heat</td>
 <td>Kira’s warmth index WI = Σ(Tmean − 5) over months with Tmean &gt; 5
@@ -362,7 +456,7 @@ Kelvin</td>
 85 and 180)</td>
 <td>Kira 1945; Kira 1991</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>kira_coldness</code></td>
 <td>cold</td>
 <td>Kira’s coldness index CI = −Σ(5 − Tmean) over months with Tmean &lt;
@@ -372,7 +466,7 @@ Kelvin</td>
 -10)</td>
 <td>Kira 1945; Kira 1991</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ra</code></td>
 <td>light</td>
 <td>mean extraterrestrial radiation over the year (latitude only)</td>
@@ -381,7 +475,7 @@ Kelvin</td>
 latitude</td>
 <td>Allen et al. 1998</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ra_gs</code></td>
 <td>light</td>
 <td>extraterrestrial radiation received in the months with Tmean ≥
@@ -392,7 +486,7 @@ latitude</td>
 high latitudes and elevations</td>
 <td>this package; Allen et al. 1998</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>daylength_start</code></td>
 <td>light</td>
 <td>day length in the middle of the month in which the growing season
@@ -402,7 +496,7 @@ starts</td>
 plants, end of diapause</td>
 <td>Körner &amp; Basler 2010; Way &amp; Montgomery 2015</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>daylength_end</code></td>
 <td>light</td>
 <td>day length in the middle of the month in which the growing season
@@ -412,7 +506,7 @@ ends</td>
 of trees, start of diapause</td>
 <td>Bradshaw &amp; Holzapfel 2007; Way &amp; Montgomery 2015</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>daylength_gs</code></td>
 <td>light</td>
 <td>mean day length of the months with Tmean ≥
@@ -423,7 +517,7 @@ of trees, start of diapause</td>
 activity time of diurnal animals</td>
 <td>Saikkonen et al. 2012</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>daylight_gs</code></td>
 <td>light</td>
 <td>hours of daylight in the months with Tmean ≥
@@ -434,7 +528,7 @@ activity time of diurnal animals</td>
 summer with long days against a long southern one</td>
 <td>this package; Saikkonen et al. 2012</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>daylength_max</code></td>
 <td>light</td>
 <td>day length on the summer solstice (latitude only; 24 = midnight
@@ -444,7 +538,7 @@ sun)</td>
 or to breed; like <code>ra</code> a stand-in for latitude</td>
 <td>Allen et al. 1998; Bradshaw &amp; Holzapfel 2007</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>days_to_solstice</code></td>
 <td>light</td>
 <td>days from the start of the growing season to the summer solstice
@@ -466,7 +560,7 @@ are ours.</p>
 <div class="float">
 <img src="../reference/figures/climate_indices.png" alt="Six of the indices for a synthetic climate"><div class="figcaption">Six of the indices for a synthetic climate</div>
 </div>
-<p>All unflagged indices from monthly data (42) are computed by default.
+<p>All unflagged indices from monthly data (52) are computed by default.
 Choose some by name or by group (the Group column) with
 <code><a href="../reference/climate_index_names.html">climate_index_names()</a></code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -636,6 +730,39 @@ temperatures with the 12 monthly precipitation sums, replaces
 −1 when they are the dry ones, from the whole cycle and so without ties
 or switching months. They are our construction after Booth’s
 suggestions, not variables from the literature.</p>
+<p><strong>Absolute forms and departures.</strong> Each of the four
+weighted indices is exactly an annual mean plus one term, the covariance
+C of the 12 monthly temperatures and precipitation sums, divided by the
+mean weight: <code>temp_wet_weighted</code> = mean T + C / mean(P),
+<code>temp_dry_weighted</code> = mean T − C / mean(max(P) − P), and
+<code>prec_warm_weighted</code> / 3 and <code>prec_cold_weighted</code>
+/ 3 = mean P ± C / mean(T − min(T)) or mean(max(T) − T). So the first
+two follow bio1 closely and the last two bio12 (correlations above 0.9
+in simulated climates), and <code><a href="../reference/select_variables.html">select_variables()</a></code> will rarely
+keep one together with bio1 or bio12; it says so, and names the
+alternative. The departures (<code>temp_wet_departure</code>,
+<code>temp_dry_departure</code>, <code>prec_warm_departure</code>,
+<code>prec_cold_departure</code>) subtract the annual mean and keep only
+the synchrony term, so they can stand beside bio1 and bio12: positive
+when the wet months are the warm ones. Use the departures when bio1 or
+bio12 is also a candidate, and the absolute forms when you want a value
+that reads as a temperature or an amount of rain. The precipitation
+departures are in mm, so they are larger where it rains more.</p>
+<p><strong>Timing and amplitude.</strong> <code>temp_prec_corr</code>
+standardises away the size of both cycles. <code>temp_prec_angle</code>
+treats the 12 months as directions on a circle, sums the monthly
+temperatures and the monthly precipitation as vectors (Markham 1970),
+and gives the cosine of the angle between them: +1 when the rain peaks
+with the heat, −1 when it peaks six months later, 0 when three months
+apart. It measures timing only; the size of the cycles is in the
+departures. Neither has ties or switching months.</p>
+<p><strong>PET.</strong> ENVIREM’s PET of the wettest, driest, warmest
+and coldest quarter (Title &amp; Bemmels 2018) select a quarter like
+bio8 to bio19, and <code><a href="../reference/bioclim_quarters.html">bioclim_quarters()</a></code> can check them.
+<code>pet_wet_weighted</code>, <code>pet_dry_weighted</code>,
+<code>pet_warm_weighted</code> and <code>pet_cold_weighted</code> weight
+the monthly PET of Hargreaves-Samani in the same four ways and need no
+quarter.</p>
 <p>Until version 2.56 these indices were called <code>t_wet</code>,
 <code>t_dry</code>, <code>p_warm</code>, <code>p_cold</code>,
 <code>tp_correlation</code>, <code>sri</code> and
@@ -680,6 +807,36 @@ run it for each product and period you use.</p>
 <img src="../reference/figures/bioclim_quarters.png" alt="The quarter that bio8 uses, with the cells next to a switch in black, and the margin by which the quarter won"><div class="figcaption">The quarter that bio8 uses, with the cells next
 to a switch in black, and the margin by which the quarter won</div>
 </div>
+<p>The weighted indices rest on a choice too: the weight of a month is
+its precipitation, or its distance from the driest month, the coldest or
+the warmest, in a straight line. <code><a href="../reference/weight_sensitivity.html">weight_sensitivity()</a></code>
+recomputes the four indices and their departures (and the PET analogues
+when asked) with other weights in a sample of cells: the rank of the
+month (rank), weights that rise steeply towards the wettest, driest,
+warmest or coldest month (inverse), only the months above or below the
+annual mean (threshold), or a weight function of your own. It reports
+the rank correlation of each alternative with the linear weights and the
+median change in the value, and grades each index by its lowest
+correlation: robust (0.9 or more), moderately robust (0.7 or more) or
+sensitive (preENM defaults, not from the literature).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ws</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/weight_sensitivity.html">weight_sensitivity</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span><span class="op">)</span>          <span class="co"># 8 indices, 3 alternative schemes</span></span>
+<span><span class="va">ws</span>                                                   <span class="co"># which indices depend on the weights</span></span>
+<span><span class="fu"><a href="../reference/weight_sensitivity.html">weight_sensitivity</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, regions <span class="op">=</span> <span class="va">m</span>,    <span class="co"># per region, with your own weights</span></span>
+<span>                   custom <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>square <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">high</span><span class="op">)</span></span>
+<span>                     <span class="kw">if</span> <span class="op">(</span><span class="va">high</span><span class="op">)</span> <span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="kw">else</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_weight_sensitivity.html">plot_weight_sensitivity</a></span><span class="op">(</span><span class="va">ws</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/weight_sensitivity.png" alt="Rank correlation of each index under three alternative weight functions with the linear weights, in a simulated climate with rain in spring in the west and in summer in the east"><div class="figcaption">Rank correlation of each index under three
+alternative weight functions with the linear weights, in a simulated
+climate with rain in spring in the west and in summer in the east</div>
+</div>
+<p>An absolute form can look robust only because its annual mean
+dominates it; the printout says so, and the departures are then the
+test. Where a departure is sensitive, its sign and size depend on how
+“wet” or “warm” is defined: report the scheme, or use
+<code>temp_prec_corr</code> or <code>temp_prec_angle</code>, which use
+no weights.</p>
 </div>
 <div class="section level3">
 <h3 id="which-climate-product-comparing-sources-before-choosing-one">4.3 Which climate product? Comparing sources before choosing
@@ -706,7 +863,7 @@ covered;</li>
 selection, are the same in each product (Mantel r);</li>
 <li>where the products disagree.</li>
 </ul>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wc</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"worldclim"</span>, <span class="st">"bio_.*tif$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ch</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"chelsa"</span>, <span class="st">"bio.*tif$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_source_compare.html">climate_source_compare</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>WorldClim <span class="op">=</span> <span class="va">wc</span>, CHELSA <span class="op">=</span> <span class="va">ch</span><span class="op">)</span>, <span class="va">records</span>,</span>
@@ -810,7 +967,7 @@ latitude</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ti</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/topo_indices.html">topo_indices</a></span><span class="op">(</span><span class="va">dem</span>, radius <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, radius_unit <span class="op">=</span> <span class="st">"km"</span>,</span>
 <span>                   path <span class="op">=</span> <span class="st">"terrain"</span>, prefix <span class="op">=</span> <span class="st">"DEM_"</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
@@ -848,7 +1005,7 @@ the C:N ratio and the depth to bedrock from SoilGrids 2017 (Shangguan et
 al. 2017; not mapped in SoilGrids 2.0). As with the CHELSA download,
 only your region is read from the global files. Values are converted to
 the usual units (pH, g/kg, %, cmol(c)/kg).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># top 5 cm (the default), on its own 250 m grid</span></span>
 <span><span class="va">soil</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_soilgrids.html">download_soilgrids</a></span><span class="op">(</span><span class="st">"soil"</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">30</span>, <span class="fl">45</span>, <span class="fl">56</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># 5-15 cm, warped onto the climate grid (averaging the 250 m cells)</span></span>
@@ -915,7 +1072,7 @@ the same period;</li>
 <strong>Ranking:</strong> within each set size, the Pareto front and
 a transparent mean rank. There is no hand-made total score.</li>
 </ol>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio01"</span>, <span class="st">"bio04"</span>, <span class="st">"bio05"</span>, <span class="st">"bio06"</span>, <span class="st">"bio07"</span>, <span class="st">"bio10"</span>, <span class="st">"bio11"</span>,</span>
 <span>          <span class="st">"bio12"</span>, <span class="st">"bio13"</span>, <span class="st">"bio14"</span>, <span class="st">"bio15"</span>, <span class="st">"bio16"</span>, <span class="st">"bio17"</span><span class="op">)</span></span>
 <span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="st">"regions.gpkg"</span><span class="op">)</span>     <span class="co"># polygons, e.g. mountain ranges;</span></span>
@@ -967,7 +1124,7 @@ sets of one size: darker = better, i.e. the <strong>lowest</strong>
 value in columns marked “lower is better” (novelty, VIF, correlations)
 and the <strong>highest</strong> in columns marked “higher is better”.
 Choose what it shows and save it:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, sizes <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>       <span class="co"># sizes 2 and 3, 4 sets each</span></span>
 <span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, sizes <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>     <span class="co"># every passing set of size 3</span></span>
 <span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, file <span class="op">=</span> <span class="st">"variable_sets.pdf"</span><span class="op">)</span>   <span class="co"># or .png, .svg</span></span>
@@ -987,7 +1144,7 @@ best set with
 <code>plot_variable_tree(vs, c(best = best_sets(vs)$set[1], mine = "bio05 bio15 bio17"))</code>.</p>
 <p><strong>Regions.</strong> Each region of each data set is reported on
 its own line, so you can see where a correlation comes from:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/correlation_by_region.html">correlation_by_region</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>        <span class="co"># all candidate variables</span></span>
 <span><span class="co">#&gt;  data_set      region cells screened max_abs_rho          pair pairs_above max_vif passes</span></span>
 <span><span class="co">#&gt;   present        Alps 12350     TRUE       0.991 bio05 ~ bio10          21   310.2  FALSE</span></span>
@@ -1018,7 +1175,7 @@ screened as if it were land, which can exclude good sets for no reason.
 Leave such cells out per data set with <code>exclude</code> (polygons or
 a raster) or restrict a data set with <code>keep</code>, or leave a
 region out of the screen for one period:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>, YDS <span class="op">=</span> <span class="st">"M_area_12ka"</span>, LGM <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,</span>
 <span>  vars <span class="op">=</span> <span class="va">vars</span>, regions <span class="op">=</span> <span class="va">regions</span>, n <span class="op">=</span> <span class="fl">1e5</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -1045,7 +1202,7 @@ both and name them in <code>agreement</code>: variables on which the
 sources disagree are scored down. <code>anomalies</code> builds “delta”
 data sets at the sampled cells, the high-resolution present plus the
 model’s change:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>, model_present <span class="op">=</span> <span class="st">"M_area_0ka"</span>,</span>
 <span>       LGM <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,</span>

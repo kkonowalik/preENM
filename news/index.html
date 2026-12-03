@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.58.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.60.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,20 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.60.0" id="preenm-2600">preENM 2.60.0<a class="anchor" aria-label="anchor" href="#preenm-2600"></a></h2>
+<ul><li>New <code><a href="../reference/weight_sensitivity.html">weight_sensitivity()</a></code> and <code><a href="../reference/plot_weight_sensitivity.html">plot_weight_sensitivity()</a></code>: how much the smooth seasonal indices, their departures and the PET analogues depend on the weights that define “wet”, “dry”, “warm” and “cold”. In a sample of cells, the linear weights of <code><a href="../reference/climate_indices.html">climate_indices()</a></code> are compared with the rank of the month, weights rising steeply towards the extreme month (inverse), only the months above or below the mean (threshold), or a weight function of your own; per index and region it gives the rank correlation with the linear weights, the median change, and a grade (robust, moderately robust, sensitive; preENM defaults, not from the literature). The printout notes when an absolute form looks robust only because the annual mean dominates. Listed in <code><a href="../reference/sensitivity_analyses.html">?sensitivity_analyses</a></code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.59.0" id="preenm-2590">preENM 2.59.0<a class="anchor" aria-label="anchor" href="#preenm-2590"></a></h2>
+<ul><li>
+<code><a href="../reference/climate_indices.html">climate_indices()</a></code>: the four weighted seasonal indices are exactly an annual mean plus one temperature-precipitation covariance term (<code>temp_wet_weighted</code> = mean T + C / mean(P), and so on; written out in the help). In simulated climates they correlate above 0.9 with bio1 or bio12, so <code><a href="../reference/select_variables.html">select_variables()</a></code> rarely kept them beside those. New departure forms keep only the covariance term and can stand beside bio1 and bio12: <code>temp_wet_departure</code>, <code>temp_dry_departure</code>, <code>prec_warm_departure</code> and <code>prec_cold_departure</code>. <code><a href="../reference/select_variables.html">select_variables()</a></code> names the departure when a weighted index is too correlated with bio1 or bio12 to share a set.</li>
+<li>New <code>temp_prec_angle</code>: the cosine of the angle between the annual vectors of monthly temperature and precipitation (after Markham 1970), +1 when the rain peaks with the heat, -1 six months later. It measures timing only and has no ties; amplitude is in the departures.</li>
+<li>New PET analogues <code>pet_wet_weighted</code>, <code>pet_dry_weighted</code>, <code>pet_warm_weighted</code> and <code>pet_cold_weighted</code>: the monthly PET weighted like the seasonal indices, smooth counterparts of ENVIREM’s PET of the wettest, driest, warmest and coldest quarter. <code><a href="../reference/bioclim_quarters.html">bioclim_quarters()</a></code> names them as substitutes.</li>
+<li>References: ENVIREM (Title &amp; Bemmels 2018), whose continentality, Emberger’s quotient, growing degree days, aridity and PET preENM also computes; precipitation-weighted temperature (PWT) in ice-core climatology (Persson et al. 2011; Bronnimann et al. 2013), the same quantity as <code>temp_wet_weighted</code>; and Madden &amp; Williams (1978) and Huang &amp; van den Dool (1993) for <code>temp_prec_corr</code>, which was attributed to Paruelo &amp; Lauenroth (1996) (their index is <code>prec_warm_share</code>). The article said 42 indices are computed by default; there were 43, and now
+<ol start="52" style="list-style-type: decimal"><li></li>
+</ol></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.58.0" id="preenm-2580">preENM 2.58.0<a class="anchor" aria-label="anchor" href="#preenm-2580"></a></h2>
 <ul><li>New <code><a href="../reference/bioclim_quarters.html">bioclim_quarters()</a></code>: a check before modelling of where bio8, bio9, bio18 and bio19 switch quarters. For each cell it gives the quarter the variable uses and the margin by which that quarter won over the best other season; in a sample of cells it counts how often neighbouring cells use different quarters, how many months apart they are, and how far the variable jumps there compared with neighbours on the same quarter, for the whole area and per region. Given monthly PET it covers ENVIREM’s PET of the wettest, driest, warmest and coldest quarter, which select on one quantity and report another. The printout grades the share of cells on a boundary and names the smooth substitute. <code><a href="../reference/plot_bioclim_quarters.html">plot_bioclim_quarters()</a></code> maps the selected quarter with its boundaries and the margin. Booth (2022) advises checking these variables by eye in the study area; this measures it.</li>

@@ -9,7 +9,7 @@ all of them, those of some groups, or all but some."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.58.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.60.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,7 +118,7 @@ for those of <code><a href="topo_indices.html">topo_indices()</a></code>, <code>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<table class="table table"><tr><td>Group</td><td>Indices</td></tr><tr><td><code>water</code></td><td><code>vpd</code>, <code>pet</code>, <code>cmd</code>, <code>aridity</code>, <code>dry_months</code>, <code>emberger</code>, <code>ellenberg</code></td></tr><tr><td><code>heat</code></td><td><code>heat_stress</code>, <code>gdd</code>, <code>kira_warmth</code>, <code>continentality</code></td></tr><tr><td><code>cold</code></td><td><code>cold_stress</code>, <code>frost_months</code>, <code>kira_coldness</code></td></tr><tr><td><code>season</code></td><td><code>temp_wet_weighted</code>, <code>temp_dry_weighted</code>, <code>prec_warm_weighted</code>, <code>prec_cold_weighted</code>, <code>temp_prec_corr</code>, <code>lgp</code>; flagged: <code>prec_warm_share</code>, <code>heat_rain_sync</code></td></tr><tr><td><code>light</code></td><td><code>ra</code>, <code>ra_gs</code>, <code>daylength_start</code>, <code>daylength_end</code>, <code>daylength_gs</code>, <code>daylight_gs</code>, <code>daylength_max</code>, <code>days_to_solstice</code></td></tr><tr><td><code>bioclim</code></td><td><code>bio1</code> to <code>bio19</code>; flagged: <code>bio8</code>, <code>bio9</code>, <code>bio18</code>, <code>bio19</code></td></tr><tr><td><code>terrain</code></td><td><code>slope</code>, <code>northness</code>, <code>eastness</code>, <code>tri</code>, <code>tpi</code>, <code>dev</code>, <code>twi</code>, <code>hli</code>: from an elevation raster with <code><a href="topo_indices.html">topo_indices()</a></code></td></tr><tr><td><code>soil</code></td><td><code>phh2o</code>, <code>soc</code>, <code>nitrogen</code>, <code>cn</code>, <code>cec</code>, <code>clay</code>, <code>sand</code>, <code>silt</code>, <code>bdod</code>, <code>cfvo</code>, <code>ocd</code>, <code>bedrock_depth</code>: from SoilGrids with <code><a href="download_soilgrids.html">download_soilgrids()</a></code></td></tr></table><p><strong>Flagged variables.</strong> bio8, bio9, bio18 and bio19 combine temperature
+<table class="table table"><tr><td>Group</td><td>Indices</td></tr><tr><td><code>water</code></td><td><code>vpd</code>, <code>pet</code>, <code>cmd</code>, <code>aridity</code>, <code>dry_months</code>, <code>emberger</code>, <code>ellenberg</code></td></tr><tr><td><code>heat</code></td><td><code>heat_stress</code>, <code>gdd</code>, <code>kira_warmth</code>, <code>continentality</code></td></tr><tr><td><code>cold</code></td><td><code>cold_stress</code>, <code>frost_months</code>, <code>kira_coldness</code></td></tr><tr><td><code>season</code></td><td><code>temp_wet_weighted</code>, <code>temp_dry_weighted</code>, <code>prec_warm_weighted</code>, <code>prec_cold_weighted</code>, <code>temp_wet_departure</code>, <code>temp_dry_departure</code>, <code>prec_warm_departure</code>, <code>prec_cold_departure</code>, <code>temp_prec_corr</code>, <code>temp_prec_angle</code>, <code>pet_wet_weighted</code>, <code>pet_dry_weighted</code>, <code>pet_warm_weighted</code>, <code>pet_cold_weighted</code>, <code>lgp</code>; flagged: <code>prec_warm_share</code>, <code>heat_rain_sync</code></td></tr><tr><td><code>light</code></td><td><code>ra</code>, <code>ra_gs</code>, <code>daylength_start</code>, <code>daylength_end</code>, <code>daylength_gs</code>, <code>daylight_gs</code>, <code>daylength_max</code>, <code>days_to_solstice</code></td></tr><tr><td><code>bioclim</code></td><td><code>bio1</code> to <code>bio19</code>; flagged: <code>bio8</code>, <code>bio9</code>, <code>bio18</code>, <code>bio19</code></td></tr><tr><td><code>terrain</code></td><td><code>slope</code>, <code>northness</code>, <code>eastness</code>, <code>tri</code>, <code>tpi</code>, <code>dev</code>, <code>twi</code>, <code>hli</code>: from an elevation raster with <code><a href="topo_indices.html">topo_indices()</a></code></td></tr><tr><td><code>soil</code></td><td><code>phh2o</code>, <code>soc</code>, <code>nitrogen</code>, <code>cn</code>, <code>cec</code>, <code>clay</code>, <code>sand</code>, <code>silt</code>, <code>bdod</code>, <code>cfvo</code>, <code>ocd</code>, <code>bedrock_depth</code>: from SoilGrids with <code><a href="download_soilgrids.html">download_soilgrids()</a></code></td></tr></table><p><strong>Flagged variables.</strong> bio8, bio9, bio18 and bio19 combine temperature
 and precipitation over a quarter chosen anew in every cell; where two
 quarters are nearly equally wet or warm, neighbouring cells pick
 different ones and the variable jumps along lines without climatic
@@ -150,178 +150,202 @@ distribution models. <em>Austral Ecology</em> 47, 1506-1514.
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">climate_index_names</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Left out: prec_warm_share, heat_rain_sync, bio8, bio9, bio18, bio19. They combine temperature and precipitation over the warmest, coldest, wettest or driest quarter (or month), which can switch between neighbouring cells and create spatial artefacts (Booth 2022). flagged = TRUE includes them; the smooth temp_wet_weighted, temp_dry_weighted, prec_warm_weighted, prec_cold_weighted and temp_prec_corr measure the same contrasts without switching. (Shown once per session.)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "vpd"                "pet"                "cmd"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "aridity"            "heat_stress"        "gdd"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "cold_stress"        "frost_months"       "continentality"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "dry_months"         "lgp"                "emberger"          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "ellenberg"          "kira_warmth"        "kira_coldness"     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "ra"                 "ra_gs"              "daylength_start"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "daylength_end"      "daylength_gs"       "daylight_gs"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "daylength_max"      "days_to_solstice"   "temp_wet_weighted" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "temp_dry_weighted"  "prec_warm_weighted" "prec_cold_weighted"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "temp_prec_corr"     "bio1"               "bio2"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "bio3"               "bio4"               "bio5"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "bio6"               "bio7"               "bio10"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "bio11"              "bio12"              "bio13"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "bio14"              "bio15"              "bio16"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "bio17"              "slope"              "northness"         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [46] "eastness"           "tri"                "tpi"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [49] "dev"                "twi"                "hli"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [52] "phh2o"              "soc"                "nitrogen"          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [55] "cn"                 "cec"                "clay"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [58] "sand"               "silt"               "bdod"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [61] "cfvo"               "ocd"                "bedrock_depth"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "vpd"                 "pet"                 "cmd"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "aridity"             "heat_stress"         "gdd"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "cold_stress"         "frost_months"        "continentality"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "dry_months"          "lgp"                 "emberger"           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "ellenberg"           "kira_warmth"         "kira_coldness"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "ra"                  "ra_gs"               "daylength_start"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "daylength_end"       "daylength_gs"        "daylight_gs"        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "daylength_max"       "days_to_solstice"    "temp_wet_weighted"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "temp_dry_weighted"   "prec_warm_weighted"  "prec_cold_weighted" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "temp_wet_departure"  "temp_dry_departure"  "prec_warm_departure"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "prec_cold_departure" "temp_prec_corr"      "temp_prec_angle"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "pet_wet_weighted"    "pet_dry_weighted"    "pet_warm_weighted"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "pet_cold_weighted"   "bio1"                "bio2"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "bio3"                "bio4"                "bio5"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "bio6"                "bio7"                "bio10"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [46] "bio11"               "bio12"               "bio13"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [49] "bio14"               "bio15"               "bio16"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [52] "bio17"               "slope"               "northness"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [55] "eastness"            "tri"                 "tpi"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [58] "dev"                 "twi"                 "hli"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [61] "phh2o"               "soc"                 "nitrogen"           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [64] "cn"                  "cec"                 "clay"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [67] "sand"                "silt"                "bdod"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [70] "cfvo"                "ocd"                 "bedrock_depth"      </span>
 <span class="r-in"><span><span class="fu">climate_index_names</span><span class="op">(</span><span class="st">"water"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "vpd"        "pet"        "cmd"        "aridity"    "dry_months"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [6] "emberger"   "ellenberg" </span>
 <span class="r-in"><span><span class="fu">climate_index_names</span><span class="op">(</span>drop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"light"</span>, <span class="st">"emberger"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "vpd"                "pet"                "cmd"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "aridity"            "heat_stress"        "gdd"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "cold_stress"        "frost_months"       "continentality"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "dry_months"         "lgp"                "ellenberg"         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "kira_warmth"        "kira_coldness"      "temp_wet_weighted" </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "temp_dry_weighted"  "prec_warm_weighted" "prec_cold_weighted"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "temp_prec_corr"     "bio1"               "bio2"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "bio3"               "bio4"               "bio5"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "bio6"               "bio7"               "bio10"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "bio11"              "bio12"              "bio13"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "bio14"              "bio15"              "bio16"             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "bio17"              "slope"              "northness"         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "eastness"           "tri"                "tpi"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "dev"                "twi"                "hli"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "phh2o"              "soc"                "nitrogen"          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [46] "cn"                 "cec"                "clay"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [49] "sand"               "silt"               "bdod"              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [52] "cfvo"               "ocd"                "bedrock_depth"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "vpd"                 "pet"                 "cmd"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "aridity"             "heat_stress"         "gdd"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "cold_stress"         "frost_months"        "continentality"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "dry_months"          "lgp"                 "ellenberg"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "kira_warmth"         "kira_coldness"       "temp_wet_weighted"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "temp_dry_weighted"   "prec_warm_weighted"  "prec_cold_weighted" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "temp_wet_departure"  "temp_dry_departure"  "prec_warm_departure"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [22] "prec_cold_departure" "temp_prec_corr"      "temp_prec_angle"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "pet_wet_weighted"    "pet_dry_weighted"    "pet_warm_weighted"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [28] "pet_cold_weighted"   "bio1"                "bio2"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "bio3"                "bio4"                "bio5"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [34] "bio6"                "bio7"                "bio10"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [37] "bio11"               "bio12"               "bio13"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [40] "bio14"               "bio15"               "bio16"              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [43] "bio17"               "slope"               "northness"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [46] "eastness"            "tri"                 "tpi"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [49] "dev"                 "twi"                 "hli"                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [52] "phh2o"               "soc"                 "nitrogen"           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [55] "cn"                  "cec"                 "clay"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [58] "sand"                "silt"                "bdod"               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [61] "cfvo"                "ocd"                 "bedrock_depth"      </span>
 <span class="r-in"><span><span class="fu">climate_index_names</span><span class="op">(</span>table <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 index   group</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 vpd   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 pet   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                 cmd   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4             aridity   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5         heat_stress    heat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 gdd    heat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7         cold_stress    cold</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        frost_months    cold</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9      continentality    heat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10         dry_months   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                lgp  season</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12           emberger   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13          ellenberg   water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14        kira_warmth    heat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15      kira_coldness    cold</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16                 ra   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17              ra_gs   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18    daylength_start   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19      daylength_end   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20       daylength_gs   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21        daylight_gs   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22      daylength_max   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23   days_to_solstice   light</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24  temp_wet_weighted  season</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25  temp_dry_weighted  season</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26 prec_warm_weighted  season</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 prec_cold_weighted  season</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28     temp_prec_corr  season</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29               bio1 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30               bio2 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31               bio3 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32               bio4 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33               bio5 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34               bio6 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35               bio7 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36              bio10 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37              bio11 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38              bio12 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39              bio13 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40              bio14 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41              bio15 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42              bio16 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43              bio17 bioclim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44              slope terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45          northness terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46           eastness terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47                tri terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48                tpi terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49                dev terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50                twi terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51                hli terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52              phh2o    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53                soc    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54           nitrogen    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55                 cn    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56                cec    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57               clay    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58               sand    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59               silt    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60               bdod    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61               cfvo    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62                ocd    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63      bedrock_depth    soil</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                          meaning</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                             mean vapour pressure deficit (dew point from Tmin)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                               potential evapotranspiration (Hargreaves-Samani)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                               climatic moisture deficit: sum of monthly PET - P where positive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                        aridity index P / PET (&lt; 0.05 hyper-arid, &gt; 0.65 humid)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                   sum over months of Tmax above heat_threshold</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                       growing degree days: monthly Tmean above gdd_base x days</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                  sum over months of Tmin below frost_threshold</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                               number of months with Tmin below frost_threshold</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                               Tmean of the warmest month - that of the coldest</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                           months with P &lt; 2 x Tmean (the dry season of Walter-Lieth diagrams)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                                                  length of the growing period: months with Tmean &gt;= gdd_base and P &gt;= PET / 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12                                                     Emberger's pluviothermic quotient 2000 P / (M^2 - m^2), M and m in Kelvin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13                                                            Ellenberg's quotient: Tmean of the warmest month / annual P x 1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14                                                        Kira's warmth index: sum over months of Tmean - 5 where Tmean &gt; 5 degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15                                   Kira's coldness index: sum over months of Tmean - 5 where Tmean &lt; 5 degC (zero or negative)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16                                                                 mean extraterrestrial radiation over the year (latitude only)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                      extraterrestrial radiation received in the months with Tmean &gt;= gdd_base</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18                                                      day length in the middle of the month in which the growing season starts</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19                                                        day length in the middle of the month in which the growing season ends</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20                                                                          mean day length of the months with Tmean &gt;= gdd_base</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21                                                                        hours of daylight in the months with Tmean &gt;= gdd_base</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22                                                          day length on the summer solstice (latitude only; 24 = midnight sun)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23                                 days from the start of the growing season to the summer solstice (negative = it starts later)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24                                                              mean temperature weighted by monthly precipitation (smooth bio8)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25                                                        mean temperature weighted by monthly dryness, max(P) - P (smooth bio9)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26                                                      precipitation weighted by monthly warmth, T - min(T), x 3 (smooth bio18)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27                                                    precipitation weighted by monthly coldness, max(T) - T, x 3 (smooth bio19)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28 correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth substitute for heat_rain_sync)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29                                                                                                       annual mean temperature</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30                                                                             mean diurnal range: mean of monthly (Tmax - Tmin)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31                                                                                              isothermality: bio2 / bio7 x 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32                                                                            temperature seasonality: SD of monthly means x 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33                                                                                      maximum temperature of the warmest month</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34                                                                                      minimum temperature of the coldest month</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35                                                                                         temperature annual range: bio5 - bio6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36                                                                                       mean temperature of the warmest quarter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37                                                                                       mean temperature of the coldest quarter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38                                                                                                          annual precipitation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39                                                                                            precipitation of the wettest month</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40                                                                                             precipitation of the driest month</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41                                                           precipitation seasonality: SD(P) / (1 + mean P) x 100 (CV of P + 1)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42                                                                                          precipitation of the wettest quarter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43                                                                                           precipitation of the driest quarter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44                                                                                                                         slope</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45                                                                         northness: cos(aspect) x sin(slope), 0 on flat ground</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46                                                                          eastness: sin(aspect) x sin(slope), 0 on flat ground</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47                                  terrain ruggedness index (Riley): root of the summed squared differences to the 8 neighbours</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48                                   topographic position index: elevation minus the mean within a radius (one layer per radius)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49                                       deviation from mean elevation: TPI / SD of elevation within the radius (scale-free TPI)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50                                                  topographic wetness index: ln(specific catchment area / tan(slope)), D8 flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51                                                   heat load index: potential direct radiation from slope, aspect and latitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52                                                                                                              soil pH in water</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53                                                                                                           soil organic carbon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54                                                                                                                total nitrogen</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55                                                                                      carbon to nitrogen ratio, soc / nitrogen</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56                                                                                              cation exchange capacity at pH 7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57                                                                                                                  clay content</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58                                                                                                                  sand content</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59                                                                                                                  silt content</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60                                                                                                bulk density of the fine earth</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61                                                                                                     coarse fragments (&gt; 2 mm)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62                                                                                                        organic carbon density</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63                                                                                                     absolute depth to bedrock</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  index   group</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                  vpd   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                  pet   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                  cmd   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4              aridity   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          heat_stress    heat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                  gdd    heat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7          cold_stress    cold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8         frost_months    cold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9       continentality    heat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10          dry_months   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                 lgp  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12            emberger   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13           ellenberg   water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14         kira_warmth    heat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15       kira_coldness    cold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16                  ra   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17               ra_gs   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18     daylength_start   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19       daylength_end   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20        daylength_gs   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21         daylight_gs   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22       daylength_max   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23    days_to_solstice   light</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24   temp_wet_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25   temp_dry_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26  prec_warm_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27  prec_cold_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28  temp_wet_departure  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29  temp_dry_departure  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30 prec_warm_departure  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 prec_cold_departure  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32      temp_prec_corr  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33     temp_prec_angle  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34    pet_wet_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35    pet_dry_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36   pet_warm_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37   pet_cold_weighted  season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38                bio1 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39                bio2 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40                bio3 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41                bio4 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42                bio5 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43                bio6 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                bio7 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45               bio10 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46               bio11 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47               bio12 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48               bio13 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49               bio14 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50               bio15 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51               bio16 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52               bio17 bioclim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53               slope terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54           northness terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55            eastness terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56                 tri terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57                 tpi terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58                 dev terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59                 twi terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60                 hli terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61               phh2o    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62                 soc    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63            nitrogen    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64                  cn    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65                 cec    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66                clay    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67                sand    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68                silt    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69                bdod    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70                cfvo    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71                 ocd    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72       bedrock_depth    soil</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                meaning</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                   mean vapour pressure deficit (dew point from Tmin)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                     potential evapotranspiration (Hargreaves-Samani)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                     climatic moisture deficit: sum of monthly PET - P where positive</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                              aridity index P / PET (&lt; 0.05 hyper-arid, &gt; 0.65 humid)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                         sum over months of Tmax above heat_threshold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                             growing degree days: monthly Tmean above gdd_base x days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                        sum over months of Tmin below frost_threshold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                     number of months with Tmin below frost_threshold</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                     Tmean of the warmest month - that of the coldest</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                 months with P &lt; 2 x Tmean (the dry season of Walter-Lieth diagrams)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                                                        length of the growing period: months with Tmean &gt;= gdd_base and P &gt;= PET / 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12                                                           Emberger's pluviothermic quotient 2000 P / (M^2 - m^2), M and m in Kelvin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13                                                                  Ellenberg's quotient: Tmean of the warmest month / annual P x 1000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14                                                              Kira's warmth index: sum over months of Tmean - 5 where Tmean &gt; 5 degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15                                         Kira's coldness index: sum over months of Tmean - 5 where Tmean &lt; 5 degC (zero or negative)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16                                                                       mean extraterrestrial radiation over the year (latitude only)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                            extraterrestrial radiation received in the months with Tmean &gt;= gdd_base</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18                                                            day length in the middle of the month in which the growing season starts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19                                                              day length in the middle of the month in which the growing season ends</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20                                                                                mean day length of the months with Tmean &gt;= gdd_base</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21                                                                              hours of daylight in the months with Tmean &gt;= gdd_base</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22                                                                day length on the summer solstice (latitude only; 24 = midnight sun)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23                                       days from the start of the growing season to the summer solstice (negative = it starts later)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24                           mean temperature weighted by monthly precipitation (smooth bio8; precipitation-weighted temperature, PWT)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25                                                              mean temperature weighted by monthly dryness, max(P) - P (smooth bio9)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26                                                            precipitation weighted by monthly warmth, T - min(T), x 3 (smooth bio18)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27                                                          precipitation weighted by monthly coldness, max(T) - T, x 3 (smooth bio19)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28                                      temp_wet_weighted - mean temperature (bio1): the temperature-precipitation covariance / mean P</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29                                                temp_dry_weighted - mean temperature (bio1): minus the covariance / mean(max(P) - P)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30                                                               prec_warm_weighted - bio12 / 4: 3 x the covariance / mean(T - min(T))</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31                                                         prec_cold_weighted - bio12 / 4: minus 3 x the covariance / mean(max(T) - T)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32       correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth substitute for heat_rain_sync)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33 cosine of the angle between the annual vectors of monthly temperature and precipitation: the difference in timing of the two cycles</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34                                              mean monthly PET weighted by monthly precipitation (smooth PET of the wettest quarter)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35                                         mean monthly PET weighted by monthly dryness, max(P) - P (smooth PET of the driest quarter)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36                                         mean monthly PET weighted by monthly warmth, T - min(T) (smooth PET of the warmest quarter)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37                                       mean monthly PET weighted by monthly coldness, max(T) - T (smooth PET of the coldest quarter)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38                                                                                                             annual mean temperature</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39                                                                                   mean diurnal range: mean of monthly (Tmax - Tmin)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40                                                                                                    isothermality: bio2 / bio7 x 100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41                                                                                  temperature seasonality: SD of monthly means x 100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42                                                                                            maximum temperature of the warmest month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43                                                                                            minimum temperature of the coldest month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                                                                                               temperature annual range: bio5 - bio6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45                                                                                             mean temperature of the warmest quarter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46                                                                                             mean temperature of the coldest quarter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47                                                                                                                annual precipitation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48                                                                                                  precipitation of the wettest month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49                                                                                                   precipitation of the driest month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50                                                                 precipitation seasonality: SD(P) / (1 + mean P) x 100 (CV of P + 1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51                                                                                                precipitation of the wettest quarter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52                                                                                                 precipitation of the driest quarter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53                                                                                                                               slope</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54                                                                               northness: cos(aspect) x sin(slope), 0 on flat ground</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55                                                                                eastness: sin(aspect) x sin(slope), 0 on flat ground</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56                                        terrain ruggedness index (Riley): root of the summed squared differences to the 8 neighbours</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57                                         topographic position index: elevation minus the mean within a radius (one layer per radius)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58                                             deviation from mean elevation: TPI / SD of elevation within the radius (scale-free TPI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59                                                        topographic wetness index: ln(specific catchment area / tan(slope)), D8 flow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60                                                         heat load index: potential direct radiation from slope, aspect and latitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61                                                                                                                    soil pH in water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62                                                                                                                 soil organic carbon</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63                                                                                                                      total nitrogen</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64                                                                                            carbon to nitrogen ratio, soc / nitrogen</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65                                                                                                    cation exchange capacity at pH 7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66                                                                                                                        clay content</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67                                                                                                                        sand content</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68                                                                                                                        silt content</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69                                                                                                      bulk density of the fine earth</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70                                                                                                           coarse fragments (&gt; 2 mm)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71                                                                                                              organic carbon density</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72                                                                                                           absolute depth to bedrock</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              unit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1             kPa</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         mm/year</span>
@@ -350,42 +374,51 @@ distribution models. <em>Austral Ecology</em> 47, 1506-1514.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25           degC</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 26     mm/quarter</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27     mm/quarter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28        -1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28           degC</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 29           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31              %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32     degC x 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37           degC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38             mm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39             mm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40             mm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41              %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42             mm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43             mm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44        degrees</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45        -1 to 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46        -1 to 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47              m</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48              m</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49              -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50              -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51      MJ/cm2/yr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52             pH</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53           g/kg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54           g/kg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55              -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56     cmol(c)/kg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57              %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58              %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59              %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60         kg/dm3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61           vol%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62          kg/m3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63             cm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30     mm/quarter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31     mm/quarter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32        -1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33        -1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34       mm/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35       mm/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36       mm/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37       mm/month</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40              %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41     degC x 100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46           degC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47             mm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48             mm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49             mm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50              %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51             mm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52             mm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53        degrees</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54        -1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55        -1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56              m</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57              m</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58              -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59              -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60      MJ/cm2/yr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61             pH</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62           g/kg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63           g/kg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64              -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65     cmol(c)/kg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66              %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67              %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68              %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69         kg/dm3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70           vol%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71          kg/m3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72             cm</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                               relevance</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                                       dryness of the air: stomatal closure and transpiration of plants, desiccation of amphibians, snails and insects</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                      evaporative demand and available energy; plant productivity and species richness</span>
@@ -414,106 +447,197 @@ distribution models. <em>Austral Ecology</em> 47, 1506-1514.
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25                                                                       temperature of the dry season: the contrast of bio9 without switching quarters</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 26                                                      rain in the warm season: the contrast of bio18 (and prec_warm_share) without switching quarters</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27                                                                            rain in the cold season: the contrast of bio19 without switching quarters</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28 rain in the warm season (+1) or the cold season (-1), from the whole cycle: summer-rain versus winter-rain floras without the ties of heat_rain_sync</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28                                                                                    how much warmer the wet months are than the year: use beside bio1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29                                            how much warmer the dry months are than the year (negative where the dry season is cold): use beside bio1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30                                                                        how much more rain falls in the warm months than on average: use beside bio12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31                                                                        how much more rain falls in the cold months than on average: use beside bio12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 rain in the warm season (+1) or the cold season (-1), from the whole cycle: summer-rain versus winter-rain floras without the ties of heat_rain_sync</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33                                          rain peaking with the heat (+1) or six months away (-1), timing only: monsoon versus Mediterranean climates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34                                                                                                          evaporative demand while water is available</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35                                                                                                 evaporative demand of the dry season: drought stress</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36                                                                                                                evaporative demand of the warm season</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37                                                                                                                evaporative demand of the cold season</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 38                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 39                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 40                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 41                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 42                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 43                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44                                                                                                  drainage, soil depth, erosion; steep rocky habitats</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45                                                                   cool, moist north-facing (south-facing in the south) slopes against warm, dry ones</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46                                                                                                                        morning against afternoon sun</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47                                                                                                        habitat heterogeneity, rock outcrops, shelter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48                                                           ridges and convex slopes (positive) against valleys and hollows (negative); cold-air pools</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49                                                                   position relative to local relief, comparable between flat and mountainous terrain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50                                                                                   water accumulation: wetlands, moist valley floors, drought refugia</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51                                                                                          warm and cold slopes: microclimate of plants and ectotherms</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52                                                                                            calcicole against calcifuge plants; nutrient availability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53                                                                                                           humus and fertility; peat and forest soils</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54                                                                                                                 nitrogen supply: nitrophilous plants</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55                                                                                       fertility and litter quality; low C:N = fast nutrient turnover</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56                                                                                               capacity to hold nutrient cations: fertility beyond pH</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57                                                                                                              water holding and drainage; heavy soils</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58                                                                                                      drainage and drought; sand and dune specialists</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59                                                                                                                           water holding; loess soils</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60                                                                                                                               compaction and rooting</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61                                                                                                                       stony and shallow soils, scree</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62                                                                                                                              carbon stock per volume</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63                                                                                                       rooting depth and water storage; rock outcrops</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    reference flag    source</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   Allen et al. 1998; Grossiord et al. 2020        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                Hargreaves &amp; Samani 1985; Allen et al. 1998        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                          Stephenson 1990; Wang et al. 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                  UNEP 1992        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                       this package; Ehleringer et al. 1997        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                        Woodward 1987; Prentice et al. 1992        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                        Woodward 1987; Sakai &amp; Larcher 1987        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                        Woodward 1987; Sakai &amp; Larcher 1987        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                 Rivas-Martinez et al. 2011        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10              Bagnouls &amp; Gaussen 1953; Walter &amp; Lieth 1960        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                                                  FAO 1978        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12                                 Emberger 1955; Daget 1977        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13                     Ellenberg 1963; Fang &amp; Lechowicz 2006        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14                                      Kira 1945; Kira 1991        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15                                      Kira 1945; Kira 1991        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16                                         Allen et al. 1998        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17                           this package; Allen et al. 1998        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18              Koerner &amp; Basler 2010; Way &amp; Montgomery 2015        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19          Bradshaw &amp; Holzapfel 2007; Way &amp; Montgomery 2015        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20                                     Saikkonen et al. 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21                       this package; Saikkonen et al. 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22              Allen et al. 1998; Bradshaw &amp; Holzapfel 2007        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23                       this package; Koerner &amp; Basler 2010        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24                            this package; after Booth 2022        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25                            this package; after Booth 2022        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26                            this package; after Booth 2022        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27                            this package; after Booth 2022        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28              this package; after Paruelo &amp; Lauenroth 1996        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43 Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012        monthly</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44                                                 Horn 1981            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45                    this package; after Guisan et al. 1999            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46                    this package; after Guisan et al. 1999            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47                                         Riley et al. 1999            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48                            Weiss 2001; Guisan et al. 1999            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49                                        De Reu et al. 2013            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50                                       Beven &amp; Kirkby 1979            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51                                        McCune &amp; Keon 2002            dem</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55                       Poggio et al. 2021; Roe et al. 2022      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62                                        Poggio et al. 2021      soilgrids</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63                                     Shangguan et al. 2017      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52                                                                            the standard bioclimatic variables, computed from the same monthly layers</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53                                                                                                  drainage, soil depth, erosion; steep rocky habitats</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54                                                                   cool, moist north-facing (south-facing in the south) slopes against warm, dry ones</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55                                                                                                                        morning against afternoon sun</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56                                                                                                        habitat heterogeneity, rock outcrops, shelter</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57                                                           ridges and convex slopes (positive) against valleys and hollows (negative); cold-air pools</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58                                                                   position relative to local relief, comparable between flat and mountainous terrain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59                                                                                   water accumulation: wetlands, moist valley floors, drought refugia</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60                                                                                          warm and cold slopes: microclimate of plants and ectotherms</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61                                                                                            calcicole against calcifuge plants; nutrient availability</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62                                                                                                           humus and fertility; peat and forest soils</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63                                                                                                                 nitrogen supply: nitrophilous plants</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64                                                                                       fertility and litter quality; low C:N = fast nutrient turnover</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65                                                                                               capacity to hold nutrient cations: fertility beyond pH</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66                                                                                                              water holding and drainage; heavy soils</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67                                                                                                      drainage and drought; sand and dune specialists</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68                                                                                                                           water holding; loess soils</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69                                                                                                                               compaction and rooting</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70                                                                                                                       stony and shallow soils, scree</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71                                                                                                                              carbon stock per volume</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72                                                                                                       rooting depth and water storage; rock outcrops</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                             reference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                            Allen et al. 1998; Grossiord et al. 2020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                         Hargreaves &amp; Samani 1985; Allen et al. 1998</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                   Stephenson 1990; Wang et al. 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                           UNEP 1992</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                this package; Ehleringer et al. 1997</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                 Woodward 1987; Prentice et al. 1992</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                 Woodward 1987; Sakai &amp; Larcher 1987</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                 Woodward 1987; Sakai &amp; Larcher 1987</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                          Rivas-Martinez et al. 2011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                       Bagnouls &amp; Gaussen 1953; Walter &amp; Lieth 1960</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                                                                           FAO 1978</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12                                                          Emberger 1955; Daget 1977</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13                                              Ellenberg 1963; Fang &amp; Lechowicz 2006</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14                                                               Kira 1945; Kira 1991</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15                                                               Kira 1945; Kira 1991</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16                                                                  Allen et al. 1998</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                    this package; Allen et al. 1998</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18                                       Koerner &amp; Basler 2010; Way &amp; Montgomery 2015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19                                   Bradshaw &amp; Holzapfel 2007; Way &amp; Montgomery 2015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20                                                              Saikkonen et al. 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21                                                this package; Saikkonen et al. 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22                                       Allen et al. 1998; Bradshaw &amp; Holzapfel 2007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23                                                this package; Koerner &amp; Basler 2010</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24 this package, after Booth 2022; as PWT Persson et al. 2011, Bronnimann et al. 2013</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25                                                     this package; after Booth 2022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26                                                     this package; after Booth 2022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27                                                     this package; after Booth 2022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28                                                                       this package</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29                                                                       this package</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30                                                                       this package</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31                                                                       this package</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32                this package; cf. Madden &amp; Williams 1978, Huang &amp; van den Dool 1993</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33                                                   this package; after Markham 1970</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34                       this package; smooth ENVIREM variable (Title &amp; Bemmels 2018)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35                       this package; smooth ENVIREM variable (Title &amp; Bemmels 2018)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36                       this package; smooth ENVIREM variable (Title &amp; Bemmels 2018)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37                       this package; smooth ENVIREM variable (Title &amp; Bemmels 2018)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52                          Busby 1991; Hijmans et al. 2005; O'Donnell &amp; Ignizio 2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53                                                                          Horn 1981</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54                                             this package; after Guisan et al. 1999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55                                             this package; after Guisan et al. 1999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56                                                                  Riley et al. 1999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57                                                     Weiss 2001; Guisan et al. 1999</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58                                                                 De Reu et al. 2013</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59                                                                Beven &amp; Kirkby 1979</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60                                                                 McCune &amp; Keon 2002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64                                                Poggio et al. 2021; Roe et al. 2022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71                                                                 Poggio et al. 2021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72                                                              Shangguan et al. 2017</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    flag    source</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9         monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52        monthly</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60            dem</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71      soilgrids</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72      soilgrids</span>
 <span class="r-in"><span><span class="fu">climate_index_names</span><span class="op">(</span><span class="st">"bioclim"</span>, flagged <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "bio1"  "bio2"  "bio3"  "bio4"  "bio5"  "bio6"  "bio7"  "bio8"  "bio9" </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [10] "bio10" "bio11" "bio12" "bio13" "bio14" "bio15" "bio16" "bio17" "bio18"</span>

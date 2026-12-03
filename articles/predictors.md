@@ -33,11 +33,20 @@ temperature and precipitation (`pr`). Daily data are not needed.
 | `heat_stress` | heat | sum over months of Tmax above `heat_threshold` | °C × months | exposure to hot months: upper thermal limits of alpine and boreal taxa and of ectotherms; C4 advantage | this package; Ehleringer et al. 1997 |
 | `prec_warm_share` ⚑ | season | share of the annual precipitation that falls in the warmest quarter (bio18 / bio12; the summer rain index) | 0-1 | rain in the warm season: C4 versus C3 grasses, monsoon versus Mediterranean taxa | Teeri & Stowe 1976; Paruelo & Lauenroth 1996 |
 | `heat_rain_sync` ⚑ | season | heat-rain synchrony: 1 = the warmest and the wettest month coincide, 0 = six months apart | 0-1 | whether water arrives when it is warm: summer-rain versus winter-rain floras, C3/C4 balance | this package; Paruelo & Lauenroth 1996 |
-| `temp_wet_weighted` | season | mean temperature weighted by monthly precipitation (smooth bio8) | °C | temperature when water is available | this package; after Booth 2022 |
+| `temp_wet_weighted` | season | mean temperature weighted by monthly precipitation (smooth bio8; the precipitation-weighted temperature, PWT, of ice-core climatology) | °C | temperature when water is available | this package, after Booth 2022; as PWT Persson et al. 2011, Brönnimann et al. 2013 |
 | `temp_dry_weighted` | season | mean temperature weighted by monthly dryness, max(P) − P (smooth bio9) | °C | temperature of the dry season | this package; after Booth 2022 |
 | `prec_warm_weighted` | season | precipitation weighted by monthly warmth, T − min(T), × 3 (smooth bio18) | mm/quarter | rain in the warm season, like bio18 and `prec_warm_share` | this package; after Booth 2022 |
 | `prec_cold_weighted` | season | precipitation weighted by monthly coldness, max(T) − T, × 3 (smooth bio19) | mm/quarter | rain in the cold season, like bio19 | this package; after Booth 2022 |
-| `temp_prec_corr` | season | correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth substitute for `heat_rain_sync`) | −1 to 1 | rain in the warm season (+1) or the cold season (−1), from the whole cycle | this package; after Paruelo & Lauenroth 1996 |
+| `temp_wet_departure` | season | `temp_wet_weighted` − mean temperature (bio1): the temperature–precipitation covariance / mean P | °C | how much warmer the wet months are than the year; use beside bio1 | this package |
+| `temp_dry_departure` | season | `temp_dry_weighted` − mean temperature: minus the covariance / mean(max(P) − P) | °C | how much warmer the dry months are than the year; use beside bio1 | this package |
+| `prec_warm_departure` | season | `prec_warm_weighted` − bio12 / 4: 3 × the covariance / mean(T − min(T)) | mm/quarter | how much more rain falls in the warm months than on average; use beside bio12 | this package |
+| `prec_cold_departure` | season | `prec_cold_weighted` − bio12 / 4: minus 3 × the covariance / mean(max(T) − T) | mm/quarter | how much more rain falls in the cold months than on average; use beside bio12 | this package |
+| `temp_prec_corr` | season | correlation of the 12 monthly mean temperatures with the 12 monthly precipitation sums (smooth substitute for `heat_rain_sync`) | −1 to 1 | rain in the warm season (+1) or the cold season (−1), from the whole cycle | this package; cf. Madden & Williams 1978, Huang & van den Dool 1993 |
+| `temp_prec_angle` | season | cosine of the angle between the annual vectors of monthly temperature and precipitation: the difference in timing of the two cycles | −1 to 1 | rain peaking with the heat (+1) or six months away (−1), timing only | this package; after Markham 1970 |
+| `pet_wet_weighted` | season | mean monthly PET weighted by monthly precipitation (smooth PET of the wettest quarter) | mm/month | evaporative demand while water is available | this package; smooth ENVIREM variable (Title & Bemmels 2018) |
+| `pet_dry_weighted` | season | mean monthly PET weighted by monthly dryness, max(P) − P (smooth PET of the driest quarter) | mm/month | evaporative demand of the dry season: drought stress | this package; smooth ENVIREM variable |
+| `pet_warm_weighted` | season | mean monthly PET weighted by monthly warmth, T − min(T) (smooth PET of the warmest quarter) | mm/month | evaporative demand of the warm season | this package; smooth ENVIREM variable |
+| `pet_cold_weighted` | season | mean monthly PET weighted by monthly coldness, max(T) − T (smooth PET of the coldest quarter) | mm/month | evaporative demand of the cold season | this package; smooth ENVIREM variable |
 | `bio1` … `bio19` | bioclim | the standard bioclimatic variables from the same monthly layers; bio8, bio9, bio18, bio19 ⚑ | °C, mm | the usual predictors, on exactly the grid and period of the other indices | Busby 1991; Hijmans et al. 2005; O’Donnell & Ignizio 2012 |
 | `gdd` | heat | growing degree days: monthly Tmean above `gdd_base` × days | °C × days | heat sum for growth and development: cold range limits of plants, number of insect generations | Woodward 1987; Prentice et al. 1992 |
 | `cold_stress` | cold | sum over months of Tmin below `frost_threshold` | °C × months | winter severity: frost-sensitive plants, survival of overwintering stages | Woodward 1987; Sakai & Larcher 1987 |
@@ -73,7 +82,7 @@ climate](../reference/figures/climate_indices.png)
 
 Six of the indices for a synthetic climate
 
-All unflagged indices from monthly data (42) are computed by default.
+All unflagged indices from monthly data (52) are computed by default.
 Choose some by name or by group (the Group column) with
 [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md):
 
@@ -267,6 +276,40 @@ the whole cycle and so without ties or switching months. They are our
 construction after Booth’s suggestions, not variables from the
 literature.
 
+**Absolute forms and departures.** Each of the four weighted indices is
+exactly an annual mean plus one term, the covariance C of the 12 monthly
+temperatures and precipitation sums, divided by the mean weight:
+`temp_wet_weighted` = mean T + C / mean(P), `temp_dry_weighted` = mean T
+− C / mean(max(P) − P), and `prec_warm_weighted` / 3 and
+`prec_cold_weighted` / 3 = mean P ± C / mean(T − min(T)) or mean(max(T)
+− T). So the first two follow bio1 closely and the last two bio12
+(correlations above 0.9 in simulated climates), and
+[`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+will rarely keep one together with bio1 or bio12; it says so, and names
+the alternative. The departures (`temp_wet_departure`,
+`temp_dry_departure`, `prec_warm_departure`, `prec_cold_departure`)
+subtract the annual mean and keep only the synchrony term, so they can
+stand beside bio1 and bio12: positive when the wet months are the warm
+ones. Use the departures when bio1 or bio12 is also a candidate, and the
+absolute forms when you want a value that reads as a temperature or an
+amount of rain. The precipitation departures are in mm, so they are
+larger where it rains more.
+
+**Timing and amplitude.** `temp_prec_corr` standardises away the size of
+both cycles. `temp_prec_angle` treats the 12 months as directions on a
+circle, sums the monthly temperatures and the monthly precipitation as
+vectors (Markham 1970), and gives the cosine of the angle between them:
++1 when the rain peaks with the heat, −1 when it peaks six months later,
+0 when three months apart. It measures timing only; the size of the
+cycles is in the departures. Neither has ties or switching months.
+
+**PET.** ENVIREM’s PET of the wettest, driest, warmest and coldest
+quarter (Title & Bemmels 2018) select a quarter like bio8 to bio19, and
+[`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md)
+can check them. `pet_wet_weighted`, `pet_dry_weighted`,
+`pet_warm_weighted` and `pet_cold_weighted` weight the monthly PET of
+Hargreaves-Samani in the same four ways and need no quarter.
+
 Until version 2.56 these indices were called `t_wet`, `t_dry`, `p_warm`,
 `p_cold`, `tp_correlation`, `sri` and `synchronicity`. The old names
 still work in `indices` and in `drop`, with a message naming the new
@@ -324,6 +367,45 @@ won](../reference/figures/bioclim_quarters.png)
 
 The quarter that bio8 uses, with the cells next to a switch in black,
 and the margin by which the quarter won
+
+The weighted indices rest on a choice too: the weight of a month is its
+precipitation, or its distance from the driest month, the coldest or the
+warmest, in a straight line.
+[`weight_sensitivity()`](https://kkonowalik.github.io/preENM/reference/weight_sensitivity.md)
+recomputes the four indices and their departures (and the PET analogues
+when asked) with other weights in a sample of cells: the rank of the
+month (rank), weights that rise steeply towards the wettest, driest,
+warmest or coldest month (inverse), only the months above or below the
+annual mean (threshold), or a weight function of your own. It reports
+the rank correlation of each alternative with the linear weights and the
+median change in the value, and grades each index by its lowest
+correlation: robust (0.9 or more), moderately robust (0.7 or more) or
+sensitive (preENM defaults, not from the literature).
+
+``` r
+
+ws <- weight_sensitivity(tmax, tmin, prec)          # 8 indices, 3 alternative schemes
+ws                                                   # which indices depend on the weights
+weight_sensitivity(tmax, tmin, prec, regions = m,    # per region, with your own weights
+                   custom = list(square = function(x, high)
+                     if (high) (x - min(x))^2 else (max(x) - x)^2))
+plot_weight_sensitivity(ws)
+```
+
+![Rank correlation of each index under three alternative weight
+functions with the linear weights, in a simulated climate with rain in
+spring in the west and in summer in the
+east](../reference/figures/weight_sensitivity.png)
+
+Rank correlation of each index under three alternative weight functions
+with the linear weights, in a simulated climate with rain in spring in
+the west and in summer in the east
+
+An absolute form can look robust only because its annual mean dominates
+it; the printout says so, and the departures are then the test. Where a
+departure is sensitive, its sign and size depend on how “wet” or “warm”
+is defined: report the scheme, or use `temp_prec_corr` or
+`temp_prec_angle`, which use no weights.
 
 ### 4.3 Which climate product? Comparing sources before choosing one
 

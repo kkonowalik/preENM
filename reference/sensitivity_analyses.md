@@ -18,6 +18,7 @@ mattered and which did not.
 | Choice | Function | Section of the manual |
 | filter thresholds for the records | [`filter_sensitivity()`](https://kkonowalik.github.io/preENM/reference/filter_sensitivity.md) | 1 |
 | how M is delimited and how far it extends; what L rests on | [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md), [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md), [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md) | 2 |
+| the weight function of the smooth seasonal indices | [`weight_sensitivity()`](https://kkonowalik.github.io/preENM/reference/weight_sensitivity.md) | 4.2 |
 | the climate data product | [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md) | 4.3 |
 | where imprecise records really lie | [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md), [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md) | 6, 25.1 |
 | which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | 8 |

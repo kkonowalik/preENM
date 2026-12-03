@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.57.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,14 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.57.0" id="preenm-2570">preENM 2.57.0<a class="anchor" aria-label="anchor" href="#preenm-2570"></a></h2>
+<ul><li>The smooth seasonal indices of <code><a href="../reference/climate_indices.html">climate_indices()</a></code> have names that say what is averaged and what weights it: <code>t_wet</code>, <code>t_dry</code>, <code>p_warm</code> and <code>p_cold</code> are now <code>temp_wet_weighted</code>, <code>temp_dry_weighted</code>, <code>prec_warm_weighted</code> and <code>prec_cold_weighted</code>, and <code>tp_correlation</code> is <code>temp_prec_corr</code>. <code>t_wet</code> read as “the temperature of the wet period”, which is what bio8 is and what the index was built to avoid.</li>
+<li>Two flagged indices were renamed for the same reason: <code>sri</code> is now <code>prec_warm_share</code> (the acronym is also the Standardized Runoff Index and the Solar Radiation Index), and <code>synchronicity</code> is <code>heat_rain_sync</code>, as its help already called it.</li>
+<li>The old names still work in <code>indices</code> of <code><a href="../reference/climate_indices.html">climate_indices()</a></code> and in <code>groups</code> and <code>drop</code> of <code><a href="../reference/climate_index_names.html">climate_index_names()</a></code>, with one message per call naming the new ones; the layers come back under the new names. <code><a href="../reference/select_variables.html">select_variables()</a></code> recognises the flagged indices under both names. The old names will be removed in a later version.</li>
+<li>
+<code>print.importance_stability()</code> no longer reports a rank correlation of <code>Inf</code> (with a warning) when the algorithms’ mean ranks tie: it says that their agreement cannot be judged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.56.1" id="preenm-2561">preENM 2.56.1<a class="anchor" aria-label="anchor" href="#preenm-2561"></a></h2>
 <ul><li>Website: a new “Learn” menu with the function overview, every function on 32 slides in the order of the workflow, to view in the browser or download as PDF. Tutorials with real species and videos will be added to this menu.</li>

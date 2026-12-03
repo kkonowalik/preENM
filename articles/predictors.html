@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.56.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.57.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -193,10 +193,10 @@ taxa and of ectotherms; C4 advantage</td>
 </tr>
 <tr class="even">
 <td>
-<code>sri</code> ⚑</td>
+<code>prec_warm_share</code> ⚑</td>
 <td>season</td>
-<td>summer rain index: precipitation of the warmest quarter / annual
-(bio18 / bio12)</td>
+<td>share of the annual precipitation that falls in the warmest quarter
+(bio18 / bio12; the summer rain index)</td>
 <td>0-1</td>
 <td>rain in the warm season: C4 versus C3 grasses, monsoon versus
 Mediterranean taxa</td>
@@ -204,7 +204,7 @@ Mediterranean taxa</td>
 </tr>
 <tr class="odd">
 <td>
-<code>synchronicity</code> ⚑</td>
+<code>heat_rain_sync</code> ⚑</td>
 <td>season</td>
 <td>heat-rain synchrony: 1 = the warmest and the wettest month coincide,
 0 = six months apart</td>
@@ -214,7 +214,7 @@ winter-rain floras, C3/C4 balance</td>
 <td>this package; Paruelo &amp; Lauenroth 1996</td>
 </tr>
 <tr class="even">
-<td><code>t_wet</code></td>
+<td><code>temp_wet_weighted</code></td>
 <td>season</td>
 <td>mean temperature weighted by monthly precipitation (smooth
 bio8)</td>
@@ -223,7 +223,7 @@ bio8)</td>
 <td>this package; after Booth 2022</td>
 </tr>
 <tr class="odd">
-<td><code>t_dry</code></td>
+<td><code>temp_dry_weighted</code></td>
 <td>season</td>
 <td>mean temperature weighted by monthly dryness, max(P) − P (smooth
 bio9)</td>
@@ -232,17 +232,18 @@ bio9)</td>
 <td>this package; after Booth 2022</td>
 </tr>
 <tr class="even">
-<td><code>p_warm</code></td>
+<td><code>prec_warm_weighted</code></td>
 <td>season</td>
 <td>precipitation weighted by monthly warmth, T − min(T), × 3 (smooth
 bio18)</td>
 <td>mm/quarter</td>
-<td>rain in the warm season, like bio18 and <code>sri</code>
+<td>rain in the warm season, like bio18 and
+<code>prec_warm_share</code>
 </td>
 <td>this package; after Booth 2022</td>
 </tr>
 <tr class="odd">
-<td><code>p_cold</code></td>
+<td><code>prec_cold_weighted</code></td>
 <td>season</td>
 <td>precipitation weighted by monthly coldness, max(T) − T, × 3 (smooth
 bio19)</td>
@@ -251,10 +252,11 @@ bio19)</td>
 <td>this package; after Booth 2022</td>
 </tr>
 <tr class="even">
-<td><code>tp_correlation</code></td>
+<td><code>temp_prec_corr</code></td>
 <td>season</td>
 <td>correlation of the 12 monthly mean temperatures with the 12 monthly
-precipitation sums (smooth synchronicity)</td>
+precipitation sums (smooth substitute for
+<code>heat_rain_sync</code>)</td>
 <td>−1 to 1</td>
 <td>rain in the warm season (+1) or the cold season (−1), from the whole
 cycle</td>
@@ -469,7 +471,7 @@ Choose some by name or by group (the Group column) with
 <code><a href="../reference/climate_index_names.html">climate_index_names()</a></code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span><span class="op">)</span>                       <span class="co"># all names, without the flagged</span></span>
-<span><span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span>flagged <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>         <span class="co"># with bio8, bio9, bio18, bio19, sri, synchronicity</span></span>
+<span><span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span>flagged <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>         <span class="co"># with bio8, bio9, bio18, bio19, prec_warm_share, heat_rain_sync</span></span>
 <span><span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span>table <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>           <span class="co"># group, meaning, unit, relevance, source, flag</span></span>
 <span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span><span class="st">"water"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cold"</span>, <span class="st">"gdd"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># a group and a name</span></span>
@@ -607,8 +609,9 @@ that has no climatic meaning (Booth 2022, <em>Austral Ecology</em> 47,
 1506–1514). The artefacts are regional, often in equatorial and
 bimodal-rainfall areas, and Booth advises to check the maps of the study
 area before use rather than drop the variables everywhere. preENM’s
-<code>sri</code> (bio18 / bio12) and <code>synchronicity</code> (based
-on the months of the maxima) share the problem.</p>
+<code>prec_warm_share</code> (bio18 / bio12) and
+<code>heat_rain_sync</code> (based on the months of the maxima) share
+the problem.</p>
 <p>These six variables carry a flag in
 <code>climate_index_names(table = TRUE)</code>.
 <code><a href="../reference/climate_index_names.html">climate_index_names()</a></code> leaves them out unless
@@ -618,25 +621,35 @@ message; and <code><a href="../reference/select_variables.html">select_variables
 contains one (it recognises the usual layer names, e.g.
 <code>wc2.1_30s_bio_18</code> or
 <code>CHELSA_bio8_1981-2010_V.2.1</code>).</p>
-<p>As substitutes, <code>t_wet</code>, <code>t_dry</code>,
-<code>p_warm</code> and <code>p_cold</code> keep the contrast of the
-four variables without choosing a quarter: every month counts, weighted
-by how wet, dry, warm or cold it is. They change smoothly where the
-quarters switch, so they can replace bio8, bio9, bio18 (and
-<code>sri</code>) and bio19 in a model. <code>tp_correlation</code>, the
-correlation of the 12 monthly temperatures with the 12 monthly
-precipitation sums, replaces <code>synchronicity</code>: +1 when the
-warm months are the wet ones, −1 when they are the dry ones, from the
-whole cycle and so without ties or switching months. They are our
-construction after Booth’s suggestions, not variables from the
-literature.</p>
+<p>As substitutes, <code>temp_wet_weighted</code>,
+<code>temp_dry_weighted</code>, <code>prec_warm_weighted</code> and
+<code>prec_cold_weighted</code> keep the contrast of the four variables
+without choosing a quarter: every month counts, weighted by how wet,
+dry, warm or cold it is. Their names say what is averaged and what
+weights it: <code>temp_wet_weighted</code> is the mean temperature
+weighted by monthly precipitation, not the temperature of a wet period.
+They change smoothly where the quarters switch, so they can replace
+bio8, bio9, bio18 (and <code>prec_warm_share</code>) and bio19 in a
+model. <code>temp_prec_corr</code>, the correlation of the 12 monthly
+temperatures with the 12 monthly precipitation sums, replaces
+<code>heat_rain_sync</code>: +1 when the warm months are the wet ones,
+−1 when they are the dry ones, from the whole cycle and so without ties
+or switching months. They are our construction after Booth’s
+suggestions, not variables from the literature.</p>
+<p>Until version 2.56 these indices were called <code>t_wet</code>,
+<code>t_dry</code>, <code>p_warm</code>, <code>p_cold</code>,
+<code>tp_correlation</code>, <code>sri</code> and
+<code>synchronicity</code>. The old names still work in
+<code>indices</code> and in <code>drop</code>, with a message naming the
+new ones, and <code><a href="../reference/select_variables.html">select_variables()</a></code> still recognises the
+flagged ones under their old layer names.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"season"</span>, <span class="st">"bioclim"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># flagged variables only on request (then check their maps)</span></span>
 <span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio8"</span>, <span class="st">"bio18"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
-<img src="../reference/figures/bio8_t_wet.png" alt="bio8 switches where the wettest quarter changes; its smooth substitute t_wet does not"><div class="figcaption">bio8 switches where the wettest quarter changes;
-its smooth substitute t_wet does not</div>
+<img src="../reference/figures/bio8_temp_wet_weighted.png" alt="bio8 switches where the wettest quarter changes; its smooth substitute temp_wet_weighted does not"><div class="figcaption">bio8 switches where the wettest quarter changes;
+its smooth substitute temp_wet_weighted does not</div>
 </div>
 </div>
 <div class="section level3">

@@ -104,8 +104,8 @@ with one layer per index.
 | `cmd` | `water` | climatic moisture deficit: sum of monthly PET - P where positive | mm/year | drought not met by rain: forest-steppe limits, drought-sensitive trees, C3 versus C4 grasses | Stephenson 1990; Wang et al. 2012 |
 | `aridity` | `water` | aridity index P / PET (\< 0.05 hyper-arid, \> 0.65 humid) | \- | the humid-arid gradient: biome limits, dryland and desert taxa | UNEP 1992 |
 | `heat_stress` | `heat` | sum over months of Tmax above `heat_threshold` | degC x months | exposure to hot months: upper thermal limits of alpine and boreal taxa and of ectotherms; C4 advantage | this package; Ehleringer et al. 1997 |
-| `sri` | `season` | summer rain index: precipitation of the warmest quarter / annual (bio18 / bio12) | 0-1 | rain in the warm season: C4 versus C3 grasses, monsoon versus Mediterranean taxa | Teeri & Stowe 1976; Paruelo & Lauenroth 1996 |
-| `synchronicity` | `season` | heat-rain synchrony: 1 = the warmest and the wettest month coincide, 0 = six months apart | 0-1 | whether water arrives when it is warm: summer-rain versus winter-rain floras, C3/C4 balance | this package; Paruelo & Lauenroth 1996 |
+| `prec_warm_share` | `season` | share of the annual precipitation that falls in the warmest quarter (bio18 / bio12; the summer rain index) | 0-1 | rain in the warm season: C4 versus C3 grasses, monsoon versus Mediterranean taxa | Teeri & Stowe 1976; Paruelo & Lauenroth 1996 |
+| `heat_rain_sync` | `season` | heat-rain synchrony: 1 = the warmest and the wettest month coincide, 0 = six months apart | 0-1 | whether water arrives when it is warm: summer-rain versus winter-rain floras, C3/C4 balance | this package; Paruelo & Lauenroth 1996 |
 | `gdd` | `heat` | growing degree days: monthly Tmean above `gdd_base` x days | degC x days | heat sum for growth and development: cold range limits of plants, number of insect generations | Woodward 1987; Prentice et al. 1992 |
 | `cold_stress` | `cold` | sum over months of Tmin below `frost_threshold` | degC x months | winter severity: frost-sensitive plants, survival of overwintering stages | Woodward 1987; Sakai & Larcher 1987 |
 | `frost_months` | `cold` | number of months with Tmin below `frost_threshold` | months | duration of frost: evergreen versus deciduous plants, length of dormancy or hibernation | Woodward 1987; Sakai & Larcher 1987 |
@@ -148,33 +148,34 @@ months. PET per month \\= 0.0023 \times 0.408 R_a (T\_{mean} + 17.8)
 \sqrt{T\_{max} - T\_{min}}\\ (mm/day, with extraterrestrial radiation
 \\R_a\\ in MJ m-2 day-1 from latitude and the mid-month day, FAO-56 eq.
 21; 0.408 converts it to mm of evaporation) times the days of the month,
-never below 0. The quarters for `sri` are any three consecutive months,
-also across the year's end (e.g. December-February), the warmest by mean
-temperature, as for bioclim variables: `sri` equals bio18 / bio12, so do
-not use it together with both. Ties in `synchronicity` take the first
-month. In `emberger`, M is the mean maximum temperature of the warmest
-month and m the mean minimum of the coldest, P the annual precipitation.
-`gdd`, `lgp`, `frost_months`, `cold_stress` and `dry_months` are
-computed from monthly means, so they are approximations of the daily
-quantities: days above the base within a month whose mean is below it
-(or frosts in a month whose mean minimum is above the threshold) are not
-counted. The growing season of `daylength_start` starts in the first
-month with Tmean at or above `gdd_base`, counting from the coldest month
-(which is itself the start where every month is warm enough); cells
-without such a month get `NA`. Day length is \\24 \omega_s / \pi\\ with
-the sunset hour angle \\\omega_s\\ of FAO-56 (eq. 25 and 34). The season
-ends in the last month at or above `gdd_base` before the coldest month
-(`daylength_end`). `daylength_gs` is the mean of the mid-month day
-lengths of the months at or above `gdd_base`, weighted by their days
-(`NA` without such a month), and `daylight_gs` their sum over those days
-(0 without such a month). For `days_to_solstice` the start of the season
-is placed between two mid-month days by linear interpolation of the
-monthly mean temperatures (where every month is warm enough it is the
-middle of the coldest month); the solstice is day 172 north and day 355
-south of the equator, and the result lies between -182 and 182. With
-monthly means it is accurate to about one or two weeks. Several indices
-are strongly correlated with each other and with bioclim variables (e.g.
-`gdd` with bio1, `ellenberg` and `emberger` with `aridity`); let
+never below 0. The quarters for `prec_warm_share` are any three
+consecutive months, also across the year's end (e.g. December-February),
+the warmest by mean temperature, as for bioclim variables:
+`prec_warm_share` equals bio18 / bio12, so do not use it together with
+both. Ties in `heat_rain_sync` take the first month. In `emberger`, M is
+the mean maximum temperature of the warmest month and m the mean minimum
+of the coldest, P the annual precipitation. `gdd`, `lgp`,
+`frost_months`, `cold_stress` and `dry_months` are computed from monthly
+means, so they are approximations of the daily quantities: days above
+the base within a month whose mean is below it (or frosts in a month
+whose mean minimum is above the threshold) are not counted. The growing
+season of `daylength_start` starts in the first month with Tmean at or
+above `gdd_base`, counting from the coldest month (which is itself the
+start where every month is warm enough); cells without such a month get
+`NA`. Day length is \\24 \omega_s / \pi\\ with the sunset hour angle
+\\\omega_s\\ of FAO-56 (eq. 25 and 34). The season ends in the last
+month at or above `gdd_base` before the coldest month (`daylength_end`).
+`daylength_gs` is the mean of the mid-month day lengths of the months at
+or above `gdd_base`, weighted by their days (`NA` without such a month),
+and `daylight_gs` their sum over those days (0 without such a month).
+For `days_to_solstice` the start of the season is placed between two
+mid-month days by linear interpolation of the monthly mean temperatures
+(where every month is warm enough it is the middle of the coldest
+month); the solstice is day 172 north and day 355 south of the equator,
+and the result lies between -182 and 182. With monthly means it is
+accurate to about one or two weeks. Several indices are strongly
+correlated with each other and with bioclim variables (e.g. `gdd` with
+bio1, `ellenberg` and `emberger` with `aridity`); let
 [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
 choose among them.
 
@@ -183,14 +184,22 @@ the WorldClim definitions (quarters are any three consecutive months;
 bio4 is 100 x the SD of the monthly means, bio15 is 100 x SD(P) / (1 +
 mean P), eq. 16 of O'Donnell & Ignizio 2012, which equals the CV of P +
 1), so they match the other indices in grid and period. bio8, bio9,
-bio18, bio19, `sri` and `synchronicity` are flagged (see
+bio18, bio19, `prec_warm_share` and `heat_rain_sync` are flagged (see
 [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md);
-Booth 2022) and computed only when asked by name. `t_wet` and `t_dry`
-are the mean temperature weighted by monthly precipitation and by
-dryness (max(P) - P); `p_warm` and `p_cold` are 3 x the mean
-precipitation weighted by warmth (T - min(T)) and coldness (max(T) - T),
-in mm per quarter. Without a season (equal weights of 0) they fall back
-to the plain mean.
+Booth 2022) and computed only when asked by name. `temp_wet_weighted`
+and `temp_dry_weighted` are the mean temperature weighted by monthly
+precipitation and by dryness (max(P) - P); `prec_warm_weighted` and
+`prec_cold_weighted` are 3 x the mean precipitation weighted by warmth
+(T - min(T)) and coldness (max(T) - T), in mm per quarter. Without a
+season (equal weights of 0) they fall back to the plain mean.
+
+**Former names.** Until version 2.56 these indices were called `t_wet`,
+`t_dry`, `p_warm`, `p_cold`, `tp_correlation`, `sri` and
+`synchronicity`. The old names are still accepted in `indices` (and in
+`groups` and `drop` of
+[`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md)),
+with a message naming the new ones; the layers are returned under the
+new names.
 
 **Approximations.** `vpd` uses monthly mean Tmax and Tmin with Tmin
 (minus `tdew_offset`) as the dew point: a climatological approximation,

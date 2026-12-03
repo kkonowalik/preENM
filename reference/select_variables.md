@@ -155,7 +155,8 @@ structure between data sets), `tree`, `rho` and `regional_rho`.
 **Flagged variables.** A top-ranked set containing a composite variable
 flagged in
 [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md)
-(bio8, bio9, bio18, bio19, `sri`, `synchronicity`: temperature and
+(bio8, bio9, bio18, bio19, `prec_warm_share`, `heat_rain_sync`, also
+under their former names `sri` and `synchronicity`: temperature and
 precipitation over a period that switches between cells) gives a warning
 (Booth 2022).
 

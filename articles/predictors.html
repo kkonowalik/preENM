@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.57.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.58.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -651,6 +651,35 @@ flagged ones under their old layer names.</p>
 <img src="../reference/figures/bio8_temp_wet_weighted.png" alt="bio8 switches where the wettest quarter changes; its smooth substitute temp_wet_weighted does not"><div class="figcaption">bio8 switches where the wettest quarter changes;
 its smooth substitute temp_wet_weighted does not</div>
 </div>
+<p>Whether the four are safe in your own area is measured by
+<code><a href="../reference/bioclim_quarters.html">bioclim_quarters()</a></code>: from the 12 monthly mean temperatures
+and precipitation sums it finds, for each cell, the quarter that bio8,
+bio9, bio18 and bio19 use and by how much that quarter won over the best
+other season (its margin; near zero, two seasons tie). In a sample of
+cells it then counts how often neighbouring cells use different
+quarters, how many months apart they are, and how far the variable jumps
+there compared with neighbours on the same quarter. Given monthly PET,
+it does the same for ENVIREM’s PET of the wettest, driest, warmest and
+coldest quarter (Title &amp; Bemmels 2018), which pick the quarter by
+rain or temperature and then report PET, so they can jump more than the
+difference that made them switch.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bq</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bioclim_quarters.html">bioclim_quarters</a></span><span class="op">(</span><span class="va">tmean</span>, <span class="va">prec</span><span class="op">)</span>          <span class="co"># tmean = (tmax + tmin) / 2</span></span>
+<span><span class="va">bq</span>                                           <span class="co"># per variable: boundaries, shifts, jumps</span></span>
+<span><span class="fu"><a href="../reference/bioclim_quarters.html">bioclim_quarters</a></span><span class="op">(</span><span class="va">tmean</span>, <span class="va">prec</span>, pet <span class="op">=</span> <span class="va">pet_monthly</span>,</span>
+<span>                 regions <span class="op">=</span> <span class="va">m</span><span class="op">)</span>                <span class="co"># also the PET quarters; per region</span></span>
+<span><span class="fu"><a href="../reference/plot_bioclim_quarters.html">plot_bioclim_quarters</a></span><span class="op">(</span><span class="va">bq</span>, <span class="st">"bio8"</span><span class="op">)</span>            <span class="co"># the selected quarter and its margin</span></span></code></pre></div>
+<p>The printout grades the share of cells on a boundary (none,
+negligible, local, noticeable, widespread; preENM defaults, not from the
+literature) and names the smooth substitute. Near ties, where the margin
+is below a tenth of the range of the 12 quarters, are where another
+climate product, period or calculation scheme may pick a different
+quarter (Merkenschlager et al. 2023; Bede-Fazekas &amp; Somodi 2024):
+run it for each product and period you use.</p>
+<div class="float">
+<img src="../reference/figures/bioclim_quarters.png" alt="The quarter that bio8 uses, with the cells next to a switch in black, and the margin by which the quarter won"><div class="figcaption">The quarter that bio8 uses, with the cells next
+to a switch in black, and the margin by which the quarter won</div>
+</div>
 </div>
 <div class="section level3">
 <h3 id="which-climate-product-comparing-sources-before-choosing-one">4.3 Which climate product? Comparing sources before choosing
@@ -677,7 +706,7 @@ covered;</li>
 selection, are the same in each product (Mantel r);</li>
 <li>where the products disagree.</li>
 </ul>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wc</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"worldclim"</span>, <span class="st">"bio_.*tif$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ch</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"chelsa"</span>, <span class="st">"bio.*tif$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_source_compare.html">climate_source_compare</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>WorldClim <span class="op">=</span> <span class="va">wc</span>, CHELSA <span class="op">=</span> <span class="va">ch</span><span class="op">)</span>, <span class="va">records</span>,</span>
@@ -781,7 +810,7 @@ latitude</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ti</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/topo_indices.html">topo_indices</a></span><span class="op">(</span><span class="va">dem</span>, radius <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, radius_unit <span class="op">=</span> <span class="st">"km"</span>,</span>
 <span>                   path <span class="op">=</span> <span class="st">"terrain"</span>, prefix <span class="op">=</span> <span class="st">"DEM_"</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
@@ -819,7 +848,7 @@ the C:N ratio and the depth to bedrock from SoilGrids 2017 (Shangguan et
 al. 2017; not mapped in SoilGrids 2.0). As with the CHELSA download,
 only your region is read from the global files. Values are converted to
 the usual units (pH, g/kg, %, cmol(c)/kg).</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># top 5 cm (the default), on its own 250 m grid</span></span>
 <span><span class="va">soil</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_soilgrids.html">download_soilgrids</a></span><span class="op">(</span><span class="st">"soil"</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">30</span>, <span class="fl">45</span>, <span class="fl">56</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># 5-15 cm, warped onto the climate grid (averaging the 250 m cells)</span></span>
@@ -886,7 +915,7 @@ the same period;</li>
 <strong>Ranking:</strong> within each set size, the Pareto front and
 a transparent mean rank. There is no hand-made total score.</li>
 </ol>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio01"</span>, <span class="st">"bio04"</span>, <span class="st">"bio05"</span>, <span class="st">"bio06"</span>, <span class="st">"bio07"</span>, <span class="st">"bio10"</span>, <span class="st">"bio11"</span>,</span>
 <span>          <span class="st">"bio12"</span>, <span class="st">"bio13"</span>, <span class="st">"bio14"</span>, <span class="st">"bio15"</span>, <span class="st">"bio16"</span>, <span class="st">"bio17"</span><span class="op">)</span></span>
 <span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="st">"regions.gpkg"</span><span class="op">)</span>     <span class="co"># polygons, e.g. mountain ranges;</span></span>
@@ -938,7 +967,7 @@ sets of one size: darker = better, i.e. the <strong>lowest</strong>
 value in columns marked “lower is better” (novelty, VIF, correlations)
 and the <strong>highest</strong> in columns marked “higher is better”.
 Choose what it shows and save it:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, sizes <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>       <span class="co"># sizes 2 and 3, 4 sets each</span></span>
 <span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, sizes <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>     <span class="co"># every passing set of size 3</span></span>
 <span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span>, file <span class="op">=</span> <span class="st">"variable_sets.pdf"</span><span class="op">)</span>   <span class="co"># or .png, .svg</span></span>
@@ -958,7 +987,7 @@ best set with
 <code>plot_variable_tree(vs, c(best = best_sets(vs)$set[1], mine = "bio05 bio15 bio17"))</code>.</p>
 <p><strong>Regions.</strong> Each region of each data set is reported on
 its own line, so you can see where a correlation comes from:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/correlation_by_region.html">correlation_by_region</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>        <span class="co"># all candidate variables</span></span>
 <span><span class="co">#&gt;  data_set      region cells screened max_abs_rho          pair pairs_above max_vif passes</span></span>
 <span><span class="co">#&gt;   present        Alps 12350     TRUE       0.991 bio05 ~ bio10          21   310.2  FALSE</span></span>
@@ -989,7 +1018,7 @@ screened as if it were land, which can exclude good sets for no reason.
 Leave such cells out per data set with <code>exclude</code> (polygons or
 a raster) or restrict a data set with <code>keep</code>, or leave a
 region out of the screen for one period:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>, YDS <span class="op">=</span> <span class="st">"M_area_12ka"</span>, LGM <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,</span>
 <span>  vars <span class="op">=</span> <span class="va">vars</span>, regions <span class="op">=</span> <span class="va">regions</span>, n <span class="op">=</span> <span class="fl">1e5</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -1016,7 +1045,7 @@ both and name them in <code>agreement</code>: variables on which the
 sources disagree are scored down. <code>anomalies</code> builds “delta”
 data sets at the sampled cells, the high-resolution present plus the
 model’s change:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="st">"M_area_present"</span>, model_present <span class="op">=</span> <span class="st">"M_area_0ka"</span>,</span>
 <span>       LGM <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,</span>

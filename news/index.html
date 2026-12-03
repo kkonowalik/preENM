@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.57.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.58.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,10 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.58.0" id="preenm-2580">preENM 2.58.0<a class="anchor" aria-label="anchor" href="#preenm-2580"></a></h2>
+<ul><li>New <code><a href="../reference/bioclim_quarters.html">bioclim_quarters()</a></code>: a check before modelling of where bio8, bio9, bio18 and bio19 switch quarters. For each cell it gives the quarter the variable uses and the margin by which that quarter won over the best other season; in a sample of cells it counts how often neighbouring cells use different quarters, how many months apart they are, and how far the variable jumps there compared with neighbours on the same quarter, for the whole area and per region. Given monthly PET it covers ENVIREM’s PET of the wettest, driest, warmest and coldest quarter, which select on one quantity and report another. The printout grades the share of cells on a boundary and names the smooth substitute. <code><a href="../reference/plot_bioclim_quarters.html">plot_bioclim_quarters()</a></code> maps the selected quarter with its boundaries and the margin. Booth (2022) advises checking these variables by eye in the study area; this measures it.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.57.0" id="preenm-2570">preENM 2.57.0<a class="anchor" aria-label="anchor" href="#preenm-2570"></a></h2>
 <ul><li>The smooth seasonal indices of <code><a href="../reference/climate_indices.html">climate_indices()</a></code> have names that say what is averaged and what weights it: <code>t_wet</code>, <code>t_dry</code>, <code>p_warm</code> and <code>p_cold</code> are now <code>temp_wet_weighted</code>, <code>temp_dry_weighted</code>, <code>prec_warm_weighted</code> and <code>prec_cold_weighted</code>, and <code>tp_correlation</code> is <code>temp_prec_corr</code>. <code>t_wet</code> read as “the temperature of the wet period”, which is what bio8 is and what the index was built to avoid.</li>

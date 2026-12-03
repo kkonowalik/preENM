@@ -102,6 +102,8 @@ of predictors across periods and regions
   : Past climate from present climate and a climate-model anomaly
 - [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md)
   : The best variable sets of a selection
+- [`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md)
+  : Where do the quarter-selected bioclimatic variables switch quarters?
 - [`chelsa_monthly_urls()`](https://kkonowalik.github.io/preENM/reference/chelsa_monthly_urls.md)
   : URLs of CHELSA V2.1 monthly climatologies
 - [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md)
@@ -122,6 +124,8 @@ of predictors across periods and regions
   : Download SoilGrids soil layers for a region
 - [`monthly_files()`](https://kkonowalik.github.io/preENM/reference/monthly_files.md)
   : Find the 12 monthly files of a variable
+- [`plot_bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/plot_bioclim_quarters.md)
+  : Map the quarters selected by bioclimatic variables
 - [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md)
   : Plot a comparison of climate products
 - [`plot_correlation()`](https://kkonowalik.github.io/preENM/reference/plot_correlation.md)

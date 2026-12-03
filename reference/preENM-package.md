@@ -62,6 +62,12 @@ Data preparation:
   [`climate_index_names()`](https://kkonowalik.github.io/preENM/reference/climate_index_names.md))
   from monthly climatologies of the present, the future or the past.
 
+- [`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md),
+  [`plot_bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/plot_bioclim_quarters.md):
+  where bio8, bio9, bio18, bio19 (and ENVIREM's PET quarters) switch
+  quarters between neighbouring cells, how far, and how much they jump
+  there.
+
 - [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md):
   terrain predictors from an elevation raster (slope, northness,
   eastness, TRI, TPI and DEV at several radii, TWI, HLI).

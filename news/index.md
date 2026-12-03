@@ -1,5 +1,24 @@
 # Changelog
 
+## preENM 2.58.0
+
+- New
+  [`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md):
+  a check before modelling of where bio8, bio9, bio18 and bio19 switch
+  quarters. For each cell it gives the quarter the variable uses and the
+  margin by which that quarter won over the best other season; in a
+  sample of cells it counts how often neighbouring cells use different
+  quarters, how many months apart they are, and how far the variable
+  jumps there compared with neighbours on the same quarter, for the
+  whole area and per region. Given monthly PET it covers ENVIREM’s PET
+  of the wettest, driest, warmest and coldest quarter, which select on
+  one quantity and report another. The printout grades the share of
+  cells on a boundary and names the smooth substitute.
+  [`plot_bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/plot_bioclim_quarters.md)
+  maps the selected quarter with its boundaries and the margin.
+  Booth (2022) advises checking these variables by eye in the study
+  area; this measures it.
+
 ## preENM 2.57.0
 
 - The smooth seasonal indices of

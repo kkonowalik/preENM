@@ -148,10 +148,15 @@ would give;
 }
 
 For the first, processing the occurrences (e.g. correcting sampling bias)
-has evidence against a known truth under sampling bias (Inman et al.
-2021), and adding external data, the extension and donor routes this
-function prepares, has direct simulation evidence under spatial
-truncation (Chevalier et al. 2021). The second needs controls for extent
+has evidence against a known truth under sampling bias, but it is mixed:
+the best correction depends on the bias and can make predictions worse
+(Inman et al. 2021), and spatial filtering often failed to improve
+performance (Lamboley & Fourcade 2024). That evidence concerns how well
+the environments already sampled are represented; processing cannot
+supply environments absent from the sample. Adding external data, the
+extension and donor routes this function prepares, can, and it has
+direct simulation evidence under spatial truncation (Chevalier et al.
+2021). The second needs controls for extent
 and sample size that few studies include. The third is not established
 in the literature: no study has shown that a remedy recovers the shape
 of the response beyond the limits of the regional records. Read the
@@ -214,6 +219,10 @@ models. \emph{Ecological Informatics} 71, 101787.
 Inman, R., Franklin, J., Esque, T., Nussear, K. (2021) Comparing sample
 bias correction methods for species distribution modeling using
 virtual species. \emph{Ecosphere} 12, e03422. \doi{10.1002/ecs2.3422}
+
+Lamboley, Q., Fourcade, Y. (2024) No optimal spatial filtering distance
+for mitigating sampling bias in ecological niche models. \emph{Journal of
+Biogeography} 51, 1783-1794. \doi{10.1111/jbi.14854}
 
 Rousseau, J.S., Betts, M.G. (2022) Factors influencing transferability
 in species distribution models. \emph{Ecography} 2022, e06060.

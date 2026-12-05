@@ -1,3 +1,10 @@
+# preENM 2.61.3
+
+* `truncation_remedy()` help and article: the known-truth evidence for
+  processing occurrences is mixed (Inman et al. 2021; Lamboley & Fourcade
+  2024) and concerns environments already sampled; only external data
+  (extension, donors) can supply environments absent from the sample.
+
 # preENM 2.61.2
 
 * `truncation_remedy()` help: a new section "What this can claim" sets out

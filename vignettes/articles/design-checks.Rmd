@@ -210,9 +210,13 @@ beyond M and M itself, and proposes a remedy for each truncated end:
 What can such a remedy claim? Three things, each stronger than the last:
 that the transfer improves after truncation; that it improves beyond what a
 larger extent or sample alone would give; and that the omitted response is
-recovered. For the first there is evidence against a known truth, for
-correcting sampling bias (Inman et al. 2021, *Ecosphere* 12, e03422) and
-for adding external data under spatial truncation (Chevalier et al. 2021).
+recovered. For the first there is evidence against a known truth. For
+correcting sampling bias it is mixed (Inman et al. 2021, *Ecosphere* 12,
+e03422; Lamboley & Fourcade 2024, *Journal of Biogeography* 51,
+1783-1794), and it concerns the environments already sampled: processing
+the records cannot supply environments absent from them. Adding external
+data can, and has simulation support under spatial truncation (Chevalier
+et al. 2021).
 The third is not established in the literature: despite the name, a remedy
 gives a better-informed model, not the missing part of the niche.
 

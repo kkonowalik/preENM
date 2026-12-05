@@ -13,7 +13,7 @@ components available:"><meta property="og:image" content="https://kkonowalik.git
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.63.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.64.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,7 +138,8 @@ present; <code>NULL</code> or <code>FALSE</code> to ignore age).</p></dd>
 
 <dt id="arg-reliability">reliability<a class="anchor" aria-label="anchor" href="#arg-reliability"></a></dt>
 <dd><p>Optional taxonomic reliability: a column with values
-0-1, a named vector translating the values of <code>reliability_col</code>, or a
+0-1, a named vector translating the values of <code>reliability_col</code>, one
+value per record (e.g. from <code><a href="record_reliability.html">record_reliability()</a></code>), or a
 <code><a href="taxon_complexity.html">taxon_complexity()</a></code> result (one weight per species, from its number of
 synonyms and infraspecific taxa).</p></dd>
 
@@ -221,8 +222,12 @@ vector translating the values of a column (e.g. <code>basisOfRecord</code> or a
 class of identifier), or one weight per species from the taxonomic
 complexity of its name (<code><a href="taxon_complexity.html">taxon_complexity()</a></code>: the number of synonyms
 and of subspecies and varieties in World Flora Online or another
-backbone). That proxy is not published or validated; if you use it,
-say so.</p></li>
+backbone), or one weight per record approximated from what a GBIF
+download holds (<code><a href="record_reliability.html">record_reliability()</a></code>: specimen or observation, GBIF
+flags of uncertain name matches, and optionally taxonomic complexity).
+These proxies are not published or validated: the printout says so
+when one is used, and identifier classes are better when you have
+them.</p></li>
 <li><p><strong>Precision</strong> (<code>uncertainty</code>, e.g. <code>coordinateUncertaintyInMeters</code>):
 not in Tessarolo et al.; <code>min(1, (cell size / (2 x uncertainty))^2)</code>,
 roughly the share of the uncertainty circle that falls in the cell.</p></li>
@@ -258,8 +263,9 @@ age weight, the same map as <code>year = FALSE</code>. Completeness is always us
 <p><strong>Limits.</strong> Completeness uses the expected final slope of the
 accumulation curve (<code>f1 / N</code>) instead of the mean over 100 randomised
 curves of Tessarolo et al.; the two agree in expectation. The classes of
-identifiers behind taxonomic quality are rarely in GBIF downloads and
-have to be supplied; the <code><a href="taxon_complexity.html">taxon_complexity()</a></code> proxy is not validated.
+identifiers behind taxonomic quality are rarely in GBIF downloads;
+<code><a href="record_reliability.html">record_reliability()</a></code> and <code><a href="taxon_complexity.html">taxon_complexity()</a></code> approximate them, but
+the proxies are not validated, and expert-coded classes are better.
 Interpolation is by inverse squared distance within <code>radius_km</code>, as in
 Tessarolo et al., so cells farther from every record have ignorance 1.</p>
 <p><strong>What to vary.</strong> <code>half_life</code>, <code>min_records</code> and the reliability weights:

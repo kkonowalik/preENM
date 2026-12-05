@@ -428,6 +428,9 @@ sparseness
   : Map of biogeographical ignorance from occurrence records
 - [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md)
   : Taxonomic complexity of species names
+- [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md)
+  : Approximate taxonomic reliability of records from what a GBIF
+  download holds
 - [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md)
   : How many threshold rules call each cell suitable?
 - [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md)

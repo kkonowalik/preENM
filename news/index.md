@@ -1,5 +1,29 @@
 # Changelog
 
+## preENM 2.64.0
+
+- New
+  [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md):
+  an approximate taxonomic reliability per record from what a GBIF
+  download holds, for
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
+  when identifier classes (Tessarolo et al. 2021) are unknown:
+  verifiability (`basisOfRecord`: specimens 1, observations 0.9, machine
+  observations 0.75), GBIF flags of fuzzy or higher-rank name matches
+  (0.75, 0.5) and optionally
+  [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md),
+  multiplied. All weights are preENM defaults, not from the literature,
+  and the proxy is not validated; its printout says so, and that
+  expert-coded classes are better.
+- `record_ignorance(reliability = )` also takes one value per record
+  (e.g. from
+  [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md)),
+  and its printout says when the reliability is a proxy
+  ([`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md)
+  or
+  [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md));
+  `settings$reliability_source` records where it came from.
+
 ## preENM 2.63.0
 
 - [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)

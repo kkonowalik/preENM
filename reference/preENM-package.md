@@ -271,6 +271,7 @@ Model evaluation and selection:
 
 - [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
   [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
+  [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md),
   [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md),
   [`plot_ignorance()`](https://kkonowalik.github.io/preENM/reference/plot_ignorance.md):
   biogeographical ignorance from recording effort or from the records

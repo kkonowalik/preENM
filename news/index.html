@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.63.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.64.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.64.0" id="preenm-2640">preENM 2.64.0<a class="anchor" aria-label="anchor" href="#preenm-2640"></a></h2>
+<ul><li>New <code><a href="../reference/record_reliability.html">record_reliability()</a></code>: an approximate taxonomic reliability per record from what a GBIF download holds, for <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code>, when identifier classes (Tessarolo et al. 2021) are unknown: verifiability (<code>basisOfRecord</code>: specimens 1, observations 0.9, machine observations 0.75), GBIF flags of fuzzy or higher-rank name matches (0.75, 0.5) and optionally <code><a href="../reference/taxon_complexity.html">taxon_complexity()</a></code>, multiplied. All weights are preENM defaults, not from the literature, and the proxy is not validated; its printout says so, and that expert-coded classes are better.</li>
+<li>
+<code>record_ignorance(reliability = )</code> also takes one value per record (e.g. from <code><a href="../reference/record_reliability.html">record_reliability()</a></code>), and its printout says when the reliability is a proxy (<code><a href="../reference/record_reliability.html">record_reliability()</a></code> or <code><a href="../reference/taxon_complexity.html">taxon_complexity()</a></code>); <code>settings$reliability_source</code> records where it came from.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.63.0" id="preenm-2630">preENM 2.63.0<a class="anchor" aria-label="anchor" href="#preenm-2630"></a></h2>
 <ul><li>

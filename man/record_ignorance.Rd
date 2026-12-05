@@ -45,7 +45,8 @@ present; \code{NULL} or \code{FALSE} to ignore age).}
 \item{half_life}{Age (years) at which the age component falls to 0.5.}
 
 \item{reliability}{Optional taxonomic reliability: a column with values
-0-1, a named vector translating the values of \code{reliability_col}, or a
+0-1, a named vector translating the values of \code{reliability_col}, one
+value per record (e.g. from \code{\link[=record_reliability]{record_reliability()}}), or a
 \code{\link[=taxon_complexity]{taxon_complexity()}} result (one weight per species, from its number of
 synonyms and infraspecific taxa).}
 
@@ -111,8 +112,12 @@ vector translating the values of a column (e.g. \code{basisOfRecord} or a
 class of identifier), or one weight per species from the taxonomic
 complexity of its name (\code{\link[=taxon_complexity]{taxon_complexity()}}: the number of synonyms
 and of subspecies and varieties in World Flora Online or another
-backbone). That proxy is not published or validated; if you use it,
-say so.
+backbone), or one weight per record approximated from what a GBIF
+download holds (\code{\link[=record_reliability]{record_reliability()}}: specimen or observation, GBIF
+flags of uncertain name matches, and optionally taxonomic complexity).
+These proxies are not published or validated: the printout says so
+when one is used, and identifier classes are better when you have
+them.
 \item \strong{Precision} (\code{uncertainty}, e.g. \code{coordinateUncertaintyInMeters}):
 not in Tessarolo et al.; \verb{min(1, (cell size / (2 x uncertainty))^2)},
 roughly the share of the uncertainty circle that falls in the cell.
@@ -153,8 +158,9 @@ age weight, the same map as \code{year = FALSE}. Completeness is always used.
 \strong{Limits.} Completeness uses the expected final slope of the
 accumulation curve (\code{f1 / N}) instead of the mean over 100 randomised
 curves of Tessarolo et al.; the two agree in expectation. The classes of
-identifiers behind taxonomic quality are rarely in GBIF downloads and
-have to be supplied; the \code{\link[=taxon_complexity]{taxon_complexity()}} proxy is not validated.
+identifiers behind taxonomic quality are rarely in GBIF downloads;
+\code{\link[=record_reliability]{record_reliability()}} and \code{\link[=taxon_complexity]{taxon_complexity()}} approximate them, but
+the proxies are not validated, and expert-coded classes are better.
 Interpolation is by inverse squared distance within \code{radius_km}, as in
 Tessarolo et al., so cells farther from every record have ignorance 1.
 

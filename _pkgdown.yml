@@ -266,6 +266,7 @@ reference:
   - 'range_metrics'
   - 'record_ignorance'
   - 'taxon_complexity'
+  - 'record_reliability'
   - 'threshold_agreement'
   - 'threshold_p10'
   - 'thresholds'

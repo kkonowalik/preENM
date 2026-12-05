@@ -445,6 +445,22 @@ ig <- record_ignorance(gbif, grid_10km, species = "Focal species",
                        reliability = tc, env = predictors)
 ```
 
+`record_reliability()` approximates a weight per record from what a GBIF
+download holds: whether the record can be re-examined (`basisOfRecord`:
+specimens 1, observations 0.9, machine observations 0.75), whether GBIF
+matched its name only fuzzily or to a higher rank (`issue`: 0.75, 0.5), and
+optionally the taxonomic complexity of the species, multiplied. All values
+are preENM defaults, not from the literature, and the proxies are not
+validated against identification errors: the printouts of both functions
+say so. Use your own identifier classes when you have them.
+
+```r
+w <- record_reliability(gbif, complexity = tc)
+w                                        # what was used, and its limits
+ig <- record_ignorance(gbif, grid_10km, species = "Focal species",
+                       reliability = w, env = predictors)
+```
+
 With `env`, empty cells are interpolated with the spatio-environmental
 distance of Tessarolo et al. (geographic and environmental distances, each
 rescaled to 0-1, combined as space^0.5 x environment^0.5), so records from

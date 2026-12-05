@@ -139,7 +139,8 @@
 #' * [coordinate_spread()], [plot_coordinate_spread()]: spread of the
 #'   predictions due to coordinate error, from models fitted to jittered
 #'   replicates.
-#' * [ignorance_map()], [record_ignorance()], [taxon_complexity()],
+#' * [ignorance_map()], [record_ignorance()], [record_reliability()],
+#'   [taxon_complexity()],
 #'   [plot_ignorance()]:
 #'   biogeographical ignorance from recording effort or from the records
 #'   (completeness, age, reliability, precision, each also as a map of its

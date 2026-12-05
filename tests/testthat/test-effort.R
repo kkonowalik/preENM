@@ -364,3 +364,50 @@ test_that("ignorance_map from effort counts is unchanged", {
   expect_equal(terra::values(ig$raster)[, 1], 1 / (c(0, 1, 9, 99) + 1))
   expect_null(ig$components)
 })
+
+test_that("record_reliability approximates reliability and is reported", {
+  rec <- data.frame(species = c("Aus bus", "Aus bus", "Aus cus", "Aus cus",
+                                "Aus dus"),
+                    basisOfRecord = c("PRESERVED_SPECIMEN",
+                                      "HUMAN_OBSERVATION",
+                                      "MACHINE_OBSERVATION", NA, "UNKNOWN"),
+                    issue = c("", "TAXON_MATCH_FUZZY",
+                              "COORDINATE_ROUNDED;TAXON_MATCH_HIGHERRANK",
+                              NA, ""))
+  w <- record_reliability(rec)
+  # specimen 1; observation 0.9 x fuzzy 0.75; machine 0.75 x higher rank
+  # 0.5; missing and unknown basis 0.9
+  expect_equal(as.numeric(w), c(1, 0.9 * 0.75, 0.75 * 0.5, 0.9, 0.9))
+  expect_equal(attr(w, "sources"), c("basis", "issue"))
+  tc <- data.frame(name = c("Aus bus", "Aus cus"), reliability = c(0.5, 1))
+  w2 <- record_reliability(rec, complexity = tc)
+  expect_equal(as.numeric(w2), as.numeric(w) * c(0.5, 0.5, 1, 1, 1))
+  out <- gsub("\\s+", " ", paste(capture.output(print(w)), collapse = " "))
+  expect_match(out, "not validated", fixed = TRUE)
+  expect_error(record_reliability(data.frame(x = 1)), "nothing")
+  expect_error(record_reliability(rec, basis = c(a = 2)), "between 0 and 1")
+  # used by record_ignorance(), which says it is a proxy
+  set.seed(3)
+  g <- data.frame(lon = runif(200, 0, 2), lat = runif(200, 0, 1),
+                  species = sample(c("Aus bus", "Aus cus"), 200, TRUE),
+                  basisOfRecord = sample(c("PRESERVED_SPECIMEN",
+                                           "HUMAN_OBSERVATION"), 200, TRUE),
+                  year = 2000)
+  grid <- terra::rast(xmin = 0, xmax = 2, ymin = 0, ymax = 1,
+                      resolution = 0.5, crs = "EPSG:4326")
+  wg <- record_reliability(g)
+  ig <- record_ignorance(g, grid, min_records = 5, uncertainty = FALSE,
+                         reliability = wg, radius_km = 100)
+  expect_equal(sort(unique(ig$records$reliability)), c(0.9, 1))
+  expect_match(ig$settings$reliability_source, "^proxy from basis")
+  o <- gsub("\\s+", " ", paste(capture.output(print(ig)), collapse = " "))
+  expect_match(o, "approximated", fixed = TRUE)
+  expect_error(record_ignorance(g, grid, reliability = c(1, 0.5)),
+               "values for")
+  # an expert-coded column is not called a proxy
+  g$rel <- 1
+  ig2 <- record_ignorance(g, grid, min_records = 5, uncertainty = FALSE,
+                          reliability = "rel", radius_km = 100)
+  expect_false(grepl("approximated", paste(capture.output(print(ig2)),
+                                           collapse = " ")))
+})

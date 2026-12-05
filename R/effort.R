@@ -536,6 +536,13 @@ print.ignorance_map <- function(x, ...) {
                " lie beyond ", s$radius_km, " km of any record (ignorance ",
                "1); the components are in x$components."))
   }
+  rs <- s$reliability_source
+  if (!is.null(rs) && grepl("^proxy", rs)) {
+    say(paste0("Taxonomic reliability is approximated (", rs, "): a ",
+               "preENM proxy, not validated against identification errors. ",
+               "Identifier classes coded by an expert would be better; ",
+               "compare the map with and without it."))
+  }
   cl <- x$summary$classes
   if (!is.null(cl)) {
     suitable <- cl$cells[3] + cl$cells[4]
@@ -761,8 +768,12 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
 #'   class of identifier), or one weight per species from the taxonomic
 #'   complexity of its name ([taxon_complexity()]: the number of synonyms
 #'   and of subspecies and varieties in World Flora Online or another
-#'   backbone). That proxy is not published or validated; if you use it,
-#'   say so.
+#'   backbone), or one weight per record approximated from what a GBIF
+#'   download holds ([record_reliability()]: specimen or observation, GBIF
+#'   flags of uncertain name matches, and optionally taxonomic complexity).
+#'   These proxies are not published or validated: the printout says so
+#'   when one is used, and identifier classes are better when you have
+#'   them.
 #' * **Precision** (`uncertainty`, e.g. `coordinateUncertaintyInMeters`):
 #'   not in Tessarolo et al.; `min(1, (cell size / (2 x uncertainty))^2)`,
 #'   roughly the share of the uncertainty circle that falls in the cell.
@@ -803,8 +814,9 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
 #' **Limits.** Completeness uses the expected final slope of the
 #' accumulation curve (`f1 / N`) instead of the mean over 100 randomised
 #' curves of Tessarolo et al.; the two agree in expectation. The classes of
-#' identifiers behind taxonomic quality are rarely in GBIF downloads and
-#' have to be supplied; the [taxon_complexity()] proxy is not validated.
+#' identifiers behind taxonomic quality are rarely in GBIF downloads;
+#' [record_reliability()] and [taxon_complexity()] approximate them, but
+#' the proxies are not validated, and expert-coded classes are better.
 #' Interpolation is by inverse squared distance within `radius_km`, as in
 #' Tessarolo et al., so cells farther from every record have ignorance 1.
 #'
@@ -824,7 +836,8 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
 #'   present; `NULL` or `FALSE` to ignore age).
 #' @param half_life Age (years) at which the age component falls to 0.5.
 #' @param reliability Optional taxonomic reliability: a column with values
-#'   0-1, a named vector translating the values of `reliability_col`, or a
+#'   0-1, a named vector translating the values of `reliability_col`, one
+#'   value per record (e.g. from [record_reliability()]), or a
 #'   [taxon_complexity()] result (one weight per species, from its number of
 #'   synonyms and infraspecific taxa).
 #' @param reliability_col Column translated by a named `reliability`.
@@ -879,6 +892,21 @@ record_ignorance <- function(records, template, species = NULL,
     records <- read_any_csv(records)
   }
   df <- as.data.frame(records, stringsAsFactors = FALSE)
+  # reliability given per record (e.g. record_reliability()): kept with
+  # the records through the filtering below
+  rel_source <- NULL
+  if (is.numeric(reliability) && is.null(names(reliability))) {
+    if (length(reliability) != nrow(df)) {
+      stop("`reliability` has ", length(reliability), " values for ",
+           nrow(df), " records.", call. = FALSE)
+    }
+    rel_source <- if (inherits(reliability, "record_reliability")) {
+      paste0("proxy from ", paste(attr(reliability, "sources"),
+                                  collapse = ", "), " (record_reliability())")
+    } else "values given per record"
+    df$.reliability_in <- as.numeric(reliability)
+    reliability <- ".reliability_in"
+  }
   r <- as_grid(template)[[1]]
   if (terra::ncell(r) > 5e6) {
     warning("The template has ", terra::ncell(r), " cells; ignorance is ",
@@ -945,6 +973,7 @@ record_ignorance <- function(records, template, species = NULL,
         stop("A data.frame `reliability` needs columns name and ",
              "reliability (see taxon_complexity()).", call. = FALSE)
       }
+      rel_source <- "proxy from taxonomic complexity (taxon_complexity())"
       rel <- reliability$reliability[match(sp, reliability$name)]
       if (any(is.na(rel))) {
         message(sum(is.na(rel)), " record(s) of species not found in the ",
@@ -953,12 +982,14 @@ record_ignorance <- function(records, template, species = NULL,
       }
     } else if (is.character(reliability) && length(reliability) == 1 &&
         reliability %in% nms) {
+      if (is.null(rel_source)) rel_source <- paste0("column ", reliability)
       rel <- as_number(df[[reliability]])
     } else if (is.numeric(reliability) && !is.null(names(reliability))) {
       if (is.null(reliability_col) || !reliability_col %in% nms) {
         stop("A named `reliability` needs `reliability_col`.",
              call. = FALSE)
       }
+      rel_source <- paste0("weights per value of ", reliability_col)
       rel <- unname(reliability[as.character(df[[reliability_col]])])
     } else {
       stop("`reliability` must be a column name or a named vector.",
@@ -1143,6 +1174,7 @@ record_ignorance <- function(records, template, species = NULL,
   if (terra::hasValues(r)) comps <- terra::mask(comps, r)
   out$components <- comps
   out$settings$scale <- c(lo = rg[1], span = diff(rg))
+  out$settings$reliability_source <- rel_source
   out
 }
 

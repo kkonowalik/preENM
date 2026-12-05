@@ -146,6 +146,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 26 | `ignorance_map()` | Biogeographical ignorance | established | Rocchini et al. (2011), Ruete (2015) | yes | yes | **no** | - |
 | 26 | `record_ignorance()` | Ignorance from records, with a map of each component | adapted | Tessarolo et al. (2021) | yes | yes | yes | - |
 | 26 | `taxon_complexity()` | Taxonomic complexity weights | new | - | yes | yes | yes | - |
+| 26 | `record_reliability()` | Approximate taxonomic reliability from GBIF fields (basisOfRecord, issue, complexity) | new | proxy for the identifier classes of Tessarolo et al. (2021); not validated | yes | yes | yes | - |
 | 27 | `niche_overlap()` | D, I, equivalency and similarity tests | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012) | yes | yes | yes | - |
 | 27 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |
 | 27 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | yes | yes | - |
@@ -155,7 +156,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 137 functions: 37 established, 25 adapted, 27 new, 48 utility.
+- 138 functions: 37 established, 25 adapted, 28 new, 48 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

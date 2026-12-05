@@ -149,7 +149,8 @@ where.
 \item \code{\link[=coordinate_spread]{coordinate_spread()}}, \code{\link[=plot_coordinate_spread]{plot_coordinate_spread()}}: spread of the
 predictions due to coordinate error, from models fitted to jittered
 replicates.
-\item \code{\link[=ignorance_map]{ignorance_map()}}, \code{\link[=record_ignorance]{record_ignorance()}}, \code{\link[=taxon_complexity]{taxon_complexity()}},
+\item \code{\link[=ignorance_map]{ignorance_map()}}, \code{\link[=record_ignorance]{record_ignorance()}}, \code{\link[=record_reliability]{record_reliability()}},
+\code{\link[=taxon_complexity]{taxon_complexity()}},
 \code{\link[=plot_ignorance]{plot_ignorance()}}:
 biogeographical ignorance from recording effort or from the records
 (completeness, age, reliability, precision, each also as a map of its

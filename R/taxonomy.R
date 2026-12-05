@@ -140,3 +140,155 @@ taxon_complexity <- function(names, backbone,
              reliability = unname(1 / (1 + log1p(n))),
              stringsAsFactors = FALSE, row.names = NULL)
 }
+
+#' Approximate taxonomic reliability of records from what a GBIF download
+#' holds
+#'
+#' Tessarolo et al. (2021) weighted each record by the class of its
+#' identifier (1, 0.9 and 0.75 for taxonomists, experts and amateurs). GBIF
+#' downloads rarely say who identified a record, so `record_reliability()`
+#' approximates the weight from what they do hold, and [record_ignorance()]
+#' uses it like any other reliability:
+#'
+#' * **Verifiability** (`basisOfRecord`): a specimen can be re-examined and
+#'   re-identified, an observation cannot. Specimens 1, observations and
+#'   citations 0.9, machine observations (e.g. camera traps, acoustic
+#'   recorders) 0.75, other or missing values 0.9 (`basis`).
+#' * **Name matching** (`issue`): records whose name GBIF matched only
+#'   fuzzily (`TAXON_MATCH_FUZZY`, 0.75) or only to a higher rank
+#'   (`TAXON_MATCH_HIGHERRANK`, 0.5) (`issues`).
+#' * **Taxonomic complexity of the species** (optional `complexity`, a
+#'   [taxon_complexity()] result): its weight per species.
+#'
+#' The weight of a record is the product of those available. Every value
+#' above is a preENM default, not from the literature: the classes only echo
+#' the spacing of Tessarolo et al.'s, and none of these proxies has been
+#' validated against identification errors. They are better than nothing
+#' when nothing else is known; identifier classes coded by an expert, or
+#' the verification status of a dataset, are better, and should replace
+#' them when available.
+#'
+#' **Status and what to vary.** A preENM proxy, not validated. Compare the
+#' ignorance map with and without it, and with other `basis` and `issues`
+#' weights.
+#'
+#' @param records Records: a data.frame or CSV path (e.g. a GBIF download).
+#' @param complexity Optional [taxon_complexity()] result.
+#' @param basis Named weights per `basisOfRecord` value; `other` for any
+#'   value not listed (and missing values). `NULL` to ignore the column.
+#' @param issues Named weights per GBIF issue flag; a record takes the
+#'   smallest weight of its flags. `NULL` to ignore the column.
+#' @param species_col Column with species names, for `complexity` (default
+#'   `species`, else `scientificName`).
+#' @return A numeric vector of weights (0-1), one per record, with
+#'   attributes `sources` (the proxies used) and `table` (the weights per
+#'   source and record). Pass it as `reliability` to [record_ignorance()].
+#' @references Tessarolo, G., Ladle, R.J., Lobo, J.M., Rangel, T.F.,
+#'   Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
+#'   uncertainty in distributional data hidden in species distribution
+#'   models. *Ecography* 44, 1743-1755. \doi{10.1111/ecog.05793}
+#' @seealso [taxon_complexity()], [record_ignorance()]
+#' @export
+#' @examples
+#' rec <- data.frame(species = c("Aus bus", "Aus bus", "Aus cus"),
+#'                   basisOfRecord = c("PRESERVED_SPECIMEN",
+#'                                     "HUMAN_OBSERVATION",
+#'                                     "MACHINE_OBSERVATION"),
+#'                   issue = c("", "TAXON_MATCH_FUZZY", ""))
+#' w <- record_reliability(rec)
+#' w
+#' attr(w, "table")
+record_reliability <- function(records, complexity = NULL,
+                               basis = c(PRESERVED_SPECIMEN = 1,
+                                         MATERIAL_SAMPLE = 1,
+                                         FOSSIL_SPECIMEN = 1,
+                                         LIVING_SPECIMEN = 1,
+                                         HUMAN_OBSERVATION = 0.9,
+                                         OBSERVATION = 0.9,
+                                         MATERIAL_CITATION = 0.9,
+                                         OCCURRENCE = 0.9,
+                                         MACHINE_OBSERVATION = 0.75,
+                                         other = 0.9),
+                               issues = c(TAXON_MATCH_FUZZY = 0.75,
+                                          TAXON_MATCH_HIGHERRANK = 0.5),
+                               species_col = NULL) {
+  if (is.character(records) && length(records) == 1) {
+    records <- read_any_csv(records)
+  }
+  df <- as.data.frame(records, stringsAsFactors = FALSE)
+  n <- nrow(df)
+  nms <- names(df)
+  chk <- function(w, what) {
+    if (!is.numeric(w) || is.null(names(w)) || any(w < 0 | w > 1)) {
+      stop("`", what, "` must be named weights between 0 and 1.",
+           call. = FALSE)
+    }
+  }
+  tab <- data.frame(row = seq_len(n))
+  if (!is.null(basis) && "basisOfRecord" %in% nms) {
+    chk(basis, "basis")
+    other <- if ("other" %in% names(basis)) basis[["other"]] else 0.9
+    b <- as.character(df$basisOfRecord)
+    w <- unname(basis[b])
+    w[is.na(w)] <- other
+    tab$basis <- w
+  }
+  if (!is.null(issues) && "issue" %in% nms) {
+    chk(issues, "issues")
+    iss <- as.character(df$issue)
+    iss[is.na(iss)] <- ""
+    tab$issue <- vapply(strsplit(iss, "[;,| ]+"), function(f) {
+      w <- issues[f[f %in% names(issues)]]
+      if (length(w)) min(w) else 1
+    }, numeric(1))
+  }
+  if (!is.null(complexity)) {
+    if (!is.data.frame(complexity) ||
+        !all(c("name", "reliability") %in% names(complexity))) {
+      stop("`complexity` must be a taxon_complexity() result.",
+           call. = FALSE)
+    }
+    sp_col <- if (is.null(species_col)) {
+      find_column(nms, c("species", "scientificName", "taxon"))
+    } else species_col
+    if (is.na(sp_col) || !sp_col %in% nms) {
+      stop("No species column for `complexity`; give `species_col`.",
+           call. = FALSE)
+    }
+    w <- complexity$reliability[match(as.character(df[[sp_col]]),
+                                      complexity$name)]
+    w[is.na(w)] <- 1
+    tab$complexity <- w
+  }
+  src <- setdiff(names(tab), "row")
+  if (!length(src)) {
+    stop("None of basisOfRecord, issue or `complexity` is available: ",
+         "nothing to approximate reliability from.", call. = FALSE)
+  }
+  out <- Reduce(`*`, tab[src])
+  structure(out, sources = src, table = tab[src],
+            class = c("record_reliability", "numeric"))
+}
+
+#' @export
+print.record_reliability <- function(x, ...) {
+  src <- attr(x, "sources")
+  lab <- c(basis = "verifiability (basisOfRecord)",
+           issue = "name matching (GBIF issue flags)",
+           complexity = "taxonomic complexity of the species")
+  v <- as.numeric(x)
+  cat("Approximate taxonomic reliability of ", length(v), " records\n\n",
+      "IN SHORT\n", sep = "")
+  say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
+                                   exdent = 2), sep = "\n")
+  say(paste0("From ", paste(lab[src], collapse = ", "), ": median ",
+             format(round(stats::median(v), 2)), ", ", share_label(
+               mean(v < 1)), " of the records below 1, lowest ",
+             format(round(min(v), 2)), "."))
+  say(paste0("A preENM proxy, not validated against identification ",
+             "errors; the weights are preENM defaults, not from the ",
+             "literature. Identifier classes coded by an expert (as in ",
+             "Tessarolo et al. 2021) are better: use them when you have ",
+             "them."))
+  invisible(x)
+}

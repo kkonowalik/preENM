@@ -34,7 +34,7 @@ plot_ensemble_pca(ens)
 \references{
 Thuiller, W. (2004) Patterns and uncertainties of species'
 range shifts under climate change. \emph{Global Change Biology} 10,
-2020-2027. \doi{10.1111/j.1365-2486.2004.00859.x}
+2220-2227. \doi{10.1111/j.1365-2486.2004.00859.x}
 }
 \seealso{
 \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=ensemble_scenarios]{ensemble_scenarios()}}

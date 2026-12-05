@@ -1,4 +1,4 @@
-# preENM 2.60.1
+# preENM 2.61.0
 
 * `ensemble_models()` help: PCAm is presented as a choice oriented to the
   consensus of the models, with support that depends on the study. Marmion
@@ -7,11 +7,15 @@
   against Zhu et al. (2021); no study shows PCAm closer to the true
   suitability than the mean or median. Compare them with
   `ensemble_scenarios()`.
-* A consensus axis below 50% is now described, in the help and in the
-  printout, as a reason to compare the methods, not to drop PCAm: Araujo
-  et al. (2005) improved projections with a first axis of 29.9%. No
-  automatic switch, since no rule based on the first axis has been
+* `ensemble_models(pc_warn = 0.5)` and `print(x, pc_warn = )`: the share
+  of variance of the consensus axis below which the printout warns, until
+  now fixed at 50%. A weak axis is now described, in the help and in the
+  printout, as a reason to compare the methods, not to drop PCAm: in
+  Araujo et al. (2005) the models on a consensus axis of 29.9% still
+  projected the range shifts of 116 British birds significantly better.
+  No automatic switch, since no rule based on the first axis has been
   validated; a strong axis can coexist with an error the models share.
+* Thuiller (2004) cited with the right pages (2220-2227) and its DOI.
 * The disagreement layers may not reveal a bias that all models share,
   and no published study relates the spread in a cell to the error there;
   the help and the article say so.

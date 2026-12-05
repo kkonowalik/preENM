@@ -32,10 +32,11 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   the models closest to their common trend, the first principal component
   of the standardised predictions; with fewer than three models the
   median; `plot_ensemble_pca()` shows the loadings, and the printout warns
-  when the first component explains less than half of the variance, so that
-  there is hardly a common trend: a reason to compare the methods, not to
-  drop PCAm, since consensus improved projections of 116 British birds
-  with a first axis of 29.9%; Araujo et al. 2005, *Global Ecology and
+  when the first component explains less than `pc_warn` (default half) of
+  the variance, so that there is hardly a common trend: a reason to
+  compare the methods, not to drop PCAm, since the models on a consensus
+  axis of 29.9% still projected the range shifts of 116 British birds
+  significantly better; Araujo et al. 2005, *Global Ecology and
   Biogeography* 14, 529-538), `"median"`,
   `"mean"` or `"weighted"` (weights `1 - distance`, the compromise score of
   the evaluation, or your own `weights`). Models on 0-100 or 0-1000 are

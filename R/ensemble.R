@@ -60,13 +60,15 @@
 #' transferability.
 #'
 #' **How strong must the consensus axis be.** The printout warns when the
-#' first axis explains less than 50% of the variance of the standardised
-#' predictions, a preENM default, not from the literature. Such an axis is
+#' first axis explains less than `pc_warn` (default 50%) of the variance of
+#' the standardised predictions; the default is a preENM default, not from
+#' the literature, and can be changed here or in `print()`. Such an axis is
 #' a reason to compare the methods with [ensemble_scenarios()], not a
-#' reason to abandon PCAm: Araujo et al. (2005) reported a consensus axis
-#' explaining 29.9% of the variation among the projections for 116 British
-#' breeding birds, and the consensual selection still improved agreement
-#' with the observed range changes significantly. preENM does not switch
+#' reason to abandon PCAm: in a PCA of the range shifts of 116 British
+#' breeding birds projected by 16 models, Araujo et al. (2005) found a
+#' consensus axis explaining 29.9% of the variation, and the models
+#' selected on it still agreed significantly better with the observed
+#' range changes. preENM does not switch
 #' to another method on its own, because no rule based on the first axis
 #' has been validated. The share of variance measures how much of the
 #' variation among the models lies along one axis; whether the consensus
@@ -125,6 +127,10 @@
 #'   the 0-1 scale; preENM defaults, not from the literature).
 #' @param pattern,recursive File search in folders, as in [crop_rasters()].
 #' @param seed Seed for the cell sample.
+#' @param pc_warn For `"pcam"`: the printout warns when the first
+#'   principal component explains less than this share of the variance
+#'   (default 0.5, a preENM default, not from the literature; 0 never
+#'   warns). Stored in the result; `print(x, pc_warn = )` overrides it.
 #' @param big_cells Rasters with more cells are combined with every
 #'   intermediate layer in temporary files (terra option `todisk`), so
 #'   memory use stays bounded.
@@ -137,14 +143,16 @@
 #'   `by_level` (mean `sd` per class of the ensemble prediction), `area`
 #'   (area with `sd` above each level, km^2 and share), `departure` (mean
 #'   absolute difference of each model from the ensemble), `scales` (the
-#'   recognised scale of each model and what it was divided by) and
-#'   `scale01` (whether the predictions are on the 0-1 scale).
+#'   recognised scale of each model and what it was divided by),
+#'   `scale01` (whether the predictions are on the 0-1 scale) and
+#'   `pc_warn`.
 #' @references Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
 #'   individual ecological niche models in ensemble forecasting. *Ecological
 #'   Modelling* 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
 #'
 #'   Thuiller, W. (2004) Patterns and uncertainties of species' range shifts
-#'   under climate change. *Global Change Biology* 10, 2020-2027.
+#'   under climate change. *Global Change Biology* 10, 2220-2227.
+#'   \doi{10.1111/j.1365-2486.2004.00859.x}
 #'
 #'   Araujo, M.B., Whittaker, R.J., Ladle, R.J., Erhard, M. (2005) Reducing
 #'   uncertainty in projections of extinction risk from climate change.
@@ -170,7 +178,9 @@ ensemble_models <- function(models, evaluation = NULL,
                             filename = NULL, overwrite = FALSE,
                             n_sample = 1e5, levels = c(0.1, 0.2),
                             pattern = "\\.tif{1,2}$", recursive = FALSE,
-                            seed = 1, big_cells = 1e7, rescale = TRUE) {
+                            seed = 1, big_cells = 1e7, rescale = TRUE,
+                            pc_warn = 0.5) {
+  check_pc_warn(pc_warn)
   default_method <- missing(method)
   method <- match.arg(method)
   use <- match.arg(use)
@@ -302,7 +312,7 @@ ensemble_models <- function(models, evaluation = NULL,
                  loadings = loadings, pc_share = pc_share,
                  summary = summ, by_level = by_level,
                  area = area, departure = departure, scale01 = scale01,
-                 n_sample = nrow(smp)),
+                 n_sample = nrow(smp), pc_warn = pc_warn),
             class = "enm_ensemble")
 }
 
@@ -463,8 +473,19 @@ ensemble_stack <- function(models, pattern, recursive, unique_names = TRUE) {
   x
 }
 
+# pc_warn must be one share between 0 and 1
+check_pc_warn <- function(pc_warn) {
+  if (!is.numeric(pc_warn) || length(pc_warn) != 1 || is.na(pc_warn) ||
+      pc_warn < 0 || pc_warn > 1) {
+    stop("`pc_warn` must be one number between 0 and 1.", call. = FALSE)
+  }
+  invisible(pc_warn)
+}
+
 #' @export
-print.enm_ensemble <- function(x, digits = 3, ...) {
+print.enm_ensemble <- function(x, digits = 3, pc_warn = NULL, ...) {
+  if (is.null(pc_warn)) pc_warn <- if (is.null(x$pc_warn)) 0.5 else x$pc_warn
+  check_pc_warn(pc_warn)
   say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
                                    exdent = 2), sep = "\n")
   f <- function(v) formatC(v, digits = 2, format = "f")
@@ -491,15 +512,17 @@ print.enm_ensemble <- function(x, digits = 3, ...) {
   cat("\nIN SHORT\n")
   n <- length(x$models)
   if (identical(x$method, "pcam") && !is.null(x$pc_share) &&
-      x$pc_share[1] < 0.5) {
+      x$pc_share[1] < pc_warn) {
     say(paste0("The consensus axis explains only ",
                round(100 * x$pc_share[1]), "% of the variance: the models ",
                "share little common trend, so the choice of PCAm members is ",
                "weakly determined. This is a reason to compare the methods ",
                "with ensemble_scenarios(), not to abandon PCAm: consensus ",
                "has improved projections with a first axis of 29.9% ",
-               "(Araujo et al. 2005). The 50% limit is a preENM default, ",
-               "not from the literature."))
+               "(Araujo et al. 2005). The limit of ",
+               signif(100 * pc_warn, 3), "% is set by pc_warn",
+               if (pc_warn == 0.5) " (a preENM default, not from the literature)",
+               "."))
   }
   if (n < 2) {
     say("One model only: there is no disagreement to measure.")
@@ -660,7 +683,7 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
 #' @seealso [ensemble_models()], [ensemble_scenarios()]
 #' @references Thuiller, W. (2004) Patterns and uncertainties of species'
 #'   range shifts under climate change. *Global Change Biology* 10,
-#'   2020-2027. \doi{10.1111/j.1365-2486.2004.00859.x}
+#'   2220-2227. \doi{10.1111/j.1365-2486.2004.00859.x}
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
 #' ens <- ensemble_models(sim$models)

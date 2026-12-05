@@ -193,4 +193,16 @@ test_that("a weak consensus axis asks for a comparison, not a switch", {
   names(same) <- c("a", "b", "c")
   out1 <- paste(capture.output(print(ensemble_models(same))), collapse = " ")
   expect_false(grepl("abandon", out1))
+  # the limit is the user's: below it no warning, in print() or at creation
+  expect_identical(ens$pc_warn, 0.5)
+  expect_false(grepl("abandon", paste(capture.output(
+    print(ens, pc_warn = 0.1)), collapse = " ")))
+  ens01 <- ensemble_models(r, n_sample = 1600, pc_warn = 0.1)
+  expect_false(grepl("abandon", paste(capture.output(print(ens01)),
+                                      collapse = " ")))
+  out9 <- gsub("\\s+", " ", paste(capture.output(print(ens01, pc_warn = 0.9)),
+                                   collapse = " "))
+  expect_match(out9, "The limit of 90% is set by pc_warn.", fixed = TRUE)
+  expect_error(ensemble_models(r, pc_warn = 2), "between 0 and 1")
+  expect_error(print(ens, pc_warn = "a"), "between 0 and 1")
 })

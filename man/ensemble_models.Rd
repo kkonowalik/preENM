@@ -18,7 +18,8 @@ ensemble_models(
   recursive = FALSE,
   seed = 1,
   big_cells = 1e+07,
-  rescale = TRUE
+  rescale = TRUE,
+  pc_warn = 0.5
 )
 }
 \arguments{
@@ -62,6 +63,11 @@ memory use stays bounded.}
 algorithms write 0-1, 0-100 or 0-1000, recognised from the largest
 value of each layer; layers on 0-100 or 0-1000 are divided by 100 or
 1000, with a message. \code{FALSE} keeps them and warns.}
+
+\item{pc_warn}{For \code{"pcam"}: the printout warns when the first
+principal component explains less than this share of the variance
+(default 0.5, a preENM default, not from the literature; 0 never
+warns). Stored in the result; \code{print(x, pc_warn = )} overrides it.}
 }
 \value{
 A list of class \code{enm_ensemble}: \code{raster} (a
@@ -73,8 +79,9 @@ of each principal component), \code{summary} (quantiles of \code{sd} and \code{c
 \code{by_level} (mean \code{sd} per class of the ensemble prediction), \code{area}
 (area with \code{sd} above each level, km^2 and share), \code{departure} (mean
 absolute difference of each model from the ensemble), \code{scales} (the
-recognised scale of each model and what it was divided by) and
-\code{scale01} (whether the predictions are on the 0-1 scale).
+recognised scale of each model and what it was divided by),
+\code{scale01} (whether the predictions are on the 0-1 scale) and
+\code{pc_warn}.
 }
 \description{
 Takes the prediction rasters of several models (from any software) and an
@@ -138,13 +145,15 @@ closer to a transfer, but the evaluation criteria still do not measure
 transferability.
 
 \strong{How strong must the consensus axis be.} The printout warns when the
-first axis explains less than 50\% of the variance of the standardised
-predictions, a preENM default, not from the literature. Such an axis is
+first axis explains less than \code{pc_warn} (default 50\%) of the variance of
+the standardised predictions; the default is a preENM default, not from
+the literature, and can be changed here or in \code{print()}. Such an axis is
 a reason to compare the methods with \code{\link[=ensemble_scenarios]{ensemble_scenarios()}}, not a
-reason to abandon PCAm: Araujo et al. (2005) reported a consensus axis
-explaining 29.9\% of the variation among the projections for 116 British
-breeding birds, and the consensual selection still improved agreement
-with the observed range changes significantly. preENM does not switch
+reason to abandon PCAm: in a PCA of the range shifts of 116 British
+breeding birds projected by 16 models, Araujo et al. (2005) found a
+consensus axis explaining 29.9\% of the variation, and the models
+selected on it still agreed significantly better with the observed
+range changes. preENM does not switch
 to another method on its own, because no rule based on the first axis
 has been validated. The share of variance measures how much of the
 variation among the models lies along one axis; whether the consensus
@@ -192,7 +201,8 @@ individual ecological niche models in ensemble forecasting. \emph{Ecological
 Modelling} 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
 
 Thuiller, W. (2004) Patterns and uncertainties of species' range shifts
-under climate change. \emph{Global Change Biology} 10, 2020-2027.
+under climate change. \emph{Global Change Biology} 10, 2220-2227.
+\doi{10.1111/j.1365-2486.2004.00859.x}
 
 Araujo, M.B., Whittaker, R.J., Ladle, R.J., Erhard, M. (2005) Reducing
 uncertainty in projections of extinction risk from climate change.

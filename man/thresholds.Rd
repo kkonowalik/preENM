@@ -56,7 +56,9 @@ area mapped as suitable).
 Rules (\code{rules}):
 \itemize{
 \item \code{maxSSS}: maximum of sensitivity + specificity (Liu et al. 2013,
-recommended for presence-background data).
+recommended for presence-background data). Its threshold is almost
+unaffected by the ratio of presences to random points (Liu et al.
+2016).
 \item \code{maxTSS}: maximum of TSS = sensitivity + specificity - 1. It is the
 same criterion as \code{maxSSS} and gives the same threshold; both are
 reported because both names are in use.
@@ -80,7 +82,11 @@ there are; use them with true or pseudo-absences.
 (Liu et al. 2005); meaningful with true absences. With a given
 \code{prevalence} (e.g. an estimate of the share of the area the species
 occupies), the threshold at which that share of the absence/background
-points is predicted suitable.
+points is predicted suitable. Prevalence estimated from a threshold
+was almost always biased, and the bias was very large for some
+algorithms (Liu et al. 2016): do not read \code{suitable_share}, under any
+rule, as an estimate of the share of the area the species occupies,
+and do not feed it back as \code{prevalence}.
 \item \code{fixed_sens}: the highest threshold that keeps the sensitivity at
 least at \code{sensitivity} (default 0.95): the presence prediction at that
 rank. The default differs from 0.90 because that is \code{p10}.
@@ -102,7 +108,8 @@ percentiles (10\% trimming), and the one with the smallest residual sum
 of squares is the threshold. It needs no absences: the background
 stands for the study area. Yu et al. relate it, through source-sink
 theory, to the transition to high-quality habitat, so it is usually
-strict.
+strict. It has so far been evaluated only by its developers; we know
+of no independent assessment.
 }
 
 Sensitivity and specificity are computed with \code{prediction >= threshold}
@@ -111,7 +118,9 @@ lowest threshold reaching the optimum.
 
 \strong{Limits.} With background points, specificity and TSS count unrecorded
 presences as errors, and the predicted-suitable share equals the mapped
-area only when the background represents the area evenly.
+area only when the background represents the area evenly. It is the
+share mapped as suitable, not the share occupied (see the \code{prevalence}
+rule).
 }
 \examples{
 set.seed(1)
@@ -145,6 +154,10 @@ thresholds of occurrence in the prediction of species distributions.
 Liu, C., White, M., Newell, G. (2013) Selecting thresholds for the
 prediction of species occurrence with presence-only data. \emph{Journal of
 Biogeography} 40, 778-789.
+
+Liu, C., Newell, G., White, M. (2016) On the selection of thresholds
+for predicting species occurrence with presence-only data. \emph{Ecology and
+Evolution} 6, 337-348. \doi{10.1002/ece3.1878}
 }
 \seealso{
 \code{\link[=threshold_agreement]{threshold_agreement()}}, \code{\link[=plot_thresholds]{plot_thresholds()}}, \code{\link[=threshold_p10]{threshold_p10()}}

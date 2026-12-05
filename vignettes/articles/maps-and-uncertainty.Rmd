@@ -112,13 +112,13 @@ terra::writeRaster(ag$count, "GLM_rules_suitable.tif")
 
 | Rule | Threshold |
 |---|---|
-| `maxSSS`, `maxTSS` | maximum of sensitivity + specificity (the same criterion under two names; Liu et al. 2013 recommend it for presence-background data) |
+| `maxSSS`, `maxTSS` | maximum of sensitivity + specificity (the same criterion under two names; Liu et al. 2013 recommend it for presence-background data; almost unaffected by the ratio of presences to random points, Liu et al. 2016, *Ecology and Evolution* 6, 337-348) |
 | `equal_ss` | sensitivity equal to specificity (DSS) |
 | `maxMCC`, `maxF` | maximum of Matthews' correlation coefficient or of the F-measure; they penalise overprediction and give smaller ranges (in 1671 European plants the median range under maxTSS was 3.6 and 9.2 times that under MCC and F; Hellegers et al. 2025); need true or pseudo-absences |
-| `prevalence` | predicted prevalence equal to the observed one, or to a `prevalence` you give |
+| `prevalence` | predicted prevalence equal to the observed one, or to a `prevalence` you give; prevalence estimated from a threshold was almost always biased (Liu et al. 2016), so the share mapped as suitable is not the share occupied |
 | `fixed_sens` | keeps at least `sensitivity` of the presences (default 0.95) |
 | `p10` | 10th percentile of the presence predictions (about a fixed sensitivity of 0.90) |
-| `mutation_point` | the break of Boyce's predicted-to-expected curve (100 classes) found by threshold regression (BTQR, Yu et al. 2024); needs no absences, usually strict |
+| `mutation_point` | the break of Boyce's predicted-to-expected curve (100 classes) found by threshold regression (BTQR, Yu et al. 2024); needs no absences, usually strict; evaluated so far only by its developers |
 
 The printout says how many times larger the area of the most inclusive rule
 is than that of the least inclusive one. `threshold_agreement()` counts, for
@@ -163,9 +163,26 @@ write_range_metrics(rm, "range_metrics")
   number and sizes of patches, largest patch index, edge density, distance
   to the nearest other patch and, for continuous input, mean suitability
   per patch.
+- **What the area is**: the thresholded suitable area, under each rule.
+  It is neither the expected occupied area (cell area times occupancy
+  probability, summed; it needs calibrated probabilities that the relative
+  suitability of a presence-only model does not give) nor an integrated
+  suitability index (cell area times suitability). Which one an application
+  needs is a question of fitness for purpose (Guillera-Arroita et al. 2015,
+  *Global Ecology and Biogeography* 24, 276-292). EOO is none of them: it
+  describes the envelope of the range, not an occupied area.
 - **Threshold sensitivity**: AOO and EOO under different rules can cross a
   Red List threshold, so the printout says when the threshold met depends
-  on the rule rather than on the species. Report the range.
+  on the rule rather than on the species. Report the range. It measures
+  sensitivity to the rule, not distance from the truth: against a known
+  AOO simulated for five Patagonian raptors, the AOO of Maxent
+  presence-background models correlated with the truth at r = 0.09 under
+  every threshold, that of integrated SDMs with a model of detection and
+  sampling at r = 0.78 (McCabe et al. 2026, *Diversity and Distributions*
+  32, e70271). An accurate AOO needs an observation model, not a better
+  threshold rule. In 148 Swiss plants, SDM range sizes mostly failed to
+  register simulated extinctions of 10-50% of the occurrences, and often
+  grew (Breiner et al. 2017, *Diversity and Distributions* 23, 484-495).
 - **Occupied patches** (`occupied = TRUE`): only patches containing a
   record, since the predicted suitable area is larger than the occupied
   area.
@@ -174,7 +191,14 @@ write_range_metrics(rm, "range_metrics")
   land-use change, models foresaw fewer than a third of the observed
   extirpations, missed many colonisations and predicted extirpations that
   had not happened where change was largest (Auffret et al. 2024,
-  *Diversity and Distributions* 30, e13834).
+  *Diversity and Distributions* 30, e13834). Read the proportional change:
+  for 354 bird species back-cast to 1981, a common threshold and the
+  default logistic output overstated the effect of past climate change on
+  range size and could misplace where ranges expand or contract most,
+  which proportional change avoided (Smith & Levine 2025, *Methods in
+  Ecology and Evolution* 16, 854-865). Each change is computed within one
+  rule: the smallest area under one rule against the largest under another
+  is a contrast between methods, not an uncertainty interval.
 - A threshold met is not a listing: criterion B also needs two of the
   conditions (a) to (c), and an assessment needs evidence on threats that a
   model cannot give (IUCN 2012). For millions of cells, aggregate the map

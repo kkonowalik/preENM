@@ -1,3 +1,30 @@
+# preENM 2.61.1
+
+* `range_metrics()`: the spread of the metrics over threshold rules measures
+  sensitivity to the rule, not distance from the truth. Against a known AOO
+  simulated for five Patagonian raptors, Maxent presence-background AOO
+  correlated with the truth at r = 0.09 under every threshold, integrated
+  SDMs at r = 0.78 (McCabe et al. 2026): the remedy is the observation
+  model, not the threshold. In 148 Swiss plants SDM range sizes mostly did
+  not register simulated extinctions of 10-50% of the occurrences, and
+  often grew (Breiner et al. 2017). The printout says so when there are
+  several rules.
+* `range_metrics()` help and article: the thresholded suitable area that
+  it computes is set apart from the expected occupied area (which needs
+  calibrated occupancy probabilities) and from an integrated suitability
+  index, after Guillera-Arroita et al. (2015); EOO is the envelope of the
+  range, not an occupied area.
+* Projected change: read the proportional change. Thresholds and the
+  default logistic output overstated past range-size change of 354 birds
+  and could misplace where ranges expand or contract most (Smith & Levine
+  2025). The printout adds that each change is computed within one rule,
+  and that the smallest area under one rule against the largest under
+  another is a contrast between methods, not an uncertainty interval.
+* `thresholds()`: maxSSS is almost unaffected by the ratio of presences to
+  random points, but prevalence estimated from a threshold was almost
+  always biased (Liu et al. 2016), so `suitable_share` is not the share
+  occupied; `mutation_point` has been evaluated only by its developers.
+
 # preENM 2.61.0
 
 * `ensemble_models()` help: PCAm is presented as a choice oriented to the

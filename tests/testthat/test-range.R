@@ -149,3 +149,32 @@ test_that("the EOO of the records is the convex polygon of the occurrences", {
   expect_output(print(m), "EOO of the records")
   expect_null(range_metrics(r, equal_area = laea)$settings$EOO_records_km2)
 })
+
+test_that("change within each rule is proportional, and the rule spread is not an interval", {
+  r <- terra::rast(nrows = 30, ncols = 30, xmin = 0, xmax = 30000, ymin = 0,
+                   ymax = 30000, crs = laea)
+  xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
+  terra::values(r) <- exp(-((xy[, 1] - 15000)^2 + (xy[, 2] - 15000)^2) / 8e7)
+  x <- c(r, r * 0.8)
+  names(x) <- c("now", "later")
+  th <- c(lenient = 0.2, strict = 0.7)
+  rm <- range_metrics(x, th, equal_area = laea)
+  # the relative change is the change within one rule over its own baseline
+  m <- rm$metrics
+  ch <- rm$change[rm$change$metric == "area_km2", ]
+  for (ru in names(th)) {
+    a0 <- m$area_km2[m$projection == "now" & m$rule == ru]
+    a1 <- m$area_km2[m$projection == "later" & m$rule == ru]
+    expect_equal(ch$relative[ch$rule == ru], (a1 - a0) / a0)
+  }
+  out <- gsub("\\s+", " ", paste(capture.output(print(rm)), collapse = " "))
+  expect_match(out, "Each change is computed within one rule", fixed = TRUE)
+  expect_match(out, "not an uncertainty interval", fixed = TRUE)
+  expect_match(out, "not how close they are to the true range", fixed = TRUE)
+  # one rule: no spread over rules to misread
+  out1 <- paste(capture.output(print(range_metrics(x, c(only = 0.5),
+                                                   equal_area = laea))),
+                collapse = " ")
+  expect_false(grepl("within one rule", out1))
+  expect_false(grepl("true range", out1))
+})

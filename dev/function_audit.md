@@ -137,8 +137,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |
 | 22 | `threshold_agreement()` | Cells on which rules agree | new | - | yes | yes | yes | - |
 | 22 | `threshold_p10()` | 10th percentile threshold | established | - | yes | yes | yes | - |
-| 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005), Hellegers et al. (2025) | yes | yes | yes | - |
-| 23 | `range_metrics()` | EOO, AOO, locations proxy, landscape metrics | established | IUCN (2024), Dauby et al. (2017), Curd et al. (2023) | yes | yes | yes | - |
+| 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005, 2016), Hellegers et al. (2025); mutation_point evaluated only by its developers (Yu et al. 2024) | yes | yes | yes | - |
+| 23 | `range_metrics()` | EOO, AOO, locations proxy, landscape metrics | established | IUCN (2024), Dauby et al. (2017), Curd et al. (2023); limits: McCabe et al. (2026), Breiner et al. (2017), Smith & Levine (2025) | yes | yes | yes | - |
 | 24 | `null_occurrences()` | Random points with the records' bias | new | - | yes | yes | yes | - |
 | 24 | `transfer_bias_test()` | Design bias of projections | new | - | yes | yes | yes | - |
 | 25 | `partition_uncertainty()` | Variance partitioning of projections | established | Hawkins & Sutton (2009)-type ANOVA | yes | yes | yes | - |

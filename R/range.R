@@ -46,11 +46,39 @@
 #'   patch to the nearest other patch, edge to edge) and, for continuous
 #'   input, `mean_patch_suitability`.
 #'
+#' **What the area is, and what it is not.** Three quantities are easily
+#' mistaken for one another:
+#' * the *expected occupied area*, the sum over cells of cell area times
+#'   the probability that the species occupies the cell. It needs
+#'   calibrated occupancy probabilities, which the relative suitability of
+#'   a presence-only model does not identify;
+#' * an *integrated suitability index*, the sum of cell area times
+#'   suitability, which has no unit of occupied area;
+#' * the *thresholded suitable area*, the area of the cells at or above a
+#'   threshold, which is what this function computes, under each rule.
+#'
+#' Which one an application needs, and whether the data can give it, is
+#' the question of fitness for purpose (Guillera-Arroita et al. 2015). EOO
+#' is none of the three: it describes the spatial envelope of the range,
+#' not an occupied area.
+#'
 #' **Threshold sensitivity.** AOO and EOO under different binarisation
 #' rules can cross Red List thresholds, so the category a map supports may
 #' depend on the rule rather than on the species. The printout reports the
 #' range of each metric over the rules and whether the criterion-B
-#' thresholds they meet differ.
+#' thresholds they meet differ. This range measures how sensitive the
+#' metrics are to the rule, not how far they are from the truth. Against a
+#' known AOO, in data simulated for five Patagonian raptors, the AOO of
+#' Maxent presence-background models correlated with the truth at r = 0.09
+#' whatever the threshold, whereas integrated SDMs that model detection
+#' and sampling reached r = 0.78, with credible intervals that covered the
+#' truth at their nominal rate (McCabe et al. 2026; the truth was simulated
+#' from an integrated model). The remedy for an accurate AOO is therefore
+#' the observation model, not the choice of threshold rule. Nor does a
+#' thresholded range follow the occurrences it was built from: in 148 Swiss
+#' vascular plants, range sizes from SDMs failed to register simulated
+#' local extinctions of 10-50% of the occurrences in most cases, and often
+#' increased (Breiner et al. 2017).
 #'
 #' **Occupied patches.** The predicted suitable area is not the occupied
 #' area: suitable but unoccupied areas inflate EOO and AOO. With
@@ -71,6 +99,14 @@
 #' of climate and land-use change, missed many colonisations, and predicted
 #' extirpations that had not happened where change was largest (Auffret et
 #' al. 2024): projected range changes are uncertain in both directions.
+#' Read the proportional change (`relative`), not the absolute one: across
+#' 354 bird species back-cast to 1981, a common threshold and the default
+#' logistic output overstated the effect of past climate change on range
+#' size and could misplace where the range expands or contracts most, and
+#' analysing proportional change avoided these biases (Smith & Levine
+#' 2025). The change is computed within each rule; setting the smallest
+#' area under one rule against the largest under another is a contrast
+#' between methods, not an uncertainty interval.
 #'
 #' Memory: the suitable cells are read (with their coordinates); for
 #' large rasters at fine resolution aggregate first, e.g. to 1 km.
@@ -109,7 +145,8 @@
 #' @inheritParams extract_predictions
 #' @return A list of class `range_metrics`: `metrics` (one row per
 #'   projection and rule), `change` (with several projections: absolute and
-#'   relative change of each metric from the baseline, per rule), `patches`
+#'   relative (proportional) change of each metric from the baseline, per
+#'   rule; read the relative one), `patches`
 #'   (area of every patch), `categories` (the criterion-B thresholds met by
 #'   EOO, AOO and locations) and `settings`.
 #' @references Burgman, M.A., Fox, J.C. (2003) Bias in species range
@@ -145,6 +182,28 @@
 #'
 #'   IUCN (2012) *IUCN Red List Categories and Criteria: Version 3.1*.
 #'   Second edition. IUCN, Gland and Cambridge.
+#'
+#'   Guillera-Arroita, G., Lahoz-Monfort, J.J., Elith, J., Gordon, A.,
+#'   Kujala, H., Lentini, P.E., McCarthy, M.A., Tingley, R., Wintle, B.A.
+#'   (2015) Is my species distribution model fit for purpose? Matching data
+#'   and models to applications. *Global Ecology and Biogeography* 24,
+#'   276-292. \doi{10.1111/geb.12268}
+#'
+#'   McCabe, J.D., Johnson, J.A., Clare, J.D.J., Balza, U., Barber, D.R.,
+#'   Rivas-Fuenzalida, T., Ojeda, V.S., Santander, F., Sutton, L.J.,
+#'   Zambrano, B., McClure, C.J.W. (2026) Using integrated species
+#'   distribution models to improve range size metrics for IUCN Red List
+#'   assessments. *Diversity and Distributions* 32, e70271.
+#'   \doi{10.1111/ddi.70271}
+#'
+#'   Breiner, F.T., Guisan, A., Nobis, M.P., Bergamini, A. (2017) Including
+#'   environmental niche information to improve IUCN Red List assessments.
+#'   *Diversity and Distributions* 23, 484-495. \doi{10.1111/ddi.12545}
+#'
+#'   Smith, J.R., Levine, J.M. (2025) Linking relative suitability to
+#'   probability of occurrence in presence-only species distribution
+#'   models: implications for global change projections. *Methods in
+#'   Ecology and Evolution* 16, 854-865. \doi{10.1111/2041-210X.70003}
 #' @seealso [thresholds()], [write_range_metrics()],
 #'   [plot_range_metrics()]
 #' @export
@@ -570,11 +629,25 @@ print.range_metrics <- function(x, digits = 1, ...) {
                      share_signed(min(a$relative)), " to ",
                      share_signed(max(a$relative)), " over the rules"), "."))
     }
+    if (nr > 1) {
+      say(paste0("Each change is computed within one rule. Read the ",
+                 "proportional change: absolute changes from thresholded ",
+                 "maps overstate range change (Smith & Levine 2025). The ",
+                 "smallest area under one rule against the largest under ",
+                 "another is a contrast between methods, not an ",
+                 "uncertainty interval."))
+    }
     say(paste0("Projected changes are uncertain in both directions: over a ",
                "century of climate and land-use change, models foresaw ",
                "fewer than a third of the observed extirpations, missed ",
                "many colonisations, and predicted extirpations that had not ",
                "happened where change was largest (Auffret et al. 2024)."))
+  }
+  if (nr > 1) {
+    say(paste0("The spread over the rules shows how much the metrics depend ",
+               "on the rule, not how close they are to the true range: with ",
+               "presence-only models the AOO can be far from the truth under ",
+               "every rule (McCabe et al. 2026)."))
   }
   if (!s$occupied) {
     say("EOO and AOO are computed from the whole predicted suitable area, which is larger than the occupied area; occupied = TRUE keeps only patches with records, closer to IUCN practice.")

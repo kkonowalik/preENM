@@ -146,6 +146,9 @@ test_that("distant conditions point to donor regions; absent ones to accept", {
   rem3 <- truncation_remedy(tr, p, e3, m)
   expect_equal(rem3$remedy, "accept")
   expect_output(print(rem3), "Accept the truncation")
+  # the temporal donor is offered before accepting
+  out3 <- gsub("\\s+", " ", paste(capture.output(print(rem3)), collapse = " "))
+  expect_match(out3, "a layer of that climate can supply them", fixed = TRUE)
 })
 
 test_that("an untruncated niche needs no remedy", {

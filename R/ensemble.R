@@ -19,8 +19,17 @@
 #'   their common trend: a principal component analysis of the model
 #'   predictions (on a sample of cells) is computed and the models with the
 #'   highest loadings on the first component, the consensus axis, are kept
-#'   (Thuiller 2004; Araujo et al. 2005). Zhu et al. (2021) found it the
-#'   most reliable consensus in transfers to new areas. Needs at least three
+#'   (Thuiller 2004; Araujo et al. 2005). It is a choice oriented to the
+#'   consensus of the models, and how it compares with other methods
+#'   depends on the study: Zhu et al. (2021) found it the most reliable
+#'   consensus in transfers to new areas, whereas Marmion et al. (2009),
+#'   with eight algorithms and 28 threatened plants, found the unweighted
+#'   mean of all models and the weighted average significantly more robust
+#'   than the median of the models selected by the PCA, by AUC. No study
+#'   has shown that PCAm recovers a continuous suitability that generated
+#'   the data better than an unweighted mean or median, and none gives a
+#'   condition under which the mean or median should be preferred: compare
+#'   them on your models with [ensemble_scenarios()]. Needs at least three
 #'   models; with fewer, the default falls back to the median. In detail:
 #'   the predictions of the `n` models at the sampled cells are centred and
 #'   scaled, so the PCA is that of their correlation matrix and models with
@@ -29,9 +38,8 @@
 #'   with the highest loadings are kept, and the ensemble is their median
 #'   in every cell. `pc_share` gives the share of variance of each axis: a
 #'   first axis that explains little means there is hardly a common trend
-#'   to follow (the printout warns below 50%, a preENM default, not from
-#'   the literature); [plot_ensemble_pca()] shows the loadings. Compare the
-#'   methods with [ensemble_scenarios()].
+#'   to follow, and the printout warns below 50% (see "How strong must the
+#'   consensus axis be" below); [plot_ensemble_pca()] shows the loadings.
 #' * `"median"`: the median prediction per cell; robust to a single model
 #'   with extreme values.
 #' * `"mean"`: the unweighted mean.
@@ -51,6 +59,21 @@
 #' closer to a transfer, but the evaluation criteria still do not measure
 #' transferability.
 #'
+#' **How strong must the consensus axis be.** The printout warns when the
+#' first axis explains less than 50% of the variance of the standardised
+#' predictions, a preENM default, not from the literature. Such an axis is
+#' a reason to compare the methods with [ensemble_scenarios()], not a
+#' reason to abandon PCAm: Araujo et al. (2005) reported a consensus axis
+#' explaining 29.9% of the variation among the projections for 116 British
+#' breeding birds, and the consensual selection still improved agreement
+#' with the observed range changes significantly. preENM does not switch
+#' to another method on its own, because no rule based on the first axis
+#' has been validated. The share of variance measures how much of the
+#' variation among the models lies along one axis; whether the consensus
+#' is reliable also depends on the biases of the models and on how
+#' dependent they are, so a strong axis can coexist with an error that
+#' the models share.
+#'
 #' **Disagreement.** For the models used, per cell: the standard deviation
 #' of their predictions (`sd`) and the coefficient of variation (`cv` =
 #' sd / mean; `NA` where the mean is 0). The printout summarises where the
@@ -69,7 +92,13 @@
 #' measure model disagreement among the predictions given. They leave out the
 #' uncertainty of the records, of the predictors, of each model's parameters
 #' and of the future climate; see [partition_uncertainty()] and
-#' [extrapolation_risk()].
+#' [extrapolation_risk()]. Because they measure variation among the
+#' predictions supplied, they may not reveal a bias that the models share
+#' (for example from the same records, the same predictors or similar
+#' algorithms). That is the case in which combining models does not repair
+#' their error, and low disagreement there is no sign of accuracy. No
+#' published study has established a calibrated relationship between the
+#' spread in a cell and the error of the prediction there.
 #'
 #' @param models Prediction rasters: a [terra::SpatRaster] with one layer
 #'   per model (layer names = model names), or raster files and/or folders
@@ -120,6 +149,12 @@
 #'   Araujo, M.B., Whittaker, R.J., Ladle, R.J., Erhard, M. (2005) Reducing
 #'   uncertainty in projections of extinction risk from climate change.
 #'   *Global Ecology and Biogeography* 14, 529-538.
+#'   \doi{10.1111/j.1466-822X.2005.00182.x}
+#'
+#'   Marmion, M., Parviainen, M., Luoto, M., Heikkinen, R.K., Thuiller, W.
+#'   (2009) Evaluation of consensus methods in predictive species
+#'   distribution modelling. *Diversity and Distributions* 15, 59-69.
+#'   \doi{10.1111/j.1472-4642.2008.00491.x}
 #' @seealso [plot_ensemble()], [select_models()], [evaluate_models()]
 #' @export
 #' @examples
@@ -460,9 +495,11 @@ print.enm_ensemble <- function(x, digits = 3, ...) {
     say(paste0("The consensus axis explains only ",
                round(100 * x$pc_share[1]), "% of the variance: the models ",
                "share little common trend, so the choice of PCAm members is ",
-               "weakly determined (below 50%, a preENM default, not from ",
-               "the literature). Compare the methods with ",
-               "ensemble_scenarios()."))
+               "weakly determined. This is a reason to compare the methods ",
+               "with ensemble_scenarios(), not to abandon PCAm: consensus ",
+               "has improved projections with a first axis of 29.9% ",
+               "(Araujo et al. 2005). The 50% limit is a preENM default, ",
+               "not from the literature."))
   }
   if (n < 2) {
     say("One model only: there is no disagreement to measure.")
@@ -700,6 +737,11 @@ plot_ensemble_pca <- function(x, base_size = 11, file = NULL, width = 1800,
 #' @references Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
 #'   individual ecological niche models in ensemble forecasting. *Ecological
 #'   Modelling* 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
+#'
+#'   Marmion, M., Parviainen, M., Luoto, M., Heikkinen, R.K., Thuiller, W.
+#'   (2009) Evaluation of consensus methods in predictive species
+#'   distribution modelling. *Diversity and Distributions* 15, 59-69.
+#'   \doi{10.1111/j.1472-4642.2008.00491.x}
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
 #' ev <- evaluate_models(sim$models, sim$presence, sim$absence)

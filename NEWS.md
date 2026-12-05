@@ -1,3 +1,21 @@
+# preENM 2.60.1
+
+* `ensemble_models()` help: PCAm is presented as a choice oriented to the
+  consensus of the models, with support that depends on the study. Marmion
+  et al. (2009) found the unweighted mean and the weighted average
+  significantly more robust than the median of the PCA-selected models,
+  against Zhu et al. (2021); no study shows PCAm closer to the true
+  suitability than the mean or median. Compare them with
+  `ensemble_scenarios()`.
+* A consensus axis below 50% is now described, in the help and in the
+  printout, as a reason to compare the methods, not to drop PCAm: Araujo
+  et al. (2005) improved projections with a first axis of 29.9%. No
+  automatic switch, since no rule based on the first axis has been
+  validated; a strong axis can coexist with an error the models share.
+* The disagreement layers may not reveal a bias that all models share,
+  and no published study relates the spread in a cell to the error there;
+  the help and the article say so.
+
 # preENM 2.60.0
 
 * New `weight_sensitivity()` and `plot_weight_sensitivity()`: how much the

@@ -33,7 +33,10 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   of the standardised predictions; with fewer than three models the
   median; `plot_ensemble_pca()` shows the loadings, and the printout warns
   when the first component explains less than half of the variance, so that
-  there is hardly a common trend), `"median"`,
+  there is hardly a common trend: a reason to compare the methods, not to
+  drop PCAm, since consensus improved projections of 116 British birds
+  with a first axis of 29.9%; Araujo et al. 2005, *Global Ecology and
+  Biogeography* 14, 529-538), `"median"`,
   `"mean"` or `"weighted"` (weights `1 - distance`, the compromise score of
   the evaluation, or your own `weights`). Models on 0-100 or 0-1000 are
   brought to 0-1 first (see
@@ -44,13 +47,24 @@ ensemble_models(prediction_folder, sel, method = "pcam",
   continents, consensus models weighted by AUC were worse than the median
   of the models closest to their common trend, and the mean was pulled by
   models with extreme predictions (Zhu et al. 2021, *Ecological Modelling*
-  448, 109502). Zhu et al. recommend PCAm.
+  448, 109502). Zhu et al. recommend PCAm. The support depends on the
+  study: with eight algorithms and 28 threatened plants, the unweighted
+  mean and the weighted average were significantly more robust than the
+  median of the PCA-selected models by AUC (Marmion et al. 2009,
+  *Diversity and Distributions* 15, 59-69). No study shows PCAm closer to
+  the true suitability than the mean or median, or says when to prefer
+  them: compare the methods on your models with `ensemble_scenarios()`
+  (below).
 - **Disagreement:** the standard deviation (`sd`) and coefficient of
   variation (`cv`) of the predictions of the models used, per cell. The
   printout says how much the models disagree, on how much of the area the
   SD exceeds 0.1 and 0.2 (preENM defaults for predictions on the 0-1 scale),
   at which level of the ensemble prediction the disagreement is highest,
-  and which model departs most from the ensemble.
+  and which model departs most from the ensemble. It is variation among the
+  predictions supplied, so it may not reveal a bias that all models share
+  (the same records, predictors or similar algorithms), the case in which
+  combining does not repair their error; no published study relates the
+  spread in a cell to the error of the prediction there.
 - **Large rasters:** terra combines the layers block by block from disk;
   above 10 million cells every intermediate layer goes to a temporary file,
   and the block size follows `terra::terraOptions(memfrac, memmax)`.

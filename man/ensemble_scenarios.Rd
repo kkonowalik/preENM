@@ -110,6 +110,11 @@ plot_ensemble_scenarios(es)
 Zhu, G., Fan, J., Peterson, A.T. (2021) Cautions in weighting
 individual ecological niche models in ensemble forecasting. \emph{Ecological
 Modelling} 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
+
+Marmion, M., Parviainen, M., Luoto, M., Heikkinen, R.K., Thuiller, W.
+(2009) Evaluation of consensus methods in predictive species
+distribution modelling. \emph{Diversity and Distributions} 15, 59-69.
+\doi{10.1111/j.1472-4642.2008.00491.x}
 }
 \seealso{
 \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=plot_ensemble_pca]{plot_ensemble_pca()}}

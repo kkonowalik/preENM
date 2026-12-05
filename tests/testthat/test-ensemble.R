@@ -174,3 +174,23 @@ test_that("ensemble_scenarios matches ensemble_models and hand computations", {
   expect_s3_class(plot_ensemble_scenarios(es), "ggplot")
   expect_output(print(es), "AUC at the independent points")
 })
+
+test_that("a weak consensus axis asks for a comparison, not a switch", {
+  # six independent models: no common trend, so PC1 holds about a sixth of
+  # the variance; identical models: PC1 holds all of it
+  r <- terra::rast(nrows = 40, ncols = 40, nlyrs = 6)
+  set.seed(3)
+  terra::values(r) <- runif(terra::ncell(r) * 6)
+  names(r) <- letters[1:6]
+  ens <- ensemble_models(r, n_sample = 1600)
+  expect_lt(ens$pc_share[1], 0.5)
+  expect_identical(ens$method, "pcam")
+  out <- gsub("\\s+", " ", paste(capture.output(print(ens)), collapse = " "))
+  expect_match(out, "not to abandon PCAm", fixed = TRUE)
+  expect_match(out, "29.9%", fixed = TRUE)
+  expect_match(out, "preENM default, not from the literature", fixed = TRUE)
+  same <- c(r[[1]], r[[1]], r[[1]])
+  names(same) <- c("a", "b", "c")
+  out1 <- paste(capture.output(print(ensemble_models(same))), collapse = " ")
+  expect_false(grepl("abandon", out1))
+})

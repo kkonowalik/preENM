@@ -66,8 +66,10 @@
 #'   [unfilled_records()]: how much of a widespread species' niche a region
 #'   of interest contains; is a nested (hierarchical) model needed, and
 #'   would it help the points you predict for?
-#' * [extrapolation_risk()]: maps of novel conditions in a projection
-#'   (ExDet and MOP).
+#' * [extrapolation_risk()], [plot_extrapolation_risk()]: maps of novel
+#'   conditions in a projection (ExDet and MOP) and of the support by the
+#'   training points (area of applicability, local point density, Shape),
+#'   compared on the same projection.
 #' * [check_sample_size()], [match_climate_period()]: enough records, and
 #'   from the period of the climate data?
 #' * [variable_relevance()], [random_variables()], [compare_to_random()]:

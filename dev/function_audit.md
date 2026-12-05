@@ -93,7 +93,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 12 | `variable_relevance()` | Relevance of predictors | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
 | 13 | `grain_sensitivity()` | Design under coarser grains | new | - | yes | yes | yes | - |
 | 14 | `environment_shift()` | Disappearing and novel conditions | established | Williams et al. (2007) | yes | yes | yes | - |
-| 14 | `extrapolation_risk()` | ExDet, MOP | established | Mesgaran et al. (2014), Owens et al. (2013) | yes | yes | yes | - |
+| 14 | `extrapolation_risk()` | ExDet, MOP, AOA and DI, LPD, Shape, compared | established | Mesgaran et al. (2014), Owens et al. (2013), Meyer & Pebesma (2021), Schumacher et al. (2025), Velazco et al. (2024); support, not a validated error domain | yes | yes | yes | - |
+| 14 | `plot_extrapolation_risk()` | Maps of the flags of each method | utility | - | yes | yes | yes | - |
 | 15 | `assess_enm_data()` | One report of the diagnostics | new | preENM | yes | yes | yes | - |
 | 15 | `check_sample_size()` | Minimum sample sizes | established | van Proosdij et al. (2016); per predictor/fold conventions | yes | yes | yes | - |
 | 15 | `match_climate_period()` | Record years against climate period | utility | - | **no** | - | - | - |
@@ -156,7 +157,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 138 functions: 37 established, 25 adapted, 28 new, 48 utility.
+- 139 functions: 37 established, 25 adapted, 28 new, 49 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

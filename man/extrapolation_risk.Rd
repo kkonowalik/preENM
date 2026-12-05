@@ -11,7 +11,14 @@ extrapolation_risk(
   n_ref = 5000,
   seed = 1,
   filename = "",
-  overwrite = FALSE
+  overwrite = FALSE,
+  training = NULL,
+  obs = "obs",
+  folds = NULL,
+  weights = NULL,
+  support = c("presence", "all"),
+  shape_threshold = 50,
+  n_summary = 1e+05
 )
 }
 \arguments{
@@ -27,23 +34,56 @@ points used for fitting).}
 
 \item{n_ref}{Number of reference cells sampled from a raster.}
 
-\item{seed}{Seed for the sample.}
+\item{seed}{Seed for the samples.}
 
-\item{filename}{Optional output file.}
+\item{filename}{Optional output file for the layers.}
 
 \item{overwrite}{Overwrite \code{filename}.}
+
+\item{training}{Optional predictor values at the points used to fit the
+model (a data.frame with the layer names of \code{reference}, and a column
+\code{obs}: 1 presence, 0 background or absence), for \code{di}, \code{aoa}, \code{lpd} and
+\code{shape}.}
+
+\item{obs}{Column of \code{training} with 1 for presences.}
+
+\item{folds}{Optional cross-validation folds of the training points: a
+vector with one value per row of \code{training}, or a column name (e.g.
+from \code{\link[=spatial_folds]{spatial_folds()}}).}
+
+\item{weights}{Importance of the predictors for the dissimilarity index:
+an \code{\link[=importance_stability]{importance_stability()}} result (its mean share of importance) or
+named non-negative numbers. Without, all predictors weigh the same
+(with a message).}
+
+\item{support}{Training points that count: \code{"presence"} (default) or
+\code{"all"} (presences and background or absences); see Details.}
+
+\item{shape_threshold}{Shape value above which a cell counts as
+extrapolated.}
+
+\item{n_summary}{Cells of the projection sampled for the comparison of
+the methods.}
 }
 \value{
-A \link[terra:SpatRaster-class]{terra::SpatRaster} with the five layers.
+An object of class \code{extrapolation_risk}: \code{raster} (a
+\link[terra:SpatRaster-class]{terra::SpatRaster} with the layers above), \code{summary} (one row per
+method: what it flags and the share of cells flagged), \code{disagreement}
+(share of cells flagged by one method but not the other, for ExDet
+novelty, MOP, AOA and Shape) and \code{settings} (the AOA threshold, the
+training dissimilarity, the support set and weights used). Until
+version 2.64 the function returned the raster alone: use \code{x$raster}.
+See \code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}.
 }
 \description{
 Maps how far the conditions of a projection (another period, scenario or
-region) are from those the model was calibrated on, with the two
-standard measures, so that predictions there can be masked or read with
-caution:
+region) are from those the model was calibrated on, with several
+measures that answer different questions, and compares them on the same
+projection, so that predictions there can be masked or read with
+caution.
 }
 \details{
-\tabular{ll}{
+\strong{From the calibration conditions} (\code{reference}, always):\tabular{ll}{
    Layer \tab Meaning \cr
    \code{nt1} \tab ExDet novelty of single variables: 0 inside the reference range of every variable, negative outside (the sum over variables of the distance beyond the range, in units of the range) \cr
    \code{nt2} \tab ExDet novelty of combinations: Mahalanobis distance to the reference centre divided by the largest such distance in the reference; above 1 = a combination of values that the reference lacks, even if each value is within range \cr
@@ -57,7 +97,68 @@ caution:
 combinations (e.g. warm and wet where the reference has warm and dry),
 which MESS and range checks miss; \code{mop} grades similarity also inside
 the reference range. \code{\link[=niche_truncation]{niche_truncation()}} summarises the same question
-per variable in a table; this function maps it.
+per variable in a table; this function maps it. The extended MOP of
+Cobos et al. (2024) adds, among others, the number of variables outside
+the reference ranges and which variables they are and towards which end:
+\code{n_outside} gives the first and \code{most_novel} the farthest variable, but
+not all of them nor the direction.
+
+\strong{From the training data} (\code{training}: the predictor values at the
+points used to fit the model, with a presence column \code{obs}):\tabular{ll}{
+   Layer \tab Meaning \cr
+   \code{di} \tab dissimilarity index (Meyer & Pebesma 2021): distance to the nearest training point in the space of the standardised predictors, each multiplied by its importance (\code{weights}), divided by the mean distance between training points \cr
+   \code{aoa} \tab area of applicability: 1 where \code{di} is at most the threshold, 0 outside \cr
+   \code{lpd} \tab local training data point density (Schumacher et al. 2025): the number of training points within the threshold distance; 0 outside the AOA \cr
+   \code{shape} \tab Shape (Velazco et al. 2024): Mahalanobis distance to the nearest training point, divided by the mean Mahalanobis distance of the training points to their centroid, x 100 \cr
+}
+
+
+The threshold of the AOA is the one published by Meyer & Pebesma
+(2021): the outlier-removed maximum of the dissimilarity index of the
+training points, each measured against the training points of the other
+cross-validation folds (\code{folds}; without folds, against all other
+training points), i.e. the upper whisker of a boxplot, \verb{min(Q3 + 1.5 x IQR, max)}, as in their CAST package. It is not the 0.95 quantile of the
+training dissimilarity used in the 2020 preprint. LPD tells a location
+supported by one isolated training point from one supported by many,
+which a distance alone cannot; under clustered sampling it tracked areas
+of high error better than the dissimilarity index alone (Schumacher et
+al. 2025). Shape has the largest comparative evaluation in this family
+(760 virtual species, judged by whether truncating projections improved
+predictions; Velazco et al. 2024); \code{shape_threshold} (default 50, as in
+their flexsdm package) sets which values count as extrapolation, and the
+result depended on it.
+
+\strong{Which training points count} (\code{support}). With \code{"presence"} (the
+default) the dissimilarity index, the AOA, LPD and Shape are computed
+from the presences (\code{obs == 1}): support from recorded occurrences.
+With \code{"all"}, also from the background or absence points: then they
+partly measure the design of the background (how many points, where),
+not the data on the species. The two are different diagnostics, and no
+study has shown which better predicts ecological error. flexsdm computes
+Shape from all training rows (\code{"all"}). The output names the set used.
+
+\strong{Different questions, so expect disagreement.} A value outside a
+range (strict departure), a new combination within the ranges (ExDet
+NT2), similarity to the nearest share of the reference (MOP), an
+importance-weighted distance to the nearest training point (AOA), the
+number of training points nearby (LPD) and a distance relative to the
+spread of the training data (Shape) are different questions. A cell can
+be within every range but far from the training points (sparse or
+clustered records), or outside the range of a variable that matters
+little to the model (outside by ExDet, inside the AOA). Disagreement
+between them is informative, not a sign that one is wrong: the printout
+and \code{disagreement} say where it is largest.
+
+\strong{Support, not a validated error domain.} Meyer & Pebesma derived the
+AOA threshold from cross-validated distances in predictor space, not from
+an error cut-off, and neither the AOA nor LPD has been validated for
+presence-background models: without true absences, the cross-validated
+error that the threshold stands for is not the same quantity. Failures
+also occur inside the AOA, when responses differ although the
+distributions of the predictors are the same (Chen et al. 2026). Read
+AOA, LPD and Shape as diagnostics of environmental support by the
+training points named in the output, not as the area where the model is
+right.
 
 \strong{A clustered reference.} MOP measures the distance to the nearest
 tenth of the reference points, so a reference made of clustered records
@@ -68,25 +169,78 @@ correlated at 0.79, while ExDet novelty agreed in 98\% of cells. Use an
 even sample of the calibration area (the raster, or the background
 points) as \code{reference}, not the records alone.
 
-\strong{Novelty is not uncertainty.} These maps show environmental novelty: how
-far conditions lie outside the reference data. A novel cell can still get
-similar predictions from all models, and models can disagree in familiar
-conditions. Model disagreement is mapped by \code{\link[=ensemble_models]{ensemble_models()}} and its
-sources by \code{\link[=partition_uncertainty]{partition_uncertainty()}}; neither covers ecological
-uncertainty such as adaptation or new biotic interactions.
+\strong{Novelty is not uncertainty.} These maps show environmental novelty
+and support: how far conditions lie outside the reference or training
+data. A novel cell can still get similar predictions from all models, and
+models can disagree in familiar conditions. Model disagreement is mapped
+by \code{\link[=ensemble_models]{ensemble_models()}} and its sources by \code{\link[=partition_uncertainty]{partition_uncertainty()}};
+neither covers ecological uncertainty such as adaptation or new biotic
+interactions.
+
+\strong{Status and what to vary.} ExDet, MOP, the AOA, LPD and Shape are
+established methods (references below); the comparison of their flags,
+and the flag of MOP (above the 95th percentile of the MOP of the
+reference itself), are preENM's. Vary \code{weights} (importance from
+different algorithms), \code{folds}, \code{support} and \code{shape_threshold}.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)
-m <- terra::crop(sim$env, terra::ext(14, 21, 49, 55))    # calibration area
+m <- terra::crop(sim$env, terra::ext(14, 20, 49, 55))    # calibration area
 ex <- extrapolation_risk(m, sim$env)
-terra::plot(ex[[c("nt1", "nt2", "mop")]])
+ex
+terra::plot(ex$raster[[c("nt1", "nt2", "mop")]])
+
+# with the training points: AOA, LPD and Shape
+pres <- terra::extract(m, sim$presence[sim$presence$lon < 20, 1:2],
+                       ID = FALSE)
+bg <- terra::spatSample(m, 300, na.rm = TRUE)
+tr <- rbind(cbind(pres, obs = 1), cbind(bg, obs = 0))
+tr <- tr[stats::complete.cases(tr), ]
+ex2 <- extrapolation_risk(m, sim$env, training = tr,
+                          weights = c(env1 = 2, env2 = 1))
+ex2
+plot_extrapolation_risk(ex2)
 }
 \references{
 Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be
 dragons: a tool for quantifying novelty due to covariate range and
 correlation change when projecting species distribution models.
-\emph{Diversity and Distributions} 20, 1147-1159. Owens, H.L. et al. (2013)
-Constraints on interpretation of ecological niche models by limited
-environmental ranges on calibration areas. \emph{Ecological Modelling} 263,
-10-18.
+\emph{Diversity and Distributions} 20, 1147-1159. \doi{10.1111/ddi.12209}
+
+Owens, H.L., Campbell, L.P., Dornak, L.L., Saupe, E.E., Barve, N.,
+Soberon, J., Ingenloff, K., Lira-Noriega, A., Hensz, C.M., Myers, C.E.,
+Peterson, A.T. (2013) Constraints on interpretation of ecological niche
+models by limited environmental ranges on calibration areas.
+\emph{Ecological Modelling} 263, 10-18.
+\doi{10.1016/j.ecolmodel.2013.04.011}
+
+Cobos, M.E., Owens, H.L., Soberon, J., Peterson, A.T. (2024) Detailed
+multivariate comparisons of environments with mobility oriented
+parity. \emph{Frontiers of Biogeography} 17, e132916.
+\doi{10.21425/fob.17.132916}
+
+Meyer, H., Pebesma, E. (2021) Predicting into unknown space?
+Estimating the area of applicability of spatial prediction models.
+\emph{Methods in Ecology and Evolution} 12, 1620-1633.
+\doi{10.1111/2041-210X.13650}
+
+Schumacher, F.L., Knoth, C., Ludwig, M., Meyer, H. (2025) Estimation
+of local training data point densities to support the assessment of
+spatial prediction uncertainty. \emph{Geoscientific Model Development} 18,
+10185-10202. \doi{10.5194/gmd-18-10185-2025}
+
+Velazco, S.J.E., Rose, M.B., De Marco, P., Regan, H.M., Franklin, J.
+(2024) How far can I extrapolate my species distribution model?
+Exploring Shape, a novel method. \emph{Ecography} 2024, e06992.
+\doi{10.1111/ecog.06992}
+
+Chen, X., Zhu, X., Ouyang, G., Ma, L., Liu, W., Yuan, X., Wang, Q.
+(2026) Inside the area of applicability: feature-space reliability
+diagnostics can miss failures in a grassland biomass map. \emph{IEEE
+Transactions on Geoscience and Remote Sensing} 64, 4418217.
+\doi{10.1109/TGRS.2026.3738126}
+}
+\seealso{
+\code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}, \code{\link[=niche_truncation]{niche_truncation()}},
+\code{\link[=environment_shift]{environment_shift()}}, \code{\link[=importance_stability]{importance_stability()}}
 }

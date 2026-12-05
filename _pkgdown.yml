@@ -177,6 +177,7 @@ reference:
   - 'environment_shift'
   - 'export_integrated'
   - 'extrapolation_risk'
+  - 'plot_extrapolation_risk'
   - 'grain_sensitivity'
   - 'match_climate_period'
   - 'niche_coverage'

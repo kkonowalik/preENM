@@ -74,8 +74,10 @@ nested model.
 \code{\link[=unfilled_records]{unfilled_records()}}: how much of a widespread species' niche a region
 of interest contains; is a nested (hierarchical) model needed, and
 would it help the points you predict for?
-\item \code{\link[=extrapolation_risk]{extrapolation_risk()}}: maps of novel conditions in a projection
-(ExDet and MOP).
+\item \code{\link[=extrapolation_risk]{extrapolation_risk()}}, \code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}: maps of novel
+conditions in a projection (ExDet and MOP) and of the support by the
+training points (area of applicability, local point density, Shape),
+compared on the same projection.
 \item \code{\link[=check_sample_size]{check_sample_size()}}, \code{\link[=match_climate_period]{match_climate_period()}}: enough records, and
 from the period of the climate data?
 \item \code{\link[=variable_relevance]{variable_relevance()}}, \code{\link[=random_variables]{random_variables()}}, \code{\link[=compare_to_random]{compare_to_random()}}:

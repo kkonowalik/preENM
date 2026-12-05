@@ -98,7 +98,7 @@ proj <- sim$env
 proj$env1 <- proj$env1 + 0.1
 ex <- extrapolation_risk(m, proj)
 base_png("extrapolation.png", 2700, 950, terra::plot(
-  ex[[c("nt1", "nt2", "mop")]], nc = 3,
+  ex$raster[[c("nt1", "nt2", "mop")]], nc = 3,
   main = c("NT1: outside the range (< 0)", "NT2: Mahalanobis (> 1 novel)",
            "MOP: distance to the reference")))
 
@@ -160,3 +160,16 @@ grid <- terra::rast(xmin = 10, xmax = 12, ymin = 50, ymax = 51,
 ig <- record_ignorance(rec, grid, species = "sp1", min_records = 20,
                        radius_km = 20, reliability = "rel")
 plot_ignorance(ig, "components", file = out("ignorance_components.png"))
+
+# 14. Extrapolation flags of the methods on one projection (presences of
+# the west as training points)
+m <- terra::crop(sim$env, terra::ext(14, 20, 49, 55))
+pres <- terra::extract(m, sim$presence[sim$presence$lon < 20, 1:2], ID = FALSE)
+bg <- terra::spatSample(m, 500, na.rm = TRUE)
+tr <- rbind(cbind(pres, obs = 1), cbind(bg, obs = 0))
+tr <- tr[stats::complete.cases(tr), ]
+set.seed(1)
+ex <- extrapolation_risk(m, sim$env, training = tr,
+                         folds = sample(1:5, nrow(tr), TRUE),
+                         weights = c(env1 = 2, env2 = 1))
+plot_extrapolation_risk(ex, file = out("extrapolation_flags.png"))

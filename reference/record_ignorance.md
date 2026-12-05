@@ -118,8 +118,11 @@ record_ignorance(
 
 An `ignorance_map` (see
 [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md));
-`settings` lists the components used, and `records` the quality of each
-record.
+`settings` lists the components used and their `scale`, `records` the
+quality of each record, and `components` a
+[terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
+with one layer per component, `limiting` (the weakest component per
+cell) and `source` (see Details).
 
 ## Details
 
@@ -169,6 +172,32 @@ environments inform an empty cell more. As in Tessarolo et al., when a
 focal `species` is given, the cells with its records carry half of the
 weight.
 
+**Which component drives ignorance where.** `components` holds a map of
+each component (0-1, 1 = best): in a cell with records, the components
+of the record(s) that set its value; in an empty cell, the components
+interpolated with the same weights as the ignorance. They therefore add
+up to the ignorance exactly:
+`ignorance = 1 - (sum of components - lo) / span`, with `lo` and `span`
+in `settings$scale` (cells beyond `radius_km` have ignorance 1 and no
+components). The layer `limiting` names the component with the lowest
+value in each cell, and `source` says whether the value comes from
+records of the species, records of the group, interpolation, or nothing
+within `radius_km`. See `plot_ignorance(x, "components")`.
+
+Each component can be left out: `year = FALSE`, `uncertainty = FALSE`
+and no `reliability`. A `half_life` of `Inf` gives every record the same
+age weight, the same map as `year = FALSE`. Completeness is always used.
+
+**Limits.** Completeness uses the expected final slope of the
+accumulation curve (`f1 / N`) instead of the mean over 100 randomised
+curves of Tessarolo et al.; the two agree in expectation. The classes of
+identifiers behind taxonomic quality are rarely in GBIF downloads and
+have to be supplied; the
+[`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md)
+proxy is not validated. Interpolation is by inverse squared distance
+within `radius_km`, as in Tessarolo et al., so cells farther from every
+record have ignorance 1.
+
 **What to vary.** `half_life`, `min_records` and the reliability
 weights: read the broad pattern of the map, which should be stable
 across them.
@@ -205,6 +234,11 @@ ig
 #> - 86% of the cells have an ignorance above 0.5: there, the records of the
 #>   reference group are few, old, imprecise or from incomplete inventories,
 #>   so missing records of the species say little.
+#> - Where ignorance is high, the weakest component is completeness in 81%,
+#>   age in 2% of the cells (the rest lie beyond 20 km of any record).
+#> - 16% of the cells are interpolated from cells with records and 15% lie
+#>   beyond 20 km of any record (ignorance 1); the components are in
+#>   x$components.
 #> 
 #> Ignorance 0 = well recorded, 1 = nothing recorded (Tessarolo et al. 2021: per
 #> record, the components are added and rescaled to 0-1 over all records; a cell

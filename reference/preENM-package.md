@@ -274,8 +274,8 @@ Model evaluation and selection:
   [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md),
   [`plot_ignorance()`](https://kkonowalik.github.io/preENM/reference/plot_ignorance.md):
   biogeographical ignorance from recording effort or from the records
-  (completeness, age, reliability, precision), and the suitability where
-  the data are sparse.
+  (completeness, age, reliability, precision, each also as a map of its
+  own), and the suitability where the data are sparse.
 
 - [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
   [`plot_range_metrics()`](https://kkonowalik.github.io/preENM/reference/plot_range_metrics.md),

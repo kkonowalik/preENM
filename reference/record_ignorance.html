@@ -13,7 +13,7 @@ components available:"><meta property="og:image" content="https://kkonowalik.git
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.63.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -195,7 +195,10 @@ with a warning.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>ignorance_map</code> (see <code><a href="ignorance_map.html">ignorance_map()</a></code>); <code>settings</code> lists the
-components used, and <code>records</code> the quality of each record.</p>
+components used and their <code>scale</code>, <code>records</code> the quality of each
+record, and <code>components</code> a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> with one layer per
+component, <code>limiting</code> (the weakest component per cell) and <code>source</code>
+(see Details).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -239,6 +242,26 @@ environmental distances, each rescaled to 0-1, combined as
 environments inform an empty cell more. As in Tessarolo et al., when a
 focal <code>species</code> is given, the cells with its records carry half of the
 weight.</p>
+<p><strong>Which component drives ignorance where.</strong> <code>components</code> holds a map of
+each component (0-1, 1 = best): in a cell with records, the components
+of the record(s) that set its value; in an empty cell, the components
+interpolated with the same weights as the ignorance. They therefore add
+up to the ignorance exactly: <code>ignorance = 1 - (sum of components - lo) / span</code>, with <code>lo</code> and <code>span</code> in <code>settings$scale</code> (cells beyond
+<code>radius_km</code> have ignorance 1 and no components). The layer <code>limiting</code>
+names the component with the lowest value in each cell, and <code>source</code>
+says whether the value comes from records of the species, records of
+the group, interpolation, or nothing within <code>radius_km</code>. See
+<code>plot_ignorance(x, "components")</code>.</p>
+<p>Each component can be left out: <code>year = FALSE</code>, <code>uncertainty = FALSE</code>
+and no <code>reliability</code>. A <code>half_life</code> of <code>Inf</code> gives every record the same
+age weight, the same map as <code>year = FALSE</code>. Completeness is always used.</p>
+<p><strong>Limits.</strong> Completeness uses the expected final slope of the
+accumulation curve (<code>f1 / N</code>) instead of the mean over 100 randomised
+curves of Tessarolo et al.; the two agree in expectation. The classes of
+identifiers behind taxonomic quality are rarely in GBIF downloads and
+have to be supplied; the <code><a href="taxon_complexity.html">taxon_complexity()</a></code> proxy is not validated.
+Interpolation is by inverse squared distance within <code>radius_km</code>, as in
+Tessarolo et al., so cells farther from every record have ignorance 1.</p>
 <p><strong>What to vary.</strong> <code>half_life</code>, <code>min_records</code> and the reliability weights:
 read the broad pattern of the map, which should be stable across them.</p>
     </div>
@@ -272,6 +295,11 @@ models. <em>Ecography</em> 44, 1743-1755. <a href="https://doi.org/10.1111/ecog.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 86% of the cells have an ignorance above 0.5: there, the records of the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   reference group are few, old, imprecise or from incomplete inventories,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   so missing records of the species say little.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Where ignorance is high, the weakest component is completeness in 81%,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   age in 2% of the cells (the rest lie beyond 20 km of any record).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - 16% of the cells are interpolated from cells with records and 15% lie</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   beyond 20 km of any record (ignorance 1); the components are in</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   x$components.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Ignorance 0 = well recorded, 1 = nothing recorded (Tessarolo et al. 2021: per</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> record, the components are added and rescaled to 0-1 over all records; a cell</span>

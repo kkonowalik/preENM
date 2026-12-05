@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.63.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,17 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.63.0" id="preenm-2630">preENM 2.63.0<a class="anchor" aria-label="anchor" href="#preenm-2630"></a></h2>
+<ul><li>
+<code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> returns <code>components</code>: a map of each component of ignorance (completeness, age, reliability, precision; 0-1, 1 = best), aggregated and interpolated with the same weights as the ignorance, so that they add up to it exactly (<code>ignorance = 1 - (sum - lo) / span</code>, <code>settings$scale</code>); <code>limiting</code>, the weakest component in each cell; and <code>source</code> (records of the species, of the group, interpolated, or beyond <code>radius_km</code>). The printout says which component is weakest where ignorance is high, and <code>plot_ignorance(x, "components")</code> maps them.</li>
+<li>
+<code>record_ignorance(half_life = Inf)</code> gives every record the same age weight (the map of <code>year = FALSE</code>); a non-positive <code>half_life</code> is now an error.</li>
+<li>
+<code><a href="../reference/ignorance_map.html">ignorance_map()</a></code> help: the record-level components of Tessarolo et al.
+<ol start="2021" style="list-style-type: decimal"><li>need the records, and <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> builds them.</li>
+</ol></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.62.0" id="preenm-2620">preENM 2.62.0<a class="anchor" aria-label="anchor" href="#preenm-2620"></a></h2>
 <ul><li>

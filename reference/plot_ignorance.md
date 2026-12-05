@@ -11,7 +11,7 @@ class.
 ``` r
 plot_ignorance(
   x,
-  type = c("both", "ignorance", "joint"),
+  type = c("both", "ignorance", "joint", "components"),
   max_cells = 5e+05,
   base_size = 11,
   file = NULL,
@@ -29,8 +29,11 @@ plot_ignorance(
 
 - type:
 
-  `"both"` (side by side, when there is a joint map), `"ignorance"` or
-  `"joint"`.
+  `"both"` (side by side, when there is a joint map), `"ignorance"`,
+  `"joint"`, or `"components"` (for
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md):
+  a map of each component, 1 = best, beside the component that limits
+  each cell).
 
 - max_cells:
 
@@ -53,7 +56,8 @@ plot_ignorance(
 
 ## Value
 
-A ggplot, or for `type = "both"` invisibly a list of two.
+A ggplot, or for `type = "both"` and `"components"` invisibly a list of
+two.
 
 ## References
 

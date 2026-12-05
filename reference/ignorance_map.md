@@ -103,8 +103,11 @@ estimates).
 **Limits.** The full maps of Tessarolo et al. (2021) also weigh each
 record by its taxonomic reliability, its age and the completeness of the
 inventory of the cell, and interpolate between cells in geographic and
-environmental space; that needs record-level data. This function uses
-the effort counts only.
+environmental space. That needs the records, not counts per cell: this
+function uses the effort counts only, and
+[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+builds the full map from the records, with each component as a map of
+its own.
 
 **With a suitability raster** (`suitability`), the ignorance is brought
 to its grid and the result adds `suitability_known` (the suitability

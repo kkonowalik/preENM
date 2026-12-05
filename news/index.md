@@ -1,5 +1,26 @@
 # Changelog
 
+## preENM 2.63.0
+
+- [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+  returns `components`: a map of each component of ignorance
+  (completeness, age, reliability, precision; 0-1, 1 = best), aggregated
+  and interpolated with the same weights as the ignorance, so that they
+  add up to it exactly (`ignorance = 1 - (sum - lo) / span`,
+  `settings$scale`); `limiting`, the weakest component in each cell; and
+  `source` (records of the species, of the group, interpolated, or
+  beyond `radius_km`). The printout says which component is weakest
+  where ignorance is high, and `plot_ignorance(x, "components")` maps
+  them.
+- `record_ignorance(half_life = Inf)` gives every record the same age
+  weight (the map of `year = FALSE`); a non-positive `half_life` is now
+  an error.
+- [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md)
+  help: the record-level components of Tessarolo et al.
+  2021. need the records, and
+        [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+        builds them.
+
 ## preENM 2.62.0
 
 - `bias_sensitivity(matched_control = TRUE)`: beside every thinning

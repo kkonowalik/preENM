@@ -470,20 +470,22 @@ Ignorance and the joint map of suitability and ignorance
   is a natural choice).
 - With `suitability`, the result adds the suitability where ignorance is
   low (`suitability_known`) and four classes: suitable or not, known or
-  ignorant. **From the records themselves.** With a records table
-  (e.g. a GBIF download of the reference group),
-  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
-  follows the components of Tessarolo et al. more closely. Each record’s
-  quality combines the **completeness** of its cell’s inventory
-  (`1 - f1 / N`, the expected final slope of the species accumulation
-  curve; cells with fewer than `min_records` records count as
-  incomplete), its **age** (`year`; a Gaussian decay, half at
-  `half_life` years), optionally its **taxonomic reliability** (a 0-1
-  value per record, e.g. 1 / 0.9 / 0.75 for taxonomist / expert /
-  amateur identifiers, as in Tessarolo et al.) and the **precision** of
-  its coordinates (`coordinateUncertaintyInMeters`, an addition). A cell
-  takes its best record of the focal species, or the mean over the other
-  species; empty cells are interpolated within `radius_km`.
+  ignorant.
+
+**From the records themselves.** With a records table (e.g. a GBIF
+download of the reference group),
+[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+follows the components of Tessarolo et al. more closely. Each record’s
+quality combines the **completeness** of its cell’s inventory
+(`1 - f1 / N`, the expected final slope of the species accumulation
+curve; cells with fewer than `min_records` records count as incomplete),
+its **age** (`year`; a Gaussian decay, half at `half_life` years),
+optionally its **taxonomic reliability** (a 0-1 value per record, e.g. 1
+/ 0.9 / 0.75 for taxonomist / expert / amateur identifiers, as in
+Tessarolo et al.) and the **precision** of its coordinates
+(`coordinateUncertaintyInMeters`, an addition). A cell takes its best
+record of the focal species, or the mean over the other species; empty
+cells are interpolated within `radius_km`.
 
 ``` r
 
@@ -519,3 +521,28 @@ each rescaled to 0-1, combined as space^0.5 x environment^0.5), so
 records from similar environments inform an empty cell more; cells with
 records of the focal species carry half of the weight, as in Tessarolo
 et al.
+
+**Which component drives ignorance where.** `ig$components` holds a map
+of each component (0-1, 1 = best): in a cell with records, those of the
+record(s) that set its value; in an empty cell, the components
+interpolated with the same weights. They add up to the ignorance exactly
+(`ignorance = 1 - (sum of components - lo) / span`, with
+`ig$settings$scale`), so they show whether a cell is ignorant because
+its inventory is incomplete, its records are old, or their
+identifications are doubtful. The layer `limiting` names the weakest
+component in each cell, and `source` whether the value comes from
+records of the species, of the group, from interpolation, or from
+nothing within `radius_km`. The printout says which component is weakest
+where ignorance is high. Each component can be left out (`year = FALSE`,
+`uncertainty = FALSE`, no `reliability`); `half_life = Inf` gives every
+record the same age weight.
+
+``` r
+
+plot_ignorance(ig, "components", file = "ignorance_components.png")
+```
+
+![Each component of ignorance, and the weakest component in each
+cell](../reference/figures/ignorance_components.png)
+
+Each component of ignorance, and the weakest component in each cell

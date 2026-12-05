@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.63.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -645,10 +645,12 @@ within that distance (information decays with distance; the range from
 <code><a href="../reference/suggest_block_size.html">suggest_block_size()</a></code> is a natural choice).</li>
 <li>With <code>suitability</code>, the result adds the suitability where
 ignorance is low (<code>suitability_known</code>) and four classes:
-suitable or not, known or ignorant. <strong>From the records
-themselves.</strong> With a records table (e.g. a GBIF download of the
-reference group), <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> follows the components
-of Tessarolo et al. more closely. Each record’s quality combines the
+suitable or not, known or ignorant.</li>
+</ul>
+<p><strong>From the records themselves.</strong> With a records table
+(e.g. a GBIF download of the reference group),
+<code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> follows the components of Tessarolo et
+al. more closely. Each record’s quality combines the
 <strong>completeness</strong> of its cell’s inventory
 (<code>1 - f1 / N</code>, the expected final slope of the species
 accumulation curve; cells with fewer than <code>min_records</code>
@@ -660,8 +662,7 @@ identifiers, as in Tessarolo et al.) and the <strong>precision</strong>
 of its coordinates (<code>coordinateUncertaintyInMeters</code>, an
 addition). A cell takes its best record of the focal species, or the
 mean over the other species; empty cells are interpolated within
-<code>radius_km</code>.</li>
-</ul>
+<code>radius_km</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ig</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_ignorance.html">record_ignorance</a></span><span class="op">(</span><span class="st">"gbif_group_download.csv"</span>, <span class="va">grid_10km</span>,</span>
 <span>                       species <span class="op">=</span> <span class="st">"Focal species"</span>, radius_km <span class="op">=</span> <span class="fl">100</span>,</span>
@@ -689,6 +690,28 @@ environmental distances, each rescaled to 0-1, combined as space^0.5 x
 environment^0.5), so records from similar environments inform an empty
 cell more; cells with records of the focal species carry half of the
 weight, as in Tessarolo et al.</p>
+<p><strong>Which component drives ignorance where.</strong>
+<code>ig$components</code> holds a map of each component (0-1, 1 =
+best): in a cell with records, those of the record(s) that set its
+value; in an empty cell, the components interpolated with the same
+weights. They add up to the ignorance exactly
+(<code>ignorance = 1 - (sum of components - lo) / span</code>, with
+<code>ig$settings$scale</code>), so they show whether a cell is ignorant
+because its inventory is incomplete, its records are old, or their
+identifications are doubtful. The layer <code>limiting</code> names the
+weakest component in each cell, and <code>source</code> whether the
+value comes from records of the species, of the group, from
+interpolation, or from nothing within <code>radius_km</code>. The
+printout says which component is weakest where ignorance is high. Each
+component can be left out (<code>year = FALSE</code>,
+<code>uncertainty = FALSE</code>, no <code>reliability</code>);
+<code>half_life = Inf</code> gives every record the same age weight.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ignorance.html">plot_ignorance</a></span><span class="op">(</span><span class="va">ig</span>, <span class="st">"components"</span>, file <span class="op">=</span> <span class="st">"ignorance_components.png"</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/ignorance_components.png" alt="Each component of ignorance, and the weakest component in each cell"><div class="figcaption">Each component of ignorance, and the weakest
+component in each cell</div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

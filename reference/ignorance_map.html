@@ -15,7 +15,7 @@ this uncertainty of the data next to the prediction (Tessarolo et al.
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.63.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,8 +171,9 @@ before scoring (information decays with distance; Tessarolo et al.
 <p><strong>Limits.</strong> The full maps of Tessarolo et al. (2021) also weigh each
 record by its taxonomic reliability, its age and the completeness of the
 inventory of the cell, and interpolate between cells in geographic and
-environmental space; that needs record-level data. This function uses
-the effort counts only.</p>
+environmental space. That needs the records, not counts per cell: this
+function uses the effort counts only, and <code><a href="record_ignorance.html">record_ignorance()</a></code> builds
+the full map from the records, with each component as a map of its own.</p>
 <p><strong>With a suitability raster</strong> (<code>suitability</code>), the ignorance is brought
 to its grid and the result adds <code>suitability_known</code> (the suitability
 where ignorance is at most <code>threshold</code>, <code>NA</code> elsewhere) and <code>class</code>: the

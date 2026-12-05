@@ -25,7 +25,7 @@ compared, e.g. with coordinate_spread()."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,7 +155,10 @@ is debated (Ten Caten &amp; Dallas 2023; Lamboley &amp; Fourcade 2024), and no
 distance is best in general.</p>
 <p><strong>What to vary.</strong> <code>dist_km</code> (e.g. the grain of the predictors, and two to
 five times it), compared with other designs in <code><a href="bias_sensitivity.html">bias_sensitivity()</a></code>;
-<code>n_rep</code> and the spread among <code>replicates</code>.</p>
+<code>n_rep</code> and the spread among <code>replicates</code>. <code><a href="bias_sensitivity.html">bias_sensitivity()</a></code> also
+compares each distance with random removal of the same number of
+records: a thinning that does not beat it has removed records without
+adding information.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

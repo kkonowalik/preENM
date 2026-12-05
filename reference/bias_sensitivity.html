@@ -27,7 +27,7 @@ correction should be presented (Baker et al. 2024)."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,6 +112,8 @@ correction should be presented (Baker et al. 2024).</p>
 <span>  ref_n <span class="op">=</span> <span class="fl">1e+05</span>,</span>
 <span>  total_bins <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  n_null <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  matched_control <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  custom <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  intact_limit <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  env_thin_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -170,7 +172,21 @@ arguments for <code><a href="sample_background.html">sample_background()</a></co
 
 
 <dt id="arg-n-null">n_null<a class="anchor" aria-label="anchor" href="#arg-n-null"></a></dt>
-<dd><p>Random subsets per thinning design for the null.</p></dd>
+<dd><p>Random subsets per thinning design for the null and the
+matched random control.</p></dd>
+
+
+<dt id="arg-matched-control">matched_control<a class="anchor" aria-label="anchor" href="#arg-matched-control"></a></dt>
+<dd><p>Add, for every design, the uncorrected records
+reduced at random to the same number (see Details).</p></dd>
+
+
+<dt id="arg-custom">custom<a class="anchor" aria-label="anchor" href="#arg-custom"></a></dt>
+<dd><p>Optional designs of your own: a named list, each element
+the records kept, as a logical vector over <code>records</code> or row numbers of
+<code>records</code> (e.g. <code>th$data$kept</code> of a <code><a href="thin_distance.html">thin_distance()</a></code> made from the
+same records, in the same order). Records without coordinates or
+values are dropped from every design.</p></dd>
 
 
 <dt id="arg-intact-limit">intact_limit<a class="anchor" aria-label="anchor" href="#arg-intact-limit"></a></dt>
@@ -198,9 +214,13 @@ niche.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>bias_sensitivity</code>: <code>designs</code> (one row per
 thinning design and background: the measures above), <code>thinning</code> (one
-row per thinning design), <code>backgrounds</code> (one row per background),
-<code>effects</code> (how much each choice changes each measure), <code>records</code> (the
-kept records of each thinning design) and <code>settings</code>. See
+row per thinning design, each followed by its matched random control,
+whose <code>control_of</code> names the design), <code>backgrounds</code> (one row per
+background), <code>effects</code> (how much each choice changes each measure;
+designs only), <code>matched</code> (one row per design and measure: the design's
+value, the mean and SD of its random control, the difference and the
+verdict; <code>NULL</code> when <code>matched_control = FALSE</code>), <code>records</code> (the kept
+records of each thinning design) and <code>settings</code>. See
 <code><a href="plot_bias_sensitivity.html">plot_bias_sensitivity()</a></code>.</p>
     </div>
     <div class="section level2">
@@ -217,7 +237,8 @@ that are still occupied.</p></li>
 <li><p><code>null_coverage</code>: the same coverage for random subsets of the same size
 (<code>n_null</code> draws), and <code>coverage_gain</code> = <code>env_coverage</code> -
 <code>null_coverage</code>: does the thinning keep more of the environment than
-losing the same number of records at random?</p></li>
+losing the same number of records at random? (The matched control
+below extends this to every measure.)</p></li>
 <li><p><code>nn_km</code>, <code>clark_evans</code>: mean nearest-neighbour distance and its ratio
 to the expectation for random points in M (Clark-Evans ratio; below 1
 clustered, about 1 random, above 1 regular).</p></li>
@@ -230,7 +251,33 @@ and of all records: 0 = the same distribution in environmental space,
 1 = no overlap. How far the design moved from the uncorrected one.</p></li>
 <li><p><code>niche_intact</code>: <code>range_kept</code> and <code>niche_kept</code> both at least
 <code>intact_limit</code> (default 0.95; a preENM default, not from the literature).</p></li>
-</ul><p><strong>Backgrounds</strong> (each strategy and size, drawn with
+</ul><p><strong>Matched random control</strong> (<code>matched_control = TRUE</code>, the default).
+Every design keeps a different number of records, so its apparent
+benefit is confounded with how many records it discarded: sample size
+has outweighed spatial bias in some virtual-species experiments, and
+thinning often did no better than removing the same number of records
+at random (Ten Caten &amp; Dallas 2023). Beside each design, therefore, the
+uncorrected records are reduced at random to the number the design
+keeps, <code>n_null</code> times (the draws of <code>null_coverage</code>), and every measure
+is averaged over the draws. These rows are labelled <code>"&lt;design&gt; | random"</code> (<code>thin_method = "random"</code>, <code>control_of</code> = the design), and
+<code>matched</code> compares design and control measure by measure: the
+difference, the SD over the draws, and a verdict ("better", "no
+different", "worse") in the direction that serves a correction (more
+environment, more of the niche and of the layers' range, a higher
+Clark-Evans ratio, fewer truncated ends, a smaller gap; <code>shift</code> has no
+direction). A difference counts when it exceeds both a minimum (0.01 for
+shares, 0.02 for the Clark-Evans ratio, 0.5 truncated ends) and twice
+the SD of the draws: preENM defaults, not from the literature.</p>
+<p>The comparison that matters is the design against random removal at the
+same number of records, not the design against all records: the latter
+mixes what the design adds with what it loses by keeping fewer. A design
+that does not beat its own matched random control on any measure has
+removed records without adding information. Designs of your own (e.g.
+the records a filter keeps, or a thinning made elsewhere) can be added
+with <code>custom</code> and are compared in the same way. The control costs
+<code>n_null</code> evaluations of the record measures per distinct number of
+records kept (no model is fitted); <code>matched_control = FALSE</code> skips it.</p>
+<p><strong>Backgrounds</strong> (each strategy and size, drawn with
 <code><a href="sample_background.html">sample_background()</a></code>): <code>bg_coverage</code> (bins of M covered), <code>bg_shift</code>
 (1 - D against a uniform background of the same size: how far the
 strategy moves the background) and, for each combination with a
@@ -286,8 +333,13 @@ Biogeography</em> 51, 1783-1794. <a href="https://doi.org/10.1111/jbi.14854" cla
 <span class="r-out co"><span class="r-pr">#&gt;</span>   distance_10km, environment_x1. Cut the niche: distance_30km (range 98%,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   bins 72%).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Removed no record: cell (the records are already one per cell).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Against random removal of the same number of records: more environment</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   kept by distance_10km, distance_30km, environment_x1.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Against random removal of the same number of records (3 draws each, shown</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   as '| random' rows): distance_10km keeps more of the environment of M,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   keeps more of the records' niche and spreads the records more evenly;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   distance_30km keeps more of the environment of M, keeps more of the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   records' niche and spreads the records more evenly; environment_x1 keeps</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   more of the environment of M, keeps more of the records' niche and</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   spreads the records more evenly.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - This describes the data, not model performance: no correction can be</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   recommended from first principles (no optimal filtering distance,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Lamboley &amp; Fourcade 2024; thinning often no better than random removal,</span>
@@ -295,19 +347,27 @@ Biogeography</em> 51, 1783-1794. <a href="https://doi.org/10.1111/jbi.14854" cla
 <span class="r-out co"><span class="r-pr">#&gt;</span>   et al. 2021). Without independent test data, fit models with and without</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   correction and report both (Baker et al. 2024).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Thinning designs:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        thinning   n env_coverage niche_kept coverage_gain clark_evans</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            none 300         0.49       1.00          0.00        0.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            cell 300         0.49       1.00          0.00        0.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   distance_10km 280         0.48       0.99          0.02        1.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   distance_30km 145         0.35       0.72          0.06        1.31</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  environment_x1 273         0.48       0.99          0.03        1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Thinning designs (each followed by random removal of the same number of records):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 thinning   n env_coverage niche_kept coverage_gain clark_evans</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                     none 300         0.49       1.00          0.00        0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                     cell 300         0.49       1.00          0.00        0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            cell | random 300         0.49       1.00            NA        0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            distance_10km 280         0.48       0.99          0.02        1.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   distance_10km | random 280         0.46       0.95            NA        0.94</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            distance_30km 145         0.35       0.72          0.06        1.31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   distance_30km | random 145         0.29       0.59            NA        0.88</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           environment_x1 273         0.48       0.99          0.03        1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  environment_x1 | random 273         0.45       0.93            NA        0.93</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  range_kept gap_max n_truncated shift niche_intact</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        1.00    0.09           0  0.00         TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        1.00    0.09           0  0.00         TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1.00    0.09           0  0.00         TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        1.00    0.09           0  0.06         TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.99    0.09           0  0.06        FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        0.98    0.09           0  0.31        FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.95    0.10           0  0.35        FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        1.00    0.09           0  0.08         TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.99    0.09           0  0.08        FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Backgrounds:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     background bg_method bg_n bg_drawn bg_coverage bg_shift</span>
@@ -321,9 +381,13 @@ Biogeography</em> 51, 1783-1794. <a href="https://doi.org/10.1111/jbi.14854" cla
 <span class="r-out co"><span class="r-pr">#&gt;</span> range still spanned; gap_max, n_truncated as in niche_truncation(); shift =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 - Schoener's D between kept and all records in environmental space;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> bg_shift = 1 - D between the background and a uniform one of the same size;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> overlap (in x$designs) = D between kept records and background. The limits</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (0.95 for an intact niche, 0.01 for a gain, 0.1 for a choice that barely</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> matters) are preENM defaults, not from the literature.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> overlap (in x$designs) = D between kept records and background. '| random'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rows: means over the random draws of the same size; a design beats them on</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a measure when the difference exceeds both a minimum (0.01 for shares, 0.02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> for clark_evans, 0.5 truncated ends) and twice the SD of the draws</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (x$matched). The limits (0.95 for an intact niche, 0.01 for a gain, 0.1 for</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a choice that barely matters, and those against random removal) are preENM</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> defaults, not from the literature.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A preENM sensitivity analysis: how much the result depends on the thinning</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> and background design. The others are listed in ?sensitivity_analyses.</span>

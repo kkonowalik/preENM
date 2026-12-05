@@ -240,7 +240,10 @@ to the species although the PCA gives it little weight.
 gridded environmental space was proposed by Varela et al. (2014), and
 geographic filtering by Boria et al. (2014). Vary `radius_km` (the bin
 width), `pc_cumvar` or `axes = "raw"`, and compare the thinned sets with
-[`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md).
+[`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md),
+which also sets each against random removal of the same number of
+records: a thinning that does not beat it has removed records without
+adding information.
 
 ## References
 

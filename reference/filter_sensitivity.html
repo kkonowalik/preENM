@@ -13,7 +13,7 @@ column)."><meta property="og:image" content="https://kkonowalik.github.io/preENM
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,7 +134,10 @@ removed by other tests.</p>
     <p><strong>Status and limits.</strong> A preENM tool. It counts records, not their effect
 on a model: a threshold that removes few records can still remove those
 at the edge of the niche, so check where the removed records lie (see
-<code><a href="record_fate.html">record_fate()</a></code>).</p>
+<code><a href="record_fate.html">record_fate()</a></code>). Whether the records a threshold removes carry
+information beyond their number: pass the records it keeps to
+<code><a href="bias_sensitivity.html">bias_sensitivity()</a></code> as a <code>custom</code> design, which compares it with random
+removal of the same number of records.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

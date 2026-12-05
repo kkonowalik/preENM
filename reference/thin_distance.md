@@ -73,6 +73,10 @@ general.
 to five times it), compared with other designs in
 [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md);
 `n_rep` and the spread among `replicates`.
+[`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md)
+also compares each distance with random removal of the same number of
+records: a thinning that does not beat it has removed records without
+adding information.
 
 ## References
 

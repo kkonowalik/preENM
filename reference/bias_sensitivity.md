@@ -26,6 +26,8 @@ bias_sensitivity(
   ref_n = 1e+05,
   total_bins = 1000,
   n_null = 10,
+  matched_control = TRUE,
+  custom = NULL,
   intact_limit = 0.95,
   env_thin_args = list(),
   coords = NULL,
@@ -89,7 +91,22 @@ bias_sensitivity(
 
 - n_null:
 
-  Random subsets per thinning design for the null.
+  Random subsets per thinning design for the null and the matched random
+  control.
+
+- matched_control:
+
+  Add, for every design, the uncorrected records reduced at random to
+  the same number (see Details).
+
+- custom:
+
+  Optional designs of your own: a named list, each element the records
+  kept, as a logical vector over `records` or row numbers of `records`
+  (e.g. `th$data$kept` of a
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md)
+  made from the same records, in the same order). Records without
+  coordinates or values are dropped from every design.
 
 - intact_limit:
 
@@ -116,9 +133,13 @@ bias_sensitivity(
 
 An object of class `bias_sensitivity`: `designs` (one row per thinning
 design and background: the measures above), `thinning` (one row per
-thinning design), `backgrounds` (one row per background), `effects` (how
-much each choice changes each measure), `records` (the kept records of
-each thinning design) and `settings`. See
+thinning design, each followed by its matched random control, whose
+`control_of` names the design), `backgrounds` (one row per background),
+`effects` (how much each choice changes each measure; designs only),
+`matched` (one row per design and measure: the design's value, the mean
+and SD of its random control, the difference and the verdict; `NULL`
+when `matched_control = FALSE`), `records` (the kept records of each
+thinning design) and `settings`. See
 [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md).
 
 ## Details
@@ -140,7 +161,8 @@ performance.
 - `null_coverage`: the same coverage for random subsets of the same size
   (`n_null` draws), and `coverage_gain` = `env_coverage` -
   `null_coverage`: does the thinning keep more of the environment than
-  losing the same number of records at random?
+  losing the same number of records at random? (The matched control
+  below extends this to every measure.)
 
 - `nn_km`, `clark_evans`: mean nearest-neighbour distance and its ratio
   to the expectation for random points in M (Clark-Evans ratio; below 1
@@ -160,6 +182,35 @@ performance.
 - `niche_intact`: `range_kept` and `niche_kept` both at least
   `intact_limit` (default 0.95; a preENM default, not from the
   literature).
+
+**Matched random control** (`matched_control = TRUE`, the default).
+Every design keeps a different number of records, so its apparent
+benefit is confounded with how many records it discarded: sample size
+has outweighed spatial bias in some virtual-species experiments, and
+thinning often did no better than removing the same number of records at
+random (Ten Caten & Dallas 2023). Beside each design, therefore, the
+uncorrected records are reduced at random to the number the design
+keeps, `n_null` times (the draws of `null_coverage`), and every measure
+is averaged over the draws. These rows are labelled
+`"<design> | random"` (`thin_method = "random"`, `control_of` = the
+design), and `matched` compares design and control measure by measure:
+the difference, the SD over the draws, and a verdict ("better", "no
+different", "worse") in the direction that serves a correction (more
+environment, more of the niche and of the layers' range, a higher
+Clark-Evans ratio, fewer truncated ends, a smaller gap; `shift` has no
+direction). A difference counts when it exceeds both a minimum (0.01 for
+shares, 0.02 for the Clark-Evans ratio, 0.5 truncated ends) and twice
+the SD of the draws: preENM defaults, not from the literature.
+
+The comparison that matters is the design against random removal at the
+same number of records, not the design against all records: the latter
+mixes what the design adds with what it loses by keeping fewer. A design
+that does not beat its own matched random control on any measure has
+removed records without adding information. Designs of your own (e.g.
+the records a filter keeps, or a thinning made elsewhere) can be added
+with `custom` and are compared in the same way. The control costs
+`n_null` evaluations of the record measures per distinct number of
+records kept (no model is fitted); `matched_control = FALSE` skips it.
 
 **Backgrounds** (each strategy and size, drawn with
 [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)):
@@ -229,8 +280,13 @@ bs
 #>   distance_10km, environment_x1. Cut the niche: distance_30km (range 98%,
 #>   bins 72%).
 #> - Removed no record: cell (the records are already one per cell).
-#> - Against random removal of the same number of records: more environment
-#>   kept by distance_10km, distance_30km, environment_x1.
+#> - Against random removal of the same number of records (3 draws each, shown
+#>   as '| random' rows): distance_10km keeps more of the environment of M,
+#>   keeps more of the records' niche and spreads the records more evenly;
+#>   distance_30km keeps more of the environment of M, keeps more of the
+#>   records' niche and spreads the records more evenly; environment_x1 keeps
+#>   more of the environment of M, keeps more of the records' niche and
+#>   spreads the records more evenly.
 #> - This describes the data, not model performance: no correction can be
 #>   recommended from first principles (no optimal filtering distance,
 #>   Lamboley & Fourcade 2024; thinning often no better than random removal,
@@ -238,19 +294,27 @@ bs
 #>   et al. 2021). Without independent test data, fit models with and without
 #>   correction and report both (Baker et al. 2024).
 #> 
-#> Thinning designs:
-#>        thinning   n env_coverage niche_kept coverage_gain clark_evans
-#>            none 300         0.49       1.00          0.00        0.95
-#>            cell 300         0.49       1.00          0.00        0.95
-#>   distance_10km 280         0.48       0.99          0.02        1.01
-#>   distance_30km 145         0.35       0.72          0.06        1.31
-#>  environment_x1 273         0.48       0.99          0.03        1.00
+#> Thinning designs (each followed by random removal of the same number of records):
+#>                 thinning   n env_coverage niche_kept coverage_gain clark_evans
+#>                     none 300         0.49       1.00          0.00        0.95
+#>                     cell 300         0.49       1.00          0.00        0.95
+#>            cell | random 300         0.49       1.00            NA        0.95
+#>            distance_10km 280         0.48       0.99          0.02        1.01
+#>   distance_10km | random 280         0.46       0.95            NA        0.94
+#>            distance_30km 145         0.35       0.72          0.06        1.31
+#>   distance_30km | random 145         0.29       0.59            NA        0.88
+#>           environment_x1 273         0.48       0.99          0.03        1.00
+#>  environment_x1 | random 273         0.45       0.93            NA        0.93
 #>  range_kept gap_max n_truncated shift niche_intact
 #>        1.00    0.09           0  0.00         TRUE
 #>        1.00    0.09           0  0.00         TRUE
+#>        1.00    0.09           0  0.00         TRUE
 #>        1.00    0.09           0  0.06         TRUE
+#>        0.99    0.09           0  0.06        FALSE
 #>        0.98    0.09           0  0.31        FALSE
+#>        0.95    0.10           0  0.35        FALSE
 #>        1.00    0.09           0  0.08         TRUE
+#>        0.99    0.09           0  0.08        FALSE
 #> 
 #> Backgrounds:
 #>     background bg_method bg_n bg_drawn bg_coverage bg_shift
@@ -264,9 +328,13 @@ bs
 #> range still spanned; gap_max, n_truncated as in niche_truncation(); shift =
 #> 1 - Schoener's D between kept and all records in environmental space;
 #> bg_shift = 1 - D between the background and a uniform one of the same size;
-#> overlap (in x$designs) = D between kept records and background. The limits
-#> (0.95 for an intact niche, 0.01 for a gain, 0.1 for a choice that barely
-#> matters) are preENM defaults, not from the literature.
+#> overlap (in x$designs) = D between kept records and background. '| random'
+#> rows: means over the random draws of the same size; a design beats them on
+#> a measure when the difference exceeds both a minimum (0.01 for shares, 0.02
+#> for clark_evans, 0.5 truncated ends) and twice the SD of the draws
+#> (x$matched). The limits (0.95 for an intact niche, 0.01 for a gain, 0.1 for
+#> a choice that barely matters, and those against random removal) are preENM
+#> defaults, not from the literature.
 #> 
 #> A preENM sensitivity analysis: how much the result depends on the thinning
 #> and background design. The others are listed in ?sensitivity_analyses.

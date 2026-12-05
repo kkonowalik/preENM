@@ -6,6 +6,9 @@ uncorrected design ringed: the designs side by side, as
 [`plot_m_area()`](https://kkonowalik.github.io/preENM/reference/plot_m_area.md)
 shows the scenarios of
 [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md).
+The matched random control of each design that removed records is drawn
+as a grey cross joined to it: the reference level that the design has to
+beat.
 
 ## Usage
 

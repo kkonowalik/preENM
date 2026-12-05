@@ -209,7 +209,8 @@ Data preparation:
 - [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md),
   [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md):
   how thinning and background choices change the data design (no model
-  is fitted).
+  is fitted), each design against random removal of the same number of
+  records.
 
 - [`download_neotoma()`](https://kkonowalik.github.io/preENM/reference/download_neotoma.md),
   [`neotoma_records()`](https://kkonowalik.github.io/preENM/reference/neotoma_records.md),

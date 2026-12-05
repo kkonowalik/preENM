@@ -62,6 +62,11 @@ effect on a model: a threshold that removes few records can still remove
 those at the edge of the niche, so check where the removed records lie
 (see
 [`record_fate()`](https://kkonowalik.github.io/preENM/reference/record_fate.md)).
+Whether the records a threshold removes carry information beyond their
+number: pass the records it keeps to
+[`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md)
+as a `custom` design, which compares it with random removal of the same
+number of records.
 
 ## References
 

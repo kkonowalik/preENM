@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,13 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.62.0" id="preenm-2620">preENM 2.62.0<a class="anchor" aria-label="anchor" href="#preenm-2620"></a></h2>
+<ul><li>
+<code>bias_sensitivity(matched_control = TRUE)</code>: beside every thinning design, the uncorrected records reduced at random to the same number (averaged over <code>n_null</code> draws), so that what a design adds can be told from the records it discards. The control rows are labelled <code>"&lt;design&gt; | random"</code> in <code>thinning</code> and <code>designs</code> (column <code>control_of</code>), the new <code>matched</code> table compares design and control measure by measure (difference, SD of the draws, verdict), the printout says what each design does better or worse than random removal and names the designs that removed records without adding information, and <code><a href="../reference/plot_bias_sensitivity.html">plot_bias_sensitivity()</a></code> draws the controls as grey crosses joined to their design. This implements the comparison of Ten Caten &amp; Dallas (2023), already cited, for every measure; until now only the environmental coverage had it (<code>null_coverage</code>).</li>
+<li>
+<code>bias_sensitivity(custom = )</code>: designs of your own (the records a filter or a thinning made elsewhere keeps), compared in the same way. <code><a href="../reference/filter_sensitivity.html">filter_sensitivity()</a></code>, <code><a href="../reference/thin_distance.html">thin_distance()</a></code> and <code><a href="../reference/thin_environment.html">thin_environment()</a></code> point to it.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.61.4" id="preenm-2614">preENM 2.61.4<a class="anchor" aria-label="anchor" href="#preenm-2614"></a></h2>
 <ul><li>

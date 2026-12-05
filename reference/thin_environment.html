@@ -15,7 +15,7 @@ truncating the niche environmentally or geographically:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.62.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -302,7 +302,9 @@ although the PCA gives it little weight.</p>
 gridded environmental space was proposed by Varela et al. (2014), and
 geographic filtering by Boria et al. (2014). Vary <code>radius_km</code> (the bin
 width), <code>pc_cumvar</code> or <code>axes = "raw"</code>, and compare the thinned sets with
-<code><a href="bias_sensitivity.html">bias_sensitivity()</a></code>.</p>
+<code><a href="bias_sensitivity.html">bias_sensitivity()</a></code>, which also sets each against random removal of the
+same number of records: a thinning that does not beat it has removed
+records without adding information.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

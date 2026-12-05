@@ -1,9 +1,18 @@
+# preENM 2.61.4
+
+* `truncation_remedy()` help: the external data that can supply absent
+  environments come from the donor and nested routes, not from extending M
+  (which adds background, not records); the preference for extension is
+  one of caution and convenience, not performance, and a wider extension
+  may cost little since performance saturates with domain size (Feng
+  2023).
+
 # preENM 2.61.3
 
 * `truncation_remedy()` help and article: the known-truth evidence for
   processing occurrences is mixed (Inman et al. 2021; Lamboley & Fourcade
   2024) and concerns environments already sampled; only external data
-  (extension, donors) can supply environments absent from the sample.
+  (donors, nested design) can supply environments absent from the sample.
 
 # preENM 2.61.2
 

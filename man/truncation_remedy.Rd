@@ -108,8 +108,10 @@ nowhere in \code{env} (e.g. only in a future climate), accept the
 truncation and state it. The main remedy is "donors" if any end
 needs them, else "extend", else "accept". Extension is preferred
 because it is conservative about what the species can reach: M grows
-only towards the missing conditions. It has not been shown to beat a
-sufficiently wide training domain: across 87 hummingbird species,
+only towards the missing conditions. This is an argument of caution
+and convenience, not of performance: extension may buy what a wide
+enough training domain would give anyway, and it has not been shown
+to beat one. Across 87 hummingbird species,
 performance rose with the size of the training domain and then
 saturated (generally with buffers below 200 km), and domains drawn
 from the area accessible to the species performed comparably to that
@@ -154,7 +156,7 @@ the best correction depends on the bias and can make predictions worse
 performance (Lamboley & Fourcade 2024). That evidence concerns how well
 the environments already sampled are represented; processing cannot
 supply environments absent from the sample. Adding external data, the
-extension and donor routes this function prepares, can, and it has
+donor and nested routes this function prepares, can, and it has
 direct simulation evidence under spatial truncation (Chevalier et al.
 2021). The second needs controls for extent
 and sample size that few studies include. The third is not established
@@ -172,7 +174,10 @@ regional records before relying on either.
 
 \strong{What to vary.} \code{tail} (the width of the missing band), \code{max_increase}
 and \code{max_gap_km}, which decide between extending M and using donors: the
-advice should hold across sensible values.
+advice should hold across sensible values. These limits are preENM
+defaults, not from the literature; since performance saturates with the
+size of the training domain (Feng 2023), a wider extension than the
+default may cost little.
 }
 \examples{
 \donttest{

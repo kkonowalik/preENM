@@ -189,8 +189,9 @@ beyond M and M itself, and proposes a remedy for each truncated end:
   extension towards it (at most three times M's area) samples every part
   of the band. The printout says how far and how much larger. Extension is
   preferred because it is conservative about what the species can reach,
-  not because it has been shown to beat a wide enough training domain:
-  across 87 hummingbird species, performance rose with the size of the
+  an argument of caution and convenience, not of performance: it has not
+  been shown to beat a wide enough training domain. Across 87 hummingbird
+  species, performance rose with the size of the
   training domain and then saturated, and the accessible area performed
   comparably to that saturation (Feng 2023, *Journal of Biogeography* 50,
   1955-1966).

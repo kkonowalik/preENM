@@ -40,11 +40,14 @@ Median of the selected models and the standard deviation between them
   models the median;
   [`plot_ensemble_pca()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_pca.md)
   shows the loadings, and the printout warns when the first component
-  explains less than half of the variance, so that there is hardly a
-  common trend), `"median"`, `"mean"` or `"weighted"` (weights
-  `1 - distance`, the compromise score of the evaluation, or your own
-  `weights`). Models on 0-100 or 0-1000 are brought to 0-1 first (see
-  [Prediction
+  explains less than `pc_warn` (default half) of the variance, so that
+  there is hardly a common trend: a reason to compare the methods, not
+  to drop PCAm, since the models on a consensus axis of 29.9% still
+  projected the range shifts of 116 British birds significantly better;
+  Araujo et al. 2005, *Global Ecology and Biogeography* 14, 529-538),
+  `"median"`, `"mean"` or `"weighted"` (weights `1 - distance`, the
+  compromise score of the evaluation, or your own `weights`). Models on
+  0-100 or 0-1000 are brought to 0-1 first (see [Prediction
   scales](https://kkonowalik.github.io/preENM/articles/evaluation.html#prediction-scales-0-1-0-100-0-1000)).
 - **Why weighting is not the default:** weights based on the evaluation
   reward predicting the data the models were evaluated on, which is not
@@ -52,13 +55,27 @@ Median of the selected models and the standard deviation between them
   continents, consensus models weighted by AUC were worse than the
   median of the models closest to their common trend, and the mean was
   pulled by models with extreme predictions (Zhu et al. 2021,
-  *Ecological Modelling* 448, 109502). Zhu et al. recommend PCAm.
+  *Ecological Modelling* 448, 109502). Zhu et al. recommend PCAm. The
+  support depends on the study: with eight algorithms and 28 threatened
+  plants, the unweighted mean and the weighted average were
+  significantly more robust than the median of the PCA-selected models
+  by AUC (Marmion et al. 2009, *Diversity and Distributions* 15, 59-69).
+  No study shows PCAm closer to the true suitability than the mean or
+  median, or says when to prefer them: compare the methods on your
+  models with
+  [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md)
+  (below).
 - **Disagreement:** the standard deviation (`sd`) and coefficient of
   variation (`cv`) of the predictions of the models used, per cell. The
   printout says how much the models disagree, on how much of the area
   the SD exceeds 0.1 and 0.2 (preENM defaults for predictions on the 0-1
   scale), at which level of the ensemble prediction the disagreement is
-  highest, and which model departs most from the ensemble.
+  highest, and which model departs most from the ensemble. It is
+  variation among the predictions supplied, so it may not reveal a bias
+  that all models share (the same records, predictors or similar
+  algorithms), the case in which combining does not repair their error;
+  no published study relates the spread in a cell to the error of the
+  prediction there.
 - **Large rasters:** terra combines the layers block by block from disk;
   above 10 million cells every intermediate layer goes to a temporary
   file, and the block size follows
@@ -116,13 +133,13 @@ Share of the background mapped as suitable under each rule
 
 | Rule | Threshold |
 |----|----|
-| `maxSSS`, `maxTSS` | maximum of sensitivity + specificity (the same criterion under two names; Liu et al. 2013 recommend it for presence-background data) |
+| `maxSSS`, `maxTSS` | maximum of sensitivity + specificity (the same criterion under two names; Liu et al. 2013 recommend it for presence-background data; almost unaffected by the ratio of presences to random points, Liu et al. 2016, *Ecology and Evolution* 6, 337-348) |
 | `equal_ss` | sensitivity equal to specificity (DSS) |
 | `maxMCC`, `maxF` | maximum of Matthews’ correlation coefficient or of the F-measure; they penalise overprediction and give smaller ranges (in 1671 European plants the median range under maxTSS was 3.6 and 9.2 times that under MCC and F; Hellegers et al. 2025); need true or pseudo-absences |
-| `prevalence` | predicted prevalence equal to the observed one, or to a `prevalence` you give |
+| `prevalence` | predicted prevalence equal to the observed one, or to a `prevalence` you give; prevalence estimated from a threshold was almost always biased (Liu et al. 2016), so the share mapped as suitable is not the share occupied |
 | `fixed_sens` | keeps at least `sensitivity` of the presences (default 0.95) |
 | `p10` | 10th percentile of the presence predictions (about a fixed sensitivity of 0.90) |
-| `mutation_point` | the break of Boyce’s predicted-to-expected curve (100 classes) found by threshold regression (BTQR, Yu et al. 2024); needs no absences, usually strict |
+| `mutation_point` | the break of Boyce’s predicted-to-expected curve (100 classes) found by threshold regression (BTQR, Yu et al. 2024); needs no absences, usually strict; evaluated so far only by its developers |
 
 The printout says how many times larger the area of the most inclusive
 rule is than that of the least inclusive one.
@@ -174,9 +191,28 @@ AOO under each threshold rule, present and future
   area, number and sizes of patches, largest patch index, edge density,
   distance to the nearest other patch and, for continuous input, mean
   suitability per patch.
+- **What the area is**: the thresholded suitable area, under each rule.
+  It is neither the expected occupied area (cell area times occupancy
+  probability, summed; it needs calibrated probabilities that the
+  relative suitability of a presence-only model does not give) nor an
+  integrated suitability index (cell area times suitability). Which one
+  an application needs is a question of fitness for purpose
+  (Guillera-Arroita et al. 2015, *Global Ecology and Biogeography* 24,
+  276-292). EOO is none of them: it describes the envelope of the range,
+  not an occupied area.
 - **Threshold sensitivity**: AOO and EOO under different rules can cross
   a Red List threshold, so the printout says when the threshold met
-  depends on the rule rather than on the species. Report the range.
+  depends on the rule rather than on the species. Report the range. It
+  measures sensitivity to the rule, not distance from the truth: against
+  a known AOO simulated for five Patagonian raptors, the AOO of Maxent
+  presence-background models correlated with the truth at r = 0.09 under
+  every threshold, that of integrated SDMs with a model of detection and
+  sampling at r = 0.78 (McCabe et al. 2026, *Diversity and
+  Distributions* 32, e70271). An accurate AOO needs an observation
+  model, not a better threshold rule. In 148 Swiss plants, SDM range
+  sizes mostly failed to register simulated extinctions of 10-50% of the
+  occurrences, and often grew (Breiner et al. 2017, *Diversity and
+  Distributions* 23, 484-495).
 - **Occupied patches** (`occupied = TRUE`): only patches containing a
   record, since the predicted suitable area is larger than the occupied
   area.
@@ -185,7 +221,15 @@ AOO under each threshold rule, present and future
   and land-use change, models foresaw fewer than a third of the observed
   extirpations, missed many colonisations and predicted extirpations
   that had not happened where change was largest (Auffret et al. 2024,
-  *Diversity and Distributions* 30, e13834).
+  *Diversity and Distributions* 30, e13834). Read the proportional
+  change: for 354 bird species back-cast to 1981, a common threshold and
+  the default logistic output overstated the effect of past climate
+  change on range size and could misplace where ranges expand or
+  contract most, which proportional change avoided (Smith & Levine 2025,
+  *Methods in Ecology and Evolution* 16, 854-865). Each change is
+  computed within one rule: the smallest area under one rule against the
+  largest under another is a contrast between methods, not an
+  uncertainty interval.
 - A threshold met is not a listing: criterion B also needs two of the
   conditions (a) to (c), and an assessment needs evidence on threats
   that a model cannot give (IUCN 2012). For millions of cells, aggregate

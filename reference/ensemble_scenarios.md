@@ -144,6 +144,11 @@ ecological niche models in ensemble forecasting. *Ecological Modelling*
 448, 109502.
 [doi:10.1016/j.ecolmodel.2021.109502](https://doi.org/10.1016/j.ecolmodel.2021.109502)
 
+Marmion, M., Parviainen, M., Luoto, M., Heikkinen, R.K., Thuiller, W.
+(2009) Evaluation of consensus methods in predictive species
+distribution modelling. *Diversity and Distributions* 15, 59-69.
+[doi:10.1111/j.1472-4642.2008.00491.x](https://doi.org/10.1111/j.1472-4642.2008.00491.x)
+
 ## See also
 
 [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),

@@ -25,7 +25,7 @@ area mapped as suitable)."><meta property="og:image" content="https://kkonowalik
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.60.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -156,7 +156,9 @@ and <code>suitable_share</code>.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Rules (<code>rules</code>):</p><ul><li><p><code>maxSSS</code>: maximum of sensitivity + specificity (Liu et al. 2013,
-recommended for presence-background data).</p></li>
+recommended for presence-background data). Its threshold is almost
+unaffected by the ratio of presences to random points (Liu et al.
+2016).</p></li>
 <li><p><code>maxTSS</code>: maximum of TSS = sensitivity + specificity - 1. It is the
 same criterion as <code>maxSSS</code> and gives the same threshold; both are
 reported because both names are in use.</p></li>
@@ -179,7 +181,11 @@ there are; use them with true or pseudo-absences.</p></li>
 (Liu et al. 2005); meaningful with true absences. With a given
 <code>prevalence</code> (e.g. an estimate of the share of the area the species
 occupies), the threshold at which that share of the absence/background
-points is predicted suitable.</p></li>
+points is predicted suitable. Prevalence estimated from a threshold
+was almost always biased, and the bias was very large for some
+algorithms (Liu et al. 2016): do not read <code>suitable_share</code>, under any
+rule, as an estimate of the share of the area the species occupies,
+and do not feed it back as <code>prevalence</code>.</p></li>
 <li><p><code>fixed_sens</code>: the highest threshold that keeps the sensitivity at
 least at <code>sensitivity</code> (default 0.95): the presence prediction at that
 rank. The default differs from 0.90 because that is <code>p10</code>.</p></li>
@@ -201,13 +207,16 @@ percentiles (10% trimming), and the one with the smallest residual sum
 of squares is the threshold. It needs no absences: the background
 stands for the study area. Yu et al. relate it, through source-sink
 theory, to the transition to high-quality habitat, so it is usually
-strict.</p></li>
+strict. It has so far been evaluated only by its developers; we know
+of no independent assessment.</p></li>
 </ul><p>Sensitivity and specificity are computed with <code>prediction &gt;= threshold</code>
 as suitable. Ties among candidate thresholds are resolved towards the
 lowest threshold reaching the optimum.</p>
 <p><strong>Limits.</strong> With background points, specificity and TSS count unrecorded
 presences as errors, and the predicted-suitable share equals the mapped
-area only when the background represents the area evenly.</p>
+area only when the background represents the area evenly. It is the
+share mapped as suitable, not the share occupied (see the <code>prevalence</code>
+rule).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -226,6 +235,9 @@ thresholds of occurrence in the prediction of species distributions.
 <p>Liu, C., White, M., Newell, G. (2013) Selecting thresholds for the
 prediction of species occurrence with presence-only data. <em>Journal of
 Biogeography</em> 40, 778-789.</p>
+<p>Liu, C., Newell, G., White, M. (2016) On the selection of thresholds
+for predicting species occurrence with presence-only data. <em>Ecology and
+Evolution</em> 6, 337-348. <a href="https://doi.org/10.1002/ece3.1878" class="external-link">doi:10.1002/ece3.1878</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -229,6 +229,9 @@ rm
 #> - GLM: suitable area 261 495 km2 (p10) to 303 262 km2 (maxSSS); EOO 297 142
 #>   km2 (p10) to 325 999 km2 (maxSSS); AOO 259 812 km2 (p10) to 298 840 km2
 #>   (maxSSS); 134 locations (p10) to 145 locations (maxSSS); 4 to 11 patches.
+#> - The spread over the rules shows how much the metrics depend on the rule,
+#>   not how close they are to the true range: with presence-only models the
+#>   AOO can be far from the truth under every rule (McCabe et al. 2026).
 #> - EOO and AOO are computed from the whole predicted suitable area, which is
 #>   larger than the occupied area; occupied = TRUE keeps only patches with
 #>   records, closer to IUCN practice.

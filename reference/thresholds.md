@@ -72,7 +72,9 @@ A data.frame of class `enm_thresholds` with `model` (if several),
 Rules (`rules`):
 
 - `maxSSS`: maximum of sensitivity + specificity (Liu et al. 2013,
-  recommended for presence-background data).
+  recommended for presence-background data). Its threshold is almost
+  unaffected by the ratio of presences to random points (Liu et al.
+  2016).
 
 - `maxTSS`: maximum of TSS = sensitivity + specificity - 1. It is the
   same criterion as `maxSSS` and gives the same threshold; both are
@@ -101,7 +103,11 @@ Rules (`rules`):
   (Liu et al. 2005); meaningful with true absences. With a given
   `prevalence` (e.g. an estimate of the share of the area the species
   occupies), the threshold at which that share of the absence/background
-  points is predicted suitable.
+  points is predicted suitable. Prevalence estimated from a threshold
+  was almost always biased, and the bias was very large for some
+  algorithms (Liu et al. 2016): do not read `suitable_share`, under any
+  rule, as an estimate of the share of the area the species occupies,
+  and do not feed it back as `prevalence`.
 
 - `fixed_sens`: the highest threshold that keeps the sensitivity at
   least at `sensitivity` (default 0.95): the presence prediction at that
@@ -126,7 +132,9 @@ Rules (`rules`):
   trimming), and the one with the smallest residual sum of squares is
   the threshold. It needs no absences: the background stands for the
   study area. Yu et al. relate it, through source-sink theory, to the
-  transition to high-quality habitat, so it is usually strict.
+  transition to high-quality habitat, so it is usually strict. It has so
+  far been evaluated only by its developers; we know of no independent
+  assessment.
 
 Sensitivity and specificity are computed with `prediction >= threshold`
 as suitable. Ties among candidate thresholds are resolved towards the
@@ -134,7 +142,9 @@ lowest threshold reaching the optimum.
 
 **Limits.** With background points, specificity and TSS count unrecorded
 presences as errors, and the predicted-suitable share equals the mapped
-area only when the background represents the area evenly.
+area only when the background represents the area evenly. It is the
+share mapped as suitable, not the share occupied (see the `prevalence`
+rule).
 
 ## References
 
@@ -157,6 +167,11 @@ thresholds of occurrence in the prediction of species distributions.
 Liu, C., White, M., Newell, G. (2013) Selecting thresholds for the
 prediction of species occurrence with presence-only data. *Journal of
 Biogeography* 40, 778-789.
+
+Liu, C., Newell, G., White, M. (2016) On the selection of thresholds for
+predicting species occurrence with presence-only data. *Ecology and
+Evolution* 6, 337-348.
+[doi:10.1002/ece3.1878](https://doi.org/10.1002/ece3.1878)
 
 ## See also
 

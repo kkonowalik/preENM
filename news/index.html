@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.60.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,25 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.61.1" id="preenm-2611">preENM 2.61.1<a class="anchor" aria-label="anchor" href="#preenm-2611"></a></h2>
+<ul><li>
+<code><a href="../reference/range_metrics.html">range_metrics()</a></code>: the spread of the metrics over threshold rules measures sensitivity to the rule, not distance from the truth. Against a known AOO simulated for five Patagonian raptors, Maxent presence-background AOO correlated with the truth at r = 0.09 under every threshold, integrated SDMs at r = 0.78 (McCabe et al. 2026): the remedy is the observation model, not the threshold. In 148 Swiss plants SDM range sizes mostly did not register simulated extinctions of 10-50% of the occurrences, and often grew (Breiner et al. 2017). The printout says so when there are several rules.</li>
+<li>
+<code><a href="../reference/range_metrics.html">range_metrics()</a></code> help and article: the thresholded suitable area that it computes is set apart from the expected occupied area (which needs calibrated occupancy probabilities) and from an integrated suitability index, after Guillera-Arroita et al. (2015); EOO is the envelope of the range, not an occupied area.</li>
+<li>Projected change: read the proportional change. Thresholds and the default logistic output overstated past range-size change of 354 birds and could misplace where ranges expand or contract most (Smith &amp; Levine 2025). The printout adds that each change is computed within one rule, and that the smallest area under one rule against the largest under another is a contrast between methods, not an uncertainty interval.</li>
+<li>
+<code><a href="../reference/thresholds.html">thresholds()</a></code>: maxSSS is almost unaffected by the ratio of presences to random points, but prevalence estimated from a threshold was almost always biased (Liu et al. 2016), so <code>suitable_share</code> is not the share occupied; <code>mutation_point</code> has been evaluated only by its developers.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.61.0" id="preenm-2610">preENM 2.61.0<a class="anchor" aria-label="anchor" href="#preenm-2610"></a></h2>
+<ul><li>
+<code><a href="../reference/ensemble_models.html">ensemble_models()</a></code> help: PCAm is presented as a choice oriented to the consensus of the models, with support that depends on the study. Marmion et al. (2009) found the unweighted mean and the weighted average significantly more robust than the median of the PCA-selected models, against Zhu et al. (2021); no study shows PCAm closer to the true suitability than the mean or median. Compare them with <code><a href="../reference/ensemble_scenarios.html">ensemble_scenarios()</a></code>.</li>
+<li>
+<code>ensemble_models(pc_warn = 0.5)</code> and <code>print(x, pc_warn = )</code>: the share of variance of the consensus axis below which the printout warns, until now fixed at 50%. A weak axis is now described, in the help and in the printout, as a reason to compare the methods, not to drop PCAm: in Araujo et al. (2005) the models on a consensus axis of 29.9% still projected the range shifts of 116 British birds significantly better. No automatic switch, since no rule based on the first axis has been validated; a strong axis can coexist with an error the models share.</li>
+<li>Thuiller (2004) cited with the right pages (2220-2227) and its DOI.</li>
+<li>The disagreement layers may not reveal a bias that all models share, and no published study relates the spread in a cell to the error there; the help and the article say so.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.60.0" id="preenm-2600">preENM 2.60.0<a class="anchor" aria-label="anchor" href="#preenm-2600"></a></h2>
 <ul><li>New <code><a href="../reference/weight_sensitivity.html">weight_sensitivity()</a></code> and <code><a href="../reference/plot_weight_sensitivity.html">plot_weight_sensitivity()</a></code>: how much the smooth seasonal indices, their departures and the PET analogues depend on the weights that define “wet”, “dry”, “warm” and “cold”. In a sample of cells, the linear weights of <code><a href="../reference/climate_indices.html">climate_indices()</a></code> are compared with the rank of the month, weights rising steeply towards the extreme month (inverse), only the months above or below the mean (threshold), or a weight function of your own; per index and region it gives the rank correlation with the linear weights, the median change, and a grade (robust, moderately robust, sensitive; preENM defaults, not from the literature). The printout notes when an absolute form looks robust only because the annual mean dominates. Listed in <code><a href="../reference/sensitivity_analyses.html">?sensitivity_analyses</a></code>.</li>

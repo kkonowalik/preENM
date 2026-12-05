@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.60.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,8 +134,12 @@ out (<code>use = "all"</code> keeps them all).</li>
 trend, the first principal component of the standardised predictions;
 with fewer than three models the median;
 <code><a href="../reference/plot_ensemble_pca.html">plot_ensemble_pca()</a></code> shows the loadings, and the printout
-warns when the first component explains less than half of the variance,
-so that there is hardly a common trend), <code>"median"</code>,
+warns when the first component explains less than <code>pc_warn</code>
+(default half) of the variance, so that there is hardly a common trend:
+a reason to compare the methods, not to drop PCAm, since the models on a
+consensus axis of 29.9% still projected the range shifts of 116 British
+birds significantly better; Araujo et al. 2005, <em>Global Ecology and
+Biogeography</em> 14, 529-538), <code>"median"</code>,
 <code>"mean"</code> or <code>"weighted"</code> (weights
 <code>1 - distance</code>, the compromise score of the evaluation, or
 your own <code>weights</code>). Models on 0-100 or 0-1000 are brought to
@@ -148,8 +152,14 @@ which is not the same as predicting new areas or periods. In transfers
 across continents, consensus models weighted by AUC were worse than the
 median of the models closest to their common trend, and the mean was
 pulled by models with extreme predictions (Zhu et al. 2021,
-<em>Ecological Modelling</em> 448, 109502). Zhu et al. recommend
-PCAm.</li>
+<em>Ecological Modelling</em> 448, 109502). Zhu et al. recommend PCAm.
+The support depends on the study: with eight algorithms and 28
+threatened plants, the unweighted mean and the weighted average were
+significantly more robust than the median of the PCA-selected models by
+AUC (Marmion et al. 2009, <em>Diversity and Distributions</em> 15,
+59-69). No study shows PCAm closer to the true suitability than the mean
+or median, or says when to prefer them: compare the methods on your
+models with <code><a href="../reference/ensemble_scenarios.html">ensemble_scenarios()</a></code> (below).</li>
 <li>
 <strong>Disagreement:</strong> the standard deviation
 (<code>sd</code>) and coefficient of variation (<code>cv</code>) of the
@@ -157,7 +167,11 @@ predictions of the models used, per cell. The printout says how much the
 models disagree, on how much of the area the SD exceeds 0.1 and 0.2
 (preENM defaults for predictions on the 0-1 scale), at which level of
 the ensemble prediction the disagreement is highest, and which model
-departs most from the ensemble.</li>
+departs most from the ensemble. It is variation among the predictions
+supplied, so it may not reveal a bias that all models share (the same
+records, predictors or similar algorithms), the case in which combining
+does not repair their error; no published study relates the spread in a
+cell to the error of the prediction there.</li>
 <li>
 <strong>Large rasters:</strong> terra combines the layers block by
 block from disk; above 10 million cells every intermediate layer goes to
@@ -222,7 +236,9 @@ each rule</div>
 <code>maxSSS</code>, <code>maxTSS</code>
 </td>
 <td>maximum of sensitivity + specificity (the same criterion under two
-names; Liu et al. 2013 recommend it for presence-background data)</td>
+names; Liu et al. 2013 recommend it for presence-background data; almost
+unaffected by the ratio of presences to random points, Liu et al. 2016,
+<em>Ecology and Evolution</em> 6, 337-348)</td>
 </tr>
 <tr class="even">
 <td><code>equal_ss</code></td>
@@ -240,7 +256,9 @@ MCC and F; Hellegers et al. 2025); need true or pseudo-absences</td>
 <tr class="even">
 <td><code>prevalence</code></td>
 <td>predicted prevalence equal to the observed one, or to a
-<code>prevalence</code> you give</td>
+<code>prevalence</code> you give; prevalence estimated from a threshold
+was almost always biased (Liu et al. 2016), so the share mapped as
+suitable is not the share occupied</td>
 </tr>
 <tr class="odd">
 <td><code>fixed_sens</code></td>
@@ -256,7 +274,7 @@ sensitivity of 0.90)</td>
 <td><code>mutation_point</code></td>
 <td>the break of Boyce’s predicted-to-expected curve (100 classes) found
 by threshold regression (BTQR, Yu et al. 2024); needs no absences,
-usually strict</td>
+usually strict; evaluated so far only by its developers</td>
 </tr>
 </tbody>
 </table>
@@ -312,10 +330,29 @@ total suitable area, number and sizes of patches, largest patch index,
 edge density, distance to the nearest other patch and, for continuous
 input, mean suitability per patch.</li>
 <li>
+<strong>What the area is</strong>: the thresholded suitable area,
+under each rule. It is neither the expected occupied area (cell area
+times occupancy probability, summed; it needs calibrated probabilities
+that the relative suitability of a presence-only model does not give)
+nor an integrated suitability index (cell area times suitability). Which
+one an application needs is a question of fitness for purpose
+(Guillera-Arroita et al. 2015, <em>Global Ecology and Biogeography</em>
+24, 276-292). EOO is none of them: it describes the envelope of the
+range, not an occupied area.</li>
+<li>
 <strong>Threshold sensitivity</strong>: AOO and EOO under different
 rules can cross a Red List threshold, so the printout says when the
 threshold met depends on the rule rather than on the species. Report the
-range.</li>
+range. It measures sensitivity to the rule, not distance from the truth:
+against a known AOO simulated for five Patagonian raptors, the AOO of
+Maxent presence-background models correlated with the truth at r = 0.09
+under every threshold, that of integrated SDMs with a model of detection
+and sampling at r = 0.78 (McCabe et al. 2026, <em>Diversity and
+Distributions</em> 32, e70271). An accurate AOO needs an observation
+model, not a better threshold rule. In 148 Swiss plants, SDM range sizes
+mostly failed to register simulated extinctions of 10-50% of the
+occurrences, and often grew (Breiner et al. 2017, <em>Diversity and
+Distributions</em> 23, 484-495).</li>
 <li>
 <strong>Occupied patches</strong> (<code>occupied = TRUE</code>):
 only patches containing a record, since the predicted suitable area is
@@ -326,7 +363,15 @@ rule. Projected changes are uncertain in both directions: over a century
 of climate and land-use change, models foresaw fewer than a third of the
 observed extirpations, missed many colonisations and predicted
 extirpations that had not happened where change was largest (Auffret et
-al. 2024, <em>Diversity and Distributions</em> 30, e13834).</li>
+al. 2024, <em>Diversity and Distributions</em> 30, e13834). Read the
+proportional change: for 354 bird species back-cast to 1981, a common
+threshold and the default logistic output overstated the effect of past
+climate change on range size and could misplace where ranges expand or
+contract most, which proportional change avoided (Smith &amp; Levine
+2025, <em>Methods in Ecology and Evolution</em> 16, 854-865). Each
+change is computed within one rule: the smallest area under one rule
+against the largest under another is a contrast between methods, not an
+uncertainty interval.</li>
 <li>A threshold met is not a listing: criterion B also needs two of the
 conditions (a) to (c), and an assessment needs evidence on threats that
 a model cannot give (IUCN 2012). For millions of cells, aggregate the

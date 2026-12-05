@@ -1,5 +1,59 @@
 # Changelog
 
+## preENM 2.61.1
+
+- [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md):
+  the spread of the metrics over threshold rules measures sensitivity to
+  the rule, not distance from the truth. Against a known AOO simulated
+  for five Patagonian raptors, Maxent presence-background AOO correlated
+  with the truth at r = 0.09 under every threshold, integrated SDMs at r
+  = 0.78 (McCabe et al. 2026): the remedy is the observation model, not
+  the threshold. In 148 Swiss plants SDM range sizes mostly did not
+  register simulated extinctions of 10-50% of the occurrences, and often
+  grew (Breiner et al. 2017). The printout says so when there are
+  several rules.
+- [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md)
+  help and article: the thresholded suitable area that it computes is
+  set apart from the expected occupied area (which needs calibrated
+  occupancy probabilities) and from an integrated suitability index,
+  after Guillera-Arroita et al. (2015); EOO is the envelope of the
+  range, not an occupied area.
+- Projected change: read the proportional change. Thresholds and the
+  default logistic output overstated past range-size change of 354 birds
+  and could misplace where ranges expand or contract most (Smith &
+  Levine 2025). The printout adds that each change is computed within
+  one rule, and that the smallest area under one rule against the
+  largest under another is a contrast between methods, not an
+  uncertainty interval.
+- [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md):
+  maxSSS is almost unaffected by the ratio of presences to random
+  points, but prevalence estimated from a threshold was almost always
+  biased (Liu et al. 2016), so `suitable_share` is not the share
+  occupied; `mutation_point` has been evaluated only by its developers.
+
+## preENM 2.61.0
+
+- [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  help: PCAm is presented as a choice oriented to the consensus of the
+  models, with support that depends on the study. Marmion et al. (2009)
+  found the unweighted mean and the weighted average significantly more
+  robust than the median of the PCA-selected models, against Zhu et
+  al. (2021); no study shows PCAm closer to the true suitability than
+  the mean or median. Compare them with
+  [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md).
+- `ensemble_models(pc_warn = 0.5)` and `print(x, pc_warn = )`: the share
+  of variance of the consensus axis below which the printout warns,
+  until now fixed at 50%. A weak axis is now described, in the help and
+  in the printout, as a reason to compare the methods, not to drop PCAm:
+  in Araujo et al. (2005) the models on a consensus axis of 29.9% still
+  projected the range shifts of 116 British birds significantly better.
+  No automatic switch, since no rule based on the first axis has been
+  validated; a strong axis can coexist with an error the models share.
+- Thuiller (2004) cited with the right pages (2220-2227) and its DOI.
+- The disagreement layers may not reveal a bias that all models share,
+  and no published study relates the spread in a cell to the error
+  there; the help and the article say so.
+
 ## preENM 2.60.0
 
 - New

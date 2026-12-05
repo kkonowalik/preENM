@@ -38,7 +38,7 @@ A ggplot object.
 ## References
 
 Thuiller, W. (2004) Patterns and uncertainties of species' range shifts
-under climate change. *Global Change Biology* 10, 2020-2027.
+under climate change. *Global Change Biology* 10, 2220-2227.
 [doi:10.1111/j.1365-2486.2004.00859.x](https://doi.org/10.1111/j.1365-2486.2004.00859.x)
 
 ## See also

@@ -271,3 +271,96 @@ test_that("accessibility_effort decays with distance to the sources", {
   expect_equal(el$value, max(terra::values(acc2$layer), na.rm = TRUE))
   expect_error(accessibility_effort(r), "Give")
 })
+
+test_that("record_ignorance: component maps add up to the ignorance", {
+  set.seed(1)
+  rec <- data.frame(lon = runif(600, 10, 12), lat = runif(600, 50, 51),
+                    species = sample(paste0("sp", 1:30), 600, TRUE),
+                    year = sample(1950:2020, 600, TRUE),
+                    rel = sample(c(1, 0.9, 0.75), 600, TRUE))
+  rec <- rec[rec$lon < 11.5, ]
+  grid <- terra::rast(xmin = 10, xmax = 12, ymin = 50, ymax = 51,
+                      resolution = 0.1, crs = "EPSG:4326")
+  ig <- record_ignorance(rec, grid, species = "sp1", min_records = 5,
+                         radius_km = 20, reliability = "rel")
+  cm <- ig$components
+  expect_equal(names(cm), c("completeness", "age", "reliability",
+                            "limiting", "source"))
+  s <- ig$settings$scale
+  back <- 1 - (sum(cm[[c("completeness", "age", "reliability")]]) -
+                 s[["lo"]]) / s[["span"]]
+  v <- terra::values(ig$raster$ignorance)[, 1]
+  b <- terra::values(back)[, 1]
+  ok <- !is.na(b)
+  expect_equal(b[ok], v[ok], tolerance = 1e-10)
+  # cells without components lie beyond the radius: ignorance 1
+  src <- terra::values(cm$source)[, 1]
+  expect_true(all(v[!ok] == 1))
+  expect_true(all(src[!ok] == 4))
+  expect_true(all(src[ok] %in% 1:3))
+  # the limiting layer is the smallest component
+  m <- terra::values(cm[[1:3]])
+  lim <- terra::values(cm$limiting)[, 1]
+  expect_equal(lim[ok], apply(m[ok, ], 1, which.min))
+  out <- gsub("\\s+", " ", paste(capture.output(print(ig)), collapse = " "))
+  expect_match(out, "the weakest component is", fixed = TRUE)
+  expect_match(out, "x$components", fixed = TRUE)
+  p <- plot_ignorance(ig, "components")
+  expect_type(p, "list")
+  expect_s3_class(p$limiting, "ggplot")
+  expect_error(plot_ignorance(ignorance_map(terra::init(grid, 1)),
+                              "components"), "record_ignorance")
+})
+
+test_that("record_ignorance: no decay with an infinite half-life", {
+  set.seed(2)
+  rec <- data.frame(lon = runif(300, 0, 3), lat = runif(300, 0, 1),
+                    species = sample(letters[1:12], 300, TRUE),
+                    year = sample(1900:2020, 300, TRUE))
+  grid <- terra::rast(xmin = 0, xmax = 3, ymin = 0, ymax = 1,
+                      resolution = 0.5, crs = "EPSG:4326")
+  a <- record_ignorance(rec, grid, min_records = 5, uncertainty = FALSE,
+                        half_life = Inf, radius_km = 100)
+  b <- record_ignorance(rec, grid, min_records = 5, uncertainty = FALSE,
+                        year = FALSE, radius_km = 100)
+  expect_true(all(a$records$age == 1))
+  expect_equal(terra::values(a$raster), terra::values(b$raster))
+  # a finite half-life changes the map
+  d <- record_ignorance(rec, grid, min_records = 5, uncertainty = FALSE,
+                        half_life = 20, radius_km = 100)
+  expect_false(isTRUE(all.equal(terra::values(d$raster),
+                                terra::values(b$raster))))
+  expect_error(record_ignorance(rec, grid, half_life = -1), "positive")
+})
+
+test_that("record_ignorance: a less reliable only record raises ignorance", {
+  grid <- terra::rast(xmin = 0, xmax = 3, ymin = 0, ymax = 1,
+                      resolution = 1, crs = "EPSG:4326")
+  # cell 1: 10 records of 5 species; cell 2: 10 old records; cell 3: one
+  # recent record, the only one in its cell
+  rec <- rbind(
+    data.frame(lon = 0.5, lat = 0.5, species = c("a", "a", "b", "b", "c",
+                                                 "c", "c", "d", "e", "a"),
+               year = 2000),
+    data.frame(lon = 1.5, lat = 0.5, species = "f", year = 1900),
+    data.frame(lon = 2.5, lat = 0.5, species = "g", year = 2020))
+  rec$rel <- 1
+  base <- record_ignorance(rec, grid, min_records = 5, uncertainty = FALSE,
+                           reliability = "rel", radius_km = 10)
+  rec$rel[nrow(rec)] <- 0.3
+  low <- record_ignorance(rec, grid, min_records = 5, uncertainty = FALSE,
+                          reliability = "rel", radius_km = 10)
+  v0 <- terra::values(base$raster$ignorance)[, 1]
+  v1 <- terra::values(low$raster$ignorance)[, 1]
+  expect_lt(v0[3], 1)
+  expect_gt(v1[3], v0[3])
+  # its reliability map shows why
+  expect_equal(unname(terra::values(low$components$reliability)[3, 1]), 0.3)
+})
+
+test_that("ignorance_map from effort counts is unchanged", {
+  e <- terra::rast(nrows = 2, ncols = 2, vals = c(0, 1, 9, 99))
+  ig <- ignorance_map(e, half = 1)
+  expect_equal(terra::values(ig$raster)[, 1], 1 / (c(0, 1, 9, 99) + 1))
+  expect_null(ig$components)
+})

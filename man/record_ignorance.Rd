@@ -80,7 +80,10 @@ with a warning.}
 }
 \value{
 An \code{ignorance_map} (see \code{\link[=ignorance_map]{ignorance_map()}}); \code{settings} lists the
-components used, and \code{records} the quality of each record.
+components used and their \code{scale}, \code{records} the quality of each
+record, and \code{components} a \link[terra:SpatRaster-class]{terra::SpatRaster} with one layer per
+component, \code{limiting} (the weakest component per cell) and \code{source}
+(see Details).
 }
 \description{
 Builds a map of biogeographical ignorance from the records themselves
@@ -131,6 +134,29 @@ environmental distances, each rescaled to 0-1, combined as
 environments inform an empty cell more. As in Tessarolo et al., when a
 focal \code{species} is given, the cells with its records carry half of the
 weight.
+
+\strong{Which component drives ignorance where.} \code{components} holds a map of
+each component (0-1, 1 = best): in a cell with records, the components
+of the record(s) that set its value; in an empty cell, the components
+interpolated with the same weights as the ignorance. They therefore add
+up to the ignorance exactly: \verb{ignorance = 1 - (sum of components - lo) / span}, with \code{lo} and \code{span} in \code{settings$scale} (cells beyond
+\code{radius_km} have ignorance 1 and no components). The layer \code{limiting}
+names the component with the lowest value in each cell, and \code{source}
+says whether the value comes from records of the species, records of
+the group, interpolation, or nothing within \code{radius_km}. See
+\code{plot_ignorance(x, "components")}.
+
+Each component can be left out: \code{year = FALSE}, \code{uncertainty = FALSE}
+and no \code{reliability}. A \code{half_life} of \code{Inf} gives every record the same
+age weight, the same map as \code{year = FALSE}. Completeness is always used.
+
+\strong{Limits.} Completeness uses the expected final slope of the
+accumulation curve (\code{f1 / N}) instead of the mean over 100 randomised
+curves of Tessarolo et al.; the two agree in expectation. The classes of
+identifiers behind taxonomic quality are rarely in GBIF downloads and
+have to be supplied; the \code{\link[=taxon_complexity]{taxon_complexity()}} proxy is not validated.
+Interpolation is by inverse squared distance within \code{radius_km}, as in
+Tessarolo et al., so cells farther from every record have ignorance 1.
 
 \strong{What to vary.} \code{half_life}, \code{min_records} and the reliability weights:
 read the broad pattern of the map, which should be stable across them.

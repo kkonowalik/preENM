@@ -152,8 +152,8 @@ replicates.
 \item \code{\link[=ignorance_map]{ignorance_map()}}, \code{\link[=record_ignorance]{record_ignorance()}}, \code{\link[=taxon_complexity]{taxon_complexity()}},
 \code{\link[=plot_ignorance]{plot_ignorance()}}:
 biogeographical ignorance from recording effort or from the records
-(completeness, age, reliability, precision), and the suitability where
-the data are sparse.
+(completeness, age, reliability, precision, each also as a map of its
+own), and the suitability where the data are sparse.
 \item \code{\link[=range_metrics]{range_metrics()}}, \code{\link[=plot_range_metrics]{plot_range_metrics()}}, \code{\link[=write_range_metrics]{write_range_metrics()}}:
 EOO, AOO, locations and the patch structure of the range under each
 threshold rule, and their change between projections.

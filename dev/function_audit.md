@@ -144,7 +144,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 25 | `partition_uncertainty()` | Variance partitioning of projections | established | Hawkins & Sutton (2009)-type ANOVA | yes | yes | yes | - |
 | 25.1 | `coordinate_spread()` | Spread due to coordinate error | new | - | yes | yes | yes | - |
 | 26 | `ignorance_map()` | Biogeographical ignorance | established | Rocchini et al. (2011), Ruete (2015) | yes | yes | **no** | - |
-| 26 | `record_ignorance()` | Ignorance from records | adapted | Tessarolo et al. (2021) | yes | yes | yes | - |
+| 26 | `record_ignorance()` | Ignorance from records, with a map of each component | adapted | Tessarolo et al. (2021) | yes | yes | yes | - |
 | 26 | `taxon_complexity()` | Taxonomic complexity weights | new | - | yes | yes | yes | - |
 | 27 | `niche_overlap()` | D, I, equivalency and similarity tests | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012) | yes | yes | yes | - |
 | 27 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |

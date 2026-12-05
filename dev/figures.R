@@ -144,3 +144,19 @@ bs <- bias_sensitivity(pts, sim$env, thin_km = c(10, 25, 50), env_mult = 2,
                        verbose = FALSE)
 plot_bias_sensitivity(bs, "n", "env_coverage",
                       file = out("bias_sensitivity.png"))
+
+# 26. Components of biogeographical ignorance from records: recording
+# densest in the west, older in the north, doubtful identifications in a
+# central band
+set.seed(1)
+n <- 6000
+rec <- data.frame(lon = 10 + 1.5 * rbeta(n, 1, 2.5), lat = runif(n, 50, 51),
+                  species = sample(paste0("sp", 1:40), n, TRUE,
+                                   prob = 1 / (1:40)))
+rec$year <- round(2020 - 60 * (rec$lat - 50) - abs(rnorm(n, 0, 10)))
+rec$rel <- ifelse(abs(rec$lon - 10.8) < 0.15, 0.75, 1)
+grid <- terra::rast(xmin = 10, xmax = 12, ymin = 50, ymax = 51,
+                    resolution = 0.1, crs = "EPSG:4326")
+ig <- record_ignorance(rec, grid, species = "sp1", min_records = 20,
+                       radius_km = 20, reliability = "rel")
+plot_ignorance(ig, "components", file = out("ignorance_components.png"))

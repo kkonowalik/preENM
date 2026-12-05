@@ -80,8 +80,9 @@ before scoring (information decays with distance; Tessarolo et al.
 \strong{Limits.} The full maps of Tessarolo et al. (2021) also weigh each
 record by its taxonomic reliability, its age and the completeness of the
 inventory of the cell, and interpolate between cells in geographic and
-environmental space; that needs record-level data. This function uses
-the effort counts only.
+environmental space. That needs the records, not counts per cell: this
+function uses the effort counts only, and \code{\link[=record_ignorance]{record_ignorance()}} builds
+the full map from the records, with each component as a map of its own.
 
 \strong{With a suitability raster} (\code{suitability}), the ignorance is brought
 to its grid and the result adds \code{suitability_known} (the suitability

@@ -406,6 +406,7 @@ terra::writeRaster(ig$raster, "ignorance.tif")
 - With `suitability`, the result adds the suitability where ignorance is low
   (`suitability_known`) and four classes: suitable or not, known or
   ignorant.
+
 **From the records themselves.** With a records table (e.g. a GBIF
 download of the reference group), `record_ignorance()` follows the
 components of Tessarolo et al. more closely. Each record's quality combines
@@ -449,4 +450,24 @@ distance of Tessarolo et al. (geographic and environmental distances, each
 rescaled to 0-1, combined as space^0.5 x environment^0.5), so records from
 similar environments inform an empty cell more; cells with records of the
 focal species carry half of the weight, as in Tessarolo et al.
+
+**Which component drives ignorance where.** `ig$components` holds a map of
+each component (0-1, 1 = best): in a cell with records, those of the
+record(s) that set its value; in an empty cell, the components interpolated
+with the same weights. They add up to the ignorance exactly (`ignorance = 1
+- (sum of components - lo) / span`, with `ig$settings$scale`), so they show
+whether a cell is ignorant because its inventory is incomplete, its records
+are old, or their identifications are doubtful. The layer `limiting` names
+the weakest component in each cell, and `source` whether the value comes
+from records of the species, of the group, from interpolation, or from
+nothing within `radius_km`. The printout says which component is weakest
+where ignorance is high. Each component can be left out (`year = FALSE`,
+`uncertainty = FALSE`, no `reliability`); `half_life = Inf` gives every
+record the same age weight.
+
+```r
+plot_ignorance(ig, "components", file = "ignorance_components.png")
+```
+
+![Each component of ignorance, and the weakest component in each cell](../reference/figures/ignorance_components.png)
 

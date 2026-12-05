@@ -318,8 +318,9 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
 #' **Limits.** The full maps of Tessarolo et al. (2021) also weigh each
 #' record by its taxonomic reliability, its age and the completeness of the
 #' inventory of the cell, and interpolate between cells in geographic and
-#' environmental space; that needs record-level data. This function uses
-#' the effort counts only.
+#' environmental space. That needs the records, not counts per cell: this
+#' function uses the effort counts only, and [record_ignorance()] builds
+#' the full map from the records, with each component as a map of its own.
 #'
 #' **With a suitability raster** (`suitability`), the ignorance is brought
 #' to its grid and the result adds `suitability_known` (the suitability
@@ -508,6 +509,33 @@ print.ignorance_map <- function(x, ...) {
                  ", old, imprecise or from incomplete inventories", ", so ",
                "missing records of the species say little."))
   }
+  if (!is.null(x$components) && sh > 0) {
+    ig_v <- terra::values(x$raster[["ignorance"]])[, 1]
+    lim <- terra::values(x$components[["limiting"]])[, 1]
+    src <- terra::values(x$components[["source"]])[, 1]
+    lv <- terra::cats(x$components[["limiting"]])[[1]]
+    hi <- which(ig_v > s$threshold)
+    if (length(x$settings$components) > 1) {
+      tb <- table(factor(lim[hi], lv$id, lv$limiting))
+      tb <- tb[tb > 0]
+      if (length(tb)) {
+        tb <- sort(tb, decreasing = TRUE)
+        say(paste0("Where ignorance is high, the weakest component is ",
+                   paste0(names(tb), " in ", share_label(
+                     as.vector(tb) / length(hi)), collapse = ", "),
+                   " of the cells", if (sum(is.na(lim[hi])))
+                     paste0(" (the rest lie beyond ", s$radius_km,
+                            " km of any record)") else "", "."))
+      }
+    }
+    n_far <- sum(src == 4, na.rm = TRUE)
+    n_int <- sum(src == 3, na.rm = TRUE)
+    say(paste0(share_label(n_int / max(1, sum(!is.na(src)))),
+               " of the cells are interpolated from cells with records and ",
+               share_label(n_far / max(1, sum(!is.na(src)))),
+               " lie beyond ", s$radius_km, " km of any record (ignorance ",
+               "1); the components are in x$components."))
+  }
   cl <- x$summary$classes
   if (!is.null(cl)) {
     suitable <- cl$cells[3] + cl$cells[4]
@@ -547,7 +575,9 @@ print.ignorance_map <- function(x, ...) {
 #'
 #' @param x A result of [ignorance_map()].
 #' @param type `"both"` (side by side, when there is a joint map),
-#'   `"ignorance"` or `"joint"`.
+#'   `"ignorance"`, `"joint"`, or `"components"` (for [record_ignorance()]:
+#'   a map of each component, 1 = best, beside the component that limits
+#'   each cell).
 #' @param max_cells Largest number of cells drawn.
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
@@ -555,7 +585,8 @@ print.ignorance_map <- function(x, ...) {
 #'   name without extension is saved as PNG and PDF.
 #' @param width,height Size of the saved figure in pixels (PDF and SVG at
 #'   300 pixels per inch).
-#' @return A ggplot, or for `type = "both"` invisibly a list of two.
+#' @return A ggplot, or for `type = "both"` and `"components"` invisibly a
+#'   list of two.
 #' @references Tessarolo, G., Ladle, R.J., Lobo, J.M., Rangel, T.F.,
 #'   Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
 #'   uncertainty in distributional data hidden in species distribution
@@ -568,7 +599,8 @@ print.ignorance_map <- function(x, ...) {
 #'                   n_species = 5, n_target = 0)
 #' eff <- gbif_effort_rasters(tab, c(9.5, 10.5, 44.5, 45.5))
 #' plot_ignorance(ignorance_map(eff, half = 10))
-plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
+plot_ignorance <- function(x, type = c("both", "ignorance", "joint",
+                                      "components"),
                            max_cells = 5e5, base_size = 11, file = NULL,
                            width = NULL, height = NULL) {
   if (!inherits(x, "ignorance_map")) {
@@ -578,6 +610,16 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
   joint <- "class" %in% names(x$raster)
   if (type == "joint" && !joint) {
     stop("No suitability was given to ignorance_map().", call. = FALSE)
+  }
+  if (type == "components") {
+    if (is.null(x$components)) {
+      stop("Component maps come from record_ignorance().", call. = FALSE)
+    }
+    p <- plot_ignorance_components(x, max_cells, base_size)
+    if (!is.null(file)) save_figure(p, file, if (is.null(width)) 3750 else
+      width, if (is.null(height)) 1650 else height)
+    print_side_by_side(p)
+    return(invisible(p))
   }
   if (type == "both" && !joint) type <- "ignorance"
   if (is.null(width)) width <- if (type == "both") 3750 else 1950
@@ -643,6 +685,57 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
   p
 }
 
+# The component maps of record_ignorance(), each 0-1 (1 = best), and the
+# component that limits each cell (internal)
+plot_ignorance_components <- function(x, max_cells, base_size) {
+  ink <- "#3a3a38"
+  muted <- "#8a8a86"
+  cm <- x$components
+  if (terra::ncell(cm) > max_cells) {
+    cm <- terra::spatSample(cm, max_cells, method = "regular",
+                            as.raster = TRUE)
+  }
+  nm <- setdiff(names(cm), c("limiting", "source"))
+  d <- terra::as.data.frame(cm[[nm]], xy = TRUE, na.rm = FALSE)
+  long <- do.call(rbind, lapply(nm, function(k) {
+    data.frame(x = d$x, y = d$y, component = k, value = d[[k]])
+  }))
+  long <- long[!is.na(long$value), , drop = FALSE]
+  long$component <- factor(long$component, nm)
+  crd <- if (terra::is.lonlat(cm)) ggplot2::coord_quickmap() else
+    ggplot2::coord_equal()
+  p_c <- ggplot2::ggplot(long, ggplot2::aes(.data$x, .data$y,
+                                            fill = .data$value)) +
+    ggplot2::geom_raster() +
+    ggplot2::facet_wrap(~component, ncol = if (length(nm) > 2) 2 else
+                          length(nm)) +
+    ggplot2::scale_fill_viridis_c(limits = c(0, 1), name = "Quality") +
+    crd +
+    ggplot2::labs(x = NULL, y = NULL, title = "Components of ignorance",
+                  subtitle = paste0("1 = best; cells beyond ",
+                                    x$settings$radius_km,
+                                    " km of any record are blank.")) +
+    theme_enm(base_size, ink, muted)
+  lv <- terra::cats(cm[["limiting"]])[[1]]
+  dl <- terra::as.data.frame(cm[["limiting"]], xy = TRUE, na.rm = TRUE)
+  dl$limiting <- factor(as.character(dl$limiting), lv$limiting)
+  cnt <- table(dl$limiting)
+  lab <- paste0(names(cnt), ": ", as.vector(cnt), " (",
+                share_label(as.vector(cnt) / max(1, sum(cnt))), ")")
+  # ColorBrewer Set2
+  pal <- c("#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3")[seq_along(lv$limiting)]
+  p_l <- ggplot2::ggplot(dl, ggplot2::aes(.data$x, .data$y,
+                                          fill = .data$limiting)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_manual(values = stats::setNames(pal, lv$limiting),
+                               labels = lab, drop = FALSE, name = NULL) +
+    crd +
+    ggplot2::labs(x = NULL, y = NULL, title = "Weakest component",
+                  subtitle = "The component with the lowest value per cell.") +
+    theme_enm(base_size, ink, muted)
+  list(components = p_c, limiting = p_l)
+}
+
 #' Map of biogeographical ignorance from occurrence records
 #'
 #' Builds a map of biogeographical ignorance from the records themselves
@@ -691,6 +784,30 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
 #' focal `species` is given, the cells with its records carry half of the
 #' weight.
 #'
+#' **Which component drives ignorance where.** `components` holds a map of
+#' each component (0-1, 1 = best): in a cell with records, the components
+#' of the record(s) that set its value; in an empty cell, the components
+#' interpolated with the same weights as the ignorance. They therefore add
+#' up to the ignorance exactly: `ignorance = 1 - (sum of components - lo)
+#' / span`, with `lo` and `span` in `settings$scale` (cells beyond
+#' `radius_km` have ignorance 1 and no components). The layer `limiting`
+#' names the component with the lowest value in each cell, and `source`
+#' says whether the value comes from records of the species, records of
+#' the group, interpolation, or nothing within `radius_km`. See
+#' `plot_ignorance(x, "components")`.
+#'
+#' Each component can be left out: `year = FALSE`, `uncertainty = FALSE`
+#' and no `reliability`. A `half_life` of `Inf` gives every record the same
+#' age weight, the same map as `year = FALSE`. Completeness is always used.
+#'
+#' **Limits.** Completeness uses the expected final slope of the
+#' accumulation curve (`f1 / N`) instead of the mean over 100 randomised
+#' curves of Tessarolo et al.; the two agree in expectation. The classes of
+#' identifiers behind taxonomic quality are rarely in GBIF downloads and
+#' have to be supplied; the [taxon_complexity()] proxy is not validated.
+#' Interpolation is by inverse squared distance within `radius_km`, as in
+#' Tessarolo et al., so cells farther from every record have ignorance 1.
+#'
 #' **What to vary.** `half_life`, `min_records` and the reliability weights:
 #' read the broad pattern of the map, which should be stable across them.
 #'
@@ -727,7 +844,10 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint"),
 #' @param crs Deprecated: the former name of `points_crs`, still accepted
 #'   with a warning.
 #' @return An `ignorance_map` (see [ignorance_map()]); `settings` lists the
-#'   components used, and `records` the quality of each record.
+#'   components used and their `scale`, `records` the quality of each
+#'   record, and `components` a [terra::SpatRaster] with one layer per
+#'   component, `limiting` (the weakest component per cell) and `source`
+#'   (see Details).
 #' @references Tessarolo, G., Ladle, R.J., Lobo, J.M., Rangel, T.F.,
 #'   Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
 #'   uncertainty in distributional data hidden in species distribution
@@ -803,6 +923,12 @@ record_ignorance <- function(records, template, species = NULL,
     yr <- as_number(df[[yr_col]])
     if (any(!is.na(yr))) {
       age <- max(yr, na.rm = TRUE) - yr
+      if (!is.null(half_life) && (!is.numeric(half_life) ||
+                                  length(half_life) != 1 ||
+                                  is.na(half_life) || half_life <= 0)) {
+        stop("`half_life` must be one positive number of years (Inf for ",
+             "no decay).", call. = FALSE)
+      }
       hl <- if (is.null(half_life)) max(1, diff(range(yr, na.rm = TRUE)) / 2)
         else half_life
       w <- exp(-log(2) * (age / hl)^2)
@@ -878,12 +1004,34 @@ record_ignorance <- function(records, template, species = NULL,
     }
     mean(tapply(ig_rec[i], sp[i], min))
   }, numeric(1))
+  # the components of the records that set each cell's value (the best
+  # record of the focal species, or the mean over species of their best
+  # record), so that ignorance = 1 - (sum of components - lo) / span
+  CM <- as.matrix(as.data.frame(comp))
+  cell_comp <- t(vapply(ucell, function(cc) {
+    i <- which(df$.cell == cc)
+    if (!is.null(species) && any(sp[i] == species)) {
+      j <- i[sp[i] == species]
+      return(CM[j[which.min(ig_rec[j])], ])
+    }
+    best <- vapply(split(i, sp[i]), function(j) j[which.min(ig_rec[j])],
+                   integer(1))
+    colMeans(CM[best, , drop = FALSE])
+  }, numeric(ncol(CM))))
+  if (ncol(CM) == 1) cell_comp <- t(cell_comp)
+  colnames(cell_comp) <- colnames(CM)
 
   # interpolation of empty cells (Tessarolo et al. 2021, eq. 1-2): inverse
   # squared distance to the cells with records within the radius; the
   # distance is geographic, or spatio-environmental with `env`
   v <- rep(NA_real_, terra::ncell(r))
   v[ucell] <- cell_val
+  cv <- matrix(NA_real_, terra::ncell(r), ncol(cell_comp))
+  cv[ucell, ] <- cell_comp
+  # where each value comes from: 1 focal records, 2 records of the group,
+  # 3 interpolated, 4 beyond `radius_km` (ignorance 1)
+  src <- rep(NA_integer_, terra::ncell(r))
+  src[ucell] <- 2L
   empty <- setdiff(seq_len(terra::ncell(r)), ucell)
   focal_cell <- if (is.null(species)) rep(FALSE, length(ucell)) else
     vapply(ucell, function(cc) any(sp[df$.cell == cc] == species),
@@ -954,7 +1102,14 @@ record_ignorance <- function(records, template, species = NULL,
     val <- matrix(cell_val[nn$id], nrow = length(empty))
     sw <- rowSums(w)
     v[empty] <- ifelse(sw > 0, rowSums(w * val) / sw, 1)
+    # the components interpolated with the same weights
+    for (k in seq_len(ncol(cell_comp))) {
+      ck <- matrix(cell_comp[nn$id, k], nrow = length(empty))
+      cv[empty, k] <- ifelse(sw > 0, rowSums(w * ck) / sw, NA_real_)
+    }
+    src[empty] <- ifelse(sw > 0, 3L, 4L)
   }
+  if (any(focal_cell)) src[ucell[focal_cell]] <- 1L
   ign <- terra::rast(r)
   terra::values(ign) <- v
   if (terra::hasValues(r)) ign <- terra::mask(ign, r)    # e.g. land only
@@ -966,6 +1121,28 @@ record_ignorance <- function(records, template, species = NULL,
   out$records <- data.frame(cell = df$.cell, species = sp,
                             as.data.frame(comp), ignorance = ig_rec,
                             stringsAsFactors = FALSE)
+  # component maps, the component that limits each cell and the source
+  cr <- terra::rast(r, nlyrs = ncol(cv))
+  terra::values(cr) <- cv
+  names(cr) <- colnames(cell_comp)
+  lim <- terra::rast(r)
+  terra::values(lim) <- if (ncol(cv) > 1) {
+    apply(cv, 1, function(z) if (all(is.na(z))) NA_integer_ else
+      which.min(z))
+  } else ifelse(is.na(cv[, 1]), NA_integer_, 1L)
+  levels(lim) <- data.frame(id = seq_len(ncol(cv)),
+                            limiting = colnames(cell_comp))
+  names(lim) <- "limiting"
+  so <- terra::rast(r)
+  terra::values(so) <- src
+  levels(so) <- data.frame(id = 1:4, source = c(
+    "records of the species", "records of the group", "interpolated",
+    "beyond radius"))
+  names(so) <- "source"
+  comps <- c(cr, lim, so)
+  if (terra::hasValues(r)) comps <- terra::mask(comps, r)
+  out$components <- comps
+  out$settings$scale <- c(lo = rg[1], span = diff(rg))
   out
 }
 

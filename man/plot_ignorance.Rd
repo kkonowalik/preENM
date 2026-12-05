@@ -6,7 +6,7 @@
 \usage{
 plot_ignorance(
   x,
-  type = c("both", "ignorance", "joint"),
+  type = c("both", "ignorance", "joint", "components"),
   max_cells = 5e+05,
   base_size = 11,
   file = NULL,
@@ -18,7 +18,9 @@ plot_ignorance(
 \item{x}{A result of \code{\link[=ignorance_map]{ignorance_map()}}.}
 
 \item{type}{\code{"both"} (side by side, when there is a joint map),
-\code{"ignorance"} or \code{"joint"}.}
+\code{"ignorance"}, \code{"joint"}, or \code{"components"} (for \code{\link[=record_ignorance]{record_ignorance()}}:
+a map of each component, 1 = best, beside the component that limits
+each cell).}
 
 \item{max_cells}{Largest number of cells drawn.}
 
@@ -32,7 +34,8 @@ name without extension is saved as PNG and PDF.}
 300 pixels per inch).}
 }
 \value{
-A ggplot, or for \code{type = "both"} invisibly a list of two.
+A ggplot, or for \code{type = "both"} and \code{"components"} invisibly a
+list of two.
 }
 \description{
 The ignorance map and, when a suitability raster was given to

@@ -27,7 +27,7 @@ al. 2025). This function proposes and prepares; it fits nothing."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -220,10 +220,23 @@ of the species.</p></li>
 <li><p><strong>Advice, per truncated end.</strong> Extend the extent when the missing
 conditions are adjacent: the band begins within <code>max_gap_km</code> of M
 (default a tenth of the radius of a circle of M's area) and the
-extension covering it is at most <code>max_increase</code> times M's area; otherwise integrate the donor regions;
-when the conditions occur nowhere in <code>env</code> (e.g. only in a future
-climate), accept the truncation and state it. The main remedy is
-"donors" if any end needs them, else "extend", else "accept".</p></li>
+extension covering it is at most <code>max_increase</code> times M's area;
+otherwise integrate the donor regions; when the conditions occur
+nowhere in <code>env</code> (e.g. only in a future climate), accept the
+truncation and state it. The main remedy is "donors" if any end
+needs them, else "extend", else "accept". Extension is preferred
+because it is conservative about what the species can reach: M grows
+only towards the missing conditions. It has not been shown to beat a
+sufficiently wide training domain: across 87 hummingbird species,
+performance rose with the size of the training domain and then
+saturated (generally with buffers below 200 km), and domains drawn
+from the area accessible to the species performed comparably to that
+saturation (Feng 2023). Before accepting, consider a temporal donor:
+the missing conditions may have existed in a past climate, and with
+records from that period a layer of that climate can supply the
+missing segment. In virtual species, calibration on several periods
+performed like calibration on one period overall and better when the
+climates of the periods were not analogous (Eduardo et al. 2022).</p></li>
 <li><p><strong>Nested design.</strong> <code>nested</code> holds a <em>parent</em> (whole range: the
 records of <code>parent_records</code>, or of <code>records</code> when that is all there
 is, within the extended extent and the donor regions, to be modelled
@@ -239,6 +252,21 @@ strategy was the more accurate of the two (Goicolea et al. 2025).
 the niche the region misses (unfilling) and whether a nested model is
 worth it; this function answers where the missing conditions are and
 prepares the data.</p>
+<p><strong>What this can claim.</strong> Despite the name, a "remedy" does not restore
+the part of the niche that the region omits. Three claims can be made of
+a remedy for truncation, each stronger than the last:</p><ol><li><p>the transfer improves after truncation;</p></li>
+<li><p>it improves beyond what a larger extent or a larger sample alone
+would give;</p></li>
+<li><p>the omitted response relationship is recovered.</p></li>
+</ol><p>For the first, processing the occurrences (e.g. correcting sampling bias)
+has evidence against a known truth under sampling bias (Inman et al.
+2021), and adding external data, the extension and donor routes this
+function prepares, has direct simulation evidence under spatial
+truncation (Chevalier et al. 2021). The second needs controls for extent
+and sample size that few studies include. The third is not established
+in the literature: no study has shown that a remedy recovers the shape
+of the response beyond the limits of the regional records. Read the
+result as a better-informed model, not as the missing part of the niche.</p>
 <p><strong>When a nested model can mislead.</strong> Extending M, donor regions and nested
 models all assume that records from elsewhere show conditions the regional
 populations could occupy. With local adaptation, ecotypes, different
@@ -261,6 +289,16 @@ Aroca-Fernandez, M.J., Guisan, A., Mateo, R.G. (2025) Spatially-nested
 hierarchical species distribution models to overcome niche truncation
 in national-scale studies. <em>Ecography</em> 2025, e07328.
 <a href="https://doi.org/10.1111/ecog.07328" class="external-link">doi:10.1111/ecog.07328</a></p>
+<p>Feng, X. (2023) A test of species' mobility hypothesis in ecological
+niche modelling. <em>Journal of Biogeography</em> 50, 1955-1966.
+<a href="https://doi.org/10.1111/jbi.14704" class="external-link">doi:10.1111/jbi.14704</a></p>
+<p>Eduardo, A.A., Liparini, A., Martinez, P.A., Gouveia, S.F., Riul, P.
+(2022) Assessing multitemporal calibration for species distribution
+models. <em>Ecological Informatics</em> 71, 101787.
+<a href="https://doi.org/10.1016/j.ecoinf.2022.101787" class="external-link">doi:10.1016/j.ecoinf.2022.101787</a></p>
+<p>Inman, R., Franklin, J., Esque, T., Nussear, K. (2021) Comparing sample
+bias correction methods for species distribution modeling using
+virtual species. <em>Ecosphere</em> 12, e03422. <a href="https://doi.org/10.1002/ecs2.3422" class="external-link">doi:10.1002/ecs2.3422</a></p>
 <p>Rousseau, J.S., Betts, M.G. (2022) Factors influencing transferability
 in species distribution models. <em>Ecography</em> 2022, e06060.
 <a href="https://doi.org/10.1111/ecog.06060" class="external-link">doi:10.1111/ecog.06060</a></p>

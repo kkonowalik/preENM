@@ -146,7 +146,19 @@ increase, the extent as `sfc`), `donors` (one row per region) and
     otherwise integrate the donor regions; when the conditions occur
     nowhere in `env` (e.g. only in a future climate), accept the
     truncation and state it. The main remedy is "donors" if any end
-    needs them, else "extend", else "accept".
+    needs them, else "extend", else "accept". Extension is preferred
+    because it is conservative about what the species can reach: M grows
+    only towards the missing conditions. It has not been shown to beat a
+    sufficiently wide training domain: across 87 hummingbird species,
+    performance rose with the size of the training domain and then
+    saturated (generally with buffers below 200 km), and domains drawn
+    from the area accessible to the species performed comparably to that
+    saturation (Feng 2023). Before accepting, consider a temporal donor:
+    the missing conditions may have existed in a past climate, and with
+    records from that period a layer of that climate can supply the
+    missing segment. In virtual species, calibration on several periods
+    performed like calibration on one period overall and better when the
+    climates of the periods were not analogous (Eduardo et al. 2022).
 
 5.  **Nested design.** `nested` holds a *parent* (whole range: the
     records of `parent_records`, or of `records` when that is all there
@@ -166,6 +178,27 @@ With records of the whole range,
 measures how much of the niche the region misses (unfilling) and whether
 a nested model is worth it; this function answers where the missing
 conditions are and prepares the data.
+
+**What this can claim.** Despite the name, a "remedy" does not restore
+the part of the niche that the region omits. Three claims can be made of
+a remedy for truncation, each stronger than the last:
+
+1.  the transfer improves after truncation;
+
+2.  it improves beyond what a larger extent or a larger sample alone
+    would give;
+
+3.  the omitted response relationship is recovered.
+
+For the first, processing the occurrences (e.g. correcting sampling
+bias) has evidence against a known truth under sampling bias (Inman et
+al. 2021), and adding external data, the extension and donor routes this
+function prepares, has direct simulation evidence under spatial
+truncation (Chevalier et al. 2021). The second needs controls for extent
+and sample size that few studies include. The third is not established
+in the literature: no study has shown that a remedy recovers the shape
+of the response beyond the limits of the regional records. Read the
+result as a better-informed model, not as the missing part of the niche.
 
 **When a nested model can mislead.** Extending M, donor regions and
 nested models all assume that records from elsewhere show conditions the
@@ -191,6 +224,20 @@ Aroca-Fernandez, M.J., Guisan, A., Mateo, R.G. (2025) Spatially-nested
 hierarchical species distribution models to overcome niche truncation in
 national-scale studies. *Ecography* 2025, e07328.
 [doi:10.1111/ecog.07328](https://doi.org/10.1111/ecog.07328)
+
+Feng, X. (2023) A test of species' mobility hypothesis in ecological
+niche modelling. *Journal of Biogeography* 50, 1955-1966.
+[doi:10.1111/jbi.14704](https://doi.org/10.1111/jbi.14704)
+
+Eduardo, A.A., Liparini, A., Martinez, P.A., Gouveia, S.F., Riul, P.
+(2022) Assessing multitemporal calibration for species distribution
+models. *Ecological Informatics* 71, 101787.
+[doi:10.1016/j.ecoinf.2022.101787](https://doi.org/10.1016/j.ecoinf.2022.101787)
+
+Inman, R., Franklin, J., Esque, T., Nussear, K. (2021) Comparing sample
+bias correction methods for species distribution modeling using virtual
+species. *Ecosphere* 12, e03422.
+[doi:10.1002/ecs2.3422](https://doi.org/10.1002/ecs2.3422)
 
 Rousseau, J.S., Betts, M.G. (2022) Factors influencing transferability
 in species distribution models. *Ecography* 2022, e06060.

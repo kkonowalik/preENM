@@ -206,13 +206,34 @@ remedy for each truncated end:
   other variables within the records’ range) begins next to M, and a
   modest extension towards it (at most three times M’s area) samples
   every part of the band. The printout says how far and how much larger.
+  Extension is preferred because it is conservative about what the
+  species can reach, not because it has been shown to beat a wide enough
+  training domain: across 87 hummingbird species, performance rose with
+  the size of the training domain and then saturated, and the accessible
+  area performed comparably to that saturation (Feng 2023, *Journal of
+  Biogeography* 50, 1955-1966).
 - **Integrate donor regions** when the conditions occur only farther
   away: regions where they do, with their distance and the ends they
   supply, so that you can look for records there and combine the data
   (Chevalier et al. 2021, *Ecological Applications* 31, e02427).
 - **Accept the truncation**, and state it, when the conditions occur
   nowhere in the layers (e.g. only in a future climate): projections
-  into them extrapolate.
+  into them extrapolate. Before that, consider a temporal donor: if the
+  conditions existed in a past climate and there are records from that
+  period, a layer of that climate can supply them. In virtual species,
+  calibration on several periods did better than on one when the
+  climates of the periods were not analogous (Eduardo et al. 2022,
+  *Ecological Informatics* 71, 101787).
+
+What can such a remedy claim? Three things, each stronger than the last:
+that the transfer improves after truncation; that it improves beyond
+what a larger extent or sample alone would give; and that the omitted
+response is recovered. For the first there is evidence against a known
+truth, for correcting sampling bias (Inman et al. 2021, *Ecosphere* 12,
+e03422) and for adding external data under spatial truncation (Chevalier
+et al. 2021). The third is not established in the literature: despite
+the name, a remedy gives a better-informed model, not the missing part
+of the niche.
 
 It also prepares a spatially nested design: a *parent* dataset (records
 of the whole range, `parent_records`, within the extended extent and the

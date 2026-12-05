@@ -1,5 +1,24 @@
 # Changelog
 
+## preENM 2.61.2
+
+- [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md)
+  help: a new section “What this can claim” sets out three claims of
+  increasing strength (better transfer after truncation; better beyond
+  extent and sample-size controls; recovery of the omitted response) and
+  says that only the first has evidence against a known truth (Inman et
+  al. 2021 for correcting sampling bias; Chevalier et al. 2021 for
+  external data under spatial truncation); the third is not established,
+  whatever the word “remedy” suggests.
+- The advice to extend M rather than seek donors is explained as being
+  conservative about accessibility, not as shown to beat a wide enough
+  training domain: performance saturates with domain size, and the
+  accessible area reaches that saturation (Feng 2023).
+- Before accepting a truncation, the help, the article and the printout
+  mention the temporal donor: a past climate with records of that period
+  can supply the missing conditions; multitemporal calibration did
+  better under non-analogous climates (Eduardo et al. 2022).
+
 ## preENM 2.61.1
 
 - [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md):

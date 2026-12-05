@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -376,8 +376,13 @@ and M itself, and proposes a remedy for each truncated end:</p>
 the band of conditions just beyond M’s limit (a quarter of M’s range,
 with the other variables within the records’ range) begins next to M,
 and a modest extension towards it (at most three times M’s area) samples
-every part of the band. The printout says how far and how much
-larger.</li>
+every part of the band. The printout says how far and how much larger.
+Extension is preferred because it is conservative about what the species
+can reach, not because it has been shown to beat a wide enough training
+domain: across 87 hummingbird species, performance rose with the size of
+the training domain and then saturated, and the accessible area
+performed comparably to that saturation (Feng 2023, <em>Journal of
+Biogeography</em> 50, 1955-1966).</li>
 <li>
 <strong>Integrate donor regions</strong> when the conditions occur
 only farther away: regions where they do, with their distance and the
@@ -387,8 +392,22 @@ e02427).</li>
 <li>
 <strong>Accept the truncation</strong>, and state it, when the
 conditions occur nowhere in the layers (e.g. only in a future climate):
-projections into them extrapolate.</li>
+projections into them extrapolate. Before that, consider a temporal
+donor: if the conditions existed in a past climate and there are records
+from that period, a layer of that climate can supply them. In virtual
+species, calibration on several periods did better than on one when the
+climates of the periods were not analogous (Eduardo et al. 2022,
+<em>Ecological Informatics</em> 71, 101787).</li>
 </ul>
+<p>What can such a remedy claim? Three things, each stronger than the
+last: that the transfer improves after truncation; that it improves
+beyond what a larger extent or sample alone would give; and that the
+omitted response is recovered. For the first there is evidence against a
+known truth, for correcting sampling bias (Inman et al. 2021,
+<em>Ecosphere</em> 12, e03422) and for adding external data under
+spatial truncation (Chevalier et al. 2021). The third is not established
+in the literature: despite the name, a remedy gives a better-informed
+model, not the missing part of the niche.</p>
 <p>It also prepares a spatially nested design: a <em>parent</em> dataset
 (records of the whole range, <code>parent_records</code>, within the
 extended extent and the donor regions, to be modelled at a coarser

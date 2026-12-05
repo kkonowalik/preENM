@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.64.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.65.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -588,8 +588,9 @@ default the same set) as a preENM default, not a published limit.</p>
 conditions can be masked or read with care:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="va">env_m</span>, projection <span class="op">=</span> <span class="va">env_2070</span><span class="op">)</span></span>
-<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ex</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nt1"</span>, <span class="st">"nt2"</span>, <span class="st">"mop"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">novel</span> <span class="op">&lt;-</span> <span class="va">ex</span><span class="op">$</span><span class="va">nt1</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">|</span> <span class="va">ex</span><span class="op">$</span><span class="va">nt2</span> <span class="op">&gt;</span> <span class="fl">1</span>          <span class="co"># outside a range, or a new combination</span></span></code></pre></div>
+<span><span class="va">ex</span>                                         <span class="co"># IN SHORT: what each method flags</span></span>
+<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ex</span><span class="op">$</span><span class="va">raster</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nt1"</span>, <span class="st">"nt2"</span>, <span class="st">"mop"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">novel</span> <span class="op">&lt;-</span> <span class="va">ex</span><span class="op">$</span><span class="va">raster</span><span class="op">$</span><span class="va">nt1</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">|</span> <span class="va">ex</span><span class="op">$</span><span class="va">raster</span><span class="op">$</span><span class="va">nt2</span> <span class="op">&gt;</span> <span class="fl">1</span>   <span class="co"># outside a range, or a new combination</span></span></code></pre></div>
 <div class="float">
 <img src="../reference/figures/extrapolation.png" alt="NT1, NT2 and MOP for a projection beyond the calibration area"><div class="figcaption">NT1, NT2 and MOP for a projection beyond the
 calibration area</div>
@@ -606,12 +607,80 @@ even sample of M (the rasters, or the background points) over the
 records alone: with a reference clustered like biased records, MOP
 distances nearly doubled in a simulation
 (<code>validation/validate_mop.R</code>), while the novelty flags of
-ExDet hardly changed.</p>
+ExDet hardly changed. The extended MOP of Cobos et al. (2024,
+<em>Frontiers of Biogeography</em> 17, e132916) also says which
+variables are out of range and towards which end; <code>n_outside</code>
+and <code>most_novel</code> give the number and the farthest one.</p>
+<p><strong>Support by the training points.</strong> Given the predictor
+values at the points the model was fitted to (<code>training</code>,
+with a column <code>obs</code>, 1 for presences), the function adds four
+layers that look at the training data rather than at the calibration
+area:</p>
+<ul>
+<li>
+<code>di</code> and <code>aoa</code>: the dissimilarity index and
+the area of applicability of Meyer &amp; Pebesma (2021, <em>Methods in
+Ecology and Evolution</em> 12, 1620-1633): the distance to the nearest
+training point among the standardised predictors, each weighted by its
+importance (<code>weights</code>, e.g. an
+<code><a href="../reference/importance_stability.html">importance_stability()</a></code> result; equal weights otherwise,
+with a message), divided by the mean distance between training points.
+The AOA threshold is their published rule, the outlier-removed maximum
+of the training dissimilarity measured across cross-validation folds
+(<code>folds</code>, e.g. from <code><a href="../reference/spatial_folds.html">spatial_folds()</a></code>),
+<code>min(Q3 + 1.5 x IQR, max)</code>, not the 0.95 quantile of the 2020
+preprint.</li>
+<li>
+<code>lpd</code>: the local training data point density of
+Schumacher et al. (2025, <em>Geoscientific Model Development</em> 18,
+10185-10202), the number of training points within that threshold
+distance: one isolated point and many points give the same distance but
+not the same support.</li>
+<li>
+<code>shape</code>: Shape (Velazco et al. 2024, <em>Ecography</em>
+2024, e06992), the Mahalanobis distance to the nearest training point
+relative to the spread of the training data, with an adjustable
+threshold (<code>shape_threshold</code>, default 50).</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">occ</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">bg</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">env_2070</span>, training <span class="op">=</span> <span class="va">tr</span>,</span>
+<span>                         folds <span class="op">=</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">bg</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                                               block_size <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>,</span>
+<span>                         weights <span class="op">=</span> <span class="fu"><a href="../reference/importance_stability.html">importance_stability</a></span><span class="op">(</span><span class="va">imp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ex</span>                                  <span class="co"># where the methods agree and disagree</span></span>
+<span><span class="fu"><a href="../reference/plot_extrapolation_risk.html">plot_extrapolation_risk</a></span><span class="op">(</span><span class="va">ex</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/extrapolation_flags.png" alt="Cells flagged by each method on the same projection"><div class="figcaption">Cells flagged by each method on the same
+projection</div>
+</div>
+<p>By default only the presences count as support
+(<code>support = "presence"</code>); with <code>support = "all"</code>
+the background points count too, and the diagnostics then partly measure
+the design of the background. No study has shown which better predicts
+ecological error, so the output names the set used.</p>
+<p>The methods answer different questions: a value outside a range, a
+new combination within the ranges, similarity to the nearest reference
+conditions, an importance-weighted distance to the training points, the
+number of training points nearby, and a distance relative to the spread
+of the training data. The printout lists what each flags, and
+<code>ex$disagreement</code> the share of cells flagged by one but not
+the other. Disagreement is informative, not a sign that one method is
+wrong: a cell can lie within every range but far from the presences, or
+outside the range of a variable that matters little to the model. AOA,
+LPD and Shape describe environmental support, not a validated error
+domain: the AOA threshold comes from cross-validated distances, not from
+an error cut-off, neither AOA nor LPD has been validated for
+presence-background models, and failures occur inside the AOA when
+responses differ at the same predictor distributions (Chen et al. 2026,
+<em>IEEE Transactions on Geoscience and Remote Sensing</em> 64,
+4418217).</p>
 <p><code><a href="../reference/environment_shift.html">environment_shift()</a></code> gives the summary in numbers, in
 both directions: how much of the present environment of the study area
 is gone in the projection, and how much of the projection is new
 (Williams et al. 2007).</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/environment_shift.html">environment_shift</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>period_2 <span class="op">=</span> <span class="va">env_p2</span>, period_3 <span class="op">=</span> <span class="va">env_p3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  projection       variable shift_sd disappearing novel</span></span>
 <span><span class="co">#&gt;    period_2          bio01     1.04         0.30  0.30</span></span>
@@ -633,7 +702,7 @@ conditions. Model disagreement is mapped in <a href="maps-and-uncertainty.html#e
 <div class="section level2">
 <h2 id="final-checks-sample-size-and-climate-period">15. Final checks: sample size and climate period<a class="anchor" aria-label="anchor" href="#final-checks-sample-size-and-climate-period"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_sample_size.html">check_sample_size</a></span><span class="op">(</span><span class="va">occ_thinned</span>, <span class="va">env</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>       <span class="co"># enough records? per predictor? per fold?</span></span>
 <span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/match_climate_period.html">match_climate_period</a></span><span class="op">(</span><span class="va">occ</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1981</span>, <span class="fl">2010</span><span class="op">)</span><span class="op">)</span>  <span class="co"># records from the period of the climate data?</span></span></code></pre></div>
 <p><code><a href="../reference/check_sample_size.html">check_sample_size()</a></code> counts occupied cells and compares
@@ -648,7 +717,7 @@ one table: for each, the area of the data, a status (ok, review, issue
 or info), the finding and what to do. Each status is the verdict of the
 function that made the result; there is deliberately no overall score,
 and a diagnostic that was not run is absent, not “ok”.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/assess_enm_data.html">assess_enm_data</a></span><span class="op">(</span>sample_size <span class="op">=</span> <span class="va">ss</span>, m <span class="op">=</span> <span class="va">m</span>, l_stability <span class="op">=</span> <span class="va">st</span>,</span>
 <span>                truncation <span class="op">=</span> <span class="va">tr</span>, predictors <span class="op">=</span> <span class="va">sel</span>, background <span class="op">=</span> <span class="va">bs</span>,</span>
 <span>                target_group <span class="op">=</span> <span class="va">tg</span>, aggregation <span class="op">=</span> <span class="va">sa</span><span class="op">)</span></span></code></pre></div>
@@ -692,7 +761,7 @@ one dataset per data type (or per source, <code>split = "source"</code>)
 in the structure the modelling package expects, with no dependency on
 it.</li>
 </ol>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_occurrences.html">merge_occurrences</a></span><span class="op">(</span>GBIF <span class="op">=</span> <span class="va">gbif</span>, herbarium <span class="op">=</span> <span class="va">specimens</span>, survey <span class="op">=</span> <span class="va">plots</span>,</span>
 <span>                         counts <span class="op">=</span> <span class="va">transects</span>,</span>
 <span>                         data_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>survey <span class="op">=</span> <span class="st">"presence_absence"</span>,</span>

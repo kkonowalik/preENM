@@ -127,8 +127,11 @@ Data preparation:
   is a nested (hierarchical) model needed, and would it help the points
   you predict for?
 
-- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md):
-  maps of novel conditions in a projection (ExDet and MOP).
+- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md),
+  [`plot_extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/plot_extrapolation_risk.md):
+  maps of novel conditions in a projection (ExDet and MOP) and of the
+  support by the training points (area of applicability, local point
+  density, Shape), compared on the same projection.
 
 - [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md),
   [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md):

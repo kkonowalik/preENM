@@ -250,6 +250,8 @@ extrapolation, final checks
 - [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
   : Where does a projection leave the conditions of the calibration
   data?
+- [`plot_extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/plot_extrapolation_risk.md)
+  : Plot the extrapolation flags of a projection
 - [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md)
   : How the modelling design changes with grain
 - [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md)

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.64.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.65.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,14 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.65.0" id="preenm-2650">preENM 2.65.0<a class="anchor" aria-label="anchor" href="#preenm-2650"></a></h2>
+<ul><li>
+<code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code> adds, from the training points (<code>training</code>, with <code>obs</code>), the dissimilarity index and area of applicability of Meyer &amp; Pebesma (2021) (predictors weighted by importance: <code>weights</code>, an <code><a href="../reference/importance_stability.html">importance_stability()</a></code> result or named numbers; the published threshold, the outlier-removed maximum of the cross-validated training dissimilarity, with <code>folds</code>), the local training data point density of Schumacher et al. (2025), and Shape (Velazco et al. 2024, with <code>shape_threshold</code>). <code>support</code> sets the training points that count: presences (default) or presences and background, named in the output.</li>
+<li>
+<code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code> now returns a classed list: the layers are in <code>x$raster</code> (until now the function returned the raster itself), with <code>summary</code> (what each method flags, and the share of cells), <code>disagreement</code> (where ExDet, MOP, AOA and Shape disagree) and a printout that compares them and says that they answer different questions. The help says that AOA, LPD and Shape describe environmental support, not a validated error domain (Chen et al. 2026), and what the extended MOP of Cobos et al. (2024) adds to <code>n_outside</code> and <code>most_novel</code>.</li>
+<li>New <code><a href="../reference/plot_extrapolation_risk.html">plot_extrapolation_risk()</a></code>: a map of the cells each method flags.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.64.0" id="preenm-2640">preENM 2.64.0<a class="anchor" aria-label="anchor" href="#preenm-2640"></a></h2>
 <ul><li>New <code><a href="../reference/record_reliability.html">record_reliability()</a></code>: an approximate taxonomic reliability per record from what a GBIF download holds, for <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code>, when identifier classes (Tessarolo et al. 2021) are unknown: verifiability (<code>basisOfRecord</code>: specimens 1, observations 0.9, machine observations 0.75), GBIF flags of fuzzy or higher-rank name matches (0.75, 0.5) and optionally <code><a href="../reference/taxon_complexity.html">taxon_complexity()</a></code>, multiplied. All weights are preENM defaults, not from the literature, and the proxy is not validated; its printout says so, and that expert-coded classes are better.</li>

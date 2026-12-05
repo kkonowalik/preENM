@@ -454,8 +454,9 @@ with care:
 ``` r
 
 ex <- extrapolation_risk(reference = env_m, projection = env_2070)
-terra::plot(ex[[c("nt1", "nt2", "mop")]])
-novel <- ex$nt1 < 0 | ex$nt2 > 1          # outside a range, or a new combination
+ex                                         # IN SHORT: what each method flags
+terra::plot(ex$raster[[c("nt1", "nt2", "mop")]])
+novel <- ex$raster$nt1 < 0 | ex$raster$nt2 > 1   # outside a range, or a new combination
 ```
 
 ![NT1, NT2 and MOP for a projection beyond the calibration
@@ -474,7 +475,76 @@ fitting. Prefer an even sample of M (the rasters, or the background
 points) over the records alone: with a reference clustered like biased
 records, MOP distances nearly doubled in a simulation
 (`validation/validate_mop.R`), while the novelty flags of ExDet hardly
-changed.
+changed. The extended MOP of Cobos et al. (2024, *Frontiers of
+Biogeography* 17, e132916) also says which variables are out of range
+and towards which end; `n_outside` and `most_novel` give the number and
+the farthest one.
+
+**Support by the training points.** Given the predictor values at the
+points the model was fitted to (`training`, with a column `obs`, 1 for
+presences), the function adds four layers that look at the training data
+rather than at the calibration area:
+
+- `di` and `aoa`: the dissimilarity index and the area of applicability
+  of Meyer & Pebesma (2021, *Methods in Ecology and Evolution* 12,
+  1620-1633): the distance to the nearest training point among the
+  standardised predictors, each weighted by its importance (`weights`,
+  e.g. an
+  [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
+  result; equal weights otherwise, with a message), divided by the mean
+  distance between training points. The AOA threshold is their published
+  rule, the outlier-removed maximum of the training dissimilarity
+  measured across cross-validation folds (`folds`, e.g. from
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md)),
+  `min(Q3 + 1.5 x IQR, max)`, not the 0.95 quantile of the 2020
+  preprint.
+- `lpd`: the local training data point density of Schumacher et
+  al. (2025, *Geoscientific Model Development* 18, 10185-10202), the
+  number of training points within that threshold distance: one isolated
+  point and many points give the same distance but not the same support.
+- `shape`: Shape (Velazco et al. 2024, *Ecography* 2024, e06992), the
+  Mahalanobis distance to the nearest training point relative to the
+  spread of the training data, with an adjustable threshold
+  (`shape_threshold`, default 50).
+
+``` r
+
+tr <- rbind(cbind(terra::extract(env_m, occ, ID = FALSE), obs = 1),
+            cbind(terra::extract(env_m, bg, ID = FALSE), obs = 0))
+ex <- extrapolation_risk(env_m, env_2070, training = tr,
+                         folds = spatial_folds(rbind(occ, bg), k = 5,
+                                               block_size = 50),
+                         weights = importance_stability(imp))
+ex                                  # where the methods agree and disagree
+plot_extrapolation_risk(ex)
+```
+
+![Cells flagged by each method on the same
+projection](../reference/figures/extrapolation_flags.png)
+
+Cells flagged by each method on the same projection
+
+By default only the presences count as support (`support = "presence"`);
+with `support = "all"` the background points count too, and the
+diagnostics then partly measure the design of the background. No study
+has shown which better predicts ecological error, so the output names
+the set used.
+
+The methods answer different questions: a value outside a range, a new
+combination within the ranges, similarity to the nearest reference
+conditions, an importance-weighted distance to the training points, the
+number of training points nearby, and a distance relative to the spread
+of the training data. The printout lists what each flags, and
+`ex$disagreement` the share of cells flagged by one but not the other.
+Disagreement is informative, not a sign that one method is wrong: a cell
+can lie within every range but far from the presences, or outside the
+range of a variable that matters little to the model. AOA, LPD and Shape
+describe environmental support, not a validated error domain: the AOA
+threshold comes from cross-validated distances, not from an error
+cut-off, neither AOA nor LPD has been validated for presence-background
+models, and failures occur inside the AOA when responses differ at the
+same predictor distributions (Chen et al. 2026, *IEEE Transactions on
+Geoscience and Remote Sensing* 64, 4418217).
 
 [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md)
 gives the summary in numbers, in both directions: how much of the

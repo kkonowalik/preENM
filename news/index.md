@@ -1,5 +1,31 @@
 # Changelog
 
+## preENM 2.65.0
+
+- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
+  adds, from the training points (`training`, with `obs`), the
+  dissimilarity index and area of applicability of Meyer &
+  Pebesma (2021) (predictors weighted by importance: `weights`, an
+  [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
+  result or named numbers; the published threshold, the outlier-removed
+  maximum of the cross-validated training dissimilarity, with `folds`),
+  the local training data point density of Schumacher et al. (2025), and
+  Shape (Velazco et al. 2024, with `shape_threshold`). `support` sets
+  the training points that count: presences (default) or presences and
+  background, named in the output.
+- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
+  now returns a classed list: the layers are in `x$raster` (until now
+  the function returned the raster itself), with `summary` (what each
+  method flags, and the share of cells), `disagreement` (where ExDet,
+  MOP, AOA and Shape disagree) and a printout that compares them and
+  says that they answer different questions. The help says that AOA, LPD
+  and Shape describe environmental support, not a validated error domain
+  (Chen et al. 2026), and what the extended MOP of Cobos et al. (2024)
+  adds to `n_outside` and `most_novel`.
+- New
+  [`plot_extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/plot_extrapolation_risk.md):
+  a map of the cells each method flags.
+
 ## preENM 2.64.0
 
 - New

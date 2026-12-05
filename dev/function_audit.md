@@ -80,7 +80,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 9 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
 | 9 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation, thickening) | established | Phillips et al. (2009), Xu et al. (2024), Vollering et al. (2019); envstrat and enveffort preENM | yes | yes | yes | - |
 | 9 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
-| 10 | `bias_sensitivity()` | Data design under thinning/background choices | new | - | yes | yes | yes | - |
+| 10 | `bias_sensitivity()` | Data design under thinning/background choices, each against random removal of the same number of records | new | matched control after Ten Caten & Dallas (2023) | yes | yes | yes | - |
 | 10 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
 | 11 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
 | 11 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |

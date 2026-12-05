@@ -1,3 +1,23 @@
+# preENM 2.62.0
+
+* `bias_sensitivity(matched_control = TRUE)`: beside every thinning design,
+  the uncorrected records reduced at random to the same number (averaged
+  over `n_null` draws), so that what a design adds can be told from the
+  records it discards. The control rows are labelled `"<design> | random"`
+  in `thinning` and `designs` (column `control_of`), the new `matched`
+  table compares design and control measure by measure (difference, SD of
+  the draws, verdict), the printout says what each design does better or
+  worse than random removal and names the designs that removed records
+  without adding information, and `plot_bias_sensitivity()` draws the
+  controls as grey crosses joined to their design. This implements the
+  comparison of Ten Caten & Dallas (2023), already cited, for every
+  measure; until now only the environmental coverage had it
+  (`null_coverage`).
+* `bias_sensitivity(custom = )`: designs of your own (the records a filter
+  or a thinning made elsewhere keeps), compared in the same way.
+  `filter_sensitivity()`, `thin_distance()` and `thin_environment()` point
+  to it.
+
 # preENM 2.61.4
 
 * `truncation_remedy()` help: the external data that can supply absent

@@ -46,7 +46,10 @@ column).
 \strong{Status and limits.} A preENM tool. It counts records, not their effect
 on a model: a threshold that removes few records can still remove those
 at the edge of the niche, so check where the removed records lie (see
-\code{\link[=record_fate]{record_fate()}}).
+\code{\link[=record_fate]{record_fate()}}). Whether the records a threshold removes carry
+information beyond their number: pass the records it keeps to
+\code{\link[=bias_sensitivity]{bias_sensitivity()}} as a \code{custom} design, which compares it with random
+removal of the same number of records.
 }
 \examples{
 occ <- data.frame(decimalLongitude = c(10, 11, 12), decimalLatitude = 46,

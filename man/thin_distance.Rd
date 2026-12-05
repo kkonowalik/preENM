@@ -58,7 +58,10 @@ distance is best in general.
 
 \strong{What to vary.} \code{dist_km} (e.g. the grain of the predictors, and two to
 five times it), compared with other designs in \code{\link[=bias_sensitivity]{bias_sensitivity()}};
-\code{n_rep} and the spread among \code{replicates}.
+\code{n_rep} and the spread among \code{replicates}. \code{\link[=bias_sensitivity]{bias_sensitivity()}} also
+compares each distance with random removal of the same number of
+records: a thinning that does not beat it has removed records without
+adding information.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)

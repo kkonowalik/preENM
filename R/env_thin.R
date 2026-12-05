@@ -57,7 +57,9 @@
 #' gridded environmental space was proposed by Varela et al. (2014), and
 #' geographic filtering by Boria et al. (2014). Vary `radius_km` (the bin
 #' width), `pc_cumvar` or `axes = "raw"`, and compare the thinned sets with
-#' [bias_sensitivity()].
+#' [bias_sensitivity()], which also sets each against random removal of the
+#' same number of records: a thinning that does not beat it has removed
+#' records without adding information.
 #'
 #' @param points Presence records: a data.frame with coordinates (e.g. from
 #'   [thin_by_cell()]), a CSV path, an `sf` object or a [terra::SpatVector].

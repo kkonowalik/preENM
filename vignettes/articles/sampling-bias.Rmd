@@ -441,7 +441,7 @@ plot_bias_sensitivity(bs, "n", "env_coverage")
 plot_bias_sensitivity(bs, "bg_coverage", "overlap")
 ```
 
-![Records kept against the environmental coverage of M for each thinning design](../reference/figures/bias_sensitivity.png)
+![Records kept against the environmental coverage of M for each thinning design; crosses: random removal of the same number of records](../reference/figures/bias_sensitivity.png)
 
 For each thinning design: records kept; the share of the environmental bins
 of M that hold a record and of the records' own bins still occupied; the
@@ -454,4 +454,26 @@ coverage of M, its shift from a uniform background, and its overlap with
 the records. The printout names the choices that change the design most
 and those that barely matter, and the thinning designs that leave the niche
 intact.
+
+**Against random removal of the same number of records.** Every design
+keeps a different number of records, so comparing it with all records mixes
+what it adds with what it loses by keeping fewer. Beside each design,
+`bias_sensitivity()` therefore reduces the uncorrected records at random to
+the same number, `n_null` times, and averages every measure over the draws
+(rows `"<design> | random"`; in the plot, grey crosses joined to their
+design). `bs$matched` compares each design with its control measure by
+measure, and the printout lists what each design does better or worse than
+random removal. A design that does not beat its own random control on any
+measure has removed records without adding information, which is what Ten
+Caten & Dallas (2023) found for thinning. Your own designs, e.g. the
+records a filter of `filter_occurrences()` keeps, are compared in the same
+way (a logical vector or row numbers of the records given):
+
+```r
+flt <- filter_occurrences(occ, filter_settings())
+bias_sensitivity(flt$data, env_m, thin = c("none", "distance"),
+                 custom = list(filtered = is.na(flt$data$reason)))
+```
+
+`matched_control = FALSE` skips the control.
 

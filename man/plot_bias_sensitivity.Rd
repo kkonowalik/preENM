@@ -36,7 +36,9 @@ A ggplot object.
 One point per design (thinning x background) on two chosen measures,
 coloured by thinning method and shaped by background, with the
 uncorrected design ringed: the designs side by side, as
-\code{\link[=plot_m_area]{plot_m_area()}} shows the scenarios of \code{\link[=m_scenarios]{m_scenarios()}}.
+\code{\link[=plot_m_area]{plot_m_area()}} shows the scenarios of \code{\link[=m_scenarios]{m_scenarios()}}. The matched
+random control of each design that removed records is drawn as a grey
+cross joined to it: the reference level that the design has to beat.
 }
 \examples{
 # see ?bias_sensitivity

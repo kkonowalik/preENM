@@ -132,3 +132,15 @@ reps <- c(sim$models[[1]], sim$models[[1]] * 0.95,
           sim$models[[1]] * 0.92 + 0.02)
 sp <- coordinate_spread(reps, ensemble = ensemble_models(sim$models))
 plot_coordinate_spread(sp, file = out("coordinate_spread.png"))
+
+# 10. Bias-correction sensitivity: clustered records, each thinning design
+# against random removal of the same number of records
+sim <- simulate_enm_data(seed = 1)
+set.seed(4)
+pts <- rbind(data.frame(lon = runif(500, 14.2, 16), lat = runif(500, 49.2, 50.5)),
+             data.frame(lon = runif(40, 14, 24), lat = runif(40, 49, 55)))
+bs <- bias_sensitivity(pts, sim$env, thin_km = c(10, 25, 50), env_mult = 2,
+                       bg_n = 1000, n_null = 10, total_bins = 400,
+                       verbose = FALSE)
+plot_bias_sensitivity(bs, "n", "env_coverage",
+                      file = out("bias_sensitivity.png"))

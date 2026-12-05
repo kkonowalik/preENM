@@ -15,6 +15,8 @@ bias_sensitivity(
   ref_n = 1e+05,
   total_bins = 1000,
   n_null = 10,
+  matched_control = TRUE,
+  custom = NULL,
   intact_limit = 0.95,
   env_thin_args = list(),
   coords = NULL,
@@ -50,7 +52,17 @@ arguments for \code{\link[=sample_background]{sample_background()}}, e.g. \code{
 
 \item{total_bins}{Approximate number of environmental bins.}
 
-\item{n_null}{Random subsets per thinning design for the null.}
+\item{n_null}{Random subsets per thinning design for the null and the
+matched random control.}
+
+\item{matched_control}{Add, for every design, the uncorrected records
+reduced at random to the same number (see Details).}
+
+\item{custom}{Optional designs of your own: a named list, each element
+the records kept, as a logical vector over \code{records} or row numbers of
+\code{records} (e.g. \code{th$data$kept} of a \code{\link[=thin_distance]{thin_distance()}} made from the
+same records, in the same order). Records without coordinates or
+values are dropped from every design.}
 
 \item{intact_limit}{Limit of \code{range_kept} and \code{niche_kept} for an intact
 niche.}
@@ -66,9 +78,13 @@ niche.}
 \value{
 An object of class \code{bias_sensitivity}: \code{designs} (one row per
 thinning design and background: the measures above), \code{thinning} (one
-row per thinning design), \code{backgrounds} (one row per background),
-\code{effects} (how much each choice changes each measure), \code{records} (the
-kept records of each thinning design) and \code{settings}. See
+row per thinning design, each followed by its matched random control,
+whose \code{control_of} names the design), \code{backgrounds} (one row per
+background), \code{effects} (how much each choice changes each measure;
+designs only), \code{matched} (one row per design and measure: the design's
+value, the mean and SD of its random control, the difference and the
+verdict; \code{NULL} when \code{matched_control = FALSE}), \code{records} (the kept
+records of each thinning design) and \code{settings}. See
 \code{\link[=plot_bias_sensitivity]{plot_bias_sensitivity()}}.
 }
 \description{
@@ -100,7 +116,8 @@ that are still occupied.
 \item \code{null_coverage}: the same coverage for random subsets of the same size
 (\code{n_null} draws), and \code{coverage_gain} = \code{env_coverage} -
 \code{null_coverage}: does the thinning keep more of the environment than
-losing the same number of records at random?
+losing the same number of records at random? (The matched control
+below extends this to every measure.)
 \item \code{nn_km}, \code{clark_evans}: mean nearest-neighbour distance and its ratio
 to the expectation for random points in M (Clark-Evans ratio; below 1
 clustered, about 1 random, above 1 regular).
@@ -114,6 +131,34 @@ and of all records: 0 = the same distribution in environmental space,
 \item \code{niche_intact}: \code{range_kept} and \code{niche_kept} both at least
 \code{intact_limit} (default 0.95; a preENM default, not from the literature).
 }
+
+\strong{Matched random control} (\code{matched_control = TRUE}, the default).
+Every design keeps a different number of records, so its apparent
+benefit is confounded with how many records it discarded: sample size
+has outweighed spatial bias in some virtual-species experiments, and
+thinning often did no better than removing the same number of records
+at random (Ten Caten & Dallas 2023). Beside each design, therefore, the
+uncorrected records are reduced at random to the number the design
+keeps, \code{n_null} times (the draws of \code{null_coverage}), and every measure
+is averaged over the draws. These rows are labelled \code{"<design> | random"} (\code{thin_method = "random"}, \code{control_of} = the design), and
+\code{matched} compares design and control measure by measure: the
+difference, the SD over the draws, and a verdict ("better", "no
+different", "worse") in the direction that serves a correction (more
+environment, more of the niche and of the layers' range, a higher
+Clark-Evans ratio, fewer truncated ends, a smaller gap; \code{shift} has no
+direction). A difference counts when it exceeds both a minimum (0.01 for
+shares, 0.02 for the Clark-Evans ratio, 0.5 truncated ends) and twice
+the SD of the draws: preENM defaults, not from the literature.
+
+The comparison that matters is the design against random removal at the
+same number of records, not the design against all records: the latter
+mixes what the design adds with what it loses by keeping fewer. A design
+that does not beat its own matched random control on any measure has
+removed records without adding information. Designs of your own (e.g.
+the records a filter keeps, or a thinning made elsewhere) can be added
+with \code{custom} and are compared in the same way. The control costs
+\code{n_null} evaluations of the record measures per distinct number of
+records kept (no model is fitted); \code{matched_control = FALSE} skips it.
 
 \strong{Backgrounds} (each strategy and size, drawn with
 \code{\link[=sample_background]{sample_background()}}): \code{bg_coverage} (bins of M covered), \code{bg_shift}

@@ -26,7 +26,10 @@
 #'
 #' **What to vary.** `dist_km` (e.g. the grain of the predictors, and two to
 #' five times it), compared with other designs in [bias_sensitivity()];
-#' `n_rep` and the spread among `replicates`.
+#' `n_rep` and the spread among `replicates`. [bias_sensitivity()] also
+#' compares each distance with random removal of the same number of
+#' records: a thinning that does not beat it has removed records without
+#' adding information.
 #'
 #' @param points Records: a data.frame with coordinates, an `sf` object or
 #'   a [terra::SpatVector].

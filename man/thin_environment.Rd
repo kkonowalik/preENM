@@ -180,7 +180,9 @@ although the PCA gives it little weight.
 gridded environmental space was proposed by Varela et al. (2014), and
 geographic filtering by Boria et al. (2014). Vary \code{radius_km} (the bin
 width), \code{pc_cumvar} or \code{axes = "raw"}, and compare the thinned sets with
-\code{\link[=bias_sensitivity]{bias_sensitivity()}}.
+\code{\link[=bias_sensitivity]{bias_sensitivity()}}, which also sets each against random removal of the
+same number of records: a thinning that does not beat it has removed
+records without adding information.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 300)

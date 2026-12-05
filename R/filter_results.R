@@ -152,7 +152,10 @@ filter_report <- function(x, by = NULL) {
 #' **Status and limits.** A preENM tool. It counts records, not their effect
 #' on a model: a threshold that removes few records can still remove those
 #' at the edge of the niche, so check where the removed records lie (see
-#' [record_fate()]).
+#' [record_fate()]). Whether the records a threshold removes carry
+#' information beyond their number: pass the records it keeps to
+#' [bias_sensitivity()] as a `custom` design, which compares it with random
+#' removal of the same number of records.
 #'
 #' @param x An `occ_filter` object.
 #' @param column Diagnostic column, e.g. `"climate"`, `"built_pct"`,

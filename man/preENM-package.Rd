@@ -117,7 +117,8 @@ the records across grains, against random points and a target group.
 \item \code{\link[=target_group_check]{target_group_check()}}, \code{\link[=plot_target_group]{plot_target_group()}}: whether a target group
 was recorded where, when and how the focal species was.
 \item \code{\link[=bias_sensitivity]{bias_sensitivity()}}, \code{\link[=plot_bias_sensitivity]{plot_bias_sensitivity()}}: how thinning and
-background choices change the data design (no model is fitted).
+background choices change the data design (no model is fitted), each
+design against random removal of the same number of records.
 \item \code{\link[=download_neotoma]{download_neotoma()}}, \code{\link[=neotoma_records]{neotoma_records()}}, \code{\link[=fossil_site_bins]{fossil_site_bins()}},
 \code{\link[=site_bin_slices]{site_bin_slices()}}, \code{\link[=age_slice_weights]{age_slice_weights()}}: dated fossil records for
 \code{\link[=temporal_validation]{temporal_validation()}}, each climate slice weighted by the dating.

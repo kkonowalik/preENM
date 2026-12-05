@@ -109,7 +109,8 @@
 #' * [target_group_check()], [plot_target_group()]: whether a target group
 #'   was recorded where, when and how the focal species was.
 #' * [bias_sensitivity()], [plot_bias_sensitivity()]: how thinning and
-#'   background choices change the data design (no model is fitted).
+#'   background choices change the data design (no model is fitted), each
+#'   design against random removal of the same number of records.
 #' * [download_neotoma()], [neotoma_records()], [fossil_site_bins()],
 #'   [site_bin_slices()], [age_slice_weights()]: dated fossil records for
 #'   [temporal_validation()], each climate slice weighted by the dating.

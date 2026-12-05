@@ -27,7 +27,7 @@ al. 2025). This function proposes and prepares; it fits nothing."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -226,8 +226,10 @@ nowhere in <code>env</code> (e.g. only in a future climate), accept the
 truncation and state it. The main remedy is "donors" if any end
 needs them, else "extend", else "accept". Extension is preferred
 because it is conservative about what the species can reach: M grows
-only towards the missing conditions. It has not been shown to beat a
-sufficiently wide training domain: across 87 hummingbird species,
+only towards the missing conditions. This is an argument of caution
+and convenience, not of performance: extension may buy what a wide
+enough training domain would give anyway, and it has not been shown
+to beat one. Across 87 hummingbird species,
 performance rose with the size of the training domain and then
 saturated (generally with buffers below 200 km), and domains drawn
 from the area accessible to the species performed comparably to that
@@ -259,10 +261,15 @@ a remedy for truncation, each stronger than the last:</p><ol><li><p>the transfer
 would give;</p></li>
 <li><p>the omitted response relationship is recovered.</p></li>
 </ol><p>For the first, processing the occurrences (e.g. correcting sampling bias)
-has evidence against a known truth under sampling bias (Inman et al.
-2021), and adding external data, the extension and donor routes this
-function prepares, has direct simulation evidence under spatial
-truncation (Chevalier et al. 2021). The second needs controls for extent
+has evidence against a known truth under sampling bias, but it is mixed:
+the best correction depends on the bias and can make predictions worse
+(Inman et al. 2021), and spatial filtering often failed to improve
+performance (Lamboley &amp; Fourcade 2024). That evidence concerns how well
+the environments already sampled are represented; processing cannot
+supply environments absent from the sample. Adding external data, the
+donor and nested routes this function prepares, can, and it has
+direct simulation evidence under spatial truncation (Chevalier et al.
+2021). The second needs controls for extent
 and sample size that few studies include. The third is not established
 in the literature: no study has shown that a remedy recovers the shape
 of the response beyond the limits of the regional records. Read the
@@ -276,7 +283,10 @@ compare the regional and the whole-range model against independent
 regional records before relying on either.</p>
 <p><strong>What to vary.</strong> <code>tail</code> (the width of the missing band), <code>max_increase</code>
 and <code>max_gap_km</code>, which decide between extending M and using donors: the
-advice should hold across sensible values.</p>
+advice should hold across sensible values. These limits are preENM
+defaults, not from the literature; since performance saturates with the
+size of the training domain (Feng 2023), a wider extension than the
+default may cost little.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -299,6 +309,9 @@ models. <em>Ecological Informatics</em> 71, 101787.
 <p>Inman, R., Franklin, J., Esque, T., Nussear, K. (2021) Comparing sample
 bias correction methods for species distribution modeling using
 virtual species. <em>Ecosphere</em> 12, e03422. <a href="https://doi.org/10.1002/ecs2.3422" class="external-link">doi:10.1002/ecs2.3422</a></p>
+<p>Lamboley, Q., Fourcade, Y. (2024) No optimal spatial filtering distance
+for mitigating sampling bias in ecological niche models. <em>Journal of
+Biogeography</em> 51, 1783-1794. <a href="https://doi.org/10.1111/jbi.14854" class="external-link">doi:10.1111/jbi.14854</a></p>
 <p>Rousseau, J.S., Betts, M.G. (2022) Factors influencing transferability
 in species distribution models. <em>Ecography</em> 2022, e06060.
 <a href="https://doi.org/10.1111/ecog.06060" class="external-link">doi:10.1111/ecog.06060</a></p>

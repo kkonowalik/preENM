@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.61.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -378,11 +378,12 @@ with the other variables within the records’ range) begins next to M,
 and a modest extension towards it (at most three times M’s area) samples
 every part of the band. The printout says how far and how much larger.
 Extension is preferred because it is conservative about what the species
-can reach, not because it has been shown to beat a wide enough training
-domain: across 87 hummingbird species, performance rose with the size of
-the training domain and then saturated, and the accessible area
-performed comparably to that saturation (Feng 2023, <em>Journal of
-Biogeography</em> 50, 1955-1966).</li>
+can reach, an argument of caution and convenience, not of performance:
+it has not been shown to beat a wide enough training domain. Across 87
+hummingbird species, performance rose with the size of the training
+domain and then saturated, and the accessible area performed comparably
+to that saturation (Feng 2023, <em>Journal of Biogeography</em> 50,
+1955-1966).</li>
 <li>
 <strong>Integrate donor regions</strong> when the conditions occur
 only farther away: regions where they do, with their distance and the
@@ -403,11 +404,14 @@ climates of the periods were not analogous (Eduardo et al. 2022,
 last: that the transfer improves after truncation; that it improves
 beyond what a larger extent or sample alone would give; and that the
 omitted response is recovered. For the first there is evidence against a
-known truth, for correcting sampling bias (Inman et al. 2021,
-<em>Ecosphere</em> 12, e03422) and for adding external data under
-spatial truncation (Chevalier et al. 2021). The third is not established
-in the literature: despite the name, a remedy gives a better-informed
-model, not the missing part of the niche.</p>
+known truth. For correcting sampling bias it is mixed (Inman et
+al. 2021, <em>Ecosphere</em> 12, e03422; Lamboley &amp; Fourcade 2024,
+<em>Journal of Biogeography</em> 51, 1783-1794), and it concerns the
+environments already sampled: processing the records cannot supply
+environments absent from them. Adding external data can, and has
+simulation support under spatial truncation (Chevalier et al. 2021). The
+third is not established in the literature: despite the name, a remedy
+gives a better-informed model, not the missing part of the niche.</p>
 <p>It also prepares a spatially nested design: a <em>parent</em> dataset
 (records of the whole range, <code>parent_records</code>, within the
 extended extent and the donor regions, to be modelled at a coarser

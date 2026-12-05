@@ -148,17 +148,19 @@ increase, the extent as `sfc`), `donors` (one row per region) and
     truncation and state it. The main remedy is "donors" if any end
     needs them, else "extend", else "accept". Extension is preferred
     because it is conservative about what the species can reach: M grows
-    only towards the missing conditions. It has not been shown to beat a
-    sufficiently wide training domain: across 87 hummingbird species,
-    performance rose with the size of the training domain and then
-    saturated (generally with buffers below 200 km), and domains drawn
-    from the area accessible to the species performed comparably to that
-    saturation (Feng 2023). Before accepting, consider a temporal donor:
-    the missing conditions may have existed in a past climate, and with
-    records from that period a layer of that climate can supply the
-    missing segment. In virtual species, calibration on several periods
-    performed like calibration on one period overall and better when the
-    climates of the periods were not analogous (Eduardo et al. 2022).
+    only towards the missing conditions. This is an argument of caution
+    and convenience, not of performance: extension may buy what a wide
+    enough training domain would give anyway, and it has not been shown
+    to beat one. Across 87 hummingbird species, performance rose with
+    the size of the training domain and then saturated (generally with
+    buffers below 200 km), and domains drawn from the area accessible to
+    the species performed comparably to that saturation (Feng 2023).
+    Before accepting, consider a temporal donor: the missing conditions
+    may have existed in a past climate, and with records from that
+    period a layer of that climate can supply the missing segment. In
+    virtual species, calibration on several periods performed like
+    calibration on one period overall and better when the climates of
+    the periods were not analogous (Eduardo et al. 2022).
 
 5.  **Nested design.** `nested` holds a *parent* (whole range: the
     records of `parent_records`, or of `records` when that is all there
@@ -191,14 +193,19 @@ a remedy for truncation, each stronger than the last:
 3.  the omitted response relationship is recovered.
 
 For the first, processing the occurrences (e.g. correcting sampling
-bias) has evidence against a known truth under sampling bias (Inman et
-al. 2021), and adding external data, the extension and donor routes this
-function prepares, has direct simulation evidence under spatial
-truncation (Chevalier et al. 2021). The second needs controls for extent
-and sample size that few studies include. The third is not established
-in the literature: no study has shown that a remedy recovers the shape
-of the response beyond the limits of the regional records. Read the
-result as a better-informed model, not as the missing part of the niche.
+bias) has evidence against a known truth under sampling bias, but it is
+mixed: the best correction depends on the bias and can make predictions
+worse (Inman et al. 2021), and spatial filtering often failed to improve
+performance (Lamboley & Fourcade 2024). That evidence concerns how well
+the environments already sampled are represented; processing cannot
+supply environments absent from the sample. Adding external data, the
+donor and nested routes this function prepares, can, and it has direct
+simulation evidence under spatial truncation (Chevalier et al. 2021).
+The second needs controls for extent and sample size that few studies
+include. The third is not established in the literature: no study has
+shown that a remedy recovers the shape of the response beyond the limits
+of the regional records. Read the result as a better-informed model, not
+as the missing part of the niche.
 
 **When a nested model can mislead.** Extending M, donor regions and
 nested models all assume that records from elsewhere show conditions the
@@ -210,7 +217,10 @@ model against independent regional records before relying on either.
 
 **What to vary.** `tail` (the width of the missing band), `max_increase`
 and `max_gap_km`, which decide between extending M and using donors: the
-advice should hold across sensible values.
+advice should hold across sensible values. These limits are preENM
+defaults, not from the literature; since performance saturates with the
+size of the training domain (Feng 2023), a wider extension than the
+default may cost little.
 
 ## References
 
@@ -238,6 +248,11 @@ Inman, R., Franklin, J., Esque, T., Nussear, K. (2021) Comparing sample
 bias correction methods for species distribution modeling using virtual
 species. *Ecosphere* 12, e03422.
 [doi:10.1002/ecs2.3422](https://doi.org/10.1002/ecs2.3422)
+
+Lamboley, Q., Fourcade, Y. (2024) No optimal spatial filtering distance
+for mitigating sampling bias in ecological niche models. *Journal of
+Biogeography* 51, 1783-1794.
+[doi:10.1111/jbi.14854](https://doi.org/10.1111/jbi.14854)
 
 Rousseau, J.S., Betts, M.G. (2022) Factors influencing transferability
 in species distribution models. *Ecography* 2022, e06060.

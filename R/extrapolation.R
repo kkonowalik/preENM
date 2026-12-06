@@ -22,11 +22,12 @@
 #' combinations (e.g. warm and wet where the reference has warm and dry),
 #' which MESS and range checks miss; `mop` grades similarity also inside
 #' the reference range. [niche_truncation()] summarises the same question
-#' per variable in a table; this function maps it. The extended MOP of
-#' Cobos et al. (2024) adds, among others, the number of variables outside
-#' the reference ranges and which variables they are and towards which end:
-#' `n_outside` gives the first and `most_novel` the farthest variable, but
-#' not all of them nor the direction.
+#' per variable in a table; this function maps it. As in the detailed
+#' results of the extended MOP of Cobos et al. (2024), `outside` gives, for
+#' every variable, the share of cells below and above its reference range,
+#' and `detail = TRUE` adds two maps per variable, `<variable>_low` and
+#' `<variable>_high` (1 where the cell is beyond that end), so that each
+#' cell shows which variables are out of range and towards which end.
 #'
 #' **From the training data** (`training`: the predictor values at the
 #' points used to fit the model, with a presence column `obs`):
@@ -137,12 +138,16 @@
 #' @param shape_threshold Shape value above which a cell counts as
 #'   extrapolated.
 #' @param n_summary Cells of the projection sampled for the comparison of
-#'   the methods.
+#'   the methods and for `outside`.
+#' @param detail Add two layers per variable: 1 where the cell lies below
+#'   (`<variable>_low`) or above (`<variable>_high`) the reference range.
 #' @return An object of class `extrapolation_risk`: `raster` (a
 #'   [terra::SpatRaster] with the layers above), `summary` (one row per
 #'   method: what it flags and the share of cells flagged), `disagreement`
 #'   (share of cells flagged by one method but not the other, for ExDet
-#'   novelty, MOP, AOA and Shape) and `settings` (the AOA threshold, the
+#'   novelty, MOP, AOA and Shape), `outside` (per variable, the share of
+#'   cells below and above its reference range) and `settings` (the AOA
+#'   threshold, the
 #'   training dissimilarity, the support set and weights used). Until
 #'   version 2.64 the function returned the raster alone: use `x$raster`.
 #'   See [plot_extrapolation_risk()].
@@ -208,7 +213,8 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
                                overwrite = FALSE, training = NULL,
                                obs = "obs", folds = NULL, weights = NULL,
                                support = c("presence", "all"),
-                               shape_threshold = 50, n_summary = 1e5) {
+                               shape_threshold = 50, n_summary = 1e5,
+                               detail = FALSE) {
   support <- match.arg(support)
   proj <- as_grid(projection)
   if (is.matrix(reference) || is.data.frame(reference)) {
@@ -261,7 +267,9 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
   tr <- if (is.null(training)) NULL else
     support_space(training, vars, obs, folds, weights, support)
 
-  n_out <- if (is.null(tr)) 5 else 9
+  nv <- length(vars)
+  n_base <- if (is.null(tr)) 5 else 9
+  n_out <- n_base + if (detail) 2 * nv else 0
   measure <- function(m) {
     out <- matrix(NA_real_, nrow(m), n_out)
     ok <- which(stats::complete.cases(m))
@@ -302,11 +310,17 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
           tr$shape_base * 100
       }
     }
+    if (detail) {
+      # every variable below or above its reference range (extended MOP)
+      out[ok, n_base + seq_len(nv)] <- (below < 0) * 1
+      out[ok, n_base + nv + seq_len(nv)] <- (above < 0) * 1
+    }
     out
   }
   res <- terra::app(proj[[vars]], measure)
   names(res) <- c("nt1", "nt2", "mop", "n_outside", "most_novel",
-                  if (!is.null(tr)) c("di", "aoa", "lpd", "shape"))
+                  if (!is.null(tr)) c("di", "aoa", "lpd", "shape"),
+                  if (detail) c(paste0(vars, "_low"), paste0(vars, "_high")))
   if (nzchar(filename)) {
     res <- terra::writeRaster(res, filename, overwrite = overwrite)
   }
@@ -314,13 +328,23 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
   # compare the methods on a sample of the projection's cells
   # (most_novel is NA wherever nothing is out of range: sample all cells
   # and keep those with values)
-  smp <- if (terra::ncell(res) <= n_summary) {
-    terra::as.data.frame(res, na.rm = FALSE)
-  } else {
-    with_seed(seed, terra::spatSample(res, n_summary, method = "random",
-                                      na.rm = FALSE, as.df = TRUE))
-  }
-  smp <- smp[stats::complete.cases(smp[c("nt1", "mop")]), , drop = FALSE]
+  cells <- if (terra::ncell(res) <= n_summary) seq_len(terra::ncell(res))
+    else sort(with_seed(seed, sample.int(terra::ncell(res), n_summary)))
+  smp <- terra::extract(res, cells)
+  pv <- as.matrix(terra::extract(proj[[vars]], cells))
+  keep <- stats::complete.cases(smp[c("nt1", "mop")])
+  smp <- smp[keep, , drop = FALSE]
+  pv <- pv[keep, , drop = FALSE]
+  # which variables are out of range, and towards which end (the detailed
+  # results of the extended MOP, Cobos et al. 2024)
+  outside <- data.frame(
+    variable = vars,
+    below = colMeans(sweep(pv, 2, lo, "<")),
+    above = colMeans(sweep(pv, 2, hi, ">")),
+    stringsAsFactors = FALSE)
+  outside$outside <- outside$below + outside$above
+  outside <- outside[order(-outside$outside), , drop = FALSE]
+  rownames(outside) <- NULL
   flags <- data.frame(
     range = smp$n_outside > 0,
     combination = smp$n_outside == 0 & !is.na(smp$nt2) & smp$nt2 > 1,
@@ -358,6 +382,7 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
     agr[a, b] <- mean(cmp[[a]] != cmp[[b]], na.rm = TRUE)
   }
   structure(list(raster = res, summary = summ, disagreement = agr,
+                 outside = outside,
                  settings = list(
                    n_reference = nrow(R), mop_share = mop_share,
                    mop_limit = mop_limit, cells_compared = nrow(smp),
@@ -506,6 +531,22 @@ print.extrapolation_risk <- function(x, digits = 2, ...) {
              share_label(sh[["combination"]]), " a new combination of ",
              "values within the ranges (ExDet); ", share_label(sh[["mop"]]),
              " are far from the nearest reference conditions (MOP)."))
+  ou <- x$outside
+  if (!is.null(ou) && any(ou$outside > 0)) {
+    o <- ou[ou$outside > 0, , drop = FALSE]
+    o <- o[seq_len(min(4, nrow(o))), , drop = FALSE]
+    dir <- ifelse(o$below > 0 & o$above > 0,
+                  paste0("below in ", vapply(o$below, share_label, ""),
+                         ", above in ", vapply(o$above, share_label, "")),
+                  ifelse(o$below > 0,
+                         paste0("below in ", vapply(o$below, share_label, "")),
+                         paste0("above in ", vapply(o$above, share_label, ""))))
+    say(paste0("Out of range most often: ", paste0(o$variable, " (", dir,
+                                                   ")", collapse = "; "),
+               " of the cells (x$outside", if (any(grepl("_low$",
+                 names(x$raster)))) "; maps per variable in x$raster" else
+                 "; detail = TRUE maps each variable and end", ")."))
+  }
   if (s$training) {
     say(paste0(share_label(sh[["aoa"]]), " lie outside the area of ",
                "applicability (dissimilarity above ", round(s$threshold, 3),

@@ -18,7 +18,8 @@ extrapolation_risk(
   weights = NULL,
   support = c("presence", "all"),
   shape_threshold = 50,
-  n_summary = 1e+05
+  n_summary = 1e+05,
+  detail = FALSE
 )
 }
 \arguments{
@@ -63,14 +64,19 @@ named non-negative numbers. Without, all predictors weigh the same
 extrapolated.}
 
 \item{n_summary}{Cells of the projection sampled for the comparison of
-the methods.}
+the methods and for \code{outside}.}
+
+\item{detail}{Add two layers per variable: 1 where the cell lies below
+(\verb{<variable>_low}) or above (\verb{<variable>_high}) the reference range.}
 }
 \value{
 An object of class \code{extrapolation_risk}: \code{raster} (a
 \link[terra:SpatRaster-class]{terra::SpatRaster} with the layers above), \code{summary} (one row per
 method: what it flags and the share of cells flagged), \code{disagreement}
 (share of cells flagged by one method but not the other, for ExDet
-novelty, MOP, AOA and Shape) and \code{settings} (the AOA threshold, the
+novelty, MOP, AOA and Shape), \code{outside} (per variable, the share of
+cells below and above its reference range) and \code{settings} (the AOA
+threshold, the
 training dissimilarity, the support set and weights used). Until
 version 2.64 the function returned the raster alone: use \code{x$raster}.
 See \code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}.
@@ -97,11 +103,12 @@ caution.
 combinations (e.g. warm and wet where the reference has warm and dry),
 which MESS and range checks miss; \code{mop} grades similarity also inside
 the reference range. \code{\link[=niche_truncation]{niche_truncation()}} summarises the same question
-per variable in a table; this function maps it. The extended MOP of
-Cobos et al. (2024) adds, among others, the number of variables outside
-the reference ranges and which variables they are and towards which end:
-\code{n_outside} gives the first and \code{most_novel} the farthest variable, but
-not all of them nor the direction.
+per variable in a table; this function maps it. As in the detailed
+results of the extended MOP of Cobos et al. (2024), \code{outside} gives, for
+every variable, the share of cells below and above its reference range,
+and \code{detail = TRUE} adds two maps per variable, \verb{<variable>_low} and
+\verb{<variable>_high} (1 where the cell is beyond that end), so that each
+cell shows which variables are out of range and towards which end.
 
 \strong{From the training data} (\code{training}: the predictor values at the
 points used to fit the model, with a presence column \code{obs}):\tabular{ll}{

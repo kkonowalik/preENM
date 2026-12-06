@@ -212,3 +212,29 @@ test_that("support: presences only, or with the background", {
   expect_error(extrapolation_risk(f$tr[1:2], f$g, training = f$tr[1]),
                "lacks")
 })
+
+test_that("every variable out of range, and towards which end", {
+  ref <- cbind(a = c(0, 1, 0.5, 0.2, 0.8, 0.3, 0.7, 0.1, 0.9, 0.4, 0.6),
+               b = c(0, 1, 0.5, 0.3, 0.7, 0.2, 0.8, 0.9, 0.1, 0.6, 0.4))
+  r <- terra::rast(nrows = 1, ncols = 4, nlyrs = 2)
+  # inside; a below; b above; a above and b below
+  terra::values(r) <- rbind(c(0.5, 0.5), c(-1, 0.5), c(0.5, 2), c(3, -2))
+  names(r) <- c("a", "b")
+  ex <- extrapolation_risk(ref, r, detail = TRUE)
+  v <- terra::values(ex$raster)
+  expect_equal(unname(v[, "a_low"]), c(0, 1, 0, 0))
+  expect_equal(unname(v[, "a_high"]), c(0, 0, 0, 1))
+  expect_equal(unname(v[, "b_low"]), c(0, 0, 0, 1))
+  expect_equal(unname(v[, "b_high"]), c(0, 0, 1, 0))
+  o <- ex$outside
+  expect_equal(o$below[o$variable == "a"], 0.25)
+  expect_equal(o$above[o$variable == "a"], 0.25)
+  expect_equal(o$below[o$variable == "b"], 0.25)
+  expect_equal(o$above[o$variable == "b"], 0.25)
+  out <- gsub("\\s+", " ", paste(capture.output(print(ex)), collapse = " "))
+  expect_match(out, "Out of range most often", fixed = TRUE)
+  # without detail: the table, not the maps
+  ex0 <- extrapolation_risk(ref, r)
+  expect_false(any(grepl("_low$", names(ex0$raster))))
+  expect_equal(ex0$outside, o)
+})

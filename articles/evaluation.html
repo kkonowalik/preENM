@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.72.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.73.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -478,6 +478,36 @@ values <strong>compare models evaluated on the same presences and
 background</strong>; they do not measure calibration in absolute terms.
 Predictions must be on the 0-1 scale (e.g. Maxent cloglog, not raw
 output).</p>
+<p><strong>Repairing miscalibration.</strong> <code><a href="../reference/recalibrate.html">recalibrate()</a></code>
+fits a mapping from the predicted value to the observed frequency on
+withheld records and applies it to a prediction raster or vector, as
+ENMTools does through CalibratR (Kass et al. 2025, <em>Ecography</em>
+2025, e07346). Isotonic regression (Zadrozny &amp; Elkan 2002) makes no
+assumption about the shape of the miscalibration but needs several
+hundred records; Platt’s logistic rescaling (Platt 1999) corrects the
+calibration slope and intercept and is stable with fewer. Fit on records
+not used to fit the model: fitting and applying on the same records is
+refused. With <code>folds</code>, each fold is recalibrated by the
+mapping of the others, so the improvement reported is out-of-fold, not
+optimistic.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recalibrate.html">recalibrate</a></span><span class="op">(</span><span class="va">holdout</span><span class="op">$</span><span class="va">obs</span>, <span class="va">holdout</span><span class="op">$</span><span class="va">pred</span>, newdata <span class="op">=</span> <span class="va">prediction_raster</span>,</span>
+<span>                  method <span class="op">=</span> <span class="st">"isotonic"</span>, folds <span class="op">=</span> <span class="va">holdout</span><span class="op">$</span><span class="va">fold</span><span class="op">)</span></span>
+<span><span class="va">rc</span>                                   <span class="co"># slope, intercept, reliability before/after</span></span>
+<span><span class="fu"><a href="../reference/plot_recalibrate.html">plot_recalibrate</a></span><span class="op">(</span><span class="va">rc</span><span class="op">)</span>                 <span class="co"># calibration curves and the mapping</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">rc</span>, <span class="va">future_raster</span><span class="op">)</span>           <span class="co"># the same mapping on another projection</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/recalibrate.png" alt="Calibration curve before and after isotonic recalibration, out-of-fold, with the fitted mapping"><div class="figcaption">Calibration curve before and after isotonic
+recalibration, out-of-fold, with the fitted mapping</div>
+</div>
+<p>Recalibration changes calibration and leaves discrimination
+essentially unchanged (a monotone mapping keeps the order of the
+predictions), so AUC is not the measure of whether it worked: the
+calibration slope, intercept and the reliability term of the Brier score
+are. With background points the caveat above applies in full: the
+recalibration aligns the predictions with the share of presences among
+the records supplied and inherits their sampling bias; if the withheld
+records are biased, it transfers the bias.</p>
 </div>
 <div class="section level3">
 <h3 id="the-boyce-index-with-few-presences">18.2 The Boyce index with few presences<a class="anchor" aria-label="anchor" href="#the-boyce-index-with-few-presences"></a>
@@ -492,7 +522,7 @@ al. 2024, <em>Ecography</em> 2025, e07218). Liu et al. instead model the
 probability that a point is a presence rather than a background point as
 a smooth function of the prediction, from all points at once; the odds
 of that curve are proportional to the P/E ratio.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pres</span> <span class="op">&lt;-</span> <span class="va">tab</span><span class="op">$</span><span class="va">GLM</span><span class="op">[</span><span class="va">tab</span><span class="op">$</span><span class="va">obs</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="va">tab</span><span class="op">$</span><span class="va">GLM</span><span class="op">[</span><span class="va">tab</span><span class="op">$</span><span class="va">obs</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/boyce_index.html">boyce_index</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">bg</span><span class="op">)</span>                         <span class="co"># moving window (default)</span></span>
@@ -546,7 +576,7 @@ modelling software exports (a long table of <code>variable</code>,
 <code>model</code> and <code>run</code>), or raw predictions with the
 predictor values (then the mean prediction in classes of each predictor,
 a marginal response):</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/response_check.html">response_check</a></span><span class="op">(</span><span class="va">curves</span>, occurrences <span class="op">=</span> <span class="va">env_at_presences</span>,</span>
 <span>                     background <span class="op">=</span> <span class="va">env_at_background</span>,</span>
 <span>                     projection <span class="op">=</span> <span class="va">future_env</span><span class="op">)</span>       <span class="co"># data.frame or rasters</span></span>
@@ -635,7 +665,7 @@ importance, its mean rank and rank spread, how often it ranks first, and
 Kendall’s W, the agreement of the rankings over runs. With
 <code>group</code> it says whether the most important variable differs
 between regions or scenarios.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importance_stability.html">importance_stability</a></span><span class="op">(</span><span class="va">importance</span>, algorithm <span class="op">=</span> <span class="st">"algorithm"</span>, run <span class="op">=</span> <span class="st">"fold"</span>,</span>
 <span>                           group <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span>
 <span><span class="va">st</span></span>
@@ -658,7 +688,7 @@ groups (regions, periods, cross-validation folds),
 18.3 a long table per group (or fitted values, from which curves are
 derived by a smoother, and the output says so), with the predictor
 values of each group:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/response_stability.html">response_stability</a></span><span class="op">(</span><span class="va">curves</span>, data <span class="op">=</span> <span class="va">group_data</span>,</span>
 <span>                         transfer <span class="op">=</span> <span class="va">reciprocal_predictions</span><span class="op">)</span></span>
 <span><span class="va">rs</span>                               <span class="co"># which predictor is unstable, and where</span></span>

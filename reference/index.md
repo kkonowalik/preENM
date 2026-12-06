@@ -332,6 +332,10 @@ Metrics, Pareto selection, calibration, Boyce, responses, importance
   : Plot the P/E curve of the Boyce index
 - [`plot_calibration()`](https://kkonowalik.github.io/preENM/reference/plot_calibration.md)
   : Reliability diagram
+- [`plot_recalibrate()`](https://kkonowalik.github.io/preENM/reference/plot_recalibrate.md)
+  : Plot a recalibration
+- [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
+  : Recalibrate predictions to the observed frequency of occurrence
 - [`plot_importance_stability()`](https://kkonowalik.github.io/preENM/reference/plot_importance_stability.md)
   : Plot the stability of variable importance
 - [`plot_pareto()`](https://kkonowalik.github.io/preENM/reference/plot_pareto.md)

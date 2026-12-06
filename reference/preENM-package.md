@@ -356,7 +356,11 @@ Model evaluation and selection:
   [`brier_decompose()`](https://kkonowalik.github.io/preENM/reference/brier_decompose.md),
   [`plot_calibration()`](https://kkonowalik.github.io/preENM/reference/plot_calibration.md):
   calibration of the predictions (reliability diagram, calibration slope
-  and intercept, Brier score decomposition).
+  and intercept, Brier score decomposition);
+  [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md),
+  [`plot_recalibrate()`](https://kkonowalik.github.io/preENM/reference/plot_recalibrate.md):
+  its repair, by isotonic or Platt recalibration fitted on withheld
+  records.
 
 - [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
   [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md),

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.72.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.73.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,10 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.73.0" id="preenm-2730">preENM 2.73.0<a class="anchor" aria-label="anchor" href="#preenm-2730"></a></h2>
+<ul><li>New <code><a href="../reference/recalibrate.html">recalibrate()</a></code> and <code><a href="../reference/plot_recalibrate.html">plot_recalibrate()</a></code>: a mapping from the predicted value to the observed frequency, by isotonic regression (Zadrozny &amp; Elkan 2002) or Platt’s logistic rescaling (Platt 1999), fitted on withheld records and applied to a prediction raster or vector; <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> reapplies it to another projection. Fitting and applying on the same records is refused; with <code>folds</code> the improvement is measured out-of-fold. Calibration before and after comes from <code><a href="../reference/calibration_curve.html">calibration_curve()</a></code> and the Brier decomposition. The help says that AUC does not show whether recalibration worked, and that with background points the recalibration inherits the sampling bias of the withheld records. Manual 18.1.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.72.0" id="preenm-2720">preENM 2.72.0<a class="anchor" aria-label="anchor" href="#preenm-2720"></a></h2>
 <ul><li>

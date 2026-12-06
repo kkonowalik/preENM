@@ -76,7 +76,9 @@ worst fold, its value, gaps, the z-score and the pattern), \code{by_metric}
 (the worst fold under each metric), \code{effects} (per predictor: d,
 direction, shares beyond the training range), \code{profile} (per distance
 class and kind: AUC, MAE, calibration slope), \code{importance_profile},
-\code{strata} and \code{settings}. See \code{\link[=plot_worst_fold]{plot_worst_fold()}} and \code{\link[=plot_folds]{plot_folds()}}
+\code{strata}, \code{points} (each audited record: its row in \code{data}, fold,
+observation, prediction and distances to the training records) and
+\code{settings}. See \code{\link[=plot_worst_fold]{plot_worst_fold()}} and \code{\link[=plot_folds]{plot_folds()}}
 with \code{highlight}.
 }
 \description{
@@ -129,7 +131,11 @@ table of \code{variable}, \code{importance} and \code{distance}, e.g. permutatio
 importance computed in your software on held-out records at several
 prediction distances, as Brenning does), the importance of each
 variable is profiled over the same distance; preENM computes none
-itself, since it fits no model.
+itself, since it fits no model. The examples show how to compute it
+with your models: in each class of distance (\code{x$points$dist_km};
+\code{x$points$row} is the row of \code{data}), shuffle one predictor among
+the held-out records, predict them again with the model of their
+fold, and record the drop in AUC.
 \item \strong{Errors by stratum} (with \code{strata}): held-out discrimination and
 calibration per class of an external categorical layer (vegetation,
 biome, substrate, management unit, stream network position) and, with
@@ -171,6 +177,39 @@ pts$pred <- terra::extract(sim$models[[1]], pts[c("lon", "lat")],
 wf <- worst_fold(pts, env = sim$env)
 wf
 plot_worst_fold(wf)
+
+# Importance over distance (Brenning 2022), with your own models. The
+# model is fitted outside preENM (a GLM per fold here, for the example
+# only; use your software and its predict function).
+pts <- cbind(pts, terra::extract(sim$env, pts[c("lon", "lat")],
+                                 ID = FALSE))
+fits <- lapply(1:4, function(k) {
+  glm(obs ~ env1 + env2, binomial, data = pts[pts$fold != k, ])
+})
+predict_held_out <- function(d) {        # each record by its fold's model
+  vapply(seq_len(nrow(d)), function(i) {
+    unname(predict(fits[[d$fold[i]]], d[i, ], type = "response"))
+  }, numeric(1))
+}
+pts$pred <- predict_held_out(pts)
+wf <- worst_fold(pts, vars = c("env1", "env2"))
+# classes of distance from the training records; in each, the drop in AUC
+# when one predictor is shuffled among the held-out records
+d_km <- wf$points$dist_km
+cls <- cut(d_km, unique(quantile(d_km, 0:4 / 4)), include.lowest = TRUE)
+set.seed(1)
+imp <- do.call(rbind, lapply(levels(cls), function(cl) {
+  i <- which(cls == cl)
+  base <- auc_score(pts$obs[i], pts$pred[i])
+  do.call(rbind, lapply(c("env1", "env2"), function(v) {
+    sh <- pts[i, ]
+    sh[[v]] <- sample(sh[[v]])
+    data.frame(variable = v, distance = median(d_km[i]),
+               importance = base - auc_score(sh$obs, predict_held_out(sh)))
+  }))
+}))
+wf <- worst_fold(pts, vars = c("env1", "env2"), importance = imp)
+plot_worst_fold(wf, "importance")
 }
 \references{
 Kass, J.M., Smith, A.B., Warren, D.L., et al. (2025)

@@ -50,7 +50,11 @@
 #'    importance computed in your software on held-out records at several
 #'    prediction distances, as Brenning does), the importance of each
 #'    variable is profiled over the same distance; preENM computes none
-#'    itself, since it fits no model.
+#'    itself, since it fits no model. The examples show how to compute it
+#'    with your models: in each class of distance (`x$points$dist_km`;
+#'    `x$points$row` is the row of `data`), shuffle one predictor among
+#'    the held-out records, predict them again with the model of their
+#'    fold, and record the drop in AUC.
 #' 6. **Errors by stratum** (with `strata`): held-out discrimination and
 #'    calibration per class of an external categorical layer (vegetation,
 #'    biome, substrate, management unit, stream network position) and, with
@@ -114,7 +118,9 @@
 #'   (the worst fold under each metric), `effects` (per predictor: d,
 #'   direction, shares beyond the training range), `profile` (per distance
 #'   class and kind: AUC, MAE, calibration slope), `importance_profile`,
-#'   `strata` and `settings`. See [plot_worst_fold()] and [plot_folds()]
+#'   `strata`, `points` (each audited record: its row in `data`, fold,
+#'   observation, prediction and distances to the training records) and
+#'   `settings`. See [plot_worst_fold()] and [plot_folds()]
 #'   with `highlight`.
 #' @references Kass, J.M., Smith, A.B., Warren, D.L., et al. (2025)
 #'   Achieving higher standards in species distribution modeling by
@@ -157,6 +163,39 @@
 #' wf <- worst_fold(pts, env = sim$env)
 #' wf
 #' plot_worst_fold(wf)
+#'
+#' # Importance over distance (Brenning 2022), with your own models. The
+#' # model is fitted outside preENM (a GLM per fold here, for the example
+#' # only; use your software and its predict function).
+#' pts <- cbind(pts, terra::extract(sim$env, pts[c("lon", "lat")],
+#'                                  ID = FALSE))
+#' fits <- lapply(1:4, function(k) {
+#'   glm(obs ~ env1 + env2, binomial, data = pts[pts$fold != k, ])
+#' })
+#' predict_held_out <- function(d) {        # each record by its fold's model
+#'   vapply(seq_len(nrow(d)), function(i) {
+#'     unname(predict(fits[[d$fold[i]]], d[i, ], type = "response"))
+#'   }, numeric(1))
+#' }
+#' pts$pred <- predict_held_out(pts)
+#' wf <- worst_fold(pts, vars = c("env1", "env2"))
+#' # classes of distance from the training records; in each, the drop in AUC
+#' # when one predictor is shuffled among the held-out records
+#' d_km <- wf$points$dist_km
+#' cls <- cut(d_km, unique(quantile(d_km, 0:4 / 4)), include.lowest = TRUE)
+#' set.seed(1)
+#' imp <- do.call(rbind, lapply(levels(cls), function(cl) {
+#'   i <- which(cls == cl)
+#'   base <- auc_score(pts$obs[i], pts$pred[i])
+#'   do.call(rbind, lapply(c("env1", "env2"), function(v) {
+#'     sh <- pts[i, ]
+#'     sh[[v]] <- sample(sh[[v]])
+#'     data.frame(variable = v, distance = median(d_km[i]),
+#'                importance = base - auc_score(sh$obs, predict_held_out(sh)))
+#'   }))
+#' }))
+#' wf <- worst_fold(pts, vars = c("env1", "env2"), importance = imp)
+#' plot_worst_fold(wf, "importance")
 worst_fold <- function(data, metric = "AUC", model = "model",
                        which_model = NULL, fold = "fold", obs = "obs",
                        pred = "pred", coords = NULL, env = NULL, vars = NULL,
@@ -171,6 +210,7 @@ worst_fold <- function(data, metric = "AUC", model = "model",
          ".", call. = FALSE)
   }
   d <- as.data.frame(data, stringsAsFactors = FALSE)
+  d$.row <- seq_len(nrow(d))
   if (model %in% names(d)) {
     mods <- unique(as.character(d[[model]]))
     if (is.null(which_model)) which_model <- mods[1]
@@ -427,7 +467,7 @@ worst_fold <- function(data, metric = "AUC", model = "model",
   structure(list(folds = ft, worst = worst, by_metric = by_metric,
                  effects = effects, profile = profile,
                  importance_profile = imp_prof, strata = st_tab,
-                 points = data.frame(x = terra::crds(pts)[, 1],
+                 points = data.frame(row = d$.row, x = terra::crds(pts)[, 1],
                                      y = terra::crds(pts)[, 2], fold = fo,
                                      obs = y, pred = p, dist_km = geo_d,
                                      dist_env = env_d),

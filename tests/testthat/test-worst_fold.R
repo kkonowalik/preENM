@@ -91,6 +91,13 @@ test_that("error profile against distance from the training records", {
   expect_equal(nrow(wi$importance_profile), 6)
   expect_s3_class(plot_worst_fold(wi, "importance"), "ggplot")
   expect_error(worst_fold(d, importance = imp[1:2]), "distance")
+  # each record keeps its row of `data`, also when rows are dropped
+  d2 <- d
+  d2$pred[c(3, 10)] <- NA
+  w2 <- worst_fold(d2)
+  expect_equal(nrow(w2$points), n - 2)
+  expect_false(any(w2$points$row %in% c(3, 10)))
+  expect_equal(w2$points$pred, d2$pred[w2$points$row])
 })
 
 test_that("errors by stratum, inside and outside the applicability domain", {

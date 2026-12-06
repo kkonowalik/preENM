@@ -153,5 +153,6 @@ Ackerly, D.D. (2009) The velocity of climate change. \emph{Nature} 462,
 1052-1055. \doi{10.1038/nature08649}
 }
 \seealso{
-\code{\link[=biotic_velocity]{biotic_velocity()}} for the velocity of a predicted range.
+\code{\link[=biotic_velocity]{biotic_velocity()}} and \code{\link[=suitability_velocity]{suitability_velocity()}} for the
+velocity of a predicted range.
 }

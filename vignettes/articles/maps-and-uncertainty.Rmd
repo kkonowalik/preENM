@@ -6,7 +6,7 @@ title: "Maps, ranges and uncertainty"
 knitr::opts_chunk$set(eval = FALSE)
 ```
 
-Ensembles, thresholds, range metrics, biotic and climate velocity, projected change against the study design, sources of uncertainty and data sparseness.
+Ensembles, thresholds, range metrics, biotic, suitability and climate velocity, projected change against the study design, sources of uncertainty and data sparseness.
 
 ## 21. Ensembles and disagreement {#ensembles-and-disagreement}
 
@@ -229,7 +229,8 @@ write_biotic_velocity(bv, "velocity")
 
 With `maps = TRUE` the cell-by-cell velocities below are returned as maps
 too, one forward and one backward layer per pair of periods and rule
-(`bv$maps`, `plot_biotic_velocity(bv, type = "map")`).
+(`bv$maps`, `plot_biotic_velocity(bv, type = "map")`); for continuous
+predictions without a threshold, see [23.2](#velocity-without-a-threshold-continuous-suitability) below.
 
 ![Position of the centroid and of the northern and southern margins over three periods, labelled with their velocities](../reference/figures/biotic_velocity.png)
 
@@ -274,7 +275,47 @@ too, one forward and one backward layer per pair of periods and rule
   (the same cells in every period), so positions are resolved to its
   spacing, which the printout gives.
 
-### 23.2 How fast does the climate move? Climate velocity {#how-fast-does-the-climate-move-climate-velocity}
+### 23.2 Velocity without a threshold: continuous suitability {#velocity-without-a-threshold-continuous-suitability}
+
+The cell-by-cell velocities of 23.1 need binary maps. `suitability_velocity()`
+maps velocity from continuous predictions, without a threshold:
+
+```r
+sv <- suitability_velocity(c(ens_1990, ens_2090), times = c(1990, 2090))
+sv                                     # weighted medians; levels chosen
+plot_suitability_velocity(sv)
+suitability_velocity(c(ens_1990, ens_2090), times = c(1990, 2090),
+                     method = "gradient")  # bioclimatic velocity
+```
+
+![Forward and backward suitability velocity of a range that retreats north while a new suitable area appears in the north-east](../reference/figures/suitability_velocity.png)
+
+- **At least as suitable** (`method = "levels"`, the default; a preENM
+  method): the forward velocity of a cell with suitability *s* is the
+  distance to the nearest cell at least as suitable later; the backward
+  velocity, from the nearest cell at least as suitable earlier. It is the
+  binary velocity of 23.1 at every threshold at once, each cell at its own
+  value. Cells of low suitability move little (many cells are at least as
+  suitable), so the summaries are weighted by suitability.
+- **How many levels**: the search runs over levels of suitability
+  (quantiles, so each holds as many cells). Coarse levels can only
+  underestimate the distances, and finer ones converge on the exact value
+  without adding noise, unlike the two-sided bins of climate velocity in
+  23.3 below. With `levels = "auto"` the number is doubled from 8 until the
+  weighted median and 90th percentile change by less than 2% (`tol`; a
+  preENM default, not from the literature); `sv$convergence` shows the
+  path.
+- **Gradient** (`method = "gradient"`): the temporal change of suitability
+  divided by its spatial gradient, the speed of the iso-lines of
+  suitability (Serra-Diaz et al. 2014, *Diversity and Distributions* 20,
+  169-180, after Loarie et al. 2009, *Nature* 462, 1052-1055). It is local:
+  it tends to infinity where suitability is flat and does not see that a
+  summit's suitability can vanish with nowhere to go (Hamann et al. 2015).
+  Given for comparison with studies that used it.
+- Both depend on the scale of the predictions, so compare maps from the
+  same model output, and on the extent and resolution, as above.
+
+### 23.3 How fast does the climate move? Climate velocity {#how-fast-does-the-climate-move-climate-velocity}
 
 The same question asked of the climate layers themselves, without a
 species: for every cell, how far away is the nearest cell whose climate in

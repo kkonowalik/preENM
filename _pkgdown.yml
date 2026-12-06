@@ -290,6 +290,8 @@ reference:
   - 'biotic_velocity'
   - 'plot_biotic_velocity'
   - 'write_biotic_velocity'
+  - 'suitability_velocity'
+  - 'plot_suitability_velocity'
   - 'climate_velocity'
   - 'plot_climate_velocity'
   - 'write_climate_velocity'

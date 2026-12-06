@@ -249,3 +249,21 @@ names(temp232) <- "temp"
 cv232 <- climate_velocity(temp232, temp232 + 1.5, interval = 80,
                           width = 0.25)
 plot_climate_velocity(cv232, file = out("climate_velocity.png"), height = 1150)
+
+# 23.2 Suitability velocity: a range that retreats north and a new area of
+# suitability in the north-east
+r232s <- terra::rast(nrows = 100, ncols = 100, xmin = 0, xmax = 1e6,
+                     ymin = 0, ymax = 1e6, crs = "EPSG:3035")
+rc232s <- terra::rowColFromCell(r232s, seq_len(terra::ncell(r232s)))
+cone232 <- function(row, col, h = 1) {
+  m <- terra::init(r232s, 0)
+  terra::values(m) <- h * pmax(0, 1 - sqrt((rc232s[, 1] - row)^2 +
+                                             (rc232s[, 2] - col)^2) / 30)
+  m
+}
+sv232 <- suitability_velocity(c(cone232(60, 50),
+                                max(cone232(48, 50, 0.9),
+                                    cone232(30, 70, 0.5))),
+                              times = c(1990, 2090))
+plot_suitability_velocity(sv232, file = out("suitability_velocity.png"),
+                          height = 1150)

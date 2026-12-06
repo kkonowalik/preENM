@@ -178,6 +178,8 @@ threshold rule, and their change between projections.
 \code{\link[=write_biotic_velocity]{write_biotic_velocity()}}: speed and direction of the centroid, the
 margins and the elevation of a predicted distribution between periods,
 and maps of cell-by-cell forward and backward velocity.
+\item \code{\link[=suitability_velocity]{suitability_velocity()}}, \code{\link[=plot_suitability_velocity]{plot_suitability_velocity()}}: maps of
+velocity from continuous predictions, without a threshold.
 \item \code{\link[=climate_velocity]{climate_velocity()}}, \code{\link[=plot_climate_velocity]{plot_climate_velocity()}},
 \code{\link[=write_climate_velocity]{write_climate_velocity()}}: maps of the distance to the nearest
 climate analogue in the other period, forward and backward.

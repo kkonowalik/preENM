@@ -105,7 +105,8 @@
 #'   Loarie, S.R., Duffy, P.B., Hamilton, H., Asner, G.P., Field, C.B.,
 #'   Ackerly, D.D. (2009) The velocity of climate change. *Nature* 462,
 #'   1052-1055. \doi{10.1038/nature08649}
-#' @seealso [biotic_velocity()] for the velocity of a predicted range.
+#' @seealso [biotic_velocity()] and [suitability_velocity()] for the
+#'   velocity of a predicted range.
 #' @export
 #' @examples
 #' # a temperature gradient of 1 degree per 100 km that warms by 1 degree

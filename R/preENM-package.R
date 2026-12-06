@@ -168,6 +168,8 @@
 #'   [write_biotic_velocity()]: speed and direction of the centroid, the
 #'   margins and the elevation of a predicted distribution between periods,
 #'   and maps of cell-by-cell forward and backward velocity.
+#' * [suitability_velocity()], [plot_suitability_velocity()]: maps of
+#'   velocity from continuous predictions, without a threshold.
 #' * [climate_velocity()], [plot_climate_velocity()],
 #'   [write_climate_velocity()]: maps of the distance to the nearest
 #'   climate analogue in the other period, forward and backward.

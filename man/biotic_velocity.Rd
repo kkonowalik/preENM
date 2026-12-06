@@ -141,8 +141,9 @@ conditions, backward velocity to how far colonists must come from.
 A forward velocity is infinite when nothing is suitable in the later
 period. With \code{maps = TRUE} the two are also returned as maps, one
 value per cell, as in the maps of Carroll et al. (2015); they are
-straight-line distances, ignoring barriers. For the velocity of the
-climate itself, see \code{\link[=climate_velocity]{climate_velocity()}}.
+straight-line distances, ignoring barriers. For continuous
+predictions without a threshold, see \code{\link[=suitability_velocity]{suitability_velocity()}}; for the
+velocity of the climate itself, \code{\link[=climate_velocity]{climate_velocity()}}.
 }
 
 \strong{Binary or continuous weighting.} With binary maps (or continuous

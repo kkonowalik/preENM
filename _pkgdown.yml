@@ -187,6 +187,8 @@ reference:
   - 'grain_sensitivity'
   - 'match_climate_period'
   - 'niche_coverage'
+  - 'niche_contiguity'
+  - 'plot_niche_contiguity'
   - 'niche_truncation'
   - 'plot_grain_sensitivity'
   - 'plot_niche_coverage'

@@ -267,3 +267,11 @@ sv232 <- suitability_velocity(c(cone232(60, 50),
                               times = c(1990, 2090))
 plot_suitability_velocity(sv232, file = out("suitability_velocity.png"),
                           height = 1150)
+
+# 11 Niche contiguity with the available climate, and a warmer projection
+sim11 <- simulate_enm_data(seed = 1)
+warm11 <- sim11$env
+warm11[[1]] <- warm11[[1]] + 0.3
+nc11 <- niche_contiguity(sim11$presence, sim11$env,
+                         projections = list(warm = warm11), grid = 50)
+plot_niche_contiguity(nc11, file = out("niche_contiguity.png"))

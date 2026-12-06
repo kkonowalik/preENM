@@ -1,3 +1,20 @@
+# preENM 2.77.0
+
+* New `niche_contiguity()` and `plot_niche_contiguity()`: niche contiguity
+  with the climate available today in two dimensions, after Chevalier et al.
+  (2024). In the space of the first two principal components of the
+  available climate (or two variables), the niche is the kernel density
+  region holding 99% of the records, and the contiguity magnitude is the
+  share of its limit that touches the limit of the available climate; the
+  printout names the variables whose ends it faces. With projections, it
+  reports the conditions that appear and disappear, whether the contiguous
+  part faces appearing conditions (where a pre-adapted species could
+  expand) or disappearing ones, and the contiguity with the projected
+  climate. The plot shows the space, or each variable against a principal
+  component with the records in contiguous cells marked. Gaps of the cell
+  sample are closed so they do not count as limits, with a warning when
+  the grid is too fine for the sample. Manual 11.
+
 # preENM 2.76.0
 
 * New `suitability_velocity()` and `plot_suitability_velocity()`: maps of

@@ -56,7 +56,8 @@
 #' `risk_high`) is where a forecast is least certain. Chevalier et al.
 #' measured contiguity in a two-dimensional climatic space, as the share
 #' of the niche perimeter touching the limits of the available climate;
-#' this function works variable by variable.
+#' this function works variable by variable, and [niche_contiguity()]
+#' does it in two dimensions.
 #'
 #' **Assumptions and limits.** The edge (`edge`, default 5%) is a screening
 #' choice, not a biological threshold. Records crowding at a limit of M can

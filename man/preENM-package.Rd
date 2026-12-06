@@ -69,6 +69,9 @@ datasets with records moved within their uncertainty, to propagate it
 into the models.
 \item \code{\link[=niche_truncation]{niche_truncation()}}, \code{\link[=plot_niche_truncation]{plot_niche_truncation()}}: is the niche cut off
 by the calibration area, and do projections go beyond it?
+\item \code{\link[=niche_contiguity]{niche_contiguity()}}, \code{\link[=plot_niche_contiguity]{plot_niche_contiguity()}}: does the niche touch
+the limit of the climate available today, in two dimensions
+(Chevalier et al. 2024)?
 \item \code{\link[=truncation_remedy]{truncation_remedy()}}, \code{\link[=plot_truncation_remedy]{plot_truncation_remedy()}},
 \code{\link[=write_truncation_remedy]{write_truncation_remedy()}}: what to do about a truncated niche
 (extend M, donor regions, or accept) and the datasets of a spatially

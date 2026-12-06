@@ -61,6 +61,9 @@
 #'   into the models.
 #' * [niche_truncation()], [plot_niche_truncation()]: is the niche cut off
 #'   by the calibration area, and do projections go beyond it?
+#' * [niche_contiguity()], [plot_niche_contiguity()]: does the niche touch
+#'   the limit of the climate available today, in two dimensions
+#'   (Chevalier et al. 2024)?
 #' * [truncation_remedy()], [plot_truncation_remedy()],
 #'   [write_truncation_remedy()]: what to do about a truncated niche
 #'   (extend M, donor regions, or accept) and the datasets of a spatially

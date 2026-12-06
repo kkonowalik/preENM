@@ -57,7 +57,7 @@ articles that follow the order of a modelling project; start with
 which runs a short workflow on simulated data. Sections 1 to 16 come before
 fitting: clean the records, delimit the calibration area, prepare the
 predictors, correct sampling bias and check the design. Then fit the models
-in the software of your choice. Sections 17 to 28 come after: evaluate,
+in the software of your choice. Sections 17 to 29 come after: evaluate,
 validate and select the models, build maps, judge projections, compare
 niches and report. Subsections (e.g. 4.3) are steps of their section, and
 the section numbers below link to them. Every step can also be used on its
@@ -108,8 +108,9 @@ own.
 | Projections | [25](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections) | **Partitioning projection uncertainty** (GCM, scenario, algorithm, run) | `partition_uncertainty()`, `plot_partition()` |
 | Projections | [25.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error) | **Spread due to coordinate error**, compared with the disagreement between models | `coordinate_spread()`, `plot_coordinate_spread()` |
 | Projections | [26](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-are-the-data-too-sparse-to-trust-a-prediction) | **Maps of biogeographical ignorance** from recording effort, joint map with suitability | `ignorance_map()`, `record_ignorance()`, `record_reliability()`, `taxon_complexity()`, `plot_ignorance()` |
-| Comparison | [27](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
-| Reporting | [28](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | `odmap_table()` |
+| Uncertainty | [27](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#all-sources-of-uncertainty-side-by-side) | **All sources of uncertainty side by side** (coordinates, models, novelty, ignorance, projections), their correlations, an optional index and the dominant source | `reliability_report()`, `plot_reliability_report()` |
+| Comparison | [28](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
+| Reporting | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | `odmap_table()` |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
@@ -154,7 +155,7 @@ predictor set or model settings, are compared after modelling
 | The threshold rule | `thresholds()`, `range_metrics()` | [22](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#thresholds-how-much-does-the-mapped-range-depend-on-the-rule), [23](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#range-metrics-for-conservation-assessment) |
 | Data versus study design in a projected change | `transfer_bias_test()` | [24](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design) |
 | Data, algorithm, climate model and scenario | `partition_uncertainty()` | [25](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections) |
-| Background and space of a niche comparison | `overlap_scenarios()` | [27](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) |
+| Background and space of a niche comparison | `overlap_scenarios()` | [28](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) |
 
 ## How preENM is tested
 

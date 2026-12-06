@@ -150,16 +150,18 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 26 | `record_ignorance()` | Ignorance from records, with a map of each component | adapted | Tessarolo et al. (2021) | yes | yes | yes | - |
 | 26 | `taxon_complexity()` | Taxonomic complexity weights | new | - | yes | yes | yes | - |
 | 26 | `record_reliability()` | Approximate taxonomic reliability from GBIF fields (basisOfRecord, issue, complexity) | new | proxy for the identifier classes of Tessarolo et al. (2021); not validated | yes | yes | yes | - |
-| 27 | `niche_overlap()` | D, I, equivalency and similarity tests | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012) | yes | yes | yes | - |
-| 27 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |
-| 27 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | yes | yes | - |
-| 28 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |
+| 27 | `reliability_report()` | Sources of uncertainty side by side, correlations, optional index, dominant source | new | preENM; precedent Tessarolo et al. (2021), gap Kass et al. (2025); index not validated | yes | yes | yes | - |
+| 27 | `plot_reliability_report()` | Maps of the components, index and dominant source | utility | - | yes | yes | yes | - |
+| 28 | `niche_overlap()` | D, I, equivalency and similarity tests | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012) | yes | yes | yes | - |
+| 28 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |
+| 28 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | yes | yes | - |
+| 29 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |
 | - | `simulate_enm_data()` | Example data | utility | - | **no** | - | - | - |
 | - | `to_biomod2()` | Records, background sets, predictors and folds as biomod2 arguments | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
 
 ## Summary
 
-- 141 functions: 37 established, 25 adapted, 29 new, 50 utility.
+- 143 functions: 37 established, 25 adapted, 30 new, 51 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

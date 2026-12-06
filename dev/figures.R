@@ -186,3 +186,11 @@ cvd$pred <- plogis(4 * cvd$obs - 2 + rnorm(n, 0, 0.8))
 cvd$pred[751:900] <- plogis(1.5 * cvd$obs[751:900] - 0.5 + rnorm(150, 0, 1))
 wf <- worst_fold(cvd, env = sim$env, n_bins = 6)
 plot_worst_fold(wf, "profile", file = out("worst_fold_profile.png"))
+
+# 27. All sources of uncertainty side by side: ensemble disagreement and
+# novelty against a calibration area in the west
+ens <- ensemble_models(sim$models, n_sample = 2000)
+m27 <- terra::crop(sim$env, terra::ext(14, 20, 49, 55))
+ex27 <- extrapolation_risk(m27, sim$env)
+rr <- reliability_report(ensemble = ens, novelty = ex27, index = TRUE)
+plot_reliability_report(rr, "both", file = out("reliability_report.png"))

@@ -270,6 +270,8 @@ reference:
   - 'record_ignorance'
   - 'taxon_complexity'
   - 'record_reliability'
+  - 'reliability_report'
+  - 'plot_reliability_report'
   - 'threshold_agreement'
   - 'threshold_p10'
   - 'thresholds'

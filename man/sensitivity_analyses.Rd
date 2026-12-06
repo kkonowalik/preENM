@@ -37,7 +37,7 @@ not.
    the threshold rule \tab \code{\link[=thresholds]{thresholds()}}, \code{\link[=range_metrics]{range_metrics()}} \tab 22, 23 \cr
    data versus study design in a projected change \tab \code{\link[=transfer_bias_test]{transfer_bias_test()}} \tab 24 \cr
    data, algorithm, climate model and scenario in projections \tab \code{\link[=partition_uncertainty]{partition_uncertainty()}} \tab 25 \cr
-   background and environmental space of a niche comparison \tab \code{\link[=overlap_scenarios]{overlap_scenarios()}} \tab 27 \cr
+   background and environmental space of a niche comparison \tab \code{\link[=overlap_scenarios]{overlap_scenarios()}} \tab 28 \cr
 }
 
 

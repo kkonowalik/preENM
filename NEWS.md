@@ -1,3 +1,22 @@
+# preENM 2.68.0
+
+* New `reliability_report()` and `plot_reliability_report()`: the sources
+  of uncertainty of a prediction side by side, from the results you have of
+  `coordinate_spread()`, `ensemble_models()`, `extrapolation_risk()`,
+  `ignorance_map()` or `record_ignorance()` and `partition_uncertainty()`.
+  The components are aligned to one grid and kept on their own scales,
+  with their pairwise rank correlations (reported first: two components
+  that tell the same story would be counted twice), summaries over the
+  area and a region, and the list of sources not supplied (unknown, not
+  zero). On request, a combined index (rank-based, or linear between
+  quantiles; equal weights unless given) and the dominant source per cell.
+  The help says that the index is a user-defined summary, not a validated
+  reliability, that low novelty and disagreement do not establish
+  reliability (Chen et al. 2026), and which test, within subgroups, would
+  validate it (Tessarolo et al. 2021; Kass et al. 2025).
+* Manual: new section 27 (all sources of uncertainty); niche overlap is now
+  28 and reporting 29.
+
 # preENM 2.67.1
 
 * `worst_fold()`: the help and the manual (19.3) show how to compute the

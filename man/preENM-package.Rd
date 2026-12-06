@@ -154,6 +154,10 @@ where.
 \item \code{\link[=coordinate_spread]{coordinate_spread()}}, \code{\link[=plot_coordinate_spread]{plot_coordinate_spread()}}: spread of the
 predictions due to coordinate error, from models fitted to jittered
 replicates.
+\item \code{\link[=reliability_report]{reliability_report()}}, \code{\link[=plot_reliability_report]{plot_reliability_report()}}: the sources of
+uncertainty of a prediction (coordinates, models, novelty, ignorance,
+projections) side by side, their correlations, and on request a
+combined index and the dominant source.
 \item \code{\link[=ignorance_map]{ignorance_map()}}, \code{\link[=record_ignorance]{record_ignorance()}}, \code{\link[=record_reliability]{record_reliability()}},
 \code{\link[=taxon_complexity]{taxon_complexity()}},
 \code{\link[=plot_ignorance]{plot_ignorance()}}:

@@ -33,7 +33,7 @@
 #' | the threshold rule | [thresholds()], [range_metrics()] | 22, 23 |
 #' | data versus study design in a projected change | [transfer_bias_test()] | 24 |
 #' | data, algorithm, climate model and scenario in projections | [partition_uncertainty()] | 25 |
-#' | background and environmental space of a niche comparison | [overlap_scenarios()] | 27 |
+#' | background and environmental space of a niche comparison | [overlap_scenarios()] | 28 |
 #'
 #' The calibration area alone explained half of the variance of model
 #' accuracy in the simulations of Luna et al. (2024), and no thinning

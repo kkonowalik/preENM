@@ -144,6 +144,10 @@
 #' * [coordinate_spread()], [plot_coordinate_spread()]: spread of the
 #'   predictions due to coordinate error, from models fitted to jittered
 #'   replicates.
+#' * [reliability_report()], [plot_reliability_report()]: the sources of
+#'   uncertainty of a prediction (coordinates, models, novelty, ignorance,
+#'   projections) side by side, their correlations, and on request a
+#'   combined index and the dominant source.
 #' * [ignorance_map()], [record_ignorance()], [record_reliability()],
 #'   [taxon_complexity()],
 #'   [plot_ignorance()]:

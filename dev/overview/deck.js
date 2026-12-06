@@ -180,7 +180,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   const before = [["1–3", "Records and accessible area (M)"], ["4–5", "Predictors and their selection"],
     ["6–10", "Imprecise records and sampling bias"], ["11–16", "Checking the design"]];
   const after = [["17–18", "Evaluating and selecting models"], ["19–20", "Validation"],
-    ["21–26", "Maps, ranges and uncertainty"], ["27–28", "Niches and reporting"]];
+    ["21–27", "Maps, ranges and uncertainty"], ["28–29", "Niches and reporting"]];
   const col = (items, x, accent, tint, label) => {
     s.addText(label, { x, y: 1.4, w: 3.7, h: 0.4, fontSize: 16, bold: true, color: accent, margin: 0, isTextBox: true });
     items.forEach(([n, t], i) => {
@@ -243,14 +243,14 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Checking the design", "design-checks", ["11", "12", "13"], [["niche_truncation.png", "plot_niche_truncation(): truncation by M"], ["random_variables.png", "random_variables(): a layer and two random ones"]]],
       ["Checking the design (continued)", "design-checks", ["14", "15", "16"], [["extrapolation.png", "extrapolation_risk(): NT1, NT2 and MOP"], ["grain_sensitivity.png", "plot_grain_sensitivity(): results by grain"]]],
     ]],
-    ["After modelling", "Sections 17–28: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
+    ["After modelling", "Sections 17–29: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
       ["Evaluating and selecting models", "evaluation", ["17", "17.3", "17.5", "17.6"], [["pareto_example.png", "plot_pareto(): AUC against MAE, Pareto front"], ["selection_zoom.png", "plot_selection(): zoom on the selected models"]]],
       ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Maps, ranges and projections", "maps-and-uncertainty", ["21", "22", "23", "24"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
-      ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
-      ["Niches and reporting", "niches-and-reporting", ["27", "28"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
+      ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
+      ["Niches and reporting", "niches-and-reporting", ["28", "29"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
     ]],
   ];
   for (const [ptitle, ptext, accent, slides] of parts) {

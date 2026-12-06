@@ -166,7 +166,11 @@
 #'   threshold rule, and their change between projections.
 #' * [biotic_velocity()], [plot_biotic_velocity()],
 #'   [write_biotic_velocity()]: speed and direction of the centroid, the
-#'   margins and the elevation of a predicted distribution between periods.
+#'   margins and the elevation of a predicted distribution between periods,
+#'   and maps of cell-by-cell forward and backward velocity.
+#' * [climate_velocity()], [plot_climate_velocity()],
+#'   [write_climate_velocity()]: maps of the distance to the nearest
+#'   climate analogue in the other period, forward and backward.
 #' * [niche_overlap()], [overlap_scenarios()], [plot_niche_overlap()],
 #'   [prediction_overlap()]: niche overlap between groups of records, its
 #'   tests and its sensitivity to methodological choices.

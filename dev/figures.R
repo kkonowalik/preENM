@@ -236,3 +236,16 @@ x23 <- c(map23(80, 12), map23(72, 16), map23(60, 22))
 names(x23) <- c("1990", "2050", "2090")
 bv <- biotic_velocity(x23, times = c(1990, 2050, 2090))
 plot_biotic_velocity(bv, file = out("biotic_velocity.png"))
+
+# 23.2 Climate velocity of a gentle temperature gradient with a mountain:
+# fast on the plain, slow on the slopes, no analogue on the summit
+r232 <- terra::rast(nrows = 150, ncols = 150, xmin = 0, xmax = 3e5,
+                    ymin = 0, ymax = 3e5, crs = "EPSG:3035")
+x232 <- terra::init(r232, "x") / 1e3
+y232 <- terra::init(r232, "y") / 1e3
+temp232 <- 12 - y232 / 100 -
+  9 * exp(-((x232 - 150)^2 + (y232 - 150)^2) / (2 * 40^2))
+names(temp232) <- "temp"
+cv232 <- climate_velocity(temp232, temp232 + 1.5, interval = 80,
+                          width = 0.25)
+plot_climate_velocity(cv232, file = out("climate_velocity.png"), height = 1150)

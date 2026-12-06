@@ -176,7 +176,11 @@ EOO, AOO, locations and the patch structure of the range under each
 threshold rule, and their change between projections.
 \item \code{\link[=biotic_velocity]{biotic_velocity()}}, \code{\link[=plot_biotic_velocity]{plot_biotic_velocity()}},
 \code{\link[=write_biotic_velocity]{write_biotic_velocity()}}: speed and direction of the centroid, the
-margins and the elevation of a predicted distribution between periods.
+margins and the elevation of a predicted distribution between periods,
+and maps of cell-by-cell forward and backward velocity.
+\item \code{\link[=climate_velocity]{climate_velocity()}}, \code{\link[=plot_climate_velocity]{plot_climate_velocity()}},
+\code{\link[=write_climate_velocity]{write_climate_velocity()}}: maps of the distance to the nearest
+climate analogue in the other period, forward and backward.
 \item \code{\link[=niche_overlap]{niche_overlap()}}, \code{\link[=overlap_scenarios]{overlap_scenarios()}}, \code{\link[=plot_niche_overlap]{plot_niche_overlap()}},
 \code{\link[=prediction_overlap]{prediction_overlap()}}: niche overlap between groups of records, its
 tests and its sensitivity to methodological choices.

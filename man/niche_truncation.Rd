@@ -107,6 +107,24 @@ truncation; it also prepares the datasets of a spatially nested model.
 With records of the whole range, \code{\link[=niche_coverage]{niche_coverage()}} measures how much of
 the niche a region misses.
 
+\strong{Truncation by the climate of today.} A niche can also be cut by the
+climate that exists anywhere today, not only by M. When the limits of
+the realised niche touch the limits of the currently available climate,
+the fundamental niche may extend into conditions that do not exist now
+but may appear as the climate changes; Chevalier et al. (2024) call this
+niche contiguity. Of 24,944 terrestrial and marine animals and plants,
+about 49\% showed it, most often in tropical and marine species; in
+scenarios where the niche expands beyond current limits, 86\% of those
+species could have a fundamental niche reaching beyond them, which
+lowered, but did not remove, their predicted losses. To screen for it,
+run this function with M as large as the climate the species could
+have met (a continent or the globe): an end flagged there is contiguous
+with the available climate, and a projection beyond it (\code{risk_low},
+\code{risk_high}) is where a forecast is least certain. Chevalier et al.
+measured contiguity in a two-dimensional climatic space, as the share
+of the niche perimeter touching the limits of the available climate;
+this function works variable by variable.
+
 \strong{Assumptions and limits.} The edge (\code{edge}, default 5\%) is a screening
 choice, not a biological threshold. Records crowding at a limit of M can
 also come from sampling bias near that limit, a discontinuous
@@ -131,6 +149,11 @@ M., Broennimann, O., Cornuault, J., Guisan, A. (2021) Data integration
 methods to account for spatial niche truncation effects in regional
 projections of species distribution. \emph{Ecological Applications} 31,
 e02427.
+
+Chevalier, M., Broennimann, O., Guisan, A. (2024) Climate change may
+reveal currently unavailable parts of species' ecological niches.
+\emph{Nature Ecology & Evolution} 8, 1298-1310.
+\doi{10.1038/s41559-024-02426-4}
 }
 \seealso{
 \code{\link[=plot_niche_truncation]{plot_niche_truncation()}}, \code{\link[=truncation_remedy]{truncation_remedy()}},

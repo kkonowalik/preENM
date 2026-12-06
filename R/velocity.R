@@ -40,7 +40,10 @@
 #'   speaks to how far populations must move to stay in suitable
 #'   conditions, backward velocity to how far colonists must come from.
 #'   A forward velocity is infinite when nothing is suitable in the later
-#'   period.
+#'   period. With `maps = TRUE` the two are also returned as maps, one
+#'   value per cell, as in the maps of Carroll et al. (2015); they are
+#'   straight-line distances, ignoring barriers. For the velocity of the
+#'   climate itself, see [climate_velocity()].
 #'
 #' **Binary or continuous weighting.** With binary maps (or continuous
 #' maps cut at `thresholds`), every suitable cell has the same weight per
@@ -119,6 +122,13 @@
 #'   cells only.
 #' @param analog Compute the analog (forward and backward) velocities for
 #'   binary weightings.
+#' @param maps Return the maps of forward and backward velocity of every
+#'   pair of periods and binary weighting (`x$maps`), on the grid of the
+#'   sampled cells. Needs binary maps, or `thresholds` for continuous
+#'   predictions: with continuous suitability there is no "nearest
+#'   suitable cell".
+#' @param filename Optional GeoTIFF for the maps.
+#' @param overwrite Overwrite `filename`.
 #' @param n_sample Maximum number of cells read (a regular grid).
 #' @param time_unit Name of the unit of `times`, for the printout.
 #' @param rescale For continuous input, bring predictions on 0-100 or
@@ -140,6 +150,11 @@
 #'     `lat`, or `x`, `y` in km), margin coordinates, elevations, total
 #'     weight, number of cells with weight, and `edge_lower`/`edge_upper`
 #'     (the margin lies at the edge of the extent);
+#'   * `maps`: with `maps = TRUE`, a [terra::SpatRaster] with layers
+#'     `forward_<from>-<to>` and `backward_<from>-<to>` (with the rule
+#'     appended when there are several), in km per unit of time: 0 where a
+#'     cell stays suitable, `Inf` where nothing is suitable in the other
+#'     period, `NA` outside the suitable cells of the source period;
 #'   * `settings`.
 #'
 #'   See [plot_biotic_velocity()] and [write_biotic_velocity()].
@@ -170,7 +185,8 @@
 #'   species distribution models and estimates of niche breadth. *Global
 #'   Ecology and Biogeography* 32, 342-355. \doi{10.1111/geb.13628}
 #'   (the reference given for the enmSdmX package)
-#' @seealso [range_metrics()], [prediction_overlap()]
+#' @seealso [range_metrics()], [prediction_overlap()],
+#'   [climate_velocity()]
 #' @export
 #' @examples
 #' # a suitable band that moves 50 km north in 25 years (2 km per year)
@@ -190,8 +206,9 @@
 biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
                             continuous = TRUE, margins = c(0.05, 0.95),
                             axis = c("north", "east"), elevation = NULL,
-                            analog = TRUE, n_sample = 1e6,
-                            time_unit = "year", rescale = TRUE) {
+                            analog = TRUE, maps = FALSE, n_sample = 1e6,
+                            time_unit = "year", rescale = TRUE,
+                            filename = "", overwrite = FALSE) {
   axis <- match.arg(axis)
   r <- as_grid(x)
   np <- terra::nlyr(r)
@@ -220,9 +237,9 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
   }
 
   # cells: a regular grid, the same in every period
-  cells <- regular_cells(r, n_sample)
-  step <- attr(cells, "step")
-  cells <- as.vector(cells)
+  grid <- regular_cells(r, n_sample)
+  step <- attr(grid, "step")
+  cells <- as.vector(grid)
   V <- as.matrix(terra::extract(r, cells))
   keep <- rowSums(!is.na(V)) > 0
   cells <- cells[keep]
@@ -262,6 +279,7 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
 
   area <- if (lonlat) cos(xy[, 2] * pi / 180) else rep(1, nrow(xy))
   coord <- if (lonlat) xy else xy * km_per_unit
+  pts <- nn_points(coord, lonlat)
   ax <- if (axis == "north") 2 else 1
   ends <- if (axis == "north") c("south", "north") else c("west", "east")
   elev <- NULL
@@ -298,6 +316,8 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
   pairs <- cbind(seq_len(np - 1), seq_len(np - 1) + 1)
   if (np > 2) pairs <- rbind(pairs, c(1, np))
   rows <- list()
+  lay <- list()
+  nbin <- sum(wkind == "binary")
   for (wn in names(W)) {
     for (k in seq_len(nrow(pairs))) {
       a <- pairs[k, 1]
@@ -310,9 +330,19 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
                               pair = if (b - a == 1) "consecutive" else
                                 "overall",
                               weighting = wn, stringsAsFactors = FALSE), row)
-      if (analog && wkind[[wn]] == "binary") {
-        row <- cbind(row, analog_velocity(W[[wn]][, a], W[[wn]][, b], coord,
-                                          area, lonlat, times[b] - times[a]))
+      if ((analog || maps) && wkind[[wn]] == "binary") {
+        dt <- times[b] - times[a]
+        av <- analog_velocity(W[[wn]][, a], W[[wn]][, b], pts, area, lonlat,
+                              dt)
+        if (analog) row <- cbind(row, av$row)
+        if (maps) {
+          tag <- paste0(per[a], "-", per[b], if (nbin > 1) paste0("_", wn))
+          f <- b2 <- rep(NA_real_, length(cells))
+          f[av$A] <- av$fw / dt
+          b2[av$B] <- av$bw / dt
+          lay[[paste0("forward_", tag)]] <- f
+          lay[[paste0("backward_", tag)]] <- b2
+        }
       }
       rows[[length(rows) + 1]] <- row
     }
@@ -331,8 +361,18 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
       vel$change[j[-1]] <- diff(vel$centroid_velocity[j])
     }
   }
+  vmap <- NULL
+  if (maps && length(lay)) {
+    vmap <- sample_raster(r, cells, grid, lay)
+    if (nzchar(filename)) {
+      vmap <- terra::writeRaster(vmap, filename, overwrite = overwrite)
+    }
+  } else if (maps) {
+    message("Velocity maps need binary maps, or `thresholds` for ",
+            "continuous predictions; none were made.")
+  }
   structure(list(
-    velocity = vel, positions = pos,
+    velocity = vel, positions = pos, maps = vmap,
     settings = list(periods = per, times = times, time_unit = time_unit,
                     weightings = wkind, margins = margins, axis = axis,
                     ends = ends, lonlat = lonlat,
@@ -390,22 +430,6 @@ velocity_crs <- function(r) {
     }
   }
   r
-}
-
-# Cell numbers of a regular grid of at most n cells (internal); attribute
-# "step" = the spacing in cells
-regular_cells <- function(r, n) {
-  nr <- terra::nrow(r)
-  nc <- terra::ncol(r)
-  step <- max(1, ceiling(sqrt(nr * nc / n)))
-  rows <- seq(ceiling(step / 2), nr, by = step)
-  cols <- seq(ceiling(step / 2), nc, by = step)
-  if (step == 1) {
-    rows <- seq_len(nr)
-    cols <- seq_len(nc)
-  }
-  cells <- as.vector(outer((rows - 1) * nc, cols, "+"))
-  structure(sort(cells), step = step)
 }
 
 # Weighted quantile: the value at which the cumulative weight, in order of
@@ -539,43 +563,112 @@ compass_point <- function(b) {
 }
 
 # Analog (forward and backward) velocities between two binary maps
-# (internal; Carroll et al. 2015, after Hamann et al. 2015)
-analog_velocity <- function(wa, wb, coord, area, lonlat, dt) {
+# (internal; Carroll et al. 2015, after Hamann et al. 2015). Returns the
+# summary row and the distances (km) of every source cell.
+analog_velocity <- function(wa, wb, pts, area, lonlat, dt) {
   wa[is.na(wa)] <- 0
   wb[is.na(wb)] <- 0
   A <- which(wa > 0)
   B <- which(wb > 0)
-  na <- data.frame(forward_median = NA_real_, forward_p95 = NA_real_,
-                   backward_median = NA_real_, backward_p95 = NA_real_,
-                   stayed = NA_real_)
-  if (!length(A) && !length(B)) return(na)
-  R <- earth_radius_km()
-  pts <- if (lonlat) {
-    phi <- coord[, 2] * pi / 180
-    lam <- coord[, 1] * pi / 180
-    R * cbind(cos(phi) * cos(lam), cos(phi) * sin(lam), sin(phi))
-  } else coord
-  near <- function(from, to) {
-    if (!length(from)) return(numeric(0))
-    if (!length(to)) return(rep(Inf, length(from)))
-    d <- dbscan::kNN(pts[to, , drop = FALSE], k = 1,
-                     query = pts[from, , drop = FALSE])$dist[, 1]
-    if (lonlat) d <- 2 * R * asin(pmin(1, d / (2 * R)))
-    d[from %in% to] <- 0
-    d
-  }
-  fw <- near(A, B)
-  bw <- near(B, A)
+  fw <- nearest_match(pts, A, B, lonlat)
+  bw <- nearest_match(pts, B, A, lonlat)
   q <- function(d, idx) {
     if (!length(d)) return(c(NA_real_, NA_real_))
     weighted_quantile(d, area[idx], c(0.5, 0.95)) / dt
   }
   f <- q(fw, A)
   b <- q(bw, B)
-  data.frame(forward_median = f[1], forward_p95 = f[2],
-             backward_median = b[1], backward_p95 = b[2],
-             stayed = if (length(A)) sum(area[A][fw == 0]) / sum(area[A])
-               else NA_real_)
+  list(row = data.frame(forward_median = f[1], forward_p95 = f[2],
+                        backward_median = b[1], backward_p95 = b[2],
+                        stayed = if (length(A)) sum(area[A][fw == 0]) /
+                          sum(area[A]) else NA_real_),
+       A = A, B = B, fw = fw, bw = bw)
+}
+
+# Points for nearest-neighbour search (internal): km as they are for a
+# projected CRS; on the sphere, 3-D Cartesian coordinates in km, whose
+# straight-line (chord) distance is converted to great-circle distance
+nn_points <- function(coord, lonlat) {
+  if (!lonlat) return(as.matrix(coord))
+  phi <- coord[, 2] * pi / 180
+  lam <- coord[, 1] * pi / 180
+  earth_radius_km() * cbind(cos(phi) * cos(lam), cos(phi) * sin(lam),
+                            sin(phi))
+}
+
+# Distance (km) from each `from` point to the nearest `to` point with the
+# same key (internal); Inf when no `to` point has the key
+nearest_match <- function(pts, from, to, lonlat, key_from = NULL,
+                          key_to = NULL) {
+  if (!length(from)) return(numeric(0))
+  out <- rep(Inf, length(from))
+  if (!length(to)) return(out)
+  if (is.null(key_from)) {
+    key_from <- rep("1", length(from))
+    key_to <- rep("1", length(to))
+  }
+  gf <- split(seq_along(from), key_from)
+  gt <- split(seq_along(to), key_to)
+  for (k in intersect(names(gf), names(gt))) {
+    i <- gf[[k]]
+    j <- gt[[k]]
+    q <- pts[from[i], , drop = FALSE]
+    p <- pts[to[j], , drop = FALSE]
+    out[i] <- if (length(j) < 2) {
+      sqrt(rowSums(sweep(q, 2, p[1, ])^2))
+    } else {
+      dbscan::kNN(p, k = 1, query = q)$dist[, 1]
+    }
+  }
+  if (lonlat) {
+    R <- earth_radius_km()
+    f <- is.finite(out)
+    out[f] <- 2 * R * asin(pmin(1, out[f] / (2 * R)))
+  }
+  out
+}
+
+# Cell numbers of a regular grid of at most n cells (internal), with the
+# step (spacing in cells) and the first row and column as attributes
+regular_cells <- function(r, n) {
+  nr <- terra::nrow(r)
+  nc <- terra::ncol(r)
+  step <- max(1, ceiling(sqrt(nr * nc / n)))
+  first <- ceiling(step / 2)
+  rows <- seq(first, nr, by = step)
+  cols <- seq(first, nc, by = step)
+  cells <- as.vector(outer((rows - 1) * nc, cols, "+"))
+  structure(sort(cells), step = step, first = first,
+            dim_out = c(length(rows), length(cols)))
+}
+
+# A raster on the grid of the sampled cells (internal): blocks of
+# step x step original cells from the top-left corner (as
+# terra::aggregate), each holding the value of the sampled cell inside it;
+# `values` is a named list of vectors in the order of `cells`
+sample_raster <- function(r, cells, grid, values) {
+  step <- attr(grid, "step")
+  first <- attr(grid, "first")
+  d <- attr(grid, "dim_out")
+  xr <- terra::res(r)[1]
+  yr <- terra::res(r)[2]
+  x0 <- terra::xmin(r)
+  y1 <- terra::ymax(r)
+  out <- terra::rast(nrows = d[1], ncols = d[2], xmin = x0,
+                     xmax = x0 + d[2] * step * xr, ymin = y1 - d[1] * step * yr,
+                     ymax = y1, crs = terra::crs(r))
+  rc <- terra::rowColFromCell(r, cells)
+  oc <- ((rc[, 1] - first) / step) * d[2] + (rc[, 2] - first) / step + 1
+  lay <- lapply(values, function(v) {
+    m <- rep(NA_real_, d[1] * d[2])
+    m[oc] <- v
+    z <- terra::rast(out)
+    terra::values(z) <- m
+    z
+  })
+  out <- terra::rast(lay)
+  names(out) <- names(values)
+  out
 }
 
 #' @export
@@ -696,6 +789,11 @@ print.biotic_velocity <- function(x, digits = 2, ...) {
                      collapse = "; "), "; velocities involving it are NA ",
                "(or infinite forward velocities)."))
   }
+  if (!is.null(x$maps)) {
+    say(paste0("Maps of forward and backward velocity, cell by cell: ",
+               "x$maps (", terra::nlyr(x$maps), " layers); ",
+               "plot_biotic_velocity(x, type = \"map\")."))
+  }
   if ("continuous" %in% wn) {
     say(paste0("The continuous weighting counts every cell of the extent ",
                "by its suitability, so low values far from the range pull ",
@@ -731,10 +829,17 @@ print.biotic_velocity <- function(x, digits = 2, ...) {
 #'   period at each point and the velocity and compass direction on each
 #'   segment;
 #' * `"velocity"`: the velocities of the centroid (its component along the
-#'   axis) and of the margins for each pair of consecutive periods.
+#'   axis) and of the margins for each pair of consecutive periods;
+#' * `"map"`: with `biotic_velocity(maps = TRUE)`, the maps of forward and
+#'   backward velocity in classes on a logarithmic scale, as in Hamann et
+#'   al. (2015) and Carroll et al. (2015), with cells that stay suitable
+#'   (0) and cells with no suitable cell in the extent shown apart; the
+#'   legend gives the number and share of cells in each class.
 #'
 #' @param x A [biotic_velocity()] result.
-#' @param type `"shift"`, `"track"` or `"velocity"`.
+#' @param type `"shift"`, `"track"`, `"velocity"` or `"map"`.
+#' @param layers For `type = "map"`, the layers of `x$maps` to draw
+#'   (default: all).
 #' @param weighting The weightings to show (default: all); one panel each.
 #' @param base_size Base font size.
 #' @param file Optional file path(s) to save the figure; the format follows
@@ -760,9 +865,11 @@ print.biotic_velocity <- function(x, digits = 2, ...) {
 #' plot_biotic_velocity(v)
 #' plot_biotic_velocity(v, type = "track")
 #' plot_biotic_velocity(v, type = "velocity")
-plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity"),
-                                 weighting = NULL, base_size = 11,
-                                 file = NULL, width = 2100, height = 1500) {
+plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
+                                              "map"),
+                                 weighting = NULL, layers = NULL,
+                                 base_size = 11, file = NULL, width = 2100,
+                                 height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -771,6 +878,26 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity"),
   }
   type <- match.arg(type)
   s <- x$settings
+  if (type == "map") {
+    if (is.null(x$maps)) {
+      stop("No maps: run biotic_velocity(..., maps = TRUE) with binary ",
+           "maps or `thresholds`.", call. = FALSE)
+    }
+    ln <- names(x$maps)
+    if (!is.null(layers)) {
+      bad <- setdiff(layers, ln)
+      if (length(bad)) stop("Unknown layer: ", paste(bad, collapse = ", "),
+                            call. = FALSE)
+      ln <- layers
+    }
+    lab <- sub("^forward_", "Forward ", sub("^backward_", "Backward ", ln))
+    return(velocity_map_plot(
+      x$maps[[ln]], lab, s$time_unit, s$lonlat, base_size,
+      title = "Biotic velocity",
+      subtitle = paste0("Forward: to the nearest cell suitable later; ",
+                        "backward: from the nearest\ncell suitable earlier"),
+      zero = "0 (stays suitable)", none = "No suitable cell in the extent"))
+  }
   wn <- names(s$weightings)
   if (!is.null(weighting)) {
     bad <- setdiff(weighting, wn)
@@ -953,7 +1080,8 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity"),
 #'
 #' Writes `<prefix>.csv` (velocities per pair of periods and weighting),
 #' `<prefix>_positions.csv` (centroid, margins and elevations per period)
-#' and `<prefix>_shift.png` ([plot_biotic_velocity()]).
+#' `<prefix>_shift.png` ([plot_biotic_velocity()]) and, with maps,
+#' `<prefix>_maps.tif`.
 #'
 #' @param x A [biotic_velocity()] result.
 #' @param dir Output folder.
@@ -981,6 +1109,10 @@ write_biotic_velocity <- function(x, dir, prefix = "biotic_velocity") {
            plot = f("_shift.png"))
   utils::write.csv(x$velocity, out[["velocity"]], row.names = FALSE)
   utils::write.csv(x$positions, out[["positions"]], row.names = FALSE)
+  if (!is.null(x$maps)) {
+    out <- c(out, maps = f("_maps.tif"))
+    terra::writeRaster(x$maps, out[["maps"]], overwrite = TRUE)
+  }
   save_figure(plot_biotic_velocity(x), out[["plot"]])
   invisible(out)
 }

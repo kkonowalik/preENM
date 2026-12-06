@@ -15,9 +15,12 @@ biotic_velocity(
   axis = c("north", "east"),
   elevation = NULL,
   analog = TRUE,
+  maps = FALSE,
   n_sample = 1e+06,
   time_unit = "year",
-  rescale = TRUE
+  rescale = TRUE,
+  filename = "",
+  overwrite = FALSE
 )
 }
 \arguments{
@@ -50,12 +53,22 @@ cells only.}
 \item{analog}{Compute the analog (forward and backward) velocities for
 binary weightings.}
 
+\item{maps}{Return the maps of forward and backward velocity of every
+pair of periods and binary weighting (\code{x$maps}), on the grid of the
+sampled cells. Needs binary maps, or \code{thresholds} for continuous
+predictions: with continuous suitability there is no "nearest
+suitable cell".}
+
 \item{n_sample}{Maximum number of cells read (a regular grid).}
 
 \item{time_unit}{Name of the unit of \code{times}, for the printout.}
 
 \item{rescale}{For continuous input, bring predictions on 0-100 or
 0-1000 to 0-1 (see \code{\link[=extract_predictions]{extract_predictions()}}).}
+
+\item{filename}{Optional GeoTIFF for the maps.}
+
+\item{overwrite}{Overwrite \code{filename}.}
 }
 \value{
 A list of class \code{biotic_velocity}:
@@ -76,6 +89,11 @@ from the previous consecutive pair, which shows acceleration;
 \code{lat}, or \code{x}, \code{y} in km), margin coordinates, elevations, total
 weight, number of cells with weight, and \code{edge_lower}/\code{edge_upper}
 (the margin lies at the edge of the extent);
+\item \code{maps}: with \code{maps = TRUE}, a \link[terra:SpatRaster-class]{terra::SpatRaster} with layers
+\verb{forward_<from>-<to>} and \verb{backward_<from>-<to>} (with the rule
+appended when there are several), in km per unit of time: 0 where a
+cell stays suitable, \code{Inf} where nothing is suitable in the other
+period, \code{NA} outside the suitable cells of the source period;
 \item \code{settings}.
 }
 
@@ -121,7 +139,10 @@ suitable in the earlier one. They are summarised by their median and
 speaks to how far populations must move to stay in suitable
 conditions, backward velocity to how far colonists must come from.
 A forward velocity is infinite when nothing is suitable in the later
-period.
+period. With \code{maps = TRUE} the two are also returned as maps, one
+value per cell, as in the maps of Carroll et al. (2015); they are
+straight-line distances, ignoring barriers. For the velocity of the
+climate itself, see \code{\link[=climate_velocity]{climate_velocity()}}.
 }
 
 \strong{Binary or continuous weighting.} With binary maps (or continuous
@@ -227,5 +248,6 @@ Ecology and Biogeography} 32, 342-355. \doi{10.1111/geb.13628}
 (the reference given for the enmSdmX package)
 }
 \seealso{
-\code{\link[=range_metrics]{range_metrics()}}, \code{\link[=prediction_overlap]{prediction_overlap()}}
+\code{\link[=range_metrics]{range_metrics()}}, \code{\link[=prediction_overlap]{prediction_overlap()}},
+\code{\link[=climate_velocity]{climate_velocity()}}
 }

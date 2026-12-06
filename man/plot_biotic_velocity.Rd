@@ -6,8 +6,9 @@
 \usage{
 plot_biotic_velocity(
   x,
-  type = c("shift", "track", "velocity"),
+  type = c("shift", "track", "velocity", "map"),
   weighting = NULL,
+  layers = NULL,
   base_size = 11,
   file = NULL,
   width = 2100,
@@ -17,9 +18,12 @@ plot_biotic_velocity(
 \arguments{
 \item{x}{A \code{\link[=biotic_velocity]{biotic_velocity()}} result.}
 
-\item{type}{\code{"shift"}, \code{"track"} or \code{"velocity"}.}
+\item{type}{\code{"shift"}, \code{"track"}, \code{"velocity"} or \code{"map"}.}
 
 \item{weighting}{The weightings to show (default: all); one panel each.}
+
+\item{layers}{For \code{type = "map"}, the layers of \code{x$maps} to draw
+(default: all).}
 
 \item{base_size}{Base font size.}
 
@@ -44,7 +48,12 @@ different speeds or in opposite directions are seen at once;
 period at each point and the velocity and compass direction on each
 segment;
 \item \code{"velocity"}: the velocities of the centroid (its component along the
-axis) and of the margins for each pair of consecutive periods.
+axis) and of the margins for each pair of consecutive periods;
+\item \code{"map"}: with \code{biotic_velocity(maps = TRUE)}, the maps of forward and
+backward velocity in classes on a logarithmic scale, as in Hamann et
+al. (2015) and Carroll et al. (2015), with cells that stay suitable
+(0) and cells with no suitable cell in the extent shown apart; the
+legend gives the number and share of cells in each class.
 }
 }
 \examples{

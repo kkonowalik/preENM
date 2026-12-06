@@ -6,7 +6,7 @@ title: "Maps, ranges and uncertainty"
 knitr::opts_chunk$set(eval = FALSE)
 ```
 
-Ensembles, thresholds, range metrics, biotic velocity, projected change against the study design, sources of uncertainty and data sparseness.
+Ensembles, thresholds, range metrics, biotic and climate velocity, projected change against the study design, sources of uncertainty and data sparseness.
 
 ## 21. Ensembles and disagreement {#ensembles-and-disagreement}
 
@@ -227,6 +227,10 @@ plot_biotic_velocity(bv, type = "track")     # the centroid on the map
 write_biotic_velocity(bv, "velocity")
 ```
 
+With `maps = TRUE` the cell-by-cell velocities below are returned as maps
+too, one forward and one backward layer per pair of periods and rule
+(`bv$maps`, `plot_biotic_velocity(bv, type = "map")`).
+
 ![Position of the centroid and of the northern and southern margins over three periods, labelled with their velocities](../reference/figures/biotic_velocity.png)
 
 - **Margins**: the latitudes (or, with `axis = "east"`, longitudes) at which
@@ -253,6 +257,10 @@ write_biotic_velocity(bv, "velocity")
   are the analog-based biotic velocities of Carroll et al. (2015, *PLoS
   ONE* 10, e0140486), who applied the climate-velocity algorithm of Hamann
   et al. (2015, *Global Change Biology* 21, 997-1004) to predicted ranges.
+  As maps, 0 marks cells that stay suitable and infinity cells with no
+  suitable cell in the other period; distances are straight lines,
+  ignoring barriers. They need binary maps: with continuous suitability
+  there is no "nearest suitable cell".
 - **Series**: with more than two periods, the velocities between
   consecutive pairs show whether the shift accelerates (`change`).
 - **Limits**: the velocity is a geometric property of two maps, not a
@@ -265,6 +273,46 @@ write_biotic_velocity(bv, "velocity")
   period. Values are read at a regular grid of at most `n_sample` cells
   (the same cells in every period), so positions are resolved to its
   spacing, which the printout gives.
+
+### 23.2 How fast does the climate move? Climate velocity {#how-fast-does-the-climate-move-climate-velocity}
+
+The same question asked of the climate layers themselves, without a
+species: for every cell, how far away is the nearest cell whose climate in
+the other period matches, divided by the time between the periods
+(the distance-based velocity of Hamann et al. 2015, *Global Change Biology*
+21, 997-1004). `climate_velocity()` computes it in two directions:
+
+```r
+cv <- climate_velocity(climate_1981_2010, climate_2071_2100, interval = 90,
+                       bins = 100)           # PCA of the layers, 2 axes
+cv                                           # medians, disappearing and novel climates
+plot_climate_velocity(cv)                    # forward and backward maps
+write_climate_velocity(cv, "climate_velocity")
+```
+
+![Forward and backward climate velocity of a temperature gradient with a mountain, warming by 1.5 degrees in 80 years: the climate of the summit has no future analogue, and the warmest future climates none today](../reference/figures/climate_velocity.png)
+
+- **Forward** (present to future): the distance from each cell to the
+  nearest cell with its present climate in the future, the exposure of
+  what lives there now. Infinite where the climate disappears from the
+  extent.
+- **Backward** (future to present): the distance from each cell to the
+  nearest cell with its future climate today, from which colonists adapted
+  to it would have to come. Infinite where the future climate is novel.
+- **Matching**: a match is a shared bin. Several layers are first replaced
+  by `n_axes` principal components of the pooled present and future values,
+  so correlated variables do not count twice, and every axis is binned with
+  the same width (`bins` intervals over the first axis; Hamann et al. used
+  100 to 120). Narrower bins raise the velocities and the share of cells
+  without an analogue; wider bins lower them until most cells keep their
+  bin. Compare maps made with the same layers, bins and resolution.
+- **Reading it beside biotic velocity**: climate velocity assumes that a
+  population needs exactly its present climate and is an upper bound on
+  the movement a species needs; biotic velocity ([23.1](#how-fast-does-the-range-move-biotic-velocity) above)
+  assumes it tolerates every climate of its predicted range and is a lower
+  bound (Carroll et al. 2015). Both are straight-line distances within the
+  extent: a cell near the edge may have its match outside and get a larger
+  or infinite value.
 
 ## 24. Is a projected change driven by the data or by the study design? {#is-a-projected-change-driven-by-the-data-or-by-the-study-design}
 

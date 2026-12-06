@@ -90,7 +90,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 10 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
 | 11 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
 | 11 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
-| 11 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021) | yes | yes | yes | - |
+| 11 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021); contiguity with the climate of today: Chevalier et al. (2024) | yes | yes | yes | - |
 | 11 | `truncation_remedy()` | Remedies: extension, donors, nested design | adapted | after Chevalier et al. (2021), Goicolea et al. (2025); claims limited to improved transfer (no recovery of the omitted response shown); Feng (2023), Eduardo et al. (2022) | yes | yes | yes | - |
 | 11 | `unfilled_records()` | Accessor | utility | - | **no** | - | - | - |
 | 12 | `compare_to_random()` | Predictors against random variables | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
@@ -152,7 +152,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 22 | `threshold_p10()` | 10th percentile threshold | established | - | yes | yes | yes | - |
 | 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005, 2016), Hellegers et al. (2025); mutation_point evaluated only by its developers (Yu et al. 2024) | yes | yes | yes | - |
 | 23 | `range_metrics()` | EOO, AOO, locations proxy, landscape metrics | established | IUCN (2024), Dauby et al. (2017), Curd et al. (2023); limits: McCabe et al. (2026), Breiner et al. (2017), Smith & Levine (2025) | yes | yes | yes | - |
-| 23.1 | `biotic_velocity()` | Centroid, margin, elevational and analog velocity between periods | established | Ordonez & Williams (2013), Lenoir & Svenning (2015), as in enmSdmX (Smith et al. 2023); analog: Carroll et al. (2015), Hamann et al. (2015) | yes | yes | yes | - |
+| 23.1 | `biotic_velocity()` | Centroid, margin, elevational and analog velocity between periods, and its maps | established | Ordonez & Williams (2013), Lenoir & Svenning (2015), as in enmSdmX (Smith et al. 2023); analog: Carroll et al. (2015), Hamann et al. (2015) | yes | yes | yes | - |
+| 23.2 | `climate_velocity()` | Distance-based climate velocity, forward and backward | established | Hamann et al. (2015); Carroll et al. (2015) | yes | yes | yes | - |
 | 24 | `null_occurrences()` | Random points with the records' bias | new | - | yes | yes | yes | - |
 | 24 | `transfer_bias_test()` | Design bias of projections | new | - | yes | yes | yes | - |
 | 25 | `partition_uncertainty()` | Variance partitioning of projections | established | Hawkins & Sutton (2009)-type ANOVA | yes | yes | yes | - |
@@ -172,7 +173,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 154 functions: 39 established, 26 adapted, 33 new, 56 utility.
+- 155 functions: 40 established, 26 adapted, 33 new, 56 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

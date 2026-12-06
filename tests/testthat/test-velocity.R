@@ -196,3 +196,66 @@ test_that("plots and files", {
   expect_true(all(file.exists(out)))
   expect_equal(nrow(utils::read.csv(out[["velocity"]])), 3)
 })
+
+test_that("maps of forward and backward velocity have known values", {
+  r0 <- make_velocity_grid()
+  v <- biotic_velocity(c(band(r0, 60), band(r0, 55)), times = c(2000, 2025),
+                       maps = TRUE)
+  m <- v$maps
+  expect_equal(names(m), c("forward_2000-2025", "backward_2000-2025"))
+  expect_true(terra::compareGeom(m, r0))
+  fw <- terra::values(m[[1]])[, 1]
+  bw <- terra::values(m[[2]])[, 1]
+  # the 11 x 21 cells suitable in 2000: 6 rows stay, 5 rows are 10-50 km
+  # from the nearest cell suitable in 2025
+  expect_equal(sum(!is.na(fw)), 11 * 21)
+  expect_equal(sum(fw == 0, na.rm = TRUE), 6 * 21)
+  expect_equal(sort(unique(fw[!is.na(fw)])), c(0, 0.4, 0.8, 1.2, 1.6, 2))
+  expect_equal(range(bw, na.rm = TRUE), c(0, 2))
+  # the maps agree with the summary
+  expect_equal(stats::median(fw, na.rm = TRUE), v$velocity$forward_median)
+  expect_output(print(v), "x\\$maps")
+  expect_s3_class(plot_biotic_velocity(v, type = "map"), "ggplot")
+  expect_s3_class(plot_biotic_velocity(v, type = "map",
+                                       layers = "forward_2000-2025"),
+                  "ggplot")
+  expect_error(plot_biotic_velocity(v, type = "map", layers = "x"),
+               "Unknown layer")
+  out <- write_biotic_velocity(v, tempfile())
+  expect_true(file.exists(out[["maps"]]))
+  f <- tempfile(fileext = ".tif")
+  w <- biotic_velocity(c(band(r0, 60), band(r0, 55)), times = c(0, 25),
+                       maps = TRUE, filename = f)
+  expect_true(file.exists(f))
+})
+
+test_that("maps on a sampled grid are aligned with the raster", {
+  r0 <- make_velocity_grid()
+  v <- biotic_velocity(c(band(r0, 60), band(r0, 50)), times = c(0, 50),
+                       maps = TRUE, n_sample = 1500)
+  expect_equal(dim(v$maps)[1:2], c(50, 30))
+  expect_equal(as.vector(terra::ext(v$maps)), as.vector(terra::ext(r0)))
+  expect_equal(terra::res(v$maps), c(2e4, 2e4))
+})
+
+test_that("maps per rule, and none for continuous weighting alone", {
+  r0 <- make_velocity_grid()
+  x <- c(blob(r0, 60), blob(r0, 52))
+  v <- biotic_velocity(x, times = c(0, 20), maps = TRUE,
+                       thresholds = c(low = 0.2, high = 0.6))
+  expect_equal(names(v$maps), c("forward_0-20_low", "backward_0-20_low",
+                                "forward_0-20_high", "backward_0-20_high"))
+  expect_message(w <- biotic_velocity(x, times = c(0, 20), maps = TRUE),
+                 "need binary maps")
+  expect_null(w$maps)
+  expect_error(plot_biotic_velocity(w, type = "map"), "No maps")
+})
+
+test_that("no suitable cell later gives infinite forward velocity", {
+  r0 <- make_velocity_grid()
+  v <- biotic_velocity(c(band(r0, 50), terra::init(r0, 0)), times = c(0, 10),
+                       maps = TRUE)
+  fw <- terra::values(v$maps[[1]])[, 1]
+  expect_true(all(is.infinite(fw[!is.na(fw)])))
+  expect_true(all(is.na(terra::values(v$maps[[2]]))))
+})

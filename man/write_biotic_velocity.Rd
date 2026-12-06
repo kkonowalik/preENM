@@ -19,7 +19,8 @@ The paths of the written files, invisibly.
 \description{
 Writes \verb{<prefix>.csv} (velocities per pair of periods and weighting),
 \verb{<prefix>_positions.csv} (centroid, margins and elevations per period)
-and \verb{<prefix>_shift.png} (\code{\link[=plot_biotic_velocity]{plot_biotic_velocity()}}).
+\verb{<prefix>_shift.png} (\code{\link[=plot_biotic_velocity]{plot_biotic_velocity()}}) and, with maps,
+\verb{<prefix>_maps.tif}.
 }
 \examples{
 r0 <- terra::rast(nrows = 30, ncols = 20, xmin = 0, xmax = 2e5,

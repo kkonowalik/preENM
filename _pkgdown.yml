@@ -290,6 +290,9 @@ reference:
   - 'biotic_velocity'
   - 'plot_biotic_velocity'
   - 'write_biotic_velocity'
+  - 'climate_velocity'
+  - 'plot_climate_velocity'
+  - 'write_climate_velocity'
 - title: "Niche comparison and reporting"
   desc: >
     Niche overlap, ODMAP and the assessment report

@@ -1,3 +1,8 @@
+# preENM 2.73.1
+
+* `plot_recalibrate()` calls `stats::predict()` explicitly (R CMD check
+  note).
+
 # preENM 2.73.0
 
 * New `recalibrate()` and `plot_recalibrate()`: a mapping from the

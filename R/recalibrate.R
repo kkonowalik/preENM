@@ -369,7 +369,7 @@ plot_recalibrate <- function(x, base_size = 11, file = NULL, width = 2100,
                                           "lower", "upper")],
                            curve = lab_a))
   grid <- seq(0, 1, length.out = 201)
-  mp <- data.frame(mean_pred = grid, observed = predict(x, grid),
+  mp <- data.frame(mean_pred = grid, observed = stats::predict(x, grid),
                    curve = "mapping")
   lv <- c(lab_b, lab_a, "mapping")
   bins$curve <- factor(bins$curve, lv)

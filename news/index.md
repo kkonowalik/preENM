@@ -1,5 +1,32 @@
 # Changelog
 
+## preENM 2.72.0
+
+- [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md):
+  the qualification levels now follow the definitions of Arino et
+  al. (2025, Table S3, from their supplement) instead of preENM’s own: a
+  surname with initials is `low` (no ancillary data are consulted), a
+  surname with a full first name or two surnames is `medium`, and `full`
+  is reserved for names confirmed with the new argument `known` (from
+  your listings or curators). Whether a string fits several clusters is
+  now a separate column, `ambiguous`.
+  [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md)
+  therefore keeps, by default (`confident = "medium"`), names with a
+  full first name or two surnames, the exclusion rule of Schmidt et
+  al. (2025).
+
+## preENM 2.71.1
+
+- [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
+  and
+  [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md)
+  help checked against the papers: the principal collector and the
+  exclusion of initials-only, surname-only and
+  first-initial-plus-surname records follow Schmidt et al. (2025), whose
+  rule `confident = "full"` reproduces; the level names follow Arino et
+  al. (2025), whose definitions rest on manual checks, while preENM
+  defines them from the strings alone.
+
 ## preENM 2.71.0
 
 - New
@@ -27,12 +54,6 @@
   beyond string clustering need biographical context (Groom et
   al. 2022). Listed in
   [`?sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md).
-- Checked against the papers: the principal collector and the exclusion
-  of initials-only, surname-only and first-initial-plus-surname records
-  follow Schmidt et al. (2025), whose rule `confident = "full"`
-  reproduces; the level names follow Arino et al. (2025), whose
-  definitions rest on manual checks, while preENM defines them from the
-  strings alone.
 
 ## preENM 2.70.0
 

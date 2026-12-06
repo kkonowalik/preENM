@@ -350,19 +350,22 @@ e86089).
 does the first part: it splits `recordedBy` into a principal and
 associated collectors (as Schmidt et al. 2025, *New Phytologist* 251,
 830-841, who analysed principal collectors and excluded records with
-initials only, a surname only, or a first initial and a surname;
-`confident = "full"` below reproduces that rule), normalises case,
-punctuation, accents, particles and the order of surname and initials
-(“Smith, A.”, “A. Smith”, “SMITH A”), clusters the strings, and gives
-every string a level as in Arino et al. (2025, *Biodiversity Information
-Science and Standards* 9, e183199): full, medium, low (fitting several
-clusters, never merged) or very low (a surname or initials alone, not
-resolved); the names of the levels are theirs, the definitions from the
-strings alone are preENM’s. It reports the reduction from strings to
-clusters, to compare with their 41.5% (5939 strings of 58 000 specimens
-reduced to 3473, with manual checks against outside sources; string
-clustering alone reaches less) and the share of records whose collector
-cannot be resolved.
+initials only, a surname only, or a first initial and a surname; the
+default `confident = "medium"` below reproduces that rule), normalises
+case, punctuation, accents, particles and the order of surname and
+initials (“Smith, A.”, “A. Smith”, “SMITH A”), clusters the strings, and
+gives every string the identity level of Arino et al. (2025,
+*Biodiversity Information Science and Standards* 9, e183199, their Table
+S3) as far as the strings allow: very low (a surname, first name or
+initials alone: not resolved), low (a surname with initials, without
+ancillary data), medium (a surname with a full first name, or two
+surnames) and full (a name known in listings or to curators: only the
+names you confirm with `known`). A string that fits several clusters is
+flagged `ambiguous` and never merged. It reports the reduction from
+strings to clusters, to compare with their 41.5% (5939 strings of 58 000
+specimens reduced to 3473, with manual checks against outside sources;
+string clustering alone reaches less) and the share of records whose
+collector cannot be resolved.
 
 ``` r
 

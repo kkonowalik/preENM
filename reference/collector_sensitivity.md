@@ -64,8 +64,10 @@ collector_sensitivity(
 
 - confident:
 
-  Lowest level kept in the confident-only scenario: `"medium"` or
-  `"full"`.
+  Lowest level kept in the confident-only scenario: `"medium"` (a full
+  first name or two surnames; default) or `"full"` (names confirmed with
+  `known` in
+  [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)).
 
 - resolution:
 
@@ -92,12 +94,13 @@ up-weighted), `backgrounds`, `resolution` and `settings`. See
 ## Details
 
 - **Replicates.** Strings resolved to one cluster keep it; a string that
-  fits several clusters (`low`) is assigned to one of its candidates at
-  random; a surname alone to one of the clusters of that surname or to a
-  person of its own; initials alone, to a person of their own. The draws
-  are uniform (a preENM default, not from the literature): the levels
-  are categories, not calibrated probabilities, so weighting a record by
-  its level would be a sensitivity rule disguised as a correction.
+  fits several clusters (`ambiguous`) is assigned to one of its
+  candidates at random; a surname alone to one of the clusters of that
+  surname or to a person of its own; initials alone, to a person of
+  their own. The draws are uniform (a preENM default, not from the
+  literature): the levels are categories, not calibrated probabilities,
+  so weighting a record by its level would be a sensitivity rule
+  disguised as a correction.
 
 - **Density spread.** In each replicate the observer-weighted density of
   the target records is computed at every cell (as in
@@ -118,8 +121,10 @@ up-weighted), `backgrounds`, `resolution` and `settings`. See
   far its background moves. Dropping unresolved names is not neutral:
   attribution was worst where collectors contributed few specimens
   (Arino et al. 2025), so the confident set represents prolific
-  collectors more. `confident = "full"` keeps only first names with
-  surnames, the rule of Schmidt et al. (2025).
+  collectors more. The default, `"medium"`, keeps names with a full
+  first name or two surnames, the rule of Schmidt et al. (2025);
+  `"full"` keeps only the names confirmed in `known` of
+  [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md).
 
 - `backgrounds`: the background points of each replicate and of the
   confident scenario, drawn by
@@ -188,9 +193,9 @@ cs
 #>   density is 0.06 (0% of cells above 0.25).
 #> - 26% of the target records are up- or down-weighted alike in every
 #>   replicate.
-#> - Keeping only medium or better names keeps 56% of the target records and 3
-#>   of 4 collectors; records per collector 100 -> 74.3, single-record
-#>   collectors 0% -> 0%; 43% of the background probability moves. Dropping
+#> - Keeping only medium or better names keeps 30% of the target records and 2
+#>   of 4 collectors; records per collector 100 -> 60.5, single-record
+#>   collectors 0% -> 0%; 69% of the background probability moves. Dropping
 #>   unresolved names is not neutral: it changes which collectors represent
 #>   the effort.
 #> - No study has compared confident-only filtering, confidence weighting and
@@ -200,10 +205,10 @@ cs
 #> 
 #>               set target_records collectors records_per_collector
 #>       all records            400          4                 100.0
-#>  medium or better            223          3                  74.3
+#>  medium or better            121          2                  60.5
 #>  single_record_collectors share_of_records
 #>                         0            1.000
-#>                         0            0.557
+#>                         0            0.302
 #> 
 #> Replicates: ambiguous strings assigned uniformly to one of their candidates
 #> (a preENM default). Moves = half the summed absolute difference of the scaled

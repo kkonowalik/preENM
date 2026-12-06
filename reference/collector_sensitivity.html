@@ -21,7 +21,7 @@ background design varies across them:"><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.71.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.72.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,7 +143,8 @@ collector column.</p></dd>
 
 <dt id="arg-confident">confident<a class="anchor" aria-label="anchor" href="#arg-confident"></a></dt>
 <dd><p>Lowest level kept in the confident-only scenario:
-<code>"medium"</code> or <code>"full"</code>.</p></dd>
+<code>"medium"</code> (a full first name or two surnames; default) or <code>"full"</code>
+(names confirmed with <code>known</code> in <code><a href="resolve_collectors.html">resolve_collectors()</a></code>).</p></dd>
 
 
 <dt id="arg-resolution">resolution<a class="anchor" aria-label="anchor" href="#arg-resolution"></a></dt>
@@ -170,7 +171,7 @@ replicates in which it is up-weighted), <code>backgrounds</code>, <code>resoluti
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p><strong>Replicates.</strong> Strings resolved to one cluster keep it; a string that
-fits several clusters (<code>low</code>) is assigned to one of its candidates at
+fits several clusters (<code>ambiguous</code>) is assigned to one of its candidates at
 random; a surname alone to one of the clusters of that surname or to a
 person of its own; initials alone, to a person of their own. The draws
 are uniform (a preENM default, not from the literature): the levels are
@@ -192,8 +193,9 @@ collectors, records per collector, single-record collectors) and how
 far its background moves. Dropping unresolved names is not neutral:
 attribution was worst where collectors contributed few specimens
 (Arino et al. 2025), so the confident set represents prolific
-collectors more. <code>confident = "full"</code> keeps only first names with
-surnames, the rule of Schmidt et al. (2025).</p></li>
+collectors more. The default, <code>"medium"</code>, keeps names with a full first
+name or two surnames, the rule of Schmidt et al. (2025); <code>"full"</code>
+keeps only the names confirmed in <code>known</code> of <code><a href="resolve_collectors.html">resolve_collectors()</a></code>.</p></li>
 <li><p><code>backgrounds</code>: the background points of each replicate and of the
 confident scenario, drawn by <code><a href="sample_background.html">sample_background()</a></code> with the same seed,
 so that they differ only through the identities.</p></li>
@@ -252,9 +254,9 @@ herbaria. <em>New Phytologist</em> 251, 830-841. <a href="https://doi.org/10.111
 <span class="r-out co"><span class="r-pr">#&gt;</span>   density is 0.06 (0% of cells above 0.25).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 26% of the target records are up- or down-weighted alike in every</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   replicate.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Keeping only medium or better names keeps 56% of the target records and 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   of 4 collectors; records per collector 100 -&gt; 74.3, single-record</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   collectors 0% -&gt; 0%; 43% of the background probability moves. Dropping</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Keeping only medium or better names keeps 30% of the target records and 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   of 4 collectors; records per collector 100 -&gt; 60.5, single-record</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   collectors 0% -&gt; 0%; 69% of the background probability moves. Dropping</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   unresolved names is not neutral: it changes which collectors represent</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   the effort.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - No study has compared confident-only filtering, confidence weighting and</span>
@@ -264,10 +266,10 @@ herbaria. <em>New Phytologist</em> 251, 830-841. <a href="https://doi.org/10.111
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               set target_records collectors records_per_collector</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       all records            400          4                 100.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  medium or better            223          3                  74.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  medium or better            121          2                  60.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  single_record_collectors share_of_records</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                         0            1.000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                         0            0.557</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                         0            0.302</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Replicates: ambiguous strings assigned uniformly to one of their candidates</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (a preENM default). Moves = half the summed absolute difference of the scaled</span>

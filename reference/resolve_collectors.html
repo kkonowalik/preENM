@@ -17,7 +17,7 @@ resolve_collectors() does the first part only and says how far it got:"><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.71.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.72.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ people are needs biographical context (Groom et al. 2022).
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">resolve_collectors</span><span class="op">(</span><span class="va">x</span>, col <span class="op">=</span> <span class="st">"recordedBy"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">resolve_collectors</span><span class="op">(</span><span class="va">x</span>, col <span class="op">=</span> <span class="st">"recordedBy"</span>, known <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -101,12 +101,19 @@ column <code>col</code>.</p></dd>
 <dt id="arg-col">col<a class="anchor" aria-label="anchor" href="#arg-col"></a></dt>
 <dd><p>Column with the collector strings (default <code>recordedBy</code>).</p></dd>
 
+
+<dt id="arg-known">known<a class="anchor" aria-label="anchor" href="#arg-known"></a></dt>
+<dd><p>Optional names confirmed from your own listings, literature
+or curators (clusters as named in <code>mapping</code>, e.g. <code>"smith alan"</code>, or
+original strings): their <code>medium</code> strings become <code>full</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>collector_resolution</code>: <code>mapping</code> (one row per
 distinct agent string: surname, initials, first name, key, cluster,
-level, candidates, records as principal and as associated), <code>records</code>
+level, ambiguous, candidates, records as principal and as associated),
+<code>records</code>
 (one row per record: the principal string, its cluster and level, and
 the associated strings), <code>summary</code> (strings, clusters, reduction, shares
 by level and the unresolvable share of records) and <code>settings</code>.</p>
@@ -129,18 +136,20 @@ surname, initials and, where written, a first name.</p></li>
 initials and names agree form one cluster. A string that fits several
 clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
 occur) is not merged with any of them: it keeps its candidates.</p></li>
-<li><p><strong>Qualification</strong>, four levels named as in Arino et al. (2025), who
-count <code>very low</code> and <code>low</code> as poor and <code>medium</code> and <code>full</code> as good
-attribution. Their definitions rest on manual checks (their
-supplement); here the levels are defined from the strings alone:
-<code>full</code> (a first name and a surname, unambiguous), <code>medium</code> (initials
-and a surname, fitting one cluster), <code>low</code> (fitting several clusters)
-and <code>very low</code> (a surname alone, initials alone, or nothing to parse:
-unresolvable, never guessed). The levels are categories, not
-probabilities. Schmidt et al. (2025) excluded records with only
+<li><p><strong>Qualification</strong>, the four identity levels of Arino et al. (2025,
+their Table S3), as far as the strings allow: <code>very low</code> (a single
+surname or first name, or initials alone: unresolvable, never
+guessed), <code>low</code> (a surname with initials, since no ancillary data are
+consulted), <code>medium</code> (a surname with a full first name, or two
+surnames) and <code>full</code> (a full name known in listings, literature or to
+curators: only for the names you confirm in <code>known</code>). They count
+<code>very low</code> and <code>low</code> as poor and <code>medium</code> and <code>full</code> as good
+attribution. The levels are categories, not probabilities. Separately,
+<code>ambiguous</code> marks a string that fits several clusters, with its
+<code>candidates</code>. Schmidt et al. (2025) excluded records with only
 initials, only a surname, or only a first initial and a surname
-(about 18% of their records): the last are <code>medium</code> here, so keeping
-<code>full</code> only reproduces their rule.</p></li>
+(about 18% of their records): keeping <code>medium</code> or better reproduces
+their rule.</p></li>
 </ol><p><strong>Is the result plausible?</strong> The reduction (distinct strings in,
 clusters out) can be compared with the 41.5% of Arino et al. (2025), who
 reduced 5939 collector strings of 58 000 specimens to 3473; that figure
@@ -199,41 +208,44 @@ herbaria. <em>New Phytologist</em> 251, 830-841. <a href="https://doi.org/10.111
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Normalisation and clustering reduced 9 strings to 5 (44%). Arino et al.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   (2025) reached 41.5% with checks against outside sources and curators;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   string clustering alone usually reaches less.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - 89% of the strings reached good attribution (medium or full; 57% in Arino</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - 11% of the strings reached good attribution (medium or full; 57% in Arino</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   et al. 2025). 14% of the records have a principal collector that cannot</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   be resolved (a surname or initials alone): a limit on any correction that</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   depends on collectors.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - 1 string(s) fit several clusters and were not merged;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   collector_sensitivity() draws among their candidates.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Strings by level:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     full   medium      low very low </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1        7        0        1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0        1        7        1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Levels as in Arino et al. (2025): full = first name and surname; medium =</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> initials and surname fitting one cluster; low = fitting several; very low =</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> surname or initials alone, not resolved. They are categories, not</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> probabilities. The mapping of every string is in x$mapping.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels after Arino et al. (2025, Table S3), from the strings: very low = a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> surname, first name or initials alone, not resolved; low = surname and</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> initials; medium = surname and full first name, or two surnames; full =</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> confirmed in `known`. Categories, not probabilities. Ambiguous strings fit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> several clusters. The mapping of every string is in x$mapping.</span>
 <span class="r-in"><span><span class="va">rc</span><span class="op">$</span><span class="va">mapping</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          string surname initials first      key    cluster    level candidates</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     Smith, A.   smith        a  &lt;NA&gt;  smith a smith alan   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      A. Smith   smith        a  &lt;NA&gt;  smith a smith alan   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       SMITH A   smith        a  &lt;NA&gt;  smith a smith alan   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      Smith A.   smith        a  &lt;NA&gt;  smith a smith alan   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      Jones B.   jones        b  &lt;NA&gt;  jones b    jones b   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6         Smith   smith     &lt;NA&gt;  &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; very low smith alan</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7    Alan Smith   smith        a  alan  smith a smith alan     full       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 J. de la Cruz    cruz        j  &lt;NA&gt;   cruz j     cruz j   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     P. Moreno  moreno        p  &lt;NA&gt; moreno p   moreno p   medium       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           kind as_principal as_associated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         name            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         name            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3         name            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4         name            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5         name            0             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 surname only            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7         name            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8         name            1             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9         name            0             1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          string surname initials first      key    cluster    level ambiguous</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     Smith, A.   smith        a  &lt;NA&gt;  smith a smith alan      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      A. Smith   smith        a  &lt;NA&gt;  smith a smith alan      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       SMITH A   smith        a  &lt;NA&gt;  smith a smith alan      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      Smith A.   smith        a  &lt;NA&gt;  smith a smith alan      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      Jones B.   jones        b  &lt;NA&gt;  jones b    jones b      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         Smith   smith     &lt;NA&gt;  &lt;NA&gt;     &lt;NA&gt;       &lt;NA&gt; very low      TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    Alan Smith   smith        a  alan  smith a smith alan   medium     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 J. de la Cruz    cruz        j  &lt;NA&gt;   cruz j     cruz j      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     P. Moreno  moreno        p  &lt;NA&gt; moreno p   moreno p      low     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   candidates         kind as_principal as_associated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       &lt;NA&gt;         name            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       &lt;NA&gt;         name            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       &lt;NA&gt;         name            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       &lt;NA&gt;         name            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       &lt;NA&gt;         name            0             1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 smith alan surname only            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       &lt;NA&gt;         name            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8       &lt;NA&gt;         name            1             0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9       &lt;NA&gt;         name            0             1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

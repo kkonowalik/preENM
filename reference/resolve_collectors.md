@@ -11,7 +11,7 @@ does the first part only and says how far it got:
 ## Usage
 
 ``` r
-resolve_collectors(x, col = "recordedBy")
+resolve_collectors(x, col = "recordedBy", known = NULL)
 ```
 
 ## Arguments
@@ -25,14 +25,21 @@ resolve_collectors(x, col = "recordedBy")
 
   Column with the collector strings (default `recordedBy`).
 
+- known:
+
+  Optional names confirmed from your own listings, literature or
+  curators (clusters as named in `mapping`, e.g. `"smith alan"`, or
+  original strings): their `medium` strings become `full`.
+
 ## Value
 
 An object of class `collector_resolution`: `mapping` (one row per
 distinct agent string: surname, initials, first name, key, cluster,
-level, candidates, records as principal and as associated), `records`
-(one row per record: the principal string, its cluster and level, and
-the associated strings), `summary` (strings, clusters, reduction, shares
-by level and the unresolvable share of records) and `settings`.
+level, ambiguous, candidates, records as principal and as associated),
+`records` (one row per record: the principal string, its cluster and
+level, and the associated strings), `summary` (strings, clusters,
+reduction, shares by level and the unresolvable share of records) and
+`settings`.
 
 ## Details
 
@@ -56,18 +63,20 @@ by level and the unresolvable share of records) and `settings`.
     Smith" occur) is not merged with any of them: it keeps its
     candidates.
 
-4.  **Qualification**, four levels named as in Arino et al. (2025), who
-    count `very low` and `low` as poor and `medium` and `full` as good
-    attribution. Their definitions rest on manual checks (their
-    supplement); here the levels are defined from the strings alone:
-    `full` (a first name and a surname, unambiguous), `medium` (initials
-    and a surname, fitting one cluster), `low` (fitting several
-    clusters) and `very low` (a surname alone, initials alone, or
-    nothing to parse: unresolvable, never guessed). The levels are
-    categories, not probabilities. Schmidt et al. (2025) excluded
-    records with only initials, only a surname, or only a first initial
-    and a surname (about 18% of their records): the last are `medium`
-    here, so keeping `full` only reproduces their rule.
+4.  **Qualification**, the four identity levels of Arino et al. (2025,
+    their Table S3), as far as the strings allow: `very low` (a single
+    surname or first name, or initials alone: unresolvable, never
+    guessed), `low` (a surname with initials, since no ancillary data
+    are consulted), `medium` (a surname with a full first name, or two
+    surnames) and `full` (a full name known in listings, literature or
+    to curators: only for the names you confirm in `known`). They count
+    `very low` and `low` as poor and `medium` and `full` as good
+    attribution. The levels are categories, not probabilities.
+    Separately, `ambiguous` marks a string that fits several clusters,
+    with its `candidates`. Schmidt et al. (2025) excluded records with
+    only initials, only a surname, or only a first initial and a surname
+    (about 18% of their records): keeping `medium` or better reproduces
+    their rule.
 
 **Is the result plausible?** The reduction (distinct strings in,
 clusters out) can be compared with the 41.5% of Arino et al. (2025), who
@@ -135,39 +144,42 @@ rc
 #> - Normalisation and clustering reduced 9 strings to 5 (44%). Arino et al.
 #>   (2025) reached 41.5% with checks against outside sources and curators;
 #>   string clustering alone usually reaches less.
-#> - 89% of the strings reached good attribution (medium or full; 57% in Arino
+#> - 11% of the strings reached good attribution (medium or full; 57% in Arino
 #>   et al. 2025). 14% of the records have a principal collector that cannot
 #>   be resolved (a surname or initials alone): a limit on any correction that
 #>   depends on collectors.
+#> - 1 string(s) fit several clusters and were not merged;
+#>   collector_sensitivity() draws among their candidates.
 #> 
 #> Strings by level:
 #> 
 #>     full   medium      low very low 
-#>        1        7        0        1 
+#>        0        1        7        1 
 #> 
-#> Levels as in Arino et al. (2025): full = first name and surname; medium =
-#> initials and surname fitting one cluster; low = fitting several; very low =
-#> surname or initials alone, not resolved. They are categories, not
-#> probabilities. The mapping of every string is in x$mapping.
+#> Levels after Arino et al. (2025, Table S3), from the strings: very low = a
+#> surname, first name or initials alone, not resolved; low = surname and
+#> initials; medium = surname and full first name, or two surnames; full =
+#> confirmed in `known`. Categories, not probabilities. Ambiguous strings fit
+#> several clusters. The mapping of every string is in x$mapping.
 rc$mapping
-#>          string surname initials first      key    cluster    level candidates
-#> 1     Smith, A.   smith        a  <NA>  smith a smith alan   medium       <NA>
-#> 2      A. Smith   smith        a  <NA>  smith a smith alan   medium       <NA>
-#> 3       SMITH A   smith        a  <NA>  smith a smith alan   medium       <NA>
-#> 4      Smith A.   smith        a  <NA>  smith a smith alan   medium       <NA>
-#> 5      Jones B.   jones        b  <NA>  jones b    jones b   medium       <NA>
-#> 6         Smith   smith     <NA>  <NA>     <NA>       <NA> very low smith alan
-#> 7    Alan Smith   smith        a  alan  smith a smith alan     full       <NA>
-#> 8 J. de la Cruz    cruz        j  <NA>   cruz j     cruz j   medium       <NA>
-#> 9     P. Moreno  moreno        p  <NA> moreno p   moreno p   medium       <NA>
-#>           kind as_principal as_associated
-#> 1         name            1             0
-#> 2         name            1             0
-#> 3         name            1             0
-#> 4         name            1             0
-#> 5         name            0             1
-#> 6 surname only            1             0
-#> 7         name            1             0
-#> 8         name            1             0
-#> 9         name            0             1
+#>          string surname initials first      key    cluster    level ambiguous
+#> 1     Smith, A.   smith        a  <NA>  smith a smith alan      low     FALSE
+#> 2      A. Smith   smith        a  <NA>  smith a smith alan      low     FALSE
+#> 3       SMITH A   smith        a  <NA>  smith a smith alan      low     FALSE
+#> 4      Smith A.   smith        a  <NA>  smith a smith alan      low     FALSE
+#> 5      Jones B.   jones        b  <NA>  jones b    jones b      low     FALSE
+#> 6         Smith   smith     <NA>  <NA>     <NA>       <NA> very low      TRUE
+#> 7    Alan Smith   smith        a  alan  smith a smith alan   medium     FALSE
+#> 8 J. de la Cruz    cruz        j  <NA>   cruz j     cruz j      low     FALSE
+#> 9     P. Moreno  moreno        p  <NA> moreno p   moreno p      low     FALSE
+#>   candidates         kind as_principal as_associated
+#> 1       <NA>         name            1             0
+#> 2       <NA>         name            1             0
+#> 3       <NA>         name            1             0
+#> 4       <NA>         name            1             0
+#> 5       <NA>         name            0             1
+#> 6 smith alan surname only            1             0
+#> 7       <NA>         name            1             0
+#> 8       <NA>         name            1             0
+#> 9       <NA>         name            0             1
 ```

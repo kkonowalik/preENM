@@ -117,6 +117,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 18.1 | `brier_decompose()` | Murphy decomposition | established | Murphy (1973) | yes | yes | **no** | - |
 | 18.1 | `brier_score()` | Brier score | established | - | yes | yes | **no** | - |
 | 18.1 | `calibration_curve()` | Reliability diagram, calibration slope/intercept | established | Silva Filho et al. (2023) | yes | yes | yes | - |
+| 18.1 | `recalibrate()` | Isotonic or Platt recalibration on withheld records, cross-validated | established | Platt (1999), Zadrozny & Elkan (2002) | yes | yes | yes | - |
+| 18.1 | `plot_recalibrate()` | Calibration before and after, with the mapping | utility | - | yes | yes | yes | - |
 | 18.2 | `boyce_index()` | Continuous and smoothed Boyce index | established | Hirzel et al. (2006), Liu et al. (2024) | yes | yes | yes | - |
 | 18.3 | `response_check()` | Plausibility of response curves | new | preENM; motivated by Fiorentino et al. (2025) | yes | yes | yes | - |
 | 18.4 | `importance_stability()` | Stability of variable importance | new | preENM; Kendall W (1939) | yes | yes | yes | - |
@@ -169,7 +171,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 151 functions: 37 established, 26 adapted, 33 new, 55 utility.
+- 153 functions: 38 established, 26 adapted, 33 new, 56 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

@@ -1,3 +1,17 @@
+# preENM 2.73.0
+
+* New `recalibrate()` and `plot_recalibrate()`: a mapping from the
+  predicted value to the observed frequency, by isotonic regression
+  (Zadrozny & Elkan 2002) or Platt's logistic rescaling (Platt 1999), fitted
+  on withheld records and applied to a prediction raster or vector;
+  `predict()` reapplies it to another projection. Fitting and applying on
+  the same records is refused; with `folds` the improvement is measured
+  out-of-fold. Calibration before and after comes from
+  `calibration_curve()` and the Brier decomposition. The help says that AUC
+  does not show whether recalibration worked, and that with background
+  points the recalibration inherits the sampling bias of the withheld
+  records. Manual 18.1.
+
 # preENM 2.72.0
 
 * `resolve_collectors()`: the qualification levels now follow the

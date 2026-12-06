@@ -217,6 +217,8 @@ reference:
   - 'pareto_rank'
   - 'plot_boyce'
   - 'plot_calibration'
+  - 'plot_recalibrate'
+  - 'recalibrate'
   - 'plot_importance_stability'
   - 'plot_pareto'
   - 'plot_response_check'

@@ -185,7 +185,9 @@
 #'   where the groups share data, and which predictor is unstable.
 #' * [calibration_curve()], [brier_decompose()], [plot_calibration()]:
 #'   calibration of the predictions (reliability diagram, calibration slope
-#'   and intercept, Brier score decomposition).
+#'   and intercept, Brier score decomposition); [recalibrate()],
+#'   [plot_recalibrate()]: its repair, by isotonic or Platt recalibration
+#'   fitted on withheld records.
 #' * [thresholds()], [threshold_agreement()], [plot_thresholds()]: the
 #'   threshold of a prediction under several rules, and the cells on which
 #'   they agree.

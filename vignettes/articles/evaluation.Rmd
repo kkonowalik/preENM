@@ -338,6 +338,35 @@ points and on how well they represent the environment of the study area
 and background**; they do not measure calibration in absolute terms.
 Predictions must be on the 0-1 scale (e.g. Maxent cloglog, not raw output).
 
+**Repairing miscalibration.** `recalibrate()` fits a mapping from the
+predicted value to the observed frequency on withheld records and applies
+it to a prediction raster or vector, as ENMTools does through CalibratR
+(Kass et al. 2025, *Ecography* 2025, e07346). Isotonic regression (Zadrozny
+& Elkan 2002) makes no assumption about the shape of the miscalibration but
+needs several hundred records; Platt's logistic rescaling (Platt 1999)
+corrects the calibration slope and intercept and is stable with fewer.
+Fit on records not used to fit the model: fitting and applying on the same
+records is refused. With `folds`, each fold is recalibrated by the mapping
+of the others, so the improvement reported is out-of-fold, not optimistic.
+
+```r
+rc <- recalibrate(holdout$obs, holdout$pred, newdata = prediction_raster,
+                  method = "isotonic", folds = holdout$fold)
+rc                                   # slope, intercept, reliability before/after
+plot_recalibrate(rc)                 # calibration curves and the mapping
+predict(rc, future_raster)           # the same mapping on another projection
+```
+
+![Calibration curve before and after isotonic recalibration, out-of-fold, with the fitted mapping](../reference/figures/recalibrate.png)
+
+Recalibration changes calibration and leaves discrimination essentially
+unchanged (a monotone mapping keeps the order of the predictions), so AUC
+is not the measure of whether it worked: the calibration slope, intercept
+and the reliability term of the Brier score are. With background points the
+caveat above applies in full: the recalibration aligns the predictions with
+the share of presences among the records supplied and inherits their
+sampling bias; if the withheld records are biased, it transfers the bias.
+
 ### 18.2 The Boyce index with few presences {#the-boyce-index-with-few-presences}
 
 The continuous Boyce index (Hirzel et al. 2006) correlates the

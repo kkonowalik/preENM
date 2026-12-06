@@ -212,3 +212,11 @@ rsd <- data.frame(group = rep(c("north", "south"), each = 200),
                   prec = runif(400, 0, 30))
 rs <- response_stability(curves, rsd)
 plot_response_stability(rs, file = out("response_stability.png"))
+
+# 18.1 Isotonic recalibration of a prediction that is too low
+set.seed(1)
+p18 <- runif(2000)
+y18 <- rbinom(2000, 1, p18)
+rc18 <- recalibrate(y18[1:1000], p18[1:1000]^3, newdata = p18[-(1:1000)]^3,
+                    folds = rep(1:5, 200))
+plot_recalibrate(rc18, file = out("recalibrate.png"))

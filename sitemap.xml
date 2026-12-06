@@ -38,6 +38,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/calibration_curve.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/check_sample_size.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/chelsa_monthly_urls.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/cite_occurrences.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/class_polygons.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/classify_points.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_index_names.html</loc></url>
@@ -167,6 +168,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/recommend_sets.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_fate.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_ignorance.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/record_provenance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_reliability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_weights.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/reliability_report.html</loc></url>
@@ -213,6 +215,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_integrated.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_jitter.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_m_area.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_provenance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_range_metrics.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_variable_selection.html</loc></url>

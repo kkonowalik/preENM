@@ -20,6 +20,12 @@ Data preparation:
   rule-based filtering of occurrence records, including tests of the
   names.
 
+- [`record_provenance()`](https://kkonowalik.github.io/preENM/reference/record_provenance.md),
+  [`cite_occurrences()`](https://kkonowalik.github.io/preENM/reference/cite_occurrences.md),
+  [`write_provenance()`](https://kkonowalik.github.io/preENM/reference/write_provenance.md):
+  the providers of the records retained after filtering, how their
+  composition changed, and the citations of the datasets used.
+
 - [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
   [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md),
   [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md),

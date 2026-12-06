@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.69.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.70.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -281,6 +281,47 @@ are called, not re-implemented, so please also cite Zizka et al. (2019),
 are specific to <code>preENM</code>: atlas grid detection, gridded
 datasets, coordinate decimals, text clues, shoreline distance,
 settlement, range, climate and isolation.</p>
+<div class="section level3">
+<h3 id="who-are-the-retained-records-from-provenance-and-citation">1.1 Who are the retained records from? Provenance and citation<a class="anchor" aria-label="anchor" href="#who-are-the-retained-records-from-provenance-and-citation"></a>
+</h3>
+<p>Filtering does not remove records evenly across data providers: an
+atlas dataset on a lattice, or a provider with coarse coordinates, can
+lose most of its records. <code><a href="../reference/record_provenance.html">record_provenance()</a></code> accounts for
+the removals by provider (GBIF <code>datasetKey</code>, with its
+institution): records submitted, retained and removed, retention, the
+share of the raw and of the final data, and the test at which each
+provider’s records were lost (<code>x$stages</code>; every row sums to
+the records submitted). It also reports whether filtering changed the
+composition of the providers (the share of the retained records that
+would have to come from other providers to match the raw data, and
+Cramer’s V between provider and fate) and names the providers whose
+shares changed most.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                      <span class="co"># res from filter_occurrences()</span></span>
+<span><span class="va">pv</span>                                                <span class="co"># composition change, lost providers</span></span>
+<span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, final <span class="op">=</span> <span class="va">thinned</span><span class="op">$</span><span class="va">gbifID</span><span class="op">)</span>    <span class="co"># with a later step, e.g. thinning</span></span>
+<span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, group <span class="op">=</span> <span class="st">"period"</span><span class="op">)</span>          <span class="co"># provider turnover between periods</span></span>
+<span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cite_occurrences.html">cite_occurrences</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                       <span class="co"># datasets of the retained records</span></span>
+<span><span class="fu"><a href="../reference/write_provenance.html">write_provenance</a></span><span class="op">(</span><span class="va">pv</span>, <span class="st">"results"</span>, citations <span class="op">=</span> <span class="va">ct</span><span class="op">)</span></span></code></pre></div>
+<p>The composition matters beyond citation. When the contributing
+institutions changed between two periods and recorded different
+habitats, contributor turnover confounded a temporal comparison of
+recorded habitats (Mao et al. 2026, <em>Plants</em> 15, 2933): with
+<code>group</code>, the association between provider and group among the
+retained records is the diagnostic to check before comparing the
+groups.</p>
+<p><code><a href="../reference/cite_occurrences.html">cite_occurrences()</a></code> lists the datasets of the retained
+records only, with their counts (providers whose records were all
+removed are not cited), and fetches their titles, DOIs and citations
+with rgbif when it is installed and online. Reporting standards ask for
+the source, download DOI and date of the records, and for the final
+dataset after cleaning (Feng et al. 2019, <em>Nature Ecology &amp;
+Evolution</em> 3, 1382-1395; Zurell et al. 2020, <em>Ecography</em> 43,
+1261-1277). For a filtered GBIF download, GBIF asks for a derived
+dataset with its own DOI, registered with a table of dataset keys and
+counts: <code><a href="../reference/write_provenance.html">write_provenance()</a></code> writes it
+(<code>_derived_dataset.csv</code>).</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="accessible-area-m">2. Accessible area (M)<a class="anchor" aria-label="anchor" href="#accessible-area-m"></a>
@@ -331,7 +372,7 @@ gap of unsuitable habitat is real for the records but may still be
 crossed by dispersal: leave such links untested with
 <code>effort_min_km</code>, set somewhat above the distance between
 records across the gap (records lie farther apart than its edges).</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gbif_effort_rasters.html">gbif_effort_rasters</a></span><span class="op">(</span><span class="va">target_table</span>, extent <span class="op">=</span> <span class="va">ext</span><span class="op">)</span>   <span class="co"># or any effort raster</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">pres</span>, effort <span class="op">=</span> <span class="va">eff</span><span class="op">$</span><span class="va">n_records</span><span class="op">)</span></span>
 <span><span class="va">m</span>                                   <span class="co"># says whether L was lowered, and from what</span></span></code></pre></div>
@@ -407,7 +448,7 @@ pulled into M; generous for one large, well-surveyed cluster</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_regions.html">download_regions</a></span><span class="op">(</span><span class="st">"ecoregions"</span>, path <span class="op">=</span> <span class="st">"data"</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">35</span>, <span class="fl">72</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m_eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">pres</span>, method <span class="op">=</span> <span class="st">"regions"</span>, regions <span class="op">=</span> <span class="va">eco</span>, region_min <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">bc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_regions.html">download_regions</a></span><span class="op">(</span><span class="st">"wgsrpd3"</span>, path <span class="op">=</span> <span class="st">"data"</span><span class="op">)</span>     <span class="co"># botanical countries</span></span></code></pre></div>
@@ -433,7 +474,7 @@ sea (<code>land</code>).</li>
 </ul>
 <p>The report states how much area the expert additions contribute, so
 it can be reported as expert-based.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"layers"</span>, <span class="st">"\\.tif$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_occurrences.html">merge_occurrences</a></span><span class="op">(</span>GBIF <span class="op">=</span> <span class="va">clean</span>, Neotoma <span class="op">=</span> <span class="va">fossils</span><span class="op">)</span>  <span class="co"># e.g. modern + fossil</span></span>
 <span><span class="va">occ</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">occ</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"Neotoma"</span>, <span class="st">"fossil"</span>, <span class="st">"modern"</span><span class="op">)</span></span>
@@ -505,7 +546,7 @@ unsuitable; cells that had values only in the past (shelves exposed at
 low sea level) can carry dispersal while the glacial climate dominates,
 so land bridges are crossed. M is the accessed cells with values
 today.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ms</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_simulate.html">m_simulate</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">env_region</span>, barrier <span class="op">=</span> <span class="st">"mountain_ranges.gpkg"</span>,</span>
 <span>                 kernel_sd <span class="op">=</span> <span class="fl">2</span>, n_events <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">ms_lgm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_simulate.html">m_simulate</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">env_region</span>, past <span class="op">=</span> <span class="va">env_lgm</span>,   <span class="co"># glacial cycle</span></span>
@@ -536,7 +577,7 @@ range into bins, compares the share of M’s cells in each with an even
 spread, and flags variables with a large thinly represented part, gaps,
 or low evenness. Read their response curves with care, or consider a
 background stratified in environmental space.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">av</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_availability.html">m_availability</a></span><span class="op">(</span><span class="va">env</span>, <span class="va">occ</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">av</span>                                   <span class="co"># flagged predictors, in plain words</span></span>
 <span><span class="fu"><a href="../reference/plot_m_availability.html">plot_m_availability</a></span><span class="op">(</span><span class="va">av</span><span class="op">)</span></span></code></pre></div>
@@ -553,7 +594,7 @@ layers of every period or scenario) to M or any polygon and writes them
 to a new folder. GDAL does the work file to file, so memory use stays
 low. Finished files are skipped when the run is repeated, and a failing
 file does not stop the others.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/crop_rasters.html">crop_rasters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"climate/bio"</span>, <span class="st">"climate/orog"</span><span class="op">)</span>,      <span class="co"># folders of rasters</span></span>
 <span>                    <span class="va">m</span>,                                  <span class="co"># or "species_M.gpkg"</span></span>
 <span>                    out_dir <span class="op">=</span> <span class="st">"climate/M_area"</span>,</span>

@@ -42,6 +42,12 @@ accessible area)
   : Read a GBIF occurrence download
 - [`record_fate()`](https://kkonowalik.github.io/preENM/reference/record_fate.md)
   : Fate of selected records
+- [`record_provenance()`](https://kkonowalik.github.io/preENM/reference/record_provenance.md)
+  : Which providers do the retained records come from?
+- [`cite_occurrences()`](https://kkonowalik.github.io/preENM/reference/cite_occurrences.md)
+  : Citations of the datasets behind the retained records
+- [`write_provenance()`](https://kkonowalik.github.io/preENM/reference/write_provenance.md)
+  : Write the provenance of the records
 - [`write_filter_results()`](https://kkonowalik.github.io/preENM/reference/write_filter_results.md)
   : Write the results of a filtering run to CSV files
 

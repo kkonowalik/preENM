@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.69.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.70.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.70.0" id="preenm-2700">preENM 2.70.0<a class="anchor" aria-label="anchor" href="#preenm-2700"></a></h2>
+<ul><li>New <code><a href="../reference/record_provenance.html">record_provenance()</a></code>: the records submitted, retained and removed per data provider (GBIF <code>datasetKey</code>, with its institution), the retention, the shares of the raw and the final data, and the test at which each provider’s records were lost; whether filtering changed the composition of the providers (total variation distance; Cramer’s V of provider and fate) and which shares changed most; with <code>group</code>, the association of provider and group among the retained records, the contributor turnover that can confound comparisons between periods (Mao et al. 2026); with <code>final</code>, later steps such as thinning as a further stage.</li>
+<li>New <code><a href="../reference/cite_occurrences.html">cite_occurrences()</a></code>: the datasets of the retained records only, with their counts, and their titles, DOIs and citations from GBIF when rgbif is installed and online (otherwise keys and counts).</li>
+<li>New <code><a href="../reference/write_provenance.html">write_provenance()</a></code>: the provenance tables, the citations and the table of dataset keys and counts that GBIF asks for to register a derived dataset. Manual 1.1.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.69.0" id="preenm-2690">preENM 2.69.0<a class="anchor" aria-label="anchor" href="#preenm-2690"></a></h2>
 <ul><li>New <code><a href="../reference/response_stability.html">response_stability()</a></code> and <code><a href="../reference/plot_response_stability.html">plot_response_stability()</a></code>: do the response curves of models fitted separately to two or more regions, periods or folds agree? Per predictor and pair of groups: the area between the standardised curves within the support both groups sampled, a flag where the direction reverses there, and apart from it the range only one group sampled (extrapolation, not instability); with reciprocal predictions, the transfer AUC beside the divergence; and a ranking of the predictors. Curves can be supplied or derived from fitted values by a smoother (said in the output). The help says that the function reports instability, not its cause (Osborne et al. 2007; Thorson et al. 2023; Pili et al. 2025). Manual 18.5; listed in <code><a href="../reference/sensitivity_analyses.html">?sensitivity_analyses</a></code>.</li>

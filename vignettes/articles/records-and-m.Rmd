@@ -119,6 +119,46 @@ and Evolution* 10: 744-751. The other tests are specific to `preENM`: atlas
 grid detection, gridded datasets, coordinate decimals, text clues, shoreline
 distance, settlement, range, climate and isolation.
 
+### 1.1 Who are the retained records from? Provenance and citation {#who-are-the-retained-records-from-provenance-and-citation}
+
+Filtering does not remove records evenly across data providers: an atlas
+dataset on a lattice, or a provider with coarse coordinates, can lose most
+of its records. `record_provenance()` accounts for the removals by provider
+(GBIF `datasetKey`, with its institution): records submitted, retained and
+removed, retention, the share of the raw and of the final data, and the
+test at which each provider's records were lost (`x$stages`; every row sums
+to the records submitted). It also reports whether filtering changed the
+composition of the providers (the share of the retained records that would
+have to come from other providers to match the raw data, and Cramer's V
+between provider and fate) and names the providers whose shares changed
+most.
+
+```r
+pv <- record_provenance(res)                      # res from filter_occurrences()
+pv                                                # composition change, lost providers
+record_provenance(res, final = thinned$gbifID)    # with a later step, e.g. thinning
+record_provenance(res, group = "period")          # provider turnover between periods
+ct <- cite_occurrences(res)                       # datasets of the retained records
+write_provenance(pv, "results", citations = ct)
+```
+
+The composition matters beyond citation. When the contributing institutions
+changed between two periods and recorded different habitats, contributor
+turnover confounded a temporal comparison of recorded habitats (Mao et al.
+2026, *Plants* 15, 2933): with `group`, the association between provider and
+group among the retained records is the diagnostic to check before
+comparing the groups.
+
+`cite_occurrences()` lists the datasets of the retained records only, with
+their counts (providers whose records were all removed are not cited), and
+fetches their titles, DOIs and citations with rgbif when it is installed and
+online. Reporting standards ask for the source, download DOI and date of the
+records, and for the final dataset after cleaning (Feng et al. 2019, *Nature
+Ecology & Evolution* 3, 1382-1395; Zurell et al. 2020, *Ecography* 43,
+1261-1277). For a filtered GBIF download, GBIF asks for a derived dataset
+with its own DOI, registered with a table of dataset keys and counts:
+`write_provenance()` writes it (`_derived_dataset.csv`).
+
 ## 2. Accessible area (M) {#accessible-area-m}
 
 `delimit_m()` draws the area the species could have reached (the M of the BAM

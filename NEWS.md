@@ -1,3 +1,21 @@
+# preENM 2.70.0
+
+* New `record_provenance()`: the records submitted, retained and removed per
+  data provider (GBIF `datasetKey`, with its institution), the retention,
+  the shares of the raw and the final data, and the test at which each
+  provider's records were lost; whether filtering changed the composition
+  of the providers (total variation distance; Cramer's V of provider and
+  fate) and which shares changed most; with `group`, the association of
+  provider and group among the retained records, the contributor turnover
+  that can confound comparisons between periods (Mao et al. 2026); with
+  `final`, later steps such as thinning as a further stage.
+* New `cite_occurrences()`: the datasets of the retained records only, with
+  their counts, and their titles, DOIs and citations from GBIF when rgbif is
+  installed and online (otherwise keys and counts).
+* New `write_provenance()`: the provenance tables, the citations and the
+  table of dataset keys and counts that GBIF asks for to register a derived
+  dataset. Manual 1.1.
+
 # preENM 2.69.0
 
 * New `response_stability()` and `plot_response_stability()`: do the

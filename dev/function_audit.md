@@ -29,6 +29,9 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 1 | `read_gbif()` | Reads GBIF downloads | utility | - | **no** | - | - | - |
 | 1 | `record_fate()` | Fate of each record | utility | - | **no** | - | - | - |
 | 1 | `removed()` | Accessor | utility | - | **no** | - | - | - |
+| 1.1 | `record_provenance()` | Records per provider through filtering, change of composition | new | preENM; motivated by Mao et al. (2026); Feng et al. (2019), Zurell et al. (2020) | yes | yes | yes | - |
+| 1.1 | `cite_occurrences()` | Datasets of the retained records, citations | utility | GBIF citation guidelines; Feng et al. (2019) | yes | yes | yes | - |
+| 1.1 | `write_provenance()` | Writes the provenance tables | utility | - | yes | - | yes | - |
 | 2 | `class_polygons()` | Class polygons | utility | - | **no** | - | - | - |
 | 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal, regions | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
 | 2 | `download_regions()` | Ecoregions, biomes, realms, TDWG plant regions, HydroBASINS | utility | Dinerstein et al. (2017), Brummitt (2001), Lehner & Grill (2013) | yes | - | - | - |
@@ -163,7 +166,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 145 functions: 37 established, 25 adapted, 31 new, 52 utility.
+- 148 functions: 37 established, 25 adapted, 32 new, 54 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

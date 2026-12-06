@@ -75,6 +75,9 @@ reference:
   - 'match_names'
   - 'read_gbif'
   - 'record_fate'
+  - 'record_provenance'
+  - 'cite_occurrences'
+  - 'write_provenance'
   - 'write_filter_results'
 - title: "Accessible area (M)"
   desc: >

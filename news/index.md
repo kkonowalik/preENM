@@ -1,5 +1,24 @@
 # Changelog
 
+## preENM 2.69.0
+
+- New
+  [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md)
+  and
+  [`plot_response_stability()`](https://kkonowalik.github.io/preENM/reference/plot_response_stability.md):
+  do the response curves of models fitted separately to two or more
+  regions, periods or folds agree? Per predictor and pair of groups: the
+  area between the standardised curves within the support both groups
+  sampled, a flag where the direction reverses there, and apart from it
+  the range only one group sampled (extrapolation, not instability);
+  with reciprocal predictions, the transfer AUC beside the divergence;
+  and a ranking of the predictors. Curves can be supplied or derived
+  from fitted values by a smoother (said in the output). The help says
+  that the function reports instability, not its cause (Osborne et
+  al. 2007; Thorson et al. 2023; Pili et al. 2025). Manual 18.5; listed
+  in
+  [`?sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md).
+
 ## preENM 2.68.1
 
 - The bootstrap example of

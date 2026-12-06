@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.69.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -644,6 +644,63 @@ between regions or scenarios.</p>
 <img src="../reference/figures/importance_stability.png" alt="Rank of each variable over runs and algorithms, with Kendall W"><div class="figcaption">Rank of each variable over runs and algorithms,
 with Kendall W</div>
 </div>
+</div>
+<div class="section level3">
+<h3 id="do-the-responses-agree-between-regions-periods-or-folds">18.5 Do the responses agree between regions, periods or folds?<a class="anchor" aria-label="anchor" href="#do-the-responses-agree-between-regions-periods-or-folds"></a>
+</h3>
+<p>Extrapolation diagnostics (section <a href="design-checks.html#mapping-where-a-projection-extrapolates">14</a>)
+ask whether a projection presents unfamiliar predictor values; they
+cannot see a change in the species’ response to familiar values, and
+different response regimes can share one distribution of the predictors
+(Chen et al. 2026). With models you fitted separately to two or more
+groups (regions, periods, cross-validation folds),
+<code><a href="../reference/response_stability.html">response_stability()</a></code> compares their response curves, as in
+18.3 a long table per group (or fitted values, from which curves are
+derived by a smoother, and the output says so), with the predictor
+values of each group:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/response_stability.html">response_stability</a></span><span class="op">(</span><span class="va">curves</span>, data <span class="op">=</span> <span class="va">group_data</span>,</span>
+<span>                         transfer <span class="op">=</span> <span class="va">reciprocal_predictions</span><span class="op">)</span></span>
+<span><span class="va">rs</span>                               <span class="co"># which predictor is unstable, and where</span></span>
+<span><span class="fu"><a href="../reference/plot_response_stability.html">plot_response_stability</a></span><span class="op">(</span><span class="va">rs</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/response_stability.png" alt="Response curves of two regions, with the support they share shaded"><div class="figcaption">Response curves of two regions, with the support
+they share shaded</div>
+</div>
+<ul>
+<li>
+<strong>Divergence</strong> per predictor and pair of groups: the
+area between the curves, each divided by its maximum, over the support
+both groups sampled (the predictor rescaled to 0-1 there). The whole
+curve is compared, not only optima and widths, which can agree while the
+frequency along part of the gradient differs (Pleskova et al. 2015,
+<em>Journal of Vegetation Science</em> 27, 352-364).</li>
+<li>
+<strong>Sign change</strong>: one curve rises and the other falls in
+some part of the shared support.</li>
+<li>
+<strong>Outside the shared support</strong>: the part only one group
+sampled, and the difference there, reported apart: a difference over a
+range one group never sampled is extrapolation, not instability.</li>
+<li>
+<strong>Transfer</strong> (with <code>transfer</code>): the AUC of
+each group’s model on the other groups, beside the divergence of the
+pair.</li>
+<li>
+<strong>Ranking</strong> of the predictors by divergence: which
+variable is unstable.</li>
+</ul>
+<p>The function reports instability, not its cause. Local models can fit
+better and still predict well only inside their training area (Osborne
+et al. 2007, <em>Diversity and Distributions</em> 13, 313-323); a
+changed fitted response can come from the observation process, such as
+detectability that varies in space (Thorson et al. 2023,
+<em>Ecography</em> 2023, e06510); and sampling bias distorts fitted
+curves while cross-validation favours the uncorrected models (Pili et
+al. 2025, <em>Ecography</em> 2025, e08002), so divergence is a reason to
+look at the sampling of the groups as well as at their ecology. Regions
+with different responses have been delineated from spatially varying
+coefficients (Pease et al. 2022; Wesselkamp et al. 2024).</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

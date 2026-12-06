@@ -334,6 +334,12 @@ Model evaluation and selection:
   are the response curves ecologically plausible (shape, turning points,
   rising edges)?
 
+- [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md),
+  [`plot_response_stability()`](https://kkonowalik.github.io/preENM/reference/plot_response_stability.md):
+  do the response curves of models fitted to different regions, periods
+  or folds agree where the groups share data, and which predictor is
+  unstable.
+
 - [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md),
   [`brier_decompose()`](https://kkonowalik.github.io/preENM/reference/brier_decompose.md),
   [`plot_calibration()`](https://kkonowalik.github.io/preENM/reference/plot_calibration.md):

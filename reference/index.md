@@ -325,11 +325,16 @@ Metrics, Pareto selection, calibration, Boyce, responses, importance
   : Plot models in the space of two metrics with the Pareto front
 - [`plot_response_check()`](https://kkonowalik.github.io/preENM/reference/plot_response_check.md)
   : Plot response curves with their shape and the density of records
+- [`plot_response_stability()`](https://kkonowalik.github.io/preENM/reference/plot_response_stability.md)
+  : Plot the response curves of the groups, with their shared support
 - [`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md)
   [`plot(`*`<enm_selection>`*`)`](https://kkonowalik.github.io/preENM/reference/plot_selection.md)
   : Plot a model selection for any pair of metrics
 - [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md)
   : Check the shape of response curves
+- [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md)
+  : Do the response curves of models fitted to different groups agree
+  where the groups share data?
 - [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
   : Select models or algorithms by minimum values or Pareto optimality
 - [`tss_score()`](https://kkonowalik.github.io/preENM/reference/tss_score.md)

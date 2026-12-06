@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,10 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.68.1" id="preenm-2681">preENM 2.68.1<a class="anchor" aria-label="anchor" href="#preenm-2681"></a></h2>
+<ul><li>The bootstrap example of <code><a href="../reference/boyce_index.html">boyce_index()</a></code> runs only with <code>--run-donttest</code>, so that the examples stay under the time limit of CRAN (it took 5.7 s).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.68.0" id="preenm-2680">preENM 2.68.0<a class="anchor" aria-label="anchor" href="#preenm-2680"></a></h2>
 <ul><li>New <code><a href="../reference/reliability_report.html">reliability_report()</a></code> and <code><a href="../reference/plot_reliability_report.html">plot_reliability_report()</a></code>: the sources of uncertainty of a prediction side by side, from the results you have of <code><a href="../reference/coordinate_spread.html">coordinate_spread()</a></code>, <code><a href="../reference/ensemble_models.html">ensemble_models()</a></code>, <code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code>, <code><a href="../reference/ignorance_map.html">ignorance_map()</a></code> or <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> and <code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>. The components are aligned to one grid and kept on their own scales, with their pairwise rank correlations (reported first: two components that tell the same story would be counted twice), summaries over the area and a region, and the list of sources not supplied (unknown, not zero). On request, a combined index (rank-based, or linear between quantiles; equal weights unless given) and the dominant source per cell. The help says that the index is a user-defined summary, not a validated reliability, that low novelty and disagreement do not establish reliability (Chen et al. 2026), and which test, within subgroups, would validate it (Tessarolo et al. 2021; Kass et al. 2025).</li>

@@ -21,7 +21,7 @@ values mean a wrong model."><meta property="og:image" content="https://kkonowali
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,6 +238,7 @@ penalties. <em>Statistical Science</em> 11, 89-121.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.9542812</span>
 <span class="r-in"><span><span class="fu">boyce_index</span><span class="op">(</span><span class="va">pres</span>, <span class="va">bg</span>, smooth <span class="op">=</span> <span class="st">"spline"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># few presences: P/E curve, bootstrap interval and diagnostics</span></span></span>
 <span class="r-in"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu">boyce_index</span><span class="op">(</span><span class="va">pres</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span>, <span class="va">bg</span>, smooth <span class="op">=</span> <span class="st">"spline"</span>, n_boot <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">b</span></span></span>
@@ -256,6 +257,7 @@ penalties. <em>Statistical Science</em> 11, 89-121.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> the smooth against a constant, p = 5.4e-05.</span>
 <span class="r-in"><span><span class="fu"><a href="plot_boyce.html">plot_boyce</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="boyce_index-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

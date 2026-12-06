@@ -166,6 +166,7 @@ boyce_index(pres, bg)
 #> [1] 0.9542812
 boyce_index(pres, bg, smooth = "spline")
 #> [1] 1
+# \donttest{
 # few presences: P/E curve, bootstrap interval and diagnostics
 b <- boyce_index(pres[1:20], bg, smooth = "spline", n_boot = 99, seed = 1)
 b
@@ -183,4 +184,6 @@ b
 #> preENM default, not from the literature. Flat curve: likelihood-ratio test of
 #> the smooth against a constant, p = 5.4e-05.
 plot_boyce(b)
+
+# }
 ```

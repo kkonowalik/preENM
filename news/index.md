@@ -1,5 +1,12 @@
 # Changelog
 
+## preENM 2.68.1
+
+- The bootstrap example of
+  [`boyce_index()`](https://kkonowalik.github.io/preENM/reference/boyce_index.md)
+  runs only with `--run-donttest`, so that the examples stay under the
+  time limit of CRAN (it took 5.7 s).
+
 ## preENM 2.68.0
 
 - New

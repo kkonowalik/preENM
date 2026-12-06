@@ -15,7 +15,7 @@ caution."><meta property="og:image" content="https://kkonowalik.github.io/preENM
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.65.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.66.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,8 @@ caution.</p>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  support <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"presence"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
 <span>  shape_threshold <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>  n_summary <span class="op">=</span> <span class="fl">1e+05</span></span>
+<span>  n_summary <span class="op">=</span> <span class="fl">1e+05</span>,</span>
+<span>  detail <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -173,7 +174,12 @@ extrapolated.</p></dd>
 
 <dt id="arg-n-summary">n_summary<a class="anchor" aria-label="anchor" href="#arg-n-summary"></a></dt>
 <dd><p>Cells of the projection sampled for the comparison of
-the methods.</p></dd>
+the methods and for <code>outside</code>.</p></dd>
+
+
+<dt id="arg-detail">detail<a class="anchor" aria-label="anchor" href="#arg-detail"></a></dt>
+<dd><p>Add two layers per variable: 1 where the cell lies below
+(<code>&lt;variable&gt;_low</code>) or above (<code>&lt;variable&gt;_high</code>) the reference range.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -182,7 +188,9 @@ the methods.</p></dd>
 <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> with the layers above), <code>summary</code> (one row per
 method: what it flags and the share of cells flagged), <code>disagreement</code>
 (share of cells flagged by one method but not the other, for ExDet
-novelty, MOP, AOA and Shape) and <code>settings</code> (the AOA threshold, the
+novelty, MOP, AOA and Shape), <code>outside</code> (per variable, the share of
+cells below and above its reference range) and <code>settings</code> (the AOA
+threshold, the
 training dissimilarity, the support set and weights used). Until
 version 2.64 the function returned the raster alone: use <code>x$raster</code>.
 See <code><a href="plot_extrapolation_risk.html">plot_extrapolation_risk()</a></code>.</p>
@@ -193,11 +201,12 @@ See <code><a href="plot_extrapolation_risk.html">plot_extrapolation_risk()</a></
 combinations (e.g. warm and wet where the reference has warm and dry),
 which MESS and range checks miss; <code>mop</code> grades similarity also inside
 the reference range. <code><a href="niche_truncation.html">niche_truncation()</a></code> summarises the same question
-per variable in a table; this function maps it. The extended MOP of
-Cobos et al. (2024) adds, among others, the number of variables outside
-the reference ranges and which variables they are and towards which end:
-<code>n_outside</code> gives the first and <code>most_novel</code> the farthest variable, but
-not all of them nor the direction.</p>
+per variable in a table; this function maps it. As in the detailed
+results of the extended MOP of Cobos et al. (2024), <code>outside</code> gives, for
+every variable, the share of cells below and above its reference range,
+and <code>detail = TRUE</code> adds two maps per variable, <code>&lt;variable&gt;_low</code> and
+<code>&lt;variable&gt;_high</code> (1 where the cell is beyond that end), so that each
+cell shows which variables are out of range and towards which end.</p>
 <p><strong>From the training data</strong> (<code>training</code>: the predictor values at the
 points used to fit the model, with a presence column <code>obs</code>):</p><table class="table table"><tr><td>Layer</td><td>Meaning</td></tr><tr><td><code>di</code></td><td>dissimilarity index (Meyer &amp; Pebesma 2021): distance to the nearest training point in the space of the standardised predictors, each multiplied by its importance (<code>weights</code>), divided by the mean distance between training points</td></tr><tr><td><code>aoa</code></td><td>area of applicability: 1 where <code>di</code> is at most the threshold, 0 outside</td></tr><tr><td><code>lpd</code></td><td>local training data point density (Schumacher et al. 2025): the number of training points within the threshold distance; 0 outside the AOA</td></tr><tr><td><code>shape</code></td><td>Shape (Velazco et al. 2024): Mahalanobis distance to the nearest training point, divided by the mean Mahalanobis distance of the training points to their centroid, x 100</td></tr></table><p>The threshold of the AOA is the one published by Meyer &amp; Pebesma
 (2021): the outlier-removed maximum of the dissimilarity index of the
@@ -315,6 +324,8 @@ Transactions on Geoscience and Remote Sensing</em> 64, 4418217.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 40% of the projected cells have a value outside the range of the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   reference and 0% a new combination of values within the ranges (ExDet);</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   43% are far from the nearest reference conditions (MOP).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Out of range most often: env1 (above in 40%) of the cells (x$outside;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   detail = TRUE maps each variable and end).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Where they disagree most (share of cells flagged by one but not the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   other): exdet vs mop 3%. Disagreement is expected: they answer different</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   questions (below), and none is the right one.</span>
@@ -355,6 +366,8 @@ Transactions on Geoscience and Remote Sensing</em> 64, 4418217.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 40% of the projected cells have a value outside the range of the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   reference and 0% a new combination of values within the ranges (ExDet);</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   43% are far from the nearest reference conditions (MOP).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Out of range most often: env1 (above in 40%) of the cells (x$outside;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   detail = TRUE maps each variable and end).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 48% lie outside the area of applicability (dissimilarity above 0.298, the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   outlier-removed maximum of the training dissimilarity), and 10% lie</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   inside it on a single training point (LPD = 1); Shape flags 46% (above</span>

@@ -475,10 +475,11 @@ fitting. Prefer an even sample of M (the rasters, or the background
 points) over the records alone: with a reference clustered like biased
 records, MOP distances nearly doubled in a simulation
 (`validation/validate_mop.R`), while the novelty flags of ExDet hardly
-changed. The extended MOP of Cobos et al. (2024, *Frontiers of
-Biogeography* 17, e132916) also says which variables are out of range
-and towards which end; `n_outside` and `most_novel` give the number and
-the farthest one.
+changed. As the extended MOP of Cobos et al. (2024, *Frontiers of
+Biogeography* 17, e132916), `ex$outside` says which variables are out of
+range and towards which end (the share of cells below and above each
+range), and `detail = TRUE` maps it per variable (`<variable>_low`,
+`<variable>_high`).
 
 **Support by the training points.** Given the predictor values at the
 points the model was fitted to (`training`, with a column `obs`, 1 for

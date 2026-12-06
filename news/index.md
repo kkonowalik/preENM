@@ -1,5 +1,14 @@
 # Changelog
 
+## preENM 2.66.0
+
+- [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md):
+  `outside` gives, for every variable, the share of projected cells
+  below and above its reference range, and `detail = TRUE` maps it
+  (`<variable>_low`, `<variable>_high`), as the detailed results of the
+  extended MOP (Cobos et al. 2024); the printout names the variables
+  most often out of range and in which direction.
+
 ## preENM 2.65.0
 
 - [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)

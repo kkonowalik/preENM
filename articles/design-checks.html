@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.65.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.66.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -607,10 +607,12 @@ even sample of M (the rasters, or the background points) over the
 records alone: with a reference clustered like biased records, MOP
 distances nearly doubled in a simulation
 (<code>validation/validate_mop.R</code>), while the novelty flags of
-ExDet hardly changed. The extended MOP of Cobos et al. (2024,
-<em>Frontiers of Biogeography</em> 17, e132916) also says which
-variables are out of range and towards which end; <code>n_outside</code>
-and <code>most_novel</code> give the number and the farthest one.</p>
+ExDet hardly changed. As the extended MOP of Cobos et al. (2024,
+<em>Frontiers of Biogeography</em> 17, e132916), <code>ex$outside</code>
+says which variables are out of range and towards which end (the share
+of cells below and above each range), and <code>detail = TRUE</code>
+maps it per variable (<code>&lt;variable&gt;_low</code>,
+<code>&lt;variable&gt;_high</code>).</p>
 <p><strong>Support by the training points.</strong> Given the predictor
 values at the points the model was fitted to (<code>training</code>,
 with a column <code>obs</code>, 1 for presences), the function adds four

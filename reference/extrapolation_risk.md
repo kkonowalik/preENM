@@ -23,7 +23,8 @@ extrapolation_risk(
   weights = NULL,
   support = c("presence", "all"),
   shape_threshold = 50,
-  n_summary = 1e+05
+  n_summary = 1e+05,
+  detail = FALSE
 )
 ```
 
@@ -95,7 +96,13 @@ extrapolation_risk(
 
 - n_summary:
 
-  Cells of the projection sampled for the comparison of the methods.
+  Cells of the projection sampled for the comparison of the methods and
+  for `outside`.
+
+- detail:
+
+  Add two layers per variable: 1 where the cell lies below
+  (`<variable>_low`) or above (`<variable>_high`) the reference range.
 
 ## Value
 
@@ -103,10 +110,11 @@ An object of class `extrapolation_risk`: `raster` (a
 [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
 with the layers above), `summary` (one row per method: what it flags and
 the share of cells flagged), `disagreement` (share of cells flagged by
-one method but not the other, for ExDet novelty, MOP, AOA and Shape) and
-`settings` (the AOA threshold, the training dissimilarity, the support
-set and weights used). Until version 2.64 the function returned the
-raster alone: use `x$raster`. See
+one method but not the other, for ExDet novelty, MOP, AOA and Shape),
+`outside` (per variable, the share of cells below and above its
+reference range) and `settings` (the AOA threshold, the training
+dissimilarity, the support set and weights used). Until version 2.64 the
+function returned the raster alone: use `x$raster`. See
 [`plot_extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/plot_extrapolation_risk.md).
 
 ## Details
@@ -128,11 +136,12 @@ which MESS and range checks miss; `mop` grades similarity also inside
 the reference range.
 [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
 summarises the same question per variable in a table; this function maps
-it. The extended MOP of Cobos et al. (2024) adds, among others, the
-number of variables outside the reference ranges and which variables
-they are and towards which end: `n_outside` gives the first and
-`most_novel` the farthest variable, but not all of them nor the
-direction.
+it. As in the detailed results of the extended MOP of Cobos et al.
+(2024), `outside` gives, for every variable, the share of cells below
+and above its reference range, and `detail = TRUE` adds two maps per
+variable, `<variable>_low` and `<variable>_high` (1 where the cell is
+beyond that end), so that each cell shows which variables are out of
+range and towards which end.
 
 **From the training data** (`training`: the predictor values at the
 points used to fit the model, with a presence column `obs`):
@@ -281,6 +290,8 @@ ex
 #> - 40% of the projected cells have a value outside the range of the
 #>   reference and 0% a new combination of values within the ranges (ExDet);
 #>   43% are far from the nearest reference conditions (MOP).
+#> - Out of range most often: env1 (above in 40%) of the cells (x$outside;
+#>   detail = TRUE maps each variable and end).
 #> - Where they disagree most (share of cells flagged by one but not the
 #>   other): exdet vs mop 3%. Disagreement is expected: they answer different
 #>   questions (below), and none is the right one.
@@ -321,6 +332,8 @@ ex2
 #> - 40% of the projected cells have a value outside the range of the
 #>   reference and 0% a new combination of values within the ranges (ExDet);
 #>   43% are far from the nearest reference conditions (MOP).
+#> - Out of range most often: env1 (above in 40%) of the cells (x$outside;
+#>   detail = TRUE maps each variable and end).
 #> - 48% lie outside the area of applicability (dissimilarity above 0.298, the
 #>   outlier-removed maximum of the training dissimilarity), and 10% lie
 #>   inside it on a single training point (LPD = 1); Shape flags 46% (above

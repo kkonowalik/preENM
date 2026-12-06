@@ -214,8 +214,10 @@ reference:
   - 'plot_importance_stability'
   - 'plot_pareto'
   - 'plot_response_check'
+  - 'plot_response_stability'
   - 'plot_selection'
   - 'response_check'
+  - 'response_stability'
   - 'select_models'
   - 'tss_score'
 - title: "Validation"

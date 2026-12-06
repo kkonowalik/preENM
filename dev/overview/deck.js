@@ -245,7 +245,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ]],
     ["After modelling", "Sections 17–29: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
       ["Evaluating and selecting models", "evaluation", ["17", "17.3", "17.5", "17.6"], [["pareto_example.png", "plot_pareto(): AUC against MAE, Pareto front"], ["selection_zoom.png", "plot_selection(): zoom on the selected models"]]],
-      ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
+      ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4", "18.5"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Maps, ranges and projections", "maps-and-uncertainty", ["21", "22", "23", "24"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],

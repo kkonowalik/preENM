@@ -32,6 +32,7 @@ not.
    the grain of the rasters \tab \code{\link[=grain_sensitivity]{grain_sensitivity()}} \tab 13 \cr
    the evaluation points behind the ranking of models \tab \code{evaluate_models(n_boot = )} \tab 17.5 \cr
    algorithm, run and region behind variable importance \tab \code{\link[=importance_stability]{importance_stability()}} \tab 18.4 \cr
+   region, period or fold behind the response curves \tab \code{\link[=response_stability]{response_stability()}} \tab 18.5 \cr
    the cross-validation design \tab \code{\link[=cv_sensitivity]{cv_sensitivity()}} \tab 19.2 \cr
    how the ensemble is built \tab \code{\link[=ensemble_scenarios]{ensemble_scenarios()}} \tab 21 \cr
    the threshold rule \tab \code{\link[=thresholds]{thresholds()}}, \code{\link[=range_metrics]{range_metrics()}} \tab 22, 23 \cr

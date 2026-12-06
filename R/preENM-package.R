@@ -173,6 +173,9 @@
 #'   window or smoothed P/E curve, with bootstrap interval.
 #' * [response_check()], [plot_response_check()]: are the response curves
 #'   ecologically plausible (shape, turning points, rising edges)?
+#' * [response_stability()], [plot_response_stability()]: do the response
+#'   curves of models fitted to different regions, periods or folds agree
+#'   where the groups share data, and which predictor is unstable.
 #' * [calibration_curve()], [brier_decompose()], [plot_calibration()]:
 #'   calibration of the predictions (reliability diagram, calibration slope
 #'   and intercept, Brier score decomposition).

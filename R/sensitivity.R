@@ -28,6 +28,7 @@
 #' | the grain of the rasters | [grain_sensitivity()] | 13 |
 #' | the evaluation points behind the ranking of models | `evaluate_models(n_boot = )` | 17.5 |
 #' | algorithm, run and region behind variable importance | [importance_stability()] | 18.4 |
+#' | region, period or fold behind the response curves | [response_stability()] | 18.5 |
 #' | the cross-validation design | [cv_sensitivity()] | 19.2 |
 #' | how the ensemble is built | [ensemble_scenarios()] | 21 |
 #' | the threshold rule | [thresholds()], [range_metrics()] | 22, 23 |

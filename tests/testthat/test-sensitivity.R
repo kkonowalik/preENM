@@ -9,7 +9,8 @@ test_that("the sensitivity family is documented and its printouts say so", {
            "importance_stability", "cv_sensitivity", "ensemble_scenarios",
            "thresholds", "range_metrics", "transfer_bias_test",
            "partition_uncertainty", "overlap_scenarios", "m_minimal",
-           "niche_truncation", "evaluate_models", "weight_sensitivity")
+           "niche_truncation", "evaluate_models", "weight_sensitivity",
+           "response_stability")
   expect_true(all(fns %in% getNamespaceExports("preENM")))
   imp <- expand.grid(variable = c("a", "b", "c"), run = 1:4,
                      stringsAsFactors = FALSE)

@@ -194,3 +194,21 @@ m27 <- terra::crop(sim$env, terra::ext(14, 20, 49, 55))
 ex27 <- extrapolation_risk(m27, sim$env)
 rr <- reliability_report(ensemble = ens, novelty = ex27, index = TRUE)
 plot_reliability_report(rr, "both", file = out("reliability_report.png"))
+
+# 18.5 Response curves of two regions with their shared support
+x <- seq(0, 30, length.out = 61)
+curves <- rbind(
+  data.frame(group = "north", variable = "temp", value = x,
+             suitability = dnorm(x, 15, 5)),
+  data.frame(group = "south", variable = "temp", value = x,
+             suitability = dnorm(x, 15, 5) * ifelse(x > 20, 1 - (x - 20) / 12, 1)),
+  data.frame(group = "north", variable = "prec", value = x,
+             suitability = plogis((x - 10) / 3)),
+  data.frame(group = "south", variable = "prec", value = x,
+             suitability = plogis((20 - x) / 3)))
+set.seed(1)
+rsd <- data.frame(group = rep(c("north", "south"), each = 200),
+                  temp = c(runif(200, 0, 20), runif(200, 8, 30)),
+                  prec = runif(400, 0, 30))
+rs <- response_stability(curves, rsd)
+plot_response_stability(rs, file = out("response_stability.png"))

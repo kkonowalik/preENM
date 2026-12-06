@@ -466,3 +466,50 @@ plot_importance_stability(st)
 
 ![Rank of each variable over runs and algorithms, with Kendall W](../reference/figures/importance_stability.png)
 
+### 18.5 Do the responses agree between regions, periods or folds? {#do-the-responses-agree-between-regions-periods-or-folds}
+
+Extrapolation diagnostics (section [14](design-checks.html#mapping-where-a-projection-extrapolates))
+ask whether a projection presents unfamiliar predictor values; they cannot
+see a change in the species' response to familiar values, and different
+response regimes can share one distribution of the predictors (Chen et al.
+2026). With models you fitted separately to two or more groups (regions,
+periods, cross-validation folds), `response_stability()` compares their
+response curves, as in 18.3 a long table per group (or fitted values, from
+which curves are derived by a smoother, and the output says so), with the
+predictor values of each group:
+
+```r
+rs <- response_stability(curves, data = group_data,
+                         transfer = reciprocal_predictions)
+rs                               # which predictor is unstable, and where
+plot_response_stability(rs)
+```
+
+![Response curves of two regions, with the support they share shaded](../reference/figures/response_stability.png)
+
+- **Divergence** per predictor and pair of groups: the area between the
+  curves, each divided by its maximum, over the support both groups
+  sampled (the predictor rescaled to 0-1 there). The whole curve is
+  compared, not only optima and widths, which can agree while the
+  frequency along part of the gradient differs (Pleskova et al. 2015,
+  *Journal of Vegetation Science* 27, 352-364).
+- **Sign change**: one curve rises and the other falls in some part of the
+  shared support.
+- **Outside the shared support**: the part only one group sampled, and the
+  difference there, reported apart: a difference over a range one group
+  never sampled is extrapolation, not instability.
+- **Transfer** (with `transfer`): the AUC of each group's model on the other
+  groups, beside the divergence of the pair.
+- **Ranking** of the predictors by divergence: which variable is unstable.
+
+The function reports instability, not its cause. Local models can fit
+better and still predict well only inside their training area (Osborne et
+al. 2007, *Diversity and Distributions* 13, 313-323); a changed fitted
+response can come from the observation process, such as detectability that
+varies in space (Thorson et al. 2023, *Ecography* 2023, e06510); and
+sampling bias distorts fitted curves while cross-validation favours the
+uncorrected models (Pili et al. 2025, *Ecography* 2025, e08002), so
+divergence is a reason to look at the sampling of the groups as well as at
+their ecology. Regions with different responses have been delineated from
+spatially varying coefficients (Pease et al. 2022; Wesselkamp et al. 2024).
+

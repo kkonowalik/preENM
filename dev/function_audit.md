@@ -114,6 +114,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 18.2 | `boyce_index()` | Continuous and smoothed Boyce index | established | Hirzel et al. (2006), Liu et al. (2024) | yes | yes | yes | - |
 | 18.3 | `response_check()` | Plausibility of response curves | new | preENM; motivated by Fiorentino et al. (2025) | yes | yes | yes | - |
 | 18.4 | `importance_stability()` | Stability of variable importance | new | preENM; Kendall W (1939) | yes | yes | yes | - |
+| 18.5 | `response_stability()` | Divergence of response curves between groups within shared support, sign reversals, transfer | new | preENM; Pleskova et al. (2015), Pease et al. (2022), Wesselkamp et al. (2024) | yes | yes | yes | - |
+| 18.5 | `plot_response_stability()` | Group curves with the shared support | utility | - | yes | yes | yes | - |
 | 19 | `environmental_folds()` | Environmental folds | established | Roberts et al. (2017) | yes | yes | **no** | - |
 | 19 | `evaluate_cv()` | Hold-out metrics per run | established | - | yes | yes | yes | - |
 | 19 | `spatial_folds()` | Spatial block folds | established | Roberts et al. (2017), Valavi et al. (2019) | yes | yes | **no** | - |
@@ -161,7 +163,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 143 functions: 37 established, 25 adapted, 30 new, 51 utility.
+- 145 functions: 37 established, 25 adapted, 31 new, 52 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

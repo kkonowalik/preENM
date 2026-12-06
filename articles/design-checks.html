@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.76.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.77.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,9 +164,34 @@ losses (Chevalier et al. 2024, <em>Nature Ecology &amp; Evolution</em>
 with M as large as the climate the species could have met (a continent
 or the globe): an end flagged there is contiguous with the available
 climate, and a projection beyond it (<code>risk_low</code>,
-<code>risk_high</code>) is where a forecast is least certain. Chevalier
-et al. measured contiguity in a two-dimensional climatic space; the
-function works variable by variable.</p>
+<code>risk_high</code>) is where a forecast is least certain.</p>
+<p><code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code> measures it as Chevalier et al. did,
+in a two-dimensional climatic space (the first two principal components
+of the available climate, or two variables): the share of the limit of
+the niche (the kernel density region holding 99% of the records) that
+touches the limit of the available climate, and the variables whose ends
+it faces. With projections, it says whether the contiguous part faces
+conditions that appear (where a pre-adapted species could expand) or
+disappear, and how contiguity changes when the projected climate is the
+available one:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_contiguity.html">niche_contiguity</a></span><span class="op">(</span><span class="va">records</span>, <span class="va">env_continent</span>,</span>
+<span>                       projections <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ssp585_2070 <span class="op">=</span> <span class="va">env_2070</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nc</span>                                       <span class="co"># magnitude, direction, fronts</span></span>
+<span><span class="fu"><a href="../reference/plot_niche_contiguity.html">plot_niche_contiguity</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span>                <span class="co"># the space</span></span>
+<span><span class="fu"><a href="../reference/plot_niche_contiguity.html">plot_niche_contiguity</a></span><span class="op">(</span><span class="va">nc</span>, <span class="st">"variables"</span><span class="op">)</span>   <span class="co"># each variable against PC1</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/niche_contiguity.png" alt="The niche limit in the space of the first two principal components, the part contiguous with the limit of the available climate, and the conditions that appear and disappear in a warmer projection"><div class="figcaption">The niche limit in the space of the first two
+principal components, the part contiguous with the limit of the
+available climate, and the conditions that appear and disappear in a
+warmer projection</div>
+</div>
+<p>The variables view shows each variable against the first (or second)
+component, the available climate behind the records, and the records in
+contiguous cells marked, so the variable that carries the contiguity is
+visible. Contiguity says the niche may be truncated by the climate
+available, not that it is; the magnitude depends on the grid and on how
+much of the world <code>env</code> covers.</p>
 <p><strong>Modelling a widespread species in one region: is a nested
 model needed?</strong> Many studies model a species only in a region of
 interest, e.g. one country, although it lives far beyond. The regional
@@ -181,7 +206,7 @@ and extrapolation and predicted better than regional-only models
 depends on how much of the niche your region contains.
 <code><a href="../reference/niche_coverage.html">niche_coverage()</a></code> measures this from records of the whole
 range (e.g. GBIF) and layers covering it:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_coverage.html">niche_coverage</a></span><span class="op">(</span><span class="va">occ_whole_range</span>, <span class="va">env_whole_range</span>, region <span class="op">=</span> <span class="va">country</span>,</span>
 <span>                     log_vars <span class="op">=</span> <span class="st">"auto"</span>,   <span class="co"># log1p of precipitation amounts</span></span>
 <span>                     file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"niche_coverage.png"</span>, <span class="st">"niche_coverage.pdf"</span><span class="op">)</span><span class="op">)</span></span>
@@ -330,7 +355,7 @@ Projected conditions in cells known only from elsewhere are where the
 nested model changes the prediction. With <code>predicted</code>
 (whether your regional model predicted each point as suitable), it
 counts the misses per category:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fut</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/sample.html" class="external-link">spatSample</a></span><span class="op">(</span><span class="va">env_2070_region</span>, <span class="fl">5000</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># or values at sites</span></span>
 <span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/classify_points.html">classify_points</a></span><span class="op">(</span><span class="va">nc</span>, values <span class="op">=</span> <span class="va">fut</span><span class="op">)</span></span>
 <span><span class="va">cl</span>                                         <span class="co"># share of points per category</span></span>
@@ -436,7 +461,7 @@ records in M at full resolution). Fit the parent first, project it onto
 the child’s grid, and use the projection as a covariate of the child
 model, or multiply the two predictions (geometric mean); the covariate
 strategy was the more accurate (Goicolea et al. 2025).</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rem</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truncation_remedy.html">truncation_remedy</a></span><span class="op">(</span><span class="va">tr</span>, <span class="va">occ</span>, <span class="va">env_europe</span>, <span class="va">m</span>,</span>
 <span>                         parent_records <span class="op">=</span> <span class="va">gbif_whole_range</span><span class="op">)</span></span>
 <span><span class="va">rem</span>                                  <span class="co"># remedy per truncated end, in plain words</span></span>
@@ -449,7 +474,7 @@ and the whole-range (or nested) model at those points and compare them
 with <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>. If local adaptation is possible, a
 whole-range model can be worse in the region even when it looks better
 elsewhere.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># predictions of both models, as SpatRaster layers named after the model</span></span>
 <span><span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>regional <span class="op">=</span> <span class="va">pred_regional</span>, nested <span class="op">=</span> <span class="va">pred_nested</span><span class="op">)</span>,</span>
 <span>                presence <span class="op">=</span> <span class="va">survey_presences</span>, absence <span class="op">=</span> <span class="va">survey_absences</span>,</span>
@@ -471,7 +496,7 @@ offers it in two forms.</p>
 at the records with the values available in the calibration area
 (Kolmogorov-Smirnov distance <code>D</code>), and asks how often a
 random layer reaches the same distance at the same records:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/variable_relevance.html">variable_relevance</a></span><span class="op">(</span><span class="va">occ_thinned</span>, <span class="va">env</span>, n_null <span class="op">=</span> <span class="fl">499</span><span class="op">)</span></span>
 <span><span class="va">rel</span></span>
 <span><span class="co">#&gt;        layer     D null_mean null_95 p_value relevant shift_sd breadth_ratio</span></span>
@@ -515,7 +540,7 @@ classic white-noise variable.</p>
 <img src="../reference/figures/random_variables.png" alt="A real layer and two random layers made from it"><div class="figcaption">A real layer and two random layers made from
 it</div>
 </div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rnd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/random_variables.html">random_variables</a></span><span class="op">(</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span>, filename <span class="op">=</span> <span class="st">"random.tif"</span><span class="op">)</span></span>
 <span><span class="co"># fit your models with c(env, rnd), several algorithms and runs, and</span></span>
 <span><span class="co"># collect the importance of every variable in a long table</span></span>
@@ -567,7 +592,7 @@ the niche at that grain (<code><a href="../reference/uncertainty_environment.htm
 (<code><a href="../reference/sample_environment.html">sample_environment()</a></code>, <code><a href="../reference/select_variables.html">select_variables()</a></code>, <a href="predictors.html#selecting-predictor-variables-across-periods-and-regions">section
 5</a>).</li>
 </ol>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grain_sensitivity.html">grain_sensitivity</a></span><span class="op">(</span><span class="va">records</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="va">now</span>, LGM <span class="op">=</span> <span class="va">lgm</span><span class="op">)</span>,</span>
 <span>                       factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span><span class="op">)</span>, sizes <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">g</span>                                 <span class="co"># IN SHORT: up to which grain the set is stable</span></span>
@@ -602,7 +627,7 @@ default the same set) as a preENM default, not a published limit.</p>
 <p><code><a href="../reference/niche_truncation.html">niche_truncation()</a></code> answers per variable;
 <code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code> maps it, so that predictions in novel
 conditions can be masked or read with care:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="va">env_m</span>, projection <span class="op">=</span> <span class="va">env_2070</span><span class="op">)</span></span>
 <span><span class="va">ex</span>                                         <span class="co"># IN SHORT: what each method flags</span></span>
 <span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ex</span><span class="op">$</span><span class="va">raster</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nt1"</span>, <span class="st">"nt2"</span>, <span class="st">"mop"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
@@ -660,7 +685,7 @@ not the same support.</li>
 relative to the spread of the training data, with an adjustable
 threshold (<code>shape_threshold</code>, default 50).</li>
 </ul>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">occ</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">bg</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">env_2070</span>, training <span class="op">=</span> <span class="va">tr</span>,</span>
@@ -698,7 +723,7 @@ responses differ at the same predictor distributions (Chen et al. 2026,
 both directions: how much of the present environment of the study area
 is gone in the projection, and how much of the projection is new
 (Williams et al. 2007).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/environment_shift.html">environment_shift</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>period_2 <span class="op">=</span> <span class="va">env_p2</span>, period_3 <span class="op">=</span> <span class="va">env_p3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  projection       variable shift_sd disappearing novel</span></span>
 <span><span class="co">#&gt;    period_2          bio01     1.04         0.30  0.30</span></span>
@@ -720,7 +745,7 @@ conditions. Model disagreement is mapped in <a href="maps-and-uncertainty.html#e
 <div class="section level2">
 <h2 id="final-checks-sample-size-and-climate-period">15. Final checks: sample size and climate period<a class="anchor" aria-label="anchor" href="#final-checks-sample-size-and-climate-period"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_sample_size.html">check_sample_size</a></span><span class="op">(</span><span class="va">occ_thinned</span>, <span class="va">env</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>       <span class="co"># enough records? per predictor? per fold?</span></span>
 <span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/match_climate_period.html">match_climate_period</a></span><span class="op">(</span><span class="va">occ</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1981</span>, <span class="fl">2010</span><span class="op">)</span><span class="op">)</span>  <span class="co"># records from the period of the climate data?</span></span></code></pre></div>
 <p><code><a href="../reference/check_sample_size.html">check_sample_size()</a></code> counts occupied cells and compares
@@ -735,7 +760,7 @@ one table: for each, the area of the data, a status (ok, review, issue
 or info), the finding and what to do. Each status is the verdict of the
 function that made the result; there is deliberately no overall score,
 and a diagnostic that was not run is absent, not “ok”.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/assess_enm_data.html">assess_enm_data</a></span><span class="op">(</span>sample_size <span class="op">=</span> <span class="va">ss</span>, m <span class="op">=</span> <span class="va">m</span>, l_stability <span class="op">=</span> <span class="va">st</span>,</span>
 <span>                truncation <span class="op">=</span> <span class="va">tr</span>, predictors <span class="op">=</span> <span class="va">sel</span>, background <span class="op">=</span> <span class="va">bs</span>,</span>
 <span>                target_group <span class="op">=</span> <span class="va">tg</span>, aggregation <span class="op">=</span> <span class="va">sa</span><span class="op">)</span></span></code></pre></div>
@@ -779,7 +804,7 @@ one dataset per data type (or per source, <code>split = "source"</code>)
 in the structure the modelling package expects, with no dependency on
 it.</li>
 </ol>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_occurrences.html">merge_occurrences</a></span><span class="op">(</span>GBIF <span class="op">=</span> <span class="va">gbif</span>, herbarium <span class="op">=</span> <span class="va">specimens</span>, survey <span class="op">=</span> <span class="va">plots</span>,</span>
 <span>                         counts <span class="op">=</span> <span class="va">transects</span>,</span>
 <span>                         data_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>survey <span class="op">=</span> <span class="st">"presence_absence"</span>,</span>

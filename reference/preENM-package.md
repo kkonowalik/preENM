@@ -119,6 +119,11 @@ Data preparation:
   is the niche cut off by the calibration area, and do projections go
   beyond it?
 
+- [`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md),
+  [`plot_niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/plot_niche_contiguity.md):
+  does the niche touch the limit of the climate available today, in two
+  dimensions (Chevalier et al. 2024)?
+
 - [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md),
   [`plot_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/plot_truncation_remedy.md),
   [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md):

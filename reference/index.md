@@ -272,6 +272,11 @@ extrapolation, final checks
   : Do the records come from the period of the climate data?
 - [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md)
   : How much of a species' niche does a region contain?
+- [`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md)
+  : Is the niche cut by the climate available today? Niche contiguity in
+  two dimensions
+- [`plot_niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/plot_niche_contiguity.md)
+  : Plot niche contiguity
 - [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
   : Is the niche truncated by the calibration area?
 - [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md)

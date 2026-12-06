@@ -64,8 +64,42 @@ losses (Chevalier et al. 2024, *Nature Ecology & Evolution* 8,
 with M as large as the climate the species could have met (a continent
 or the globe): an end flagged there is contiguous with the available
 climate, and a projection beyond it (`risk_low`, `risk_high`) is where a
-forecast is least certain. Chevalier et al. measured contiguity in a
-two-dimensional climatic space; the function works variable by variable.
+forecast is least certain.
+
+[`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md)
+measures it as Chevalier et al. did, in a two-dimensional climatic space
+(the first two principal components of the available climate, or two
+variables): the share of the limit of the niche (the kernel density
+region holding 99% of the records) that touches the limit of the
+available climate, and the variables whose ends it faces. With
+projections, it says whether the contiguous part faces conditions that
+appear (where a pre-adapted species could expand) or disappear, and how
+contiguity changes when the projected climate is the available one:
+
+``` r
+
+nc <- niche_contiguity(records, env_continent,
+                       projections = list(ssp585_2070 = env_2070))
+nc                                       # magnitude, direction, fronts
+plot_niche_contiguity(nc)                # the space
+plot_niche_contiguity(nc, "variables")   # each variable against PC1
+```
+
+![The niche limit in the space of the first two principal components,
+the part contiguous with the limit of the available climate, and the
+conditions that appear and disappear in a warmer
+projection](../reference/figures/niche_contiguity.png)
+
+The niche limit in the space of the first two principal components, the
+part contiguous with the limit of the available climate, and the
+conditions that appear and disappear in a warmer projection
+
+The variables view shows each variable against the first (or second)
+component, the available climate behind the records, and the records in
+contiguous cells marked, so the variable that carries the contiguity is
+visible. Contiguity says the niche may be truncated by the climate
+available, not that it is; the magnitude depends on the grid and on how
+much of the world `env` covers.
 
 **Modelling a widespread species in one region: is a nested model
 needed?** Many studies model a species only in a region of interest,

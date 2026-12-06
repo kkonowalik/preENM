@@ -475,6 +475,13 @@ sparseness
   : Is a projected change driven by the data or by the study design?
 - [`write_range_metrics()`](https://kkonowalik.github.io/preENM/reference/write_range_metrics.md)
   : Write range metrics to files
+- [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+  : Biotic velocity: how fast and in which direction a predicted
+  distribution moves
+- [`plot_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.md)
+  : Plot biotic velocity
+- [`write_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.md)
+  : Write biotic velocity to files
 
 ## Niche comparison and reporting
 

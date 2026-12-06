@@ -1,7 +1,7 @@
 # Maps, ranges and uncertainty
 
-Ensembles, thresholds, range metrics, projected change against the study
-design, sources of uncertainty and data sparseness.
+Ensembles, thresholds, range metrics, biotic velocity, projected change
+against the study design, sources of uncertainty and data sparseness.
 
 ## 21. Ensembles and disagreement
 
@@ -229,12 +229,82 @@ AOO under each threshold rule, present and future
   *Methods in Ecology and Evolution* 16, 854-865). Each change is
   computed within one rule: the smallest area under one rule against the
   largest under another is a contrast between methods, not an
-  uncertainty interval.
+  uncertainty interval. How fast and in which direction the range moves
+  is in [23.1](#how-fast-does-the-range-move-biotic-velocity) below.
 - A threshold met is not a listing: criterion B also needs two of the
   conditions (a) to (c), and an assessment needs evidence on threats
   that a model cannot give (IUCN 2012). For millions of cells, aggregate
   the map first (e.g. to 1 km); a noisy map of 4 million cells takes
   about half a minute per rule.
+
+### 23.1 How fast does the range move? Biotic velocity
+
+The same prediction rasters, given for two or more periods with the time
+each represents, say how fast and in which direction the predicted
+distribution moves.
+[`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+reports, between consecutive periods (and from the first to the last),
+the velocity of the centroid in km per year with its bearing, the
+velocities of the two margins separately, and, with a digital elevation
+model, the velocity of the mean elevation and of the lower and upper
+elevational margins:
+
+``` r
+
+bv <- biotic_velocity(c(ens_1990, ens_2050, ens_2090),
+                      times = c(1990, 2050, 2090), thresholds = th,
+                      elevation = dem)
+bv                                      # centroid, margins, acceleration
+plot_biotic_velocity(bv)                # positions over time, velocities on segments
+plot_biotic_velocity(bv, type = "track")     # the centroid on the map
+write_biotic_velocity(bv, "velocity")
+```
+
+![Position of the centroid and of the northern and southern margins over
+three periods, labelled with their
+velocities](../reference/figures/biotic_velocity.png)
+
+Position of the centroid and of the northern and southern margins over
+three periods, labelled with their velocities
+
+- **Margins**: the latitudes (or, with `axis = "east"`, longitudes) at
+  which the cumulative weight of the distribution, ordered from south to
+  north, reaches 5% and 95% (`margins`; a preENM default, not from the
+  literature). Leading and trailing margins often move at different
+  speeds, and even in opposite directions (Ordonez & Williams 2013,
+  *Ecology Letters* 16, 773-781, for the core-distribution boundaries of
+  trees since the last glaciation; Lenoir & Svenning 2015, *Ecography*
+  38, 15-28), so both are reported. The centroid can stand still while
+  both margins move apart (an expansion about a stable centre); the
+  printout says so.
+- **Weighting**: binary maps (or continuous maps cut at each rule of
+  `thresholds`) weight every suitable cell by its area, so the centroid
+  is that of the suitable area. Continuous predictions weight every cell
+  by suitability times area: low values across the whole extent pull the
+  centroid and margins towards its middle, so continuous velocities are
+  smaller and depend on the scale of the output. With `thresholds`, both
+  are reported, and the spread over the rules shows how much the
+  velocity depends on the thresholding.
+- **Cell by cell**: for binary weightings, the forward velocity of each
+  cell suitable earlier (the distance to the nearest cell suitable
+  later) and the backward velocity of each cell suitable later (from the
+  nearest cell suitable earlier), summarised by median and 95th
+  percentile. These are the analog-based biotic velocities of Carroll et
+  al. (2015, *PLoS ONE* 10, e0140486), who applied the climate-velocity
+  algorithm of Hamann et al. (2015, *Global Change Biology* 21,
+  997-1004) to predicted ranges.
+- **Series**: with more than two periods, the velocities between
+  consecutive pairs show whether the shift accelerates (`change`).
+- **Limits**: the velocity is a geometric property of two maps, not a
+  dispersal prediction: how fast the species would have to move to keep
+  up, not how fast it can. It depends on the threshold rule and on the
+  extent: a margin at the edge of the extent cannot move beyond it (the
+  printout warns), and the continuous centroid depends on how much
+  unsuitable area the extent contains. Compare scenarios, periods or
+  models within one extent, not across studies, and use the same mask in
+  every period. Values are read at a regular grid of at most `n_sample`
+  cells (the same cells in every period), so positions are resolved to
+  its spacing, which the printout gives.
 
 ## 24. Is a projected change driven by the data or by the study design?
 

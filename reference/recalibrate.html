@@ -19,7 +19,7 @@ only pairs of observation and prediction, as in ENMTools through CalibratR
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.73.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.74.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -173,7 +173,22 @@ regression of the observations on the logit of the predictions, i.e. a
 recalibration of the calibration slope and intercept; smooth and
 stable with few records, but only for miscalibration of that shape.
 Niculescu-Mizil &amp; Caruana (2005) compare the two.</p></li>
-</ul><p><strong>Withheld records.</strong> Fit the mapping on records not used to fit the
+</ul><p><strong>In plain words.</strong> A model may rank places well yet put the wrong
+numbers on them. Suppose that, among withheld survey sites the model
+gave about 0.8, the species was found at only 4 in 10, and among sites
+it gave about 0.2, at 1 in 10. Recalibration learns this translation
+("0.8 means 0.4, 0.2 means 0.1") from the withheld records and rewrites
+the map with it: a cell that showed 0.8 now shows 0.4. Which places
+rank highest does not change; only the numbers do. This matters when
+the number itself is used: an expected number of occupied sites (the
+sum of the probabilities), a threshold such as "probability at least
+0.5", or a probability combined with others (detection, cost, risk) or
+compared across species. It does not matter for ranking areas, or for a
+threshold chosen on the same predictions (e.g. maximum TSS), which
+moves with the numbers. It gives probabilities of occurrence only when
+the withheld records are presences and true absences from a
+representative survey (see below).</p>
+<p><strong>Withheld records.</strong> Fit the mapping on records not used to fit the
 model (an independent sample, or the held-out folds of cross-validation),
 and apply it to other predictions: fitting and applying on the same
 records is refused. With <code>folds</code>, the mapping is fitted by

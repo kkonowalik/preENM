@@ -311,6 +311,12 @@ Model evaluation and selection:
   EOO, AOO, locations and the patch structure of the range under each
   threshold rule, and their change between projections.
 
+- [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md),
+  [`plot_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.md),
+  [`write_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.md):
+  speed and direction of the centroid, the margins and the elevation of
+  a predicted distribution between periods.
+
 - [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
   [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),
   [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md),

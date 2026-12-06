@@ -300,7 +300,9 @@ Evolution* 16, 854-865.
 
 [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
 [`write_range_metrics()`](https://kkonowalik.github.io/preENM/reference/write_range_metrics.md),
-[`plot_range_metrics()`](https://kkonowalik.github.io/preENM/reference/plot_range_metrics.md)
+[`plot_range_metrics()`](https://kkonowalik.github.io/preENM/reference/plot_range_metrics.md);
+[`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+for how fast and in which direction the range moves between projections
 
 ## Examples
 

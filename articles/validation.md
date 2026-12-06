@@ -311,6 +311,36 @@ plot_worst_fold(wf, "effects")          # what distinguishes the worst fold
 plot_folds(fold_report(pts, folds), highlight = wf)
 ```
 
+The importance profile needs your models, since preENM fits none: in
+each class of distance from the training records, shuffle one predictor
+among the held-out records, predict them again with the model of their
+fold, and record the drop in AUC (permutation importance at a prediction
+distance, as in Brenning 2022). `wf$points$dist_km` gives each record’s
+distance, in the order of `data`:
+
+``` r
+
+d_km <- wf$points$dist_km
+cls <- cut(d_km, unique(quantile(d_km, 0:4 / 4)), include.lowest = TRUE)
+imp <- do.call(rbind, lapply(levels(cls), function(cl) {
+  i <- which(cls == cl)
+  base <- auc_score(cvd$obs[i], cvd$pred[i])
+  do.call(rbind, lapply(c("bio1", "bio12"), function(v) {
+    shuffled <- cvd[i, ]
+    shuffled[[v]] <- sample(shuffled[[v]])
+    p <- predict_held_out(shuffled)      # your models: each record by the
+                                         # model fitted without its fold
+    data.frame(variable = v, distance = median(d_km[i]),
+               importance = base - auc_score(shuffled$obs, p))
+  }))
+}))
+wf <- worst_fold(cvd, env = env_m, importance = imp)
+plot_worst_fold(wf, "importance")        # importance over distance
+```
+
+[`?worst_fold`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+has a complete example with one GLM per fold.
+
 ![AUC and MAE against the distance from the training records, geographic
 and environmental](../reference/figures/worst_fold_profile.png)
 

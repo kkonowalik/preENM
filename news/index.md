@@ -1,5 +1,14 @@
 # Changelog
 
+## preENM 2.67.1
+
+- [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md):
+  the help and the manual (19.3) show how to compute the importance
+  profile over distance with your own models (permutation importance
+  within classes of distance from the training records, as in Brenning
+  2022), with a complete example using one GLM per fold; preENM still
+  fits none. `x$points` now gives each record’s row of `data`.
+
 ## preENM 2.67.0
 
 - New

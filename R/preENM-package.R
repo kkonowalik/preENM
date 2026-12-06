@@ -113,6 +113,10 @@
 #' * [assess_enm_data()]: all data diagnostics in one report.
 #' * [target_group_check()], [plot_target_group()]: whether a target group
 #'   was recorded where, when and how the focal species was.
+#' * [resolve_collectors()], [collector_sensitivity()],
+#'   [plot_collector_sensitivity()]: collector names clustered with
+#'   qualification levels, and how much an observer-weighted background
+#'   depends on who the collectors are.
 #' * [bias_sensitivity()], [plot_bias_sensitivity()]: how thinning and
 #'   background choices change the data design (no model is fitted), each
 #'   design against random removal of the same number of records.

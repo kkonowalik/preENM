@@ -1,3 +1,25 @@
+# preENM 2.71.0
+
+* New `resolve_collectors()`: collector strings split into principal and
+  associated collectors (GBIF `|`, `&`, `;`, "and", commas between full
+  names), normalised (case, punctuation, accents, particles, order of
+  surname and initials) and clustered, with qualification levels as in
+  Arino et al. (2025): full, medium, low (fitting several clusters, never
+  merged) and very low (a surname or initials alone, not resolved). It
+  reports the reduction from strings to clusters (to compare with the
+  41.5% of Arino et al.) and the share of records whose collector cannot be
+  resolved.
+* New `collector_sensitivity()` and `plot_collector_sensitivity()`: the
+  observer-weighted background (PW-OOA of Balej et al. 2025, in
+  `sample_background()`) over `n_rep` plausible identity assignments: the
+  per-cell spread of the density, the share of background probability that
+  moves, the agreement on records up- or down-weighted, and a
+  confident-only scenario with the represented sampling effort compared.
+  The help says that this is a sensitivity analysis, not the correction of
+  a known bias, that the levels are not probabilities, and that identities
+  beyond string clustering need biographical context (Groom et al. 2022).
+  Listed in `?sensitivity_analyses`.
+
 # preENM 2.70.0
 
 * New `record_provenance()`: the records submitted, retained and removed per

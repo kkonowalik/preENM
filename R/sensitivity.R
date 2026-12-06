@@ -23,6 +23,7 @@
 #' | where imprecise records really lie | [jitter_uncertainty()], [coordinate_spread()] | 6, 25.1 |
 #' | which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | 8 |
 #' | the number of background points | [background_sufficiency()] | 9 |
+#' | the identity of the collectors behind an observer-weighted background | [collector_sensitivity()] | 9 |
 #' | the thinning and background design | [bias_sensitivity()] | 10 |
 #' | the margin that defines the edge of M | `niche_truncation(edge_check = )` | 11 |
 #' | the grain of the rasters | [grain_sensitivity()] | 13 |

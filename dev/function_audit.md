@@ -83,6 +83,9 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 9 | `gbif_target_group_sql()` | Target-group query | utility | - | yes | - | - | - |
 | 9 | `sample_background()` | Background strategies (uniform, envstrat, effort, target group, aggregation, thickening) | established | Phillips et al. (2009), Xu et al. (2024), Vollering et al. (2019); envstrat and enveffort preENM | yes | yes | yes | - |
 | 9 | `target_group_check()` | Target group recorded like the focal species? | new | preENM; assumption of Phillips et al. (2009) | yes | yes | yes | - |
+| 9 | `resolve_collectors()` | Collector strings to clusters with qualification levels | adapted | normalisation and levels after Arino et al. (2025), Groom et al. (2022) | yes | yes | yes | - |
+| 9 | `collector_sensitivity()` | PW-OOA background over plausible collector identities, confident-only effort | new | preENM; PW-OOA of Balej et al. (2025) | yes | yes | yes | - |
+| 9 | `plot_collector_sensitivity()` | Maps of the spread and of the confident-only difference | utility | - | yes | yes | yes | - |
 | 10 | `bias_sensitivity()` | Data design under thinning/background choices, each against random removal of the same number of records | new | matched control after Ten Caten & Dallas (2023) | yes | yes | yes | - |
 | 10 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
 | 11 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
@@ -166,7 +169,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 148 functions: 37 established, 25 adapted, 32 new, 54 utility.
+- 151 functions: 37 established, 26 adapted, 33 new, 55 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

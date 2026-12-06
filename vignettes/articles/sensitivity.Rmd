@@ -27,6 +27,7 @@ lists them all.
 | Where imprecise records really lie | `jitter_uncertainty()`, `coordinate_spread()` | [6](sampling-bias.html#imprecise-records-keep-propagate-or-drop), [25.1](maps-and-uncertainty.html#spread-due-to-coordinate-error) |
 | Which records survive thinning | `thin_distance(n_rep = )`, `thin_environment(n_rep = )` | [8](sampling-bias.html#environmental-thinning-and-thinning-by-distance) |
 | The number of background points | `background_sufficiency()` | [9](sampling-bias.html#background-strategies-and-recording-effort) |
+| The identity of the collectors behind an observer-weighted background | `collector_sensitivity()` | [9](sampling-bias.html#background-strategies-and-recording-effort) |
 | The thinning and background design | `bias_sensitivity()` | [10](sampling-bias.html#which-bias-correction-sensitivity-of-the-data-design) |
 | The margin that defines the edge of M | `niche_truncation(edge_check = )` | [11](design-checks.html#checking-that-the-niche-is-not-truncated-by-m) |
 | The grain of the rasters | `grain_sensitivity()` | [13](design-checks.html#does-the-design-depend-on-the-grain) |

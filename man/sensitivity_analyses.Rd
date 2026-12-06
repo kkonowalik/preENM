@@ -27,6 +27,7 @@ not.
    where imprecise records really lie \tab \code{\link[=jitter_uncertainty]{jitter_uncertainty()}}, \code{\link[=coordinate_spread]{coordinate_spread()}} \tab 6, 25.1 \cr
    which records survive thinning \tab \code{thin_distance(n_rep = )}, \code{thin_environment(n_rep = )} \tab 8 \cr
    the number of background points \tab \code{\link[=background_sufficiency]{background_sufficiency()}} \tab 9 \cr
+   the identity of the collectors behind an observer-weighted background \tab \code{\link[=collector_sensitivity]{collector_sensitivity()}} \tab 9 \cr
    the thinning and background design \tab \code{\link[=bias_sensitivity]{bias_sensitivity()}} \tab 10 \cr
    the margin that defines the edge of M \tab \code{niche_truncation(edge_check = )} \tab 11 \cr
    the grain of the rasters \tab \code{\link[=grain_sensitivity]{grain_sensitivity()}} \tab 13 \cr

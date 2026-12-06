@@ -121,6 +121,10 @@ the records across grains, against random points and a target group.
 \item \code{\link[=assess_enm_data]{assess_enm_data()}}: all data diagnostics in one report.
 \item \code{\link[=target_group_check]{target_group_check()}}, \code{\link[=plot_target_group]{plot_target_group()}}: whether a target group
 was recorded where, when and how the focal species was.
+\item \code{\link[=resolve_collectors]{resolve_collectors()}}, \code{\link[=collector_sensitivity]{collector_sensitivity()}},
+\code{\link[=plot_collector_sensitivity]{plot_collector_sensitivity()}}: collector names clustered with
+qualification levels, and how much an observer-weighted background
+depends on who the collectors are.
 \item \code{\link[=bias_sensitivity]{bias_sensitivity()}}, \code{\link[=plot_bias_sensitivity]{plot_bias_sensitivity()}}: how thinning and
 background choices change the data design (no model is fitted), each
 design against random removal of the same number of records.

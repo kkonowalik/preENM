@@ -69,7 +69,9 @@
 #'
 #' @param x Continuous prediction rasters ([terra::SpatRaster] or file
 #'   paths), one layer per period, in the order of `times`.
-#' @param times The time of each layer, increasing.
+#' @param times The time of each layer, increasing. The periods are named
+#'   by the layer names, or by `times` when the layers are unnamed or share
+#'   a name.
 #' @param method `"levels"` (default) or `"gradient"`.
 #' @param levels For `"levels"`: `"auto"` (default) or a number of levels.
 #' @param tol For `levels = "auto"`: the relative change of the weighted
@@ -148,7 +150,9 @@ suitability_velocity <- function(x, times, method = c("levels", "gradient"),
          call. = FALSE)
   }
   per <- names(r)
-  if (all(grepl("^lyr", per))) per <- format(times, trim = TRUE)
+  if (all(grepl("^lyr", per)) || anyDuplicated(per)) {
+    per <- format(times, trim = TRUE)
+  }
   per <- make.unique(per)
   r <- velocity_crs(r)
   lonlat <- isTRUE(terra::is.lonlat(r))

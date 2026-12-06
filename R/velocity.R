@@ -106,7 +106,9 @@
 #' @param x Prediction rasters ([terra::SpatRaster] or file paths), one
 #'   layer per period, in the order of `times`: binary (0/1) or continuous.
 #' @param times The time of each layer (e.g. the mid-year of each period),
-#'   increasing. Velocities are per unit of `times`.
+#'   increasing. Velocities are per unit of `times`. The periods are named
+#'   by the layer names, or by `times` when the layers are unnamed or share
+#'   a name.
 #' @param thresholds For continuous input: a [thresholds()] result or a
 #'   named numeric vector (names = rules). Each rule gives a binary
 #'   weighting.
@@ -227,7 +229,9 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
          call. = FALSE)
   }
   per <- names(r)
-  if (all(grepl("^lyr", per))) per <- format(times, trim = TRUE)
+  if (all(grepl("^lyr", per)) || anyDuplicated(per)) {
+    per <- format(times, trim = TRUE)
+  }
   per <- make.unique(per)
   r <- velocity_crs(r)
   lonlat <- isTRUE(terra::is.lonlat(r))

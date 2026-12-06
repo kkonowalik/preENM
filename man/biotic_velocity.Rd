@@ -28,7 +28,9 @@ biotic_velocity(
 layer per period, in the order of \code{times}: binary (0/1) or continuous.}
 
 \item{times}{The time of each layer (e.g. the mid-year of each period),
-increasing. Velocities are per unit of \code{times}.}
+increasing. Velocities are per unit of \code{times}. The periods are named
+by the layer names, or by \code{times} when the layers are unnamed or share
+a name.}
 
 \item{thresholds}{For continuous input: a \code{\link[=thresholds]{thresholds()}} result or a
 named numeric vector (names = rules). Each rule gives a binary

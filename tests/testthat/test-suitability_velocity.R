@@ -102,3 +102,14 @@ test_that("series, files, plots and bad input", {
   expect_error(suitability_velocity(x, times = 1:3, levels = 0), "levels")
   expect_error(suitability_velocity(x - 1, times = 1:3), "negative")
 })
+
+test_that("layers that share a name are named by their times", {
+  r0 <- make_velocity_grid()
+  a <- ramp(r0)
+  names(a) <- "y"
+  v <- suitability_velocity(c(a, a + 0.025), times = c(0, 25),
+                            method = "gradient")
+  expect_equal(names(v$maps), "gradient_0-25")
+  b <- biotic_velocity(c(a > 0.2, a > 0.25), times = c(1990, 2050))
+  expect_equal(b$settings$periods, c("1990", "2050"))
+})

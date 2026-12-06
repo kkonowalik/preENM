@@ -22,7 +22,9 @@ suitability_velocity(
 \item{x}{Continuous prediction rasters (\link[terra:SpatRaster-class]{terra::SpatRaster} or file
 paths), one layer per period, in the order of \code{times}.}
 
-\item{times}{The time of each layer, increasing.}
+\item{times}{The time of each layer, increasing. The periods are named
+by the layer names, or by \code{times} when the layers are unnamed or share
+a name.}
 
 \item{method}{\code{"levels"} (default) or \code{"gradient"}.}
 

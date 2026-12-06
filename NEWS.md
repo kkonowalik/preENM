@@ -1,3 +1,10 @@
+# preENM 2.77.1
+
+* `biotic_velocity()` and `suitability_velocity()` name the periods by
+  `times` when the layers share a name: terra 1.9 names a layer made with
+  `terra::init(r, "y")` "y", so layers built that way all had the same name,
+  and the maps got layer names that could not be found.
+
 # preENM 2.77.0
 
 * New `niche_contiguity()` and `plot_niche_contiguity()`: niche contiguity

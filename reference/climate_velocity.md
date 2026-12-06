@@ -171,6 +171,8 @@ Ackerly, D.D. (2009) The velocity of climate change. *Nature* 462,
 ## See also
 
 [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+and
+[`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md)
 for the velocity of a predicted range.
 
 ## Examples

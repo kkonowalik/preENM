@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.75.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.76.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,10 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.76.0" id="preenm-2760">preENM 2.76.0<a class="anchor" aria-label="anchor" href="#preenm-2760"></a></h2>
+<ul><li>New <code><a href="../reference/suitability_velocity.html">suitability_velocity()</a></code> and <code><a href="../reference/plot_suitability_velocity.html">plot_suitability_velocity()</a></code>: maps of velocity from continuous predictions, without a threshold. The default (<code>method = "levels"</code>, a preENM method) gives each cell the distance to the nearest cell at least as suitable in the other period, forward and backward: the binary velocity of Carroll et al. (2015) at every threshold at once. The number of suitability levels is chosen by the data (<code>levels = "auto"</code>): it is doubled until the weighted median and 90th percentile stop changing (<code>tol</code>, 2%), and the path is returned. <code>method = "gradient"</code> gives the bioclimatic velocity of Serra-Diaz et al. (2014), the temporal change of suitability over its spatial gradient, with its limits on flat suitability stated. Manual 23.2; climate velocity moves to 23.3.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.75.0" id="preenm-2750">preENM 2.75.0<a class="anchor" aria-label="anchor" href="#preenm-2750"></a></h2>
 <ul><li>

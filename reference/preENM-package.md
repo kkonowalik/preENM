@@ -318,6 +318,10 @@ Model evaluation and selection:
   a predicted distribution between periods, and maps of cell-by-cell
   forward and backward velocity.
 
+- [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md),
+  [`plot_suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_velocity.md):
+  maps of velocity from continuous predictions, without a threshold.
+
 - [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md),
   [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md),
   [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md):

@@ -19,7 +19,7 @@ as areas and Red List metrics, period by period."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.75.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.76.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -246,8 +246,9 @@ conditions, backward velocity to how far colonists must come from.
 A forward velocity is infinite when nothing is suitable in the later
 period. With <code>maps = TRUE</code> the two are also returned as maps, one
 value per cell, as in the maps of Carroll et al. (2015); they are
-straight-line distances, ignoring barriers. For the velocity of the
-climate itself, see <code><a href="climate_velocity.html">climate_velocity()</a></code>.</p></li>
+straight-line distances, ignoring barriers. For continuous
+predictions without a threshold, see <code><a href="suitability_velocity.html">suitability_velocity()</a></code>; for the
+velocity of the climate itself, <code><a href="climate_velocity.html">climate_velocity()</a></code>.</p></li>
 </ul><p><strong>Binary or continuous weighting.</strong> With binary maps (or continuous
 maps cut at <code>thresholds</code>), every suitable cell has the same weight per
 unit area: the centroid is that of the suitable area, and the margins

@@ -187,8 +187,10 @@ first to the last when there are more than two):
   forward velocity is infinite when nothing is suitable in the later
   period. With `maps = TRUE` the two are also returned as maps, one
   value per cell, as in the maps of Carroll et al. (2015); they are
-  straight-line distances, ignoring barriers. For the velocity of the
-  climate itself, see
+  straight-line distances, ignoring barriers. For continuous predictions
+  without a threshold, see
+  [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md);
+  for the velocity of the climate itself,
   [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md).
 
 **Binary or continuous weighting.** With binary maps (or continuous maps

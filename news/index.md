@@ -1,5 +1,23 @@
 # Changelog
 
+## preENM 2.76.0
+
+- New
+  [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md)
+  and
+  [`plot_suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_velocity.md):
+  maps of velocity from continuous predictions, without a threshold. The
+  default (`method = "levels"`, a preENM method) gives each cell the
+  distance to the nearest cell at least as suitable in the other period,
+  forward and backward: the binary velocity of Carroll et al. (2015) at
+  every threshold at once. The number of suitability levels is chosen by
+  the data (`levels = "auto"`): it is doubled until the weighted median
+  and 90th percentile stop changing (`tol`, 2%), and the path is
+  returned. `method = "gradient"` gives the bioclimatic velocity of
+  Serra-Diaz et al. (2014), the temporal change of suitability over its
+  spatial gradient, with its limits on flat suitability stated. Manual
+  23.2; climate velocity moves to 23.3.
+
 ## preENM 2.75.0
 
 - `biotic_velocity(maps = TRUE)`: maps of the forward and backward

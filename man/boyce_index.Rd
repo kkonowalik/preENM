@@ -116,10 +116,12 @@ bg <- runif(1000)
 pres <- rbeta(100, 4, 1)          # presences mostly at high suitability
 boyce_index(pres, bg)
 boyce_index(pres, bg, smooth = "spline")
+\donttest{
 # few presences: P/E curve, bootstrap interval and diagnostics
 b <- boyce_index(pres[1:20], bg, smooth = "spline", n_boot = 99, seed = 1)
 b
 plot_boyce(b)
+}
 }
 \references{
 Hirzel, A.H., Le Lay, G., Helfer, V., Randin, C., Guisan, A.

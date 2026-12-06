@@ -1,3 +1,8 @@
+# preENM 2.68.1
+
+* The bootstrap example of `boyce_index()` runs only with `--run-donttest`,
+  so that the examples stay under the time limit of CRAN (it took 5.7 s).
+
 # preENM 2.68.0
 
 * New `reliability_report()` and `plot_reliability_report()`: the sources

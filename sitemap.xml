@@ -44,6 +44,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_index_names.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_indices.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_source_compare.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/collector_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/compare_to_random.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/coordinate_layers.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/coordinate_spread.html</loc></url>
@@ -123,6 +124,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_boyce.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_calibration.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_climate_sources.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_collector_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_correlation.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_cv_sensitivity.html</loc></url>
@@ -172,6 +174,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_reliability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_weights.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/reliability_report.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/resolve_collectors.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/response_check.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/response_stability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sample_background.html</loc></url>

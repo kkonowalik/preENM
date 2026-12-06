@@ -340,6 +340,58 @@ bg <- sample_background(env, n = 10000, method = "target_group",
 - `target_stratify = TRUE` combines the target density with the
   environmental bins of `"enveffort"`.
 
+**Collector names and the observer weighting.** PW-OOA needs to know
+which records were made by the same person, and parsing collector names
+is the obstacle (Kass et al. 2025, *Ecography* 2025, e07346). Parsing
+name strings can be automated; establishing who the people are needs
+biographical context (Groom et al. 2022, *Biodiversity Data Journal* 10,
+e86089).
+[`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
+does the first part: it splits `recordedBy` into a principal and
+associated collectors, normalises case, punctuation, accents, particles
+and the order of surname and initials (“Smith, A.”, “A. Smith”, “SMITH
+A”), clusters the strings, and gives every string a level as in Arino et
+al. (2025, *Biodiversity Information Science and Standards* 9, e183199):
+full, medium, low (fitting several clusters, never merged) or very low
+(a surname or initials alone, not resolved). It reports the reduction
+from strings to clusters, to compare with their 41.5% (5939 strings of
+58 000 specimens reduced to 3473, with manual checks against outside
+sources; string clustering alone reaches less) and the share of records
+whose collector cannot be resolved.
+
+``` r
+
+rc <- resolve_collectors(c(pres$recordedBy, tg$recordedBy))
+rc                                   # reduction, levels, unresolvable share
+cs <- collector_sensitivity(pres, tg, env_m[[1]], n_rep = 20,
+                            target_bandwidth_km = 5)
+cs                                   # how much the background depends on it
+plot_collector_sensitivity(cs)       # spread of the density over assignments
+```
+
+The levels are categories, not calibrated probabilities, so weighting a
+record by its level would be a sensitivity rule disguised as a
+correction.
+[`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md)
+therefore draws `n_rep` plausible identity assignments (an ambiguous
+string goes to one of its candidates at random, a surname alone to a
+cluster of that surname or a person of its own), recomputes the
+observer-weighted density and background of
+[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+for each, and reports the per-cell spread of the density, the share of
+background probability that moves between assignments, and the share of
+target records that are up- or down-weighted alike in every assignment.
+It also runs the background with confident names only and says how the
+represented sampling effort differs (records, collectors, records per
+collector, single-record collectors). Dropping unresolved names is not
+neutral: attribution was worst where collectors contributed few
+specimens (Arino et al. 2025). No published study compares
+confident-only filtering, confidence weighting and ordinary assignment
+in PW-OOA or TGOB+, so this reports sensitivity, not the correction of a
+known bias; the unresolved share is a limit on any correction based on
+collectors. Identity beyond string clustering needs biographical context
+and infrastructure such as Bionomia, which preENM does not consult.
+
 **Aggregation background.** Without a target group, the sampling bias
 can be estimated from the presences themselves. `method = "aggregation"`
 weights each cell by the kernel density of the presences on each

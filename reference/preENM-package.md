@@ -215,6 +215,12 @@ Data preparation:
   whether a target group was recorded where, when and how the focal
   species was.
 
+- [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md),
+  [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md),
+  [`plot_collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_collector_sensitivity.md):
+  collector names clustered with qualification levels, and how much an
+  observer-weighted background depends on who the collectors are.
+
 - [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md),
   [`plot_bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.md):
   how thinning and background choices change the data design (no model

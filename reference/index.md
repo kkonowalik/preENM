@@ -218,6 +218,14 @@ Coordinate uncertainty, thinning, background and effort
   : Spatial aggregation of records at several grains
 - [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md)
   : Does the target group share the focal species' observation process?
+- [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
+  : Resolve collector names into clusters of strings, with qualification
+  levels
+- [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md)
+  : How much does the observer-weighted background depend on who the
+  collectors are?
+- [`plot_collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_collector_sensitivity.md)
+  : Plot the collector sensitivity of a background
 - [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md)
   : Keep one record per raster cell, centred in the cell
 - [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md)

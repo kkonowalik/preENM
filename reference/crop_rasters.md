@@ -119,12 +119,12 @@ terra::writeRaster(sim$env[[2]], file.path(src, "CHELSA_bio12_1981.tif"),
                    overwrite = TRUE)
 res <- crop_rasters(src, m, file.path(tempdir(), "layers_M"),
                     variables = "bio01")
-#> Cropping 1 file(s) to /tmp/RtmpUdLBAG/layers_M
+#> Cropping 1 file(s) to /tmp/Rtmpu4ma93/layers_M
 #> [1/1] written: CHELSA_bio01_1981.tif
 #> Done: written = 1
 res
 #>                                          input
-#> 1 /tmp/RtmpUdLBAG/layers/CHELSA_bio01_1981.tif
+#> 1 /tmp/Rtmpu4ma93/layers/CHELSA_bio01_1981.tif
 #>                                           output  status
-#> 1 /tmp/RtmpUdLBAG/layers_M/CHELSA_bio01_1981.tif written
+#> 1 /tmp/Rtmpu4ma93/layers_M/CHELSA_bio01_1981.tif written
 ```

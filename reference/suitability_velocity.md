@@ -34,7 +34,8 @@ suitability_velocity(
 
 - times:
 
-  The time of each layer, increasing.
+  The time of each layer, increasing. The periods are named by the layer
+  names, or by `times` when the layers are unnamed or share a name.
 
 - method:
 

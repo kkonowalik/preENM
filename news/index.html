@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.77.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.77.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,11 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.77.1" id="preenm-2771">preENM 2.77.1<a class="anchor" aria-label="anchor" href="#preenm-2771"></a></h2>
+<ul><li>
+<code><a href="../reference/biotic_velocity.html">biotic_velocity()</a></code> and <code><a href="../reference/suitability_velocity.html">suitability_velocity()</a></code> name the periods by <code>times</code> when the layers share a name: terra 1.9 names a layer made with <code>terra::init(r, "y")</code> “y”, so layers built that way all had the same name, and the maps got layer names that could not be found.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.77.0" id="preenm-2770">preENM 2.77.0<a class="anchor" aria-label="anchor" href="#preenm-2770"></a></h2>
 <ul><li>New <code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code> and <code><a href="../reference/plot_niche_contiguity.html">plot_niche_contiguity()</a></code>: niche contiguity with the climate available today in two dimensions, after Chevalier et al. (2024). In the space of the first two principal components of the available climate (or two variables), the niche is the kernel density region holding 99% of the records, and the contiguity magnitude is the share of its limit that touches the limit of the available climate; the printout names the variables whose ends it faces. With projections, it reports the conditions that appear and disappear, whether the contiguous part faces appearing conditions (where a pre-adapted species could expand) or disappearing ones, and the contiguity with the projected climate. The plot shows the space, or each variable against a principal component with the records in contiguous cells marked. Gaps of the cell sample are closed so they do not count as limits, with a warning when the grid is too fine for the sample. Manual 11.</li>

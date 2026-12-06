@@ -44,7 +44,8 @@ biotic_velocity(
 - times:
 
   The time of each layer (e.g. the mid-year of each period), increasing.
-  Velocities are per unit of `times`.
+  Velocities are per unit of `times`. The periods are named by the layer
+  names, or by `times` when the layers are unnamed or share a name.
 
 - thresholds:
 

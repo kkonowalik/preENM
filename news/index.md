@@ -1,5 +1,15 @@
 # Changelog
 
+## preENM 2.77.1
+
+- [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+  and
+  [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md)
+  name the periods by `times` when the layers share a name: terra 1.9
+  names a layer made with `terra::init(r, "y")` “y”, so layers built
+  that way all had the same name, and the maps got layer names that
+  could not be found.
+
 ## preENM 2.77.0
 
 - New

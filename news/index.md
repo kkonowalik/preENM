@@ -1,5 +1,11 @@
 # Changelog
 
+## preENM 2.73.1
+
+- [`plot_recalibrate()`](https://kkonowalik.github.io/preENM/reference/plot_recalibrate.md)
+  calls [`stats::predict()`](https://rdrr.io/r/stats/predict.html)
+  explicitly (R CMD check note).
+
 ## preENM 2.73.0
 
 - New

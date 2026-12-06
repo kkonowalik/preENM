@@ -89,7 +89,8 @@ collectors, records per collector, single-record collectors) and how
 far its background moves. Dropping unresolved names is not neutral:
 attribution was worst where collectors contributed few specimens
 (Arino et al. 2025), so the confident set represents prolific
-collectors more.
+collectors more. \code{confident = "full"} keeps only first names with
+surnames, the rule of Schmidt et al. (2025).
 \item \code{backgrounds}: the background points of each replicate and of the
 confident scenario, drawn by \code{\link[=sample_background]{sample_background()}} with the same seed,
 so that they differ only through the identities.

@@ -33,7 +33,9 @@ people are needs biographical context (Groom et al. 2022).
 \item \strong{Agents.} A \code{recordedBy} value can list several people (GBIF
 separates them with \code{|}; labels use \code{&}, \verb{;}, "and", "et", "y",
 "with", or commas between full names). The first is the principal
-collector, the others associated collectors.
+collector, the others associated collectors, as in Schmidt et al.
+(2025), who analysed principal collectors only, since the principal
+collector usually records the field notes and deposits the specimens.
 \item \strong{Normalisation.} Case, punctuation, accents (transliterated to
 ASCII), role words (\code{leg.}, \code{coll.}, \code{det.}), particles (van, von,
 de, del, der, da, di, du, la, le) and the order of surname and
@@ -43,12 +45,18 @@ surname, initials and, where written, a first name.
 initials and names agree form one cluster. A string that fits several
 clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
 occur) is not merged with any of them: it keeps its candidates.
-\item \strong{Qualification}, four levels as in Arino et al. (2025): \code{full} (a
-first name and a surname, unambiguous), \code{medium} (initials and a
-surname, fitting one cluster), \code{low} (fitting several clusters) and
-\verb{very low} (a surname alone, initials alone, or nothing to parse:
+\item \strong{Qualification}, four levels named as in Arino et al. (2025), who
+count \verb{very low} and \code{low} as poor and \code{medium} and \code{full} as good
+attribution. Their definitions rest on manual checks (their
+supplement); here the levels are defined from the strings alone:
+\code{full} (a first name and a surname, unambiguous), \code{medium} (initials
+and a surname, fitting one cluster), \code{low} (fitting several clusters)
+and \verb{very low} (a surname alone, initials alone, or nothing to parse:
 unresolvable, never guessed). The levels are categories, not
-probabilities.
+probabilities. Schmidt et al. (2025) excluded records with only
+initials, only a surname, or only a first initial and a surname
+(about 18\% of their records): the last are \code{medium} here, so keeping
+\code{full} only reproduces their rule.
 }
 
 \strong{Is the result plausible?} The reduction (distinct strings in,
@@ -97,6 +105,10 @@ Rocchini, D., Simova, P. (2025) Species-observer link and kernel
 density estimation of background points allow for sampling bias
 correction in bird species distribution models. \emph{Ecography} 2025,
 e08202. \doi{10.1002/ecog.08202}
+
+Schmidt, R.J., Saban, K.E., Struwe, L., Davis, C.C. (2025) The
+collector practices that shape spatial, temporal, and taxonomic bias in
+herbaria. \emph{New Phytologist} 251, 830-841. \doi{10.1111/nph.70297}
 }
 \seealso{
 \code{\link[=collector_sensitivity]{collector_sensitivity()}}, \code{\link[=sample_background]{sample_background()}},

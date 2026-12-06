@@ -3,7 +3,9 @@ test_that("name variants of one person form one cluster", {
   m <- rc$mapping
   expect_equal(length(unique(m$cluster)), 1)
   expect_equal(unique(m$cluster), "smith a")
-  expect_true(all(m$level == "medium"))
+  # a surname with initials, without ancillary data: low (Arino et al.)
+  expect_true(all(m$level == "low"))
+  expect_false(any(m$ambiguous))
   # accents and particles
   rc2 <- resolve_collectors(c("M\u00fcller, H.", "H. M\u00fcller",
                               "van der Berg, J.", "J. van der Berg"))
@@ -48,9 +50,17 @@ test_that("the reduction matches a hand count, and ambiguity is kept", {
   m <- ra$mapping
   expect_true(is.na(m$cluster[m$string == "A. Smith"]))
   expect_equal(m$level[m$string == "A. Smith"], "low")
+  expect_true(m$ambiguous[m$string == "A. Smith"])
   expect_equal(m$candidates[m$string == "A. Smith"],
                "smith alan | smith anne")
-  expect_equal(m$level[m$string == "Alan Smith"], "full")
+  # a full first name is medium; full only when confirmed in `known`
+  expect_equal(m$level[m$string == "Alan Smith"], "medium")
+  rk <- resolve_collectors(c("Alan Smith", "Anne Smith", "A. Smith"),
+                           known = "smith alan")
+  expect_equal(rk$mapping$level, c("full", "medium", "low"))
+  # two surnames with an initial: medium
+  expect_equal(resolve_collectors("Macias Guell, E.")$mapping$level,
+               "medium")
   # one full first name: the initial joins it
   rb <- resolve_collectors(c("Alan Smith", "A. Smith"))
   expect_equal(unique(rb$mapping$cluster), "smith alan")
@@ -93,12 +103,13 @@ test_that("ambiguous names spread the background; confident-only effort", {
   expect_gt(cs$summary$moved, 0)
   expect_gt(max(terra::values(cs$raster$sd), na.rm = TRUE), 0)
   expect_equal(cs$summary$ambiguous_strings, 2)
-  # confident-only keeps the full and medium names: by hand
-  keep <- f$tg$recordedBy %in% c("Alan Smith", "Anne Smith", "B. Jones")
+  # confident-only keeps names with a full first name (Schmidt et al.):
+  # by hand
+  keep <- f$tg$recordedBy %in% c("Alan Smith", "Anne Smith")
   e <- cs$effort
   expect_equal(e$target_records, c(300, sum(keep)))
-  expect_equal(e$collectors[2], 3)
-  expect_equal(e$records_per_collector[2], sum(keep) / 3)
+  expect_equal(e$collectors[2], 2)
+  expect_equal(e$records_per_collector[2], sum(keep) / 2)
   expect_length(cs$backgrounds, 9)
   # fewer target cells in the confident set: at most as many points
   expect_lte(nrow(cs$backgrounds$confident), 300)

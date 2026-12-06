@@ -4,18 +4,23 @@
 \alias{resolve_collectors}
 \title{Resolve collector names into clusters of strings, with qualification levels}
 \usage{
-resolve_collectors(x, col = "recordedBy")
+resolve_collectors(x, col = "recordedBy", known = NULL)
 }
 \arguments{
 \item{x}{Collector strings (a character vector) or a data.frame with the
 column \code{col}.}
 
 \item{col}{Column with the collector strings (default \code{recordedBy}).}
+
+\item{known}{Optional names confirmed from your own listings, literature
+or curators (clusters as named in \code{mapping}, e.g. \code{"smith alan"}, or
+original strings): their \code{medium} strings become \code{full}.}
 }
 \value{
 An object of class \code{collector_resolution}: \code{mapping} (one row per
 distinct agent string: surname, initials, first name, key, cluster,
-level, candidates, records as principal and as associated), \code{records}
+level, ambiguous, candidates, records as principal and as associated),
+\code{records}
 (one row per record: the principal string, its cluster and level, and
 the associated strings), \code{summary} (strings, clusters, reduction, shares
 by level and the unresolvable share of records) and \code{settings}.
@@ -45,18 +50,20 @@ surname, initials and, where written, a first name.
 initials and names agree form one cluster. A string that fits several
 clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
 occur) is not merged with any of them: it keeps its candidates.
-\item \strong{Qualification}, four levels named as in Arino et al. (2025), who
-count \verb{very low} and \code{low} as poor and \code{medium} and \code{full} as good
-attribution. Their definitions rest on manual checks (their
-supplement); here the levels are defined from the strings alone:
-\code{full} (a first name and a surname, unambiguous), \code{medium} (initials
-and a surname, fitting one cluster), \code{low} (fitting several clusters)
-and \verb{very low} (a surname alone, initials alone, or nothing to parse:
-unresolvable, never guessed). The levels are categories, not
-probabilities. Schmidt et al. (2025) excluded records with only
+\item \strong{Qualification}, the four identity levels of Arino et al. (2025,
+their Table S3), as far as the strings allow: \verb{very low} (a single
+surname or first name, or initials alone: unresolvable, never
+guessed), \code{low} (a surname with initials, since no ancillary data are
+consulted), \code{medium} (a surname with a full first name, or two
+surnames) and \code{full} (a full name known in listings, literature or to
+curators: only for the names you confirm in \code{known}). They count
+\verb{very low} and \code{low} as poor and \code{medium} and \code{full} as good
+attribution. The levels are categories, not probabilities. Separately,
+\code{ambiguous} marks a string that fits several clusters, with its
+\code{candidates}. Schmidt et al. (2025) excluded records with only
 initials, only a surname, or only a first initial and a surname
-(about 18\% of their records): the last are \code{medium} here, so keeping
-\code{full} only reproduces their rule.
+(about 18\% of their records): keeping \code{medium} or better reproduces
+their rule.
 }
 
 \strong{Is the result plausible?} The reduction (distinct strings in,

@@ -37,7 +37,8 @@ collector column.}
 (0 = records per cell).}
 
 \item{confident}{Lowest level kept in the confident-only scenario:
-\code{"medium"} or \code{"full"}.}
+\code{"medium"} (a full first name or two surnames; default) or \code{"full"}
+(names confirmed with \code{known} in \code{\link[=resolve_collectors]{resolve_collectors()}}).}
 
 \item{resolution}{Optional \code{\link[=resolve_collectors]{resolve_collectors()}} result of the collector
 strings of both tables (computed when not given).}
@@ -67,7 +68,7 @@ background design varies across them:
 \details{
 \itemize{
 \item \strong{Replicates.} Strings resolved to one cluster keep it; a string that
-fits several clusters (\code{low}) is assigned to one of its candidates at
+fits several clusters (\code{ambiguous}) is assigned to one of its candidates at
 random; a surname alone to one of the clusters of that surname or to a
 person of its own; initials alone, to a person of their own. The draws
 are uniform (a preENM default, not from the literature): the levels are
@@ -89,8 +90,9 @@ collectors, records per collector, single-record collectors) and how
 far its background moves. Dropping unresolved names is not neutral:
 attribution was worst where collectors contributed few specimens
 (Arino et al. 2025), so the confident set represents prolific
-collectors more. \code{confident = "full"} keeps only first names with
-surnames, the rule of Schmidt et al. (2025).
+collectors more. The default, \code{"medium"}, keeps names with a full first
+name or two surnames, the rule of Schmidt et al. (2025); \code{"full"}
+keeps only the names confirmed in \code{known} of \code{\link[=resolve_collectors]{resolve_collectors()}}.
 \item \code{backgrounds}: the background points of each replicate and of the
 confident scenario, drawn by \code{\link[=sample_background]{sample_background()}} with the same seed,
 so that they differ only through the identities.

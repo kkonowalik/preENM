@@ -24,18 +24,20 @@
 #'    initials and names agree form one cluster. A string that fits several
 #'    clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
 #'    occur) is not merged with any of them: it keeps its candidates.
-#' 4. **Qualification**, four levels named as in Arino et al. (2025), who
-#'    count `very low` and `low` as poor and `medium` and `full` as good
-#'    attribution. Their definitions rest on manual checks (their
-#'    supplement); here the levels are defined from the strings alone:
-#'    `full` (a first name and a surname, unambiguous), `medium` (initials
-#'    and a surname, fitting one cluster), `low` (fitting several clusters)
-#'    and `very low` (a surname alone, initials alone, or nothing to parse:
-#'    unresolvable, never guessed). The levels are categories, not
-#'    probabilities. Schmidt et al. (2025) excluded records with only
+#' 4. **Qualification**, the four identity levels of Arino et al. (2025,
+#'    their Table S3), as far as the strings allow: `very low` (a single
+#'    surname or first name, or initials alone: unresolvable, never
+#'    guessed), `low` (a surname with initials, since no ancillary data are
+#'    consulted), `medium` (a surname with a full first name, or two
+#'    surnames) and `full` (a full name known in listings, literature or to
+#'    curators: only for the names you confirm in `known`). They count
+#'    `very low` and `low` as poor and `medium` and `full` as good
+#'    attribution. The levels are categories, not probabilities. Separately,
+#'    `ambiguous` marks a string that fits several clusters, with its
+#'    `candidates`. Schmidt et al. (2025) excluded records with only
 #'    initials, only a surname, or only a first initial and a surname
-#'    (about 18% of their records): the last are `medium` here, so keeping
-#'    `full` only reproduces their rule.
+#'    (about 18% of their records): keeping `medium` or better reproduces
+#'    their rule.
 #'
 #' **Is the result plausible?** The reduction (distinct strings in,
 #' clusters out) can be compared with the 41.5% of Arino et al. (2025), who
@@ -59,9 +61,13 @@
 #' @param x Collector strings (a character vector) or a data.frame with the
 #'   column `col`.
 #' @param col Column with the collector strings (default `recordedBy`).
+#' @param known Optional names confirmed from your own listings, literature
+#'   or curators (clusters as named in `mapping`, e.g. `"smith alan"`, or
+#'   original strings): their `medium` strings become `full`.
 #' @return An object of class `collector_resolution`: `mapping` (one row per
 #'   distinct agent string: surname, initials, first name, key, cluster,
-#'   level, candidates, records as principal and as associated), `records`
+#'   level, ambiguous, candidates, records as principal and as associated),
+#'   `records`
 #'   (one row per record: the principal string, its cluster and level, and
 #'   the associated strings), `summary` (strings, clusters, reduction, shares
 #'   by level and the unresolvable share of records) and `settings`.
@@ -97,7 +103,7 @@
 #'                            "J. de la Cruz | P. Moreno"))
 #' rc
 #' rc$mapping
-resolve_collectors <- function(x, col = "recordedBy") {
+resolve_collectors <- function(x, col = "recordedBy", known = NULL) {
   s <- if (is.data.frame(x)) {
     if (!col %in% names(x)) stop("Column not found: ", col, call. = FALSE)
     as.character(x[[col]])
@@ -114,6 +120,12 @@ resolve_collectors <- function(x, col = "recordedBy") {
   parsed <- do.call(rbind, lapply(all_str, parse_agent))
   parsed$string <- all_str
   mp <- cluster_agents(parsed)
+  if (!is.null(known)) {
+    kn <- tolower(trimws(as.character(known)))
+    hit <- (tolower(mp$cluster) %in% kn | tolower(mp$string) %in% kn) &
+      mp$level == "medium"
+    mp$level[hit] <- "full"
+  }
   n_pr <- table(factor(principal, all_str))
   n_as <- table(factor(unlist(lapply(agents, function(a) a[-1])), all_str))
   mp$as_principal <- as.vector(n_pr[mp$string])
@@ -136,6 +148,7 @@ resolve_collectors <- function(x, col = "recordedBy") {
     records_by_level = table(factor(rec$level, lv)),
     unresolvable_records = mean(rec$level %in% "very low" &
                                   !is.na(rec$principal)),
+    ambiguous_strings = sum(mp$ambiguous),
     good_attribution = mean(mp$level %in% c("full", "medium")))
   structure(list(mapping = mp, records = rec, summary = summ,
                  settings = list(col = col)),
@@ -232,6 +245,7 @@ cluster_agents <- function(p) {
                   paste(p$surname, substr(p$initials, 1, 1)), NA_character_)
   p$cluster <- NA_character_
   p$level <- "very low"
+  p$ambiguous <- FALSE
   p$candidates <- NA_character_
   compatible <- function(i, j) {
     a <- p$initials[i]
@@ -271,16 +285,17 @@ cluster_agents <- function(p) {
     for (u in seq_along(a_idx)) {
       i <- a_idx[u]
       p$cluster[i] <- cl_name[u]
-      p$level[i] <- if (!is.na(p$first[i])) "full" else "medium"
+      p$level[i] <- name_level(p$first[i], p$surname[i])
     }
     for (i in setdiff(idx, a_idx)) {
       fits <- unique(cl_name[vapply(a_idx, function(j) compatible(i, j),
                                     logical(1))])
       if (length(fits) == 1) {
         p$cluster[i] <- fits
-        p$level[i] <- "medium"
+        p$level[i] <- name_level(p$first[i], p$surname[i])
       } else {
         p$level[i] <- "low"
+        p$ambiguous[i] <- TRUE
         p$candidates[i] <- paste(sort(fits), collapse = " | ")
       }
     }
@@ -290,10 +305,20 @@ cluster_agents <- function(p) {
   so <- which(p$kind == "surname only")
   for (i in so) {
     cand <- unique(p$cluster[!is.na(p$cluster) & p$surname == p$surname[i]])
-    if (length(cand)) p$candidates[i] <- paste(sort(cand), collapse = " | ")
+    if (length(cand)) {
+      p$candidates[i] <- paste(sort(cand), collapse = " | ")
+      p$ambiguous[i] <- TRUE
+    }
   }
   p[c("string", "surname", "initials", "first", "key", "cluster", "level",
-      "candidates", "kind")]
+      "ambiguous", "candidates", "kind")]
+}
+
+# Level of a name with a surname, after Arino et al. (2025, Table S3)
+# (internal): a full first name or two surnames is medium, initials low
+name_level <- function(first, surname) {
+  if (!is.na(first) || length(strsplit(surname, " ")[[1]]) >= 2) "medium"
+  else "low"
 }
 
 #' @export
@@ -314,7 +339,7 @@ print.collector_resolution <- function(x, ...) {
              "principal collector that cannot be resolved (a surname or ",
              "initials alone): a limit on any correction that depends on ",
              "collectors."))
-  amb <- sum(s$strings_by_level[["low"]])
+  amb <- s$ambiguous_strings
   if (amb) {
     say(paste0(amb, " string(s) fit several clusters and were not merged; ",
                "collector_sensitivity() draws among their candidates."))
@@ -325,11 +350,12 @@ print.collector_resolution <- function(x, ...) {
   cat("\nStrings by level:\n")
   print(s$strings_by_level)
   cat("", strwrap(paste0(
-    "Levels as in Arino et al. (2025): full = first name and surname; ",
-    "medium = initials and surname fitting one cluster; low = fitting ",
-    "several; very low = surname or initials alone, not resolved. They are ",
-    "categories, not probabilities. The mapping of every string is in ",
-    "x$mapping."), width = 78), sep = "\n")
+    "Levels after Arino et al. (2025, Table S3), from the strings: very ",
+    "low = a surname, first name or initials alone, not resolved; low = ",
+    "surname and initials; medium = surname and full first name, or two ",
+    "surnames; full = confirmed in `known`. Categories, not probabilities. ",
+    "Ambiguous strings fit several clusters. The mapping of every string ",
+    "is in x$mapping."), width = 78), sep = "\n")
   invisible(x)
 }
 
@@ -346,7 +372,7 @@ print.collector_resolution <- function(x, ...) {
 #' background design varies across them:
 #'
 #' * **Replicates.** Strings resolved to one cluster keep it; a string that
-#'   fits several clusters (`low`) is assigned to one of its candidates at
+#'   fits several clusters (`ambiguous`) is assigned to one of its candidates at
 #'   random; a surname alone to one of the clusters of that surname or to a
 #'   person of its own; initials alone, to a person of their own. The draws
 #'   are uniform (a preENM default, not from the literature): the levels are
@@ -368,8 +394,9 @@ print.collector_resolution <- function(x, ...) {
 #'   far its background moves. Dropping unresolved names is not neutral:
 #'   attribution was worst where collectors contributed few specimens
 #'   (Arino et al. 2025), so the confident set represents prolific
-#'   collectors more. `confident = "full"` keeps only first names with
-#'   surnames, the rule of Schmidt et al. (2025).
+#'   collectors more. The default, `"medium"`, keeps names with a full first
+#'   name or two surnames, the rule of Schmidt et al. (2025); `"full"`
+#'   keeps only the names confirmed in `known` of [resolve_collectors()].
 #' * `backgrounds`: the background points of each replicate and of the
 #'   confident scenario, drawn by [sample_background()] with the same seed,
 #'   so that they differ only through the identities.
@@ -397,7 +424,8 @@ print.collector_resolution <- function(x, ...) {
 #' @param target_bandwidth_km Kernel bandwidth, as in [sample_background()]
 #'   (0 = records per cell).
 #' @param confident Lowest level kept in the confident-only scenario:
-#'   `"medium"` or `"full"`.
+#'   `"medium"` (a full first name or two surnames; default) or `"full"`
+#'   (names confirmed with `known` in [resolve_collectors()]).
 #' @param resolution Optional [resolve_collectors()] result of the collector
 #'   strings of both tables (computed when not given).
 #' @param seed Seed for the identity draws and the background points.

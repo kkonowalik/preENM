@@ -1,3 +1,15 @@
+# preENM 2.72.0
+
+* `resolve_collectors()`: the qualification levels now follow the
+  definitions of Arino et al. (2025, Table S3, from their supplement)
+  instead of preENM's own: a surname with initials is `low` (no ancillary
+  data are consulted), a surname with a full first name or two surnames is
+  `medium`, and `full` is reserved for names confirmed with the new argument
+  `known` (from your listings or curators). Whether a string fits several
+  clusters is now a separate column, `ambiguous`. `collector_sensitivity()`
+  therefore keeps, by default (`confident = "medium"`), names with a full
+  first name or two surnames, the exclusion rule of Schmidt et al. (2025).
+
 # preENM 2.71.1
 
 * `resolve_collectors()` and `collector_sensitivity()` help checked against

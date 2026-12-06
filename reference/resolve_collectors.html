@@ -117,7 +117,9 @@ by level and the unresolvable share of records) and <code>settings</code>.</p>
 <ol><li><p><strong>Agents.</strong> A <code>recordedBy</code> value can list several people (GBIF
 separates them with <code>|</code>; labels use <code>&amp;</code>, <code>;</code>, "and", "et", "y",
 "with", or commas between full names). The first is the principal
-collector, the others associated collectors.</p></li>
+collector, the others associated collectors, as in Schmidt et al.
+(2025), who analysed principal collectors only, since the principal
+collector usually records the field notes and deposits the specimens.</p></li>
 <li><p><strong>Normalisation.</strong> Case, punctuation, accents (transliterated to
 ASCII), role words (<code>leg.</code>, <code>coll.</code>, <code>det.</code>), particles (van, von,
 de, del, der, da, di, du, la, le) and the order of surname and
@@ -127,12 +129,18 @@ surname, initials and, where written, a first name.</p></li>
 initials and names agree form one cluster. A string that fits several
 clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
 occur) is not merged with any of them: it keeps its candidates.</p></li>
-<li><p><strong>Qualification</strong>, four levels as in Arino et al. (2025): <code>full</code> (a
-first name and a surname, unambiguous), <code>medium</code> (initials and a
-surname, fitting one cluster), <code>low</code> (fitting several clusters) and
-<code>very low</code> (a surname alone, initials alone, or nothing to parse:
+<li><p><strong>Qualification</strong>, four levels named as in Arino et al. (2025), who
+count <code>very low</code> and <code>low</code> as poor and <code>medium</code> and <code>full</code> as good
+attribution. Their definitions rest on manual checks (their
+supplement); here the levels are defined from the strings alone:
+<code>full</code> (a first name and a surname, unambiguous), <code>medium</code> (initials
+and a surname, fitting one cluster), <code>low</code> (fitting several clusters)
+and <code>very low</code> (a surname alone, initials alone, or nothing to parse:
 unresolvable, never guessed). The levels are categories, not
-probabilities.</p></li>
+probabilities. Schmidt et al. (2025) excluded records with only
+initials, only a surname, or only a first initial and a surname
+(about 18% of their records): the last are <code>medium</code> here, so keeping
+<code>full</code> only reproduces their rule.</p></li>
 </ol><p><strong>Is the result plausible?</strong> The reduction (distinct strings in,
 clusters out) can be compared with the 41.5% of Arino et al. (2025), who
 reduced 5939 collector strings of 58 000 specimens to 3473; that figure
@@ -169,6 +177,9 @@ Rocchini, D., Simova, P. (2025) Species-observer link and kernel
 density estimation of background points allow for sampling bias
 correction in bird species distribution models. <em>Ecography</em> 2025,
 e08202. <a href="https://doi.org/10.1002/ecog.08202" class="external-link">doi:10.1002/ecog.08202</a></p>
+<p>Schmidt, R.J., Saban, K.E., Struwe, L., Davis, C.C. (2025) The
+collector practices that shape spatial, temporal, and taxonomic bias in
+herbaria. <em>New Phytologist</em> 251, 830-841. <a href="https://doi.org/10.1111/nph.70297" class="external-link">doi:10.1111/nph.70297</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

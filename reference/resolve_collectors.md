@@ -39,7 +39,10 @@ by level and the unresolvable share of records) and `settings`.
 1.  **Agents.** A `recordedBy` value can list several people (GBIF
     separates them with `|`; labels use `&`, `;`, "and", "et", "y",
     "with", or commas between full names). The first is the principal
-    collector, the others associated collectors.
+    collector, the others associated collectors, as in Schmidt et al.
+    (2025), who analysed principal collectors only, since the principal
+    collector usually records the field notes and deposits the
+    specimens.
 
 2.  **Normalisation.** Case, punctuation, accents (transliterated to
     ASCII), role words (`leg.`, `coll.`, `det.`), particles (van, von,
@@ -53,12 +56,18 @@ by level and the unresolvable share of records) and `settings`.
     Smith" occur) is not merged with any of them: it keeps its
     candidates.
 
-4.  **Qualification**, four levels as in Arino et al. (2025): `full` (a
-    first name and a surname, unambiguous), `medium` (initials and a
-    surname, fitting one cluster), `low` (fitting several clusters) and
-    `very low` (a surname alone, initials alone, or nothing to parse:
-    unresolvable, never guessed). The levels are categories, not
-    probabilities.
+4.  **Qualification**, four levels named as in Arino et al. (2025), who
+    count `very low` and `low` as poor and `medium` and `full` as good
+    attribution. Their definitions rest on manual checks (their
+    supplement); here the levels are defined from the strings alone:
+    `full` (a first name and a surname, unambiguous), `medium` (initials
+    and a surname, fitting one cluster), `low` (fitting several
+    clusters) and `very low` (a surname alone, initials alone, or
+    nothing to parse: unresolvable, never guessed). The levels are
+    categories, not probabilities. Schmidt et al. (2025) excluded
+    records with only initials, only a surname, or only a first initial
+    and a surname (about 18% of their records): the last are `medium`
+    here, so keeping `full` only reproduces their rule.
 
 **Is the result plausible?** The reduction (distinct strings in,
 clusters out) can be compared with the 41.5% of Arino et al. (2025), who
@@ -101,6 +110,11 @@ Rocchini, D., Simova, P. (2025) Species-observer link and kernel density
 estimation of background points allow for sampling bias correction in
 bird species distribution models. *Ecography* 2025, e08202.
 [doi:10.1002/ecog.08202](https://doi.org/10.1002/ecog.08202)
+
+Schmidt, R.J., Saban, K.E., Struwe, L., Davis, C.C. (2025) The collector
+practices that shape spatial, temporal, and taxonomic bias in herbaria.
+*New Phytologist* 251, 830-841.
+[doi:10.1111/nph.70297](https://doi.org/10.1111/nph.70297)
 
 ## See also
 

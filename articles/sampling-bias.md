@@ -348,16 +348,21 @@ biographical context (Groom et al. 2022, *Biodiversity Data Journal* 10,
 e86089).
 [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
 does the first part: it splits `recordedBy` into a principal and
-associated collectors, normalises case, punctuation, accents, particles
-and the order of surname and initials (“Smith, A.”, “A. Smith”, “SMITH
-A”), clusters the strings, and gives every string a level as in Arino et
-al. (2025, *Biodiversity Information Science and Standards* 9, e183199):
-full, medium, low (fitting several clusters, never merged) or very low
-(a surname or initials alone, not resolved). It reports the reduction
-from strings to clusters, to compare with their 41.5% (5939 strings of
-58 000 specimens reduced to 3473, with manual checks against outside
-sources; string clustering alone reaches less) and the share of records
-whose collector cannot be resolved.
+associated collectors (as Schmidt et al. 2025, *New Phytologist* 251,
+830-841, who analysed principal collectors and excluded records with
+initials only, a surname only, or a first initial and a surname;
+`confident = "full"` below reproduces that rule), normalises case,
+punctuation, accents, particles and the order of surname and initials
+(“Smith, A.”, “A. Smith”, “SMITH A”), clusters the strings, and gives
+every string a level as in Arino et al. (2025, *Biodiversity Information
+Science and Standards* 9, e183199): full, medium, low (fitting several
+clusters, never merged) or very low (a surname or initials alone, not
+resolved); the names of the levels are theirs, the definitions from the
+strings alone are preENM’s. It reports the reduction from strings to
+clusters, to compare with their 41.5% (5939 strings of 58 000 specimens
+reduced to 3473, with manual checks against outside sources; string
+clustering alone reaches less) and the share of records whose collector
+cannot be resolved.
 
 ``` r
 

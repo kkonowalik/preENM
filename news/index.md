@@ -27,6 +27,12 @@
   beyond string clustering need biographical context (Groom et
   al. 2022). Listed in
   [`?sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md).
+- Checked against the papers: the principal collector and the exclusion
+  of initials-only, surname-only and first-initial-plus-surname records
+  follow Schmidt et al. (2025), whose rule `confident = "full"`
+  reproduces; the level names follow Arino et al. (2025), whose
+  definitions rest on manual checks, while preENM defines them from the
+  strings alone.
 
 ## preENM 2.70.0
 

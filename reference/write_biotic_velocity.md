@@ -2,8 +2,9 @@
 
 Writes `<prefix>.csv` (velocities per pair of periods and weighting),
 `<prefix>_positions.csv` (centroid, margins and elevations per period)
-and `<prefix>_shift.png`
-([`plot_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.md)).
+`<prefix>_shift.png`
+([`plot_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.md))
+and, with maps, `<prefix>_maps.tif`.
 
 ## Usage
 
@@ -47,5 +48,5 @@ a <- terra::init(r0, 0); a[15:20, 5:15] <- 1
 b <- terra::init(r0, 0); b[10:15, 5:15] <- 1
 v <- biotic_velocity(c(a, b), times = c(2000, 2050))
 write_biotic_velocity(v, tempdir())
-#> Saved: /tmp/RtmpCsxQNs/biotic_velocity_shift.png
+#> Saved: /tmp/RtmpvQqGqD/biotic_velocity_shift.png
 ```

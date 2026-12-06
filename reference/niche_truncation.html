@@ -21,7 +21,7 @@ for both ends of its range:"><meta property="og:image" content="https://kkonowal
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.74.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.75.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -210,6 +210,23 @@ missing conditions, look for records in donor regions, or accept the
 truncation; it also prepares the datasets of a spatially nested model.
 With records of the whole range, <code><a href="niche_coverage.html">niche_coverage()</a></code> measures how much of
 the niche a region misses.</p>
+<p><strong>Truncation by the climate of today.</strong> A niche can also be cut by the
+climate that exists anywhere today, not only by M. When the limits of
+the realised niche touch the limits of the currently available climate,
+the fundamental niche may extend into conditions that do not exist now
+but may appear as the climate changes; Chevalier et al. (2024) call this
+niche contiguity. Of 24,944 terrestrial and marine animals and plants,
+about 49% showed it, most often in tropical and marine species; in
+scenarios where the niche expands beyond current limits, 86% of those
+species could have a fundamental niche reaching beyond them, which
+lowered, but did not remove, their predicted losses. To screen for it,
+run this function with M as large as the climate the species could
+have met (a continent or the globe): an end flagged there is contiguous
+with the available climate, and a projection beyond it (<code>risk_low</code>,
+<code>risk_high</code>) is where a forecast is least certain. Chevalier et al.
+measured contiguity in a two-dimensional climatic space, as the share
+of the niche perimeter touching the limits of the available climate;
+this function works variable by variable.</p>
 <p><strong>Assumptions and limits.</strong> The edge (<code>edge</code>, default 5%) is a screening
 choice, not a biological threshold. Records crowding at a limit of M can
 also come from sampling bias near that limit, a discontinuous
@@ -225,6 +242,10 @@ M., Broennimann, O., Cornuault, J., Guisan, A. (2021) Data integration
 methods to account for spatial niche truncation effects in regional
 projections of species distribution. <em>Ecological Applications</em> 31,
 e02427.</p>
+<p>Chevalier, M., Broennimann, O., Guisan, A. (2024) Climate change may
+reveal currently unavailable parts of species' ecological niches.
+<em>Nature Ecology &amp; Evolution</em> 8, 1298-1310.
+<a href="https://doi.org/10.1038/s41559-024-02426-4" class="external-link">doi:10.1038/s41559-024-02426-4</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

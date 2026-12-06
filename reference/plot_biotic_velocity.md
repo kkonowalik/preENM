@@ -15,15 +15,22 @@ result:
   segment;
 
 - `"velocity"`: the velocities of the centroid (its component along the
-  axis) and of the margins for each pair of consecutive periods.
+  axis) and of the margins for each pair of consecutive periods;
+
+- `"map"`: with `biotic_velocity(maps = TRUE)`, the maps of forward and
+  backward velocity in classes on a logarithmic scale, as in Hamann et
+  al. (2015) and Carroll et al. (2015), with cells that stay
+  suitable (0) and cells with no suitable cell in the extent shown
+  apart; the legend gives the number and share of cells in each class.
 
 ## Usage
 
 ``` r
 plot_biotic_velocity(
   x,
-  type = c("shift", "track", "velocity"),
+  type = c("shift", "track", "velocity", "map"),
   weighting = NULL,
+  layers = NULL,
   base_size = 11,
   file = NULL,
   width = 2100,
@@ -41,11 +48,15 @@ plot_biotic_velocity(
 
 - type:
 
-  `"shift"`, `"track"` or `"velocity"`.
+  `"shift"`, `"track"`, `"velocity"` or `"map"`.
 
 - weighting:
 
   The weightings to show (default: all); one panel each.
+
+- layers:
+
+  For `type = "map"`, the layers of `x$maps` to draw (default: all).
 
 - base_size:
 

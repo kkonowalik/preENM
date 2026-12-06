@@ -50,6 +50,23 @@ screening aid: a species may truly live up to a coast or a mountain
 crest where M ends, and sampling bias near an edge inflates them, so use
 thinned records.
 
+**Truncation by the climate of today.** A niche can also be cut by the
+climate that exists anywhere today: when the limits of the realised
+niche touch the limits of the currently available climate, the
+fundamental niche may extend into conditions that appear only as the
+climate changes (niche contiguity). About 49% of 24,944 terrestrial and
+marine animals and plants showed it, most often tropical and marine
+species; in niche-expansion scenarios 86% of them could reach beyond
+current limits, which lowered, but did not remove, their predicted
+losses (Chevalier et al. 2024, *Nature Ecology & Evolution* 8,
+1298-1310). To screen for it, run
+[`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+with M as large as the climate the species could have met (a continent
+or the globe): an end flagged there is contiguous with the available
+climate, and a projection beyond it (`risk_low`, `risk_high`) is where a
+forecast is least certain. Chevalier et al. measured contiguity in a
+two-dimensional climatic space; the function works variable by variable.
+
 **Modelling a widespread species in one region: is a nested model
 needed?** Many studies model a species only in a region of interest,
 e.g. one country, although it lives far beyond. The regional model then

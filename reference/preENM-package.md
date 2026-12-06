@@ -315,7 +315,14 @@ Model evaluation and selection:
   [`plot_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.md),
   [`write_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.md):
   speed and direction of the centroid, the margins and the elevation of
-  a predicted distribution between periods.
+  a predicted distribution between periods, and maps of cell-by-cell
+  forward and backward velocity.
+
+- [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md),
+  [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md),
+  [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md):
+  maps of the distance to the nearest climate analogue in the other
+  period, forward and backward.
 
 - [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
   [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),

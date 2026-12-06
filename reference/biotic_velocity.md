@@ -23,9 +23,12 @@ biotic_velocity(
   axis = c("north", "east"),
   elevation = NULL,
   analog = TRUE,
+  maps = FALSE,
   n_sample = 1e+06,
   time_unit = "year",
-  rescale = TRUE
+  rescale = TRUE,
+  filename = "",
+  overwrite = FALSE
 )
 ```
 
@@ -83,6 +86,13 @@ biotic_velocity(
   Compute the analog (forward and backward) velocities for binary
   weightings.
 
+- maps:
+
+  Return the maps of forward and backward velocity of every pair of
+  periods and binary weighting (`x$maps`), on the grid of the sampled
+  cells. Needs binary maps, or `thresholds` for continuous predictions:
+  with continuous suitability there is no "nearest suitable cell".
+
 - n_sample:
 
   Maximum number of cells read (a regular grid).
@@ -95,6 +105,14 @@ biotic_velocity(
 
   For continuous input, bring predictions on 0-100 or 0-1000 to 0-1 (see
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)).
+
+- filename:
+
+  Optional GeoTIFF for the maps.
+
+- overwrite:
+
+  Overwrite `filename`.
 
 ## Value
 
@@ -117,6 +135,13 @@ A list of class `biotic_velocity`:
   or `x`, `y` in km), margin coordinates, elevations, total weight,
   number of cells with weight, and `edge_lower`/`edge_upper` (the margin
   lies at the edge of the extent);
+
+- `maps`: with `maps = TRUE`, a
+  [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
+  with layers `forward_<from>-<to>` and `backward_<from>-<to>` (with the
+  rule appended when there are several), in km per unit of time: 0 where
+  a cell stays suitable, `Inf` where nothing is suitable in the other
+  period, `NA` outside the suitable cells of the source period;
 
 - `settings`.
 
@@ -160,7 +185,11 @@ first to the last when there are more than two):
   speaks to how far populations must move to stay in suitable
   conditions, backward velocity to how far colonists must come from. A
   forward velocity is infinite when nothing is suitable in the later
-  period.
+  period. With `maps = TRUE` the two are also returned as maps, one
+  value per cell, as in the maps of Carroll et al. (2015); they are
+  straight-line distances, ignoring barriers. For the velocity of the
+  climate itself, see
+  [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md).
 
 **Binary or continuous weighting.** With binary maps (or continuous maps
 cut at `thresholds`), every suitable cell has the same weight per unit
@@ -256,7 +285,8 @@ reference given for the enmSdmX package)
 ## See also
 
 [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
-[`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md)
+[`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md),
+[`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md)
 
 ## Examples
 

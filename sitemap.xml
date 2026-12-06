@@ -45,6 +45,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_index_names.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_indices.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_source_compare.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/climate_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/collector_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/compare_to_random.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/coordinate_layers.html</loc></url>
@@ -126,6 +127,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_boyce.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_calibration.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_climate_sources.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_collector_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_correlation.html</loc></url>
@@ -217,6 +219,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/worst_fold.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_sources.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_env_thinning.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_filter_results.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_grain_sensitivity.html</loc></url>

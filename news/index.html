@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.74.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.75.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,14 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.75.0" id="preenm-2750">preENM 2.75.0<a class="anchor" aria-label="anchor" href="#preenm-2750"></a></h2>
+<ul><li>
+<code>biotic_velocity(maps = TRUE)</code>: maps of the forward and backward velocity of every cell, per pair of periods and threshold rule (Carroll et al. 2015), with <code>filename</code> to write them; <code>plot_biotic_velocity(type = "map")</code> draws them in classes on a logarithmic scale, with cells that stay suitable and cells without a suitable cell shown apart, and counts in the legend. Maps need binary maps or <code>thresholds</code>.</li>
+<li>New <code><a href="../reference/climate_velocity.html">climate_velocity()</a></code>, <code><a href="../reference/plot_climate_velocity.html">plot_climate_velocity()</a></code> and <code><a href="../reference/write_climate_velocity.html">write_climate_velocity()</a></code>: the distance-based velocity of climate change of Hamann et al. (2015), forward (exposure; infinite where a climate disappears from the extent) and backward (colonisation; infinite where a climate is novel), from climate layers of two periods. Several layers are matched on principal components binned with one width; the printout reports medians, 95th percentiles and the shares without an analogue, and warns when they suggest bins that are too narrow or too wide. Manual 23.2.</li>
+<li>
+<code><a href="../reference/niche_truncation.html">niche_truncation()</a></code>: the help and manual 11 explain truncation by the climate available today, the niche contiguity of Chevalier et al. (2024), and how to screen for it with a large M.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.74.0" id="preenm-2740">preENM 2.74.0<a class="anchor" aria-label="anchor" href="#preenm-2740"></a></h2>
 <ul><li>New <code><a href="../reference/biotic_velocity.html">biotic_velocity()</a></code>, <code><a href="../reference/plot_biotic_velocity.html">plot_biotic_velocity()</a></code> and <code><a href="../reference/write_biotic_velocity.html">write_biotic_velocity()</a></code>: how fast and in which direction a predicted distribution moves between periods, from prediction rasters of any software. Between consecutive periods (and from the first to the last) it reports the velocity of the centroid in km per year with its bearing, the velocities of the southern and northern (or western and eastern) margins separately, and with a digital elevation model the velocity of the mean elevation and of the elevational margins; with binary maps also the cell-by-cell forward and backward velocities of Carroll et al. (2015), after Hamann et al. (2015). Binary maps, continuous maps cut at each rule of <code>thresholds</code>, and suitability-weighted continuous maps are reported side by side; the help says how the two weightings differ. The printout says when the centroid stands still while the margins move apart, when the shift accelerates, and when a margin lies at the edge of the extent, and that the velocity is a geometric property of two maps, not a dispersal prediction, to be compared within one extent. Values are read at a regular grid of cells, the same in every period. Manual 23.1; <code><a href="../reference/range_metrics.html">range_metrics()</a></code> now shares its parsing of <code>thresholds</code> with it.</li>

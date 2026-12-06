@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.74.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.75.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,6 +151,22 @@ clamping and a cautious reading of the projection. The flags are a
 screening aid: a species may truly live up to a coast or a mountain
 crest where M ends, and sampling bias near an edge inflates them, so use
 thinned records.</p>
+<p><strong>Truncation by the climate of today.</strong> A niche can also
+be cut by the climate that exists anywhere today: when the limits of the
+realised niche touch the limits of the currently available climate, the
+fundamental niche may extend into conditions that appear only as the
+climate changes (niche contiguity). About 49% of 24,944 terrestrial and
+marine animals and plants showed it, most often tropical and marine
+species; in niche-expansion scenarios 86% of them could reach beyond
+current limits, which lowered, but did not remove, their predicted
+losses (Chevalier et al. 2024, <em>Nature Ecology &amp; Evolution</em>
+8, 1298-1310). To screen for it, run <code><a href="../reference/niche_truncation.html">niche_truncation()</a></code>
+with M as large as the climate the species could have met (a continent
+or the globe): an end flagged there is contiguous with the available
+climate, and a projection beyond it (<code>risk_low</code>,
+<code>risk_high</code>) is where a forecast is least certain. Chevalier
+et al. measured contiguity in a two-dimensional climatic space; the
+function works variable by variable.</p>
 <p><strong>Modelling a widespread species in one region: is a nested
 model needed?</strong> Many studies model a species only in a region of
 interest, e.g. one country, although it lives far beyond. The regional

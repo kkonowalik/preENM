@@ -1,5 +1,32 @@
 # Changelog
 
+## preENM 2.75.0
+
+- `biotic_velocity(maps = TRUE)`: maps of the forward and backward
+  velocity of every cell, per pair of periods and threshold rule
+  (Carroll et al. 2015), with `filename` to write them;
+  `plot_biotic_velocity(type = "map")` draws them in classes on a
+  logarithmic scale, with cells that stay suitable and cells without a
+  suitable cell shown apart, and counts in the legend. Maps need binary
+  maps or `thresholds`.
+- New
+  [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md),
+  [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md)
+  and
+  [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md):
+  the distance-based velocity of climate change of Hamann et al. (2015),
+  forward (exposure; infinite where a climate disappears from the
+  extent) and backward (colonisation; infinite where a climate is
+  novel), from climate layers of two periods. Several layers are matched
+  on principal components binned with one width; the printout reports
+  medians, 95th percentiles and the shares without an analogue, and
+  warns when they suggest bins that are too narrow or too wide. Manual
+  23.2.
+- [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md):
+  the help and manual 11 explain truncation by the climate available
+  today, the niche contiguity of Chevalier et al. (2024), and how to
+  screen for it with a large M.
+
 ## preENM 2.74.0
 
 - New

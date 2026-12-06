@@ -19,7 +19,7 @@ as areas and Red List metrics, period by period."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.74.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.75.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,9 +99,12 @@ as areas and Red List metrics, period by period.</p>
 <span>  axis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"east"</span><span class="op">)</span>,</span>
 <span>  elevation <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  analog <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  maps <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  n_sample <span class="op">=</span> <span class="fl">1e+06</span>,</span>
 <span>  time_unit <span class="op">=</span> <span class="st">"year"</span>,</span>
-<span>  rescale <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  rescale <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  filename <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -156,6 +159,14 @@ cells only.</p></dd>
 binary weightings.</p></dd>
 
 
+<dt id="arg-maps">maps<a class="anchor" aria-label="anchor" href="#arg-maps"></a></dt>
+<dd><p>Return the maps of forward and backward velocity of every
+pair of periods and binary weighting (<code>x$maps</code>), on the grid of the
+sampled cells. Needs binary maps, or <code>thresholds</code> for continuous
+predictions: with continuous suitability there is no "nearest
+suitable cell".</p></dd>
+
+
 <dt id="arg-n-sample">n_sample<a class="anchor" aria-label="anchor" href="#arg-n-sample"></a></dt>
 <dd><p>Maximum number of cells read (a regular grid).</p></dd>
 
@@ -167,6 +178,14 @@ binary weightings.</p></dd>
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
 <dd><p>For continuous input, bring predictions on 0-100 or
 0-1000 to 0-1 (see <code><a href="extract_predictions.html">extract_predictions()</a></code>).</p></dd>
+
+
+<dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>
+<dd><p>Optional GeoTIFF for the maps.</p></dd>
+
+
+<dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
+<dd><p>Overwrite <code>filename</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -187,6 +206,11 @@ from the previous consecutive pair, which shows acceleration;</p></li>
 <code>lat</code>, or <code>x</code>, <code>y</code> in km), margin coordinates, elevations, total
 weight, number of cells with weight, and <code>edge_lower</code>/<code>edge_upper</code>
 (the margin lies at the edge of the extent);</p></li>
+<li><p><code>maps</code>: with <code>maps = TRUE</code>, a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> with layers
+<code>forward_&lt;from&gt;-&lt;to&gt;</code> and <code>backward_&lt;from&gt;-&lt;to&gt;</code> (with the rule
+appended when there are several), in km per unit of time: 0 where a
+cell stays suitable, <code>Inf</code> where nothing is suitable in the other
+period, <code>NA</code> outside the suitable cells of the source period;</p></li>
 <li><p><code>settings</code>.</p></li>
 </ul><p>See <code><a href="plot_biotic_velocity.html">plot_biotic_velocity()</a></code> and <code><a href="write_biotic_velocity.html">write_biotic_velocity()</a></code>.</p>
     </div>
@@ -220,7 +244,10 @@ suitable in the earlier one. They are summarised by their median and
 speaks to how far populations must move to stay in suitable
 conditions, backward velocity to how far colonists must come from.
 A forward velocity is infinite when nothing is suitable in the later
-period.</p></li>
+period. With <code>maps = TRUE</code> the two are also returned as maps, one
+value per cell, as in the maps of Carroll et al. (2015); they are
+straight-line distances, ignoring barriers. For the velocity of the
+climate itself, see <code><a href="climate_velocity.html">climate_velocity()</a></code>.</p></li>
 </ul><p><strong>Binary or continuous weighting.</strong> With binary maps (or continuous
 maps cut at <code>thresholds</code>), every suitable cell has the same weight per
 unit area: the centroid is that of the suitable area, and the margins
@@ -302,7 +329,8 @@ Ecology and Biogeography</em> 32, 342-355. <a href="https://doi.org/10.1111/geb.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="range_metrics.html">range_metrics()</a></code>, <code><a href="prediction_overlap.html">prediction_overlap()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="range_metrics.html">range_metrics()</a></code>, <code><a href="prediction_overlap.html">prediction_overlap()</a></code>,
+<code><a href="climate_velocity.html">climate_velocity()</a></code></p></div>
     </div>
 
     <div class="section level2">

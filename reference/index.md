@@ -482,6 +482,12 @@ sparseness
   : Plot biotic velocity
 - [`write_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.md)
   : Write biotic velocity to files
+- [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md)
+  : Climate velocity: how far the present climate of each cell moves
+- [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md)
+  : Plot climate velocity maps
+- [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md)
+  : Write climate velocity to files
 
 ## Niche comparison and reporting
 

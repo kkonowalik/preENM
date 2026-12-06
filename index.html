@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.67.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,7 +123,7 @@
 <div class="section level2">
 <h2 id="the-workflow-at-a-glance">The workflow at a glance<a class="anchor" aria-label="anchor" href="#the-workflow-at-a-glance"></a>
 </h2>
-<p>The manual is on the website, <a href="https://kkonowalik.github.io/preENM/" class="uri">https://kkonowalik.github.io/preENM/</a>, as articles that follow the order of a modelling project; start with <a href="https://kkonowalik.github.io/preENM/articles/preENM.html">Get started</a>, which runs a short workflow on simulated data. Sections 1 to 16 come before fitting: clean the records, delimit the calibration area, prepare the predictors, correct sampling bias and check the design. Then fit the models in the software of your choice. Sections 17 to 28 come after: evaluate, validate and select the models, build maps, judge projections, compare niches and report. Subsections (e.g. 4.3) are steps of their section, and the section numbers below link to them. Every step can also be used on its own.</p>
+<p>The manual is on the website, <a href="https://kkonowalik.github.io/preENM/" class="uri">https://kkonowalik.github.io/preENM/</a>, as articles that follow the order of a modelling project; start with <a href="https://kkonowalik.github.io/preENM/articles/preENM.html">Get started</a>, which runs a short workflow on simulated data. Sections 1 to 16 come before fitting: clean the records, delimit the calibration area, prepare the predictors, correct sampling bias and check the design. Then fit the models in the software of your choice. Sections 17 to 29 come after: evaluate, validate and select the models, build maps, judge projections, compare niches and report. Subsections (e.g. 4.3) are steps of their section, and the section numbers below link to them. Every step can also be used on its own.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -505,8 +505,17 @@
 </td>
 </tr>
 <tr>
+<td>Uncertainty</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#all-sources-of-uncertainty-side-by-side">27</a></td>
+<td>
+<strong>All sources of uncertainty side by side</strong> (coordinates, models, novelty, ignorance, projections), their correlations, an optional index and the dominant source</td>
+<td>
+<code><a href="reference/reliability_report.html">reliability_report()</a></code>, <code><a href="reference/plot_reliability_report.html">plot_reliability_report()</a></code>
+</td>
+</tr>
+<tr>
 <td>Comparison</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">27</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">28</a></td>
 <td>
 <strong>Niche overlap</strong> between species, lineages or cytotypes, and its sensitivity to methodological choices</td>
 <td>
@@ -515,7 +524,7 @@
 </tr>
 <tr>
 <td>Reporting</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap">28</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap">29</a></td>
 <td>
 <strong>Reporting</strong> (ODMAP protocol filled from the workflow)</td>
 <td><code><a href="reference/odmap_table.html">odmap_table()</a></code></td>
@@ -648,7 +657,7 @@
 <tr>
 <td>Background and space of a niche comparison</td>
 <td><code><a href="reference/overlap_scenarios.html">overlap_scenarios()</a></code></td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">27</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">28</a></td>
 </tr>
 </tbody>
 </table>

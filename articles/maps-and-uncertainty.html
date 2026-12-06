@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.67.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.68.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -726,6 +726,65 @@ component can be left out (<code>year = FALSE</code>,
 <img src="../reference/figures/ignorance_components.png" alt="Each component of ignorance, and the weakest component in each cell"><div class="figcaption">Each component of ignorance, and the weakest
 component in each cell</div>
 </div>
+</div>
+<div class="section level2">
+<h2 id="all-sources-of-uncertainty-side-by-side">27. All sources of uncertainty side by side<a class="anchor" aria-label="anchor" href="#all-sources-of-uncertainty-side-by-side"></a>
+</h2>
+<p>The sections above and section 14 each measure one source of
+uncertainty of a prediction: the georeferencing error of the records
+(25.1), the disagreement between algorithms (21), environmental novelty
+(<a href="design-checks.html#mapping-where-a-projection-extrapolates">14</a>),
+the sparseness of the data (26) and the variance between projections
+(25). The field lacks tools to consider them jointly (Kass et al. 2025,
+<em>Ecography</em> 2025, e07346). <code><a href="../reference/reliability_report.html">reliability_report()</a></code>
+brings the results you have onto one grid and reports them side by side,
+each on its own scale:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_report.html">reliability_report</a></span><span class="op">(</span>spread <span class="op">=</span> <span class="va">sp</span>, ensemble <span class="op">=</span> <span class="va">ens</span>, novelty <span class="op">=</span> <span class="va">ex</span>,</span>
+<span>                         ignorance <span class="op">=</span> <span class="va">ig</span>, partition <span class="op">=</span> <span class="va">pu</span>, region <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
+<span><span class="va">rr</span>                                   <span class="co"># which sources, and how they correlate</span></span>
+<span><span class="fu"><a href="../reference/plot_reliability_report.html">plot_reliability_report</a></span><span class="op">(</span><span class="va">rr</span><span class="op">)</span>          <span class="co"># each component, as a percentile</span></span></code></pre></div>
+<ul>
+<li>
+<strong>Supplied and not supplied.</strong> A source that was not
+measured is listed as such, never treated as zero uncertainty.</li>
+<li>
+<strong>Correlations.</strong> The pairwise rank correlations come
+first: two components that tell the same story (|rho| &gt;= 0.7, a
+preENM default, not from the literature) would be counted twice by any
+combination.</li>
+<li>
+<strong>Summaries</strong> of each component over the area and, with
+<code>region</code>, inside it.</li>
+</ul>
+<p>On request (<code>index = TRUE</code>), each component is rescaled to
+0-1 over the area (its percentile among the cells, or linearly between
+two quantiles with <code>rescale = "quantile"</code>), and the index is
+their weighted mean (equal weights unless given). With two or more
+components, <code>dominant</code> names the relatively worst source in
+each cell.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_report.html">reliability_report</a></span><span class="op">(</span>ensemble <span class="op">=</span> <span class="va">ens</span>, novelty <span class="op">=</span> <span class="va">ex</span>, ignorance <span class="op">=</span> <span class="va">ig</span>,</span>
+<span>                         index <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_reliability_report.html">plot_reliability_report</a></span><span class="op">(</span><span class="va">rr</span>, <span class="st">"both"</span><span class="op">)</span>  <span class="co"># index and dominant source</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/reliability_report.png" alt="The combined index and the relatively worst source in each cell"><div class="figcaption">The combined index and the relatively worst
+source in each cell</div>
+</div>
+<p>The index is a user-defined summary, not a probability and not a
+validated measure of reliability. The nearest precedent is the
+multi-indicator map of biogeographical ignorance (Tessarolo et al. 2021,
+section 26); no published method combines georeferencing error, model
+disagreement, novelty and sparseness into one calibrated surface. Low
+novelty and low disagreement together do not establish that a prediction
+is reliable: failures occur inside the area of applicability where
+different responses share the same predictors (Chen et al. 2026). The
+index would become a measure of reliability only if it predicted
+independent error, or the coverage of prediction intervals, better than
+its strongest single component within relevant subgroups (regions,
+habitats, species) and not only on average; that test has not been done,
+and <code><a href="../reference/worst_fold.html">worst_fold()</a></code> (errors by stratum, <a href="validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance">19.3</a>)
+gives the material for it.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

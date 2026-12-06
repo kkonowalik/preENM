@@ -1,5 +1,35 @@
 # Changelog
 
+## preENM 2.68.0
+
+- New
+  [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md)
+  and
+  [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md):
+  the sources of uncertainty of a prediction side by side, from the
+  results you have of
+  [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md),
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
+  [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md),
+  [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md)
+  or
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+  and
+  [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md).
+  The components are aligned to one grid and kept on their own scales,
+  with their pairwise rank correlations (reported first: two components
+  that tell the same story would be counted twice), summaries over the
+  area and a region, and the list of sources not supplied (unknown, not
+  zero). On request, a combined index (rank-based, or linear between
+  quantiles; equal weights unless given) and the dominant source per
+  cell. The help says that the index is a user-defined summary, not a
+  validated reliability, that low novelty and disagreement do not
+  establish reliability (Chen et al. 2026), and which test, within
+  subgroups, would validate it (Tessarolo et al. 2021; Kass et
+  al. 2025).
+- Manual: new section 27 (all sources of uncertainty); niche overlap is
+  now 28 and reporting 29.
+
 ## preENM 2.67.1
 
 - [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md):

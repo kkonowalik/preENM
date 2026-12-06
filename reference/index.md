@@ -438,6 +438,10 @@ sparseness
 - [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md)
   : Approximate taxonomic reliability of records from what a GBIF
   download holds
+- [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md)
+  : Sources of uncertainty of a prediction, side by side
+- [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md)
+  : Plot the sources of uncertainty of a prediction
 - [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md)
   : How many threshold rules call each cell suitable?
 - [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md)

@@ -564,3 +564,69 @@ plot_ignorance(ig, "components", file = "ignorance_components.png")
 cell](../reference/figures/ignorance_components.png)
 
 Each component of ignorance, and the weakest component in each cell
+
+## 27. All sources of uncertainty side by side
+
+The sections above and section 14 each measure one source of uncertainty
+of a prediction: the georeferencing error of the records (25.1), the
+disagreement between algorithms (21), environmental novelty
+([14](https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates)),
+the sparseness of the data (26) and the variance between projections
+(25). The field lacks tools to consider them jointly (Kass et al. 2025,
+*Ecography* 2025, e07346).
+[`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md)
+brings the results you have onto one grid and reports them side by side,
+each on its own scale:
+
+``` r
+
+rr <- reliability_report(spread = sp, ensemble = ens, novelty = ex,
+                         ignorance = ig, partition = pu, region = m)
+rr                                   # which sources, and how they correlate
+plot_reliability_report(rr)          # each component, as a percentile
+```
+
+- **Supplied and not supplied.** A source that was not measured is
+  listed as such, never treated as zero uncertainty.
+- **Correlations.** The pairwise rank correlations come first: two
+  components that tell the same story (\|rho\| \>= 0.7, a preENM
+  default, not from the literature) would be counted twice by any
+  combination.
+- **Summaries** of each component over the area and, with `region`,
+  inside it.
+
+On request (`index = TRUE`), each component is rescaled to 0-1 over the
+area (its percentile among the cells, or linearly between two quantiles
+with `rescale = "quantile"`), and the index is their weighted mean
+(equal weights unless given). With two or more components, `dominant`
+names the relatively worst source in each cell.
+
+``` r
+
+rr <- reliability_report(ensemble = ens, novelty = ex, ignorance = ig,
+                         index = TRUE)
+plot_reliability_report(rr, "both")  # index and dominant source
+```
+
+![The combined index and the relatively worst source in each
+cell](../reference/figures/reliability_report.png)
+
+The combined index and the relatively worst source in each cell
+
+The index is a user-defined summary, not a probability and not a
+validated measure of reliability. The nearest precedent is the
+multi-indicator map of biogeographical ignorance (Tessarolo et al. 2021,
+section 26); no published method combines georeferencing error, model
+disagreement, novelty and sparseness into one calibrated surface. Low
+novelty and low disagreement together do not establish that a prediction
+is reliable: failures occur inside the area of applicability where
+different responses share the same predictors (Chen et al. 2026). The
+index would become a measure of reliability only if it predicted
+independent error, or the coverage of prediction intervals, better than
+its strongest single component within relevant subgroups (regions,
+habitats, species) and not only on average; that test has not been done,
+and
+[`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+(errors by stratum,
+[19.3](https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance))
+gives the material for it.

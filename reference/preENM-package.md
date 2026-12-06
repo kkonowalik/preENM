@@ -278,6 +278,12 @@ Model evaluation and selection:
   spread of the predictions due to coordinate error, from models fitted
   to jittered replicates.
 
+- [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md),
+  [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md):
+  the sources of uncertainty of a prediction (coordinates, models,
+  novelty, ignorance, projections) side by side, their correlations, and
+  on request a combined index and the dominant source.
+
 - [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
   [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
   [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md),

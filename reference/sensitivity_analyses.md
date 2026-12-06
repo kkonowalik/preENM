@@ -33,7 +33,7 @@ mattered and which did not.
 | the threshold rule | [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md), [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md) | 22, 23 |
 | data versus study design in a projected change | [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md) | 24 |
 | data, algorithm, climate model and scenario in projections | [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md) | 25 |
-| background and environmental space of a niche comparison | [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md) | 27 |
+| background and environmental space of a niche comparison | [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md) | 28 |
 
 The calibration area alone explained half of the variance of model
 accuracy in the simulations of Luna et al. (2024), and no thinning

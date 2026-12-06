@@ -384,6 +384,11 @@ Cross-validation designs, fossil validation, null and bias tests
   : Temporal folds: blocks of consecutive years
 - [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
   : Validate hindcasts against dated records (e.g. fossils)
+- [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+  : Which cross-validation fold does the model fail in, and what is
+  distinctive about it?
+- [`plot_worst_fold()`](https://kkonowalik.github.io/preENM/reference/plot_worst_fold.md)
+  : Plot the worst-fold audit
 
 ## Maps, ranges and uncertainty
 

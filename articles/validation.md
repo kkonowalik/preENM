@@ -6,7 +6,7 @@ tests against sampling bias.
 ## 19. Cross-validation and temporal validation: the full workflow
 
 A typical workflow for choosing the algorithms of an ensemble, building
-it and mapping it. Steps 1 and 4 are explained in 19.1 to 19.3 below;
+it and mapping it. Steps 1, 3 and 4 are explained in 19.1 to 19.4 below;
 the selection, the ensemble and the thresholds in sections 17, 21 and
 22.
 
@@ -35,9 +35,14 @@ the selection, the ensemble and the thresholds in sections 17, 21 and
     summarises them per algorithm (and, given the coordinates, audits
     the folds). It also shows whether background sets or folds cause
     more variation, and AUC per fold.
+    [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+    then says where the model fails and what accompanies the failure
+    (see [19.3 Where does the model
+    fail?](#where-does-the-model-fail-the-worst-fold-and-error-against-distance)
+    below).
 4.  **Temporal validation** (optional).
     [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
-    checks hindcasts against fossil records (see [19.3 Fossil (temporal)
+    checks hindcasts against fossil records (see [19.4 Fossil (temporal)
     validation](#fossil-temporal-validation) below).
 5.  **Selection.**
     [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
@@ -249,7 +254,77 @@ designs](../reference/figures/cv_sensitivity.png)
 
 AUC of the same models under four cross-validation designs
 
-### 19.3 Fossil (temporal) validation
+### 19.3 Where does the model fail? The worst fold and error against distance
+
+Mean cross-validated metrics can hide where a model fails; for transfer,
+the held-out group that performs worst, and its conditions, can matter
+more (Kass et al. 2025, *Ecography* 2025, e07346).
+[`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+takes the held-out predictions in the long form of
+[`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
+with coordinates and the predictor values (`env` or `vars`), and audits
+the folds:
+
+1.  **Discrimination and calibration per fold**, side by side (AUC, TSS,
+    Boyce; calibration slope and intercept, Brier score; MAE), and the
+    worst fold under each: a fold can rank presences well and still be
+    badly calibrated. When whole regions were held out, discrimination
+    fell consistently while calibration changed from region to region
+    and needed far more local data to recover (Portes et al. 2026,
+    *Spatial Statistics* 74, 101009).
+2.  **The worst fold** under `metric`, its gap from the mean and from
+    the best fold, and whether failure is concentrated in it (at least
+    two standard deviations of the other folds beyond their mean; a
+    preENM default) or spread across the folds, which says more about
+    the model than about particular conditions.
+3.  **What distinguishes it**: for each predictor, Cohen’s d between the
+    fold and the training folds, its direction, and the share of the
+    fold’s records beyond the training range; distinctive from \|d\| =
+    0.5 (Cohen’s medium effect). Its size, extent and distance from the
+    training records, and whether it is also the most separated fold.
+4.  **Error against distance** (Brenning 2022, *International Journal of
+    Geographical Information Science* 37, 584-606): AUC, MAE and the
+    calibration slope in classes of the distance from each held-out
+    record to the nearest training record, in geographical and
+    environmental space; with an importance table computed in your
+    software at several prediction distances, the importance profile
+    over the same distance.
+5.  **Errors by stratum** (optional): per class of an external
+    categorical layer (vegetation, biome, substrate, management unit),
+    inside and outside the area of applicability of
+    [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
+    (see
+    [14](https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates)).
+    Error concentrated in one stratum inside the applicability domain is
+    invisible to pooled metrics (Chen et al. 2026). The strata are
+    candidate failure partitions you supply, not validated ecological
+    regimes: preENM reports the partition, it does not certify it.
+
+``` r
+
+cvd$fold <- folds                       # held-out predictions, as for evaluate_cv()
+wf <- worst_fold(cvd, metric = "AUC", env = env_m,
+                 strata = vegetation_map, aoa = ex)   # ex from extrapolation_risk()
+wf                                      # IN SHORT: where it fails, and with what
+plot_worst_fold(wf, "profile")          # error against distance
+plot_worst_fold(wf, "effects")          # what distinguishes the worst fold
+plot_folds(fold_report(pts, folds), highlight = wf)
+```
+
+![AUC and MAE against the distance from the training records, geographic
+and environmental](../reference/figures/worst_fold_profile.png)
+
+AUC and MAE against the distance from the training records, geographic
+and environmental
+
+A poor fold is not a diagnosis. Spatial and environmental blocking can
+themselves force extrapolation (Roberts et al. 2017), so a poor fold may
+test a harder transfer than the model will face rather than expose a
+defective model. The audit reports the conditions that accompany poor
+performance, not their cause, and the most separated fold is not
+necessarily the most informative one.
+
+### 19.4 Fossil (temporal) validation
 
 Hindcasts can be tested against dated records, such as fossils or
 pollen. Records have no true absences, so each record is compared with

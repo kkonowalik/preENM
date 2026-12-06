@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.66.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.67.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,13 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.67.0" id="preenm-2670">preENM 2.67.0<a class="anchor" aria-label="anchor" href="#preenm-2670"></a></h2>
+<ul><li>New <code><a href="../reference/worst_fold.html">worst_fold()</a></code> and <code><a href="../reference/plot_worst_fold.html">plot_worst_fold()</a></code>: an audit of the cross-validation folds from the held-out predictions. Discrimination (AUC, TSS, Boyce) and calibration (slope, intercept, Brier) per fold, and the worst fold under each; the worst fold under the chosen metric, its gap from the mean and the best fold, and whether failure is concentrated in it or spread across the folds; what distinguishes it (Cohen’s d per predictor against the training folds, with direction and the share beyond the training range), its size, extent and distance from the training records; error against geographical and environmental distance from the training records (Brenning 2022), with an importance profile when importance per distance is supplied; and, with <code>strata</code> and <code>aoa</code>, errors per class of an external layer inside and outside the area of applicability. The help and printout say that a poor fold may test a harder transfer rather than expose a defective model (Roberts et al. 2017), and that the strata are candidate partitions, not validated regimes (Kass et al. 2025; Portes et al. 2026; Chen et al. 2026).</li>
+<li>
+<code>plot_folds(highlight = )</code>: ring one fold, e.g. the worst one of a <code><a href="../reference/worst_fold.html">worst_fold()</a></code> result.</li>
+<li>Manual: new section 19.3; fossil validation is now 19.4.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.66.0" id="preenm-2660">preENM 2.66.0<a class="anchor" aria-label="anchor" href="#preenm-2660"></a></h2>
 <ul><li>

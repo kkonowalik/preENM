@@ -254,6 +254,12 @@ Model evaluation and selection:
   audit of cross-validation folds for leakage, spatial and environmental
   separation and spatial sorting bias.
 
+- [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md),
+  [`plot_worst_fold()`](https://kkonowalik.github.io/preENM/reference/plot_worst_fold.md):
+  where the model fails in cross-validation, what distinguishes that
+  fold, discrimination and calibration per fold, error against distance
+  and by stratum.
+
 - [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
   [`plot_ensemble()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble.md),
   [`plot_ensemble_pca()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_pca.md):

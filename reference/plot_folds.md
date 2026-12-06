@@ -2,12 +2,22 @@
 
 The records coloured by fold, with leaking records (same coordinates or
 raster cell in another fold) marked by black crosses. Legend entries
-give the number and share of records in each fold.
+give the number and share of records in each fold. With `highlight`, one
+fold (e.g. the worst one of
+[`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md))
+is drawn ringed in black, and the others are faded.
 
 ## Usage
 
 ``` r
-plot_folds(x, base_size = 11, file = NULL, width = 2100, height = 1800)
+plot_folds(
+  x,
+  highlight = NULL,
+  base_size = 11,
+  file = NULL,
+  width = 2100,
+  height = 1800
+)
 ```
 
 ## Arguments
@@ -16,6 +26,12 @@ plot_folds(x, base_size = 11, file = NULL, width = 2100, height = 1800)
 
   A result of
   [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md).
+
+- highlight:
+
+  Optional fold to highlight: its label, or a
+  [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+  result (its worst fold).
 
 - base_size:
 

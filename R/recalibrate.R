@@ -22,6 +22,22 @@
 #'   stable with few records, but only for miscalibration of that shape.
 #'   Niculescu-Mizil & Caruana (2005) compare the two.
 #'
+#' **In plain words.** A model may rank places well yet put the wrong
+#' numbers on them. Suppose that, among withheld survey sites the model
+#' gave about 0.8, the species was found at only 4 in 10, and among sites
+#' it gave about 0.2, at 1 in 10. Recalibration learns this translation
+#' ("0.8 means 0.4, 0.2 means 0.1") from the withheld records and rewrites
+#' the map with it: a cell that showed 0.8 now shows 0.4. Which places
+#' rank highest does not change; only the numbers do. This matters when
+#' the number itself is used: an expected number of occupied sites (the
+#' sum of the probabilities), a threshold such as "probability at least
+#' 0.5", or a probability combined with others (detection, cost, risk) or
+#' compared across species. It does not matter for ranking areas, or for a
+#' threshold chosen on the same predictions (e.g. maximum TSS), which
+#' moves with the numbers. It gives probabilities of occurrence only when
+#' the withheld records are presences and true absences from a
+#' representative survey (see below).
+#'
 #' **Withheld records.** Fit the mapping on records not used to fit the
 #' model (an independent sample, or the held-out folds of cross-validation),
 #' and apply it to other predictions: fitting and applying on the same

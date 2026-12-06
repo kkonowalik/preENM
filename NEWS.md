@@ -1,3 +1,11 @@
+# preENM 2.73.2
+
+* `recalibrate()`: the help and manual 18.1 explain in plain words, with a
+  worked example, what recalibration does (it rewrites the numbers on the
+  map, not the ranking of places) and when it matters (when the number
+  itself is used: expected counts, probability thresholds, combining
+  probabilities, comparing species).
+
 # preENM 2.73.1
 
 * `plot_recalibrate()` calls `stats::predict()` explicitly (R CMD check

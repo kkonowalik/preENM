@@ -133,6 +133,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 19.2 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
 | 19.2 | `temporal_folds()` | Temporal blocks | established | Roberts et al. (2017) | yes | yes | yes | - |
 | 19.2 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
+| 19.3 | `worst_fold()` | Worst fold, discrimination and calibration per fold, error against distance, strata | new | preENM audit; Kass et al. (2025), Brenning (2022), Cohen's d | yes | yes | yes | - |
+| 19.3 | `plot_worst_fold()` | Plots of the worst-fold audit | utility | Brenning (2022) | yes | yes | yes | - |
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
 | 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |
@@ -157,7 +159,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 139 functions: 37 established, 25 adapted, 28 new, 49 utility.
+- 141 functions: 37 established, 25 adapted, 29 new, 50 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

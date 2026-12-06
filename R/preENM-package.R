@@ -131,6 +131,9 @@
 #' * [fold_report()], [plot_folds()], [environmental_folds()],
 #'   [spatial_sorting_bias()]: audit of cross-validation folds for leakage,
 #'   spatial and environmental separation and spatial sorting bias.
+#' * [worst_fold()], [plot_worst_fold()]: where the model fails in
+#'   cross-validation, what distinguishes that fold, discrimination and
+#'   calibration per fold, error against distance and by stratum.
 #' * [ensemble_models()], [plot_ensemble()], [plot_ensemble_pca()]:
 #'   ensemble of the selected models and the disagreement between them;
 #'   [ensemble_scenarios()], [plot_ensemble_scenarios()]: how much it

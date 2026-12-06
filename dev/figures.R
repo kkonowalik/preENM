@@ -173,3 +173,16 @@ ex <- extrapolation_risk(m, sim$env, training = tr,
                          folds = sample(1:5, nrow(tr), TRUE),
                          weights = c(env1 = 2, env2 = 1))
 plot_extrapolation_risk(ex, file = out("extrapolation_flags.png"))
+
+# 19.3 Error against distance from the training records: a far region
+# predicted poorly
+set.seed(6)
+n <- 900
+cvd <- data.frame(lon = c(runif(750, 14, 19), runif(150, 21, 24)),
+                  lat = runif(n, 49, 55))
+cvd$fold <- c(sample(1:4, 750, TRUE), rep(5, 150))
+cvd$obs <- rbinom(n, 1, 0.4)
+cvd$pred <- plogis(4 * cvd$obs - 2 + rnorm(n, 0, 0.8))
+cvd$pred[751:900] <- plogis(1.5 * cvd$obs[751:900] - 0.5 + rnorm(150, 0, 1))
+wf <- worst_fold(cvd, env = sim$env, n_bins = 6)
+plot_worst_fold(wf, "profile", file = out("worst_fold_profile.png"))

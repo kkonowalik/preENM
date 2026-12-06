@@ -1,3 +1,25 @@
+# preENM 2.67.0
+
+* New `worst_fold()` and `plot_worst_fold()`: an audit of the
+  cross-validation folds from the held-out predictions. Discrimination
+  (AUC, TSS, Boyce) and calibration (slope, intercept, Brier) per fold, and
+  the worst fold under each; the worst fold under the chosen metric, its
+  gap from the mean and the best fold, and whether failure is concentrated
+  in it or spread across the folds; what distinguishes it (Cohen's d per
+  predictor against the training folds, with direction and the share
+  beyond the training range), its size, extent and distance from the
+  training records; error against geographical and environmental distance
+  from the training records (Brenning 2022), with an importance profile
+  when importance per distance is supplied; and, with `strata` and `aoa`,
+  errors per class of an external layer inside and outside the area of
+  applicability. The help and printout say that a poor fold may test a
+  harder transfer rather than expose a defective model (Roberts et al.
+  2017), and that the strata are candidate partitions, not validated
+  regimes (Kass et al. 2025; Portes et al. 2026; Chen et al. 2026).
+* `plot_folds(highlight = )`: ring one fold, e.g. the worst one of a
+  `worst_fold()` result.
+* Manual: new section 19.3; fossil validation is now 19.4.
+
 # preENM 2.66.0
 
 * `extrapolation_risk()`: `outside` gives, for every variable, the share of

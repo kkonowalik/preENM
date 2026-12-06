@@ -141,6 +141,9 @@ variable importance across algorithms, runs and regions.
 \item \code{\link[=fold_report]{fold_report()}}, \code{\link[=plot_folds]{plot_folds()}}, \code{\link[=environmental_folds]{environmental_folds()}},
 \code{\link[=spatial_sorting_bias]{spatial_sorting_bias()}}: audit of cross-validation folds for leakage,
 spatial and environmental separation and spatial sorting bias.
+\item \code{\link[=worst_fold]{worst_fold()}}, \code{\link[=plot_worst_fold]{plot_worst_fold()}}: where the model fails in
+cross-validation, what distinguishes that fold, discrimination and
+calibration per fold, error against distance and by stratum.
 \item \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=plot_ensemble]{plot_ensemble()}}, \code{\link[=plot_ensemble_pca]{plot_ensemble_pca()}}:
 ensemble of the selected models and the disagreement between them;
 \code{\link[=ensemble_scenarios]{ensemble_scenarios()}}, \code{\link[=plot_ensemble_scenarios]{plot_ensemble_scenarios()}}: how much it

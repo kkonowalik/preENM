@@ -846,9 +846,13 @@ print.fold_report <- function(x, digits = 2, ...) {
 #'
 #' The records coloured by fold, with leaking records (same coordinates or
 #' raster cell in another fold) marked by black crosses. Legend entries give
-#' the number and share of records in each fold.
+#' the number and share of records in each fold. With `highlight`, one fold
+#' (e.g. the worst one of [worst_fold()]) is drawn ringed in black, and the
+#' others are faded.
 #'
 #' @param x A result of [fold_report()].
+#' @param highlight Optional fold to highlight: its label, or a
+#'   [worst_fold()] result (its worst fold).
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
@@ -866,8 +870,8 @@ print.fold_report <- function(x, digits = 2, ...) {
 #' pts <- rbind(cbind(sim$presence, occ = 1), cbind(sim$absence, occ = 0))
 #' f <- spatial_folds(pts, k = 4, block_size = 100, occ = pts$occ, seed = 1)
 #' plot_folds(fold_report(pts, f, occ = pts$occ))
-plot_folds <- function(x, base_size = 11, file = NULL, width = 2100,
-                       height = 1800) {
+plot_folds <- function(x, highlight = NULL, base_size = 11, file = NULL,
+                       width = 2100, height = 1800) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -886,9 +890,25 @@ plot_folds <- function(x, base_size = 11, file = NULL, width = 2100,
   pal <- if (length(lv) <= 8) pal[seq_along(lv)] else
     grDevices::hcl.colors(length(lv), "Dark 3")
   nl <- sum(d$leak)
+  if (inherits(highlight, "worst_fold")) {
+    hl_note <- paste0("; ringed: fold ", highlight$worst$fold, ", worst under ",
+                      highlight$worst$metric)
+    highlight <- highlight$worst$fold
+  } else if (!is.null(highlight)) {
+    hl_note <- paste0("; ringed: fold ", highlight)
+  }
+  if (!is.null(highlight) && !as.character(highlight) %in%
+      as.character(d$fold)) {
+    stop("No fold ", highlight, " in `x`.", call. = FALSE)
+  }
+  hl <- if (is.null(highlight)) rep(TRUE, nrow(d)) else
+    as.character(d$fold) == as.character(highlight)
   p <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y)) +
     ggplot2::geom_point(ggplot2::aes(colour = .data$Fold), size = 1.4,
-                        alpha = 0.8) +
+                        alpha = ifelse(hl, 0.8, 0.25)) +
+    (if (!is.null(highlight)) ggplot2::geom_point(
+      data = d[hl, , drop = FALSE], shape = 21, size = 2.6, stroke = 0.7,
+      colour = "black", fill = NA)) +
     ggplot2::scale_colour_manual(values = stats::setNames(pal, lab),
                                  name = NULL) +
     (if (isTRUE(x$lonlat)) ggplot2::coord_quickmap() else
@@ -897,7 +917,9 @@ plot_folds <- function(x, base_size = 11, file = NULL, width = 2100,
                   subtitle = paste0(nrow(d), " records in ", length(lv),
                                     " folds", if (nl) paste0(
                                       "; crosses: ", nl, " leaking records (",
-                                      share_label(nl / nrow(d)), ")"), ".")) +
+                                      share_label(nl / nrow(d)), ")"),
+                                    if (!is.null(highlight)) hl_note,
+                                    ".")) +
     theme_enm(base_size, "#3a3a38", "#8a8a86")
   if (nl) {
     p <- p + ggplot2::geom_point(data = d[d$leak, , drop = FALSE],

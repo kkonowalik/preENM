@@ -4,10 +4,20 @@
 \alias{plot_folds}
 \title{Map of cross-validation folds}
 \usage{
-plot_folds(x, base_size = 11, file = NULL, width = 2100, height = 1800)
+plot_folds(
+  x,
+  highlight = NULL,
+  base_size = 11,
+  file = NULL,
+  width = 2100,
+  height = 1800
+)
 }
 \arguments{
 \item{x}{A result of \code{\link[=fold_report]{fold_report()}}.}
+
+\item{highlight}{Optional fold to highlight: its label, or a
+\code{\link[=worst_fold]{worst_fold()}} result (its worst fold).}
 
 \item{base_size}{Base font size.}
 
@@ -25,7 +35,9 @@ A ggplot object.
 \description{
 The records coloured by fold, with leaking records (same coordinates or
 raster cell in another fold) marked by black crosses. Legend entries give
-the number and share of records in each fold.
+the number and share of records in each fold. With \code{highlight}, one fold
+(e.g. the worst one of \code{\link[=worst_fold]{worst_fold()}}) is drawn ringed in black, and the
+others are faded.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1)

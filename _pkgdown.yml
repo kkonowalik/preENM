@@ -244,6 +244,8 @@ reference:
   - 'suggest_block_size'
   - 'temporal_folds'
   - 'temporal_validation'
+  - 'worst_fold'
+  - 'plot_worst_fold'
 - title: "Maps, ranges and uncertainty"
   desc: >
     Ensembles, thresholds, range metrics, projected change, uncertainty, sparseness

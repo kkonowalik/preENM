@@ -164,6 +164,9 @@
 #' * [range_metrics()], [plot_range_metrics()], [write_range_metrics()]:
 #'   EOO, AOO, locations and the patch structure of the range under each
 #'   threshold rule, and their change between projections.
+#' * [biotic_velocity()], [plot_biotic_velocity()],
+#'   [write_biotic_velocity()]: speed and direction of the centroid, the
+#'   margins and the elevation of a predicted distribution between periods.
 #' * [niche_overlap()], [overlap_scenarios()], [plot_niche_overlap()],
 #'   [prediction_overlap()]: niche overlap between groups of records, its
 #'   tests and its sensitivity to methodological choices.

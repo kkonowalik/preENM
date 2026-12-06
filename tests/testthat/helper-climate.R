@@ -41,3 +41,30 @@ make_climate <- function(seed = 1, nr = 60, nc = 90) {
     wkt = "wkt", crs = 4326)
   list(present = present, trace = trace, lgm = lgm, regions = regions)
 }
+
+# Prediction maps that move by known amounts (for biotic_velocity): a grid
+# of 10 km cells in UTM (metres) or of 0.1 degree cells in longitude/
+# latitude; `band()` puts a block of suitable cells in rows top..top+n-1,
+# `blob()` a cone of suitability centred on a row (exactly 0 beyond
+# `radius` cells, so a shifted cone is a rigid translation)
+make_velocity_grid <- function(lonlat = FALSE) {
+  if (lonlat) {
+    terra::rast(nrows = 100, ncols = 60, xmin = 10, xmax = 16, ymin = 40,
+                ymax = 50, crs = "EPSG:4326")
+  } else {
+    terra::rast(nrows = 100, ncols = 60, xmin = 0, xmax = 6e5, ymin = 0,
+                ymax = 1e6, crs = "EPSG:32633")
+  }
+}
+band <- function(r0, top, n = 11, cols = 20:40) {
+  r <- terra::init(r0, 0)
+  r[top:(top + n - 1), cols] <- 1
+  r
+}
+blob <- function(r0, row, col = 30, radius = 12) {
+  rc <- terra::rowColFromCell(r0, seq_len(terra::ncell(r0)))
+  d <- sqrt((rc[, 1] - row)^2 + (rc[, 2] - col)^2)
+  r <- terra::init(r0, 0)
+  terra::values(r) <- pmax(0, 1 - d / radius)
+  r
+}

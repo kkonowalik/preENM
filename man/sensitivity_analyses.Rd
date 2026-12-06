@@ -36,7 +36,7 @@ not.
    region, period or fold behind the response curves \tab \code{\link[=response_stability]{response_stability()}} \tab 18.5 \cr
    the cross-validation design \tab \code{\link[=cv_sensitivity]{cv_sensitivity()}} \tab 19.2 \cr
    how the ensemble is built \tab \code{\link[=ensemble_scenarios]{ensemble_scenarios()}} \tab 21 \cr
-   the threshold rule \tab \code{\link[=thresholds]{thresholds()}}, \code{\link[=range_metrics]{range_metrics()}} \tab 22, 23 \cr
+   the threshold rule \tab \code{\link[=thresholds]{thresholds()}}, \code{\link[=range_metrics]{range_metrics()}}, \code{\link[=biotic_velocity]{biotic_velocity()}} \tab 22, 23, 23.1 \cr
    data versus study design in a projected change \tab \code{\link[=transfer_bias_test]{transfer_bias_test()}} \tab 24 \cr
    data, algorithm, climate model and scenario in projections \tab \code{\link[=partition_uncertainty]{partition_uncertainty()}} \tab 25 \cr
    background and environmental space of a niche comparison \tab \code{\link[=overlap_scenarios]{overlap_scenarios()}} \tab 28 \cr

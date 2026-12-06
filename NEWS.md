@@ -1,3 +1,24 @@
+# preENM 2.74.0
+
+* New `biotic_velocity()`, `plot_biotic_velocity()` and
+  `write_biotic_velocity()`: how fast and in which direction a predicted
+  distribution moves between periods, from prediction rasters of any
+  software. Between consecutive periods (and from the first to the last) it
+  reports the velocity of the centroid in km per year with its bearing, the
+  velocities of the southern and northern (or western and eastern) margins
+  separately, and with a digital elevation model the velocity of the mean
+  elevation and of the elevational margins; with binary maps also the
+  cell-by-cell forward and backward velocities of Carroll et al. (2015),
+  after Hamann et al. (2015). Binary maps, continuous maps cut at each rule
+  of `thresholds`, and suitability-weighted continuous maps are reported
+  side by side; the help says how the two weightings differ. The printout
+  says when the centroid stands still while the margins move apart, when
+  the shift accelerates, and when a margin lies at the edge of the extent,
+  and that the velocity is a geometric property of two maps, not a
+  dispersal prediction, to be compared within one extent. Values are read
+  at a regular grid of cells, the same in every period. Manual 23.1;
+  `range_metrics()` now shares its parsing of `thresholds` with it.
+
 # preENM 2.73.2
 
 * `recalibrate()`: the help and manual 18.1 explain in plain words, with a

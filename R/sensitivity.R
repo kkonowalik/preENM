@@ -32,7 +32,7 @@
 #' | region, period or fold behind the response curves | [response_stability()] | 18.5 |
 #' | the cross-validation design | [cv_sensitivity()] | 19.2 |
 #' | how the ensemble is built | [ensemble_scenarios()] | 21 |
-#' | the threshold rule | [thresholds()], [range_metrics()] | 22, 23 |
+#' | the threshold rule | [thresholds()], [range_metrics()], [biotic_velocity()] | 22, 23, 23.1 |
 #' | data versus study design in a projected change | [transfer_bias_test()] | 24 |
 #' | data, algorithm, climate model and scenario in projections | [partition_uncertainty()] | 25 |
 #' | background and environmental space of a niche comparison | [overlap_scenarios()] | 28 |

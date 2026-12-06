@@ -220,3 +220,19 @@ y18 <- rbinom(2000, 1, p18)
 rc18 <- recalibrate(y18[1:1000], p18[1:1000]^3, newdata = p18[-(1:1000)]^3,
                     folds = rep(1:5, 200))
 plot_recalibrate(rc18, file = out("recalibrate.png"))
+
+# 23.1 Biotic velocity: a distribution whose northern margin advances faster
+# than its southern margin retreats
+r23 <- terra::rast(nrows = 120, ncols = 80, xmin = 5, xmax = 25, ymin = 40,
+                   ymax = 70, crs = "EPSG:4326")
+rc23 <- terra::rowColFromCell(r23, seq_len(terra::ncell(r23)))
+map23 <- function(row, height, width = 14) {
+  m <- terra::init(r23, 0)
+  terra::values(m) <- as.numeric(abs(rc23[, 1] - row) <= height &
+                                   abs(rc23[, 2] - 40) <= width)
+  m
+}
+x23 <- c(map23(80, 12), map23(72, 16), map23(60, 22))
+names(x23) <- c("1990", "2050", "2090")
+bv <- biotic_velocity(x23, times = c(1990, 2050, 2090))
+plot_biotic_velocity(bv, file = out("biotic_velocity.png"))

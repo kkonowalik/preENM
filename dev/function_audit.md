@@ -152,6 +152,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 22 | `threshold_p10()` | 10th percentile threshold | established | - | yes | yes | yes | - |
 | 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005, 2016), Hellegers et al. (2025); mutation_point evaluated only by its developers (Yu et al. 2024) | yes | yes | yes | - |
 | 23 | `range_metrics()` | EOO, AOO, locations proxy, landscape metrics | established | IUCN (2024), Dauby et al. (2017), Curd et al. (2023); limits: McCabe et al. (2026), Breiner et al. (2017), Smith & Levine (2025) | yes | yes | yes | - |
+| 23.1 | `biotic_velocity()` | Centroid, margin, elevational and analog velocity between periods | established | Ordonez & Williams (2013), Lenoir & Svenning (2015), as in enmSdmX (Smith et al. 2023); analog: Carroll et al. (2015), Hamann et al. (2015) | yes | yes | yes | - |
 | 24 | `null_occurrences()` | Random points with the records' bias | new | - | yes | yes | yes | - |
 | 24 | `transfer_bias_test()` | Design bias of projections | new | - | yes | yes | yes | - |
 | 25 | `partition_uncertainty()` | Variance partitioning of projections | established | Hawkins & Sutton (2009)-type ANOVA | yes | yes | yes | - |
@@ -171,7 +172,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 153 functions: 38 established, 26 adapted, 33 new, 56 utility.
+- 154 functions: 39 established, 26 adapted, 33 new, 56 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

@@ -248,7 +248,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4", "18.5"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
-      ["Maps, ranges and projections", "maps-and-uncertainty", ["21", "22", "23", "24"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
+      ["Maps, ranges and projections", "maps-and-uncertainty", ["21", "22", "23", "23.1", "24"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
       ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
       ["Niches and reporting", "niches-and-reporting", ["28", "29"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
     ]],

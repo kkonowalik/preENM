@@ -205,7 +205,8 @@
 #'   models: implications for global change projections. *Methods in
 #'   Ecology and Evolution* 16, 854-865. \doi{10.1111/2041-210X.70003}
 #' @seealso [thresholds()], [write_range_metrics()],
-#'   [plot_range_metrics()]
+#'   [plot_range_metrics()]; [biotic_velocity()] for how fast and in which
+#'   direction the range moves between projections
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
@@ -264,28 +265,7 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
   # rules
   cont <- !is.null(thresholds)
   if (cont) {
-    if (is.data.frame(thresholds)) {
-      th <- as.data.frame(thresholds)
-      if ("model" %in% names(th)) {
-        mods <- unique(th$model)
-        if (length(mods) > 1) {
-          if (is.null(model)) {
-            stop("`thresholds` has several models (",
-                 paste(mods, collapse = ", "), "); choose one with `model`.",
-                 call. = FALSE)
-          }
-          th <- th[th$model == model, , drop = FALSE]
-        }
-      }
-      rules <- stats::setNames(th$threshold, th$rule)
-    } else if (is.numeric(thresholds) && !is.null(names(thresholds))) {
-      rules <- thresholds
-    } else {
-      stop("`thresholds` must come from thresholds() or be a named vector.",
-           call. = FALSE)
-    }
-    rules <- rules[!is.na(rules)]
-    if (!length(rules)) stop("No threshold.", call. = FALSE)
+    rules <- threshold_rules(thresholds, model)
     smp <- with_seed(1, sample_complete(r, 20000))
     h <- harmonise_scales(as.data.frame(smp), rescale, "predictions")
     if (any(h$divisor != 1)) {

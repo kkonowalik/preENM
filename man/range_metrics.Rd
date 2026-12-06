@@ -265,5 +265,6 @@ Ecology and Evolution} 16, 854-865. \doi{10.1111/2041-210X.70003}
 }
 \seealso{
 \code{\link[=thresholds]{thresholds()}}, \code{\link[=write_range_metrics]{write_range_metrics()}},
-\code{\link[=plot_range_metrics]{plot_range_metrics()}}
+\code{\link[=plot_range_metrics]{plot_range_metrics()}}; \code{\link[=biotic_velocity]{biotic_velocity()}} for how fast and in which
+direction the range moves between projections
 }

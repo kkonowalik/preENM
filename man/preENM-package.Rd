@@ -174,6 +174,9 @@ own), and the suitability where the data are sparse.
 \item \code{\link[=range_metrics]{range_metrics()}}, \code{\link[=plot_range_metrics]{plot_range_metrics()}}, \code{\link[=write_range_metrics]{write_range_metrics()}}:
 EOO, AOO, locations and the patch structure of the range under each
 threshold rule, and their change between projections.
+\item \code{\link[=biotic_velocity]{biotic_velocity()}}, \code{\link[=plot_biotic_velocity]{plot_biotic_velocity()}},
+\code{\link[=write_biotic_velocity]{write_biotic_velocity()}}: speed and direction of the centroid, the
+margins and the elevation of a predicted distribution between periods.
 \item \code{\link[=niche_overlap]{niche_overlap()}}, \code{\link[=overlap_scenarios]{overlap_scenarios()}}, \code{\link[=plot_niche_overlap]{plot_niche_overlap()}},
 \code{\link[=prediction_overlap]{prediction_overlap()}}: niche overlap between groups of records, its
 tests and its sensitivity to methodological choices.

@@ -57,7 +57,7 @@ retained fraction.
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,6 +155,7 @@ retained fraction.</p></li>
 <span>  n_bins <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  contrasts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  stability <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  n_boot <span class="op">=</span> <span class="fl">2000</span>,</span>
 <span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  bundle <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -227,6 +228,12 @@ ranks, for predictions that are not probabilities).</p></dd>
 (default: the one that predicts the realised prevalence).</p></dd>
 
 
+<dt id="arg-stability">stability<a class="anchor" aria-label="anchor" href="#arg-stability"></a></dt>
+<dd><p>Add the prediction stability across replicates (the
+diagnostic <code>replicate_sd</code> and the tables <code>stability</code> and
+<code>stability_test</code>) where a scenario has two or more replicates.</p></dd>
+
+
 <dt id="arg-n-boot">n_boot<a class="anchor" aria-label="anchor" href="#arg-n-boot"></a></dt>
 <dd><p>Bootstrap resamples of scenarios for the intervals.</p></dd>
 
@@ -264,7 +271,15 @@ component chosen on development data, on the evaluation scenarios;</p></li>
 <li><p><code>controls</code>: the negative controls, per diagnostic and use;</p></li>
 <li><p><code>contrasts</code>: per treatment contrast and use, the paired difference
 in model error, with the share recovered relative to <code>full</code>;</p></li>
-<li><p><code>settings</code>, and <code>data</code> (the units, for the bundle).</p></li>
+<li><p><code>stability</code>: per scenario and treatment with replicates, the number
+of replicates and cells, the mean pairwise Spearman correlation of
+the replicate predictions (<code>stability_cor</code>), the mean SD per cell
+(<code>stability_sd</code>) and the mean error;</p></li>
+<li><p><code>stability_test</code>: per treatment, the Spearman correlation across
+ordinary scenarios between <code>stability_sd</code> and the error, with an
+interval;</p></li>
+<li><p><code>settings</code>, and <code>data</code> (the units, with <code>replicate_sd</code> where added,
+for the bundle).</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -360,6 +375,20 @@ the loss recovered relative to a <code>full</code>-information treatment.
 Internal cross-validation is not used: it was unreliable for
 identifying the benefit of correcting sampling bias (Pili et al.
 2025).</p></li>
+<li><p><em>Prediction stability</em> (<code>stability = TRUE</code>): models fitted to
+replicate samples of one species should give similar maps, and
+Grimmett et al. (2020) recommend measuring this agreement between
+replicate predictions, not only performance metrics such as AUC.
+Where a scenario has two or more replicates (per treatment), the SD of
+their predictions in each cell is added to every unit as the
+diagnostic <code>replicate_sd</code> (higher = less stable), scored like any
+other: it needs no truth, so a user with replicate models can map it.
+<code>stability</code> gives, per scenario, the mean pairwise Spearman
+correlation of the replicate maps, the mean SD and the mean error;
+<code>stability_test</code> the Spearman correlation across scenarios between
+the mean SD and the mean error, with a bootstrap interval over
+scenarios (from 5 scenarios, preENM default): whether a less stable
+scenario is also a less accurate one.</p></li>
 </ul><p><strong>The bundle.</strong> With <code>bundle</code>, the truth, observation realisations,
 background treatments, predictions, diagnostics, split and results are
 written to a documented directory with a stand-alone evaluation script
@@ -410,6 +439,11 @@ Barbet-Massin, M., Bellard, C. (2018) Without quality presence-absence
 data, discrimination metrics such as TSS can be misleading measures of
 model performance. <em>Journal of Biogeography</em> 45, 1994-2002.
 <a href="https://doi.org/10.1111/jbi.13402" class="external-link">doi:10.1111/jbi.13402</a></p>
+<p>Grimmett, L., Whitsed, R., Horta, A. (2020) Presence-only species
+distribution models are sensitive to sample prevalence: evaluating
+models using spatial prediction stability and accuracy metrics.
+<em>Ecological Modelling</em> 431, 109194.
+<a href="https://doi.org/10.1016/j.ecolmodel.2020.109194" class="external-link">doi:10.1016/j.ecolmodel.2020.109194</a></p>
 <p>Grimmett, L., Whitsed, R., Horta, A. (2021) Creating virtual species
 to test species distribution models: the importance of landscape
 structure, dispersal and population processes. <em>Ecography</em> 44,

@@ -116,6 +116,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/niche_contiguity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/niche_coverage.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/niche_overlap.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/niche_scaling.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/niche_truncation.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/null_model_test.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/null_occurrences.html</loc></url>
@@ -158,6 +159,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_niche_contiguity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_niche_scaling.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_niche_truncation.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_pareto.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_partition.html</loc></url>
@@ -193,6 +195,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/resolve_collectors.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/response_check.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/response_stability.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/rmm_table.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sample_background.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sample_environment.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sampling_aggregation.html</loc></url>
@@ -240,6 +243,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_integrated.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_jitter.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_m_area.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_niche_scaling.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_provenance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_range_metrics.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.html</loc></url>

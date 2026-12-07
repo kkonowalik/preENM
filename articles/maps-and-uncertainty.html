@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1149,6 +1149,20 @@ of applicability.</li>
 presence:background ratio are separate factors. Models are scored by
 Sorensen and Jaccard similarity, not TSS (Leroy et al. 2018, <em>Journal
 of Biogeography</em> 45, 1994-2002), and calibration apart.</li>
+<li>
+<strong>Prediction stability across replicates</strong>: models
+fitted to replicate samples of one species should give similar maps.
+Grimmett et al. (2020, <em>Ecological Modelling</em> 431, 109194)
+recommend measuring this agreement, not only performance metrics such as
+AUC. Where a scenario has two or more replicates, the SD of their
+predictions in each cell becomes the diagnostic
+<code>replicate_sd</code>, scored like any other. It needs no truth, so
+with your own replicate models you can map it. <code>b$stability</code>
+gives, per scenario, the mean correlation between the replicate maps,
+the mean SD and the mean error. <code>b$stability_test</code> then
+answers whether a less stable scenario is also a less accurate one
+(Spearman across scenarios, with an interval). Turn it off with
+<code>stability = FALSE</code>.</li>
 </ul>
 <p><strong>The truncation scenario set.</strong>
 <code><a href="../reference/truncation_scenario_set.html">truncation_scenario_set()</a></code> crosses the remedies for a

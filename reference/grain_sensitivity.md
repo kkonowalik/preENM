@@ -234,6 +234,8 @@ and species spatial pattern on the abundance-suitability relationship.
 
 ## See also
 
+[`niche_scaling()`](https://kkonowalik.github.io/preENM/reference/niche_scaling.md)
+for the breadth and shape of the niche across grains (Lu & Jetz 2026);
 [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md),
 [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md),
 [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md),

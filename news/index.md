@@ -1,5 +1,75 @@
 # Changelog
 
+## preENM 2.82.0
+
+- [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md)
+  measures prediction stability across replicates, as Grimmett et
+  al. (2020, *Ecological Modelling* 431,
+  109194. recommend alongside performance metrics. Where a scenario has
+          two or more replicates, the SD of their predictions in each
+          cell is added to every unit as the diagnostic `replicate_sd`
+          and scored like any other diagnostic; it needs no truth, so it
+          can be mapped from your own replicate models. `stability`
+          gives the mean pairwise correlation of the replicate maps, the
+          mean SD and the mean error per scenario; `stability_test`
+          whether a less stable scenario is also a less accurate one
+          (Spearman across scenarios, bootstrap interval from 5
+          scenarios, a preENM default). The printout says it in one
+          sentence; the bundle carries the new diagnostic and its script
+          reproduces its scores. `stability = FALSE` turns it off.
+          Manual section 28.
+
+## preENM 2.81.0
+
+- New
+  [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md)
+  (manual section 30, now “Reporting with ODMAP and RMMS”): the range
+  model metadata standards (RMMS; Merow et al. 2019) filled from the
+  same workflow objects as
+  [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md),
+  plus the distance thinning, the predictor layers and the thresholds.
+  The cleaning tests of
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  are sorted into the RMMS cleaning fields; evaluation on
+  cross-validation folds goes to the testing statistics, on independent
+  data to the evaluation statistics. Returns a table of RMMS fields, or
+  with `object = TRUE` an RMM object of the rangeModelMetadata package
+  (new in Suggests), with numbers as numbers, ready for
+  `rmmCheckFinalize()`. Fields of the algorithms can be given in
+  `fields`.
+
+## preENM 2.80.0
+
+- New
+  [`niche_scaling()`](https://kkonowalik.github.io/preENM/reference/niche_scaling.md),
+  [`plot_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/plot_niche_scaling.md)
+  and
+  [`write_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/write_niche_scaling.md)
+  (manual section 13.1): how the niche the records describe changes with
+  the grain of the layers, after Lu & Jetz (2026, *Global Ecology and
+  Biogeography* 35, e70350). At each coarser grain the layers are
+  averaged over the coarse cells that hold records only, the records
+  keep their coordinates and count once per cell, and the niche breadth
+  is measured as the generalized variance, split into the variance of
+  each variable and the niche shape (the determinant of the correlation
+  matrix; Lu et al. 2021). The printout says how many times wider or
+  narrower the niche is at the coarsest grain, which variable drives the
+  change, whether the shape changes, and whether the change comes from
+  the averaging of the climate or from counting the records of a cell
+  once (the breadth with duplicates kept is reported alongside). It
+  gives the scale variability (coefficient of variation) and scale slope
+  of Lu & Jetz, and adds the change per doubling of the cell. With
+  `thin_km`, medians and 95% bands over repeated distance thinning, as
+  in Lu & Jetz. Graded reading: twofold is the difference Lu & Jetz
+  counted; 1.25 and 20% for the shape are preENM defaults, not from the
+  literature. Fits no model.
+- [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md)
+  points to
+  [`niche_scaling()`](https://kkonowalik.github.io/preENM/reference/niche_scaling.md);
+  the internal GDAL aggregation can now be limited to the coarse cells
+  that cover a window, so a regional set of records does not average a
+  global layer.
+
 ## preENM 2.79.2
 
 - A final check of the review record (seven rounds and the literature

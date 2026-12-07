@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -300,6 +300,15 @@
 </tr>
 <tr>
 <td>Design checks</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#niche-breadth-and-shape-across-grains">13.1</a></td>
+<td>
+<strong>Niche breadth and shape across grains</strong>: how much the niche the records describe changes with the cell size</td>
+<td>
+<code><a href="reference/niche_scaling.html">niche_scaling()</a></code>, <code><a href="reference/plot_niche_scaling.html">plot_niche_scaling()</a></code>, <code><a href="reference/write_niche_scaling.html">write_niche_scaling()</a></code>
+</td>
+</tr>
+<tr>
+<td>Design checks</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates">14</a></td>
 <td>
 <strong>Extrapolation risk of projections</strong> (ExDet, MOP, area of applicability, training point density, Shape, compared; disappearing and new conditions)</td>
@@ -562,7 +571,7 @@
 <td>Uncertainty</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth">28</a></td>
 <td>
-<strong>Benchmarking the diagnostics against known truth</strong>: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, truncation scenario set, reusable bundle</td>
+<strong>Benchmarking the diagnostics against known truth</strong>: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, prediction stability across replicates, truncation scenario set, reusable bundle</td>
 <td>
 <code><a href="reference/benchmark_unit.html">benchmark_unit()</a></code>, <code><a href="reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>, <code><a href="reference/truncation_scenario_set.html">truncation_scenario_set()</a></code>, <code><a href="reference/benchmark_truth.html">benchmark_truth()</a></code>, <code><a href="reference/negative_control_truth.html">negative_control_truth()</a></code>, <code><a href="reference/write_benchmark_bundle.html">write_benchmark_bundle()</a></code> and plot</td>
 </tr>
@@ -577,10 +586,12 @@
 </tr>
 <tr>
 <td>Reporting</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap">30</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms">30</a></td>
 <td>
-<strong>Reporting</strong> (ODMAP protocol filled from the workflow)</td>
-<td><code><a href="reference/odmap_table.html">odmap_table()</a></code></td>
+<strong>Reporting</strong> (ODMAP protocol and RMMS metadata filled from the workflow)</td>
+<td>
+<code><a href="reference/odmap_table.html">odmap_table()</a></code>, <code><a href="reference/rmm_table.html">rmm_table()</a></code>
+</td>
 </tr>
 <tr>
 <td>Reporting</td>
@@ -678,8 +689,12 @@
 </tr>
 <tr>
 <td>The grain of the rasters</td>
-<td><code><a href="reference/grain_sensitivity.html">grain_sensitivity()</a></code></td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#does-the-design-depend-on-the-grain">13</a></td>
+<td>
+<code><a href="reference/grain_sensitivity.html">grain_sensitivity()</a></code>, <code><a href="reference/niche_scaling.html">niche_scaling()</a></code>
+</td>
+<td>
+<a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#does-the-design-depend-on-the-grain">13</a>, <a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#niche-breadth-and-shape-across-grains">13.1</a>
+</td>
 </tr>
 <tr>
 <td>The evaluation points behind the ranking of models</td>

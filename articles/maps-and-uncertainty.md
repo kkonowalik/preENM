@@ -991,6 +991,18 @@ property closes a way the experiment can flatter itself:
   are separate factors. Models are scored by Sorensen and Jaccard
   similarity, not TSS (Leroy et al. 2018, *Journal of Biogeography* 45,
   1994-2002), and calibration apart.
+- **Prediction stability across replicates**: models fitted to replicate
+  samples of one species should give similar maps. Grimmett et
+  al. (2020, *Ecological Modelling* 431, 109194) recommend measuring
+  this agreement, not only performance metrics such as AUC. Where a
+  scenario has two or more replicates, the SD of their predictions in
+  each cell becomes the diagnostic `replicate_sd`, scored like any
+  other. It needs no truth, so with your own replicate models you can
+  map it. `b$stability` gives, per scenario, the mean correlation
+  between the replicate maps, the mean SD and the mean error.
+  `b$stability_test` then answers whether a less stable scenario is also
+  a less accurate one (Spearman across scenarios, with an interval).
+  Turn it off with `stability = FALSE`.
 
 **The truncation scenario set.**
 [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)

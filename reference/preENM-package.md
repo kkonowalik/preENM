@@ -170,6 +170,13 @@ Data preparation:
   selected variable set change at coarser grains, and up to which grain
   the selection is stable.
 
+- [`niche_scaling()`](https://kkonowalik.github.io/preENM/reference/niche_scaling.md),
+  [`plot_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/plot_niche_scaling.md),
+  [`write_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/write_niche_scaling.md):
+  how the niche breadth (generalized variance), the breadth of each
+  variable and the niche shape change at coarser grains (Lu & Jetz
+  2026).
+
 - [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md),
   [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md):
   one record per raster cell; the data type of each source
@@ -316,7 +323,8 @@ Model evaluation and selection:
   [`plot_benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.md),
   [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md):
   do the diagnostics work? A harness that tests them, and truncation
-  remedies, against known truth.
+  remedies, against known truth, with the stability of predictions
+  across replicates (Grimmett et al. 2020).
 
 - [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
   [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
@@ -372,6 +380,10 @@ Model evaluation and selection:
 
 - [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md):
   the ODMAP reporting protocol filled from the objects of your workflow.
+
+- [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md):
+  the range model metadata standards (RMMS) filled from the same
+  objects, as a table or an RMM object.
 
 - [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md):
   AUC, MAE and bias for one or many models, Pareto ranking and bootstrap

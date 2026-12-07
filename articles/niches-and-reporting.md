@@ -90,7 +90,7 @@ os <- overlap_scenarios(records, env, group = "cytotype",
 os                                     # robust, or which choice flips it
 ```
 
-## 30. Reporting with ODMAP
+## 30. Reporting with ODMAP and RMMS
 
 [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md)
 writes the entries of the ODMAP protocol (Zurell et al. 2020) that your
@@ -106,6 +106,44 @@ od <- odmap_table(filter = res, m = m, thinning = th, records = occ_final,
                   fields = list("Study title" = "...", "Focal Taxon" = "..."),
                   file = "odmap.csv")
 ```
+
+ODMAP is written for a paper. The range model metadata standards (RMMS;
+Merow et al. 2019, *Global Ecology and Biogeography* 28, 1912-1924)
+record the same workflow as named fields, such as
+`dataPrep$geographic$spatialThin$rule`, for a repository or a model
+database.
+[`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md)
+takes the same objects as
+[`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md),
+plus the distance thinning, the layers and the thresholds, and fills the
+RMMS fields they decide:
+
+``` r
+
+rm <- rmm_table(filter = res, m = m, spatial_thinning = thd, thinning = th,
+                records = occ_final, background = bg, env = env,
+                variables = vs, folds = pts$fold, evaluation = ev,
+                selection = sel, thresholds = thr, threshold_rule = "maxTSS",
+                fields = list("data$occurrence$taxon" = "...",
+                              "model$algorithms" = "Maxent"),
+                file = "rmm.csv")
+r <- rmm_table(filter = res, records = occ_final, object = TRUE)
+rangeModelMetadata::rmmCheckFinalize(r)   # the package's own checks
+```
+
+The cleaning tests of
+[`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+are sorted into the RMMS cleaning fields (duplicates, centroids, points
+outside the range, geographic and environmental outliers, names,
+imprecise records). With `object = TRUE` the result is an RMM object of
+the rangeModelMetadata package (in Suggests), with numbers as numbers.
+RMMS calls data withheld by cross-validation “testing” and independent
+data “evaluation”, so an
+[`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
+result goes to the first and an
+[`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+result to the second. If your evaluation data were not independent, move
+the values with `fields`.
 
 ### 30.1 Scoring a study against the standards for biodiversity assessments
 

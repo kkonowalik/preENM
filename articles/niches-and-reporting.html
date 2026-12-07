@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,7 +190,7 @@ which choice changes it:</p>
 <span><span class="va">os</span>                                     <span class="co"># robust, or which choice flips it</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="reporting-with-odmap">30. Reporting with ODMAP<a class="anchor" aria-label="anchor" href="#reporting-with-odmap"></a>
+<h2 id="reporting-with-odmap-and-rmms">30. Reporting with ODMAP and RMMS<a class="anchor" aria-label="anchor" href="#reporting-with-odmap-and-rmms"></a>
 </h2>
 <p><code><a href="../reference/odmap_table.html">odmap_table()</a></code> writes the entries of the ODMAP protocol
 (Zurell et al. 2020) that your workflow determines, from the objects
@@ -202,6 +202,33 @@ themselves, and leaves the others for you:</p>
 <span>                  evaluation <span class="op">=</span> <span class="va">ev</span>, selection <span class="op">=</span> <span class="va">sel</span>,</span>
 <span>                  fields <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"Study title"</span> <span class="op">=</span> <span class="st">"..."</span>, <span class="st">"Focal Taxon"</span> <span class="op">=</span> <span class="st">"..."</span><span class="op">)</span>,</span>
 <span>                  file <span class="op">=</span> <span class="st">"odmap.csv"</span><span class="op">)</span></span></code></pre></div>
+<p>ODMAP is written for a paper. The range model metadata standards
+(RMMS; Merow et al. 2019, <em>Global Ecology and Biogeography</em> 28,
+1912-1924) record the same workflow as named fields, such as
+<code>dataPrep$geographic$spatialThin$rule</code>, for a repository or a
+model database. <code><a href="../reference/rmm_table.html">rmm_table()</a></code> takes the same objects as
+<code><a href="../reference/odmap_table.html">odmap_table()</a></code>, plus the distance thinning, the layers and
+the thresholds, and fills the RMMS fields they decide:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rmm_table.html">rmm_table</a></span><span class="op">(</span>filter <span class="op">=</span> <span class="va">res</span>, m <span class="op">=</span> <span class="va">m</span>, spatial_thinning <span class="op">=</span> <span class="va">thd</span>, thinning <span class="op">=</span> <span class="va">th</span>,</span>
+<span>                records <span class="op">=</span> <span class="va">occ_final</span>, background <span class="op">=</span> <span class="va">bg</span>, env <span class="op">=</span> <span class="va">env</span>,</span>
+<span>                variables <span class="op">=</span> <span class="va">vs</span>, folds <span class="op">=</span> <span class="va">pts</span><span class="op">$</span><span class="va">fold</span>, evaluation <span class="op">=</span> <span class="va">ev</span>,</span>
+<span>                selection <span class="op">=</span> <span class="va">sel</span>, thresholds <span class="op">=</span> <span class="va">thr</span>, threshold_rule <span class="op">=</span> <span class="st">"maxTSS"</span>,</span>
+<span>                fields <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"data$occurrence$taxon"</span> <span class="op">=</span> <span class="st">"..."</span>,</span>
+<span>                              <span class="st">"model$algorithms"</span> <span class="op">=</span> <span class="st">"Maxent"</span><span class="op">)</span>,</span>
+<span>                file <span class="op">=</span> <span class="st">"rmm.csv"</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rmm_table.html">rmm_table</a></span><span class="op">(</span>filter <span class="op">=</span> <span class="va">res</span>, records <span class="op">=</span> <span class="va">occ_final</span>, object <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu">rangeModelMetadata</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/rangeModelMetadata/man/rmmCheckFinalize.html" class="external-link">rmmCheckFinalize</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span>   <span class="co"># the package's own checks</span></span></code></pre></div>
+<p>The cleaning tests of <code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code> are sorted
+into the RMMS cleaning fields (duplicates, centroids, points outside the
+range, geographic and environmental outliers, names, imprecise records).
+With <code>object = TRUE</code> the result is an RMM object of the
+rangeModelMetadata package (in Suggests), with numbers as numbers. RMMS
+calls data withheld by cross-validation “testing” and independent data
+“evaluation”, so an <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code> result goes to the first
+and an <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> result to the second. If your
+evaluation data were not independent, move the values with
+<code>fields</code>.</p>
 <div class="section level3">
 <h3 id="scoring-a-study-against-the-standards-for-biodiversity-assessments">30.1 Scoring a study against the standards for biodiversity
 assessments<a class="anchor" aria-label="anchor" href="#scoring-a-study-against-the-standards-for-biodiversity-assessments"></a>

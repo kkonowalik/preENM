@@ -21,7 +21,7 @@ for biodiversity assessments of Araujo et al. (2019), see the manual
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -177,6 +177,10 @@ modelling and inside the models?</p></li>
 <code><a href="write_grain_sensitivity.html">write_grain_sensitivity()</a></code>: how records kept, records too uncertain,
 correlation structure and the selected variable set change at coarser
 grains, and up to which grain the selection is stable.</p></li>
+<li><p><code><a href="niche_scaling.html">niche_scaling()</a></code>, <code><a href="plot_niche_scaling.html">plot_niche_scaling()</a></code>, <code><a href="write_niche_scaling.html">write_niche_scaling()</a></code>:
+how the niche breadth (generalized variance), the breadth of each
+variable and the niche shape change at coarser grains (Lu &amp; Jetz
+2026).</p></li>
 <li><p><code><a href="merge_occurrences.html">merge_occurrences()</a></code>, <code><a href="thin_by_cell.html">thin_by_cell()</a></code>: one record per raster cell;
 the data type of each source (presence-only, presence-absence,
 abundance) is kept through filtering.</p></li>
@@ -251,7 +255,8 @@ combined index and the dominant source.</p></li>
 <li><p><code><a href="benchmark_diagnostics.html">benchmark_diagnostics()</a></code>, <code><a href="benchmark_unit.html">benchmark_unit()</a></code>,
 <code><a href="truncation_scenario_set.html">truncation_scenario_set()</a></code>, <code><a href="plot_benchmark_diagnostics.html">plot_benchmark_diagnostics()</a></code>,
 <code><a href="write_benchmark_bundle.html">write_benchmark_bundle()</a></code>: do the diagnostics work? A harness that
-tests them, and truncation remedies, against known truth.</p></li>
+tests them, and truncation remedies, against known truth, with the
+stability of predictions across replicates (Grimmett et al. 2020).</p></li>
 <li><p><code><a href="ignorance_map.html">ignorance_map()</a></code>, <code><a href="record_ignorance.html">record_ignorance()</a></code>, <code><a href="record_reliability.html">record_reliability()</a></code>,
 <code><a href="taxon_complexity.html">taxon_complexity()</a></code>,
 <code><a href="plot_ignorance.html">plot_ignorance()</a></code>:
@@ -282,6 +287,8 @@ records are collected?</p></li>
 is a projected change driven by the records or by the study design?</p></li>
 <li><p><code><a href="odmap_table.html">odmap_table()</a></code>: the ODMAP reporting protocol filled from the objects
 of your workflow.</p></li>
+<li><p><code><a href="rmm_table.html">rmm_table()</a></code>: the range model metadata standards (RMMS) filled from
+the same objects, as a table or an RMM object.</p></li>
 <li><p><code><a href="evaluate_models.html">evaluate_models()</a></code>: AUC, MAE and bias for one or many models, Pareto
 ranking and bootstrap robustness.</p></li>
 <li><p><code><a href="plot_pareto.html">plot_pareto()</a></code>: publication-ready AUC-MAE plot with the Pareto front.</p></li>

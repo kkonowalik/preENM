@@ -277,12 +277,16 @@ extrapolation, final checks
   two dimensions
 - [`plot_niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/plot_niche_contiguity.md)
   : Plot niche contiguity
+- [`niche_scaling()`](https://kkonowalik.github.io/preENM/reference/niche_scaling.md)
+  : How niche breadth and shape change with grain
 - [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
   : Is the niche truncated by the calibration area?
 - [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md)
   : Plot how the modelling design changes with grain
 - [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md)
   : Plot the niche coverage of a region
+- [`plot_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/plot_niche_scaling.md)
+  : Plot how niche breadth and shape change with grain
 - [`plot_niche_truncation()`](https://kkonowalik.github.io/preENM/reference/plot_niche_truncation.md)
   : Plot of a niche truncation report
 - [`plot_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/plot_truncation_remedy.md)
@@ -300,6 +304,8 @@ extrapolation, final checks
   : Write the grain-sensitivity results to CSV files
 - [`write_integrated()`](https://kkonowalik.github.io/preENM/reference/write_integrated.md)
   : Write the datasets for integrated SDMs to files
+- [`write_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/write_niche_scaling.md)
+  : Write the scaling of niche breadth and shape to CSV files
 - [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md)
   : Write the parent and child datasets of a nested design
 
@@ -521,7 +527,7 @@ sparseness
 
 ## Niche comparison and reporting
 
-Niche overlap, ODMAP and the assessment report
+Niche overlap, ODMAP, RMMS and the assessment report
 
 - [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md)
   : Niche overlap between groups of records
@@ -533,3 +539,6 @@ Niche overlap, ODMAP and the assessment report
   : Plot niche overlap in environmental space
 - [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md)
   : Overlap of model predictions in geographic space
+- [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md)
+  : Fill the range model metadata standards (RMMS) from your preENM
+  workflow

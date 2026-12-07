@@ -44,6 +44,7 @@ benchmark_diagnostics(
   n_bins = 10,
   contrasts = NULL,
   threshold = NULL,
+  stability = TRUE,
   n_boot = 2000,
   conf = 0.95,
   bundle = NULL,
@@ -116,6 +117,12 @@ benchmark_diagnostics(
   Threshold of the prediction for the F-measures (default: the one that
   predicts the realised prevalence).
 
+- stability:
+
+  Add the prediction stability across replicates (the diagnostic
+  `replicate_sd` and the tables `stability` and `stability_test`) where
+  a scenario has two or more replicates.
+
 - n_boot:
 
   Bootstrap resamples of scenarios for the intervals.
@@ -164,7 +171,17 @@ A list of class `benchmark_diagnostics`:
 - `contrasts`: per treatment contrast and use, the paired difference in
   model error, with the share recovered relative to `full`;
 
-- `settings`, and `data` (the units, for the bundle).
+- `stability`: per scenario and treatment with replicates, the number of
+  replicates and cells, the mean pairwise Spearman correlation of the
+  replicate predictions (`stability_cor`), the mean SD per cell
+  (`stability_sd`) and the mean error;
+
+- `stability_test`: per treatment, the Spearman correlation across
+  ordinary scenarios between `stability_sd` and the error, with an
+  interval;
+
+- `settings`, and `data` (the units, with `replicate_sd` where added,
+  for the bundle).
 
 ## Details
 
@@ -284,6 +301,21 @@ itself:**
   cross-validation is not used: it was unreliable for identifying the
   benefit of correcting sampling bias (Pili et al. 2025).
 
+- *Prediction stability* (`stability = TRUE`): models fitted to
+  replicate samples of one species should give similar maps, and
+  Grimmett et al. (2020) recommend measuring this agreement between
+  replicate predictions, not only performance metrics such as AUC. Where
+  a scenario has two or more replicates (per treatment), the SD of their
+  predictions in each cell is added to every unit as the diagnostic
+  `replicate_sd` (higher = less stable), scored like any other: it needs
+  no truth, so a user with replicate models can map it. `stability`
+  gives, per scenario, the mean pairwise Spearman correlation of the
+  replicate maps, the mean SD and the mean error; `stability_test` the
+  Spearman correlation across scenarios between the mean SD and the mean
+  error, with a bootstrap interval over scenarios (from 5 scenarios,
+  preENM default): whether a less stable scenario is also a less
+  accurate one.
+
 **The bundle.** With `bundle`, the truth, observation realisations,
 background treatments, predictions, diagnostics, split and results are
 written to a documented directory with a stand-alone evaluation script
@@ -344,6 +376,12 @@ Barbet-Massin, M., Bellard, C. (2018) Without quality presence-absence
 data, discrimination metrics such as TSS can be misleading measures of
 model performance. *Journal of Biogeography* 45, 1994-2002.
 [doi:10.1111/jbi.13402](https://doi.org/10.1111/jbi.13402)
+
+Grimmett, L., Whitsed, R., Horta, A. (2020) Presence-only species
+distribution models are sensitive to sample prevalence: evaluating
+models using spatial prediction stability and accuracy metrics.
+*Ecological Modelling* 431, 109194.
+[doi:10.1016/j.ecolmodel.2020.109194](https://doi.org/10.1016/j.ecolmodel.2020.109194)
 
 Grimmett, L., Whitsed, R., Horta, A. (2021) Creating virtual species to
 test species distribution models: the importance of landscape structure,

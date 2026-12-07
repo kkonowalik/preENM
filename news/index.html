@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,23 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.82.0" id="preenm-2820">preENM 2.82.0<a class="anchor" aria-label="anchor" href="#preenm-2820"></a></h2>
+<ul><li>
+<code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code> measures prediction stability across replicates, as Grimmett et al. (2020, <em>Ecological Modelling</em> 431,
+<ol start="109194" style="list-style-type: decimal"><li>recommend alongside performance metrics. Where a scenario has two or more replicates, the SD of their predictions in each cell is added to every unit as the diagnostic <code>replicate_sd</code> and scored like any other diagnostic; it needs no truth, so it can be mapped from your own replicate models. <code>stability</code> gives the mean pairwise correlation of the replicate maps, the mean SD and the mean error per scenario; <code>stability_test</code> whether a less stable scenario is also a less accurate one (Spearman across scenarios, bootstrap interval from 5 scenarios, a preENM default). The printout says it in one sentence; the bundle carries the new diagnostic and its script reproduces its scores. <code>stability = FALSE</code> turns it off. Manual section 28.</li>
+</ol></li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.81.0" id="preenm-2810">preENM 2.81.0<a class="anchor" aria-label="anchor" href="#preenm-2810"></a></h2>
+<ul><li>New <code><a href="../reference/rmm_table.html">rmm_table()</a></code> (manual section 30, now “Reporting with ODMAP and RMMS”): the range model metadata standards (RMMS; Merow et al. 2019) filled from the same workflow objects as <code><a href="../reference/odmap_table.html">odmap_table()</a></code>, plus the distance thinning, the predictor layers and the thresholds. The cleaning tests of <code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code> are sorted into the RMMS cleaning fields; evaluation on cross-validation folds goes to the testing statistics, on independent data to the evaluation statistics. Returns a table of RMMS fields, or with <code>object = TRUE</code> an RMM object of the rangeModelMetadata package (new in Suggests), with numbers as numbers, ready for <code>rmmCheckFinalize()</code>. Fields of the algorithms can be given in <code>fields</code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.80.0" id="preenm-2800">preENM 2.80.0<a class="anchor" aria-label="anchor" href="#preenm-2800"></a></h2>
+<ul><li>New <code><a href="../reference/niche_scaling.html">niche_scaling()</a></code>, <code><a href="../reference/plot_niche_scaling.html">plot_niche_scaling()</a></code> and <code><a href="../reference/write_niche_scaling.html">write_niche_scaling()</a></code> (manual section 13.1): how the niche the records describe changes with the grain of the layers, after Lu &amp; Jetz (2026, <em>Global Ecology and Biogeography</em> 35, e70350). At each coarser grain the layers are averaged over the coarse cells that hold records only, the records keep their coordinates and count once per cell, and the niche breadth is measured as the generalized variance, split into the variance of each variable and the niche shape (the determinant of the correlation matrix; Lu et al. 2021). The printout says how many times wider or narrower the niche is at the coarsest grain, which variable drives the change, whether the shape changes, and whether the change comes from the averaging of the climate or from counting the records of a cell once (the breadth with duplicates kept is reported alongside). It gives the scale variability (coefficient of variation) and scale slope of Lu &amp; Jetz, and adds the change per doubling of the cell. With <code>thin_km</code>, medians and 95% bands over repeated distance thinning, as in Lu &amp; Jetz. Graded reading: twofold is the difference Lu &amp; Jetz counted; 1.25 and 20% for the shape are preENM defaults, not from the literature. Fits no model.</li>
+<li>
+<code><a href="../reference/grain_sensitivity.html">grain_sensitivity()</a></code> points to <code><a href="../reference/niche_scaling.html">niche_scaling()</a></code>; the internal GDAL aggregation can now be limited to the coarse cells that cover a window, so a regional set of records does not average a global layer.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.79.2" id="preenm-2792">preENM 2.79.2<a class="anchor" aria-label="anchor" href="#preenm-2792"></a></h2>
 <ul><li>A final check of the review record (seven rounds and the literature answers) added the references it recommended that were missing, each verified against Crossref and placed where it informs the reader:

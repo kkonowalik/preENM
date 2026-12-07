@@ -144,6 +144,15 @@ taxon_complexity <- function(names, backbone,
 #' Approximate taxonomic reliability of records from what a GBIF download
 #' holds
 #'
+#' **In plain words.** Some records are more trustworthy than others: a
+#' herbarium specimen can be checked again, a photograph-less observation
+#' cannot, and a name that GBIF could match only approximately may belong
+#' to another species. `record_reliability()` gives every record a weight
+#' between 0 and 1 from what a GBIF download says about it, for use where
+#' records are weighted by their reliability (e.g. [record_ignorance()]).
+#' The weights are rough proxies, stated as such; replace them with your
+#' own knowledge of the identifiers where you have it.
+#'
 #' Tessarolo et al. (2021) weighted each record by the class of its
 #' identifier (1, 0.9 and 0.75 for taxonomists, experts and amateurs). GBIF
 #' downloads rarely say who identified a record, so `record_reliability()`

@@ -34,6 +34,14 @@ A data.frame with \code{id} (the position of the age in the input),
 \code{slice} and \code{weight} (summing to 1 for each \code{id}).
 }
 \description{
+\strong{In plain words.} A fossil dated to "about 6,000 years ago" may in
+truth be from 5,700 or 6,300 years ago, and the past climate changed in
+between. To compare it with the climate of the right time, it is fairer
+to let it count partly for each plausible century, in proportion to how
+likely its age falls there. \code{age_slice_weights()} computes these shares
+from the age and its error (calibrating radiocarbon ages first).
+}
+\details{
 A dated record is rarely certain to belong to one climate time slice:
 its age has an error, and a radiocarbon age becomes an irregular
 calendar-age distribution after calibration. \code{age_slice_weights()} gives,
@@ -41,8 +49,7 @@ for every record, the probability that its true age falls in each slice,
 to be used as \code{weight} in \code{\link[=temporal_validation]{temporal_validation()}} so that each plausible
 slice counts by how likely it is (rather than a single slice, or all
 slices of a bin equally).
-}
-\details{
+
 Calendar ages (\code{age}, \code{sd}) are taken as normal; radiocarbon ages (\code{c14},
 \code{err}) are calibrated as in \code{\link[=calibrate_radiocarbon]{calibrate_radiocarbon()}} (IntCal20 by
 default, or \code{curve}). The calendar-age density is evaluated on a grid of

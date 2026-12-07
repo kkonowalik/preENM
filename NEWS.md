@@ -1,3 +1,14 @@
+# preENM 2.79.1
+
+* Thirteen help pages open with an "In plain words" paragraph, a concrete
+  situation and what the function answers, which becomes the Description
+  of the page while the technical text follows in Details:
+  `extrapolation_risk()`, `reliability_report()`, `response_stability()`,
+  `record_ignorance()`, `record_reliability()`, `resolve_collectors()`,
+  `collector_sensitivity()`, `effort_layers()`, `m_availability()`,
+  `linking_stability()`, `partition_uncertainty()`, `age_slice_weights()`
+  and `anomaly_climate()`.
+
 # preENM 2.79.0
 
 * New `climate_velocity_sensitivity()` and

@@ -35,13 +35,21 @@ attributes \code{sources} (the proxies used) and \code{table} (the weights per
 source and record). Pass it as \code{reliability} to \code{\link[=record_ignorance]{record_ignorance()}}.
 }
 \description{
+\strong{In plain words.} Some records are more trustworthy than others: a
+herbarium specimen can be checked again, a photograph-less observation
+cannot, and a name that GBIF could match only approximately may belong
+to another species. \code{record_reliability()} gives every record a weight
+between 0 and 1 from what a GBIF download says about it, for use where
+records are weighted by their reliability (e.g. \code{\link[=record_ignorance]{record_ignorance()}}).
+The weights are rough proxies, stated as such; replace them with your
+own knowledge of the identifiers where you have it.
+}
+\details{
 Tessarolo et al. (2021) weighted each record by the class of its
 identifier (1, 0.9 and 0.75 for taxonomists, experts and amateurs). GBIF
 downloads rarely say who identified a record, so \code{record_reliability()}
 approximates the weight from what they do hold, and \code{\link[=record_ignorance]{record_ignorance()}}
 uses it like any other reliability:
-}
-\details{
 \itemize{
 \item \strong{Verifiability} (\code{basisOfRecord}): a specimen can be re-examined and
 re-identified, an observation cannot. Specimens 1, observations and

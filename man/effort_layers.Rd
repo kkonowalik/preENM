@@ -51,6 +51,16 @@ predict), \code{value} (the constant, on the transformed scale),
 \code{settings}.
 }
 \description{
+\strong{In plain words.} Records pile up near roads, towns and research
+stations, and a model fitted to them learns partly where people go.
+Instead of throwing records away, you can tell the model how much
+recording effort each place received: it then attributes the clustering
+of records to effort, and the map you draw with effort set equal
+everywhere shows where the species is rather than where people looked.
+\code{effort_layers()} prepares the effort layer for fitting and the constant
+layer for predicting; the model is fitted in your software.
+}
+\details{
 Model-based control of observer bias (Warton et al. 2013): recording
 effort enters the model as a further predictor, so that the model
 separates where the species is from where people recorded; for the map
@@ -60,8 +70,7 @@ discarded, which matters most for small samples. The method follows the
 point-process view of presence-only models (Renner et al. 2015), of
 which Maxent is a special case (Renner & Warton 2013), and was compared
 with other corrections by Stolar & Nielsen (2015).
-}
-\details{
+
 preENM prepares the two layers; the model is fitted in any software:
 \enumerate{
 \item Fit the model with the predictors and \code{effort} (the layer returned).

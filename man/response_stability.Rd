@@ -61,6 +61,16 @@ on a common grid), \code{transfer} and \code{settings} (including whether the
 curves were derived). See \code{\link[=plot_response_stability]{plot_response_stability()}}.
 }
 \description{
+\strong{In plain words.} You fitted the same model to two regions (or two
+periods, or the folds of a cross-validation) and plotted the response
+curves. They differ: does the species respond differently, or did one
+model simply extrapolate over temperatures that its region does not
+have? \code{response_stability()} compares the curves only where both groups
+have data, so a real difference in response is told apart from a
+difference caused by one group never seeing part of the gradient, and it
+says how well each group's model predicts the other's records.
+}
+\details{
 preENM's extrapolation diagnostics (\code{\link[=extrapolation_risk]{extrapolation_risk()}},
 \code{\link[=niche_truncation]{niche_truncation()}}) ask whether a projection presents unfamiliar
 predictor values; they cannot see a change in the species' response to
@@ -73,8 +83,7 @@ curves and separates three things: a different response where both
 groups have data (instability), a difference only over a range one group
 never sampled (extrapolation), and how well the groups' models transfer
 to each other.
-}
-\details{
+
 \strong{Input.} Response curves per group: a long table with \code{group},
 \code{variable}, \code{value} and \code{suitability} (e.g. partial-dependence or
 evaluation-strip curves from your software). Alternatively, fitted values

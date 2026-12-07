@@ -82,13 +82,26 @@ version 2.64 the function returned the raster alone: use \code{x$raster}.
 See \code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}.
 }
 \description{
+\strong{In plain words.} A model learns how a species responds to the
+conditions in its training data. Projected to 2070 or to another
+continent, it meets places that are hotter, drier, or combine climates
+in ways it never saw, and there its predictions are guesses that follow
+the shape of the fitted curves, not data. \code{extrapolation_risk()} maps
+those places: where a single variable is outside the training range,
+where the combination is new although each variable is familiar, how far
+each place is from the training data, and whether a place lies inside
+the area where the model can be applied (the area of applicability).
+Mask such places, or read the predictions there with caution. The
+measures answer slightly different questions and are compared on the
+same projection, so you can see where they agree.
+}
+\details{
 Maps how far the conditions of a projection (another period, scenario or
 region) are from those the model was calibrated on, with several
 measures that answer different questions, and compares them on the same
 projection, so that predictions there can be masked or read with
 caution.
-}
-\details{
+
 \strong{From the calibration conditions} (\code{reference}, always):\tabular{ll}{
    Layer \tab Meaning \cr
    \code{nt1} \tab ExDet novelty of single variables: 0 inside the reference range of every variable, negative outside (the sum over variables of the distance beyond the range, in units of the range) \cr

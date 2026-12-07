@@ -2,6 +2,15 @@
 
 #' Stability of the linking distance L
 #'
+#' **In plain words.** The calibration area of [delimit_m()] links records
+#' that lie close enough to belong to one connected range, and "close
+#' enough" (the linking distance L) is taken from the records themselves.
+#' If a region had been recorded less intensively, or the records thinned
+#' differently, would L, and therefore the calibration area, change much?
+#' `linking_stability()` recomputes L under such changes and reports how
+#' far it moves, so you know whether the calibration area is a property of
+#' the species' range or of how it happened to be recorded.
+#'
 #' The linking distance L of [delimit_m()] is derived from the records, so
 #' it depends on how they were recorded and prepared. `linking_stability()`
 #' recomputes L

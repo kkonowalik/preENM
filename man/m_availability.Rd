@@ -49,6 +49,15 @@ predictor: records' range, \code{well_represented}, \code{thin}, \code{complete}
 \code{settings}. See \code{\link[=plot_m_availability]{plot_m_availability()}}.
 }
 \description{
+\strong{In plain words.} If the calibration area is mostly lowland with a
+few mountains, a species of any preference will have most records in
+lowland conditions, simply because there is most lowland to find them
+in. The model may then mistake abundance of a climate for preference.
+\code{m_availability()} shows, for each predictor, how evenly the calibration
+area offers the range of conditions where the records lie, so that you
+can see which parts of the response rest on few cells.
+}
+\details{
 Presence records come from the conditions that M offers, and M rarely
 offers them evenly: a climate common in M will be sampled often whatever
 the species prefers, and one that M offers in a few cells will be
@@ -59,8 +68,6 @@ analogue of \code{\link[=m_class_shares]{m_class_shares()}}: for each predictor,
 range of the records' values into \code{bins} equal bins and compares the
 share of M's cells in each bin with the share an even spread over M's
 range would give.
-}
-\details{
 \itemize{
 \item \code{ratio} (per bin, in \code{bins}): observed / even share; 1 = as available
 as an even spread, 0.1 = a tenth of it.

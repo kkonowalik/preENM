@@ -78,11 +78,19 @@ grain and search range: \code{thin_km}, \code{search_from}, \code{search_to},
 \code{settings_used}.
 }
 \description{
+\strong{In plain words.} The calibration area of \code{\link[=delimit_m]{delimit_m()}} links records
+that lie close enough to belong to one connected range, and "close
+enough" (the linking distance L) is taken from the records themselves.
+If a region had been recorded less intensively, or the records thinned
+differently, would L, and therefore the calibration area, change much?
+\code{linking_stability()} recomputes L under such changes and reports how
+far it moves, so you know whether the calibration area is a property of
+the species' range or of how it happened to be recorded.
+}
+\details{
 The linking distance L of \code{\link[=delimit_m]{delimit_m()}} is derived from the records, so
 it depends on how they were recorded and prepared. \code{linking_stability()}
 recomputes L
-}
-\details{
 \itemize{
 \item at every combination of thinning grain (\code{thin_km}) and search range
 (\code{link_search}), and

@@ -2,6 +2,15 @@
 
 #' Resolve collector names into clusters of strings, with qualification levels
 #'
+#' **In plain words.** The same collector appears in the records as
+#' "Smith, J.", "J. Smith", "John Smith" and "SMITH J", and several people
+#' may share a surname. Before records can be grouped by the person who
+#' made them (e.g. to weight a background by observer), these strings must
+#' be resolved. `resolve_collectors()` cleans and groups the strings that
+#' surely belong together, flags those that could belong to several people,
+#' and grades how well each name identifies a person; it does not claim to
+#' know who the people are, which needs biographical sources.
+#'
 #' Weighting a background by observer (the PW-OOA of Balej et al. 2025, in
 #' [sample_background()] with `target_observer`) needs to know which records
 #' were made by the same person, and collector names are the obstacle (Kass
@@ -361,6 +370,14 @@ print.collector_resolution <- function(x, ...) {
 
 #' How much does the observer-weighted background depend on who the
 #' collectors are?
+#'
+#' **In plain words.** A background weighted by observer depends on which
+#' records were made by the same person, and names cannot always tell
+#' ("Smith" may be two people). Rather than trusting one guess,
+#' `collector_sensitivity()` repeats the construction of the background
+#' under many plausible ways of assigning the uncertain names to people,
+#' and maps where the background changes: where it does, the model built
+#' on it depends on a guess about the collectors.
 #'
 #' The presence-weighted observer-oriented background (PW-OOA, Balej et al.
 #' 2025; [sample_background()] with `target_observer`) weights the recording

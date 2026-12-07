@@ -2,6 +2,14 @@
 
 #' Which source of uncertainty dominates a set of projections, and where?
 #'
+#' **In plain words.** You projected your species to 2070 with three
+#' climate models, two emission scenarios and four algorithms, and the 24
+#' maps disagree. Is it mostly the climate models, the scenarios or the
+#' algorithms? The answer says where effort pays: more climate models, or
+#' a better-chosen algorithm. `partition_uncertainty()` splits the
+#' disagreement in every cell among these choices and maps which one
+#' dominates where.
+#'
 #' A realistic set of projections varies at the same time in climate model
 #' (GCM), emission scenario, modelling algorithm and cross-validation run
 #' (or any other factors). `partition_uncertainty()` splits, in every cell,

@@ -521,6 +521,14 @@ write_m_area <- function(x, dir, prefix = "M", raster = NULL, land = NULL) {
 
 #' How evenly does M offer the conditions the species occupies?
 #'
+#' **In plain words.** If the calibration area is mostly lowland with a
+#' few mountains, a species of any preference will have most records in
+#' lowland conditions, simply because there is most lowland to find them
+#' in. The model may then mistake abundance of a climate for preference.
+#' `m_availability()` shows, for each predictor, how evenly the calibration
+#' area offers the range of conditions where the records lie, so that you
+#' can see which parts of the response rest on few cells.
+#'
 #' Presence records come from the conditions that M offers, and M rarely
 #' offers them evenly: a climate common in M will be sampled often whatever
 #' the species prefers, and one that M offers in a few cells will be

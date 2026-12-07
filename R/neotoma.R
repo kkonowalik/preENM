@@ -278,6 +278,13 @@ calibrate_radiocarbon <- function(c14, err, curve = NULL) {
 
 #' Probability of each climate slice from the age of a record
 #'
+#' **In plain words.** A fossil dated to "about 6,000 years ago" may in
+#' truth be from 5,700 or 6,300 years ago, and the past climate changed in
+#' between. To compare it with the climate of the right time, it is fairer
+#' to let it count partly for each plausible century, in proportion to how
+#' likely its age falls there. `age_slice_weights()` computes these shares
+#' from the age and its error (calibrating radiocarbon ages first).
+#'
 #' A dated record is rarely certain to belong to one climate time slice:
 #' its age has an error, and a radiocarbon age becomes an irregular
 #' calendar-age distribution after calibration. `age_slice_weights()` gives,

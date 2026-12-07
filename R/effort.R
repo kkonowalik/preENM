@@ -745,6 +745,15 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
 
 #' Map of biogeographical ignorance from occurrence records
 #'
+#' **In plain words.** Where many naturalists have recorded many species,
+#' the lack of a record of your species probably means it is absent; where
+#' hardly anyone has looked, it means nothing. `record_ignorance()` turns
+#' the records of a reference group (e.g. all vascular plants of a GBIF
+#' download) into a map of how little is known in each cell: how complete
+#' the inventory is, how old the records are, and how reliable their
+#' identifications. Use it to read a prediction with caution where
+#' ignorance is high, or to decide where surveys would add most.
+#'
 #' Builds a map of biogeographical ignorance from the records themselves
 #' (e.g. a GBIF download of the reference group), following the components
 #' of Tessarolo et al. (2021). Each record gets a quality from the
@@ -1179,6 +1188,15 @@ record_ignorance <- function(records, template, species = NULL,
 }
 
 #' Recording effort as a covariate, to fit and then hold constant
+#'
+#' **In plain words.** Records pile up near roads, towns and research
+#' stations, and a model fitted to them learns partly where people go.
+#' Instead of throwing records away, you can tell the model how much
+#' recording effort each place received: it then attributes the clustering
+#' of records to effort, and the map you draw with effort set equal
+#' everywhere shows where the species is rather than where people looked.
+#' `effort_layers()` prepares the effort layer for fitting and the constant
+#' layer for predicting; the model is fitted in your software.
 #'
 #' Model-based control of observer bias (Warton et al. 2013): recording
 #' effort enters the model as a further predictor, so that the model

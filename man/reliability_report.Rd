@@ -81,6 +81,19 @@ and 90th percentiles), \code{dominant} (share of cells each component
 dominates) and \code{settings}.
 }
 \description{
+\strong{In plain words.} A suitability map can be uncertain for different
+reasons in different places: here the records were badly georeferenced,
+there the algorithms disagree, elsewhere the conditions are new, the
+area was barely surveyed, or the climate models diverge. Knowing which
+reason applies where tells you what would help (better coordinates,
+more surveys, another climate model). \code{reliability_report()} puts the
+uncertainty layers you have computed side by side on one grid, says how
+far they tell the same story (their correlations), and maps which source
+dominates in each cell. A single combined index is offered only on
+request, because collapsing different reasons into one number hides
+which one matters.
+}
+\details{
 preENM measures the uncertainty of a prediction from several sources,
 each in its own function: the georeferencing error of the records
 (\code{\link[=coordinate_spread]{coordinate_spread()}}), the disagreement between algorithms
@@ -91,10 +104,7 @@ the variance between projections of different scenarios or models
 sources jointly, and asks for maps of aggregated model confidence (Kass
 et al. 2025). \code{reliability_report()} brings the results you have onto
 one grid and reports them \strong{side by side}, each on its own scale; a
-combined index is offered only second, on request.
-}
-\details{
-\tabular{lll}{
+combined index is offered only second, on request.\tabular{lll}{
    Component \tab From \tab Layer (larger = less reliable) \cr
    \code{coordinates} \tab \code{\link[=coordinate_spread]{coordinate_spread()}} \tab SD of the predictions of models fitted to jittered records \cr
    \code{models} \tab \code{\link[=ensemble_models]{ensemble_models()}} \tab SD of the predictions of the algorithms \cr

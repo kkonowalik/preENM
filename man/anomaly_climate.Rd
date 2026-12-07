@@ -29,6 +29,14 @@ precipitation variables). Tip: \code{grep("^bio1[2-9]$", names(x), value = TRUE)
 An object like \code{current} with past values.
 }
 \description{
+\strong{In plain words.} Climate models simulate past (or future) climate at
+a coarse resolution and with biases: a model may be 2 degrees too warm
+everywhere. What it gets more reliably is the change between periods.
+\code{anomaly_climate()} takes that change from the climate model and adds it
+to a detailed present-day climate map (e.g. CHELSA or WorldClim), giving
+a detailed map of the past (or future) without the model's own bias.
+}
+\details{
 The "delta" or anomaly method: the change simulated by a (coarse) climate
 model between a past period and its own present is added to a
 high-resolution present-day climatology (e.g. CHELSA or WorldClim). This
@@ -36,8 +44,7 @@ removes much of the climate model's bias. Temperature-like variables use
 the difference (\code{current + past - present}); precipitation amounts use the
 ratio (\code{current * (past + 1) / (present + 1)}, the +1 avoids division by
 zero in dry cells), limited to \code{ratio_limits} to avoid extreme values.
-}
-\details{
+
 Works on matrices or data.frames of values at points (fast; no maps
 needed) and on \link[terra:SpatRaster-class]{terra::SpatRaster}s with layers of the same names.
 }

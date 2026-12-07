@@ -2,6 +2,18 @@
 
 #' Sources of uncertainty of a prediction, side by side
 #'
+#' **In plain words.** A suitability map can be uncertain for different
+#' reasons in different places: here the records were badly georeferenced,
+#' there the algorithms disagree, elsewhere the conditions are new, the
+#' area was barely surveyed, or the climate models diverge. Knowing which
+#' reason applies where tells you what would help (better coordinates,
+#' more surveys, another climate model). `reliability_report()` puts the
+#' uncertainty layers you have computed side by side on one grid, says how
+#' far they tell the same story (their correlations), and maps which source
+#' dominates in each cell. A single combined index is offered only on
+#' request, because collapsing different reasons into one number hides
+#' which one matters.
+#'
 #' preENM measures the uncertainty of a prediction from several sources,
 #' each in its own function: the georeferencing error of the records
 #' ([coordinate_spread()]), the disagreement between algorithms

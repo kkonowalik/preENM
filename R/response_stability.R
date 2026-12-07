@@ -3,6 +3,15 @@
 #' Do the response curves of models fitted to different groups agree where
 #' the groups share data?
 #'
+#' **In plain words.** You fitted the same model to two regions (or two
+#' periods, or the folds of a cross-validation) and plotted the response
+#' curves. They differ: does the species respond differently, or did one
+#' model simply extrapolate over temperatures that its region does not
+#' have? `response_stability()` compares the curves only where both groups
+#' have data, so a real difference in response is told apart from a
+#' difference caused by one group never seeing part of the gradient, and it
+#' says how well each group's model predicts the other's records.
+#'
 #' preENM's extrapolation diagnostics ([extrapolation_risk()],
 #' [niche_truncation()]) ask whether a projection presents unfamiliar
 #' predictor values; they cannot see a change in the species' response to

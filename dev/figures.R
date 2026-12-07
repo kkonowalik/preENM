@@ -268,16 +268,16 @@ sv232 <- suitability_velocity(c(cone232(60, 50),
 plot_suitability_velocity(sv232, file = out("suitability_velocity.png"),
                           height = 1150)
 
-# 11 Niche contiguity with the available climate, and a warmer projection
+# 11 Niche contiguity with the available climate, and a projected climate
 sim11 <- simulate_enm_data(seed = 1)
-warm11 <- sim11$env
-warm11[[1]] <- warm11[[1]] + 0.3
+future11 <- sim11$env
+future11[[1]] <- future11[[1]] + 0.3
 nc11 <- niche_contiguity(sim11$presence, sim11$env,
-                         projections = list(warm = warm11), grid = 50)
+                         projections = list(future = future11), grid = 50)
 plot_niche_contiguity(nc11, file = out("niche_contiguity.png"))
 
-# 28 Benchmark of diagnostics: the true error, a diagnostic with a weak
-# signal, and noise
+# 28 Benchmark of diagnostics: an ideal diagnostic (the true error), one
+# with a weak signal, and noise
 units28 <- lapply(1:8, function(s) {
   sim <- simulate_enm_data(seed = s)
   pred <- sim$models[["GLM"]]
@@ -285,7 +285,7 @@ units28 <- lapply(1:8, function(s) {
   set.seed(100 + s)
   noise <- terra::init(err, fun = function(k) stats::runif(k))
   benchmark_unit(paste0("s", s), sim$truth, pred,
-                 diagnostics = list(oracle = err,
+                 diagnostics = list(ideal = err,
                                     weak = err + 0.3 * noise,
                                     noise = noise))
 })

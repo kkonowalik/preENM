@@ -121,7 +121,7 @@ run this function with M as large as the climate the species could
 have met (a continent or the globe): an end flagged there is contiguous
 with the available climate, and a projection beyond it (\code{risk_low},
 \code{risk_high}) is where a forecast is least certain. Chevalier et al.
-measured contiguity in a two-dimensional climatic space, as the share
+(2024) measured contiguity in a two-dimensional climatic space, as the share
 of the niche perimeter touching the limits of the available climate;
 this function works variable by variable, and \code{\link[=niche_contiguity]{niche_contiguity()}}
 does it in two dimensions.

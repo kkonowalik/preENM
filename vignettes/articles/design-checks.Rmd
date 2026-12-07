@@ -62,7 +62,7 @@ met (a continent or the globe): an end flagged there is contiguous with
 the available climate, and a projection beyond it (`risk_low`,
 `risk_high`) is where a forecast is least certain.
 
-`niche_contiguity()` measures it as Chevalier et al. did, in a
+`niche_contiguity()` measures it as Chevalier et al. (2024) did, in a
 two-dimensional climatic space (the first two principal components of the
 available climate, or two variables): the share of the limit of the niche
 (the kernel density region holding 99% of the records) that touches the
@@ -79,7 +79,7 @@ plot_niche_contiguity(nc)                # the space
 plot_niche_contiguity(nc, "variables")   # each variable against PC1
 ```
 
-![The niche limit in the space of the first two principal components, the part contiguous with the limit of the available climate, and the conditions that appear and disappear in a warmer projection](../reference/figures/niche_contiguity.png)
+![The niche limit in the space of the first two principal components, the part contiguous with the limit of the available climate, and the conditions that appear and disappear in a projected climate](../reference/figures/niche_contiguity.png)
 
 The variables view shows each variable against the first (or second)
 component, the available climate behind the records, and the records in

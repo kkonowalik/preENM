@@ -11,6 +11,9 @@ threshold_p10(pred_presence, p = 0.1)
 
 \item{p}{Proportion of presences allowed below the threshold (0.1 = 10\%).}
 }
+\value{
+The threshold: a single number on the scale of \code{pred_presence}.
+}
 \description{
 The "10th percentile training presence" threshold: the suitability value
 exceeded by 90\% of presence points. Usually computed on the calibration

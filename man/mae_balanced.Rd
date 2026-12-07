@@ -11,6 +11,10 @@ mae_balanced(obs, pred)
 
 \item{pred}{Numeric vector of predicted suitability.}
 }
+\value{
+A single number between 0 and 1 (lower is better), or \code{NA}
+without both presences and absences.
+}
 \description{
 The mean absolute error computed separately for presences and for
 absences/background points and then averaged:

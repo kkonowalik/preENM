@@ -102,6 +102,18 @@ period, \code{NA} outside the suitable cells of the source period;
 See \code{\link[=plot_biotic_velocity]{plot_biotic_velocity()}} and \code{\link[=write_biotic_velocity]{write_biotic_velocity()}}.
 }
 \description{
+\strong{In plain words.} A model predicts the range of a species today and
+in 2070; the 2070 map lies further north. How fast must the range move,
+and in which direction? \code{biotic_velocity()} answers in km per year: how
+far the centre of the range moves, and, since the two edges of a range
+often move differently (the northern edge may advance fast while the
+southern edge barely retreats), how fast each edge moves; with an
+elevation model, how fast the range climbs. With maps (\code{maps = TRUE})
+it also says, cell by cell, how far the nearest suitable cell of the
+other period lies. These are properties of the two maps, telling how
+fast the species would have to move to keep up, not how fast it can.
+}
+\details{
 Given prediction rasters for two or more periods and the times they
 represent, \code{biotic_velocity()} measures how fast, and in which
 direction, the predicted distribution moves between consecutive periods:
@@ -109,8 +121,7 @@ its centroid, its two margins and, with a digital elevation model, its
 elevation. No model is fitted: the input is the prediction rasters of
 any software, as in \code{\link[=range_metrics]{range_metrics()}}, which summarises the same rasters
 as areas and Red List metrics, period by period.
-}
-\details{
+
 \strong{What is measured} (per pair of consecutive periods, and from the
 first to the last when there are more than two):
 \itemize{

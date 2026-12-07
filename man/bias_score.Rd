@@ -11,6 +11,9 @@ bias_score(obs, pred)
 
 \item{pred}{Numeric vector of predicted suitability.}
 }
+\value{
+A single number between -1 and 1 (0 = no bias).
+}
 \description{
 Mean of \code{obs - pred}. Positive values mean the model under-predicts
 suitability on average and negative values mean it over-predicts. Values

@@ -1,3 +1,21 @@
+# preENM 2.78.3
+
+* Plainer help and manual: `benchmark_diagnostics()` and manual 28 now
+  start from the question a user has (does an extrapolation or uncertainty
+  warning mark where the map is wrong?) and a worked example with a virtual
+  species, explain error prediction, decision value, the retained fraction
+  and random exclusion in plain words, and call the reference diagnostic
+  of the examples and figure "ideal" (the true error) instead of "oracle".
+  `biotic_velocity()`, `suitability_velocity()`, `climate_velocity()` and
+  `niche_contiguity()` open with an "In plain words" paragraph.
+* `niche_contiguity()`: every citation of Chevalier et al. gives the year
+  (2024); the plot labels the conditions that appear and disappear "in the
+  projected climate" and names the projection in the subtitle, instead of
+  using the name of the projection in the legend; the printout names the
+  projected climate.
+* `mae_score()`, `mae_balanced()`, `bias_score()` and `threshold_p10()`
+  document their value.
+
 # preENM 2.78.2
 
 * `benchmark_diagnostics()` and the bundle's evaluation script compare

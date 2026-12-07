@@ -11,6 +11,9 @@ mae_score(obs, pred)
 
 \item{pred}{Numeric vector of predicted suitability.}
 }
+\value{
+A single number, 0 or more (lower is better).
+}
 \description{
 Mean absolute difference between the observations (0/1) and the predicted
 suitability. Lower is better.

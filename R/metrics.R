@@ -53,6 +53,7 @@ auc_score <- function(obs, pred) {
 #' measure the error of occurrence probabilities.
 #'
 #' @inheritParams auc_score
+#' @return A single number, 0 or more (lower is better).
 #' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
 #'   validation of presence-only species distribution models based on
 #'   distributional maps with varying coverage. *Scientific Reports* 11,
@@ -82,6 +83,8 @@ mae_score <- function(obs, pred) mean(abs(obs - pred), na.rm = TRUE)
 #' points.
 #'
 #' @inheritParams auc_score
+#' @return A single number between 0 and 1 (lower is better), or `NA`
+#'   without both presences and absences.
 #' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
 #'   validation of presence-only species distribution models based on
 #'   distributional maps with varying coverage. *Scientific Reports* 11,
@@ -110,6 +113,7 @@ mae_balanced <- function(obs, pred) {
 #' negative bias is expected and does not by itself mean over-prediction.
 #'
 #' @inheritParams auc_score
+#' @return A single number between -1 and 1 (0 = no bias).
 #' @references Konowalik, K., Nosol, A. (2021) Evaluation metrics and
 #'   validation of presence-only species distribution models based on
 #'   distributional maps with varying coverage. *Scientific Reports* 11,
@@ -606,6 +610,7 @@ plot_boyce <- function(x, base_size = 11, file = NULL, width = 2100,
 #'
 #' @param pred_presence Predicted values at presence points.
 #' @param p Proportion of presences allowed below the threshold (0.1 = 10%).
+#' @return The threshold: a single number on the scale of `pred_presence`.
 #' @references Pearson, R.G., Raxworthy, C.J., Nakamura, M., Peterson, A.T.
 #'   (2007) Predicting species distributions from small numbers of
 #'   occurrence records: a test case using cryptic geckos in Madagascar.

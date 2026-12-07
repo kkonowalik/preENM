@@ -45,7 +45,7 @@
 #'   sim <- simulate_enm_data(seed = s)
 #'   err <- abs(sim$models[["GLM"]] - sim$truth)
 #'   benchmark_unit(paste0("s", s), sim$truth, sim$models[["GLM"]],
-#'                  diagnostics = list(oracle = err))
+#'                  diagnostics = list(ideal = err))
 #' })
 #' b <- benchmark_diagnostics(units, split = NULL, n_boot = 100)
 #' d <- write_benchmark_bundle(b, file.path(tempdir(), "bundle"))

@@ -58,6 +58,17 @@ analogue), \code{pca} (the loadings and variance explained, with
 \code{\link[=write_climate_velocity]{write_climate_velocity()}}.
 }
 \description{
+\strong{In plain words.} If the climate warms, how far must a population
+move to keep the climate it lives in now? On a steep mountain slope the
+same temperature may be found a few hundred metres uphill (a slow
+velocity); on a plain it may lie hundreds of kilometres north (a fast
+one); on a summit it may vanish altogether (no analogue left). Climate
+velocity maps this for every cell, from the climate layers alone,
+without a species or a model: a measure of exposure to climate change
+that sets the scale against which species' range shifts
+(\code{\link[=biotic_velocity]{biotic_velocity()}}) can be read.
+}
+\details{
 A check of the climate layers, before or beside any model: for every
 cell, how far away the nearest cell lies whose climate in the other
 period matches, divided by the time between the periods. This is the
@@ -73,8 +84,7 @@ cell with a matching present climate. It is the distance from which
 organisms adapted to the future climate of the cell would have to
 come, which Hamann et al. use to prioritise assisted migration.
 }
-}
-\details{
+
 A cell with no match anywhere in the extent gets an infinite velocity:
 its climate has no analogue in the other period (a disappearing climate
 forward, a novel climate backward). A cell whose climate stays in the

@@ -3,12 +3,24 @@
 #' Is the niche cut by the climate available today? Niche contiguity in two
 #' dimensions
 #'
-#' [niche_truncation()] asks, variable by variable, whether records reach
-#' the limit of the calibration area. `niche_contiguity()` asks the
-#' question of Chevalier et al. (2024) in a two-dimensional climatic space:
-#' does the niche touch the limit of the climate that is available at all
-#' (in a continent, or the world), so that the fundamental niche may extend
-#' into conditions that do not exist today but may appear?
+#' **In plain words.** Suppose a plant is recorded up to the warmest places
+#' that exist on its continent today. Its warm limit may then be set by the
+#' climate available, not by the plant: it might tolerate warmer conditions
+#' if they existed. A model fitted to today's records cannot know, and its
+#' projections to a warmer future, where such conditions appear, may
+#' underestimate where the plant can live. Chevalier et al. (2024) call
+#' such a niche contiguous with the available climate, and found it in
+#' about half of 24,944 species. `niche_contiguity()` checks a species for
+#' it: it places the records and every climate available today in one
+#' two-dimensional climatic space, outlines the niche, and measures how
+#' much of its outline touches the edge of the available climate, and on
+#' which variables. With projected climates, it says whether that edge
+#' faces conditions that will appear (where a pre-adapted species might
+#' expand) or disappear.
+#'
+#' [niche_truncation()] asks the related question variable by variable,
+#' and for the calibration area of a model rather than all the climate
+#' available.
 #'
 #' **Method** (after Chevalier et al. 2024):
 #' 1. The available climate (`env`, sampled at `n` cells) and the records
@@ -17,7 +29,7 @@
 #'    two variables named in `vars`.
 #' 2. The space is cut into a `grid` x `grid` lattice; a cell is available
 #'    when at least one sampled cell of `env` falls in it (the grid approach
-#'    of Chevalier et al., who used 250 x 250 for the globe). Gaps of one
+#'    of Chevalier et al. 2024, who used 250 x 250 for the globe). Gaps of one
 #'    cell between sampled cells are closed (one dilation and one erosion),
 #'    and holes inside the available space are filled, so only its outer
 #'    limit counts; the printout warns when the closing adds more than 10%
@@ -42,9 +54,10 @@
 #'    and that faces disappearing ones; and the contiguity magnitude with
 #'    the projected climate as the available one (the niche held fixed). An
 #'    increase means that the available climate retreats from the niche, a
-#'    decrease that it opens beyond the current limit (Chevalier et al.).
+#'    decrease that it opens beyond the current limit (Chevalier et al.
+#'    2024).
 #'
-#' **Differences from Chevalier et al.** They used a multivariate plug-in
+#' **Differences from Chevalier et al. (2024).** They used a multivariate plug-in
 #' bandwidth for the kernel; this function uses the normal reference
 #' bandwidth on axes rescaled to 0-1 (as ecospat and [niche_overlap()]).
 #' They delimited the niche from range polygons; here it is from records,
@@ -71,7 +84,8 @@
 #'   have met, e.g. the continent or the globe ([terra::SpatRaster] or file
 #'   paths).
 #' @param projections Optional named list of rasters with the same layers
-#'   (other periods or scenarios).
+#'   (other periods or scenarios), e.g. `list(ssp585_2070 = env_2070)`; the
+#'   names label the results.
 #' @param vars Two layer names to use as the axes instead of principal
 #'   components.
 #' @param grid Number of cells per axis of the climatic space.
@@ -135,7 +149,7 @@ niche_contiguity <- function(points, env, projections = NULL, vars = NULL,
   R <- R[stats::complete.cases(R), , drop = FALSE]
   if (nrow(R) < 5) {
     stop("Fewer than 5 records have values in `env` (Chevalier et al. ",
-         "discarded such species).", call. = FALSE)
+         "2024 discarded such species).", call. = FALSE)
   }
   A <- with_seed(seed, sample_complete(r, n))
   if (!is.null(projections)) {
@@ -354,8 +368,10 @@ print.niche_contiguity <- function(x, digits = 2, ...) {
   if (!is.null(x$projections)) {
     for (k in seq_len(nrow(x$projections))) {
       z <- x$projections[k, ]
-      say(paste0(z$projection, ": ", pc(z$share_appearing), " of the space ",
-                 "is new and ", pc(z$share_disappearing), " disappears. ",
+      say(paste0("Projected climate '", z$projection, "': ",
+                 pc(z$share_appearing), " of the climatic space is new ",
+                 "(not available today) and ", pc(z$share_disappearing),
+                 " of today's disappears. ",
                  if (!is.na(z$contiguous_facing_appearing))
                    paste0(pc(z$contiguous_facing_appearing), " of the ",
                           "contiguous perimeter faces appearing conditions ",
@@ -452,11 +468,13 @@ plot_niche_contiguity <- function(x, type = c("space", "variables"),
       col <- paste0("available_", projection)
       if (!col %in% names(g)) stop("Unknown projection: ", projection,
                                    call. = FALSE)
-      app <- paste0("Appearing in ", projection)
-      dis <- paste0("Disappearing in ", projection)
+      app <- "Appearing in the projected climate"
+      dis <- "Disappearing in the projected climate"
       k[g[[col]] & !g$available] <- app
       k[!g[[col]] & g$available] <- dis
-      lev <- c(lev[1], dis, app, lev[2:3])
+      lev <- c("Available today and in the projected climate", dis, app,
+               lev[2:3])
+      k[!is.na(k) & k == "Available climate"] <- lev[1]
     }
     k[g$perimeter] <- lev[length(lev) - 1]
     k[g$contiguous] <- lev[length(lev)]
@@ -468,7 +486,7 @@ plot_niche_contiguity <- function(x, type = c("space", "variables"),
     keep <- cnt > 0
     g$k <- factor(k, lev[keep], lab[keep])
     pal <- stats::setNames(c("#d9d9d9", "#2171b5", "#cb181d"),
-                           c("Available climate", "Niche limit",
+                           c(lev[1], "Niche limit",
                              "Niche limit contiguous with the available limit"))
     if (!is.null(projection)) {
       pal <- c(pal, stats::setNames(c("#fdae6b", "#9e9ac8"), c(app, dis)))
@@ -484,7 +502,10 @@ plot_niche_contiguity <- function(x, type = c("space", "variables"),
                     title = "Niche and the available climate",
                     subtitle = paste0("Niche limit: kernel density region ",
                                       "with ", 100 * s$level, "% of the ",
-                                      s$n_records, " records (points)")) +
+                                      s$n_records, " records (points)",
+                                      if (!is.null(projection))
+                                        paste0("\nProjected climate: ",
+                                               projection))) +
       theme_enm(base_size, ink, muted) +
       ggplot2::theme(panel.grid.major = ggplot2::element_blank())
     return(p)

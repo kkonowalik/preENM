@@ -317,19 +317,54 @@ negative_control_truth <- function(truth, region) {
 
 #' Benchmark diagnostics against known truth
 #'
-#' preENM computes diagnostics whose interpretations are not validated: no
-#' combined data-quality and novelty surface ([reliability_report()]) has
-#' been shown to predict independent error better than its best component,
-#' and neither the area of applicability nor the local point density
-#' ([extrapolation_risk()]) has been validated for presence-background
-#' models. `benchmark_diagnostics()` is a harness that evaluates
-#' diagnostics against known truth. It does not generate species: the
-#' truth comes from you, from virtualspecies ([benchmark_truth()]), from
-#' [simulate_enm_data()] or from a published set of virtual species, packed
-#' with its realisations, predictions and diagnostics into
-#' [benchmark_unit()]s. It fits nothing: the predictions come from your
-#' models (for the truncation set, from your `fit` function; see
-#' [truncation_scenario_set()]).
+#' **In plain words.** You fit a model for a species and project it, say
+#' to 2070 or to another continent, and preENM tells you where not to trust
+#' the map: cells outside the area of applicability, or with high novelty
+#' ([extrapolation_risk()]), little recording effort, or a high combined
+#' uncertainty index ([reliability_report()]). But do such warnings really
+#' mark the cells where the map is wrong? With real data nobody can tell,
+#' because the true distribution is unknown. With a *virtual species* it is
+#' known: you create a species whose probability of occurrence in every
+#' cell is set by you (e.g. with the virtualspecies package), sample
+#' records from it as a survey would, fit your model to those records as
+#' you would to real ones, and compute the diagnostics. Because the truth is
+#' known, the error of the map is known in every cell, and one can ask:
+#' * **Error prediction.** Do the cells a diagnostic flags have larger
+#'   errors? Measured by the rank correlation between the diagnostic and the
+#'   local error (1 = it ranks the cells exactly by their error, 0 = no
+#'   better than chance).
+#' * **Decision value.** If you mask the cells the diagnostic distrusts,
+#'   is the rest of the map better? The *retained fraction* is the share of
+#'   the map you keep (e.g. 0.8 = the 80% of cells the diagnostic trusts
+#'   most). Masking always removes some error, so the comparison is with
+#'   *random exclusion*: masking the same share of the map at random,
+#'   which on average leaves the error unchanged. A diagnostic is useful
+#'   for decisions if it removes more error than that, at the same
+#'   retained fraction.
+#'
+#' Repeat this over many virtual species and landscapes (*scenarios*),
+#' and you learn whether a diagnostic works, and in which situations (within
+#' the sampled region, when transferring to new regions or periods such as
+#' climate-change projections, or for the response curves). This applies
+#' to any species distribution or ecological niche model, from any
+#' software. In the examples, an *ideal* diagnostic, equal to the true
+#' error (possible only with a virtual species), shows the best any
+#' diagnostic could do, and a *noise* diagnostic shows what no information
+#' looks like.
+#'
+#' **What preENM does and does not do.** preENM computes diagnostics whose
+#' interpretations are not validated: no combined data-quality and novelty
+#' surface ([reliability_report()]) has been shown to predict independent
+#' error better than its best component, and neither the area of
+#' applicability nor the local point density ([extrapolation_risk()]) has
+#' been validated for presence-background models.
+#' `benchmark_diagnostics()` is the harness for such tests. It does not
+#' generate species: the truth comes from you, from virtualspecies
+#' ([benchmark_truth()]), from [simulate_enm_data()] or from a published set
+#' of virtual species, packed with its realisations, predictions and
+#' diagnostics into [benchmark_unit()]s. It fits nothing: the predictions
+#' come from your models (for the truncation set, from your `fit` function;
+#' see [truncation_scenario_set()]).
 #'
 #' **Design properties, each closing a way the experiment can flatter
 #' itself:**
@@ -512,14 +547,15 @@ negative_control_truth <- function(truth, region) {
 #'   [plot_benchmark_diagnostics()], [write_benchmark_bundle()]
 #' @export
 #' @examples
-#' # 6 scenarios of simulated data: a diagnostic equal to the true error
-#' # against one that is noise
+#' # 6 simulated species with known truth; for each, the map of one model
+#' # and two diagnostics: an ideal one (the true error of the map, known
+#' # only for a virtual species) and one that is noise
 #' units <- lapply(1:6, function(s) {
 #'   sim <- simulate_enm_data(seed = s)
 #'   pred <- sim$models[["GLM"]]
 #'   err <- abs(pred - sim$truth)
 #'   benchmark_unit(paste0("s", s), truth = sim$truth, prediction = pred,
-#'                  diagnostics = list(oracle = err,
+#'                  diagnostics = list(ideal = err,
 #'                                     noise = terra::init(err, "cell") %% 13))
 #' })
 #' b <- benchmark_diagnostics(units, split = NULL, n_boot = 200)
@@ -1259,8 +1295,9 @@ print.benchmark_diagnostics <- function(x, digits = 2, ...) {
 
 #' Plot a benchmark of diagnostics
 #'
-#' `type = "decision"`: for each diagnostic, the error removed beyond random
-#' exclusion against the retained fraction (matched retention; 0 = random),
+#' `type = "decision"`: for each diagnostic, how much error is removed by
+#' masking the cells it distrusts, beyond masking the same share of the map
+#' at random (0 = no better than random), against the share of the map kept,
 #' mean over scenarios with intervals. `type = "error"`: the error
 #' prediction score of each diagnostic per use, with intervals.
 #' `type = "contrasts"`: the paired differences of the treatment contrasts.
@@ -1284,7 +1321,7 @@ print.benchmark_diagnostics <- function(x, digits = 2, ...) {
 #'   sim <- simulate_enm_data(seed = s)
 #'   err <- abs(sim$models[["GLM"]] - sim$truth)
 #'   benchmark_unit(paste0("s", s), sim$truth, sim$models[["GLM"]],
-#'                  diagnostics = list(oracle = err,
+#'                  diagnostics = list(ideal = err,
 #'                                     noise = terra::init(err, "cell") %% 13))
 #' })
 #' b <- benchmark_diagnostics(units, split = NULL, n_boot = 200)
@@ -1339,13 +1376,14 @@ plot_benchmark_diagnostics <- function(x, type = c("decision", "error",
       ggplot2::geom_point(size = 1.6) +
       ggplot2::scale_colour_manual(values = pal, name = NULL) +
       ggplot2::scale_fill_manual(values = pal, guide = "none") +
-      ggplot2::labs(x = "Retained fraction of the map",
-                    y = "Error removed beyond random exclusion",
-                    title = paste0("Decision value at matched retention (",
+      ggplot2::labs(x = "Share of the map kept (the cells each diagnostic trusts most)",
+                    y = "Error removed beyond masking at random",
+                    title = paste0("Decision value of each diagnostic (",
                                    use, ")"),
                     subtitle = paste0("Mean over ", ns, " scenarios; band: ",
-                                      100 * conf, "% interval; 0 = random ",
-                                      "exclusion of the same area")) +
+                                      100 * conf, "% interval\n0 = no better ",
+                                      "than masking the same share of the ",
+                                      "map at random")) +
       theme_enm(base_size, ink, muted))
   }
   if (type == "error") {

@@ -3,6 +3,17 @@
 #' Biotic velocity: how fast and in which direction a predicted distribution
 #' moves
 #'
+#' **In plain words.** A model predicts the range of a species today and
+#' in 2070; the 2070 map lies further north. How fast must the range move,
+#' and in which direction? `biotic_velocity()` answers in km per year: how
+#' far the centre of the range moves, and, since the two edges of a range
+#' often move differently (the northern edge may advance fast while the
+#' southern edge barely retreats), how fast each edge moves; with an
+#' elevation model, how fast the range climbs. With maps (`maps = TRUE`)
+#' it also says, cell by cell, how far the nearest suitable cell of the
+#' other period lies. These are properties of the two maps, telling how
+#' fast the species would have to move to keep up, not how fast it can.
+#'
 #' Given prediction rasters for two or more periods and the times they
 #' represent, `biotic_velocity()` measures how fast, and in which
 #' direction, the predicted distribution moves between consecutive periods:

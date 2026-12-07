@@ -57,7 +57,7 @@ retained fraction.
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -373,6 +373,18 @@ virtual landscape is not a requirement for field data, as the
 literature on minimum numbers of records shows. With fewer than 5
 evaluation scenarios the intervals over scenarios are unreliable
 (preENM default, not from the literature); the printout warns.</p>
+<p><strong>Context.</strong> Meynard et al. (2019) review what virtual species have taught
+about SDMs and recommend practices for simulations, and Lotterhos et al.
+(2022) the pitfalls of testing methods with simulated data. Generators
+exist (virtualspecies, NicheA: Qiao et al. 2016), as do a published fixed
+virtual-species set (Garzon-Lopez et al. 2016) and a real-data benchmark
+without known truth (MarineSPEED: Bosch et al. 2018), but no benchmark of
+diagnostics against known truth with fixed development and evaluation
+partitions, which is what the bundle provides. Discrimination accuracy was
+only weakly informative about the recovery of the true response (Warren et
+al. 2020), hence the separate response use; and minimum numbers of records
+found in an ideal virtual landscape were lower than in a real African one
+(van Proosdij et al. 2016), hence the caveat above.</p>
 <p>Local errors and diagnostics are compared to 10 significant digits, so
 that differences in the last bits cannot reorder cells.</p>
 <p><strong>Status.</strong> A preENM method: a harness, not a diagnostic. Vary the
@@ -405,6 +417,32 @@ structure, dispersal and population processes. <em>Ecography</em> 44,
 <p>Meyer, H., Pebesma, E. (2021) Predicting into unknown space? Estimating
 the area of applicability of spatial prediction models. <em>Methods in
 Ecology and Evolution</em> 12, 1620-1633. <a href="https://doi.org/10.1111/2041-210X.13650" class="external-link">doi:10.1111/2041-210X.13650</a></p>
+<p>Meynard, C.N., Leroy, B., Kaplan, D.M. (2019) Testing methods in species
+distribution modelling using virtual species: what have we learnt and
+what are we missing? <em>Ecography</em> 42, 2021-2036. <a href="https://doi.org/10.1111/ecog.04385" class="external-link">doi:10.1111/ecog.04385</a></p>
+<p>Lotterhos, K.E., Fitzpatrick, M.C., Blackmon, H. (2022) Simulation tests
+of methods in evolution, ecology, and systematics: pitfalls, progress,
+and principles. <em>Annual Review of Ecology, Evolution, and Systematics</em>
+53, 113-136. <a href="https://doi.org/10.1146/annurev-ecolsys-102320-093722" class="external-link">doi:10.1146/annurev-ecolsys-102320-093722</a></p>
+<p>Qiao, H., Peterson, A.T., Campbell, L.P., Soberon, J., Ji, L., Escobar,
+L.E. (2016) NicheA: creating virtual species and ecological niches in
+multivariate environmental scenarios. <em>Ecography</em> 39, 805-813.
+<a href="https://doi.org/10.1111/ecog.01961" class="external-link">doi:10.1111/ecog.01961</a></p>
+<p>Garzon-Lopez, C.X., Bastin, L., Foody, G.M., Rocchini, D. (2016) A
+virtual species set for robust and reproducible species distribution
+modelling tests. <em>Data in Brief</em> 7, 476-479.
+<a href="https://doi.org/10.1016/j.dib.2016.02.058" class="external-link">doi:10.1016/j.dib.2016.02.058</a></p>
+<p>Bosch, S., Tyberghein, L., Deneudt, K., Hernandez, F., De Clerck, O.
+(2018) In search of relevant predictors for marine species distribution
+modelling using the MarineSPEED benchmark dataset. <em>Diversity and
+Distributions</em> 24, 144-157. <a href="https://doi.org/10.1111/ddi.12668" class="external-link">doi:10.1111/ddi.12668</a></p>
+<p>Warren, D.L., Matzke, N.J., Iglesias, T.L. (2020) Evaluating presence-
+only species distribution models with discrimination accuracy is
+uninformative for many applications. <em>Journal of Biogeography</em> 47,
+167-180. <a href="https://doi.org/10.1111/jbi.13705" class="external-link">doi:10.1111/jbi.13705</a></p>
+<p>van Proosdij, A.S.J., Sosef, M.S.M., Wieringa, J.J., Raes, N. (2016)
+Minimum required number of specimen records to develop accurate species
+distribution models. <em>Ecography</em> 39, 542-552. <a href="https://doi.org/10.1111/ecog.01509" class="external-link">doi:10.1111/ecog.01509</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

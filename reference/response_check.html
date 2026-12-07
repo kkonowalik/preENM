@@ -27,7 +27,7 @@ curve so that implausible ones can be found before the model is used."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -229,7 +229,15 @@ range over the outermost <code>edge</code> share of the range). Beyond such an
 edge the prediction depends on how the algorithm extrapolates
 (clamping, a straight continuation or a drop); this is where
 <code><a href="extrapolation_risk.html">extrapolation_risk()</a></code> and <code><a href="environment_shift.html">environment_shift()</a></code> matter most.</p></li>
-</ul><p><strong>Records.</strong> With <code>occurrences</code> (predictor values at the presences), the
+</ul><p>Inspecting the curves also decides how to extrapolate: Guevara et al.
+(2018) selected predictors on biological grounds, which gave more
+realistic response curves and more plausible elevational limits of a
+montane shrew at present and in the Last Glacial Maximum, and chose the
+extrapolation into non-analogue conditions by inspecting the curves;
+Pinilla-Buitrago et al. (2026) choose clamping separately for each
+variable and tail. <code><a href="extrapolation_risk.html">extrapolation_risk()</a></code> with <code>detail = TRUE</code> maps where
+each tail is exceeded.</p>
+<p><strong>Records.</strong> With <code>occurrences</code> (predictor values at the presences), the
 density of the records along each gradient is compared with the curve
 (<code>agreement</code>, the Spearman correlation between the curve and the
 density). With <code>background</code> too, the ratio of presence to background
@@ -307,6 +315,14 @@ pseudo-absences in the ecological space improves the biological
 relevance of response curves in species distribution models.
 <em>Ecological Modelling</em> 498, 110865.
 <a href="https://doi.org/10.1016/j.ecolmodel.2024.110865" class="external-link">doi:10.1016/j.ecolmodel.2024.110865</a></p>
+<p>Guevara, L., Gerstner, B.E., Kass, J.M., Anderson, R.P. (2018) Toward
+ecologically realistic predictions of species distributions: a cross-
+time example from tropical montane cloud forests. <em>Global Change
+Biology</em> 24, 1511-1522. <a href="https://doi.org/10.1111/gcb.13992" class="external-link">doi:10.1111/gcb.13992</a></p>
+<p>Pinilla-Buitrago, G., Kass, J.M., Anderson, R.P. (2026) Extrapolation
+strategy matters when transferring ecological niche models: new
+visualization tools for informed decisions. <em>Ecography</em> 2026, e08590.
+<a href="https://doi.org/10.1002/ecog.08590" class="external-link">doi:10.1002/ecog.08590</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

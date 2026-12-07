@@ -187,6 +187,11 @@ question of fitness for purpose (Guillera-Arroita et al. 2015). EOO is
 none of the three: it describes the spatial envelope of the range, not
 an occupied area.
 
+An estimate of the occupied area for the IUCN can be built as the area
+of habitat times the prevalence, the share of habitat sites the species
+occupies, estimated from presence-absence or occupancy data, or with
+care from primary biodiversity records (Anderson 2023).
+
 **Threshold sensitivity.** AOO and EOO under different binarisation
 rules can cross Red List thresholds, so the category a map supports may
 depend on the rule rather than on the species. The printout reports the
@@ -295,6 +300,11 @@ probability of occurrence in presence-only species distribution models:
 implications for global change projections. *Methods in Ecology and
 Evolution* 16, 854-865.
 [doi:10.1111/2041-210X.70003](https://doi.org/10.1111/2041-210X.70003)
+
+Anderson, R.P. (2023) Integrating habitat-masked range maps with
+quantifications of prevalence to estimate area of occupancy in IUCN
+assessments. *Conservation Biology* 37, e14019.
+[doi:10.1111/cobi.14019](https://doi.org/10.1111/cobi.14019)
 
 ## See also
 

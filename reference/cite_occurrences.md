@@ -39,12 +39,23 @@ A data.frame of class `occurrence_citations`: `datasetKey`, `records`,
 and with `fetch` `title`, `doi` and `citation`; ordered by the number of
 records.
 
+## Details
+
+occCite (Owens et al. 2021) queries GBIF and BIEN and builds the
+citation list of the providers of a download; `cite_occurrences()` does
+it after filtering, for the records actually used.
+
 ## References
 
 Feng, X., Park, D.S., Walker, C., Peterson, A.T., Merow, C., Papes, M.
 (2019) A checklist for maximizing reproducibility of ecological niche
 models. *Nature Ecology & Evolution* 3, 1382-1395.
 [doi:10.1038/s41559-019-0972-5](https://doi.org/10.1038/s41559-019-0972-5)
+
+Owens, H.L., Merow, C., Maitner, B.S., Kass, J.M., Barve, V., Guralnick,
+R.P. (2021) occCite: tools for querying and managing large biodiversity
+occurrence datasets. *Ecography* 44, 1228-1235.
+[doi:10.1111/ecog.05618](https://doi.org/10.1111/ecog.05618)
 
 ## See also
 

@@ -27,7 +27,7 @@ left empty for you to fill, or supplied through fields."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,7 +204,14 @@ compare them with the template of the journal you submit to.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Every argument is optional: pass what your workflow used.</p>
+    <p>ODMAP integrates the range model metadata standards (RMMS) of Merow et al.
+(2019), a metadata dictionary that makes models citable and reproducible.
+To judge whether a study meets the standards of a biodiversity assessment,
+score it against the gold, silver and bronze standards of Araujo et al.
+(2019) for the response variable, the predictors, model building and model
+evaluation; the manual (section 30) shows which preENM functions address
+each.</p>
+<p>Every argument is optional: pass what your workflow used.</p>
 <p><strong>Limits.</strong> The table is filled only from the objects given: elements
 preENM cannot know, such as the algorithm and its settings, are left for
 you, and an automatic entry is only as accurate as the object it comes
@@ -214,6 +221,14 @@ from.</p>
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Zurell, D. et al. (2020) A standard protocol for reporting
 species distribution models. <em>Ecography</em> 43, 1261-1277.</p>
+<p>Merow, C., Maitner, B.S., Owens, H.L., Kass, J.M., Enquist, B.J., Jetz,
+W., Guralnick, R. (2019) Species' range model metadata standards: RMMS.
+<em>Global Ecology and Biogeography</em> 28, 1912-1924. <a href="https://doi.org/10.1111/geb.12993" class="external-link">doi:10.1111/geb.12993</a></p>
+<p>Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M., Dormann,
+C.F., Early, R., Garcia, R.A., Guisan, A., Maiorano, L., Naimi, B.,
+O'Hara, R.B., Zimmermann, N.E., Rahbek, C. (2019) Standards for
+distribution models in biodiversity assessments. <em>Science Advances</em> 5,
+eaat4858. <a href="https://doi.org/10.1126/sciadv.aat4858" class="external-link">doi:10.1126/sciadv.aat4858</a></p>
     </div>
 
     <div class="section level2">
@@ -239,7 +254,7 @@ species distribution models. <em>Ecography</em> 43, 1261-1277.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                                                              a simulated species</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13                                                                                                                             Accessible area (M) of the species.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23                                                                                                                    R version 4.6.2 (2026-10-29); preENM 2.79.1.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23                                                                                                                    R version 4.6.2 (2026-10-29); preENM 2.79.2.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31                                                                                                                        150 presence records used for modelling.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 32 Accessible area (M) delimited with preENM::delimit_m, method delaunay, linking distance 120 km; records thinned to 5 km for the delimitation; area 390,427 km2.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 36                                                                                              500 background points (preENM::sample_background, method uniform).</span>

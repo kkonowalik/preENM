@@ -6,7 +6,11 @@ species distribution modelling (ENM/SDM). It covers every step before
 and after fitting, but never fits a model itself: it takes records,
 rasters and predictions from any software (biomod2, ENMeval, Maxent,
 tidymodels or your own code), so the same checks apply whatever
-algorithm you use.
+algorithm you use. In the workflow of Kass et al. (2025, *Ecography*
+e07346), who catalogue the R software for species distribution modelling
+in sdmverse and show how packages can be combined, preENM covers the
+steps around fitting and is used together with the package that fits the
+models.
 
 - **Before fitting:** clean and match the records, delimit the
   calibration area, compute and compare predictors (climate, terrain,
@@ -119,6 +123,7 @@ be used on its own.
 | Uncertainty | [28](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth) | **Benchmarking the diagnostics against known truth**: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, truncation scenario set, reusable bundle | [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md), [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md), [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md), [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md), [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md), [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md) and plot |
 | Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md), [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md), [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) |
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) |
+| Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md) |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.

@@ -49,8 +49,12 @@ Weighting a background by observer (the PW-OOA of Balej et al. 2025, in
 with `target_observer`) needs to know which records were made by the
 same person, and collector names are the obstacle (Kass et al. 2025).
 Parsing name strings is automatable, establishing who the people are
-needs biographical context (Groom et al. 2022). `resolve_collectors()`
-does the first part only and says how far it got:
+needs biographical context (Groom et al. 2022). Establishing who the
+people are is done by linking collectors to persistent identifiers (e.g.
+Wikidata or ORCID), as the European botanical collections began to do
+(Guentsch et al. 2021); give such resolved names in `known`.
+
+`resolve_collectors()` does the first part only and says how far it got:
 
 1.  **Agents.** A `recordedBy` value can list several people (GBIF
     separates them with `|`; labels use `&`, `;`, "and", "et", "y",
@@ -133,6 +137,12 @@ Schmidt, R.J., Saban, K.E., Struwe, L., Davis, C.C. (2025) The collector
 practices that shape spatial, temporal, and taxonomic bias in herbaria.
 *New Phytologist* 251, 830-841.
 [doi:10.1111/nph.70297](https://doi.org/10.1111/nph.70297)
+
+Guentsch, A., Groom, Q., Ernst, M., Holetschek, J., Plank, A., Roepert,
+D., Fichtmueller, D., Shorthouse, D.P., et al. (2021) A botanical
+demonstration of the potential of linking data using unique identifiers
+for people. *PLoS ONE* 16, e0261130.
+[doi:10.1371/journal.pone.0261130](https://doi.org/10.1371/journal.pone.0261130)
 
 ## See also
 

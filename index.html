@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,7 @@
 </div>
 <!-- badges: start -->
 
-<p><strong><code>preENM</code></strong> is a toolkit for data preparation, quality assessment, sensitivity analysis and evaluation throughout ecological niche and species distribution modelling (ENM/SDM). It covers every step before and after fitting, but never fits a model itself: it takes records, rasters and predictions from any software (biomod2, ENMeval, Maxent, tidymodels or your own code), so the same checks apply whatever algorithm you use.</p>
+<p><strong><code>preENM</code></strong> is a toolkit for data preparation, quality assessment, sensitivity analysis and evaluation throughout ecological niche and species distribution modelling (ENM/SDM). It covers every step before and after fitting, but never fits a model itself: it takes records, rasters and predictions from any software (biomod2, ENMeval, Maxent, tidymodels or your own code), so the same checks apply whatever algorithm you use. In the workflow of Kass et al. (2025, <em>Ecography</em> e07346), who catalogue the R software for species distribution modelling in sdmverse and show how packages can be combined, preENM covers the steps around fitting and is used together with the package that fits the models.</p>
 <ul>
 <li>
 <strong>Before fitting:</strong> clean and match the records, delimit the calibration area, compute and compare predictors (climate, terrain, soil), correct sampling bias, and check the design: niche truncation, collinearity, grain, extrapolation.</li>
@@ -581,6 +581,14 @@
 <td>
 <strong>Reporting</strong> (ODMAP protocol filled from the workflow)</td>
 <td><code><a href="reference/odmap_table.html">odmap_table()</a></code></td>
+</tr>
+<tr>
+<td>Reporting</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments">30.1</a></td>
+<td>
+<strong>Scoring a study against the standards</strong> for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect</td>
+<td>
+<code><a href="reference/odmap_table.html">odmap_table()</a></code> and the functions listed there</td>
 </tr>
 <tr>
 <td>With biomod2</td>

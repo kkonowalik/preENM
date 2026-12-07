@@ -139,6 +139,11 @@ predictor is the range between the `support_q` quantiles.
   the other groups), the AUC of each transfer, beside the divergence of
   the pair: do the groups whose responses diverge transfer poorly?
 
+Transfer between groups is the test of transferability of Wenger & Olden
+(2012) and Randin et al. (2006); poor transfer together with different
+curves is evidence to investigate, not proof that the response itself
+differs.
+
 Predictors are ranked by their largest divergence within shared support
 over the pairs: the actionable output is which variable is unstable.
 Grades: stable below 0.05, moderate below 0.15, strong above (preENM
@@ -209,6 +214,16 @@ Wesselkamp, M., Roberts, D.R., Dormann, C.F. (2024) Identifying
 potential provenances for climate-change adaptation using spatially
 variable coefficient models. *BMC Ecology and Evolution* 24, 70.
 [doi:10.1186/s12862-024-02260-z](https://doi.org/10.1186/s12862-024-02260-z)
+
+Wenger, S.J., Olden, J.D. (2012) Assessing transferability of ecological
+models: an underappreciated aspect of statistical validation. *Methods
+in Ecology and Evolution* 3, 260-267.
+[doi:10.1111/j.2041-210X.2011.00170.x](https://doi.org/10.1111/j.2041-210X.2011.00170.x)
+
+Randin, C.F., Dirnboeck, T., Dullinger, S., Zimmermann, N.E., Zappa, M.,
+Guisan, A. (2006) Are niche-based species distribution models
+transferable in space? *Journal of Biogeography* 33, 1689-1703.
+[doi:10.1111/j.1365-2699.2006.01466.x](https://doi.org/10.1111/j.1365-2699.2006.01466.x)
 
 ## See also
 

@@ -15,7 +15,7 @@ software as a long table and reports, for every variable:"><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,8 +123,12 @@ algorithms, or <code>NULL</code>), <code>groups</code> (top variable per group, 
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-
-<ul><li><p>its mean share of importance (importance normalised to sum to 1 in
+    <p>Even a stable importance need not be right: in simulations, models failed
+to tell an influential variable from an uninfluential one with fewer than
+8-64 training occurrences, prevalence above 0.5, a small extent, coarse
+environmental data or predictors correlated at |r| &gt; 0.7 (Smith &amp; Santos
+2020). Stability across runs is necessary for interpretation, not
+sufficient.</p><ul><li><p>its mean share of importance (importance normalised to sum to 1 in
 each run, so that measures on different scales can be combined);</p></li>
 <li><p>its mean rank and the standard deviation of its rank over runs;</p></li>
 <li><p>the share of runs in which it is the most important variable;</p></li>
@@ -149,6 +153,9 @@ from the literature. <strong>What to vary.</strong> Algorithms, runs and groups.
     <p>Kendall, M.G., Babington Smith, B. (1939) The problem of m
 rankings. <em>The Annals of Mathematical Statistics</em> 10, 275-287.
 <a href="https://doi.org/10.1214/aoms/1177732186" class="external-link">doi:10.1214/aoms/1177732186</a></p>
+<p>Smith, A.B., Santos, M.J. (2020) Testing the ability of species
+distribution models to infer variable importance. <em>Ecography</em> 43,
+1801-1813. <a href="https://doi.org/10.1111/ecog.05317" class="external-link">doi:10.1111/ecog.05317</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

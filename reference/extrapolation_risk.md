@@ -156,6 +156,19 @@ variable, `<variable>_low` and `<variable>_high` (1 where the cell is
 beyond that end), so that each cell shows which variables are out of
 range and towards which end.
 
+This per-variable, per-end view is what is needed to decide, in your
+modelling software, how the model extrapolates at each tail of each
+variable: Pinilla-Buitrago et al. (2026) choose clamping or
+unconstrained extrapolation separately for each variable and tail, from
+the marginal response curves and the density of non-analogue cells, and
+in a Last Glacial Maximum hindcast for a Mexican mouse this custom
+clamping avoided unrealistically high suitability in non-analogue
+environments. Combinations of predictors that are new although each
+predictor is within its range (`nt2`) are easily overlooked when model
+behaviour is inspected; Zurell et al. (2012) proposed visualisations for
+them and suggested they may explain why methods differ in
+transferability.
+
 **From the training data** (`training`: the predictor values at the
 points used to fit the model, with a presence column `obs`):
 
@@ -282,6 +295,16 @@ Chen, X., Zhu, X., Ouyang, G., Ma, L., Liu, W., Yuan, X., Wang, Q.
 diagnostics can miss failures in a grassland biomass map. *IEEE
 Transactions on Geoscience and Remote Sensing* 64, 4418217.
 [doi:10.1109/TGRS.2026.3738126](https://doi.org/10.1109/TGRS.2026.3738126)
+
+Pinilla-Buitrago, G., Kass, J.M., Anderson, R.P. (2026) Extrapolation
+strategy matters when transferring ecological niche models: new
+visualization tools for informed decisions. *Ecography* 2026, e08590.
+[doi:10.1002/ecog.08590](https://doi.org/10.1002/ecog.08590)
+
+Zurell, D., Elith, J., Schroeder, B. (2012) Predicting to new
+environments: tools for visualizing model behaviour and impacts on
+mapped distributions. *Diversity and Distributions* 18, 628-634.
+[doi:10.1111/j.1472-4642.2012.00887.x](https://doi.org/10.1111/j.1472-4642.2012.00887.x)
 
 ## See also
 

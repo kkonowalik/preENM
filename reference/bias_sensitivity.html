@@ -27,7 +27,7 @@ correction should be presented (Baker et al. 2024)."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -277,6 +277,10 @@ the records a filter keeps, or a thinning made elsewhere) can be added
 with <code>custom</code> and are compared in the same way. The control costs
 <code>n_null</code> evaluations of the record measures per distinct number of
 records kept (no model is fitted); <code>matched_control = FALSE</code> skips it.</p>
+<p>The control matters because sample size can outweigh spatial bias: in
+virtual species recorded with real-world sampling biases, sample size and
+the modelling method mattered more for predictive performance than the
+bias itself (Gaul et al. 2020).</p>
 <p><strong>Backgrounds</strong> (each strategy and size, drawn with
 <code><a href="sample_background.html">sample_background()</a></code>): <code>bg_coverage</code> (bins of M covered), <code>bg_shift</code>
 (1 - D against a uniform background of the same size: how far the
@@ -306,6 +310,10 @@ e4703. <a href="https://doi.org/10.1002/ecs2.4703" class="external-link">doi:10.
 <p>Lamboley, Q., Fourcade, Y. (2024) No optimal spatial filtering distance
 for mitigating sampling bias in ecological niche models. <em>Journal of
 Biogeography</em> 51, 1783-1794. <a href="https://doi.org/10.1111/jbi.14854" class="external-link">doi:10.1111/jbi.14854</a></p>
+<p>Gaul, W., Sadykova, D., White, H.J., Leon-Sanchez, L., Caplat, P.,
+Emmerson, M.C., Yearsley, J.M. (2020) Data quantity is more important
+than its spatial bias for predictive species distribution modelling.
+<em>PeerJ</em> 8, e10411. <a href="https://doi.org/10.7717/peerj.10411" class="external-link">doi:10.7717/peerj.10411</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

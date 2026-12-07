@@ -21,7 +21,7 @@ for both ends of its range:"><meta property="og:image" content="https://kkonowal
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -200,6 +200,13 @@ and marks as <code>risk_low</code> / <code>risk_high</code> the layers that are 
 end beyond which the projection has more than <code>min_share</code> of its cells.
 For those, consider a larger M (so that the limit is sampled), another
 variable, or clamping and a cautious reading of the projection.</p>
+<p>Clamping can be chosen per variable and tail (Pinilla-Buitrago et al.
+2026). Truncation is not the only cause of poor projections from part of a
+range: for seven European trees modelled from German records against
+European ones, the instability of the algorithms' response functions and
+indiscriminate variable selection mattered more for performance than the
+degree of truncation, and ensembles did not compensate (Hannemann et al.
+2016), so check the response curves too (<code><a href="response_check.html">response_check()</a></code>).</p>
 <p>The flags are a screening aid, not a test: a species may truly live up
 to the edge of M because M ends at a coast or a mountain crest. Records
 concentrated near an edge because of sampling bias inflate <code>edge_*</code>;
@@ -247,6 +254,14 @@ e02427.</p>
 reveal currently unavailable parts of species' ecological niches.
 <em>Nature Ecology &amp; Evolution</em> 8, 1298-1310.
 <a href="https://doi.org/10.1038/s41559-024-02426-4" class="external-link">doi:10.1038/s41559-024-02426-4</a></p>
+<p>Pinilla-Buitrago, G., Kass, J.M., Anderson, R.P. (2026) Extrapolation
+strategy matters when transferring ecological niche models: new
+visualization tools for informed decisions. <em>Ecography</em> 2026, e08590.
+<a href="https://doi.org/10.1002/ecog.08590" class="external-link">doi:10.1002/ecog.08590</a></p>
+<p>Hannemann, H., Willis, K.J., Macias-Fauria, M. (2016) The devil is in
+the detail: unstable response functions in species distribution models
+challenge bulk ensemble modelling. <em>Global Ecology and Biogeography</em> 25,
+26-35. <a href="https://doi.org/10.1111/geb.12381" class="external-link">doi:10.1111/geb.12381</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

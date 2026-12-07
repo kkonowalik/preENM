@@ -21,7 +21,7 @@ know who the people are, which needs biographical sources."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -131,7 +131,11 @@ by level and the unresolvable share of records) and <code>settings</code>.</p>
 were made by the same person, and collector names are the obstacle (Kass
 et al. 2025). Parsing name strings is automatable, establishing who the
 people are needs biographical context (Groom et al. 2022).
-<code>resolve_collectors()</code> does the first part only and says how far it got:</p><ol><li><p><strong>Agents.</strong> A <code>recordedBy</code> value can list several people (GBIF
+Establishing who the people are is done by linking collectors to
+persistent identifiers (e.g. Wikidata or ORCID), as the European botanical
+collections began to do (Guentsch et al. 2021); give such resolved names
+in <code>known</code>.</p>
+<p><code>resolve_collectors()</code> does the first part only and says how far it got:</p><ol><li><p><strong>Agents.</strong> A <code>recordedBy</code> value can list several people (GBIF
 separates them with <code>|</code>; labels use <code>&amp;</code>, <code>;</code>, "and", "et", "y",
 "with", or commas between full names). The first is the principal
 collector, the others associated collectors, as in Schmidt et al.
@@ -199,6 +203,10 @@ e08202. <a href="https://doi.org/10.1002/ecog.08202" class="external-link">doi:1
 <p>Schmidt, R.J., Saban, K.E., Struwe, L., Davis, C.C. (2025) The
 collector practices that shape spatial, temporal, and taxonomic bias in
 herbaria. <em>New Phytologist</em> 251, 830-841. <a href="https://doi.org/10.1111/nph.70297" class="external-link">doi:10.1111/nph.70297</a></p>
+<p>Guentsch, A., Groom, Q., Ernst, M., Holetschek, J., Plank, A., Roepert,
+D., Fichtmueller, D., Shorthouse, D.P., et al. (2021) A botanical
+demonstration of the potential of linking data using unique identifiers
+for people. <em>PLoS ONE</em> 16, e0261130. <a href="https://doi.org/10.1371/journal.pone.0261130" class="external-link">doi:10.1371/journal.pone.0261130</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

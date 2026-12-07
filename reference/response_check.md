@@ -151,6 +151,16 @@ of the bin means.
   [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md)
   matter most.
 
+Inspecting the curves also decides how to extrapolate: Guevara et al.
+(2018) selected predictors on biological grounds, which gave more
+realistic response curves and more plausible elevational limits of a
+montane shrew at present and in the Last Glacial Maximum, and chose the
+extrapolation into non-analogue conditions by inspecting the curves;
+Pinilla-Buitrago et al. (2026) choose clamping separately for each
+variable and tail.
+[`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
+with `detail = TRUE` maps where each tail is exceeded.
+
 **Records.** With `occurrences` (predictor values at the presences), the
 density of the records along each gradient is compared with the curve
 (`agreement`, the Spearman correlation between the curve and the
@@ -247,6 +257,17 @@ pseudo-absences in the ecological space improves the biological
 relevance of response curves in species distribution models. *Ecological
 Modelling* 498, 110865.
 [doi:10.1016/j.ecolmodel.2024.110865](https://doi.org/10.1016/j.ecolmodel.2024.110865)
+
+Guevara, L., Gerstner, B.E., Kass, J.M., Anderson, R.P. (2018) Toward
+ecologically realistic predictions of species distributions: a cross-
+time example from tropical montane cloud forests. *Global Change
+Biology* 24, 1511-1522.
+[doi:10.1111/gcb.13992](https://doi.org/10.1111/gcb.13992)
+
+Pinilla-Buitrago, G., Kass, J.M., Anderson, R.P. (2026) Extrapolation
+strategy matters when transferring ecological niche models: new
+visualization tools for informed decisions. *Ecography* 2026, e08590.
+[doi:10.1002/ecog.08590](https://doi.org/10.1002/ecog.08590)
 
 ## See also
 

@@ -15,7 +15,7 @@ Restrict the rasters to the accessible area (M) beforehand."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -295,7 +295,11 @@ in their simulations and spatial filtering with up to about 70
 presences; it puts background where presences are dense in both
 spaces, so read the models for overcompensation as with any bias
 correction.</p></li>
-<li><p><code>"thickening"</code>: background thickening of Vollering et al. (2019):
+</ul><p>Target-group correction is not neutral for every species: in 92
+Mediterranean mammals modelled as virtual species, bias correction
+improved accuracy overall but was detrimental for narrow-ranging species
+and replaced an underestimation with an overestimation where sampling was
+sparse (Ranc et al. 2017).</p><ul><li><p><code>"thickening"</code>: background thickening of Vollering et al. (2019):
 each cell is drawn with probability proportional to the number of
 presences within <code>thickening_km</code> of it, so the background is as
 clustered as the presences and no presence is discarded. By default
@@ -339,6 +343,10 @@ up the background betters bias in species distribution models.
 distribution models based on geographic and environmental
 characteristics. <em>Ecological Informatics</em> 81, 102604.
 <a href="https://doi.org/10.1016/j.ecoinf.2024.102604" class="external-link">doi:10.1016/j.ecoinf.2024.102604</a></p>
+<p>Ranc, N., Santini, L., Rondinini, C., Boitani, L., Poitevin, F.,
+Angerbjoern, A., Maiorano, L. (2017) Performance tradeoffs in target-
+group bias correction for species distribution models. <em>Ecography</em> 40,
+1076-1087. <a href="https://doi.org/10.1111/ecog.02414" class="external-link">doi:10.1111/ecog.02414</a></p>
     </div>
 
     <div class="section level2">

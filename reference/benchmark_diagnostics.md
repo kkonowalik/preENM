@@ -300,6 +300,20 @@ on minimum numbers of records shows. With fewer than 5 evaluation
 scenarios the intervals over scenarios are unreliable (preENM default,
 not from the literature); the printout warns.
 
+**Context.** Meynard et al. (2019) review what virtual species have
+taught about SDMs and recommend practices for simulations, and Lotterhos
+et al. (2022) the pitfalls of testing methods with simulated data.
+Generators exist (virtualspecies, NicheA: Qiao et al. 2016), as do a
+published fixed virtual-species set (Garzon-Lopez et al. 2016) and a
+real-data benchmark without known truth (MarineSPEED: Bosch et al.
+2018), but no benchmark of diagnostics against known truth with fixed
+development and evaluation partitions, which is what the bundle
+provides. Discrimination accuracy was only weakly informative about the
+recovery of the true response (Warren et al. 2020), hence the separate
+response use; and minimum numbers of records found in an ideal virtual
+landscape were lower than in a real African one (van Proosdij et al.
+2016), hence the caveat above.
+
 Local errors and diagnostics are compared to 10 significant digits, so
 that differences in the last bits cannot reorder cells.
 
@@ -340,6 +354,43 @@ Meyer, H., Pebesma, E. (2021) Predicting into unknown space? Estimating
 the area of applicability of spatial prediction models. *Methods in
 Ecology and Evolution* 12, 1620-1633.
 [doi:10.1111/2041-210X.13650](https://doi.org/10.1111/2041-210X.13650)
+
+Meynard, C.N., Leroy, B., Kaplan, D.M. (2019) Testing methods in species
+distribution modelling using virtual species: what have we learnt and
+what are we missing? *Ecography* 42, 2021-2036.
+[doi:10.1111/ecog.04385](https://doi.org/10.1111/ecog.04385)
+
+Lotterhos, K.E., Fitzpatrick, M.C., Blackmon, H. (2022) Simulation tests
+of methods in evolution, ecology, and systematics: pitfalls, progress,
+and principles. *Annual Review of Ecology, Evolution, and Systematics*
+53, 113-136.
+[doi:10.1146/annurev-ecolsys-102320-093722](https://doi.org/10.1146/annurev-ecolsys-102320-093722)
+
+Qiao, H., Peterson, A.T., Campbell, L.P., Soberon, J., Ji, L., Escobar,
+L.E. (2016) NicheA: creating virtual species and ecological niches in
+multivariate environmental scenarios. *Ecography* 39, 805-813.
+[doi:10.1111/ecog.01961](https://doi.org/10.1111/ecog.01961)
+
+Garzon-Lopez, C.X., Bastin, L., Foody, G.M., Rocchini, D. (2016) A
+virtual species set for robust and reproducible species distribution
+modelling tests. *Data in Brief* 7, 476-479.
+[doi:10.1016/j.dib.2016.02.058](https://doi.org/10.1016/j.dib.2016.02.058)
+
+Bosch, S., Tyberghein, L., Deneudt, K., Hernandez, F., De Clerck, O.
+(2018) In search of relevant predictors for marine species distribution
+modelling using the MarineSPEED benchmark dataset. *Diversity and
+Distributions* 24, 144-157.
+[doi:10.1111/ddi.12668](https://doi.org/10.1111/ddi.12668)
+
+Warren, D.L., Matzke, N.J., Iglesias, T.L. (2020) Evaluating presence-
+only species distribution models with discrimination accuracy is
+uninformative for many applications. *Journal of Biogeography* 47,
+167-180. [doi:10.1111/jbi.13705](https://doi.org/10.1111/jbi.13705)
+
+van Proosdij, A.S.J., Sosef, M.S.M., Wieringa, J.J., Raes, N. (2016)
+Minimum required number of specimen records to develop accurate species
+distribution models. *Ecography* 39, 542-552.
+[doi:10.1111/ecog.01509](https://doi.org/10.1111/ecog.01509)
 
 ## See also
 

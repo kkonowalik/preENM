@@ -47,6 +47,13 @@ algorithms, or `NULL`), `groups` (top variable per group, or `NULL`),
 
 ## Details
 
+Even a stable importance need not be right: in simulations, models
+failed to tell an influential variable from an uninfluential one with
+fewer than 8-64 training occurrences, prevalence above 0.5, a small
+extent, coarse environmental data or predictors correlated at \|r\| \>
+0.7 (Smith & Santos 2020). Stability across runs is necessary for
+interpretation, not sufficient.
+
 - its mean share of importance (importance normalised to sum to 1 in
   each run, so that measures on different scales can be combined);
 
@@ -77,6 +84,10 @@ and groups.
 Kendall, M.G., Babington Smith, B. (1939) The problem of m rankings.
 *The Annals of Mathematical Statistics* 10, 275-287.
 [doi:10.1214/aoms/1177732186](https://doi.org/10.1214/aoms/1177732186)
+
+Smith, A.B., Santos, M.J. (2020) Testing the ability of species
+distribution models to infer variable importance. *Ecography* 43,
+1801-1813. [doi:10.1111/ecog.05317](https://doi.org/10.1111/ecog.05317)
 
 ## See also
 

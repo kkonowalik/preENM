@@ -19,7 +19,7 @@ dominates where."><meta property="og:image" content="https://kkonowalik.github.i
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,7 +171,13 @@ the total sum of squares) is its share. What the main effects do not
 explain (interactions between factors, and replicate noise) is reported
 as <code>interactions/residual</code>. The shares sum to 1 in every cell. This is
 the variance partitioning used for climate projections (Hawkins and
-Sutton 2009) and their ecological consequences (Wilson et al. 2024).</p><ul><li><p>With a <strong>balanced design</strong> (every combination of levels equally often)
+Sutton 2009) and their ecological consequences (Wilson et al. 2024).</p>
+<p>Which source dominates differs between studies: in French stream fishes,
+the modelling method explained most of the variation in projected range
+change, followed by the climate model, whose share grew towards 2080
+(Buisson et al. 2010); in 29 wetland birds, the future climate was the
+largest source, followed by the class of climate covariates (Steen et al.
+2017). Partition your own projections rather than assume either.</p><ul><li><p>With a <strong>balanced design</strong> (every combination of levels equally often)
 the factors are independent and the shares do not depend on their
 order. Otherwise sequential (type I) sums of squares are used, in the
 order of the columns of <code>design</code>, and a warning says that the shares
@@ -196,6 +202,13 @@ hotter Europe. <em>Ecological Informatics</em> 80, 102537.
 <p>Hawkins, E., Sutton, R. (2009) The potential to narrow uncertainty in
 regional climate predictions. <em>Bulletin of the American Meteorological
 Society</em> 90, 1095-1108. <a href="https://doi.org/10.1175/2009BAMS2607.1" class="external-link">doi:10.1175/2009BAMS2607.1</a></p>
+<p>Buisson, L., Thuiller, W., Casajus, N., Lek, S., Grenouillet, G. (2010)
+Uncertainty in ensemble forecasting of species distribution. <em>Global
+Change Biology</em> 16, 1145-1157. <a href="https://doi.org/10.1111/j.1365-2486.2009.02000.x" class="external-link">doi:10.1111/j.1365-2486.2009.02000.x</a></p>
+<p>Steen, V., Sofaer, H.R., Skagen, S.K., Ray, A.J., Noon, B.R. (2017)
+Projecting species' vulnerability to climate change: which uncertainty
+sources matter most and extrapolate best? <em>Ecology and Evolution</em> 7,
+8841-8851. <a href="https://doi.org/10.1002/ece3.3403" class="external-link">doi:10.1002/ece3.3403</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

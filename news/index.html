@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,22 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.79.2" id="preenm-2792">preENM 2.79.2<a class="anchor" aria-label="anchor" href="#preenm-2792"></a></h2>
+<ul><li>A final check of the review record (seven rounds and the literature answers) added the references it recommended that were missing, each verified against Crossref and placed where it informs the reader:
+<ul><li>the package help and README place preENM in the workflow of Kass et al. (2025), who catalogue SDM software in sdmverse;</li>
+<li>new manual section 30.1 maps the four aspects of the standards of Araujo et al. (2019) (response variable, predictors, model building, evaluation) to the preENM functions that supply the evidence for each; <code><a href="../reference/odmap_table.html">odmap_table()</a></code> cites them and the range model metadata standards (RMMS) of Merow et al. (2019);</li>
+<li>
+<code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code>, <code><a href="../reference/response_check.html">response_check()</a></code> and <code><a href="../reference/niche_truncation.html">niche_truncation()</a></code>: choosing clamping per variable and tail (Pinilla-Buitrago et al. 2026), novel combinations of predictors (Zurell et al. 2012), curve inspection for extrapolation (Guevara et al. 2018), and the finding that unstable response functions mattered more than truncation (Hannemann et al. 2016);</li>
+<li>
+<code><a href="../reference/group_folds.html">group_folds()</a></code> and <code><a href="../reference/response_stability.html">response_stability()</a></code>: transferability tests across groups (Wenger &amp; Olden 2012; Randin et al. 2006);</li>
+<li>
+<code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>: virtual-species practice (Meynard et al. 2019; Lotterhos et al. 2022), generators and sets (NicheA, Garzon-Lopez et al. 2016, MarineSPEED), discrimination and response recovery (Warren et al. 2020), and the source of the minimum-records caveat (van Proosdij et al. 2016);</li>
+<li>
+<code><a href="../reference/thresholds.html">thresholds()</a></code> (Freeman &amp; Moisen 2008; Nenzen &amp; Araujo 2011; Santini et al. 2021), <code><a href="../reference/range_metrics.html">range_metrics()</a></code> (AOO as habitat times prevalence, Anderson 2023), <code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code> (Buisson et al. 2010; Steen et al. 2017), <code><a href="../reference/bias_sensitivity.html">bias_sensitivity()</a></code> (Gaul et al. 2020), <code><a href="../reference/sample_background.html">sample_background()</a></code> (Ranc et al. 2017), <code><a href="../reference/importance_stability.html">importance_stability()</a></code> (Smith &amp; Santos 2020), <code><a href="../reference/resolve_collectors.html">resolve_collectors()</a></code> (Guentsch et al. 2021), <code><a href="../reference/record_reliability.html">record_reliability()</a></code> (Kelling et al. 2015; Johnston et al. 2018) and <code><a href="../reference/cite_occurrences.html">cite_occurrences()</a></code> (occCite, Owens et al. 2021).</li>
+</ul></li>
+<li>Manual 30: a stray paragraph break inside a citation is removed.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.79.1" id="preenm-2791">preENM 2.79.1<a class="anchor" aria-label="anchor" href="#preenm-2791"></a></h2>
 <ul><li>Thirteen help pages open with an “In plain words” paragraph, a concrete situation and what the function answers, which becomes the Description of the page while the technical text follows in Details: <code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code>, <code><a href="../reference/reliability_report.html">reliability_report()</a></code>, <code><a href="../reference/response_stability.html">response_stability()</a></code>, <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code>, <code><a href="../reference/record_reliability.html">record_reliability()</a></code>, <code><a href="../reference/resolve_collectors.html">resolve_collectors()</a></code>, <code><a href="../reference/collector_sensitivity.html">collector_sensitivity()</a></code>, <code><a href="../reference/effort_layers.html">effort_layers()</a></code>, <code><a href="../reference/m_availability.html">m_availability()</a></code>, <code><a href="../reference/linking_stability.html">linking_stability()</a></code>, <code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>, <code><a href="../reference/age_slice_weights.html">age_slice_weights()</a></code> and <code><a href="../reference/anomaly_climate.html">anomaly_climate()</a></code>.</li>

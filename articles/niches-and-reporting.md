@@ -93,10 +93,9 @@ os                                     # robust, or which choice flips it
 ## 30. Reporting with ODMAP
 
 [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md)
-writes the entries of the ODMAP protocol (Zurell et al.
-
-2020. that your workflow determines, from the objects themselves, and
-      leaves the others for you:
+writes the entries of the ODMAP protocol (Zurell et al. 2020) that your
+workflow determines, from the objects themselves, and leaves the others
+for you:
 
 ``` r
 
@@ -107,3 +106,25 @@ od <- odmap_table(filter = res, m = m, thinning = th, records = occ_final,
                   fields = list("Study title" = "...", "Focal Taxon" = "..."),
                   file = "odmap.csv")
 ```
+
+### 30.1 Scoring a study against the standards for biodiversity assessments
+
+Araujo et al. (2019, *Science Advances* 5, eaat4858) set four levels of
+standards for species distribution models used in biodiversity
+assessments: gold (aspirational), silver (current cutting edge), bronze
+(the minimum acceptable) and deficient, for four aspects of a study,
+with scoring guidelines in their supplementary tables S2.1 to S2.4. Kass
+et al. (2025, *Ecography* e07346) scored their worked analyses against
+recent standards in this way. The score is the assessor’s judgement;
+preENM supplies the evidence for each aspect:
+
+| Aspect | What the standards ask (Araujo et al. 2019) | preENM functions that supply the evidence |
+|----|----|----|
+| Response variable | Are the records comprehensive and representative of the regions and environments where the species lives or could live? Does their spatial accuracy match the resolution of the predictors? Is the taxonomy stable and consistently applied? | [`match_names()`](https://kkonowalik.github.io/preENM/reference/match_names.md), [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md), [`record_provenance()`](https://kkonowalik.github.io/preENM/reference/record_provenance.md), [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md), [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md), [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md), [`niche_coverage()`](https://kkonowalik.github.io/preENM/reference/niche_coverage.md), [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md), [`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md), [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md), [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md), [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md) |
+| Predictor variables | Do the variables affect the species, or are they likely surrogates? Are their spatial and temporal resolutions consistent with the response? Is the uncertainty of their choice quantified? | [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md), [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md), [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md), [`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md), [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md), [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md), [`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md) |
+| Model building | Is model complexity considered? Are imperfections of the data, such as biased sampling, dealt with? Are the consequences of the modelling choices for the predictions explored (the gold standard explores all of them)? | [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md), [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md), [`effort_layers()`](https://kkonowalik.github.io/preENM/reference/effort_layers.md), [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md), [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md), [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md), [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md), [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md), and the other [sensitivity analyses](https://kkonowalik.github.io/preENM/articles/sensitivity.md) |
+| Model evaluation | Is the model robust to departures from its assumptions, are the metrics meaningful, and is it tested on independent data, for realism, accuracy and generality (transfer)? | [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md), [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md), [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md), [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md), [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md), [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md), [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md), [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md), [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md), [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md), [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md), [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md) |
+
+ODMAP integrates the range model metadata standards (RMMS) of Merow et
+al. (2019, *Global Ecology and Biogeography* 28, 1912-1924), which make
+a model citable and reproducible.

@@ -180,7 +180,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   const before = [["1–3", "Records and accessible area (M)"], ["4–5", "Predictors and their selection"],
     ["6–10", "Imprecise records and sampling bias"], ["11–16", "Checking the design"]];
   const after = [["17–18", "Evaluating and selecting models"], ["19–20", "Validation"],
-    ["21–27", "Maps, ranges and uncertainty"], ["28–29", "Niches and reporting"]];
+    ["21–28", "Maps, ranges and uncertainty"], ["29–30", "Niches and reporting"]];
   const col = (items, x, accent, tint, label) => {
     s.addText(label, { x, y: 1.4, w: 3.7, h: 0.4, fontSize: 16, bold: true, color: accent, margin: 0, isTextBox: true });
     items.forEach(([n, t], i) => {
@@ -198,7 +198,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   s.addText([
     { text: "Your modelling software", options: { bold: true, fontSize: 18, breakLine: true } },
     { text: " ", options: { fontSize: 8, breakLine: true } },
-    { text: "biomod2, ENMeval, Maxent, tidymodels or your own code", options: { fontSize: 14, color: C.accent5 } },
+    { text: "biomod2, Maxent, ENMeval, sdm, flexsdm, tidysdm or your own code", options: { fontSize: 14, color: C.accent5 } },
   ], { x: 5.15, y: 2.55, w: 3.03, h: 3.2, color: C.background1, align: "center", valign: "middle", margin: 0, isTextBox: true });
   s.addShape(pres.shapes.LINE, { x: 4.3, y: 4.15, w: 0.6, h: 0, line: { color: C.accent4, width: 2.5, endArrowType: "triangle" } });
   s.addShape(pres.shapes.LINE, { x: 8.43, y: 4.15, w: 0.6, h: 0, line: { color: C.accent4, width: 2.5, endArrowType: "triangle" } });
@@ -241,7 +241,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Imprecise records and sampling bias", "sampling-bias", ["6", "7", "8"], [["jitter.png", "plot_jitter(): replicates within uncertainty"], ["env_thinning.png", "plot_env_thinning(): environmental thinning"]]],
       ["Sampling bias (continued)", "sampling-bias", ["9", "10"], [["target_group.png", "plot_target_group(): was the target group alike?"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]],
       ["Checking the design", "design-checks", ["11", "12", "13"], [["niche_truncation.png", "plot_niche_truncation(): truncation by M"], ["random_variables.png", "random_variables(): a layer and two random ones"]]],
-      ["Checking the design (continued)", "design-checks", ["14", "15", "16"], [["extrapolation.png", "extrapolation_risk(): NT1, NT2 and MOP"], ["grain_sensitivity.png", "plot_grain_sensitivity(): results by grain"]]],
+      ["Checking the design (continued)", "design-checks", ["13.1", "14", "15", "16"], [["niche_scaling.png", "plot_niche_scaling(): niche breadth across grains"], ["extrapolation.png", "extrapolation_risk(): NT1, NT2 and MOP"]]],
     ]],
     ["After modelling", "Sections 17–30: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
       ["Evaluating and selecting models", "evaluation", ["17", "17.3", "17.5", "17.6"], [["pareto_example.png", "plot_pareto(): AUC against MAE, Pareto front"], ["selection_zoom.png", "plot_selection(): zoom on the selected models"]]],
@@ -250,7 +250,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Maps, ranges and projections", "maps-and-uncertainty", ["21", "22", "23", "23.1", "23.2", "23.3", "24"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
       ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27", "28"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
-      ["Niches and reporting", "niches-and-reporting", ["29", "30"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
+      ["Niches and reporting", "niches-and-reporting", ["29", "30", "30.1"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
     ]],
   ];
   for (const [ptitle, ptext, accent, slides] of parts) {
@@ -273,7 +273,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   sec = addSection("Across the workflow");
   s = slide("Divider", sec);
   s.addText("Across the workflow", { placeholder: "title" });
-  s.addText("Sensitivity to the choices of the analysis, and preENM together with a modelling package.", { placeholder: "body" });
+  s.addText("Sensitivity to the choices of the analysis, and preENM together with modelling programs.", { placeholder: "body" });
 
   s = slide("Content", sec);
   s.addText("How much does the result depend on your choices?", { placeholder: "title" });
@@ -308,6 +308,30 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   });
   figures(s, [["biomod2_pareto.png", "18 biomod2 models evaluated by preENM"]]);
   s.addNotes("Article: https://kkonowalik.github.io/preENM/articles/biomod2.html");
+
+  s = slide("Content", sec);
+  s.addText("With other modelling programs", { placeholder: "title" });
+  const ohead = ["Program", "preENM", "What the program gets", "Back into preENM"].map((t) => ({ text: t,
+    options: { bold: true, fontSize: 11, color: C.accent4, border: [NONE, NONE, RULE, NONE] } }));
+  const orows = [
+    ["Maxent (Java)", "to_maxent(), read_maxent()", "SWD files, ASCII grids, a training and test file per fold, a script", "importance, AUCs, prediction grids"],
+    ["ENMeval", "to_enmeval()", "occs, bg, envs, partitions = \"user\", user.grp", "e@predictions"],
+    ["predicts, dismo", "to_predicts()", "x, p, a and fold vectors; a values table", "predict()"],
+    ["sdm", "to_sdm()", "sdmData() arguments; one set per fold, held-out fold as test data", "predict(), getVarImp()"],
+    ["flexsdm", "to_flexsdm()", "pr_ab tables with .part, background apart", "sdm_predict()"],
+    ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()"],
+    ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps"],
+  ].map((r) => [
+    { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },
+    { text: fnText(r[1]), options: { fontFace: MONO, fontSize: 11, color: C.text2, fill: { color: HEX.lt2 }, border: [NONE, NONE, RULE, NONE] } },
+    { text: r[2], options: { fontSize: 12, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
+    { text: r[3], options: { fontSize: 12, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
+  ]);
+  s.addTable([ohead, ...orows], { x: 0.5, y: 1.3, w: 12.33, colW: [1.9, 3.1, 4.53, 2.8], margin: [0.04, 0.08, 0.04, 0.08],
+    fontFace: THEME.bodyFontFace, valign: "middle", objectName: "other programs" });
+  s.addText("Each takes the records, background, predictors and folds prepared with preENM; the folds cover presences and background alike.",
+    { x: 0.5, y: 6.35, w: 12.33, h: 0.5, fontSize: 13, italic: true, color: C.accent4, margin: 0, isTextBox: true });
+  s.addNotes("Article: https://kkonowalik.github.io/preENM/articles/other-software.html");
 
   // appendix: every function
   sec = addSection("Appendix: all functions");

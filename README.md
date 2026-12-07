@@ -124,6 +124,7 @@ own.
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | `odmap_table()`, `rmm_table()` |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | `odmap_table()` and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
+| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_wallace()` |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.

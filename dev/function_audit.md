@@ -181,10 +181,18 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 30 | `rmm_table()` | RMMS metadata from the workflow objects | utility | Merow et al. (2019) | yes | yes | - | - |
 | - | `simulate_enm_data()` | Example data | utility | - | **no** | - | - | - |
 | - | `to_biomod2()` | Records, background sets, predictors and folds as biomod2 arguments | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
+| - | `to_maxent()` | Presences, background and folds as Maxent SWD files, ASCII grids and command lines | utility | Maxent 3.4 formats (Phillips et al. 2006, 2017) | yes | yes | - | - |
+| - | `read_maxent()` | Maxent results, importance and prediction grids into R | utility | Maxent 3.4 output | yes | yes | - | - |
+| - | `to_enmeval()` | Data design as ENMevaluate() arguments with user partitions | utility | ENMeval 2.0 (Kass et al. 2021) | yes | yes | - | - |
+| - | `to_predicts()` | Data design for predicts and dismo | utility | predicts 0.2, dismo 1.3 | yes | yes | - | - |
+| - | `to_sdm()` | Data design as sdmData() arguments, per fold with test data | utility | sdm 1.2 (Naimi & Araujo 2016) | yes | yes | - | - |
+| - | `to_flexsdm()` | Data design as flexsdm tables with partitions | utility | flexsdm 1.4 (Velazco et al. 2022) | yes | yes | - | - |
+| - | `to_tidysdm()` | Data design as tidysdm sf table and rset | utility | tidysdm 1.0 (Leonardi et al. 2024) | yes | yes | - | - |
+| - | `to_wallace()` | Records, M and layers as Wallace uploads | utility | Wallace 2.2 (Kass et al. 2023) | yes | yes | - | - |
 
 ## Summary
 
-- 166 functions: 41 established, 28 adapted, 36 new, 61 utility.
+- 174 functions: 41 established, 28 adapted, 36 new, 69 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

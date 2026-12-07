@@ -46,6 +46,7 @@ articles:
   navbar: With modelling packages
   contents:
   - articles/biomod2
+  - articles/other-software
 - title: Learning materials
   navbar: ~
   contents:
@@ -57,6 +58,8 @@ reference:
     The package, simulated data and the sensitivity analyses
   contents:
   - 'to_biomod2'
+  - 'sdm_software'
+  - 'read_maxent'
   - 'sensitivity_analyses'
   - 'simulate_enm_data'
 - title: "Records"

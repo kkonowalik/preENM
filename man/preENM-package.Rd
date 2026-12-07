@@ -245,6 +245,11 @@ or interactive 3-D plots.
 preENM as arguments of biomod2; its predictions and variable
 importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
 \code{\link[=importance_stability]{importance_stability()}} (article "preENM with biomod2").
+\item \code{\link[=to_maxent]{to_maxent()}}, \code{\link[=read_maxent]{read_maxent()}}, \code{\link[=to_enmeval]{to_enmeval()}}, \code{\link[=to_predicts]{to_predicts()}},
+\code{\link[=to_sdm]{to_sdm()}}, \code{\link[=to_flexsdm]{to_flexsdm()}}, \code{\link[=to_tidysdm]{to_tidysdm()}}, \code{\link[=to_wallace]{to_wallace()}}: the same
+data design for the Maxent program, ENMeval, predicts and dismo, sdm,
+flexsdm, tidysdm and Wallace (article "preENM with other modelling
+software").
 \item \code{\link[=simulate_enm_data]{simulate_enm_data()}}: example data.
 }
 

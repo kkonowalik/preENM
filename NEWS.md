@@ -1,3 +1,36 @@
+# preENM 2.83.0
+
+* preENM's data design can now go to the other widely used modelling
+  programs, as it already went to biomod2 (new manual article "preENM with
+  other modelling software"). Each converter takes the records,
+  background points, predictors and folds prepared with preENM and returns
+  them in the program's own format, so that the models use exactly the
+  points and folds preENM prepared and audited; the folds can be given as
+  a function of the points table and cover the background too:
+  * `to_maxent()` writes the files of the Maxent Java program: presences
+    and background as SWD tables, the predictors as ASCII grids, one
+    training, test and background file per fold, and a script with the
+    command lines; `read_maxent()` reads the results back (variable
+    importance per run for `importance_stability()`, Maxent's AUCs, the
+    prediction grids);
+  * `to_enmeval()`: the arguments of `ENMevaluate()` with
+    `partitions = "user"`;
+  * `to_predicts()`: coordinates, values and folds for predicts and dismo;
+  * `to_sdm()`: the arguments of `sdmData()`, and one set per fold with the
+    held-out fold as independent test data;
+  * `to_flexsdm()`: `pr_ab` tables with the folds in `.part`, the
+    background apart for `fit_max()`;
+  * `to_tidysdm()`: an `sf` table with the `class` factor and the folds as
+    an rsample `rset`;
+  * `to_wallace()`: the records, the accessible area and the predictors as
+    the files Wallace uploads (Wallace cannot take user folds or
+    background, and the printout says so).
+  The converters for ENMeval, flexsdm, sdm and tidysdm were run with those
+  programs; the Maxent files follow its documented formats. ENMeval,
+  flexsdm, maxnet, rsample and sdm are new in Suggests, for the tests.
+* `to_biomod2()` shares the internal design with the new converters; its
+  output is unchanged.
+
 # preENM 2.82.0
 
 * `benchmark_diagnostics()` measures prediction stability across

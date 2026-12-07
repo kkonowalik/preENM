@@ -235,6 +235,11 @@
 #'   preENM as arguments of biomod2; its predictions and variable
 #'   importance go back into [evaluate_models()] and
 #'   [importance_stability()] (article "preENM with biomod2").
+#' * [to_maxent()], [read_maxent()], [to_enmeval()], [to_predicts()],
+#'   [to_sdm()], [to_flexsdm()], [to_tidysdm()], [to_wallace()]: the same
+#'   data design for the Maxent program, ENMeval, predicts and dismo, sdm,
+#'   flexsdm, tidysdm and Wallace (article "preENM with other modelling
+#'   software").
 #' * [simulate_enm_data()]: example data.
 #'
 #' Please cite Konowalik & Nosol (2021) \doi{10.1038/s41598-020-80062-1}

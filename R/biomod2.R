@@ -86,37 +86,10 @@ to_biomod2 <- function(presence, env, background = NULL, absence = NULL,
                        folds = NULL, resp_name = "species", dir_name = ".",
                        coords = NULL, points_crs = "EPSG:4326") {
   env <- as_grid(env)
-  xy_of <- function(p, what) {
-    if (is.null(p)) return(NULL)
-    v <- as_points(p, coords, points_crs)
-    if (!terra::same.crs(v, env)) v <- terra::project(v, env)
-    xy <- terra::crds(v)
-    if (!nrow(xy)) stop("No ", what, " with coordinates.", call. = FALSE)
-    xy
-  }
-  p_xy <- xy_of(presence, "presences")
-  a_xy <- xy_of(absence, "absences")
-  b_xy <- xy_of(background, "background points")
-  b_set <- if (is.null(background)) NULL else if (is.data.frame(background) &&
-                                                  "set" %in% names(background))
-    as.integer(background$set[stats::complete.cases(
-      background[c(if (is.null(coords)) guess_coords(names(background)) else
-        coords)])]) else rep(1L, nrow(b_xy))
-  pts <- data.frame(
-    x = c(p_xy[, 1], a_xy[, 1], b_xy[, 1]),
-    y = c(p_xy[, 2], a_xy[, 2], b_xy[, 2]),
-    resp = c(rep(1, nrow(p_xy)), rep(0, NROW(a_xy)),
-             rep(NA_real_, NROW(b_xy))),
-    set = c(rep(0L, nrow(p_xy) + NROW(a_xy)), b_set))
-  # points without values in all layers are dropped, as biomod2 would
-  vals <- terra::extract(env, as.matrix(pts[c("x", "y")]))
-  ok <- stats::complete.cases(vals)
-  n_drop <- sum(!ok)
-  pts <- pts[ok, , drop = FALSE]
-  rownames(pts) <- NULL
-  if (!any(pts$resp %in% 1)) {
-    stop("No presence has values in all layers of `env`.", call. = FALSE)
-  }
+  dp <- design_points(presence, env, background, absence, coords,
+                      points_crs)
+  pts <- dp$points
+  n_drop <- dp$dropped
   formating <- list(resp.name = resp_name, resp.var = pts$resp,
                     resp.xy = as.matrix(pts[c("x", "y")]), expl.var = env,
                     dir.name = dir_name)
@@ -132,13 +105,7 @@ to_biomod2 <- function(presence, env, background = NULL, absence = NULL,
   }
   modeling <- list()
   if (!is.null(folds)) {
-    f <- if (is.function(folds)) folds(pts) else folds
-    f <- as.vector(f)
-    if (!is.function(folds) && length(f) == nrow(pts) + n_drop) f <- f[ok]
-    if (length(f) != nrow(pts)) {
-      stop("`folds` must give one fold per point (", nrow(pts), ").",
-           call. = FALSE)
-    }
+    f <- design_folds(folds, dp)
     ks <- sort(unique(f[!is.na(f)]))
     if (length(ks) < 2) stop("`folds` must hold at least two folds.",
                              call. = FALSE)

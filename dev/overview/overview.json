@@ -1,6 +1,6 @@
 {
-  "version": "2.56.1",
-  "n_functions": 182,
+  "version": "2.83.0",
+  "n_functions": 234,
   "groups": [
     {
       "title": "Overview",
@@ -9,6 +9,38 @@
         {
           "name": "to_biomod2",
           "title": "Arguments for biomod2 from a preENM data design"
+        },
+        {
+          "name": "to_maxent",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_enmeval",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_flexsdm",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_predicts",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_sdm",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_tidysdm",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_wallace",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "read_maxent",
+          "title": "Read the results of the Maxent Java program"
         },
         {
           "name": "simulate_enm_data",
@@ -67,6 +99,18 @@
         {
           "name": "record_fate",
           "title": "Fate of selected records"
+        },
+        {
+          "name": "record_provenance",
+          "title": "Which providers do the retained records come from?"
+        },
+        {
+          "name": "cite_occurrences",
+          "title": "Citations of the datasets behind the retained records"
+        },
+        {
+          "name": "write_provenance",
+          "title": "Write the provenance of the records"
         },
         {
           "name": "write_filter_results",
@@ -169,6 +213,10 @@
           "title": "The best variable sets of a selection"
         },
         {
+          "name": "bioclim_quarters",
+          "title": "Where do the quarter-selected bioclimatic variables switch quarters?"
+        },
+        {
           "name": "chelsa_monthly_urls",
           "title": "URLs of CHELSA V2.1 monthly climatologies"
         },
@@ -205,6 +253,10 @@
           "title": "Find the 12 monthly files of a variable"
         },
         {
+          "name": "plot_bioclim_quarters",
+          "title": "Map the quarters selected by bioclimatic variables"
+        },
+        {
           "name": "plot_climate_sources",
           "title": "Plot a comparison of climate products"
         },
@@ -219,6 +271,10 @@
         {
           "name": "plot_variable_tree",
           "title": "Dendrogram of the variables, with the best sets below it"
+        },
+        {
+          "name": "plot_weight_sensitivity",
+          "title": "Plot the sensitivity of the seasonal indices to their weights"
         },
         {
           "name": "recommend_sets",
@@ -247,6 +303,10 @@
         {
           "name": "trace21k_urls",
           "title": "URLs of CHELSA-TraCE21k files"
+        },
+        {
+          "name": "weight_sensitivity",
+          "title": "How much do the weighted seasonal indices depend on the weight function?"
         },
         {
           "name": "write_climate_sources",
@@ -355,6 +415,18 @@
           "title": "Does the target group share the focal species' observation process?"
         },
         {
+          "name": "resolve_collectors",
+          "title": "Resolve collector names into clusters of strings, with qualification levels"
+        },
+        {
+          "name": "collector_sensitivity",
+          "title": "How much does the observer-weighted background depend on who the collectors are?"
+        },
+        {
+          "name": "plot_collector_sensitivity",
+          "title": "Plot the collector sensitivity of a background"
+        },
+        {
           "name": "thin_by_cell",
           "title": "Keep one record per raster cell, centred in the cell"
         },
@@ -417,6 +489,10 @@
           "title": "Where does a projection leave the conditions of the calibration data?"
         },
         {
+          "name": "plot_extrapolation_risk",
+          "title": "Plot the extrapolation flags of a projection"
+        },
+        {
           "name": "grain_sensitivity",
           "title": "How the modelling design changes with grain"
         },
@@ -429,6 +505,18 @@
           "title": "How much of a species' niche does a region contain?"
         },
         {
+          "name": "niche_contiguity",
+          "title": "Is the niche cut by the climate available today? Niche contiguity in two dimensions"
+        },
+        {
+          "name": "plot_niche_contiguity",
+          "title": "Plot niche contiguity"
+        },
+        {
+          "name": "niche_scaling",
+          "title": "How niche breadth and shape change with grain"
+        },
+        {
           "name": "niche_truncation",
           "title": "Is the niche truncated by the calibration area?"
         },
@@ -439,6 +527,10 @@
         {
           "name": "plot_niche_coverage",
           "title": "Plot the niche coverage of a region"
+        },
+        {
+          "name": "plot_niche_scaling",
+          "title": "Plot how niche breadth and shape change with grain"
         },
         {
           "name": "plot_niche_truncation",
@@ -471,6 +563,10 @@
         {
           "name": "write_integrated",
           "title": "Write the datasets for integrated SDMs to files"
+        },
+        {
+          "name": "write_niche_scaling",
+          "title": "Write the scaling of niche breadth and shape to CSV files"
         },
         {
           "name": "write_truncation_remedy",
@@ -539,6 +635,14 @@
           "title": "Reliability diagram"
         },
         {
+          "name": "plot_recalibrate",
+          "title": "Plot a recalibration"
+        },
+        {
+          "name": "recalibrate",
+          "title": "Recalibrate predictions to the observed frequency of occurrence"
+        },
+        {
           "name": "plot_importance_stability",
           "title": "Plot the stability of variable importance"
         },
@@ -551,12 +655,20 @@
           "title": "Plot response curves with their shape and the density of records"
         },
         {
+          "name": "plot_response_stability",
+          "title": "Plot the response curves of the groups, with their shared support"
+        },
+        {
           "name": "plot_selection",
           "title": "Plot a model selection for any pair of metrics"
         },
         {
           "name": "response_check",
           "title": "Check the shape of response curves"
+        },
+        {
+          "name": "response_stability",
+          "title": "Do the response curves of models fitted to different groups agree where the groups share data?"
         },
         {
           "name": "select_models",
@@ -659,6 +771,14 @@
         {
           "name": "temporal_validation",
           "title": "Validate hindcasts against dated records (e.g. fossils)"
+        },
+        {
+          "name": "worst_fold",
+          "title": "Which cross-validation fold does the model fail in, and what is distinctive about it?"
+        },
+        {
+          "name": "plot_worst_fold",
+          "title": "Plot the worst-fold audit"
         }
       ]
     },
@@ -743,6 +863,50 @@
           "title": "Taxonomic complexity of species names"
         },
         {
+          "name": "record_reliability",
+          "title": "Approximate taxonomic reliability of records from what a GBIF download holds"
+        },
+        {
+          "name": "reliability_report",
+          "title": "Sources of uncertainty of a prediction, side by side"
+        },
+        {
+          "name": "plot_reliability_report",
+          "title": "Plot the sources of uncertainty of a prediction"
+        },
+        {
+          "name": "benchmark_diagnostics",
+          "title": "Benchmark diagnostics against known truth"
+        },
+        {
+          "name": "benchmark_unit",
+          "title": "One benchmark unit: a realisation, its prediction and its diagnostics"
+        },
+        {
+          "name": "benchmark_truth",
+          "title": "Truth from a virtual species or simulated data"
+        },
+        {
+          "name": "negative_control_truth",
+          "title": "A negative control: the same predictors, a different probability"
+        },
+        {
+          "name": "truncation_scenario_set",
+          "title": "A crossed scenario set for testing truncation remedies"
+        },
+        {
+          "name": "truncation_contrasts",
+          "title": "Contrasts of the truncation scenario set"
+        },
+        {
+          "name": "plot_benchmark_diagnostics",
+          "title": "Plot a benchmark of diagnostics"
+        },
+        {
+          "name": "write_benchmark_bundle",
+          "title": "Write a benchmark bundle"
+        },
+        {
           "name": "threshold_agreement",
           "title": "How many threshold rules call each cell suitable?"
         },
@@ -761,12 +925,52 @@
         {
           "name": "write_range_metrics",
           "title": "Write range metrics to files"
+        },
+        {
+          "name": "biotic_velocity",
+          "title": "Biotic velocity: how fast and in which direction a predicted distribution moves"
+        },
+        {
+          "name": "plot_biotic_velocity",
+          "title": "Plot biotic velocity"
+        },
+        {
+          "name": "write_biotic_velocity",
+          "title": "Write biotic velocity to files"
+        },
+        {
+          "name": "suitability_velocity",
+          "title": "Suitability velocity: maps of velocity from continuous predictions"
+        },
+        {
+          "name": "plot_suitability_velocity",
+          "title": "Plot suitability velocity maps"
+        },
+        {
+          "name": "climate_velocity",
+          "title": "Climate velocity: how far the present climate of each cell moves"
+        },
+        {
+          "name": "climate_velocity_sensitivity",
+          "title": "How much does climate velocity depend on the bins?"
+        },
+        {
+          "name": "plot_climate_velocity_sensitivity",
+          "title": "Plot the sensitivity of climate velocity to the bins"
+        },
+        {
+          "name": "plot_climate_velocity",
+          "title": "Plot climate velocity maps"
+        },
+        {
+          "name": "write_climate_velocity",
+          "title": "Write climate velocity to files"
         }
       ]
     },
     {
       "title": "Niche comparison and reporting",
-      "desc": "Niche overlap, ODMAP and the assessment report\n",
+      "desc": "Niche overlap, ODMAP, RMMS and the assessment report\n",
       "functions": [
         {
           "name": "niche_overlap",
@@ -787,6 +991,10 @@
         {
           "name": "prediction_overlap",
           "title": "Overlap of model predictions in geographic space"
+        },
+        {
+          "name": "rmm_table",
+          "title": "Fill the range model metadata standards (RMMS) from your preENM workflow"
         }
       ]
     }
@@ -798,6 +1006,13 @@
       "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#point-filtering",
       "what": "**Name matching and point filtering** (especially GBIF)",
       "functions": ["`read_gbif()`", "`match_names()`", "`filter_occurrences()`", "`filter_settings()`", "`filter_layers()`"]
+    },
+    {
+      "stage": "Records",
+      "section": "1.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#who-are-the-retained-records-from-provenance-and-citation",
+      "what": "**Provenance of the retained records** by provider, change of composition through filtering, citations and the GBIF derived-dataset table",
+      "functions": ["`record_provenance()`", "`cite_occurrences()`", "`write_provenance()`"]
     },
     {
       "stage": "Area",
@@ -824,8 +1039,8 @@
       "stage": "Predictors",
       "section": "4.2",
       "url": "https://kkonowalik.github.io/preENM/articles/predictors.html#composite-bioclimatic-variables-and-smooth-substitutes",
-      "what": "**Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes",
-      "functions": ["`climate_index_names(flagged = )`", "`climate_indices()`"]
+      "what": "**Composite bioclim variables** (bio8, 9, 18, 19) flagged, with smooth substitutes; where and how far their quarters switch in your area",
+      "functions": ["`climate_index_names(flagged = )`", "`climate_indices()`", "`bioclim_quarters()`", "`weight_sensitivity()`"]
     },
     {
       "stage": "Predictors",
@@ -881,7 +1096,7 @@
       "section": "9",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort",
       "what": "**Background strategies and recording effort**, target-group background, background thickening, effort from accessibility, effort as a covariate, how many background points",
-      "functions": ["`sample_background(method = )`", "`gbif_effort_sql()`", "`gbif_target_group_sql()`", "`download_gbif_effort()`", "`gbif_effort_rasters()`", "`accessibility_effort()`", "`effort_layers()`", "`background_sufficiency()`", "`plot_background_sufficiency()`", "`target_group_check()`"]
+      "functions": ["`sample_background(method = )`", "`gbif_effort_sql()`", "`gbif_target_group_sql()`", "`download_gbif_effort()`", "`gbif_effort_rasters()`", "`accessibility_effort()`", "`effort_layers()`", "`background_sufficiency()`", "`plot_background_sufficiency()`", "`target_group_check()`", "`resolve_collectors()`", "`collector_sensitivity()`"]
     },
     {
       "stage": "Sampling bias",
@@ -894,8 +1109,8 @@
       "stage": "Design checks",
       "section": "11",
       "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m",
-      "what": "**Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets)",
-      "functions": ["`niche_truncation()`", "`niche_coverage()`", "`classify_points()`", "`unfilled_records()`", "`truncation_remedy()`"]
+      "what": "**Niche truncation by M** and what to do about it (extend M, donor regions, nested datasets); **niche contiguity** with the climate available today, in two dimensions",
+      "functions": ["`niche_truncation()`", "`niche_coverage()`", "`classify_points()`", "`unfilled_records()`", "`truncation_remedy()`", "`niche_contiguity()`"]
     },
     {
       "stage": "Design checks",
@@ -913,10 +1128,17 @@
     },
     {
       "stage": "Design checks",
+      "section": "13.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#niche-breadth-and-shape-across-grains",
+      "what": "**Niche breadth and shape across grains**: how much the niche the records describe changes with the cell size",
+      "functions": ["`niche_scaling()`", "`plot_niche_scaling()`", "`write_niche_scaling()`"]
+    },
+    {
+      "stage": "Design checks",
       "section": "14",
       "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates",
-      "what": "**Extrapolation risk of projections** (ExDet, MOP; disappearing and new conditions)",
-      "functions": ["`extrapolation_risk()`", "`environment_shift()`"]
+      "what": "**Extrapolation risk of projections** (ExDet, MOP, area of applicability, training point density, Shape, compared; disappearing and new conditions)",
+      "functions": ["`extrapolation_risk()`", "`plot_extrapolation_risk()`", "`environment_shift()`"]
     },
     {
       "stage": "Design checks",
@@ -964,8 +1186,8 @@
       "stage": "Evaluation",
       "section": "18.1",
       "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#calibration-can-the-predictions-be-read-as-probabilities",
-      "what": "**Calibration** (reliability diagram, calibration slope and intercept, Brier decomposition)",
-      "functions": ["`calibration_curve()`", "`brier_decompose()`", "`brier_score()`", "`plot_calibration()`"]
+      "what": "**Calibration** (reliability diagram, calibration slope and intercept, Brier decomposition) and **recalibration** (isotonic or Platt, cross-validated)",
+      "functions": ["`calibration_curve()`", "`brier_decompose()`", "`brier_score()`", "`plot_calibration()`", "`recalibrate()`", "`plot_recalibrate()`"]
     },
     {
       "stage": "Evaluation",
@@ -987,6 +1209,13 @@
       "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#is-variable-importance-stable",
       "what": "**Stability of variable importance** across algorithms, runs and regions",
       "functions": ["`importance_stability()`", "`plot_importance_stability()`"]
+    },
+    {
+      "stage": "Evaluation",
+      "section": "18.5",
+      "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#do-the-responses-agree-between-regions-periods-or-folds",
+      "what": "**Stability of response curves** between regions, periods or folds, within their shared support",
+      "functions": ["`response_stability()`", "`plot_response_stability()`"]
     },
     {
       "stage": "Validation",
@@ -1012,6 +1241,13 @@
     {
       "stage": "Validation",
       "section": "19.3",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance",
+      "what": "**Where the model fails**: the worst fold, discrimination and calibration per fold, error against distance, errors by stratum",
+      "functions": ["`worst_fold()`", "`plot_worst_fold()`", "`plot_folds(highlight = )`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19.4",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation",
       "what": "**Validation with fossil records** (hindcasts)",
       "functions": ["`temporal_validation()`", "`download_neotoma()`", "`neotoma_records()`", "`calibrate_radiocarbon()`", "`age_slice_weights()`", "`fossil_site_bins()`", "`site_bin_slices()`"]
@@ -1045,6 +1281,27 @@
       "functions": ["`range_metrics()`", "`plot_range_metrics()`", "`write_range_metrics()`"]
     },
     {
+      "stage": "Maps",
+      "section": "23.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-fast-does-the-range-move-biotic-velocity",
+      "what": "**Biotic velocity**: speed and direction of the centroid, the two margins and elevation between periods; maps of cell-by-cell forward and backward velocity",
+      "functions": ["`biotic_velocity()`", "`plot_biotic_velocity()`", "`write_biotic_velocity()`"]
+    },
+    {
+      "stage": "Maps",
+      "section": "23.2",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#velocity-without-a-threshold-continuous-suitability",
+      "what": "**Suitability velocity** without a threshold: maps of the distance to the nearest cell at least as suitable (levels chosen by convergence), or bioclimatic (gradient) velocity",
+      "functions": ["`suitability_velocity()`", "`plot_suitability_velocity()`"]
+    },
+    {
+      "stage": "Maps",
+      "section": "23.3",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-fast-does-the-climate-move-climate-velocity",
+      "what": "**Climate velocity**: maps of the distance to the nearest climate analogue, forward and backward, disappearing and novel climates, and how much it depends on the bins",
+      "functions": ["`climate_velocity()`", "`plot_climate_velocity()`", "`write_climate_velocity()`", "`climate_velocity_sensitivity()`"]
+    },
+    {
       "stage": "Projections",
       "section": "24",
       "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design",
@@ -1070,20 +1327,41 @@
       "section": "26",
       "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-are-the-data-too-sparse-to-trust-a-prediction",
       "what": "**Maps of biogeographical ignorance** from recording effort, joint map with suitability",
-      "functions": ["`ignorance_map()`", "`record_ignorance()`", "`taxon_complexity()`", "`plot_ignorance()`"]
+      "functions": ["`ignorance_map()`", "`record_ignorance()`", "`record_reliability()`", "`taxon_complexity()`", "`plot_ignorance()`"]
+    },
+    {
+      "stage": "Uncertainty",
+      "section": "27",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#all-sources-of-uncertainty-side-by-side",
+      "what": "**All sources of uncertainty side by side** (coordinates, models, novelty, ignorance, projections), their correlations, an optional index and the dominant source",
+      "functions": ["`reliability_report()`", "`plot_reliability_report()`"]
+    },
+    {
+      "stage": "Uncertainty",
+      "section": "28",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth",
+      "what": "**Benchmarking the diagnostics against known truth**: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, prediction stability across replicates, truncation scenario set, reusable bundle",
+      "functions": ["`benchmark_unit()`", "`benchmark_diagnostics()`", "`truncation_scenario_set()`", "`benchmark_truth()`", "`negative_control_truth()`", "`write_benchmark_bundle()`"]
     },
     {
       "stage": "Comparison",
-      "section": "27",
+      "section": "29",
       "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups",
       "what": "**Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices",
       "functions": ["`niche_overlap()`", "`overlap_scenarios()`", "`plot_niche_overlap()`", "`prediction_overlap()`"]
     },
     {
       "stage": "Reporting",
-      "section": "28",
-      "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap",
-      "what": "**Reporting** (ODMAP protocol filled from the workflow)",
+      "section": "30",
+      "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms",
+      "what": "**Reporting** (ODMAP protocol and RMMS metadata filled from the workflow)",
+      "functions": ["`odmap_table()`", "`rmm_table()`"]
+    },
+    {
+      "stage": "Reporting",
+      "section": "30.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments",
+      "what": "**Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect",
       "functions": "`odmap_table()`"
     },
     {
@@ -1092,6 +1370,13 @@
       "url": "https://kkonowalik.github.io/preENM/articles/biomod2.html",
       "what": "**preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM",
       "functions": "`to_biomod2()`"
+    },
+    {
+      "stage": "With other programs",
+      "section": "article",
+      "url": "https://kkonowalik.github.io/preENM/articles/other-software.html",
+      "what": "**The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back",
+      "functions": ["`to_maxent()`", "`read_maxent()`", "`to_enmeval()`", "`to_predicts()`", "`to_sdm()`", "`to_flexsdm()`", "`to_tidysdm()`", "`to_wallace()`"]
     }
   ],
   "sensitivity": [
@@ -1104,6 +1389,11 @@
       "choice": "How M is delimited and how far it extends; what L rests on",
       "functions": ["`m_scenarios()`", "`m_minimal()`", "`linking_stability()`"],
       "section": "2"
+    },
+    {
+      "choice": "The weight function of the smooth seasonal indices",
+      "functions": "`weight_sensitivity()`",
+      "section": "4.2"
     },
     {
       "choice": "The climate data product",
@@ -1126,6 +1416,11 @@
       "section": "9"
     },
     {
+      "choice": "The identity of the collectors behind an observer-weighted background",
+      "functions": "`collector_sensitivity()`",
+      "section": "9"
+    },
+    {
       "choice": "The thinning and background design",
       "functions": "`bias_sensitivity()`",
       "section": "10"
@@ -1137,7 +1432,7 @@
     },
     {
       "choice": "The grain of the rasters",
-      "functions": "`grain_sensitivity()`",
+      "functions": ["`grain_sensitivity()`", "`niche_scaling()`"],
       "section": "13"
     },
     {
@@ -1151,6 +1446,11 @@
       "section": "18.4"
     },
     {
+      "choice": "Region, period or fold behind the response curves",
+      "functions": "`response_stability()`",
+      "section": "18.5"
+    },
+    {
       "choice": "The cross-validation design",
       "functions": "`cv_sensitivity()`",
       "section": "19.2"
@@ -1162,8 +1462,13 @@
     },
     {
       "choice": "The threshold rule",
-      "functions": ["`thresholds()`", "`range_metrics()`"],
+      "functions": ["`thresholds()`", "`range_metrics()`", "`biotic_velocity()`"],
       "section": "22"
+    },
+    {
+      "choice": "The bin width of a climate match",
+      "functions": "`climate_velocity_sensitivity()`",
+      "section": "23.3"
     },
     {
       "choice": "Data versus study design in a projected change",
@@ -1178,7 +1483,7 @@
     {
       "choice": "Background and space of a niche comparison",
       "functions": "`overlap_scenarios()`",
-      "section": "27"
+      "section": "29"
     }
   ]
 }

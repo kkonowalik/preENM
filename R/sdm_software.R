@@ -1,0 +1,825 @@
+# Hand preENM's data design to other modelling software -----------------------
+#
+# Shared internals: the points table of a data design (presences, absences,
+# background) with the predictor values, and the folds of those points.
+
+# Points of a data design (internal): presences (resp 1), absences (0) and
+# background (NA, with its `set`), in the CRS of `env`, with the predictor
+# values; points without values in all layers are dropped.
+design_points <- function(presence, env, background = NULL, absence = NULL,
+                          coords = NULL, points_crs = "EPSG:4326") {
+  xy_of <- function(p, what) {
+    if (is.null(p)) return(NULL)
+    v <- as_points(p, coords, points_crs)
+    if (!terra::same.crs(v, env)) v <- terra::project(v, env)
+    xy <- terra::crds(v)
+    if (!nrow(xy)) stop("No ", what, " with coordinates.", call. = FALSE)
+    xy
+  }
+  p_xy <- xy_of(presence, "presences")
+  a_xy <- xy_of(absence, "absences")
+  b_xy <- xy_of(background, "background points")
+  b_set <- if (is.null(background)) NULL else if (is.data.frame(background) &&
+                                                  "set" %in% names(background))
+    as.integer(background$set[stats::complete.cases(
+      background[c(if (is.null(coords)) guess_coords(names(background)) else
+        coords)])]) else rep(1L, nrow(b_xy))
+  pts <- data.frame(
+    x = c(p_xy[, 1], a_xy[, 1], b_xy[, 1]),
+    y = c(p_xy[, 2], a_xy[, 2], b_xy[, 2]),
+    resp = c(rep(1, nrow(p_xy)), rep(0, NROW(a_xy)),
+             rep(NA_real_, NROW(b_xy))),
+    set = c(rep(0L, nrow(p_xy) + NROW(a_xy)), b_set))
+  vals <- terra::extract(env, as.matrix(pts[c("x", "y")]))
+  ok <- stats::complete.cases(vals)
+  pts <- pts[ok, , drop = FALSE]
+  vals <- vals[ok, , drop = FALSE]
+  rownames(pts) <- rownames(vals) <- NULL
+  if (!any(pts$resp %in% 1)) {
+    stop("No presence has values in all layers of `env`.", call. = FALSE)
+  }
+  list(points = pts, values = vals, ok = ok, dropped = sum(!ok))
+}
+
+# Folds of the design points (internal): a vector (one per point before or
+# after dropping) or a function of the points table
+design_folds <- function(folds, dp) {
+  if (is.null(folds)) return(NULL)
+  pts <- dp$points
+  f <- if (is.function(folds)) folds(pts) else folds
+  f <- as.vector(f)
+  if (!is.function(folds) && length(f) == length(dp$ok)) f <- f[dp$ok]
+  if (length(f) != nrow(pts)) {
+    stop("`folds` must give one fold per point (", nrow(pts), ").",
+         call. = FALSE)
+  }
+  if (length(unique(f[!is.na(f)])) < 2) {
+    stop("`folds` must hold at least two folds.", call. = FALSE)
+  }
+  f
+}
+
+# The design for one program (internal): points, values and folds, then one
+# background set. Folds are made on all points (every set), so that a vector
+# or a function of the full points table can be given.
+design <- function(presence, env, background, absence, folds, bg_set,
+                   coords, points_crs) {
+  dp <- design_points(presence, env, background, absence, coords,
+                      points_crs)
+  f <- design_folds(folds, dp)
+  sets <- sort(unique(dp$points$set[is.na(dp$points$resp)]))
+  if (length(sets) > 1) {
+    if (!bg_set %in% sets) stop("`bg_set` ", bg_set, " is not a background ",
+                                "set (", paste(sets, collapse = ", "), ").",
+                                call. = FALSE)
+    keep <- !is.na(dp$points$resp) | dp$points$set == bg_set
+    dp$points <- dp$points[keep, , drop = FALSE]
+    dp$values <- dp$values[keep, , drop = FALSE]
+    if (!is.null(f)) f <- f[keep]
+    rownames(dp$points) <- rownames(dp$values) <- NULL
+  }
+  dp$n_sets <- length(sets)
+  dp$folds <- f
+  dp
+}
+
+# Common summary of a design (internal)
+design_summary <- function(dp, f, tool) {
+  p <- dp$points
+  data.frame(tool = tool, presences = sum(p$resp %in% 1),
+             absences = sum(p$resp %in% 0), background = sum(is.na(p$resp)),
+             background_sets = if (is.null(dp$n_sets)) 1L else dp$n_sets,
+             predictors = ncol(dp$values),
+             folds = if (is.null(f)) 0L else length(unique(f[!is.na(f)])),
+             dropped = dp$dropped)
+}
+
+# Shared documentation of the converters ----------------------------------
+
+#' Hand a preENM data design to other modelling software
+#'
+#' In plain words: preENM prepares the records, background points,
+#' predictors and folds; the models are fitted elsewhere. These functions
+#' turn that data design into exactly what each program expects, so that
+#' the points and folds chosen with preENM are the ones the model uses,
+#' without conversion by hand. Their predictions then come back into
+#' [evaluate_models()], [ensemble_models()], [thresholds()] and the rest
+#' of preENM (see the manual article "preENM with other modelling
+#' software"); biomod2 has its own function, [to_biomod2()].
+#'
+#' * `to_maxent()` writes the files of the Maxent Java program (Phillips et
+#'   al. 2006, 2017): presences and background in SWD format, the
+#'   predictors as ESRI ASCII grids for projection, one pair of training
+#'   and test files per fold, and a script with the command lines.
+#'   [read_maxent()] reads the results back.
+#' * `to_enmeval()`: the arguments of `ENMeval::ENMevaluate()` (Kass et al.
+#'   2021) with `partitions = "user"` and the folds as `user.grp`.
+#' * `to_flexsdm()`: the tables of flexsdm (Velazco et al. 2022), with
+#'   `pr_ab` and the folds in `.part`, for `fit_*()` and `tune_*()`.
+#' * `to_predicts()`: presences, background and folds for `predicts`
+#'   (Hijmans et al.) and `dismo`, as coordinates with the rasters and as a
+#'   table of values (samples with data).
+#' * `to_sdm()`: the arguments of `sdm::sdmData()` (Naimi & Araujo 2016)
+#'   for the full model and one set per fold with the held-out fold as
+#'   independent test data.
+#' * `to_tidysdm()`: an `sf` table with the factor `class` (`presence`
+#'   first) for tidysdm (Leonardi et al. 2024), with the folds as an
+#'   `rsample` resampling object when rsample is installed.
+#' * `to_wallace()` writes what the Wallace application (Kass et al. 2023)
+#'   can upload: the records as a CSV, the accessible area as a polygon,
+#'   the predictors as GeoTIFF files.
+#'
+#' The folds of [spatial_folds()], [environmental_folds()],
+#' [group_folds()] or [temporal_folds()] can be given as a vector or as a
+#' function of the points table (columns `x`, `y`, `resp` and `set`), so
+#' that they are made for the same points the program receives. Background
+#' points get folds too, as the programs evaluate held-out presences
+#' against held-out background. With several background sets
+#' ([sample_background()] with `n_sets`), the programs here take one set
+#' (`bg_set`); call the function once per set to repeat the models.
+#'
+#' **Status and limits.** Utilities; preENM fits nothing and needs none of
+#' these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
+#' flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0 and
+#' Wallace 2.2. Coordinates are given in the CRS of `env`. Points without
+#' values in all layers of `env` are dropped, as the programs would. Wallace
+#' cannot take user folds or a user background: it samples its own within
+#' the area. The Maxent files were written to the documented formats but
+#' could not be run with the Maxent program in the tests of preENM.
+#'
+#' @param presence Presence records: a data.frame with coordinates, an `sf`
+#'   object or a [terra::SpatVector].
+#' @param env Predictor rasters ([terra::SpatRaster] or file paths).
+#' @param background Optional background points, e.g. from
+#'   [sample_background()].
+#' @param absence Optional true absences.
+#' @param folds Optional folds: an integer vector with one fold per point
+#'   (presences, absences, background, in that order), or a function that
+#'   takes the points table and returns them, e.g. `function(p)
+#'   spatial_folds(p, k = 4, block_size = 100, coords = c("x", "y"))`.
+#' @param bg_set Which background set to use when `background` has several.
+#' @param coords,points_crs Coordinate columns and their CRS when the
+#'   points are tables.
+#' @return An object of class `sdm_input` (`to_wallace()` and `to_maxent()`
+#'   also write files): `tool`, the converted data or arguments (see each
+#'   function), `points` (the points with `x`, `y`, `resp`, `set` and
+#'   `fold`), and `summary`. Printing it says what the program gets and how
+#'   to call it.
+#' @references Phillips, S.J., Anderson, R.P., Schapire, R.E. (2006) Maximum
+#'   entropy modeling of species geographic distributions. *Ecological
+#'   Modelling* 190, 231-259. \doi{10.1016/j.ecolmodel.2005.03.026}
+#'
+#'   Phillips, S.J., Anderson, R.P., Dudik, M., Schapire, R.E., Blair, M.E.
+#'   (2017) Opening the black box: an open-source release of Maxent.
+#'   *Ecography* 40, 887-893. \doi{10.1111/ecog.03049}
+#'
+#'   Kass, J.M., Muscarella, R., Galante, P.J., Bohl, C.L., Pinilla-Buitrago,
+#'   G.E., Boria, R.A., Soley-Guardia, M., Anderson, R.P. (2021) ENMeval
+#'   2.0: redesigned for customizable and reproducible modeling of species'
+#'   niches and distributions. *Methods in Ecology and Evolution* 12,
+#'   1602-1608. \doi{10.1111/2041-210X.13628}
+#'
+#'   Velazco, S.J.E., Rose, M.B., de Andrade, A.F.A., Minoli, I., Franklin,
+#'   J. (2022) flexsdm: an R package for supporting a comprehensive and
+#'   flexible species distribution modelling workflow. *Methods in Ecology
+#'   and Evolution* 13, 1661-1669. \doi{10.1111/2041-210X.13874}
+#'
+#'   Naimi, B., Araujo, M.B. (2016) sdm: a reproducible and extensible R
+#'   platform for species distribution modelling. *Ecography* 39, 368-375.
+#'   \doi{10.1111/ecog.01881}
+#'
+#'   Leonardi, M., Colucci, M., Pozzi, A.V., Scerri, E.M.L., Manica, A.
+#'   (2024) tidysdm: leveraging the flexibility of tidymodels for species
+#'   distribution modelling in R. *Methods in Ecology and Evolution* 15,
+#'   1789-1795. \doi{10.1111/2041-210X.14406}
+#'
+#'   Kass, J.M., Pinilla-Buitrago, G.E., Paz, A., Johnson, B.A.,
+#'   Grisales-Betancur, V., Meenan, S.I., Attali, D., Broennimann, O.,
+#'   Galante, P.J., Maitner, B.S., Owens, H.L., Varela, S., Aiello-Lammens,
+#'   M.E., Merow, C., Blair, M.E., Anderson, R.P. (2023) wallace 2: a
+#'   shiny app for modeling species niches and distributions redesigned to
+#'   facilitate expansion via module contributions. *Ecography* 2023,
+#'   e06547. \doi{10.1111/ecog.06547}
+#' @seealso [to_biomod2()], [read_maxent()], [sample_background()],
+#'   [spatial_folds()], [evaluate_models()]
+#' @name sdm_software
+#' @examples
+#' sim <- simulate_enm_data(seed = 1, n_presence = 100)
+#' bg <- sample_background(sim$env, n = 500, seed = 1)
+#' blocks <- function(p) spatial_folds(p, k = 3, block_size = 150,
+#'                                     coords = c("x", "y"), seed = 1)
+#' en <- to_enmeval(sim$presence, sim$env, background = bg, folds = blocks)
+#' en
+#' fx <- to_flexsdm(sim$presence, sim$env, background = bg, folds = blocks)
+#' head(fx$data)
+#' # layers = FALSE: the simulated cells are not square, as ASCII grids need
+#' mx <- to_maxent(sim$presence, sim$env, background = bg, folds = blocks,
+#'                 dir = file.path(tempdir(), "maxent_in"), layers = FALSE,
+#'                 overwrite = TRUE)
+#' mx
+#' \donttest{
+#' if (requireNamespace("ENMeval", quietly = TRUE) &&
+#'     requireNamespace("maxnet", quietly = TRUE)) {
+#'   e <- do.call(ENMeval::ENMevaluate,
+#'                c(en$args, list(algorithm = "maxnet",
+#'                                tune.args = list(fc = "LQ", rm = 1:2))))
+#' }
+#' }
+NULL
+
+# The converters ------------------------------------------------------------
+
+#' @rdname sdm_software
+#' @param dir Folder for the files (created if needed).
+#' @param species Name of the species in the files.
+#' @param layers Write the predictors as ESRI ASCII grids (`layers/`), for
+#'   Maxent to project onto. This converts every layer in full, file to
+#'   file with GDAL; set `FALSE` if you project elsewhere.
+#' @param maxent_jar Path of `maxent.jar` for the script.
+#' @param memory Java memory for the script, e.g. `"2g"`.
+#' @param args Further Maxent options for every run, e.g.
+#'   `c("betamultiplier=2", "outputformat=cloglog")`.
+#' @param overwrite Replace existing files.
+#' @details `to_maxent()` writes `samples.csv` (species, x, y and the
+#'   predictor values of the presences; Maxent's "samples with data"
+#'   format) and `background.csv` (the same for the background, species
+#'   `background`), and with `folds` the files
+#'   `folds/train_<k>.csv`, `folds/test_<k>.csv` (the presences in and out
+#'   of fold k) and `folds/background_<k>.csv` (the background outside fold
+#'   k). `run_maxent.sh` and `run_maxent.bat` run the full model and one
+#'   model per fold (`samplesfile`, `testsamplesfile`,
+#'   `environmentallayers`, `projectionlayers`, `outputdirectory`). The
+#'   result holds the paths (`files`) and the command lines (`commands`).
+#' @export
+to_maxent <- function(presence, env, background = NULL, folds = NULL,
+                      dir, species = "species", layers = TRUE, bg_set = 1,
+                      maxent_jar = "maxent.jar", memory = "2g",
+                      args = character(0), coords = NULL,
+                      points_crs = "EPSG:4326", overwrite = FALSE) {
+  env <- as_grid(env)
+  if (is.null(background)) {
+    stop("Maxent needs background points: give `background`, e.g. from ",
+         "sample_background().", call. = FALSE)
+  }
+  dp <- design(presence, env, background, NULL, folds, bg_set, coords,
+               points_crs)
+  f <- dp$folds
+  if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
+  p <- dp$points
+  swd <- function(i, name) {
+    data.frame(species = name, x = signif(p$x[i], 10), y = signif(p$y[i], 10),
+               dp$values[i, , drop = FALSE], check.names = FALSE)
+  }
+  write <- function(d, path) {
+    if (file.exists(path) && !overwrite) {
+      stop(path, " exists; set `overwrite = TRUE`.", call. = FALSE)
+    }
+    utils::write.csv(d, path, row.names = FALSE, quote = FALSE)
+    path
+  }
+  isp <- which(p$resp %in% 1)
+  ibg <- which(is.na(p$resp))
+  files <- c(samples = write(swd(isp, species), file.path(dir, "samples.csv")),
+             background = write(swd(ibg, "background"),
+                                file.path(dir, "background.csv")))
+  if (layers) {
+    rs <- terra::res(env)
+    if (abs(rs[1] - rs[2]) > 1e-9 * max(rs)) {
+      stop("ESRI ASCII grids need square cells (the layers have ",
+           paste(signif(rs, 6), collapse = " x "), "): resample the layers, ",
+           "or set `layers = FALSE`.", call. = FALSE)
+    }
+    ld <- file.path(dir, "layers")
+    dir.create(ld, showWarnings = FALSE)
+    for (k in names(env)) {
+      out <- file.path(ld, paste0(k, ".asc"))
+      if (file.exists(out) && !overwrite) {
+        stop(out, " exists; set `overwrite = TRUE`.", call. = FALSE)
+      }
+      terra::writeRaster(env[[k]], out, filetype = "AAIGrid", NAflag = -9999,
+                         overwrite = TRUE)
+      files[paste0("layer_", k)] <- out
+    }
+  }
+  q <- function(x) if (grepl(" ", x)) paste0("\"", x, "\"") else x
+  cmd <- function(samples, bg, out, test = NULL) {
+    paste(c(paste0("java -mx", memory, " -jar ", q(maxent_jar)),
+            paste0("samplesfile=", q(samples)),
+            paste0("environmentallayers=", q(bg)),
+            if (!is.null(test)) paste0("testsamplesfile=", q(test)),
+            if (layers) "projectionlayers=layers",
+            paste0("outputdirectory=", q(out)), args,
+            "redoifexists", "autorun"), collapse = " ")
+  }
+  commands <- c(full = cmd("samples.csv", "background.csv", "output_full"))
+  if (!is.null(f)) {
+    fd <- file.path(dir, "folds")
+    dir.create(fd, showWarnings = FALSE)
+    for (k in sort(unique(f[!is.na(f)]))) {
+      tr <- intersect(isp, which(f != k))
+      te <- intersect(isp, which(f == k))
+      bk <- intersect(ibg, which(is.na(f) | f != k))
+      nm <- function(w) file.path("folds", paste0(w, "_", k, ".csv"))
+      files[paste0("train_", k)] <- write(swd(tr, species), file.path(dir, nm("train")))
+      files[paste0("test_", k)] <- write(swd(te, species), file.path(dir, nm("test")))
+      files[paste0("background_", k)] <- write(swd(bk, "background"),
+                                               file.path(dir, nm("background")))
+      commands[paste0("fold_", k)] <- cmd(nm("train"), nm("background"),
+                                          paste0("output_fold", k),
+                                          test = nm("test"))
+    }
+  }
+  sh <- file.path(dir, "run_maxent.sh")
+  writeLines(c("#!/bin/sh", "# Written by preENM::to_maxent(); run from this folder.",
+               "cd \"$(dirname \"$0\")\"", commands), sh)
+  bat <- file.path(dir, "run_maxent.bat")
+  writeLines(c("REM Written by preENM::to_maxent(); run from this folder.",
+               "cd /d %~dp0", commands), bat)
+  files <- c(files, script_sh = sh, script_bat = bat)
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  structure(list(tool = "maxent", files = files, commands = commands,
+                 dir = dir, points = p,
+                 summary = design_summary(dp, f, "Maxent")),
+            class = "sdm_input")
+}
+
+#' @rdname sdm_software
+#' @details `to_enmeval()` returns `args`: `occs` and `bg` (the
+#'   coordinates, longitude or x first), `envs`, and with `folds`
+#'   `partitions = "user"` and `user.grp` (`occs.grp`, `bg.grp`). Pass them
+#'   with `do.call(ENMeval::ENMevaluate, c(x$args, list(algorithm = ...,
+#'   tune.args = ...)))`.
+#' @export
+to_enmeval <- function(presence, env, background = NULL, folds = NULL,
+                       bg_set = 1, coords = NULL,
+                       points_crs = "EPSG:4326") {
+  env <- as_grid(env)
+  dp <- design(presence, env, background, NULL, folds, bg_set, coords,
+               points_crs)
+  f <- dp$folds
+  p <- dp$points
+  isp <- which(p$resp %in% 1)
+  ibg <- which(is.na(p$resp))
+  xy <- function(i) data.frame(x = p$x[i], y = p$y[i])
+  a <- list(occs = xy(isp), envs = env)
+  if (length(ibg)) a$bg <- xy(ibg)
+  if (!is.null(f)) {
+    if (!length(ibg)) stop("User folds need the background points too.",
+                           call. = FALSE)
+    if (anyNA(f[c(isp, ibg)])) stop("Every point needs a fold.",
+                                    call. = FALSE)
+    a$partitions <- "user"
+    a$user.grp <- list(occs.grp = as.integer(f[isp]),
+                       bg.grp = as.integer(f[ibg]))
+  }
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  structure(list(tool = "enmeval", args = a, points = p,
+                 summary = design_summary(dp, f, "ENMeval")),
+            class = "sdm_input")
+}
+
+#' @rdname sdm_software
+#' @details `to_flexsdm()` returns `data` (presences, and absences if
+#'   given, with `pr_ab` 1/0, `x`, `y`, the predictor values and `.part`)
+#'   and `background` (the background with `pr_ab` 0, the same columns),
+#'   `pseudo_absences` (presences and background together, for the
+#'   algorithms that take pseudo-absences as 0 in `data`), `response`
+#'   (`"pr_ab"`), `predictors` and `partition` (`".part"`). For
+#'   `fit_max()` and `fit_net()` give `data` and `background`; for the
+#'   other `fit_*()` give `pseudo_absences` (or `data` with true absences).
+#' @export
+to_flexsdm <- function(presence, env, background = NULL, absence = NULL,
+                       folds = NULL, bg_set = 1, coords = NULL,
+                       points_crs = "EPSG:4326") {
+  env <- as_grid(env)
+  dp <- design(presence, env, background, absence, folds, bg_set, coords,
+               points_crs)
+  f <- dp$folds
+  p <- dp$points
+  tab <- data.frame(pr_ab = ifelse(is.na(p$resp), 0L, as.integer(p$resp)),
+                    x = p$x, y = p$y, dp$values, check.names = FALSE)
+  if (!is.null(f)) tab$.part <- as.integer(f)
+  isbg <- is.na(p$resp)
+  out <- list(tool = "flexsdm", data = tab[!isbg, , drop = FALSE],
+              background = if (any(isbg)) tab[isbg, , drop = FALSE] else NULL,
+              pseudo_absences = if (any(isbg)) {
+                tab[p$resp %in% 1 | isbg, , drop = FALSE]
+              } else NULL,
+              response = "pr_ab", predictors = names(dp$values),
+              partition = if (is.null(f)) NULL else ".part")
+  for (k in c("data", "background", "pseudo_absences")) {
+    if (!is.null(out[[k]])) rownames(out[[k]]) <- NULL
+  }
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  out$points <- p
+  out$summary <- design_summary(dp, f, "flexsdm")
+  structure(out, class = "sdm_input")
+}
+
+#' @rdname sdm_software
+#' @details `to_predicts()` returns `x` (the rasters), `p` and `a` (the
+#'   coordinates of presences and background) for
+#'   `predicts::MaxEnt(x, p, a)` or `dismo::maxent(x, p, a)`; `swd`, the
+#'   same as a table of values with the response (`swd$x`, `swd$p`) for
+#'   models fitted without rasters; and with `folds`, `p_fold` and
+#'   `a_fold` to split them (`p[p_fold != k, ]` trains, `p[p_fold == k, ]`
+#'   tests).
+#' @export
+to_predicts <- function(presence, env, background = NULL, folds = NULL,
+                        bg_set = 1, coords = NULL,
+                        points_crs = "EPSG:4326") {
+  env <- as_grid(env)
+  dp <- design(presence, env, background, NULL, folds, bg_set, coords,
+               points_crs)
+  f <- dp$folds
+  p <- dp$points
+  isp <- which(p$resp %in% 1)
+  ibg <- which(is.na(p$resp))
+  out <- list(tool = "predicts", x = env,
+              p = as.matrix(p[isp, c("x", "y")]),
+              a = if (length(ibg)) as.matrix(p[ibg, c("x", "y")]) else NULL,
+              swd = list(x = dp$values[c(isp, ibg), , drop = FALSE],
+                         p = c(rep(1L, length(isp)), rep(0L, length(ibg)))))
+  rownames(out$p) <- NULL
+  if (!is.null(out$a)) rownames(out$a) <- NULL
+  rownames(out$swd$x) <- NULL
+  if (!is.null(f)) {
+    out$p_fold <- as.integer(f[isp])
+    out$a_fold <- if (length(ibg)) as.integer(f[ibg]) else NULL
+  }
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  out$points <- p
+  out$summary <- design_summary(dp, f, "predicts / dismo")
+  structure(out, class = "sdm_input")
+}
+
+#' @rdname sdm_software
+#' @details `to_sdm()` returns `sdmdata`, the arguments of
+#'   `sdm::sdmData()` for the full model: `formula` (the species against
+#'   the predictors, with the coordinates), `train` (presences and
+#'   absences with `x`, `y` and the predictor values) and `bg` (the
+#'   background with its values; the rasters are not passed, as sdmData()
+#'   refuses them when the values are given); and with `folds`, `folds`:
+#'   one such list per
+#'   fold, training on the other folds and with the held-out presences,
+#'   absences and background as independent `test` data.
+#' @export
+to_sdm <- function(presence, env, background = NULL, absence = NULL,
+                   folds = NULL, bg_set = 1, species = "species",
+                   coords = NULL, points_crs = "EPSG:4326") {
+  env <- as_grid(env)
+  dp <- design(presence, env, background, absence, folds, bg_set, coords,
+               points_crs)
+  f <- dp$folds
+  p <- dp$points
+  tab <- data.frame(ifelse(is.na(p$resp), 0L, as.integer(p$resp)),
+                    x = p$x, y = p$y, dp$values, check.names = FALSE)
+  names(tab)[1] <- species
+  isbg <- is.na(p$resp)
+  fo <- stats::as.formula(paste0(
+    species, " ~ ", paste(names(dp$values), collapse = " + "),
+    " + coords(x + y)"))
+  args_of <- function(train, bg, test = NULL) {
+    # the values are in the tables: sdmData() refuses rasters as well
+    a <- list(formula = fo, train = tab[train, , drop = FALSE])
+    if (any(bg)) a$bg <- tab[bg, -1, drop = FALSE]
+    if (!is.null(test)) a$test <- tab[test, , drop = FALSE]
+    for (k in c("train", "bg", "test")) {
+      if (!is.null(a[[k]])) rownames(a[[k]]) <- NULL
+    }
+    a
+  }
+  out <- list(tool = "sdm", sdmdata = args_of(!isbg, isbg))
+  if (!is.null(f)) {
+    ks <- sort(unique(f[!is.na(f)]))
+    out$folds <- lapply(ks, function(k) {
+      held <- !is.na(f) & f == k
+      args_of(!isbg & !held, isbg & !held, held)
+    })
+    names(out$folds) <- paste0("fold_", ks)
+  }
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  out$points <- p
+  out$summary <- design_summary(dp, f, "sdm")
+  structure(out, class = "sdm_input")
+}
+
+#' @rdname sdm_software
+#' @details `to_tidysdm()` returns `data`, an `sf` table with `class` (a
+#'   factor: `presence`, then `pseudoabs` for the background or `absence`
+#'   for true absences, as tidysdm expects), the predictor values and the
+#'   geometry; with `folds` and rsample installed, `folds` is an
+#'   `rset` (`rsample::manual_rset()`) whose analysis sets are the other
+#'   folds, for `tune::tune_grid(resamples = )` or
+#'   `tidysdm::workflow_set` tuning.
+#' @export
+to_tidysdm <- function(presence, env, background = NULL, absence = NULL,
+                       folds = NULL, bg_set = 1, coords = NULL,
+                       points_crs = "EPSG:4326") {
+  env <- as_grid(env)
+  if (!is.null(background) && !is.null(absence)) {
+    stop("tidysdm takes either pseudo-absences (background) or absences, ",
+         "not both.", call. = FALSE)
+  }
+  dp <- design(presence, env, background, absence, folds, bg_set, coords,
+               points_crs)
+  f <- dp$folds
+  p <- dp$points
+  other <- if (is.null(absence)) "pseudoabs" else "absence"
+  cls <- factor(ifelse(p$resp %in% 1, "presence", other),
+                levels = c("presence", other))
+  # no fold column: a recipe of class ~ . would take it as a predictor
+  tab <- data.frame(class = cls, dp$values, check.names = FALSE)
+  geo <- sf::st_as_sf(cbind(tab, x = p$x, y = p$y), coords = c("x", "y"),
+                      crs = terra::crs(env))
+  out <- list(tool = "tidysdm", data = geo)
+  if (!is.null(f) && requireNamespace("rsample", quietly = TRUE)) {
+    ks <- sort(unique(f[!is.na(f)]))
+    splits <- lapply(ks, function(k) {
+      rsample::make_splits(list(analysis = which(!is.na(f) & f != k),
+                                assessment = which(!is.na(f) & f == k)),
+                           data = geo)
+    })
+    out$folds <- rsample::manual_rset(splits, paste0("Fold", ks))
+  }
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  out$points <- p
+  out$summary <- design_summary(dp, f, "tidysdm")
+  structure(out, class = "sdm_input")
+}
+
+#' @rdname sdm_software
+#' @param m Optional accessible area from [delimit_m()] (or an `sf` or
+#'   [terra::SpatVector] polygon), written as the user background extent.
+#' @details `to_wallace()` writes `<species>.csv` (columns
+#'   `scientific_name`, `longitude`, `latitude`, as Wallace's user
+#'   occurrence upload requires; the species name must be "Genus
+#'   epithet"), `m.shp` with its `.shx`, `.dbf` and `.prj` and `m.csv` (the
+#'   vertices of the outer ring of the largest part; Wallace reads either
+#'   as a user background extent) and `envs/<layer>.tif` (one single-band
+#'   GeoTIFF per predictor). Upload them in Wallace's "Occ Data" (user
+#'   CSV), "Env Data" (user-specified variables) and "Process Envs" (user
+#'   polygon) steps. Records must be in longitude/latitude.
+#' @export
+to_wallace <- function(presence, dir, species, m = NULL, env = NULL,
+                       coords = NULL, points_crs = "EPSG:4326",
+                       overwrite = FALSE) {
+  if (missing(species) || length(strsplit(trimws(species), " +")[[1]]) != 2) {
+    stop("Wallace needs `species` as \"Genus epithet\" (two words).",
+         call. = FALSE)
+  }
+  v <- as_points(presence, coords, points_crs)
+  if (!terra::is.lonlat(v)) v <- terra::project(v, "EPSG:4326")
+  xy <- terra::crds(v)
+  if (!dir.exists(dir)) dir.create(dir, recursive = TRUE)
+  chk <- function(path) {
+    if (file.exists(path) && !overwrite) {
+      stop(path, " exists; set `overwrite = TRUE`.", call. = FALSE)
+    }
+    path
+  }
+  occ <- chk(file.path(dir, paste0(gsub(" +", "_", trimws(species)),
+                                   ".csv")))
+  utils::write.csv(data.frame(scientific_name = trimws(species),
+                              longitude = round(xy[, 1], 6),
+                              latitude = round(xy[, 2], 6)), occ,
+                   row.names = FALSE)
+  files <- c(occurrences = occ)
+  if (!is.null(m)) {
+    poly <- if (inherits(m, "m_area")) sf::st_sf(geometry = sf::st_sfc(m$m))
+      else if (inherits(m, "SpatVector")) sf::st_as_sf(m) else sf::st_as_sf(m)
+    poly <- sf::st_transform(sf::st_union(poly), 4326)
+    poly <- sf::st_sf(id = 1L, geometry = sf::st_sfc(poly))
+    shp <- chk(file.path(dir, "m.shp"))
+    sf::st_write(poly, shp, quiet = TRUE, delete_dsn = TRUE)
+    parts <- sf::st_cast(sf::st_geometry(poly), "POLYGON")
+    big <- parts[[which.max(as.numeric(sf::st_area(parts)))]]
+    ring <- big[[1]]
+    mc <- chk(file.path(dir, "m.csv"))
+    utils::write.csv(data.frame(longitude = ring[, 1], latitude = ring[, 2]),
+                     mc, row.names = FALSE)
+    files <- c(files, m_shp = shp, m_csv = mc)
+    if (length(parts) > 1) {
+      warning("The area has ", length(parts), " parts: m.shp holds all, ",
+              "m.csv only the largest.", call. = FALSE)
+    }
+  }
+  if (!is.null(env)) {
+    env <- as_grid(env)
+    ed <- file.path(dir, "envs")
+    dir.create(ed, showWarnings = FALSE)
+    for (k in names(env)) {
+      out <- chk(file.path(ed, paste0(k, ".tif")))
+      terra::writeRaster(env[[k]], out, overwrite = TRUE)
+      files[paste0("env_", k)] <- out
+    }
+  }
+  structure(list(tool = "wallace", files = files, dir = dir,
+                 points = data.frame(x = xy[, 1], y = xy[, 2], resp = 1,
+                                     set = 0L, fold = NA_integer_),
+                 summary = data.frame(tool = "Wallace", presences = nrow(xy),
+                                      absences = 0L, background = 0L,
+                                      background_sets = 0L,
+                                      predictors = if (is.null(env)) 0L else
+                                        terra::nlyr(env),
+                                      folds = 0L, dropped = 0L)),
+            class = "sdm_input")
+}
+
+#' @export
+print.sdm_input <- function(x, ...) {
+  s <- x$summary
+  say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
+                                   exdent = 2), sep = "\n")
+  cat("Input for ", s$tool, "\n\nIN SHORT\n", sep = "")
+  say(paste0(s$presences, " presences",
+             if (s$absences) paste0(", ", s$absences, " absences"),
+             if (s$background) paste0(", ", s$background,
+                                      " background points"),
+             if (s$predictors) paste0("; ", s$predictors, " predictors"),
+             "."))
+  if (s$background_sets > 1) {
+    say(paste0("The background has ", s$background_sets, " sets; one is ",
+               "used here (`bg_set`). Repeat the call for the others."))
+  }
+  if (s$folds) {
+    say(paste0(s$folds, " folds from preENM, for presences and background ",
+               "alike."))
+  } else if (x$tool != "wallace") {
+    say("No folds given: the program will make its own partition.")
+  }
+  if (s$dropped) {
+    say(paste0(s$dropped, " point(s) without values in all predictors ",
+               "were dropped."))
+  }
+  if (x$tool == "wallace") {
+    say(paste0("Wallace takes no user folds or background: it samples its ",
+               "own background within the uploaded area."))
+  }
+  use <- switch(
+    x$tool,
+    maxent = c(paste0("Files in ", x$dir, "; run run_maxent.sh (or .bat) ",
+                      "with maxent.jar, then read_maxent() on each output ",
+                      "folder.")),
+    enmeval = c("e <- do.call(ENMeval::ENMevaluate, c(x$args,",
+                "       list(algorithm = \"maxnet\",",
+                "            tune.args = list(fc = c(\"L\", \"LQ\"), rm = 1:4))))"),
+    flexsdm = c("m <- flexsdm::fit_max(x$data, response = x$response,",
+                "       predictors = x$predictors, partition = x$partition,",
+                "       background = x$background)",
+                "g <- flexsdm::fit_glm(x$pseudo_absences, response = x$response,",
+                "       predictors = x$predictors, partition = x$partition)"),
+    predicts = c("m <- predicts::MaxEnt(x$x, x$p, x$a)   # or dismo::maxent()",
+                 "k <- 1; mk <- predicts::MaxEnt(x$x, x$p[x$p_fold != k, ],",
+                 "                               x$a[x$a_fold != k, ])"),
+    sdm = c("library(sdm)   # sdmData() needs sdm attached",
+            "d <- do.call(sdm::sdmData, x$sdmdata)",
+            paste0("m <- sdm::sdm(", names(x$sdmdata$train)[1], " ~ ., ",
+                   "data = d, methods = c(\"glm\", \"rf\"))"),
+            "# per fold: do.call(sdm::sdmData, x$folds[[1]])"),
+    tidysdm = c("rec <- recipes::recipe(x$data, formula = class ~ .)",
+                "ws <- workflowsets::workflow_set(list(default = rec),",
+                "        list(glm = tidysdm::sdm_spec_glm()))",
+                "ws <- workflowsets::workflow_map(ws, \"fit_resamples\",",
+                "        resamples = x$folds, metrics = tidysdm::sdm_metric_set())"),
+    wallace = c(paste0("Files in ", x$dir, ": upload the CSV in Occ Data, ",
+                       "envs/ in Env Data, m.shp (or m.csv) in Process ",
+                       "Envs.")))
+  cat("\nUse:\n", paste0("  ", use, "\n"), sep = "")
+  invisible(x)
+}
+
+#' Read the results of the Maxent Java program
+#'
+#' In plain words: after Maxent has run on the files of [to_maxent()] (or
+#' any Maxent run), `read_maxent()` reads its summary table back into R in
+#' the forms preENM uses: the variable importance of every run as a long
+#' table for [importance_stability()], the AUCs Maxent reports, and the
+#' prediction grids it wrote, ready for [evaluate_models()],
+#' [ensemble_models()] and [thresholds()].
+#'
+#' **Status and limits.** A utility for Maxent 3.4 output
+#' (`maxentResults.csv`, one row per run; with replicates, also one
+#' `(average)` row, which is left out of the importance table). Maxent's
+#' own AUCs use its background, not independent absences; evaluate the
+#' predictions with [evaluate_models()] on independent points where you
+#' have them.
+#'
+#' @param dir One or more Maxent output folders (e.g. `output_full`,
+#'   `output_fold1`, ... of [to_maxent()]).
+#' @param read_predictions Read the prediction grids (`.asc`, or `.tif`)
+#'   that Maxent wrote next to its results, as one [terra::SpatRaster]
+#'   (named `<folder>_<file>`).
+#' @return A list of class `maxent_results`: `results` (the summary table,
+#'   with a column `folder`), `importance` (long: `folder`, `run`, `model`
+#'   (folder and run), `variable`, `contribution`,
+#'   `permutation_importance`), `evaluation`
+#'   (`folder`, `run`, training and test AUC and the numbers of samples),
+#'   and `predictions` (a SpatRaster or `NULL`).
+#' @references Phillips, S.J., Anderson, R.P., Dudik, M., Schapire, R.E.,
+#'   Blair, M.E. (2017) Opening the black box: an open-source release of
+#'   Maxent. *Ecography* 40, 887-893. \doi{10.1111/ecog.03049}
+#' @seealso [to_maxent()], [importance_stability()]
+#' @export
+#' @examples
+#' # a minimal maxentResults.csv as Maxent writes it
+#' d <- file.path(tempdir(), "maxent_out")
+#' dir.create(d, showWarnings = FALSE)
+#' writeLines(c(paste0("Species,#Training samples,Training AUC,",
+#'                     "#Test samples,Test AUC,bio1 contribution,",
+#'                     "bio12 contribution,bio1 permutation importance,",
+#'                     "bio12 permutation importance"),
+#'              "species,80,0.85,20,0.81,70.5,29.5,65.2,34.8"),
+#'            file.path(d, "maxentResults.csv"))
+#' mr <- read_maxent(d, read_predictions = FALSE)
+#' mr$importance
+read_maxent <- function(dir, read_predictions = TRUE) {
+  res <- list()
+  imp <- list()
+  ev <- list()
+  preds <- list()
+  for (d in dir) {
+    f <- file.path(d, "maxentResults.csv")
+    if (!file.exists(f)) stop("No maxentResults.csv in ", d, ".",
+                              call. = FALSE)
+    r <- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE)
+    folder <- basename(normalizePath(d, mustWork = FALSE))
+    run <- as.character(r[[1]])
+    res[[d]] <- cbind(folder = folder, r)
+    cc <- grep(" contribution$", names(r), value = TRUE)
+    vars <- sub(" contribution$", "", cc)
+    one <- !grepl("\\(average\\)$", run)
+    for (v in vars) {
+      pc <- paste0(v, " permutation importance")
+      imp[[length(imp) + 1]] <- data.frame(
+        folder = folder, run = run[one],
+        model = paste0(folder, ":", run[one]), variable = v,
+        contribution = as.numeric(r[[paste0(v, " contribution")]])[one],
+        permutation_importance = if (pc %in% names(r))
+          as.numeric(r[[pc]])[one] else NA_real_,
+        stringsAsFactors = FALSE)
+    }
+    col <- function(k) if (k %in% names(r)) as.numeric(r[[k]]) else
+      rep(NA_real_, nrow(r))
+    ev[[d]] <- data.frame(folder = folder, run = run,
+                          training_samples = col("#Training samples"),
+                          training_auc = col("Training AUC"),
+                          test_samples = col("#Test samples"),
+                          test_auc = col("Test AUC"),
+                          stringsAsFactors = FALSE)
+    if (read_predictions) {
+      g <- list.files(d, pattern = "\\.(asc|tif)$", full.names = TRUE)
+      for (k in g) {
+        r1 <- terra::rast(k)
+        names(r1) <- paste0(folder, "_", tools::file_path_sans_ext(
+          basename(k)))
+        preds[[length(preds) + 1]] <- r1
+      }
+    }
+  }
+  bind <- function(z) {
+    if (!length(z)) return(NULL)
+    o <- do.call(rbind, unname(z))
+    rownames(o) <- NULL
+    o
+  }
+  pr <- if (length(preds)) tryCatch(terra::rast(preds), error = function(e) {
+    warning("The prediction grids are not on one grid; returned as a list.",
+            call. = FALSE)
+    preds
+  }) else NULL
+  structure(list(results = bind(res), importance = bind(imp),
+                 evaluation = bind(ev), predictions = pr),
+            class = "maxent_results")
+}
+
+#' @export
+print.maxent_results <- function(x, ...) {
+  say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
+                                   exdent = 2), sep = "\n")
+  e <- x$evaluation
+  cat("Maxent results: ", length(unique(e$folder)), " folder(s), ",
+      nrow(e), " run(s)\n\nIN SHORT\n", sep = "")
+  one <- !grepl("\\(average\\)$", e$run)
+  if (any(!is.na(e$test_auc[one]))) {
+    say(paste0("Test AUC reported by Maxent: ",
+               formatC(min(e$test_auc[one], na.rm = TRUE), digits = 3,
+                       format = "f"), " to ",
+               formatC(max(e$test_auc[one], na.rm = TRUE), digits = 3,
+                       format = "f"), " (against Maxent's background, not ",
+               "independent absences)."))
+  }
+  if (!is.null(x$importance)) {
+    m <- tapply(x$importance$contribution, x$importance$variable, mean)
+    m <- sort(m, decreasing = TRUE)
+    say(paste0("Mean percent contribution: ", paste0(
+      names(m), " ", formatC(m, digits = 1, format = "f"), collapse = ", "),
+      ". Check its stability with importance_stability(x$importance, ",
+      "value = \"permutation_importance\", run = \"model\")."))
+  }
+  if (!is.null(x$predictions) && inherits(x$predictions, "SpatRaster")) {
+    say(paste0(terra::nlyr(x$predictions), " prediction grid(s) in ",
+               "x$predictions, for evaluate_models()."))
+  }
+  invisible(x)
+}

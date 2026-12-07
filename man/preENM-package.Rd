@@ -215,6 +215,8 @@ records are collected?
 is a projected change driven by the records or by the study design?
 \item \code{\link[=odmap_table]{odmap_table()}}: the ODMAP reporting protocol filled from the objects
 of your workflow.
+\item \code{\link[=rmm_table]{rmm_table()}}: the range model metadata standards (RMMS) filled from
+the same objects, as a table or an RMM object.
 \item \code{\link[=evaluate_models]{evaluate_models()}}: AUC, MAE and bias for one or many models, Pareto
 ranking and bootstrap robustness.
 \item \code{\link[=plot_pareto]{plot_pareto()}}: publication-ready AUC-MAE plot with the Pareto front.

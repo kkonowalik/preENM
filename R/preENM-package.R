@@ -205,6 +205,8 @@
 #'   is a projected change driven by the records or by the study design?
 #' * [odmap_table()]: the ODMAP reporting protocol filled from the objects
 #'   of your workflow.
+#' * [rmm_table()]: the range model metadata standards (RMMS) filled from
+#'   the same objects, as a table or an RMM object.
 #' * [evaluate_models()]: AUC, MAE and bias for one or many models, Pareto
 #'   ranking and bootstrap robustness.
 #' * [plot_pareto()]: publication-ready AUC-MAE plot with the Pareto front.

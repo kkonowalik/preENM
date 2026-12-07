@@ -1,3 +1,17 @@
+# preENM 2.81.0
+
+* New `rmm_table()` (manual section 30, now "Reporting with ODMAP and
+  RMMS"): the range model metadata standards (RMMS; Merow et al. 2019)
+  filled from the same workflow objects as `odmap_table()`, plus the
+  distance thinning, the predictor layers and the thresholds. The
+  cleaning tests of `filter_occurrences()` are sorted into the RMMS
+  cleaning fields; evaluation on cross-validation folds goes to the
+  testing statistics, on independent data to the evaluation statistics.
+  Returns a table of RMMS fields, or with `object = TRUE` an RMM object of
+  the rangeModelMetadata package (new in Suggests), with numbers as
+  numbers, ready for `rmmCheckFinalize()`. Fields of the algorithms can be
+  given in `fields`.
+
 # preENM 2.80.0
 
 * New `niche_scaling()`, `plot_niche_scaling()` and

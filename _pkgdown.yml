@@ -312,10 +312,11 @@ reference:
   - 'write_climate_velocity'
 - title: "Niche comparison and reporting"
   desc: >
-    Niche overlap, ODMAP and the assessment report
+    Niche overlap, ODMAP, RMMS and the assessment report
   contents:
   - 'niche_overlap'
   - 'odmap_table'
   - 'overlap_scenarios'
   - 'plot_niche_overlap'
   - 'prediction_overlap'
+  - 'rmm_table'

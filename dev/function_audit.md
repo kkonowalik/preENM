@@ -178,12 +178,13 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 29 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |
 | 29 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | yes | yes | - |
 | 30 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |
+| 30 | `rmm_table()` | RMMS metadata from the workflow objects | utility | Merow et al. (2019) | yes | yes | - | - |
 | - | `simulate_enm_data()` | Example data | utility | - | **no** | - | - | - |
 | - | `to_biomod2()` | Records, background sets, predictors and folds as biomod2 arguments | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
 
 ## Summary
 
-- 165 functions: 41 established, 28 adapted, 36 new, 60 utility.
+- 166 functions: 41 established, 28 adapted, 36 new, 61 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

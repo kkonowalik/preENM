@@ -1,0 +1,330 @@
+# preENM with other modelling software
+
+preENM fits nothing. It prepares the data before the models are fitted
+and judges them after, whatever program fits them. biomod2 has its own
+article ([preENM with
+biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md)). This
+one shows the same hand-over for the other widely used programs: the
+Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm
+and Wallace.
+
+Each `to_*()` function takes the records, background points, predictors
+and folds chosen with preENM and returns them in the form the program
+expects, so that the models use exactly the points and folds that preENM
+prepared and audited. None of them needs the program to be installed.
+The predictions come back into preENM as rasters or values
+([below](#predictions-back-into-preenm)).
+
+| Program | preENM | What the program gets | Back into preENM |
+|----|----|----|----|
+| Maxent (Java) | [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md) | SWD files, ASCII grids, one training and test file per fold, a script | [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md): importance, AUCs, prediction grids |
+| ENMeval | [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `occs`, `bg`, `envs`, `partitions = "user"`, `user.grp` | `e@predictions` |
+| predicts, dismo | [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `x`, `p`, `a` and fold vectors; a values table (SWD) | [`predict()`](https://rspatial.github.io/terra/reference/predict.html) |
+| sdm | [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | [`sdmData()`](https://rdrr.io/pkg/sdm/man/sdmData.html) arguments, and one set per fold with the held-out fold as test data | [`predict()`](https://rspatial.github.io/terra/reference/predict.html), [`getVarImp()`](https://rdrr.io/pkg/sdm/man/varImportance.html) |
+| flexsdm | [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `pr_ab` tables with `.part`, background apart | `sdm_predict()` |
+| tidysdm | [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | an `sf` table with `class`, the folds as an `rset` | `predict_raster()` |
+| Wallace | [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | the records as CSV, M as a polygon, the layers as GeoTIFF | the maps Wallace writes |
+
+The design is prepared once, as in the rest of the manual:
+
+``` r
+
+library(preENM)
+
+env  <- crop_to_m(env, m)                        # predictors cut to M
+pres <- thin_by_cell(records, env)               # one record per cell
+bg   <- sample_background(env, n = 10000, method = "effort",
+                          effort = effort, seed = 1)
+blocks <- function(p) spatial_folds(p, k = 4, block_size = 100,
+                                    coords = c("x", "y"), seed = 1)
+```
+
+The folds are given as a function of the points table, so that they are
+made for the same points the program receives: presences and background
+points alike, as the programs test held-out presences against held-out
+background. A vector of folds works too. With several background sets
+(`sample_background(n_sets = )`), each call takes one set (`bg_set`):
+repeat it for the others. Points without values in all predictors are
+left out, as the programs would.
+
+## Maxent, the Java program
+
+The Maxent program (Phillips et al. 2006, *Ecological Modelling* 190,
+231-259; open source since version 3.4, Phillips et al. 2017,
+*Ecography* 40, 887-893) reads presences and background as “samples with
+data” (SWD) tables and projects onto ESRI ASCII grids.
+[`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+writes both:
+
+``` r
+
+mx <- to_maxent(pres, env, background = bg, folds = blocks,
+                dir = "maxent_run", species = "species",
+                args = c("outputformat=cloglog", "betamultiplier=1.5",
+                         "responsecurves", "jackknife"))
+mx                                  # what was written, and how to run it
+```
+
+The folder then holds:
+
+- `samples.csv` and `background.csv`: the presences and the background,
+  each with the species name (`background` for the background), the
+  coordinates and the predictor values;
+- `layers/`: one `.asc` grid per predictor, named as the columns, for
+  projection (`layers = FALSE` skips them if you project elsewhere;
+  ASCII grids need square cells);
+- `folds/`: per fold k, `train_k.csv` (the presences outside fold k),
+  `test_k.csv` (those in it) and `background_k.csv` (the background
+  outside fold k);
+- `run_maxent.sh` and `run_maxent.bat`: one command for the full model
+  and one per fold, e.g.
+
+&nbsp;
+
+    java -mx2g -jar maxent.jar samplesfile=folds/train_1.csv
+      environmentallayers=folds/background_1.csv
+      testsamplesfile=folds/test_1.csv projectionlayers=layers
+      outputdirectory=output_fold1 outputformat=cloglog ... redoifexists autorun
+
+Put `maxent.jar` in the folder (or give its path in `maxent_jar`) and
+run the script. Maxent’s own `replicates` and `replicatetype` options
+make random folds; the fold files carry preENM’s spatial or
+environmental folds instead.
+
+[`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+reads the results of one or more output folders:
+
+``` r
+
+mr <- read_maxent(c("maxent_run/output_full",
+                    file.path("maxent_run", paste0("output_fold", 1:4))))
+mr                                   # AUCs and mean importance
+st <- importance_stability(mr$importance, value = "permutation_importance",
+                           run = "model")
+ev <- evaluate_models(mr$predictions, survey_presences, survey_absences)
+```
+
+`mr$importance` has the percent contribution and the permutation
+importance of every variable in every run, `mr$evaluation` the training
+and test AUC that Maxent reports, and `mr$predictions` the grids it
+wrote. Maxent’s AUCs use its own background. Where you have independent
+absences,
+[`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+gives the stronger test.
+
+## ENMeval
+
+ENMeval (Kass et al. 2021, *Methods in Ecology and Evolution* 12,
+1602-1608) tunes Maxent (through maxnet or the Java program) and other
+algorithms across settings and partitions. Its “user” partition takes
+preENM’s folds:
+
+``` r
+
+en <- to_enmeval(pres, env, background = bg, folds = blocks)
+e  <- do.call(ENMeval::ENMevaluate,
+              c(en$args, list(algorithm = "maxnet",
+                              tune.args = list(fc = c("L", "LQ", "LQH"),
+                                               rm = c(0.5, 1, 2, 4)))))
+e@results                        # ENMeval's statistics per setting
+```
+
+`en$args` holds `occs` and `bg` (coordinates in the CRS of `env`),
+`envs`, `partitions = "user"` and `user.grp` (`occs.grp` and `bg.grp`).
+The tuning results stay with ENMeval. The predictions of every setting,
+`e@predictions`, go to
+[`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+and
+[`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md),
+which choose by the trade-off between discrimination and calibration
+rather than by one statistic. ENMeval also writes range model metadata
+(`e@rmm`), which complements
+[`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md)
+([section
+30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms)).
+
+## predicts and dismo
+
+predicts and dismo are by the same author. predicts is built on terra,
+dismo on raster and sp. Both call the Maxent program through `MaxEnt()`
+(predicts) or `maxent()` (dismo), which needs `maxent.jar` and rJava,
+and both offer simpler methods such as `envelope()` (predicts) or
+`bioclim()` (dismo).
+
+``` r
+
+pd <- to_predicts(pres, env, background = bg, folds = blocks)
+m  <- predicts::MaxEnt(pd$x, pd$p, pd$a)          # or dismo::maxent()
+# per fold: train on the other folds, predict, and test in preENM
+k  <- 1
+mk <- predicts::MaxEnt(pd$x, pd$p[pd$p_fold != k, ], pd$a[pd$a_fold != k, ])
+pk <- predict(pd$x, mk)
+```
+
+`pd$p` and `pd$a` are the coordinates of the presences and background,
+`pd$p_fold` and `pd$a_fold` their folds, and `pd$swd` the same points as
+a table of values with a 0/1 response (`pd$swd$x`, `pd$swd$p`) for
+methods fitted without rasters.
+
+## sdm
+
+sdm (Naimi & Araujo 2016, *Ecography* 39, 368-375) fits many methods
+through one interface.
+[`sdmData()`](https://rdrr.io/pkg/sdm/man/sdmData.html) takes the
+presences and the background with their predictor values, and an
+independent test set:
+
+``` r
+
+library(sdm)                          # sdmData() needs sdm attached
+sd <- to_sdm(pres, env, background = bg, folds = blocks)
+d  <- do.call(sdmData, sd$sdmdata)
+m  <- sdm(species ~ ., data = d, methods = c("glm", "brt", "rf"))
+# preENM's folds: one model per fold, tested on the held-out fold
+mf <- lapply(sd$folds, function(a) {
+  sdm(species ~ ., data = do.call(sdmData, a), methods = c("glm", "rf"))
+})
+getEvaluation(mf[[1]], wtest = "test.indep", stat = c("AUC", "TSS"))
+p  <- predict(m, env)                 # one layer per model
+```
+
+sdm’s own `replication = "cv"` makes random folds. `sd$folds` gives one
+[`sdmData()`](https://rdrr.io/pkg/sdm/man/sdmData.html) call per preENM
+fold instead, with the held-out presences, absences and background as
+independent test data. The rasters are not passed to
+[`sdmData()`](https://rdrr.io/pkg/sdm/man/sdmData.html), as the values
+are already in the tables.
+[`getVarImp()`](https://rdrr.io/pkg/sdm/man/varImportance.html) gives
+the importance of the variables, for
+[`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md).
+
+## flexsdm
+
+flexsdm (Velazco et al. 2022, *Methods in Ecology and Evolution* 13,
+1661-1669) works with tables that hold a presence-absence column, the
+predictor values and a partition column:
+
+``` r
+
+fx <- to_flexsdm(pres, env, background = bg, folds = blocks)
+mx <- flexsdm::fit_max(fx$data, response = fx$response,
+                       predictors = fx$predictors,
+                       partition = fx$partition, background = fx$background)
+gl <- flexsdm::fit_glm(fx$pseudo_absences, response = fx$response,
+                       predictors = fx$predictors, partition = fx$partition)
+pr <- flexsdm::sdm_predict(models = list(mx, gl), pred = env)
+```
+
+`fx$data` holds the presences (and absences, if given) with `pr_ab`,
+`x`, `y`, the predictor values and the folds in `.part`; `fx$background`
+the background in the same columns. `fit_max()` and `fit_net()` take the
+two apart. The other `fit_*()` and `tune_*()` functions take
+`fx$pseudo_absences`, the presences and the background together with the
+background as 0. preENM’s folds replace the `part_*()` functions of
+flexsdm.
+
+## tidysdm
+
+tidysdm (Leonardi et al. 2024, *Methods in Ecology and Evolution* 15,
+1789-1795) fits models with tidymodels. It expects an `sf` table with a
+factor `class` whose first level is `presence`, and takes the folds as a
+resampling object:
+
+``` r
+
+library(tidysdm)
+td  <- to_tidysdm(pres, env, background = preENM::sample_background(
+                    env, n = 10000, seed = 1), folds = blocks)
+rec <- recipe(td$data, formula = class ~ .)
+ws  <- workflow_set(preproc = list(default = rec),
+                    models = list(glm = sdm_spec_glm(),
+                                  maxent = sdm_spec_maxent()),
+                    cross = TRUE) |>
+  workflow_map("tune_grid", resamples = td$folds, grid = 5,
+               metrics = sdm_metric_set())
+ens <- simple_ensemble() |> add_member(ws, metric = "boyce_cont")
+pr  <- predict_raster(ens, env)
+```
+
+`td$folds` is an `rset` of rsample, one split per preENM fold, so it
+replaces `spatialsample::spatial_block_cv()`. The background is labelled
+`pseudoabs`, true absences `absence`. tidysdm has a
+[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+of its own, so write
+[`preENM::sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+when tidysdm is attached after preENM.
+
+## Wallace
+
+Wallace (Kass et al. 2023, *Ecography* 2023, e06547) is an application
+run in the browser. It takes uploaded files, so
+[`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+writes them:
+
+``` r
+
+to_wallace(pres, dir = "wallace_upload", species = "Genus species",
+           m = m, env = env)
+```
+
+- `Genus_species.csv` (columns `scientific_name`, `longitude`,
+  `latitude`): upload it in **Occ Data** as a user-specified CSV.
+  Wallace requires the name as “Genus epithet”.
+- `envs/`: one GeoTIFF per predictor, for **Env Data**, user-specified
+  variables.
+- `m.shp` (with `.shx`, `.dbf`, `.prj`) or `m.csv` (the vertices of the
+  outer ring of M): the user-provided background extent in **Process
+  Envs**.
+
+Wallace cannot take preENM’s folds or background: it samples its own
+background within the uploaded area and offers its own partitions. Use
+it with preENM’s cleaned records, accessible area and selected
+predictors. Its prediction maps can be downloaded and evaluated in
+preENM like any other.
+
+## Predictions back into preENM
+
+Whatever the program, its predictions are rasters (or values at points),
+and the rest of the manual applies to them:
+
+``` r
+
+pred <- c(e@predictions, p, pr$glm, mr$predictions)   # any mix of programs
+ev   <- evaluate_models(pred, survey_presences, survey_absences)
+sel  <- select_models(ev, rule = "both")
+plot_pareto(ev)
+ens  <- ensemble_models(pred[[sel$model[sel$selected]]])
+thr  <- thresholds(extract_predictions(ens, survey_presences,
+                                       survey_absences))
+```
+
+The predictions of different programs can be compared on the same
+points. They can be combined in one ensemble when they are on one grid
+and one scale.
+[`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+rescales the 0-1000 scale of biomod2, and the other programs here
+predict on 0-1. Variable importance from any of them goes to
+[`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
+as a long table.
+
+## Notes
+
+- The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
+  1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0 and Wallace 2.2. The converters
+  for ENMeval, flexsdm, sdm and tidysdm were run with those programs in
+  preENM’s tests. The Maxent files follow the program’s documented
+  formats but were not run with the program itself.
+- Each program has its own way of making folds and background. With
+  preENM’s, they can be audited before modelling
+  ([`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),
+  [`plot_folds()`](https://kkonowalik.github.io/preENM/reference/plot_folds.md),
+  [section
+  19.1](https://kkonowalik.github.io/preENM/articles/validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias))
+  and compared after it
+  ([`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md),
+  [section
+  19.2](https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result)).
+- Other programs fit the same pattern: what they need is points, folds
+  and rasters, which
+  [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  also provides in plain form.

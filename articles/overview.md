@@ -1,11 +1,11 @@
 # Function overview
 
-Every function of preENM on 32 slides, in the order of the workflow:
+Every function of preENM on 35 slides, in the order of the workflow:
 what the package does and does not do, the sections of the manual with
 their functions and figures, the sensitivity analyses, preENM together
-with biomod2, and an appendix with all functions and the title of their
-help pages. The slides are made from the package itself and show the
-version they describe.
+with biomod2 and other modelling programs, and an appendix with all
+functions and the title of their help pages. The slides are made from
+the package itself and show the version they describe.
 
 [Download the slides
 (PDF)](https://kkonowalik.github.io/preENM/preENM_overview.pdf) [Open in
@@ -30,7 +30,9 @@ slides](https://kkonowalik.github.io/preENM/preENM_overview.pdf).
 - **Across the workflow:** [how much the result depends on your
   choices](https://kkonowalik.github.io/preENM/articles/sensitivity.md),
   and the round trip [with
-  biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md).
+  biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md) and
+  [other modelling
+  programs](https://kkonowalik.github.io/preENM/articles/other-software.md).
 - **All functions**, grouped as in the [function
   reference](https://kkonowalik.github.io/preENM/reference/index.md).
 

@@ -30,6 +30,8 @@
 
 - [preENM with
   biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md):
+- [preENM with other modelling
+  software](https://kkonowalik.github.io/preENM/articles/other-software.md):
 
 ### Learning materials
 

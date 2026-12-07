@@ -445,6 +445,18 @@ Model evaluation and selection:
   [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
   (article "preENM with biomod2").
 
+- [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md),
+  [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md):
+  the same data design for the Maxent program, ENMeval, predicts and
+  dismo, sdm, flexsdm, tidysdm and Wallace (article "preENM with other
+  modelling software").
+
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md):
   example data.
 

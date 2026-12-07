@@ -6,6 +6,16 @@ The package, simulated data and the sensitivity analyses
 
 - [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
   : Arguments for biomod2 from a preENM data design
+- [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  : Hand a preENM data design to other modelling software
+- [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+  : Read the results of the Maxent Java program
 - [`sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   [`sensitivity`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   : How much does the result depend on the analyst's choices?

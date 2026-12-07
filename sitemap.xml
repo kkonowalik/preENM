@@ -8,6 +8,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/articles/index.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/articles/other-software.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/overview.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/preENM.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/predictors.html</loc></url>
@@ -184,6 +185,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/random_variables.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/range_metrics.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/read_gbif.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/read_maxent.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/recalibrate.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/recommend_sets.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_fate.html</loc></url>
@@ -199,6 +201,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/sample_background.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sample_environment.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sampling_aggregation.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/sdm_software.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/select_models.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/select_variables.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.html</loc></url>

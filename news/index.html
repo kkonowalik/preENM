@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.82.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.83.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
+    <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
     <li><a class="dropdown-item" href="../articles/overview.html">Function overview</a></li>
   </ul></li>
 <li class="nav-item dropdown">
@@ -64,6 +65,27 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.83.0" id="preenm-2830">preENM 2.83.0<a class="anchor" aria-label="anchor" href="#preenm-2830"></a></h2>
+<ul><li>preENM’s data design can now go to the other widely used modelling programs, as it already went to biomod2 (new manual article “preENM with other modelling software”). Each converter takes the records, background points, predictors and folds prepared with preENM and returns them in the program’s own format, so that the models use exactly the points and folds preENM prepared and audited; the folds can be given as a function of the points table and cover the background too:
+<ul><li>
+<code><a href="../reference/sdm_software.html">to_maxent()</a></code> writes the files of the Maxent Java program: presences and background as SWD tables, the predictors as ASCII grids, one training, test and background file per fold, and a script with the command lines; <code><a href="../reference/read_maxent.html">read_maxent()</a></code> reads the results back (variable importance per run for <code><a href="../reference/importance_stability.html">importance_stability()</a></code>, Maxent’s AUCs, the prediction grids);</li>
+<li>
+<code><a href="../reference/sdm_software.html">to_enmeval()</a></code>: the arguments of <code>ENMevaluate()</code> with <code>partitions = "user"</code>;</li>
+<li>
+<code><a href="../reference/sdm_software.html">to_predicts()</a></code>: coordinates, values and folds for predicts and dismo;</li>
+<li>
+<code><a href="../reference/sdm_software.html">to_sdm()</a></code>: the arguments of <code><a href="https://rdrr.io/pkg/sdm/man/sdmData.html" class="external-link">sdmData()</a></code>, and one set per fold with the held-out fold as independent test data;</li>
+<li>
+<code><a href="../reference/sdm_software.html">to_flexsdm()</a></code>: <code>pr_ab</code> tables with the folds in <code>.part</code>, the background apart for <code>fit_max()</code>;</li>
+<li>
+<code><a href="../reference/sdm_software.html">to_tidysdm()</a></code>: an <code>sf</code> table with the <code>class</code> factor and the folds as an rsample <code>rset</code>;</li>
+<li>
+<code><a href="../reference/sdm_software.html">to_wallace()</a></code>: the records, the accessible area and the predictors as the files Wallace uploads (Wallace cannot take user folds or background, and the printout says so). The converters for ENMeval, flexsdm, sdm and tidysdm were run with those programs; the Maxent files follow its documented formats. ENMeval, flexsdm, maxnet, rsample and sdm are new in Suggests, for the tests.</li>
+</ul></li>
+<li>
+<code><a href="../reference/to_biomod2.html">to_biomod2()</a></code> shares the internal design with the new converters; its output is unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.82.0" id="preenm-2820">preENM 2.82.0<a class="anchor" aria-label="anchor" href="#preenm-2820"></a></h2>
 <ul><li>

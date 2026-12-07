@@ -185,7 +185,7 @@ od[od$filled_by != "", c("subsection", "element", "value")]
 #>                                                                                                                                                              value
 #> 7                                                                                                                                              a simulated species
 #> 13                                                                                                                             Accessible area (M) of the species.
-#> 23                                                                                                                    R version 4.6.2 (2026-10-29); preENM 2.82.0.
+#> 23                                                                                                                    R version 4.6.2 (2026-10-29); preENM 2.83.0.
 #> 31                                                                                                                        150 presence records used for modelling.
 #> 32 Accessible area (M) delimited with preENM::delimit_m, method delaunay, linking distance 120 km; records thinned to 5 km for the delimitation; area 390,427 km2.
 #> 36                                                                                              500 background points (preENM::sample_background, method uniform).

@@ -258,3 +258,51 @@ test_that("plots", {
   plot_benchmark_diagnostics(b, file = f)
   expect_true(file.exists(f))
 })
+
+test_that("prediction stability across replicates has known answers", {
+  sim <- simulate_enm_data(seed = 1)
+  p <- sim$models[["GLM"]]
+  # scenario k: two replicates that differ by 2 * a_k in every cell, and
+  # whose error grows with a_k
+  a <- c(0.01, 0.02, 0.04, 0.06, 0.08, 0.1)
+  units <- unlist(lapply(seq_along(a), function(k) {
+    lapply(1:2, function(r) {
+      pr <- terra::clamp(sim$truth + (if (r == 1) -1 else 1) * a[k], 0, 1)
+      benchmark_unit(paste0("s", k), sim$truth, pr, replicate = r,
+                     diagnostics = list(noise = terra::init(p, "cell") %% 7))
+    })
+  }), recursive = FALSE)
+  b <- benchmark_diagnostics(units, split = NULL, n_boot = 200)
+  st <- b$stability
+  expect_equal(nrow(st), length(a))
+  expect_true(all(st$replicates == 2))
+  # SD of two values 2a apart is a * sqrt(2), except where clamping at 0
+  # or 1 shrinks it
+  d1 <- units[[1]]$data
+  inside <- d1$truth >= a[1] & d1$truth <= 1 - a[1]
+  expect_equal(units[[1]]$data$diag_replicate_sd, NULL)
+  sd1 <- b$data[[1]]$data$diag_replicate_sd
+  expect_equal(sd1[inside], rep(a[1] * sqrt(2), sum(inside)),
+               tolerance = 1e-8)
+  expect_true("replicate_sd" %in% b$summary$diagnostic)
+  # less stable scenarios are less accurate: rho = 1
+  expect_equal(b$stability_test$rho, 1)
+  expect_gt(b$stability_test$lower, 0)
+  expect_true(any(grepl("Prediction stability", capture.output(print(b)))))
+  # identical replicates: correlation 1, SD 0
+  same <- lapply(1:2, function(r) benchmark_unit("same", sim$truth, p,
+                                                 replicate = r))
+  bs <- benchmark_diagnostics(same, split = NULL, n_boot = 20)
+  expect_equal(bs$stability$stability_cor, 1)
+  expect_equal(bs$stability$stability_sd, 0)
+  # no replicates, or switched off: nothing added
+  b1 <- benchmark_diagnostics(units[c(1, 3)], split = NULL, n_boot = 20)
+  expect_null(b1$stability)
+  expect_false("replicate_sd" %in% b1$summary$diagnostic)
+  b0 <- benchmark_diagnostics(units, split = NULL, n_boot = 20,
+                              stability = FALSE)
+  expect_null(b0$stability_test)
+  bad <- lapply(1:2, function(r) benchmark_unit(
+    "x", sim$truth, p, replicate = r, diagnostics = list(replicate_sd = p)))
+  expect_error(benchmark_diagnostics(bad, split = NULL), "already called")
+})

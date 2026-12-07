@@ -437,6 +437,20 @@ negative_control_truth <- function(truth, region) {
 #'   Internal cross-validation is not used: it was unreliable for
 #'   identifying the benefit of correcting sampling bias (Pili et al.
 #'   2025).
+#' * *Prediction stability* (`stability = TRUE`): models fitted to
+#'   replicate samples of one species should give similar maps, and
+#'   Grimmett et al. (2020) recommend measuring this agreement between
+#'   replicate predictions, not only performance metrics such as AUC.
+#'   Where a scenario has two or more replicates (per treatment), the SD of
+#'   their predictions in each cell is added to every unit as the
+#'   diagnostic `replicate_sd` (higher = less stable), scored like any
+#'   other: it needs no truth, so a user with replicate models can map it.
+#'   `stability` gives, per scenario, the mean pairwise Spearman
+#'   correlation of the replicate maps, the mean SD and the mean error;
+#'   `stability_test` the Spearman correlation across scenarios between
+#'   the mean SD and the mean error, with a bootstrap interval over
+#'   scenarios (from 5 scenarios, preENM default): whether a less stable
+#'   scenario is also a less accurate one.
 #'
 #' **The bundle.** With `bundle`, the truth, observation realisations,
 #' background treatments, predictions, diagnostics, split and results are
@@ -502,6 +516,9 @@ negative_control_truth <- function(truth, region) {
 #'   [truncation_contrasts()].
 #' @param threshold Threshold of the prediction for the F-measures
 #'   (default: the one that predicts the realised prevalence).
+#' @param stability Add the prediction stability across replicates (the
+#'   diagnostic `replicate_sd` and the tables `stability` and
+#'   `stability_test`) where a scenario has two or more replicates.
 #' @param n_boot Bootstrap resamples of scenarios for the intervals.
 #' @param conf Confidence level of the intervals.
 #' @param bundle Optional folder to write the bundle to.
@@ -526,7 +543,15 @@ negative_control_truth <- function(truth, region) {
 #'   * `controls`: the negative controls, per diagnostic and use;
 #'   * `contrasts`: per treatment contrast and use, the paired difference
 #'     in model error, with the share recovered relative to `full`;
-#'   * `settings`, and `data` (the units, for the bundle).
+#'   * `stability`: per scenario and treatment with replicates, the number
+#'     of replicates and cells, the mean pairwise Spearman correlation of
+#'     the replicate predictions (`stability_cor`), the mean SD per cell
+#'     (`stability_sd`) and the mean error;
+#'   * `stability_test`: per treatment, the Spearman correlation across
+#'     ordinary scenarios between `stability_sd` and the error, with an
+#'     interval;
+#'   * `settings`, and `data` (the units, with `replicate_sd` where added,
+#'     for the bundle).
 #' @references Velazco, S.J.E., Rose, M.B., De Marco, P., Regan, H.M.,
 #'   Franklin, J. (2024) How far can I extrapolate my species distribution
 #'   model? Exploring Shape, a novel method. *Ecography* 2024, e06992.
@@ -547,6 +572,12 @@ negative_control_truth <- function(truth, region) {
 #'   data, discrimination metrics such as TSS can be misleading measures of
 #'   model performance. *Journal of Biogeography* 45, 1994-2002.
 #'   \doi{10.1111/jbi.13402}
+#'
+#'   Grimmett, L., Whitsed, R., Horta, A. (2020) Presence-only species
+#'   distribution models are sensitive to sample prevalence: evaluating
+#'   models using spatial prediction stability and accuracy metrics.
+#'   *Ecological Modelling* 431, 109194.
+#'   \doi{10.1016/j.ecolmodel.2020.109194}
 #'
 #'   Grimmett, L., Whitsed, R., Horta, A. (2021) Creating virtual species
 #'   to test species distribution models: the importance of landscape
@@ -613,8 +644,9 @@ benchmark_diagnostics <- function(units, split = "auto", dev_share = 0.5,
                                   retention = seq(0.5, 0.95, by = 0.05),
                                   error = c("absolute", "squared", "rank"),
                                   n_bins = 10, contrasts = NULL,
-                                  threshold = NULL, n_boot = 2000,
-                                  conf = 0.95, bundle = NULL, seed = 1) {
+                                  threshold = NULL, stability = TRUE,
+                                  n_boot = 2000, conf = 0.95, bundle = NULL,
+                                  seed = 1) {
   combine <- match.arg(combine)
   error <- match.arg(error)
   if (inherits(units, "benchmark_unit")) units <- list(units)
@@ -647,6 +679,13 @@ benchmark_diagnostics <- function(units, split = "auto", dev_share = 0.5,
   }
   scen <- vapply(units, function(u) u$scenario, character(1))
   sides <- bench_split(split, scen, dev_share, seed)
+  # prediction stability across replicates: a per-cell diagnostic
+  stab <- NULL
+  if (isTRUE(stability)) {
+    st <- bench_add_stability(units, error)
+    units <- st$units
+    stab <- st$table
+  }
 
   # diagnostics: directions must agree
   dtab <- do.call(rbind, lapply(units, function(u) u$diagnostics))
@@ -809,15 +848,20 @@ benchmark_diagnostics <- function(units, split = "auto", dev_share = 0.5,
   if (!is.null(contrasts)) {
     con <- bench_contrasts(mod, contrasts, n_boot, conf)
   }
+  stest <- if (!is.null(stab)) {
+    bench_stability_test(stab[!stab$control, , drop = FALSE], n_boot, conf,
+                         seed)
+  } else NULL
   out <- structure(list(
     units = utab, model = mod, error_prediction = ep, decision = dec,
     summary = summ, pairwise = pw, combined_test = ctest, controls = ctrl,
-    contrasts = con,
+    contrasts = con, stability = stab, stability_test = stest,
     settings = list(error = error, retention = retention, n_bins = n_bins,
                     combined = combined, components = components,
                     combine = combine, weights = weights,
                     diagnostics = dtab, n_boot = n_boot, conf = conf,
-                    threshold = threshold, seed = seed,
+                    threshold = threshold, stability = isTRUE(stability),
+                    seed = seed,
                     n_eval_scenarios = length(unique(
                       utab$scenario[utab$split == "evaluation" &
                                       !utab$control])),
@@ -826,6 +870,83 @@ benchmark_diagnostics <- function(units, split = "auto", dev_share = 0.5,
     data = units), class = "benchmark_diagnostics")
   if (!is.null(bundle)) write_benchmark_bundle(out, bundle)
   out
+}
+
+# Prediction stability across replicates (internal; Grimmett et al. 2020).
+# For every scenario and treatment with two or more replicates: the SD of
+# the replicate predictions in each cell, added to the units as the
+# diagnostic `replicate_sd` (higher = less stable = less reliable); and per
+# scenario the mean pairwise Spearman correlation of the replicate maps, the
+# mean SD and the mean error.
+bench_add_stability <- function(units, error) {
+  have <- unlist(lapply(units, function(u) u$diagnostics$diagnostic))
+  if ("replicate_sd" %in% have) {
+    stop("A diagnostic is already called 'replicate_sd': rename it, or ",
+         "set `stability = FALSE`.", call. = FALSE)
+  }
+  grp <- vapply(units, function(u) paste(u$scenario, u$treatment,
+                                         sep = " | "), character(1))
+  rows <- list()
+  for (g in unique(grp)) {
+    i <- which(grp == g)
+    if (length(i) < 2) next
+    cells <- sort(unique(unlist(lapply(units[i], function(u) u$data$cell))))
+    P <- vapply(units[i], function(u) {
+      u$data$prediction[match(cells, u$data$cell)]
+    }, numeric(length(cells)))
+    nn <- rowSums(!is.na(P))
+    sdv <- apply(P, 1, stats::sd, na.rm = TRUE)
+    sdv[nn < 2] <- NA_real_
+    sdv <- signif(sdv, 10)
+    cm <- suppressWarnings(stats::cor(P, method = "spearman",
+                                      use = "pairwise.complete.obs"))
+    err <- vapply(units[i], function(u) mean(bench_error(u$data, error)),
+                  numeric(1))
+    for (j in i) {
+      u <- units[[j]]
+      u$data$diag_replicate_sd <- sdv[match(u$data$cell, cells)]
+      u$diagnostics <- rbind(u$diagnostics, data.frame(
+        diagnostic = "replicate_sd", direction = "higher_worse",
+        support = NA_character_, stringsAsFactors = FALSE))
+      units[[j]] <- u
+    }
+    rows[[length(rows) + 1]] <- data.frame(
+      scenario = units[[i[1]]]$scenario, treatment = units[[i[1]]]$treatment,
+      control = units[[i[1]]]$control, replicates = length(i),
+      cells = length(cells),
+      stability_cor = mean(cm[lower.tri(cm)], na.rm = TRUE),
+      stability_sd = mean(sdv, na.rm = TRUE), error = mean(err),
+      stringsAsFactors = FALSE)
+  }
+  list(units = units, table = bench_bind(rows))
+}
+
+# Does a less stable scenario have a larger error? Spearman correlation
+# across scenarios of the mean replicate SD with the mean error, with a
+# bootstrap interval over scenarios (internal)
+bench_stability_test <- function(st, n_boot, conf, seed) {
+  if (is.null(st) || !nrow(st)) return(NULL)
+  out <- lapply(unique(st$treatment), function(tr) {
+    z <- st[st$treatment == tr, , drop = FALSE]
+    n <- nrow(z)
+    rho <- if (n >= 3 && stats::sd(z$stability_sd) > 0 &&
+               stats::sd(z$error) > 0) {
+      stats::cor(z$stability_sd, z$error, method = "spearman")
+    } else NA_real_
+    lim <- c(NA_real_, NA_real_)
+    if (n >= 5 && !is.na(rho)) {
+      b <- with_seed(seed, vapply(seq_len(n_boot), function(r) {
+        k <- sample.int(n, n, replace = TRUE)
+        suppressWarnings(stats::cor(z$stability_sd[k], z$error[k],
+                                    method = "spearman"))
+      }, numeric(1)))
+      lim <- stats::quantile(b, c((1 - conf) / 2, 1 - (1 - conf) / 2),
+                             na.rm = TRUE, names = FALSE)
+    }
+    data.frame(treatment = tr, scenarios = n, rho = rho, lower = lim[1],
+               upper = lim[2], stringsAsFactors = FALSE)
+  })
+  do.call(rbind, out)
 }
 
 # Development/evaluation side of each unit (internal)
@@ -1288,6 +1409,33 @@ print.benchmark_diagnostics <- function(x, digits = 2, ...) {
                  "error prediction ", ci(z$error_prediction_diff,
                                         z$error_prediction_lower,
                                         z$error_prediction_upper), ")."))
+    }
+  }
+  if (!is.null(x$stability_test)) {
+    for (k in seq_len(nrow(x$stability_test))) {
+      z <- x$stability_test[k, ]
+      st <- x$stability[x$stability$treatment == z$treatment &
+                          !x$stability$control, ]
+      scored <- !is.null(sm) && any(sm$diagnostic == "replicate_sd" &
+                                      !is.na(sm$error_prediction))
+      say(paste0("Prediction stability", if (nrow(x$stability_test) > 1)
+        paste0(" (", z$treatment, ")"), ": replicate maps of a scenario ",
+        "agree with a mean Spearman of ", f(mean(st$stability_cor)), ". ",
+        if (is.na(z$rho)) paste0(
+          "Whether a larger spread between replicates goes with a larger ",
+          "error cannot be judged: fewer than 3 scenarios, or the spread ",
+          "or the error does not vary between them.") else paste0(
+            "Across ", z$scenarios, " scenarios, a larger spread between ",
+            "replicates goes with a larger error at rho ",
+            ci(z$rho, z$lower, z$upper), if (!is.na(z$lower)) {
+              if (z$lower > 0) paste0(": stability is a usable, truth-free ",
+                                      "sign of accuracy here") else
+                ": no evidence that stability signals accuracy"
+            }, "."),
+        if (scored) paste0(" Per cell, the spread is scored above as the ",
+                           "diagnostic replicate_sd.") else
+          paste0(" Per cell, the spread (diagnostic replicate_sd) does not ",
+                 "vary enough to be scored.")))
     }
   }
   if (!is.null(x$controls)) {

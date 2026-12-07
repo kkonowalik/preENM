@@ -16,6 +16,7 @@ benchmark_diagnostics(
   n_bins = 10,
   contrasts = NULL,
   threshold = NULL,
+  stability = TRUE,
   n_boot = 2000,
   conf = 0.95,
   bundle = NULL,
@@ -62,6 +63,10 @@ ranks, for predictions that are not probabilities).}
 \item{threshold}{Threshold of the prediction for the F-measures
 (default: the one that predicts the realised prevalence).}
 
+\item{stability}{Add the prediction stability across replicates (the
+diagnostic \code{replicate_sd} and the tables \code{stability} and
+\code{stability_test}) where a scenario has two or more replicates.}
+
 \item{n_boot}{Bootstrap resamples of scenarios for the intervals.}
 
 \item{conf}{Confidence level of the intervals.}
@@ -92,7 +97,15 @@ component chosen on development data, on the evaluation scenarios;
 \item \code{controls}: the negative controls, per diagnostic and use;
 \item \code{contrasts}: per treatment contrast and use, the paired difference
 in model error, with the share recovered relative to \code{full};
-\item \code{settings}, and \code{data} (the units, for the bundle).
+\item \code{stability}: per scenario and treatment with replicates, the number
+of replicates and cells, the mean pairwise Spearman correlation of
+the replicate predictions (\code{stability_cor}), the mean SD per cell
+(\code{stability_sd}) and the mean error;
+\item \code{stability_test}: per treatment, the Spearman correlation across
+ordinary scenarios between \code{stability_sd} and the error, with an
+interval;
+\item \code{settings}, and \code{data} (the units, with \code{replicate_sd} where added,
+for the bundle).
 }
 }
 \description{
@@ -220,6 +233,20 @@ the loss recovered relative to a \code{full}-information treatment.
 Internal cross-validation is not used: it was unreliable for
 identifying the benefit of correcting sampling bias (Pili et al.
 2025).
+\item \emph{Prediction stability} (\code{stability = TRUE}): models fitted to
+replicate samples of one species should give similar maps, and
+Grimmett et al. (2020) recommend measuring this agreement between
+replicate predictions, not only performance metrics such as AUC.
+Where a scenario has two or more replicates (per treatment), the SD of
+their predictions in each cell is added to every unit as the
+diagnostic \code{replicate_sd} (higher = less stable), scored like any
+other: it needs no truth, so a user with replicate models can map it.
+\code{stability} gives, per scenario, the mean pairwise Spearman
+correlation of the replicate maps, the mean SD and the mean error;
+\code{stability_test} the Spearman correlation across scenarios between
+the mean SD and the mean error, with a bootstrap interval over
+scenarios (from 5 scenarios, preENM default): whether a less stable
+scenario is also a less accurate one.
 }
 
 \strong{The bundle.} With \code{bundle}, the truth, observation realisations,
@@ -293,6 +320,12 @@ Barbet-Massin, M., Bellard, C. (2018) Without quality presence-absence
 data, discrimination metrics such as TSS can be misleading measures of
 model performance. \emph{Journal of Biogeography} 45, 1994-2002.
 \doi{10.1111/jbi.13402}
+
+Grimmett, L., Whitsed, R., Horta, A. (2020) Presence-only species
+distribution models are sensitive to sample prevalence: evaluating
+models using spatial prediction stability and accuracy metrics.
+\emph{Ecological Modelling} 431, 109194.
+\doi{10.1016/j.ecolmodel.2020.109194}
 
 Grimmett, L., Whitsed, R., Horta, A. (2021) Creating virtual species
 to test species distribution models: the importance of landscape

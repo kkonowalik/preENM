@@ -1,3 +1,19 @@
+# preENM 2.82.0
+
+* `benchmark_diagnostics()` measures prediction stability across
+  replicates, as Grimmett et al. (2020, *Ecological Modelling* 431,
+  109194) recommend alongside performance metrics. Where a scenario has
+  two or more replicates, the SD of their predictions in each cell is
+  added to every unit as the diagnostic `replicate_sd` and scored like any
+  other diagnostic; it needs no truth, so it can be mapped from your own
+  replicate models. `stability` gives the mean pairwise correlation of the
+  replicate maps, the mean SD and the mean error per scenario;
+  `stability_test` whether a less stable scenario is also a less accurate
+  one (Spearman across scenarios, bootstrap interval from 5 scenarios, a
+  preENM default). The printout says it in one sentence; the bundle
+  carries the new diagnostic and its script reproduces its scores.
+  `stability = FALSE` turns it off. Manual section 28.
+
 # preENM 2.81.0
 
 * New `rmm_table()` (manual section 30, now "Reporting with ODMAP and

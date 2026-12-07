@@ -19,6 +19,10 @@ mae_score(obs, pred)
 
   Numeric vector of predicted suitability.
 
+## Value
+
+A single number, 0 or more (lower is better).
+
 ## Details
 
 **Limits.** With many background points it rewards predicting low values

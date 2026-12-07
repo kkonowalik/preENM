@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -974,33 +974,87 @@ gives the material for it.</p>
 <div class="section level2">
 <h2 id="do-the-diagnostics-work-benchmarking-against-known-truth">28. Do the diagnostics work? Benchmarking against known truth<a class="anchor" aria-label="anchor" href="#do-the-diagnostics-work-benchmarking-against-known-truth"></a>
 </h2>
-<p>Sections 14 and 27 give diagnostics whose reading is not validated:
-no combined surface of data quality and novelty has been shown to
-predict independent error better than its best component, and neither
-the area of applicability nor the local point density has been validated
-for presence-background models. <code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>
-tests them, or any other diagnostic, against known truth. It generates
-no species and fits no model: each <code><a href="../reference/benchmark_unit.html">benchmark_unit()</a></code> packs
-one realisation of a scenario (the true occurrence probability, the
-records and background drawn from it, the prediction of your model
-fitted to them) with every diagnostic computed for it.</p>
+<p><strong>The question.</strong> You model a species, project it to
+2070, and section 14 marks where the projection extrapolates (outside
+the area of applicability, or in novel conditions), section 26 where
+records are sparse, section 27 an overall uncertainty index. You then
+mask the untrustworthy cells, or say “the map is reliable inside the
+area of applicability”. But does a high dissimilarity index really mean
+a large error? With real data nobody can check, because the true
+distribution is unknown.</p>
+<p><strong>The idea.</strong> With a <em>virtual species</em> the truth
+is known. You set the probability of occurrence of a species in every
+cell (e.g. with the virtualspecies package), sample records from it as a
+survey would, fit your model to those records exactly as you would to
+real ones, and compute the diagnostics. Because the truth is known, so
+is the error of the map in every cell, and two questions can be
+answered:</p>
+<ul>
+<li>
+<strong>Error prediction</strong>: are the cells a diagnostic flags
+those with larger errors? Measured by the rank (Spearman) correlation
+between the diagnostic and the error, within each map: 1 = it ranks
+cells exactly by their error, 0 = no better than chance.</li>
+<li>
+<strong>Decision value</strong>: if you mask the cells the
+diagnostic distrusts, is the rest of the map better? Masking any cells
+changes the error a little, so the comparison is with masking the
+<em>same share</em> of the map at random. The <em>retained fraction</em>
+is the share of the map you keep (0.8 = the 80% of cells the diagnostic
+trusts most). A diagnostic earns its place if it removes more error than
+random masking at the same retained fraction; otherwise it wins only by
+masking more of the map.</li>
+</ul>
+<p>Repeated over many virtual species and landscapes
+(<em>scenarios</em>), this tells you whether a diagnostic works and
+where: within the sampled region, when transferring to another region or
+period (as in climate-change projections), or for the response curves.
+It applies to any species distribution or ecological niche model, fitted
+with any software.</p>
+<p><strong>The steps.</strong> For each scenario: (1) set the truth and
+sample records; (2) fit your model and predict; (3) compute the
+diagnostics; (4) pack the truth, prediction and diagnostics in a
+<code><a href="../reference/benchmark_unit.html">benchmark_unit()</a></code>; then (5) score all units with
+<code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>. preENM does (4) and (5) and
+computes the diagnostics of (3); it generates no species and fits no
+model.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">scenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="../reference/benchmark_unit.html">benchmark_unit</a></span><span class="op">(</span></span>
-<span>  <span class="va">s</span><span class="op">$</span><span class="va">name</span>, truth <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">truth</span>, prediction <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">prediction</span>,</span>
-<span>  diagnostics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>aoa_di <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">di</span>, lpd <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">lpd</span>, index <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">index</span><span class="op">)</span>,</span>
-<span>  direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lpd <span class="op">=</span> <span class="st">"higher_better"</span><span class="op">)</span>,</span>
-<span>  support <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>aoa_di <span class="op">=</span> <span class="st">"all"</span>, lpd <span class="op">=</span> <span class="st">"presence"</span><span class="op">)</span>,</span>
-<span>  regions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>within <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">sampled</span>, transfer <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">outside</span><span class="op">)</span>, env <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics</a></span><span class="op">(</span><span class="va">units</span>, split <span class="op">=</span> <span class="st">"auto"</span>, combined <span class="op">=</span> <span class="st">"index"</span>,</span>
-<span>                           bundle <span class="op">=</span> <span class="st">"benchmark_bundle"</span><span class="op">)</span></span>
-<span><span class="va">b</span>                                            <span class="co"># headline, combined test</span></span>
-<span><span class="fu"><a href="../reference/plot_benchmark_diagnostics.html">plot_benchmark_diagnostics</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>                <span class="co"># decision value at matched retention</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://borisleroy.com/virtualspecies/" class="external-link">virtualspecies</a></span><span class="op">)</span></span>
+<span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="co"># (1) a virtual species with known probability of occurrence</span></span>
+<span>  <span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/virtualspecies/man/convertToPA.html" class="external-link">convertToPA</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/virtualspecies/man/generateRandomSp.html" class="external-link">generateRandomSp</a></span><span class="op">(</span><span class="va">env</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_truth.html">benchmark_truth</a></span><span class="op">(</span><span class="va">sp</span><span class="op">)</span></span>
+<span>  <span class="va">pres</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/virtualspecies/man/sampleOccurrences.html" class="external-link">sampleOccurrences</a></span><span class="op">(</span><span class="va">sp</span>, n <span class="op">=</span> <span class="fl">100</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">sample.points</span></span>
+<span>  <span class="co"># (2) your model, with your software, on the sampled region only</span></span>
+<span>  <span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu">my_model</span><span class="op">(</span><span class="va">pres</span>, <span class="va">env_sampled_region</span>, <span class="va">env</span><span class="op">)</span></span>
+<span>  <span class="co"># (3) the diagnostics</span></span>
+<span>  <span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">env_sampled_region</span>, <span class="va">env</span>, training <span class="op">=</span> <span class="va">training_data</span><span class="op">)</span></span>
+<span>  <span class="co"># (4) one unit: truth, prediction and diagnostics of the same realisation</span></span>
+<span>  <span class="fu"><a href="../reference/benchmark_unit.html">benchmark_unit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"species_"</span>, <span class="va">i</span><span class="op">)</span>, truth <span class="op">=</span> <span class="va">tr</span><span class="op">$</span><span class="va">truth</span>, prediction <span class="op">=</span> <span class="va">pred</span>,</span>
+<span>                 diagnostics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>dissimilarity <span class="op">=</span> <span class="va">ex</span><span class="op">$</span><span class="va">raster</span><span class="op">[[</span><span class="st">"di"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                                    point_density <span class="op">=</span> <span class="va">ex</span><span class="op">$</span><span class="va">raster</span><span class="op">[[</span><span class="st">"lpd"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                 direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>point_density <span class="op">=</span> <span class="st">"higher_better"</span><span class="op">)</span>,</span>
+<span>                 regions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>within <span class="op">=</span> <span class="va">sampled_region</span>, transfer <span class="op">=</span> <span class="va">elsewhere</span><span class="op">)</span>,</span>
+<span>                 occurrence <span class="op">=</span> <span class="va">tr</span><span class="op">$</span><span class="va">occurrence</span>, env <span class="op">=</span> <span class="va">env</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co"># (5) score them</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics</a></span><span class="op">(</span><span class="va">units</span>, split <span class="op">=</span> <span class="st">"auto"</span>, bundle <span class="op">=</span> <span class="st">"benchmark_bundle"</span><span class="op">)</span></span>
+<span><span class="va">b</span>                                     <span class="co"># in short: which diagnostics work, where</span></span>
+<span><span class="fu"><a href="../reference/plot_benchmark_diagnostics.html">plot_benchmark_diagnostics</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>         <span class="co"># decision value against the share kept</span></span></code></pre></div>
 <div class="float">
-<img src="../reference/figures/benchmark_diagnostics.png" alt="Decision value of three diagnostics at matched retained fractions, mean over scenarios with intervals"><div class="figcaption">Decision value of three diagnostics at matched
-retained fractions, mean over scenarios with intervals</div>
+<img src="../reference/figures/benchmark_diagnostics.png" alt="Decision value of three diagnostics against the share of the map kept: an ideal one (the true error, possible only for a virtual species), one with a weak signal, and noise; 0 = no better than masking the same share at random"><div class="figcaption">Decision value of three diagnostics against the
+share of the map kept: an ideal one (the true error, possible only for a
+virtual species), one with a weak signal, and noise; 0 = no better than
+masking the same share at random</div>
 </div>
-<p>Each design property closes a way the experiment can flatter
-itself:</p>
+<p>In the figure, the <em>ideal</em> diagnostic is the true error
+itself, which only a virtual species can give: it shows the most any
+diagnostic could achieve. <em>Noise</em> stays at 0, as a diagnostic
+without information should. A real diagnostic lies between them; the
+benchmark tells you how close to the ideal it gets, with an interval
+over scenarios.</p>
+<p><strong>The details</strong>, for designing or reviewing a benchmark.
+Each design property closes a way the experiment can flatter itself:</p>
 <ul>
 <li>
 <strong>Pairing</strong>: diagnostics are compared only within a

@@ -1,25 +1,33 @@
 # Benchmark diagnostics against known truth
 
-preENM computes diagnostics whose interpretations are not validated: no
-combined data-quality and novelty surface
-([`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md))
-has been shown to predict independent error better than its best
-component, and neither the area of applicability nor the local point
-density
-([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md))
-has been validated for presence-background models.
-`benchmark_diagnostics()` is a harness that evaluates diagnostics
-against known truth. It does not generate species: the truth comes from
-you, from virtualspecies
-([`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md)),
-from
-[`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md)
-or from a published set of virtual species, packed with its
-realisations, predictions and diagnostics into
-[`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md)s.
-It fits nothing: the predictions come from your models (for the
-truncation set, from your `fit` function; see
-[`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)).
+**In plain words.** You fit a model for a species and project it, say to
+2070 or to another continent, and preENM tells you where not to trust
+the map: cells outside the area of applicability, or with high novelty
+([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)),
+little recording effort, or a high combined uncertainty index
+([`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md)).
+But do such warnings really mark the cells where the map is wrong? With
+real data nobody can tell, because the true distribution is unknown.
+With a *virtual species* it is known: you create a species whose
+probability of occurrence in every cell is set by you (e.g. with the
+virtualspecies package), sample records from it as a survey would, fit
+your model to those records as you would to real ones, and compute the
+diagnostics. Because the truth is known, the error of the map is known
+in every cell, and one can ask:
+
+- **Error prediction.** Do the cells a diagnostic flags have larger
+  errors? Measured by the rank correlation between the diagnostic and
+  the local error (1 = it ranks the cells exactly by their error, 0 = no
+  better than chance).
+
+- **Decision value.** If you mask the cells the diagnostic distrusts, is
+  the rest of the map better? The *retained fraction* is the share of
+  the map you keep (e.g. 0.8 = the 80% of cells the diagnostic trusts
+  most). Masking always removes some error, so the comparison is with
+  *random exclusion*: masking the same share of the map at random, which
+  on average leaves the error unchanged. A diagnostic is useful for
+  decisions if it removes more error than that, at the same retained
+  fraction.
 
 ## Usage
 
@@ -159,6 +167,36 @@ A list of class `benchmark_diagnostics`:
 - `settings`, and `data` (the units, for the bundle).
 
 ## Details
+
+Repeat this over many virtual species and landscapes (*scenarios*), and
+you learn whether a diagnostic works, and in which situations (within
+the sampled region, when transferring to new regions or periods such as
+climate-change projections, or for the response curves). This applies to
+any species distribution or ecological niche model, from any software.
+In the examples, an *ideal* diagnostic, equal to the true error
+(possible only with a virtual species), shows the best any diagnostic
+could do, and a *noise* diagnostic shows what no information looks like.
+
+**What preENM does and does not do.** preENM computes diagnostics whose
+interpretations are not validated: no combined data-quality and novelty
+surface
+([`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md))
+has been shown to predict independent error better than its best
+component, and neither the area of applicability nor the local point
+density
+([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md))
+has been validated for presence-background models.
+`benchmark_diagnostics()` is the harness for such tests. It does not
+generate species: the truth comes from you, from virtualspecies
+([`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md)),
+from
+[`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md)
+or from a published set of virtual species, packed with its
+realisations, predictions and diagnostics into
+[`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md)s.
+It fits nothing: the predictions come from your models (for the
+truncation set, from your `fit` function; see
+[`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)).
 
 **Design properties, each closing a way the experiment can flatter
 itself:**
@@ -313,14 +351,15 @@ Ecology and Evolution* 12, 1620-1633.
 ## Examples
 
 ``` r
-# 6 scenarios of simulated data: a diagnostic equal to the true error
-# against one that is noise
+# 6 simulated species with known truth; for each, the map of one model
+# and two diagnostics: an ideal one (the true error of the map, known
+# only for a virtual species) and one that is noise
 units <- lapply(1:6, function(s) {
   sim <- simulate_enm_data(seed = s)
   pred <- sim$models[["GLM"]]
   err <- abs(pred - sim$truth)
   benchmark_unit(paste0("s", s), truth = sim$truth, prediction = pred,
-                 diagnostics = list(oracle = err,
+                 diagnostics = list(ideal = err,
                                     noise = terra::init(err, "cell") %% 13))
 })
 b <- benchmark_diagnostics(units, split = NULL, n_boot = 200)
@@ -329,9 +368,9 @@ b
 #> 
 #> IN SHORT
 #> - within: error prediction (Spearman with local error, mean over scenarios
-#>   [95% interval]) oracle 1.00 [1.00, 1.00]; noise 0.00 [0.00, 0.00].
+#>   [95% interval]) ideal 1.00 [1.00, 1.00]; noise 0.00 [0.00, 0.00].
 #>   Decision value (error removed beyond random exclusion of the same area,
-#>   averaged over the retained fractions): oracle 0.06 [0.06, 0.06]; noise
+#>   averaged over the retained fractions): ideal 0.06 [0.06, 0.06]; noise
 #>   0.00 [0.00, 0.00].
 #> 
 #> - Headline numbers are paired across scenarios, not pooled over cells;

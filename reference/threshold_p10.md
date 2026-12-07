@@ -22,6 +22,10 @@ threshold_p10(pred_presence, p = 0.1)
 
   Proportion of presences allowed below the threshold (0.1 = 10%).
 
+## Value
+
+The threshold: a single number on the scale of `pred_presence`.
+
 ## Details
 
 **Limits.** It is sensitive to presences in low-suitability places, e.g.

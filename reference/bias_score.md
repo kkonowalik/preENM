@@ -20,6 +20,10 @@ bias_score(obs, pred)
 
   Numeric vector of predicted suitability.
 
+## Value
+
+A single number between -1 and 1 (0 = no bias).
+
 ## Details
 
 **Limits.** With background points, which include unrecorded presences,

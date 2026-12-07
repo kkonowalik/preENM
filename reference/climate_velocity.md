@@ -1,20 +1,15 @@
 # Climate velocity: how far the present climate of each cell moves
 
-A check of the climate layers, before or beside any model: for every
-cell, how far away the nearest cell lies whose climate in the other
-period matches, divided by the time between the periods. This is the
-distance-based velocity of climate change of Hamann et al. (2015),
-computed in two directions:
-
-- *forward* (present to future): from each present cell to the nearest
-  cell with a matching future climate. It is the exposure of what lives
-  there now: how far a population would have to move to keep its
-  climate.
-
-- *backward* (future to present): from each future cell to the nearest
-  cell with a matching present climate. It is the distance from which
-  organisms adapted to the future climate of the cell would have to
-  come, which Hamann et al. use to prioritise assisted migration.
+**In plain words.** If the climate warms, how far must a population move
+to keep the climate it lives in now? On a steep mountain slope the same
+temperature may be found a few hundred metres uphill (a slow velocity);
+on a plain it may lie hundreds of kilometres north (a fast one); on a
+summit it may vanish altogether (no analogue left). Climate velocity
+maps this for every cell, from the climate layers alone, without a
+species or a model: a measure of exposure to climate change that sets
+the scale against which species' range shifts
+([`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md))
+can be read.
 
 ## Usage
 
@@ -99,6 +94,22 @@ and
 [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md).
 
 ## Details
+
+A check of the climate layers, before or beside any model: for every
+cell, how far away the nearest cell lies whose climate in the other
+period matches, divided by the time between the periods. This is the
+distance-based velocity of climate change of Hamann et al. (2015),
+computed in two directions:
+
+- *forward* (present to future): from each present cell to the nearest
+  cell with a matching future climate. It is the exposure of what lives
+  there now: how far a population would have to move to keep its
+  climate.
+
+- *backward* (future to present): from each future cell to the nearest
+  cell with a matching present climate. It is the distance from which
+  organisms adapted to the future climate of the cell would have to
+  come, which Hamann et al. use to prioritise assisted migration.
 
 A cell with no match anywhere in the extent gets an infinite velocity:
 its climate has no analogue in the other period (a disappearing climate

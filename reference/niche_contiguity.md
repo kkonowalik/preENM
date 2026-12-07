@@ -1,12 +1,19 @@
 # Is the niche cut by the climate available today? Niche contiguity in two dimensions
 
-[`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
-asks, variable by variable, whether records reach the limit of the
-calibration area. `niche_contiguity()` asks the question of Chevalier et
-al. (2024) in a two-dimensional climatic space: does the niche touch the
-limit of the climate that is available at all (in a continent, or the
-world), so that the fundamental niche may extend into conditions that do
-not exist today but may appear?
+**In plain words.** Suppose a plant is recorded up to the warmest places
+that exist on its continent today. Its warm limit may then be set by the
+climate available, not by the plant: it might tolerate warmer conditions
+if they existed. A model fitted to today's records cannot know, and its
+projections to a warmer future, where such conditions appear, may
+underestimate where the plant can live. Chevalier et al. (2024) call
+such a niche contiguous with the available climate, and found it in
+about half of 24,944 species. `niche_contiguity()` checks a species for
+it: it places the records and every climate available today in one
+two-dimensional climatic space, outlines the niche, and measures how
+much of its outline touches the edge of the available climate, and on
+which variables. With projected climates, it says whether that edge
+faces conditions that will appear (where a pre-adapted species might
+expand) or disappear.
 
 ## Usage
 
@@ -42,7 +49,8 @@ niche_contiguity(
 - projections:
 
   Optional named list of rasters with the same layers (other periods or
-  scenarios).
+  scenarios), e.g. `list(ssp585_2070 = env_2070)`; the names label the
+  results.
 
 - vars:
 
@@ -88,6 +96,10 @@ with `vars`) and `settings`. See
 
 ## Details
 
+[`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+asks the related question variable by variable, and for the calibration
+area of a model rather than all the climate available.
+
 **Method** (after Chevalier et al. 2024):
 
 1.  The available climate (`env`, sampled at `n` cells) and the records
@@ -97,12 +109,12 @@ with `vars`) and `settings`. See
 
 2.  The space is cut into a `grid` x `grid` lattice; a cell is available
     when at least one sampled cell of `env` falls in it (the grid
-    approach of Chevalier et al., who used 250 x 250 for the globe).
-    Gaps of one cell between sampled cells are closed (one dilation and
-    one erosion), and holes inside the available space are filled, so
-    only its outer limit counts; the printout warns when the closing
-    adds more than 10% of the space, a sign that the grid is too fine
-    for the sample.
+    approach of Chevalier et al. 2024, who used 250 x 250 for the
+    globe). Gaps of one cell between sampled cells are closed (one
+    dilation and one erosion), and holes inside the available space are
+    filled, so only its outer limit counts; the printout warns when the
+    closing adds more than 10% of the space, a sign that the grid is too
+    fine for the sample.
 
 3.  The niche is the region of a Gaussian kernel density of the records
     that contains `level` (99%) of them. The kernel extends slightly
@@ -128,11 +140,11 @@ with `vars`) and `settings`. See
     magnitude with the projected climate as the available one (the niche
     held fixed). An increase means that the available climate retreats
     from the niche, a decrease that it opens beyond the current limit
-    (Chevalier et al.).
+    (Chevalier et al. 2024).
 
-**Differences from Chevalier et al.** They used a multivariate plug-in
-bandwidth for the kernel; this function uses the normal reference
-bandwidth on axes rescaled to 0-1 (as ecospat and
+**Differences from Chevalier et al. (2024).** They used a multivariate
+plug-in bandwidth for the kernel; this function uses the normal
+reference bandwidth on axes rescaled to 0-1 (as ecospat and
 [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md)).
 They delimited the niche from range polygons; here it is from records,
 so sampling bias in the records shapes the niche (thin them first:

@@ -814,41 +814,95 @@ gives the material for it.
 
 ## 28. Do the diagnostics work? Benchmarking against known truth
 
-Sections 14 and 27 give diagnostics whose reading is not validated: no
-combined surface of data quality and novelty has been shown to predict
-independent error better than its best component, and neither the area
-of applicability nor the local point density has been validated for
-presence-background models.
-[`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md)
-tests them, or any other diagnostic, against known truth. It generates
-no species and fits no model: each
-[`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md)
-packs one realisation of a scenario (the true occurrence probability,
-the records and background drawn from it, the prediction of your model
-fitted to them) with every diagnostic computed for it.
+**The question.** You model a species, project it to 2070, and section
+14 marks where the projection extrapolates (outside the area of
+applicability, or in novel conditions), section 26 where records are
+sparse, section 27 an overall uncertainty index. You then mask the
+untrustworthy cells, or say “the map is reliable inside the area of
+applicability”. But does a high dissimilarity index really mean a large
+error? With real data nobody can check, because the true distribution is
+unknown.
+
+**The idea.** With a *virtual species* the truth is known. You set the
+probability of occurrence of a species in every cell (e.g. with the
+virtualspecies package), sample records from it as a survey would, fit
+your model to those records exactly as you would to real ones, and
+compute the diagnostics. Because the truth is known, so is the error of
+the map in every cell, and two questions can be answered:
+
+- **Error prediction**: are the cells a diagnostic flags those with
+  larger errors? Measured by the rank (Spearman) correlation between the
+  diagnostic and the error, within each map: 1 = it ranks cells exactly
+  by their error, 0 = no better than chance.
+- **Decision value**: if you mask the cells the diagnostic distrusts, is
+  the rest of the map better? Masking any cells changes the error a
+  little, so the comparison is with masking the *same share* of the map
+  at random. The *retained fraction* is the share of the map you keep
+  (0.8 = the 80% of cells the diagnostic trusts most). A diagnostic
+  earns its place if it removes more error than random masking at the
+  same retained fraction; otherwise it wins only by masking more of the
+  map.
+
+Repeated over many virtual species and landscapes (*scenarios*), this
+tells you whether a diagnostic works and where: within the sampled
+region, when transferring to another region or period (as in
+climate-change projections), or for the response curves. It applies to
+any species distribution or ecological niche model, fitted with any
+software.
+
+**The steps.** For each scenario: (1) set the truth and sample records;
+(2) fit your model and predict; (3) compute the diagnostics; (4) pack
+the truth, prediction and diagnostics in a
+[`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md);
+then (5) score all units with
+[`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md).
+preENM does (4) and (5) and computes the diagnostics of (3); it
+generates no species and fits no model.
 
 ``` r
 
-units <- lapply(scenarios, function(s) benchmark_unit(
-  s$name, truth = s$truth, prediction = s$prediction,
-  diagnostics = list(aoa_di = s$di, lpd = s$lpd, index = s$index),
-  direction = c(lpd = "higher_better"),
-  support = c(aoa_di = "all", lpd = "presence"),
-  regions = list(within = s$sampled, transfer = s$outside), env = s$env))
-b <- benchmark_diagnostics(units, split = "auto", combined = "index",
-                           bundle = "benchmark_bundle")
-b                                            # headline, combined test
-plot_benchmark_diagnostics(b)                # decision value at matched retention
+library(virtualspecies)
+units <- lapply(1:20, function(i) {
+  # (1) a virtual species with known probability of occurrence
+  sp <- convertToPA(generateRandomSp(env, plot = FALSE), plot = FALSE)
+  tr <- benchmark_truth(sp)
+  pres <- sampleOccurrences(sp, n = 100, plot = FALSE)$sample.points
+  # (2) your model, with your software, on the sampled region only
+  pred <- my_model(pres, env_sampled_region, env)
+  # (3) the diagnostics
+  ex <- extrapolation_risk(env_sampled_region, env, training = training_data)
+  # (4) one unit: truth, prediction and diagnostics of the same realisation
+  benchmark_unit(paste0("species_", i), truth = tr$truth, prediction = pred,
+                 diagnostics = list(dissimilarity = ex$raster[["di"]],
+                                    point_density = ex$raster[["lpd"]]),
+                 direction = c(point_density = "higher_better"),
+                 regions = list(within = sampled_region, transfer = elsewhere),
+                 occurrence = tr$occurrence, env = env)
+})
+# (5) score them
+b <- benchmark_diagnostics(units, split = "auto", bundle = "benchmark_bundle")
+b                                     # in short: which diagnostics work, where
+plot_benchmark_diagnostics(b)         # decision value against the share kept
 ```
 
-![Decision value of three diagnostics at matched retained fractions,
-mean over scenarios with
-intervals](../reference/figures/benchmark_diagnostics.png)
+![Decision value of three diagnostics against the share of the map kept:
+an ideal one (the true error, possible only for a virtual species), one
+with a weak signal, and noise; 0 = no better than masking the same share
+at random](../reference/figures/benchmark_diagnostics.png)
 
-Decision value of three diagnostics at matched retained fractions, mean
-over scenarios with intervals
+Decision value of three diagnostics against the share of the map kept:
+an ideal one (the true error, possible only for a virtual species), one
+with a weak signal, and noise; 0 = no better than masking the same share
+at random
 
-Each design property closes a way the experiment can flatter itself:
+In the figure, the *ideal* diagnostic is the true error itself, which
+only a virtual species can give: it shows the most any diagnostic could
+achieve. *Noise* stays at 0, as a diagnostic without information should.
+A real diagnostic lies between them; the benchmark tells you how close
+to the ideal it gets, with an interval over scenarios.
+
+**The details**, for designing or reviewing a benchmark. Each design
+property closes a way the experiment can flatter itself:
 
 - **Pairing**: diagnostics are compared only within a unit, on the same
   records, background and prediction; units carry checksums, and two

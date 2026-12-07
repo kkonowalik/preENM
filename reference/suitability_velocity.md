@@ -1,10 +1,14 @@
 # Suitability velocity: maps of velocity from continuous predictions
 
-[`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
-maps velocities from binary maps: the distance to the nearest cell
-suitable in the other period. `suitability_velocity()` does the same for
-continuous predictions, without choosing a threshold, by one of two
-methods.
+**In plain words.** For each place, how far away will equally good
+conditions be? A cell with suitability 0.7 today may hold only 0.4 in
+2070; the nearest cell that will offer at least 0.7 then may lie 80 km
+away, so over 50 years its suitability moves at 1.6 km per year. Maps of
+this velocity show where a population would have to move far to keep its
+conditions (high values) and where it can stay (0), without choosing a
+threshold that turns the prediction into suitable and unsuitable. The
+backward map asks the reverse: how far colonists from equally suitable
+places would have to come to a cell.
 
 ## Usage
 
@@ -89,6 +93,12 @@ percentiles at each number of levels tried) and `settings`. See
 [`plot_suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_velocity.md).
 
 ## Details
+
+[`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+maps velocities from binary maps: the distance to the nearest cell
+suitable in the other period. `suitability_velocity()` does the same for
+continuous predictions, without choosing a threshold, by one of two
+methods.
 
 **`"levels"` (default): at least as suitable.** The forward velocity of
 a cell with suitability *s* in the earlier period is the distance to the

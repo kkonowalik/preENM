@@ -67,11 +67,11 @@ climate, and a projection beyond it (`risk_low`, `risk_high`) is where a
 forecast is least certain.
 
 [`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md)
-measures it as Chevalier et al. did, in a two-dimensional climatic space
-(the first two principal components of the available climate, or two
-variables): the share of the limit of the niche (the kernel density
-region holding 99% of the records) that touches the limit of the
-available climate, and the variables whose ends it faces. With
+measures it as Chevalier et al. (2024) did, in a two-dimensional
+climatic space (the first two principal components of the available
+climate, or two variables): the share of the limit of the niche (the
+kernel density region holding 99% of the records) that touches the limit
+of the available climate, and the variables whose ends it faces. With
 projections, it says whether the contiguous part faces conditions that
 appear (where a pre-adapted species could expand) or disappear, and how
 contiguity changes when the projected climate is the available one:
@@ -87,12 +87,12 @@ plot_niche_contiguity(nc, "variables")   # each variable against PC1
 
 ![The niche limit in the space of the first two principal components,
 the part contiguous with the limit of the available climate, and the
-conditions that appear and disappear in a warmer
-projection](../reference/figures/niche_contiguity.png)
+conditions that appear and disappear in a projected
+climate](../reference/figures/niche_contiguity.png)
 
 The niche limit in the space of the first two principal components, the
 part contiguous with the limit of the available climate, and the
-conditions that appear and disappear in a warmer projection
+conditions that appear and disappear in a projected climate
 
 The variables view shows each variable against the first (or second)
 component, the available climate behind the records, and the records in

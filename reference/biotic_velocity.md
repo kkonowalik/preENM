@@ -1,14 +1,15 @@
 # Biotic velocity: how fast and in which direction a predicted distribution moves
 
-Given prediction rasters for two or more periods and the times they
-represent, `biotic_velocity()` measures how fast, and in which
-direction, the predicted distribution moves between consecutive periods:
-its centroid, its two margins and, with a digital elevation model, its
-elevation. No model is fitted: the input is the prediction rasters of
-any software, as in
-[`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
-which summarises the same rasters as areas and Red List metrics, period
-by period.
+**In plain words.** A model predicts the range of a species today and in
+2070; the 2070 map lies further north. How fast must the range move, and
+in which direction? `biotic_velocity()` answers in km per year: how far
+the centre of the range moves, and, since the two edges of a range often
+move differently (the northern edge may advance fast while the southern
+edge barely retreats), how fast each edge moves; with an elevation
+model, how fast the range climbs. With maps (`maps = TRUE`) it also
+says, cell by cell, how far the nearest suitable cell of the other
+period lies. These are properties of the two maps, telling how fast the
+species would have to move to keep up, not how fast it can.
 
 ## Usage
 
@@ -152,6 +153,16 @@ and
 [`write_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.md).
 
 ## Details
+
+Given prediction rasters for two or more periods and the times they
+represent, `biotic_velocity()` measures how fast, and in which
+direction, the predicted distribution moves between consecutive periods:
+its centroid, its two margins and, with a digital elevation model, its
+elevation. No model is fitted: the input is the prediction rasters of
+any software, as in
+[`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+which summarises the same rasters as areas and Red List metrics, period
+by period.
 
 **What is measured** (per pair of consecutive periods, and from the
 first to the last when there are more than two):

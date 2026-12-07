@@ -1,5 +1,34 @@
 # Changelog
 
+## preENM 2.78.3
+
+- Plainer help and manual:
+  [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md)
+  and manual 28 now start from the question a user has (does an
+  extrapolation or uncertainty warning mark where the map is wrong?) and
+  a worked example with a virtual species, explain error prediction,
+  decision value, the retained fraction and random exclusion in plain
+  words, and call the reference diagnostic of the examples and figure
+  “ideal” (the true error) instead of “oracle”.
+  [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md),
+  [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md),
+  [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md)
+  and
+  [`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md)
+  open with an “In plain words” paragraph.
+- [`niche_contiguity()`](https://kkonowalik.github.io/preENM/reference/niche_contiguity.md):
+  every citation of Chevalier et al. gives the year (2024); the plot
+  labels the conditions that appear and disappear “in the projected
+  climate” and names the projection in the subtitle, instead of using
+  the name of the projection in the legend; the printout names the
+  projected climate.
+- [`mae_score()`](https://kkonowalik.github.io/preENM/reference/mae_score.md),
+  [`mae_balanced()`](https://kkonowalik.github.io/preENM/reference/mae_balanced.md),
+  [`bias_score()`](https://kkonowalik.github.io/preENM/reference/bias_score.md)
+  and
+  [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md)
+  document their value.
+
 ## preENM 2.78.2
 
 - [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md)
@@ -187,10 +216,10 @@
   isotonic regression (Zadrozny & Elkan 2002) or Platt’s logistic
   rescaling (Platt 1999), fitted on withheld records and applied to a
   prediction raster or vector;
-  [`predict()`](https://rdrr.io/r/stats/predict.html) reapplies it to
-  another projection. Fitting and applying on the same records is
-  refused; with `folds` the improvement is measured out-of-fold.
-  Calibration before and after comes from
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  reapplies it to another projection. Fitting and applying on the same
+  records is refused; with `folds` the improvement is measured
+  out-of-fold. Calibration before and after comes from
   [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md)
   and the Brier decomposition. The help says that AUC does not show
   whether recalibration worked, and that with background points the
@@ -1380,8 +1409,9 @@ Modelling* 464, 109823; Luna et al. 2024, *Biodiversity Informatics* 18,
   accessed most often as M; the cells of all records are always added
   and reported. Large grids are aggregated on disk.
   [`print()`](https://rdrr.io/r/base/print.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. Also
-  available as `delimit_m(method = "simulation", env = )`, so
+  [`plot()`](https://rspatial.github.io/terra/reference/plot.html)
+  methods. Also available as `delimit_m(method = "simulation", env = )`,
+  so
   [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md)
   compares it with the geometric methods.
 - [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md):
@@ -1390,7 +1420,8 @@ Modelling* 464, 109823; Luna et al. 2024, *Biodiversity Informatics* 18,
   environment no longer changes (consecutive extents not distinguishable
   by a Kolmogorov-Smirnov test), without fitting models.
   [`print()`](https://rdrr.io/r/base/print.html) and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+  [`plot()`](https://rspatial.github.io/terra/reference/plot.html)
+  methods.
 - [`m_availability()`](https://kkonowalik.github.io/preENM/reference/m_availability.md)
   and
   [`plot_m_availability()`](https://kkonowalik.github.io/preENM/reference/plot_m_availability.md):
@@ -2032,17 +2063,18 @@ extended after its first use on a real circumpolar species:
   the whole-range records in unfilled niche cells, with coordinates, to
   map and check them.
 - [`classify_points()`](https://kkonowalik.github.io/preENM/reference/classify_points.md)
-  (and [`predict()`](https://rdrr.io/r/stats/predict.html)): places new
-  points (the region under another climate, evaluation or fossil sites)
-  in the fitted niche space and grid, in seven categories (filled;
-  occupied elsewhere with the conditions available in the region or
-  absent from it; region only; available but unoccupied; unoccupied
-  inside the space; outside it), with the regional record density of
-  each point’s cell. With `predicted` it counts the misses per category,
-  i.e. whether a nested model could help. Unit guard: warns when points
-  land far beyond the whole range in the niche space or a variable’s
-  median is far from that of the records (e.g. Kelvin against degrees
-  Celsius).
+  (and
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)):
+  places new points (the region under another climate, evaluation or
+  fossil sites) in the fitted niche space and grid, in seven categories
+  (filled; occupied elsewhere with the conditions available in the
+  region or absent from it; region only; available but unoccupied;
+  unoccupied inside the space; outside it), with the regional record
+  density of each point’s cell. With `predicted` it counts the misses
+  per category, i.e. whether a nested model could help. Unit guard:
+  warns when points land far beyond the whole range in the niche space
+  or a variable’s median is far from that of the records (e.g. Kelvin
+  against degrees Celsius).
 - `log_vars`: variables log-transformed before the PCA (`"auto"` for
   bioclim precipitation amounts).
 - Per niche cell (`bins`): records, regional records, regional density
@@ -2082,8 +2114,8 @@ extended after its first use on a real circumpolar species:
   PDF; `width` and `height` in inches. Added to
   [`plot_pareto()`](https://kkonowalik.github.io/preENM/reference/plot_pareto.md),
   [`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md),
-  the [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods
-  of selections and evaluations (both panels),
+  the [`plot()`](https://rspatial.github.io/terra/reference/plot.html)
+  methods of selections and evaluations (both panels),
   [`plot_models()`](https://kkonowalik.github.io/preENM/reference/plot_models.md)
   (static plots too),
   [`plot_env_thinning()`](https://kkonowalik.github.io/preENM/reference/plot_env_thinning.md),
@@ -2442,7 +2474,7 @@ Derived climate variables, generalised from the C3/C4 workflow:
 - Error bars in
   [`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md),
   [`plot_pareto()`](https://kkonowalik.github.io/preENM/reference/plot_pareto.md),
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
+  [`plot()`](https://rspatial.github.io/terra/reference/plot.html) and
   [`plot_models()`](https://kkonowalik.github.io/preENM/reference/plot_models.md):
   drawn in a distinct colour (`bar_colour`, default red) so they no
   longer blend with grid and reference lines; taken from the bootstrap

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -165,15 +165,15 @@ with M as large as the climate the species could have met (a continent
 or the globe): an end flagged there is contiguous with the available
 climate, and a projection beyond it (<code>risk_low</code>,
 <code>risk_high</code>) is where a forecast is least certain.</p>
-<p><code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code> measures it as Chevalier et al. did,
-in a two-dimensional climatic space (the first two principal components
-of the available climate, or two variables): the share of the limit of
-the niche (the kernel density region holding 99% of the records) that
-touches the limit of the available climate, and the variables whose ends
-it faces. With projections, it says whether the contiguous part faces
-conditions that appear (where a pre-adapted species could expand) or
-disappear, and how contiguity changes when the projected climate is the
-available one:</p>
+<p><code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code> measures it as Chevalier et
+al. (2024) did, in a two-dimensional climatic space (the first two
+principal components of the available climate, or two variables): the
+share of the limit of the niche (the kernel density region holding 99%
+of the records) that touches the limit of the available climate, and the
+variables whose ends it faces. With projections, it says whether the
+contiguous part faces conditions that appear (where a pre-adapted
+species could expand) or disappear, and how contiguity changes when the
+projected climate is the available one:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_contiguity.html">niche_contiguity</a></span><span class="op">(</span><span class="va">records</span>, <span class="va">env_continent</span>,</span>
 <span>                       projections <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ssp585_2070 <span class="op">=</span> <span class="va">env_2070</span><span class="op">)</span><span class="op">)</span></span>
@@ -181,10 +181,10 @@ available one:</p>
 <span><span class="fu"><a href="../reference/plot_niche_contiguity.html">plot_niche_contiguity</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span>                <span class="co"># the space</span></span>
 <span><span class="fu"><a href="../reference/plot_niche_contiguity.html">plot_niche_contiguity</a></span><span class="op">(</span><span class="va">nc</span>, <span class="st">"variables"</span><span class="op">)</span>   <span class="co"># each variable against PC1</span></span></code></pre></div>
 <div class="float">
-<img src="../reference/figures/niche_contiguity.png" alt="The niche limit in the space of the first two principal components, the part contiguous with the limit of the available climate, and the conditions that appear and disappear in a warmer projection"><div class="figcaption">The niche limit in the space of the first two
+<img src="../reference/figures/niche_contiguity.png" alt="The niche limit in the space of the first two principal components, the part contiguous with the limit of the available climate, and the conditions that appear and disappear in a projected climate"><div class="figcaption">The niche limit in the space of the first two
 principal components, the part contiguous with the limit of the
 available climate, and the conditions that appear and disappear in a
-warmer projection</div>
+projected climate</div>
 </div>
 <p>The variables view shows each variable against the first (or second)
 component, the available climate behind the records, and the records in

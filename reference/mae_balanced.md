@@ -28,6 +28,11 @@ mae_balanced(obs, pred)
 
   Numeric vector of predicted suitability.
 
+## Value
+
+A single number between 0 and 1 (lower is better), or `NA` without both
+presences and absences.
+
 ## Details
 
 **Status and what to vary.** MAE (Konowalik & Nosol 2021) balanced

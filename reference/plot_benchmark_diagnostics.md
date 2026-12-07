@@ -1,8 +1,9 @@
 # Plot a benchmark of diagnostics
 
-`type = "decision"`: for each diagnostic, the error removed beyond
-random exclusion against the retained fraction (matched retention; 0 =
-random), mean over scenarios with intervals. `type = "error"`: the error
+`type = "decision"`: for each diagnostic, how much error is removed by
+masking the cells it distrusts, beyond masking the same share of the map
+at random (0 = no better than random), against the share of the map
+kept, mean over scenarios with intervals. `type = "error"`: the error
 prediction score of each diagnostic per use, with intervals.
 `type = "contrasts"`: the paired differences of the treatment contrasts.
 
@@ -67,7 +68,7 @@ units <- lapply(1:4, function(s) {
   sim <- simulate_enm_data(seed = s)
   err <- abs(sim$models[["GLM"]] - sim$truth)
   benchmark_unit(paste0("s", s), sim$truth, sim$models[["GLM"]],
-                 diagnostics = list(oracle = err,
+                 diagnostics = list(ideal = err,
                                     noise = terra::init(err, "cell") %% 13))
 })
 b <- benchmark_diagnostics(units, split = NULL, n_boot = 200)

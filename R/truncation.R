@@ -28,6 +28,14 @@
 #' For those, consider a larger M (so that the limit is sampled), another
 #' variable, or clamping and a cautious reading of the projection.
 #'
+#' Clamping can be chosen per variable and tail (Pinilla-Buitrago et al.
+#' 2026). Truncation is not the only cause of poor projections from part of a
+#' range: for seven European trees modelled from German records against
+#' European ones, the instability of the algorithms' response functions and
+#' indiscriminate variable selection mattered more for performance than the
+#' degree of truncation, and ensembles did not compensate (Hannemann et al.
+#' 2016), so check the response curves too ([response_check()]).
+#'
 #' The flags are a screening aid, not a test: a species may truly live up
 #' to the edge of M because M ends at a coast or a mountain crest. Records
 #' concentrated near an edge because of sampling bias inflate `edge_*`;
@@ -108,6 +116,16 @@
 #'   reveal currently unavailable parts of species' ecological niches.
 #'   *Nature Ecology & Evolution* 8, 1298-1310.
 #'   \doi{10.1038/s41559-024-02426-4}
+#'
+#'   Pinilla-Buitrago, G., Kass, J.M., Anderson, R.P. (2026) Extrapolation
+#'   strategy matters when transferring ecological niche models: new
+#'   visualization tools for informed decisions. *Ecography* 2026, e08590.
+#'   \doi{10.1002/ecog.08590}
+#'
+#'   Hannemann, H., Willis, K.J., Macias-Fauria, M. (2016) The devil is in
+#'   the detail: unstable response functions in species distribution models
+#'   challenge bulk ensemble modelling. *Global Ecology and Biogeography* 25,
+#'   26-35. \doi{10.1111/geb.12381}
 #' @seealso [plot_niche_truncation()], [truncation_remedy()],
 #'   [niche_coverage()]
 #' @export

@@ -82,6 +82,14 @@ elements (the study, the taxon, the algorithms and their settings) are
 left empty for you to fill, or supplied through \code{fields}.
 }
 \details{
+ODMAP integrates the range model metadata standards (RMMS) of Merow et al.
+(2019), a metadata dictionary that makes models citable and reproducible.
+To judge whether a study meets the standards of a biodiversity assessment,
+score it against the gold, silver and bronze standards of Araujo et al.
+(2019) for the response variable, the predictors, model building and model
+evaluation; the manual (section 30) shows which preENM functions address
+each.
+
 Every argument is optional: pass what your workflow used.
 
 \strong{Limits.} The table is filled only from the objects given: elements
@@ -102,4 +110,14 @@ od[od$filled_by != "", c("subsection", "element", "value")]
 \references{
 Zurell, D. et al. (2020) A standard protocol for reporting
 species distribution models. \emph{Ecography} 43, 1261-1277.
+
+Merow, C., Maitner, B.S., Owens, H.L., Kass, J.M., Enquist, B.J., Jetz,
+W., Guralnick, R. (2019) Species' range model metadata standards: RMMS.
+\emph{Global Ecology and Biogeography} 28, 1912-1924. \doi{10.1111/geb.12993}
+
+Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M., Dormann,
+C.F., Early, R., Garcia, R.A., Guisan, A., Maiorano, L., Naimi, B.,
+O'Hara, R.B., Zimmermann, N.E., Rahbek, C. (2019) Standards for
+distribution models in biodiversity assessments. \emph{Science Advances} 5,
+eaat4858. \doi{10.1126/sciadv.aat4858}
 }

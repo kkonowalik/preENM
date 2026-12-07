@@ -30,6 +30,11 @@ Providers whose records were all removed are not listed. With \code{fetch = TRUE
 each dataset are fetched from GBIF; otherwise (or offline) the keys and
 counts are returned alone.
 }
+\details{
+occCite (Owens et al. 2021) queries GBIF and BIEN and builds the citation
+list of the providers of a download; \code{cite_occurrences()} does it after
+filtering, for the records actually used.
+}
 \examples{
 # see ?record_provenance
 }
@@ -38,6 +43,10 @@ Feng, X., Park, D.S., Walker, C., Peterson, A.T., Merow, C.,
 Papes, M. (2019) A checklist for maximizing reproducibility of
 ecological niche models. \emph{Nature Ecology & Evolution} 3, 1382-1395.
 \doi{10.1038/s41559-019-0972-5}
+
+Owens, H.L., Merow, C., Maitner, B.S., Kass, J.M., Barve, V., Guralnick,
+R.P. (2021) occCite: tools for querying and managing large biodiversity
+occurrence datasets. \emph{Ecography} 44, 1228-1235. \doi{10.1111/ecog.05618}
 }
 \seealso{
 \code{\link[=record_provenance]{record_provenance()}}, \code{\link[=write_provenance]{write_provenance()}}

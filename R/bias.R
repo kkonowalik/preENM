@@ -72,6 +72,11 @@
 #' `n_null` evaluations of the record measures per distinct number of
 #' records kept (no model is fitted); `matched_control = FALSE` skips it.
 #'
+#' The control matters because sample size can outweigh spatial bias: in
+#' virtual species recorded with real-world sampling biases, sample size and
+#' the modelling method mattered more for predictive performance than the
+#' bias itself (Gaul et al. 2020).
+#'
 #' **Backgrounds** (each strategy and size, drawn with
 #' [sample_background()]): `bg_coverage` (bins of M covered), `bg_shift`
 #' (1 - D against a uniform background of the same size: how far the
@@ -147,6 +152,11 @@
 #'   Lamboley, Q., Fourcade, Y. (2024) No optimal spatial filtering distance
 #'   for mitigating sampling bias in ecological niche models. *Journal of
 #'   Biogeography* 51, 1783-1794. \doi{10.1111/jbi.14854}
+#'
+#'   Gaul, W., Sadykova, D., White, H.J., Leon-Sanchez, L., Caplat, P.,
+#'   Emmerson, M.C., Yearsley, J.M. (2020) Data quantity is more important
+#'   than its spatial bias for predictive species distribution modelling.
+#'   *PeerJ* 8, e10411. \doi{10.7717/peerj.10411}
 #' @seealso [thin_by_cell()], [thin_environment()], [sample_background()],
 #'   [niche_truncation()], [m_scenarios()]
 #' @export

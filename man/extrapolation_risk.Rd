@@ -123,6 +123,18 @@ and \code{detail = TRUE} adds two maps per variable, \verb{<variable>_low} and
 \verb{<variable>_high} (1 where the cell is beyond that end), so that each
 cell shows which variables are out of range and towards which end.
 
+This per-variable, per-end view is what is needed to decide, in your
+modelling software, how the model extrapolates at each tail of each
+variable: Pinilla-Buitrago et al. (2026) choose clamping or unconstrained
+extrapolation separately for each variable and tail, from the marginal
+response curves and the density of non-analogue cells, and in a Last
+Glacial Maximum hindcast for a Mexican mouse this custom clamping avoided
+unrealistically high suitability in non-analogue environments.
+Combinations of predictors that are new although each predictor is within
+its range (\code{nt2}) are easily overlooked when model behaviour is inspected;
+Zurell et al. (2012) proposed visualisations for them and suggested they
+may explain why methods differ in transferability.
+
 \strong{From the training data} (\code{training}: the predictor values at the
 points used to fit the model, with a presence column \code{obs}):\tabular{ll}{
    Layer \tab Meaning \cr
@@ -259,6 +271,16 @@ Chen, X., Zhu, X., Ouyang, G., Ma, L., Liu, W., Yuan, X., Wang, Q.
 diagnostics can miss failures in a grassland biomass map. \emph{IEEE
 Transactions on Geoscience and Remote Sensing} 64, 4418217.
 \doi{10.1109/TGRS.2026.3738126}
+
+Pinilla-Buitrago, G., Kass, J.M., Anderson, R.P. (2026) Extrapolation
+strategy matters when transferring ecological niche models: new
+visualization tools for informed decisions. \emph{Ecography} 2026, e08590.
+\doi{10.1002/ecog.08590}
+
+Zurell, D., Elith, J., Schroeder, B. (2012) Predicting to new
+environments: tools for visualizing model behaviour and impacts on
+mapped distributions. \emph{Diversity and Distributions} 18, 628-634.
+\doi{10.1111/j.1472-4642.2012.00887.x}
 }
 \seealso{
 \code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}, \code{\link[=niche_truncation]{niche_truncation()}},

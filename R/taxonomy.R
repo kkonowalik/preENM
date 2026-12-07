@@ -153,6 +153,12 @@ taxon_complexity <- function(names, backbone,
 #' The weights are rough proxies, stated as such; replace them with your
 #' own knowledge of the identifiers where you have it.
 #'
+#' Where records come from structured citizen science, observer expertise can
+#' be estimated from the data themselves: from the species accumulation
+#' curves of observers (Kelling et al. 2015), a score that improved occupancy
+#' models as a covariate of detectability (Johnston et al. 2018). Such a
+#' score per record can be given to [record_ignorance()] as `reliability`.
+#'
 #' Tessarolo et al. (2021) weighted each record by the class of its
 #' identifier (1, 0.9 and 0.75 for taxonomists, experts and amateurs). GBIF
 #' downloads rarely say who identified a record, so `record_reliability()`
@@ -196,6 +202,16 @@ taxon_complexity <- function(names, backbone,
 #'   Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
 #'   uncertainty in distributional data hidden in species distribution
 #'   models. *Ecography* 44, 1743-1755. \doi{10.1111/ecog.05793}
+#'
+#'   Kelling, S., Johnston, A., Hochachka, W.M., Iliff, M., Fink, D.,
+#'   Gerbracht, J., Lagoze, C., La Sorte, F.A., et al. (2015) Can observation
+#'   skills of citizen scientists be estimated using species accumulation
+#'   curves? *PLoS ONE* 10, e0139600. \doi{10.1371/journal.pone.0139600}
+#'
+#'   Johnston, A., Fink, D., Hochachka, W.M., Kelling, S. (2018) Estimates of
+#'   observer expertise improve species distributions from citizen science
+#'   data. *Methods in Ecology and Evolution* 9, 88-97.
+#'   \doi{10.1111/2041-210X.12838}
 #' @seealso [taxon_complexity()], [record_ignorance()]
 #' @export
 #' @examples

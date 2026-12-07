@@ -173,6 +173,14 @@ in their simulations and spatial filtering with up to about 70
 presences; it puts background where presences are dense in both
 spaces, so read the models for overcompensation as with any bias
 correction.
+}
+
+Target-group correction is not neutral for every species: in 92
+Mediterranean mammals modelled as virtual species, bias correction
+improved accuracy overall but was detrimental for narrow-ranging species
+and replaced an underestimation with an overestimation where sampling was
+sparse (Ranc et al. 2017).
+\itemize{
 \item \code{"thickening"}: background thickening of Vollering et al. (2019):
 each cell is drawn with probability proportional to the number of
 presences within \code{thickening_km} of it, so the background is as
@@ -236,4 +244,9 @@ Xu, Q., Wang, X., Yi, J., Wang, Y. (2024) Bias correction in species
 distribution models based on geographic and environmental
 characteristics. \emph{Ecological Informatics} 81, 102604.
 \doi{10.1016/j.ecoinf.2024.102604}
+
+Ranc, N., Santini, L., Rondinini, C., Boitani, L., Poitevin, F.,
+Angerbjoern, A., Maiorano, L. (2017) Performance tradeoffs in target-
+group bias correction for species distribution models. \emph{Ecography} 40,
+1076-1087. \doi{10.1111/ecog.02414}
 }

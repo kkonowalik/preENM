@@ -1,3 +1,38 @@
+# preENM 2.79.2
+
+* A final check of the review record (seven rounds and the literature
+  answers) added the references it recommended that were missing, each
+  verified against Crossref and placed where it informs the reader:
+  * the package help and README place preENM in the workflow of Kass et
+    al. (2025), who catalogue SDM software in sdmverse;
+  * new manual section 30.1 maps the four aspects of the standards of
+    Araujo et al. (2019) (response variable, predictors, model building,
+    evaluation) to the preENM functions that supply the evidence for each;
+    `odmap_table()` cites them and the range model metadata standards
+    (RMMS) of Merow et al. (2019);
+  * `extrapolation_risk()`, `response_check()` and `niche_truncation()`:
+    choosing clamping per variable and tail (Pinilla-Buitrago et al.
+    2026), novel combinations of predictors (Zurell et al. 2012),
+    curve inspection for extrapolation (Guevara et al. 2018), and the
+    finding that unstable response functions mattered more than truncation
+    (Hannemann et al. 2016);
+  * `group_folds()` and `response_stability()`: transferability tests
+    across groups (Wenger & Olden 2012; Randin et al. 2006);
+  * `benchmark_diagnostics()`: virtual-species practice (Meynard et al.
+    2019; Lotterhos et al. 2022), generators and sets (NicheA, Garzon-Lopez
+    et al. 2016, MarineSPEED), discrimination and response recovery
+    (Warren et al. 2020), and the source of the minimum-records caveat (van
+    Proosdij et al. 2016);
+  * `thresholds()` (Freeman & Moisen 2008; Nenzen & Araujo 2011; Santini et
+    al. 2021), `range_metrics()` (AOO as habitat times prevalence, Anderson
+    2023), `partition_uncertainty()` (Buisson et al. 2010; Steen et al.
+    2017), `bias_sensitivity()` (Gaul et al. 2020), `sample_background()`
+    (Ranc et al. 2017), `importance_stability()` (Smith & Santos 2020),
+    `resolve_collectors()` (Guentsch et al. 2021), `record_reliability()`
+    (Kelling et al. 2015; Johnston et al. 2018) and `cite_occurrences()`
+    (occCite, Owens et al. 2021).
+* Manual 30: a stray paragraph break inside a citation is removed.
+
 # preENM 2.79.1
 
 * Thirteen help pages open with an "In plain words" paragraph, a concrete

@@ -721,6 +721,13 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #' share mapped as suitable, not the share occupied (see the `prevalence`
 #' rule).
 #'
+#' **Which rule.** Threshold criteria differ in the prevalence they predict
+#' (Freeman & Moisen 2008), and the rule alone changed projected range shifts
+#' under climate change (Nenzen & Araujo 2011). In virtual species,
+#' binarising the predictions reduced predictive ability considerably
+#' (Santini et al. 2021). Report the rules side by side, and keep the
+#' continuous prediction where the purpose allows.
+#'
 #' @param presence Predictions at presence points, or a table from
 #'   [extract_predictions()] (a data.frame with `obs` and one column per
 #'   model): then `background` is not needed and every model gets its rows.
@@ -759,6 +766,20 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #'   Liu, C., Newell, G., White, M. (2016) On the selection of thresholds
 #'   for predicting species occurrence with presence-only data. *Ecology and
 #'   Evolution* 6, 337-348. \doi{10.1002/ece3.1878}
+#'
+#'   Freeman, E.A., Moisen, G.G. (2008) A comparison of the performance of
+#'   threshold criteria for binary classification in terms of predicted
+#'   prevalence and kappa. *Ecological Modelling* 217, 48-58.
+#'   \doi{10.1016/j.ecolmodel.2008.05.015}
+#'
+#'   Nenzen, H.K., Araujo, M.B. (2011) Choice of threshold alters projections
+#'   of species range shifts under climate change. *Ecological Modelling*
+#'   222, 3346-3354. \doi{10.1016/j.ecolmodel.2011.07.011}
+#'
+#'   Santini, L., Benitez-Lopez, A., Maiorano, L., Cengic, M., Huijbregts,
+#'   M.A.J. (2021) Assessing the reliability of species distribution
+#'   projections in climate change research. *Diversity and Distributions*
+#'   27, 1035-1050. \doi{10.1111/ddi.13252}
 #' @seealso [threshold_agreement()], [plot_thresholds()], [threshold_p10()]
 #' @export
 #' @examples

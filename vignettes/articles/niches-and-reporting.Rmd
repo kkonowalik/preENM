@@ -84,7 +84,6 @@ os                                     # robust, or which choice flips it
 ## 30. Reporting with ODMAP {#reporting-with-odmap}
 
 `odmap_table()` writes the entries of the ODMAP protocol (Zurell et al.
-
 2020) that your workflow determines, from the objects themselves, and
 leaves the others for you:
 
@@ -97,3 +96,24 @@ od <- odmap_table(filter = res, m = m, thinning = th, records = occ_final,
                   file = "odmap.csv")
 ```
 
+### 30.1 Scoring a study against the standards for biodiversity assessments {#scoring-a-study-against-the-standards-for-biodiversity-assessments}
+
+Araujo et al. (2019, *Science Advances* 5, eaat4858) set four levels of
+standards for species distribution models used in biodiversity assessments:
+gold (aspirational), silver (current cutting edge), bronze (the minimum
+acceptable) and deficient, for four aspects of a study, with scoring
+guidelines in their supplementary tables S2.1 to S2.4. Kass et al. (2025,
+*Ecography* e07346) scored their worked analyses against recent standards in
+this way. The score is the assessor's judgement; preENM supplies the
+evidence for each aspect:
+
+| Aspect | What the standards ask (Araujo et al. 2019) | preENM functions that supply the evidence |
+|---|---|---|
+| Response variable | Are the records comprehensive and representative of the regions and environments where the species lives or could live? Does their spatial accuracy match the resolution of the predictors? Is the taxonomy stable and consistently applied? | `match_names()`, `filter_occurrences()`, `record_provenance()`, `record_reliability()`, `ignorance_map()`, `record_ignorance()`, `niche_coverage()`, `niche_truncation()`, `niche_contiguity()`, `sampling_aggregation()`, `uncertainty_environment()`, `jitter_uncertainty()` |
+| Predictor variables | Do the variables affect the species, or are they likely surrogates? Are their spatial and temporal resolutions consistent with the response? Is the uncertainty of their choice quantified? | `select_variables()`, `variable_relevance()`, `random_variables()`, `climate_source_compare()`, `match_climate_period()`, `grain_sensitivity()`, `bioclim_quarters()` |
+| Model building | Is model complexity considered? Are imperfections of the data, such as biased sampling, dealt with? Are the consequences of the modelling choices for the predictions explored (the gold standard explores all of them)? | `bias_sensitivity()`, `sample_background()`, `effort_layers()`, `m_scenarios()`, `ensemble_scenarios()`, `partition_uncertainty()`, `coordinate_spread()`, `reliability_report()`, and the other [sensitivity analyses](sensitivity.html) |
+| Model evaluation | Is the model robust to departures from its assumptions, are the metrics meaningful, and is it tested on independent data, for realism, accuracy and generality (transfer)? | `evaluate_models()`, `calibration_curve()`, `response_check()`, `response_stability()`, `importance_stability()`, `spatial_folds()`, `cv_sensitivity()`, `worst_fold()`, `temporal_validation()`, `null_model_test()`, `extrapolation_risk()`, `transfer_bias_test()` |
+
+ODMAP integrates the range model metadata standards (RMMS) of Merow et al.
+(2019, *Global Ecology and Biogeography* 28, 1912-1924), which make a model
+citable and reproducible.

@@ -6,11 +6,20 @@
 \alias{preENM-package}
 \title{preENM: data preparation and model selection for ENM/SDM}
 \description{
+preENM covers the steps around fitting an ecological niche or species
+distribution model, and never fits one: it takes records, rasters and
+predictions from any software. In the workflow of Kass et al. (2025),
+who catalogue the R packages for species distribution modelling in
+sdmverse and show how they can be combined, it is used together with
+the package that fits the models. To judge a study against the standards
+for biodiversity assessments of Araujo et al. (2019), see the manual
+(section 30).
+}
+\details{
 Throughout, preENM reports how much a result depends on the choices the
 analyst makes (M, grain, climate product, thinning, background, folds,
 ensemble, threshold): see \link{sensitivity_analyses}.
-}
-\details{
+
 Data preparation:
 \itemize{
 \item \code{\link[=match_names]{match_names()}}: scientific names matched to GBIF, ChecklistBank or a
@@ -234,6 +243,20 @@ importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
 
 Please cite Konowalik & Nosol (2021) \doi{10.1038/s41598-020-80062-1}
 when using this package (see \code{citation("preENM")}).
+}
+\references{
+Kass, J.M., Smith, A.B., Warren, D.L., Vignali, S., Schmitt,
+S., Aiello-Lammens, M.E., Arle, E., Marcia Barbosa, A., Broennimann,
+O., Cobos, M.E., Gueguen, M., Guisan, A., et al. (2025) Achieving
+higher standards in species distribution modeling by leveraging the
+diversity of available software. \emph{Ecography} 2025, e07346.
+\doi{10.1111/ecog.07346}
+
+Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M.,
+Dormann, C.F., Early, R., Garcia, R.A., Guisan, A., Maiorano, L.,
+Naimi, B., O'Hara, R.B., Zimmermann, N.E., Rahbek, C. (2019)
+Standards for distribution models in biodiversity assessments.
+\emph{Science Advances} 5, eaat4858. \doi{10.1126/sciadv.aat4858}
 }
 \seealso{
 Useful links:

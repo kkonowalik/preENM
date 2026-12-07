@@ -75,6 +75,13 @@ explain (interactions between factors, and replicate noise) is reported
 as \code{interactions/residual}. The shares sum to 1 in every cell. This is
 the variance partitioning used for climate projections (Hawkins and
 Sutton 2009) and their ecological consequences (Wilson et al. 2024).
+
+Which source dominates differs between studies: in French stream fishes,
+the modelling method explained most of the variation in projected range
+change, followed by the climate model, whose share grew towards 2080
+(Buisson et al. 2010); in 29 wetland birds, the future climate was the
+largest source, followed by the class of climate covariates (Steen et al.
+2017). Partition your own projections rather than assume either.
 \itemize{
 \item With a \strong{balanced design} (every combination of levels equally often)
 the factors are independent and the shares do not depend on their
@@ -119,6 +126,15 @@ hotter Europe. \emph{Ecological Informatics} 80, 102537.
 Hawkins, E., Sutton, R. (2009) The potential to narrow uncertainty in
 regional climate predictions. \emph{Bulletin of the American Meteorological
 Society} 90, 1095-1108. \doi{10.1175/2009BAMS2607.1}
+
+Buisson, L., Thuiller, W., Casajus, N., Lek, S., Grenouillet, G. (2010)
+Uncertainty in ensemble forecasting of species distribution. \emph{Global
+Change Biology} 16, 1145-1157. \doi{10.1111/j.1365-2486.2009.02000.x}
+
+Steen, V., Sofaer, H.R., Skagen, S.K., Ray, A.J., Noon, B.R. (2017)
+Projecting species' vulnerability to climate change: which uncertainty
+sources matter most and extrapolate best? \emph{Ecology and Evolution} 7,
+8841-8851. \doi{10.1002/ece3.3403}
 }
 \seealso{
 \code{\link[=plot_partition]{plot_partition()}}, \code{\link[=ensemble_models]{ensemble_models()}},

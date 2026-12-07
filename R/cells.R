@@ -191,6 +191,12 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #'   spaces, so read the models for overcompensation as with any bias
 #'   correction.
 #'
+#' Target-group correction is not neutral for every species: in 92
+#' Mediterranean mammals modelled as virtual species, bias correction
+#' improved accuracy overall but was detrimental for narrow-ranging species
+#' and replaced an underestimation with an overestimation where sampling was
+#' sparse (Ranc et al. 2017).
+#'
 #' * `"thickening"`: background thickening of Vollering et al. (2019):
 #'   each cell is drawn with probability proportional to the number of
 #'   presences within `thickening_km` of it, so the background is as
@@ -291,6 +297,11 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #'   distribution models based on geographic and environmental
 #'   characteristics. *Ecological Informatics* 81, 102604.
 #'   \doi{10.1016/j.ecoinf.2024.102604}
+#'
+#'   Ranc, N., Santini, L., Rondinini, C., Boitani, L., Poitevin, F.,
+#'   Angerbjoern, A., Maiorano, L. (2017) Performance tradeoffs in target-
+#'   group bias correction for species distribution models. *Ecography* 40,
+#'   1076-1087. \doi{10.1111/ecog.02414}
 #' @export
 #' @examples
 #' r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 10, ymin = 40,

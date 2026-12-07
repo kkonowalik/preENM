@@ -9,7 +9,11 @@ sensitivity analysis and evaluation throughout ecological niche and species
 distribution modelling (ENM/SDM). It covers every step before and after
 fitting, but never fits a model itself: it takes records, rasters and
 predictions from any software (biomod2, ENMeval, Maxent, tidymodels or your
-own code), so the same checks apply whatever algorithm you use.
+own code), so the same checks apply whatever algorithm you use. In the
+workflow of Kass et al. (2025, *Ecography* e07346), who catalogue the R
+software for species distribution modelling in sdmverse and show how
+packages can be combined, preENM covers the steps around fitting and is
+used together with the package that fits the models.
 
 - **Before fitting:** clean and match the records, delimit the calibration
   area, compute and compare predictors (climate, terrain, soil), correct
@@ -117,6 +121,7 @@ own.
 | Uncertainty | [28](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth) | **Benchmarking the diagnostics against known truth**: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, truncation scenario set, reusable bundle | `benchmark_unit()`, `benchmark_diagnostics()`, `truncation_scenario_set()`, `benchmark_truth()`, `negative_control_truth()`, `write_benchmark_bundle()` and plot |
 | Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | `odmap_table()` |
+| Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | `odmap_table()` and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.

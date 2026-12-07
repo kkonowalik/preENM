@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.77.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,7 +123,7 @@
 <div class="section level2">
 <h2 id="the-workflow-at-a-glance">The workflow at a glance<a class="anchor" aria-label="anchor" href="#the-workflow-at-a-glance"></a>
 </h2>
-<p>The manual is on the website, <a href="https://kkonowalik.github.io/preENM/" class="uri">https://kkonowalik.github.io/preENM/</a>, as articles that follow the order of a modelling project; start with <a href="https://kkonowalik.github.io/preENM/articles/preENM.html">Get started</a>, which runs a short workflow on simulated data. Sections 1 to 16 come before fitting: clean the records, delimit the calibration area, prepare the predictors, correct sampling bias and check the design. Then fit the models in the software of your choice. Sections 17 to 29 come after: evaluate, validate and select the models, build maps, judge projections, compare niches and report. Subsections (e.g. 4.3) are steps of their section, and the section numbers below link to them. Every step can also be used on its own.</p>
+<p>The manual is on the website, <a href="https://kkonowalik.github.io/preENM/" class="uri">https://kkonowalik.github.io/preENM/</a>, as articles that follow the order of a modelling project; start with <a href="https://kkonowalik.github.io/preENM/articles/preENM.html">Get started</a>, which runs a short workflow on simulated data. Sections 1 to 16 come before fitting: clean the records, delimit the calibration area, prepare the predictors, correct sampling bias and check the design. Then fit the models in the software of your choice. Sections 17 to 30 come after: evaluate, validate and select the models, build maps, judge projections, compare niches and report. Subsections (e.g. 4.3) are steps of their section, and the section numbers below link to them. Every step can also be used on its own.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -559,8 +559,16 @@
 </td>
 </tr>
 <tr>
+<td>Uncertainty</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth">28</a></td>
+<td>
+<strong>Benchmarking the diagnostics against known truth</strong>: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, truncation scenario set, reusable bundle</td>
+<td>
+<code><a href="reference/benchmark_unit.html">benchmark_unit()</a></code>, <code><a href="reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>, <code><a href="reference/truncation_scenario_set.html">truncation_scenario_set()</a></code>, <code><a href="reference/benchmark_truth.html">benchmark_truth()</a></code>, <code><a href="reference/negative_control_truth.html">negative_control_truth()</a></code>, <code><a href="reference/write_benchmark_bundle.html">write_benchmark_bundle()</a></code> and plot</td>
+</tr>
+<tr>
 <td>Comparison</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">28</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">29</a></td>
 <td>
 <strong>Niche overlap</strong> between species, lineages or cytotypes, and its sensitivity to methodological choices</td>
 <td>
@@ -569,7 +577,7 @@
 </tr>
 <tr>
 <td>Reporting</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap">29</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap">30</a></td>
 <td>
 <strong>Reporting</strong> (ODMAP protocol filled from the workflow)</td>
 <td><code><a href="reference/odmap_table.html">odmap_table()</a></code></td>
@@ -712,7 +720,7 @@
 <tr>
 <td>Background and space of a niche comparison</td>
 <td><code><a href="reference/overlap_scenarios.html">overlap_scenarios()</a></code></td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">28</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">29</a></td>
 </tr>
 </tbody>
 </table>

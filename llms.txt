@@ -59,7 +59,7 @@ started](https://kkonowalik.github.io/preENM/articles/preENM.html),
 which runs a short workflow on simulated data. Sections 1 to 16 come
 before fitting: clean the records, delimit the calibration area, prepare
 the predictors, correct sampling bias and check the design. Then fit the
-models in the software of your choice. Sections 17 to 29 come after:
+models in the software of your choice. Sections 17 to 30 come after:
 evaluate, validate and select the models, build maps, judge projections,
 compare niches and report. Subsections (e.g. 4.3) are steps of their
 section, and the section numbers below link to them. Every step can also
@@ -116,8 +116,9 @@ be used on its own.
 | Projections | [25.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error) | **Spread due to coordinate error**, compared with the disagreement between models | [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md), [`plot_coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.md) |
 | Projections | [26](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-are-the-data-too-sparse-to-trust-a-prediction) | **Maps of biogeographical ignorance** from recording effort, joint map with suitability | [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md), [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md), [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md), [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md), [`plot_ignorance()`](https://kkonowalik.github.io/preENM/reference/plot_ignorance.md) |
 | Uncertainty | [27](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#all-sources-of-uncertainty-side-by-side) | **All sources of uncertainty side by side** (coordinates, models, novelty, ignorance, projections), their correlations, an optional index and the dominant source | [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md), [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md) |
-| Comparison | [28](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md), [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md), [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) |
-| Reporting | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) |
+| Uncertainty | [28](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth) | **Benchmarking the diagnostics against known truth**: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, truncation scenario set, reusable bundle | [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md), [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md), [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md), [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md), [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md), [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md) and plot |
+| Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices | [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md), [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md), [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) |
+| Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap) | **Reporting** (ODMAP protocol filled from the workflow) | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md) |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
@@ -165,7 +166,7 @@ predictor set or model settings, are compared after modelling
 | The threshold rule | [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md), [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md), [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md) | [22](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#thresholds-how-much-does-the-mapped-range-depend-on-the-rule), [23](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#range-metrics-for-conservation-assessment), [23.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-fast-does-the-range-move-biotic-velocity) |
 | Data versus study design in a projected change | [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md) | [24](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design) |
 | Data, algorithm, climate model and scenario | [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md) | [25](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections) |
-| Background and space of a niche comparison | [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md) | [28](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) |
+| Background and space of a niche comparison | [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md) | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) |
 
 ## How preENM is tested
 
@@ -671,6 +672,23 @@ sparseness
   : Sources of uncertainty of a prediction, side by side
 - [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md)
   : Plot the sources of uncertainty of a prediction
+- [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md)
+  : Benchmark diagnostics against known truth
+- [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md)
+  : One benchmark unit: a realisation, its prediction and its
+  diagnostics
+- [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md)
+  : Truth from a virtual species or simulated data
+- [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md)
+  : A negative control: the same predictors, a different probability
+- [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)
+  : A crossed scenario set for testing truncation remedies
+- [`truncation_contrasts()`](https://kkonowalik.github.io/preENM/reference/truncation_contrasts.md)
+  : Contrasts of the truncation scenario set
+- [`plot_benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.md)
+  : Plot a benchmark of diagnostics
+- [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md)
+  : Write a benchmark bundle
 - [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md)
   : How many threshold rules call each cell suitable?
 - [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md)

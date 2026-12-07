@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.77.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -970,6 +970,122 @@ its strongest single component within relevant subgroups (regions,
 habitats, species) and not only on average; that test has not been done,
 and <code><a href="../reference/worst_fold.html">worst_fold()</a></code> (errors by stratum, <a href="validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance">19.3</a>)
 gives the material for it.</p>
+</div>
+<div class="section level2">
+<h2 id="do-the-diagnostics-work-benchmarking-against-known-truth">28. Do the diagnostics work? Benchmarking against known truth<a class="anchor" aria-label="anchor" href="#do-the-diagnostics-work-benchmarking-against-known-truth"></a>
+</h2>
+<p>Sections 14 and 27 give diagnostics whose reading is not validated:
+no combined surface of data quality and novelty has been shown to
+predict independent error better than its best component, and neither
+the area of applicability nor the local point density has been validated
+for presence-background models. <code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>
+tests them, or any other diagnostic, against known truth. It generates
+no species and fits no model: each <code><a href="../reference/benchmark_unit.html">benchmark_unit()</a></code> packs
+one realisation of a scenario (the true occurrence probability, the
+records and background drawn from it, the prediction of your model
+fitted to them) with every diagnostic computed for it.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">scenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="../reference/benchmark_unit.html">benchmark_unit</a></span><span class="op">(</span></span>
+<span>  <span class="va">s</span><span class="op">$</span><span class="va">name</span>, truth <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">truth</span>, prediction <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">prediction</span>,</span>
+<span>  diagnostics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>aoa_di <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">di</span>, lpd <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">lpd</span>, index <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">index</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lpd <span class="op">=</span> <span class="st">"higher_better"</span><span class="op">)</span>,</span>
+<span>  support <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>aoa_di <span class="op">=</span> <span class="st">"all"</span>, lpd <span class="op">=</span> <span class="st">"presence"</span><span class="op">)</span>,</span>
+<span>  regions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>within <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">sampled</span>, transfer <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">outside</span><span class="op">)</span>, env <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics</a></span><span class="op">(</span><span class="va">units</span>, split <span class="op">=</span> <span class="st">"auto"</span>, combined <span class="op">=</span> <span class="st">"index"</span>,</span>
+<span>                           bundle <span class="op">=</span> <span class="st">"benchmark_bundle"</span><span class="op">)</span></span>
+<span><span class="va">b</span>                                            <span class="co"># headline, combined test</span></span>
+<span><span class="fu"><a href="../reference/plot_benchmark_diagnostics.html">plot_benchmark_diagnostics</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>                <span class="co"># decision value at matched retention</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/benchmark_diagnostics.png" alt="Decision value of three diagnostics at matched retained fractions, mean over scenarios with intervals"><div class="figcaption">Decision value of three diagnostics at matched
+retained fractions, mean over scenarios with intervals</div>
+</div>
+<p>Each design property closes a way the experiment can flatter
+itself:</p>
+<ul>
+<li>
+<strong>Pairing</strong>: diagnostics are compared only within a
+unit, on the same records, background and prediction; units carry
+checksums, and two units of the same scenario, replicate and treatment
+are refused.</li>
+<li>
+<strong>Splitting</strong>: scenarios, not units, go to development
+or evaluation, so weights or thresholds chosen on development data
+cannot exploit repeated versions of the same truth; a scenario on both
+sides is refused.</li>
+<li>
+<strong>Two endpoints</strong>, reported separately: <em>error
+prediction</em> (the Spearman correlation of the diagnostic with the
+local error against the truth) and <em>decision value</em> (the error
+left after excluding cells by the diagnostic, at matched retained
+fractions, against random exclusion of the same area). Without matching,
+a diagnostic wins by rejecting more of the map: truncating projections
+improved predictions whichever extrapolation metric was used (Velazco et
+al. 2024, <em>Ecography</em> 2024, e06992).</li>
+<li>
+<strong>The headline is paired across scenarios</strong>, with a
+bootstrap interval over scenarios, not a correlation pooled over cells.
+For a combined layer (<code>combined</code>, or one built from
+<code>components</code>), the primary test: on held-out scenarios, does
+it predict local error better than the best single component chosen on
+the development scenarios?</li>
+<li>
+<strong>Three uses</strong>: prediction within the sampled region,
+transfer outside it, and recovery of the response (cells binned along
+each predictor). Cross-validation favoured uncorrected models where
+correction recovered responses and transfer better (Pili et al. 2025,
+<em>Ecography</em> 2025, e08002), so they are never collapsed.</li>
+<li>
+<strong>Support and background</strong>: diagnostics built from
+presences alone and from the full training sample are reported apart,
+and treatments of a replicate (e.g. narrow and wide background) must
+share the evaluation set.</li>
+<li>
+<strong>Negative controls</strong> (<code>control = TRUE</code>,
+truth from <code><a href="../reference/negative_control_truth.html">negative_control_truth()</a></code>): the same predictor
+values imply different probabilities in different regions. A
+feature-space diagnostic cannot see this and should not be credited with
+reliability there, the failure Chen et al. (2026, <em>IEEE Transactions
+on Geoscience and Remote Sensing</em> 64, 4418217) showed for the area
+of applicability.</li>
+<li>
+<strong>Prevalence</strong> (target and achieved) and the
+presence:background ratio are separate factors. Models are scored by
+Sorensen and Jaccard similarity, not TSS (Leroy et al. 2018, <em>Journal
+of Biogeography</em> 45, 1994-2002), and calibration apart.</li>
+</ul>
+<p><strong>The truncation scenario set.</strong>
+<code><a href="../reference/truncation_scenario_set.html">truncation_scenario_set()</a></code> crosses the remedies for a
+truncated niche against a common withheld projection region, with your
+model as <code>fit</code>: truncated records with a narrow and a wide
+background (background expansion without new presences), truncated and
+environmentally supplemented records on the same wide background
+(occurrence coverage), corrected and uncorrected records (the
+correction’s own effect), correction against random deletion of the same
+number of records, a proposed area polygon against area-matched and
+environmentally matched ones, and every treatment against a
+full-information fit. Score them with
+<code>contrasts = truncation_contrasts()</code>; read the omitted
+environmental segment and the response apart from the whole projection
+region, since a whole-map gain can coexist with failure where truncation
+mattered. Internal cross-validation is not used to judge them.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truncation_scenario_set.html">truncation_scenario_set</a></span><span class="op">(</span><span class="va">truth</span>, <span class="va">env</span>, full <span class="op">=</span> <span class="va">range_all</span>,</span>
+<span>                                 truncated <span class="op">=</span> <span class="va">region</span>, wide <span class="op">=</span> <span class="va">region_buffer</span>,</span>
+<span>                                 projection <span class="op">=</span> <span class="va">elsewhere</span>, fit <span class="op">=</span> <span class="va">my_model</span>,</span>
+<span>                                 replicates <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics</a></span><span class="op">(</span><span class="va">units</span>, contrasts <span class="op">=</span> <span class="fu"><a href="../reference/truncation_contrasts.html">truncation_contrasts</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><strong>The bundle</strong> (<code>bundle =</code>, or
+<code><a href="../reference/write_benchmark_bundle.html">write_benchmark_bundle()</a></code>) holds the truth, the
+realisations, backgrounds, predictions, diagnostics, split and results
+in a documented folder, with <code>code/evaluate.R</code> in base R that
+recomputes both endpoints from the cells: another implementation can
+test the same claim without preENM.</p>
+<p><strong>Caveats.</strong> Independent Bernoulli occurrences omit the
+dispersal and population processes that create spatial dependence and
+non-stationarity, so passing a simple benchmark does not establish
+robustness (Grimmett et al. 2021, <em>Ecography</em> 44, 753-765); a
+result from an ideal virtual landscape is not a requirement for field
+data.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

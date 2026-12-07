@@ -1,5 +1,50 @@
 # Changelog
 
+## preENM 2.78.0
+
+- New
+  [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md):
+  a harness that evaluates diagnostics (preENM’s or any other) against
+  known truth, with
+  [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md),
+  [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md)
+  (virtualspecies or
+  [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md)),
+  [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md),
+  [`plot_benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.md)
+  and
+  [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md).
+  It generates no species and fits no model. Pairing is enforced by the
+  structure: a unit holds one realisation, its prediction and all its
+  diagnostics, with checksums. Scenarios, not units, are split into
+  development and evaluation, and a scenario on both sides is refused.
+  Two endpoints are reported separately: error prediction (the Spearman
+  correlation with the local error against the truth) and decision value
+  at matched retained fractions (against random exclusion of the same
+  area). The headline is paired across scenarios with bootstrap
+  intervals; a combined layer is tested against the best single
+  component chosen on development data, on held-out scenarios. Uses
+  (within the sampled region, transfer, response recovery), support
+  (presences or the full training sample) and treatments are kept apart;
+  negative controls are reported separately; prevalence (target and
+  achieved) and the presence:background ratio are separate factors;
+  models are scored by Sorensen and Jaccard similarity, not TSS, with
+  calibration apart. The bundle holds truth, realisations, predictions,
+  diagnostics, split and results with a stand-alone evaluation script in
+  base R.
+- New
+  [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)
+  and
+  [`truncation_contrasts()`](https://kkonowalik.github.io/preENM/reference/truncation_contrasts.md):
+  the crossed treatments for testing truncation remedies (background
+  expansion, occurrence coverage, correction, correction against random
+  deletion, proposed against area- and environment-matched polygons,
+  each against a full-information fit), fitted with your own `fit`
+  function and scored in the omitted environmental segment, the
+  projection region and the response separately.
+- Manual 28; niche overlap is now 29 and ODMAP 30. virtualspecies is
+  suggested.
+
 ## preENM 2.77.1
 
 - [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)

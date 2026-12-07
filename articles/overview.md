@@ -24,7 +24,7 @@ slides](https://kkonowalik.github.io/preENM/preENM_overview.pdf).
 - **Before modelling** (sections 1-16): records and the accessible area,
   predictors and their selection, imprecise records and sampling bias,
   checks of the design.
-- **After modelling** (sections 17-29): evaluation and selection of
+- **After modelling** (sections 17-30): evaluation and selection of
   models, validation, maps, ranges and uncertainty, niches and
   reporting.
 - **Across the workflow:** [how much the result depends on your

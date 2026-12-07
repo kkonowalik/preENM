@@ -26,6 +26,9 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/assess_enm_data.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/auc_score.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/background_sufficiency.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/benchmark_truth.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/benchmark_unit.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/best_sets.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/bias_score.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/bias_sensitivity.html</loc></url>
@@ -107,6 +110,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/match_names.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/merge_occurrences.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/monthly_files.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/negative_control_truth.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/neotoma_records.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/niche_contiguity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/niche_coverage.html</loc></url>
@@ -122,6 +126,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot.m_minimal.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot.m_simulation.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_bioclim_quarters.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.html</loc></url>
@@ -214,13 +219,16 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/trace21k_time.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/trace21k_urls.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/transfer_bias_test.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/truncation_contrasts.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/truncation_remedy.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/tss_score.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/uncertainty_environment.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/unfilled_records.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/variable_relevance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/weight_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/worst_fold.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_sources.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_velocity.html</loc></url>

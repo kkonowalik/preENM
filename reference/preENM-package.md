@@ -301,6 +301,14 @@ Model evaluation and selection:
   novelty, ignorance, projections) side by side, their correlations, and
   on request a combined index and the dominant source.
 
+- [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md),
+  [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md),
+  [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md),
+  [`plot_benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.md),
+  [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md):
+  do the diagnostics work? A harness that tests them, and truncation
+  remedies, against known truth.
+
 - [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
   [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
   [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md),

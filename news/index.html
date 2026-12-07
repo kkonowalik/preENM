@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.77.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.78.0" id="preenm-2780">preENM 2.78.0<a class="anchor" aria-label="anchor" href="#preenm-2780"></a></h2>
+<ul><li>New <code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>: a harness that evaluates diagnostics (preENM’s or any other) against known truth, with <code><a href="../reference/benchmark_unit.html">benchmark_unit()</a></code>, <code><a href="../reference/benchmark_truth.html">benchmark_truth()</a></code> (virtualspecies or <code><a href="../reference/simulate_enm_data.html">simulate_enm_data()</a></code>), <code><a href="../reference/negative_control_truth.html">negative_control_truth()</a></code>, <code><a href="../reference/plot_benchmark_diagnostics.html">plot_benchmark_diagnostics()</a></code> and <code><a href="../reference/write_benchmark_bundle.html">write_benchmark_bundle()</a></code>. It generates no species and fits no model. Pairing is enforced by the structure: a unit holds one realisation, its prediction and all its diagnostics, with checksums. Scenarios, not units, are split into development and evaluation, and a scenario on both sides is refused. Two endpoints are reported separately: error prediction (the Spearman correlation with the local error against the truth) and decision value at matched retained fractions (against random exclusion of the same area). The headline is paired across scenarios with bootstrap intervals; a combined layer is tested against the best single component chosen on development data, on held-out scenarios. Uses (within the sampled region, transfer, response recovery), support (presences or the full training sample) and treatments are kept apart; negative controls are reported separately; prevalence (target and achieved) and the presence:background ratio are separate factors; models are scored by Sorensen and Jaccard similarity, not TSS, with calibration apart. The bundle holds truth, realisations, predictions, diagnostics, split and results with a stand-alone evaluation script in base R.</li>
+<li>New <code><a href="../reference/truncation_scenario_set.html">truncation_scenario_set()</a></code> and <code><a href="../reference/truncation_contrasts.html">truncation_contrasts()</a></code>: the crossed treatments for testing truncation remedies (background expansion, occurrence coverage, correction, correction against random deletion, proposed against area- and environment-matched polygons, each against a full-information fit), fitted with your own <code>fit</code> function and scored in the omitted environmental segment, the projection region and the response separately.</li>
+<li>Manual 28; niche overlap is now 29 and ODMAP 30. virtualspecies is suggested.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.77.1" id="preenm-2771">preENM 2.77.1<a class="anchor" aria-label="anchor" href="#preenm-2771"></a></h2>
 <ul><li>

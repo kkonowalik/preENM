@@ -470,6 +470,23 @@ sparseness
   : Sources of uncertainty of a prediction, side by side
 - [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md)
   : Plot the sources of uncertainty of a prediction
+- [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md)
+  : Benchmark diagnostics against known truth
+- [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md)
+  : One benchmark unit: a realisation, its prediction and its
+  diagnostics
+- [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md)
+  : Truth from a virtual species or simulated data
+- [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md)
+  : A negative control: the same predictors, a different probability
+- [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)
+  : A crossed scenario set for testing truncation remedies
+- [`truncation_contrasts()`](https://kkonowalik.github.io/preENM/reference/truncation_contrasts.md)
+  : Contrasts of the truncation scenario set
+- [`plot_benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.md)
+  : Plot a benchmark of diagnostics
+- [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md)
+  : Write a benchmark bundle
 - [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md)
   : How many threshold rules call each cell suitable?
 - [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md)

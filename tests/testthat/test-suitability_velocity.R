@@ -113,3 +113,16 @@ test_that("layers that share a name are named by their times", {
   b <- biotic_velocity(c(a > 0.2, a > 0.25), times = c(1990, 2050))
   expect_equal(b$settings$periods, c("1990", "2050"))
 })
+
+test_that("the convergence plot", {
+  r0 <- make_velocity_grid()
+  x <- c(blob(r0, 60), blob(r0, 52))
+  v <- suitability_velocity(x, times = c(0, 20))
+  p <- plot_suitability_velocity(v, type = "convergence")
+  expect_s3_class(p, "ggplot")
+  expect_equal(nrow(p$data), 2 * nrow(v$convergence))
+  g <- suitability_velocity(x, times = c(0, 20), method = "gradient")
+  expect_error(plot_suitability_velocity(g, type = "convergence"),
+               "No convergence")
+  expect_s3_class(plot_suitability_velocity(v, style = "classes"), "ggplot")
+})

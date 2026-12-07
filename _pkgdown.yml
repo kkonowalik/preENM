@@ -303,6 +303,8 @@ reference:
   - 'suitability_velocity'
   - 'plot_suitability_velocity'
   - 'climate_velocity'
+  - 'climate_velocity_sensitivity'
+  - 'plot_climate_velocity_sensitivity'
   - 'plot_climate_velocity'
   - 'write_climate_velocity'
 - title: "Niche comparison and reporting"

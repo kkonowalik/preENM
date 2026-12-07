@@ -180,6 +180,9 @@
 #' * [climate_velocity()], [plot_climate_velocity()],
 #'   [write_climate_velocity()]: maps of the distance to the nearest
 #'   climate analogue in the other period, forward and backward.
+#' * [climate_velocity_sensitivity()],
+#'   [plot_climate_velocity_sensitivity()]: how much climate velocity
+#'   depends on the bins (Hamann et al. 2015, Fig. 2).
 #' * [niche_overlap()], [overlap_scenarios()], [plot_niche_overlap()],
 #'   [prediction_overlap()]: niche overlap between groups of records, its
 #'   tests and its sensitivity to methodological choices.

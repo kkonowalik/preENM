@@ -104,3 +104,46 @@ test_that("bad input is refused", {
                "positive")
   expect_error(plot_climate_velocity(list()), "climate_velocity")
 })
+
+test_that("bin sensitivity: coarse bins keep cells in place, fine bins give the known speed", {
+  r0 <- make_velocity_grid()
+  now <- gradient(r0)
+  # 0-9.9 today, 1-10.9 later: a bin of 25 units holds every value
+  s <- climate_velocity_sensitivity(now, now + 1, interval = 50,
+                                    width = c(25, 0.1))
+  t <- s$table
+  fw <- t[t$direction == "forward", ]
+  expect_equal(fw$share_zero[fw$width == 25], 1)
+  # bins of 0.1 match exactly: 2 km per year, as climate_velocity()
+  expect_equal(fw$p50[fw$width == 0.1], 2)
+  cv <- climate_velocity(now, now + 1, interval = 50, width = 0.1)
+  expect_equal(fw$p50[fw$width == 0.1],
+               cv$summary$p50[cv$summary$direction == "forward"])
+  expect_output(print(s), "A preENM sensitivity analysis")
+  expect_output(print(s), "keeps its bin")
+  b <- climate_velocity_sensitivity(now, now + 1, interval = 50,
+                                    bins = c(2, 5, 20))
+  expect_equal(sort(unique(round(b$table$bins))), c(2, 5, 20))
+  # finer bins never lower the median here
+  bf <- b$table[b$table$direction == "forward", ]
+  expect_true(all(diff(bf$p50[order(bf$bins)]) >= 0))
+  expect_s3_class(plot_climate_velocity_sensitivity(b), "ggplot")
+  f <- tempfile(fileext = ".png")
+  plot_climate_velocity_sensitivity(b, file = f)
+  expect_true(file.exists(f))
+  expect_error(climate_velocity_sensitivity(now, now, 10, bins = 0), "bins")
+  expect_error(plot_climate_velocity_sensitivity(list()), "sensitivity")
+})
+
+test_that("map styles: continuous with zero and no-analogue cells apart, or classes", {
+  r0 <- make_velocity_grid()
+  now <- gradient(r0)
+  cv <- climate_velocity(now, now + 1, interval = 50, width = 0.1)
+  p <- plot_climate_velocity(cv)
+  expect_s3_class(p, "ggplot")
+  expect_match(p$labels$caption, "Black: no analogue in the extent")
+  pc <- plot_climate_velocity(cv, style = "classes")
+  expect_s3_class(pc, "ggplot")
+  same <- climate_velocity(now, now, interval = 50, width = 0.1)
+  expect_match(plot_climate_velocity(same)$labels$caption, "Light grey")
+})

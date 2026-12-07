@@ -33,6 +33,7 @@
 #' | the cross-validation design | [cv_sensitivity()] | 19.2 |
 #' | how the ensemble is built | [ensemble_scenarios()] | 21 |
 #' | the threshold rule | [thresholds()], [range_metrics()], [biotic_velocity()] | 22, 23, 23.1 |
+#' | the bin width of a climate match | [climate_velocity_sensitivity()] | 23.3 |
 #' | data versus study design in a projected change | [transfer_bias_test()] | 24 |
 #' | data, algorithm, climate model and scenario in projections | [partition_uncertainty()] | 25 |
 #' | background and environmental space of a niche comparison | [overlap_scenarios()] | 29 |

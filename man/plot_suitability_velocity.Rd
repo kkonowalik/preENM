@@ -6,7 +6,9 @@
 \usage{
 plot_suitability_velocity(
   x,
+  type = c("map", "convergence"),
   layers = NULL,
+  style = c("continuous", "classes"),
   base_size = 11,
   file = NULL,
   width = 2400,
@@ -16,7 +18,14 @@ plot_suitability_velocity(
 \arguments{
 \item{x}{A \code{\link[=suitability_velocity]{suitability_velocity()}} result.}
 
+\item{type}{\code{"map"} or \code{"convergence"}.}
+
 \item{layers}{The layers of \code{x$maps} to draw (default: all).}
+
+\item{style}{\code{"continuous"} (default): a continuous colour bar on a
+logarithmic scale, as in the maps of Hamann et al. (2015), with cells
+without a match in black; \code{"classes"}: logarithmic classes with the
+number and share of cells of each in the legend.}
 
 \item{base_size}{Base font size.}
 
@@ -30,9 +39,12 @@ per inch).}
 A ggplot object.
 }
 \description{
-Maps of \code{\link[=suitability_velocity]{suitability_velocity()}} in classes on a logarithmic scale, as
-\code{\link[=plot_climate_velocity]{plot_climate_velocity()}}, with cells of velocity 0 and \code{Inf} shown
-apart and the number and share of cells of each class in the legend.
+\code{type = "map"}: the maps of \code{\link[=suitability_velocity]{suitability_velocity()}}, as
+\code{\link[=plot_climate_velocity]{plot_climate_velocity()}} (see \code{style}). \code{type = "convergence"}: for
+\code{levels = "auto"}, the weighted median and 90th percentile of the forward
+velocity against the number of levels tried: coarse levels underestimate,
+and the curve flattens as the answer converges (the counterpart of the
+bin-width sensitivity of Hamann et al. 2015, Fig. 2).
 }
 \examples{
 r0 <- terra::rast(nrows = 40, ncols = 30, xmin = 0, xmax = 3e5,

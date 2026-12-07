@@ -259,3 +259,23 @@ test_that("no suitable cell later gives infinite forward velocity", {
   expect_true(all(is.infinite(fw[!is.na(fw)])))
   expect_true(all(is.na(terra::values(v$maps[[2]]))))
 })
+
+test_that("an unnamed sequence of thresholds, and the threshold plot", {
+  r0 <- make_velocity_grid()
+  v <- biotic_velocity(c(blob(r0, 60), blob(r0, 52)), times = c(0, 20),
+                       thresholds = c(0.2, 0.5, 0.8))
+  expect_equal(names(v$settings$rules), c("0.2", "0.5", "0.8"))
+  # a rigid translation moves every threshold's range by the same 4 km/yr
+  z <- v$velocity[v$velocity$weighting != "continuous", ]
+  expect_equal(z$centroid_velocity, c(4, 4, 4))
+  p <- plot_biotic_velocity(v, type = "thresholds")
+  expect_s3_class(p, "ggplot")
+  expect_equal(sort(unique(p$data$threshold)), c(0.2, 0.5, 0.8))
+  b <- biotic_velocity(c(band(r0, 60), band(r0, 55)), times = c(0, 10))
+  expect_error(plot_biotic_velocity(b, type = "thresholds"),
+               "at least two")
+  m <- biotic_velocity(c(band(r0, 60), band(r0, 55)), times = c(0, 10),
+                       maps = TRUE)
+  expect_s3_class(plot_biotic_velocity(m, type = "map", style = "classes"),
+                  "ggplot")
+})

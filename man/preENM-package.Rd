@@ -190,6 +190,9 @@ velocity from continuous predictions, without a threshold.
 \item \code{\link[=climate_velocity]{climate_velocity()}}, \code{\link[=plot_climate_velocity]{plot_climate_velocity()}},
 \code{\link[=write_climate_velocity]{write_climate_velocity()}}: maps of the distance to the nearest
 climate analogue in the other period, forward and backward.
+\item \code{\link[=climate_velocity_sensitivity]{climate_velocity_sensitivity()}},
+\code{\link[=plot_climate_velocity_sensitivity]{plot_climate_velocity_sensitivity()}}: how much climate velocity
+depends on the bins (Hamann et al. 2015, Fig. 2).
 \item \code{\link[=niche_overlap]{niche_overlap()}}, \code{\link[=overlap_scenarios]{overlap_scenarios()}}, \code{\link[=plot_niche_overlap]{plot_niche_overlap()}},
 \code{\link[=prediction_overlap]{prediction_overlap()}}: niche overlap between groups of records, its
 tests and its sensitivity to methodological choices.

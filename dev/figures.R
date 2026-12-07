@@ -237,18 +237,28 @@ names(x23) <- c("1990", "2050", "2090")
 bv <- biotic_velocity(x23, times = c(1990, 2050, 2090))
 plot_biotic_velocity(bv, file = out("biotic_velocity.png"))
 
-# 23.2 Climate velocity of a gentle temperature gradient with a mountain:
-# fast on the plain, slow on the slopes, no analogue on the summit
-r232 <- terra::rast(nrows = 150, ncols = 150, xmin = 0, xmax = 3e5,
+# 23.3 Climate velocity of a mountainous landscape: temperature falls with
+# elevation (6.5 degrees per km) and northward, and warms by 2 degrees
+set.seed(3)
+r233 <- terra::rast(nrows = 300, ncols = 300, xmin = 0, xmax = 3e5,
                     ymin = 0, ymax = 3e5, crs = "EPSG:3035")
-x232 <- terra::init(r232, "x") / 1e3
-y232 <- terra::init(r232, "y") / 1e3
-temp232 <- 12 - y232 / 100 -
-  9 * exp(-((x232 - 150)^2 + (y232 - 150)^2) / (2 * 40^2))
-names(temp232) <- "temp"
-cv232 <- climate_velocity(temp232, temp232 + 1.5, interval = 80,
-                          width = 0.25)
-plot_climate_velocity(cv232, file = out("climate_velocity.png"), height = 1150)
+x233 <- terra::init(r233, "x") / 1e3
+y233 <- terra::init(r233, "y") / 1e3
+elev233 <- terra::init(r233, 200)
+for (k in 1:25) {
+  cx <- stats::runif(1, 0, 300)
+  cy <- stats::runif(1, 0, 300)
+  h <- stats::runif(1, 300, 1800)
+  s <- stats::runif(1, 6, 30)
+  elev233 <- elev233 + h * exp(-((x233 - cx)^2 + (y233 - cy)^2) / (2 * s^2))
+}
+noise233 <- terra::init(r233, fun = function(n) stats::rnorm(n, 0, 60))
+elev233 <- elev233 + terra::focal(noise233, 9, mean, na.rm = TRUE)
+temp233 <- 14 - 0.0065 * elev233 - y233 / 100
+names(temp233) <- "temp"
+cv233 <- climate_velocity(temp233, temp233 + 2, interval = 80, width = 0.2)
+plot_climate_velocity(cv233, file = out("climate_velocity.png"),
+                      height = 1500)
 
 # 23.2 Suitability velocity: a range that retreats north and a new area of
 # suitability in the north-east
@@ -265,8 +275,7 @@ sv232 <- suitability_velocity(c(cone232(60, 50),
                                 max(cone232(48, 50, 0.9),
                                     cone232(30, 70, 0.5))),
                               times = c(1990, 2090))
-plot_suitability_velocity(sv232, file = out("suitability_velocity.png"),
-                          height = 1150)
+plot_suitability_velocity(sv232, file = out("suitability_velocity.png"))
 
 # 11 Niche contiguity with the available climate, and a projected climate
 sim11 <- simulate_enm_data(seed = 1)
@@ -291,3 +300,9 @@ units28 <- lapply(1:8, function(s) {
 })
 b28 <- benchmark_diagnostics(units28, split = NULL, n_boot = 500)
 plot_benchmark_diagnostics(b28, file = out("benchmark_diagnostics.png"))
+
+# 23.3 Sensitivity of climate velocity to the bins (the landscape above)
+s233 <- climate_velocity_sensitivity(temp233, temp233 + 2, interval = 80,
+                                     bins = c(10, 25, 50, 100, 200, 400))
+plot_climate_velocity_sensitivity(s233,
+                                  file = out("climate_velocity_sensitivity.png"))

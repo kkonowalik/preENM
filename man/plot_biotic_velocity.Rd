@@ -6,9 +6,10 @@
 \usage{
 plot_biotic_velocity(
   x,
-  type = c("shift", "track", "velocity", "map"),
+  type = c("shift", "track", "velocity", "map", "thresholds"),
   weighting = NULL,
   layers = NULL,
+  style = c("continuous", "classes"),
   base_size = 11,
   file = NULL,
   width = 2100,
@@ -18,12 +19,18 @@ plot_biotic_velocity(
 \arguments{
 \item{x}{A \code{\link[=biotic_velocity]{biotic_velocity()}} result.}
 
-\item{type}{\code{"shift"}, \code{"track"}, \code{"velocity"} or \code{"map"}.}
+\item{type}{\code{"shift"}, \code{"track"}, \code{"velocity"}, \code{"map"} or
+\code{"thresholds"}.}
 
 \item{weighting}{The weightings to show (default: all); one panel each.}
 
 \item{layers}{For \code{type = "map"}, the layers of \code{x$maps} to draw
 (default: all).}
+
+\item{style}{For \code{type = "map"}: \code{"continuous"} (a continuous
+logarithmic colour bar, as in Hamann et al. 2015, with cells without a
+suitable cell in black) or \code{"classes"} (logarithmic classes with their
+counts in the legend).}
 
 \item{base_size}{Base font size.}
 
@@ -56,6 +63,16 @@ al. (2015) and Carroll et al. (2015), with cells that stay suitable
 legend gives the number and share of cells in each class.
 }
 }
+\details{
+\itemize{
+\item \code{"thresholds"}: with continuous predictions and several \code{thresholds},
+the velocities of the centroid, the two margins and, cell by cell, the
+median forward and backward velocity, against the threshold, from the
+first period to the last: how much the result depends on where
+suitable begins (the counterpart, for predictions, of the bin width in
+\code{\link[=climate_velocity_sensitivity]{climate_velocity_sensitivity()}}).
+}
+}
 \examples{
 r0 <- terra::rast(nrows = 60, ncols = 40, xmin = 0, xmax = 4e5,
                   ymin = 0, ymax = 6e5, crs = "EPSG:32633")
@@ -75,4 +92,9 @@ Ordonez, A., Williams, J.W. (2013) Climatic and biotic
 velocities for woody taxa distributions over the last 16 000 years in
 eastern North America. \emph{Ecology Letters} 16, 773-781.
 \doi{10.1111/ele.12110}
+
+Hamann, A., Roberts, D.R., Barber, Q.E., Carroll, C., Nielsen, S.E.
+(2015) Velocity of climate change algorithms for guiding conservation
+and management. \emph{Global Change Biology} 21, 997-1004.
+\doi{10.1111/gcb.12736}
 }

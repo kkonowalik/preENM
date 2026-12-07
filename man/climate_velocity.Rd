@@ -69,6 +69,19 @@ that sets the scale against which species' range shifts
 (\code{\link[=biotic_velocity]{biotic_velocity()}}) can be read.
 }
 \details{
+\strong{Forward and backward, in plain words.} The two terms come from
+Hamann et al. (2015) and Carroll et al. (2015). \emph{Forward} starts from
+today: a population living here now, where will its climate be later?
+It is high where today's climate leaves the place and the nearest place
+with that climate later is far: the exposure of what lives there now,
+and infinite where that climate disappears from the map. \emph{Backward}
+starts from the future: the climate this place will have, where is it
+found today? It is high where the future climate of a place is far from
+anywhere that has it now, so that organisms adapted to it would have to
+come from far away (Hamann et al. use it to plan assisted migration),
+and infinite where that climate is new. Forward is about losing the
+conditions of today; backward about gaining new ones.
+
 A check of the climate layers, before or beside any model: for every
 cell, how far away the nearest cell lies whose climate in the other
 period matches, divided by the time between the periods. This is the

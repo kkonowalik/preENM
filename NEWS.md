@@ -1,3 +1,28 @@
+# preENM 2.79.0
+
+* New `climate_velocity_sensitivity()` and
+  `plot_climate_velocity_sensitivity()`: climate velocity over a range of
+  bins (or widths) from one reading of the layers, drawn as Fig. 2 of
+  Hamann et al. (2015): the median velocity with its interquartile band,
+  and the shares of the area without an analogue and with velocity 0. The
+  printout marks the settings with more than 10% of the area without an
+  analogue or more than half unchanged, and the range between them. A
+  member of the sensitivity family.
+* `biotic_velocity()` accepts an unnamed vector of `thresholds` (e.g.
+  `seq(0.1, 0.9, 0.1)`), and `plot_biotic_velocity(type = "thresholds")`
+  draws every velocity against the threshold.
+  `plot_suitability_velocity(type = "convergence")` draws the velocity
+  against the number of levels.
+* Velocity maps (`plot_climate_velocity()`, `plot_suitability_velocity()`,
+  `plot_biotic_velocity(type = "map")`) use by default a continuous colour
+  bar on a logarithmic scale, as in the maps of Hamann et al. (2015), with
+  cells of velocity 0 in light grey and cells without a match in black,
+  their numbers in the caption; `style = "classes"` keeps the classes with
+  counts in the legend. Panel titles say in words what forward and
+  backward mean, and the help pages and manual explain them plainly
+  (forward: losing today's conditions; backward: gaining new ones).
+* The manual's climate velocity figure is now a mountainous landscape.
+
 # preENM 2.78.3
 
 * Plainer help and manual: `benchmark_diagnostics()` and manual 28 now

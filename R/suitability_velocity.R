@@ -12,6 +12,17 @@
 #' unsuitable. The backward map asks the reverse: how far colonists from
 #' equally suitable places would have to come to a cell.
 #'
+#' **Forward and backward, in plain words** (terms of Hamann et al. 2015
+#' and Carroll et al. 2015). *Forward* starts from today: for the conditions
+#' a place offers now, how far away will equally good conditions be later?
+#' High values mark places whose suitability is lost locally, where
+#' populations would have to move far. *Backward* starts from the future:
+#' for the conditions a place will offer, how far away were equally good
+#' conditions earlier? High values mark newly suitable places that are far
+#' from where the species could live before, so colonists would have to
+#' come far. Forward is about losing suitable conditions; backward about
+#' gaining them.
+#'
 #' [biotic_velocity()] maps velocities from binary maps: the distance to
 #' the nearest cell suitable in the other period. `suitability_velocity()`
 #' does the same for continuous predictions, without choosing a threshold,
@@ -395,12 +406,20 @@ print.suitability_velocity <- function(x, digits = 2, ...) {
 
 #' Plot suitability velocity maps
 #'
-#' Maps of [suitability_velocity()] in classes on a logarithmic scale, as
-#' [plot_climate_velocity()], with cells of velocity 0 and `Inf` shown
-#' apart and the number and share of cells of each class in the legend.
+#' `type = "map"`: the maps of [suitability_velocity()], as
+#' [plot_climate_velocity()] (see `style`). `type = "convergence"`: for
+#' `levels = "auto"`, the weighted median and 90th percentile of the forward
+#' velocity against the number of levels tried: coarse levels underestimate,
+#' and the curve flattens as the answer converges (the counterpart of the
+#' bin-width sensitivity of Hamann et al. 2015, Fig. 2).
 #'
 #' @param x A [suitability_velocity()] result.
+#' @param type `"map"` or `"convergence"`.
 #' @param layers The layers of `x$maps` to draw (default: all).
+#' @param style `"continuous"` (default): a continuous colour bar on a
+#'   logarithmic scale, as in the maps of Hamann et al. (2015), with cells
+#'   without a match in black; `"classes"`: logarithmic classes with the
+#'   number and share of cells of each in the legend.
 #' @param base_size Base font size.
 #' @param file Optional file path(s) to save the figure; the format follows
 #'   the extension, and a name without extension is saved as PNG and PDF.
@@ -418,14 +437,48 @@ print.suitability_velocity <- function(x, digits = 2, ...) {
 #' a <- terra::init(r0, "y") / 4e5
 #' sv <- suitability_velocity(c(a, a * 0.9), times = c(0, 50))
 #' plot_suitability_velocity(sv)
-plot_suitability_velocity <- function(x, layers = NULL, base_size = 11,
-                                      file = NULL, width = 2400,
-                                      height = 1500) {
+plot_suitability_velocity <- function(x, type = c("map", "convergence"),
+                                      layers = NULL, style = c("continuous",
+                                                               "classes"),
+                                      base_size = 11, file = NULL,
+                                      width = 2400, height = 1500) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
   if (!inherits(x, "suitability_velocity")) {
     stop("`x` must come from suitability_velocity().", call. = FALSE)
+  }
+  type <- match.arg(type)
+  style <- match.arg(style)
+  if (type == "convergence") {
+    cv <- x$convergence
+    if (is.null(cv)) {
+      stop("No convergence path: use method = \"levels\" with ",
+           "levels = \"auto\".", call. = FALSE)
+    }
+    d <- rbind(data.frame(pair = cv$pair, levels = cv$levels,
+                          what = "Weighted median", value = cv$median),
+               data.frame(pair = cv$pair, levels = cv$levels,
+                          what = "Weighted 90th percentile", value = cv$p90))
+    d$what <- factor(d$what, c("Weighted median", "Weighted 90th percentile"))
+    p <- ggplot2::ggplot(d, ggplot2::aes(.data$levels, .data$value,
+                                         colour = .data$what)) +
+      ggplot2::geom_line(linewidth = 0.7) +
+      ggplot2::geom_point(size = 1.8) +
+      ggplot2::scale_x_continuous(trans = "log2") +
+      ggplot2::scale_colour_manual(values = c("#1b9e77", "#d95f02"),
+                                   name = NULL) +
+      ggplot2::labs(x = "Number of suitability levels (log scale)",
+                    y = paste0("Forward velocity (km per ",
+                               x$settings$time_unit, ")"),
+                    title = "Suitability velocity as levels are added",
+                    subtitle = paste0("Coarse levels underestimate; the ",
+                                      "search stopped when both changed by ",
+                                      "less than ", 100 * x$settings$tol,
+                                      "%")) +
+      theme_enm(base_size, "#3a3a38", "#8a8a86")
+    if (length(unique(d$pair)) > 1) p <- p + ggplot2::facet_wrap(~pair)
+    return(p)
   }
   ln <- names(x$maps)
   if (!is.null(layers)) {
@@ -435,8 +488,13 @@ plot_suitability_velocity <- function(x, layers = NULL, base_size = 11,
     ln <- layers
   }
   s <- x$settings
-  lab <- sub("^forward_", "Forward ", sub("^backward_", "Backward ",
-                                          sub("^gradient_", "", ln)))
+  lab <- ifelse(grepl("^forward_", ln),
+                paste0(sub("^forward_", "Forward ", ln),
+                       ": how far it moves"),
+                ifelse(grepl("^backward_", ln),
+                       paste0(sub("^backward_", "Backward ", ln),
+                              ": how far away it was"),
+                       sub("^gradient_", "", ln)))
   lev <- s$method == "levels"
   velocity_map_plot(
     x$maps[[ln]], lab, s$time_unit, s$lonlat, base_size,
@@ -447,5 +505,5 @@ plot_suitability_velocity <- function(x, layers = NULL, base_size = 11,
       "Temporal change of suitability / its spatial gradient",
     zero = if (lev) "0 (as suitable in place)" else "0 (no change)",
     none = if (lev) "No cell as suitable in the extent" else
-      "Flat suitability (infinite)")
+      "Flat suitability (infinite)", style = style)
 }

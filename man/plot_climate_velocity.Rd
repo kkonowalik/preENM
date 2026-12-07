@@ -7,16 +7,19 @@
 plot_climate_velocity(
   x,
   direction = c("both", "forward", "backward"),
+  style = c("continuous", "classes"),
   base_size = 11,
   file = NULL,
   width = 2400,
-  height = 1500
+  height = 1600
 )
 }
 \arguments{
 \item{x}{A \code{\link[=climate_velocity]{climate_velocity()}} result.}
 
 \item{direction}{\code{"both"}, \code{"forward"} or \code{"backward"}.}
+
+\item{style}{\code{"continuous"} or \code{"classes"}.}
 
 \item{base_size}{Base font size.}
 
@@ -31,10 +34,15 @@ A ggplot object.
 }
 \description{
 Maps of the forward and backward climate velocity of
-\code{\link[=climate_velocity]{climate_velocity()}}, in classes on a logarithmic scale as in Hamann et
-al. (2015), with cells that keep their climate (0) and cells without an
-analogue in the extent shown apart. The legend gives the number and
-share of cells in each class.
+\code{\link[=climate_velocity]{climate_velocity()}} on a logarithmic scale, as in Hamann et al. (2015).
+By default (\code{style = "continuous"}) a continuous colour bar from blue
+(slow) to red (fast), with cells that keep their climate (0) in light
+grey and cells without an analogue in the extent in black, their numbers
+in the caption; \code{style = "classes"} uses
+logarithmic classes with the number and share of cells of each in the
+legend. With real climate layers at a fine resolution the maps show the
+structure of the landscape (slow on steep slopes, fast on plains, no
+analogue on summits), as in the maps of Hamann et al.
 }
 \examples{
 r0 <- terra::rast(nrows = 60, ncols = 30, xmin = 0, xmax = 3e5,

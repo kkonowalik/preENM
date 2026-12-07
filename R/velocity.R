@@ -57,6 +57,16 @@
 #'   predictions without a threshold, see [suitability_velocity()]; for the
 #'   velocity of the climate itself, [climate_velocity()].
 #'
+#' **Forward and backward, in plain words** (terms of Hamann et al. 2015
+#' and Carroll et al. 2015). *Forward* starts from the range of today: from
+#' each cell suitable now, how far is the nearest cell suitable later? It
+#' is 0 where the cell stays suitable and large where the range is lost
+#' locally and populations would have to move far. *Backward* starts from
+#' the range of the future: to each cell suitable later, how far is the
+#' nearest cell suitable now? It is large in new parts of the range far
+#' from the present one, which colonists would have to reach. Forward is
+#' about the range being lost, backward about the range being gained.
+#'
 #' **Binary or continuous weighting.** With binary maps (or continuous
 #' maps cut at `thresholds`), every suitable cell has the same weight per
 #' unit area: the centroid is that of the suitable area, and the margins
@@ -121,8 +131,10 @@
 #'   by the layer names, or by `times` when the layers are unnamed or share
 #'   a name.
 #' @param thresholds For continuous input: a [thresholds()] result or a
-#'   named numeric vector (names = rules). Each rule gives a binary
-#'   weighting.
+#'   numeric vector, named (names = rules) or not (e.g. `seq(0.1, 0.9,
+#'   0.1)` to see how the velocity depends on the threshold, with
+#'   `plot_biotic_velocity(type = "thresholds")`). Each threshold gives a
+#'   binary weighting.
 #' @param model For a [thresholds()] result of several models, the model to
 #'   use.
 #' @param continuous For continuous input, also report the
@@ -420,10 +432,13 @@ threshold_rules <- function(thresholds, model = NULL) {
       }
     }
     rules <- stats::setNames(th$threshold, th$rule)
-  } else if (is.numeric(thresholds) && !is.null(names(thresholds))) {
+  } else if (is.numeric(thresholds)) {
     rules <- thresholds
+    if (is.null(names(rules)) || any(!nzchar(names(rules)))) {
+      names(rules) <- format(signif(thresholds, 4), trim = TRUE)
+    }
   } else {
-    stop("`thresholds` must come from thresholds() or be a named vector.",
+    stop("`thresholds` must come from thresholds() or be numeric.",
          call. = FALSE)
   }
   rules <- rules[!is.na(rules)]
@@ -852,10 +867,22 @@ print.biotic_velocity <- function(x, digits = 2, ...) {
 #'   (0) and cells with no suitable cell in the extent shown apart; the
 #'   legend gives the number and share of cells in each class.
 #'
+#' * `"thresholds"`: with continuous predictions and several `thresholds`,
+#'   the velocities of the centroid, the two margins and, cell by cell, the
+#'   median forward and backward velocity, against the threshold, from the
+#'   first period to the last: how much the result depends on where
+#'   suitable begins (the counterpart, for predictions, of the bin width in
+#'   [climate_velocity_sensitivity()]).
+#'
 #' @param x A [biotic_velocity()] result.
-#' @param type `"shift"`, `"track"`, `"velocity"` or `"map"`.
+#' @param type `"shift"`, `"track"`, `"velocity"`, `"map"` or
+#'   `"thresholds"`.
 #' @param layers For `type = "map"`, the layers of `x$maps` to draw
 #'   (default: all).
+#' @param style For `type = "map"`: `"continuous"` (a continuous
+#'   logarithmic colour bar, as in Hamann et al. 2015, with cells without a
+#'   suitable cell in black) or `"classes"` (logarithmic classes with their
+#'   counts in the legend).
 #' @param weighting The weightings to show (default: all); one panel each.
 #' @param base_size Base font size.
 #' @param file Optional file path(s) to save the figure; the format follows
@@ -867,6 +894,11 @@ print.biotic_velocity <- function(x, digits = 2, ...) {
 #'   velocities for woody taxa distributions over the last 16 000 years in
 #'   eastern North America. *Ecology Letters* 16, 773-781.
 #'   \doi{10.1111/ele.12110}
+#'
+#'   Hamann, A., Roberts, D.R., Barber, Q.E., Carroll, C., Nielsen, S.E.
+#'   (2015) Velocity of climate change algorithms for guiding conservation
+#'   and management. *Global Change Biology* 21, 997-1004.
+#'   \doi{10.1111/gcb.12736}
 #' @export
 #' @examples
 #' r0 <- terra::rast(nrows = 60, ncols = 40, xmin = 0, xmax = 4e5,
@@ -882,8 +914,9 @@ print.biotic_velocity <- function(x, digits = 2, ...) {
 #' plot_biotic_velocity(v, type = "track")
 #' plot_biotic_velocity(v, type = "velocity")
 plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
-                                              "map"),
+                                              "map", "thresholds"),
                                  weighting = NULL, layers = NULL,
+                                 style = c("continuous", "classes"),
                                  base_size = 11, file = NULL, width = 2100,
                                  height = 1500) {
   if (!is.null(file)) {
@@ -893,7 +926,9 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
     stop("`x` must come from biotic_velocity().", call. = FALSE)
   }
   type <- match.arg(type)
+  style <- match.arg(style)
   s <- x$settings
+  if (type == "thresholds") return(velocity_threshold_plot(x, base_size))
   if (type == "map") {
     if (is.null(x$maps)) {
       stop("No maps: run biotic_velocity(..., maps = TRUE) with binary ",
@@ -906,13 +941,18 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
                             call. = FALSE)
       ln <- layers
     }
-    lab <- sub("^forward_", "Forward ", sub("^backward_", "Backward ", ln))
+    lab <- ifelse(grepl("^forward_", ln),
+                  paste0(sub("^forward_", "Forward ", ln),
+                         ": distance to stay suitable"),
+                  paste0(sub("^backward_", "Backward ", ln),
+                         ": distance colonists come"))
     return(velocity_map_plot(
       x$maps[[ln]], lab, s$time_unit, s$lonlat, base_size,
       title = "Biotic velocity",
       subtitle = paste0("Forward: to the nearest cell suitable later; ",
                         "backward: from the nearest\ncell suitable earlier"),
-      zero = "0 (stays suitable)", none = "No suitable cell in the extent"))
+      zero = "0 (stays suitable)", none = "No suitable cell in the extent",
+      style = style))
   }
   wn <- names(s$weightings)
   if (!is.null(weighting)) {
@@ -1131,4 +1171,51 @@ write_biotic_velocity <- function(x, dir, prefix = "biotic_velocity") {
   }
   save_figure(plot_biotic_velocity(x), out[["plot"]])
   invisible(out)
+}
+
+# Velocity against the threshold (internal)
+velocity_threshold_plot <- function(x, base_size) {
+  s <- x$settings
+  rules <- s$rules
+  if (is.null(rules) || length(rules) < 2) {
+    stop("type = \"thresholds\" needs continuous predictions and at least ",
+         "two `thresholds`.", call. = FALSE)
+  }
+  v <- x$velocity[x$velocity$weighting %in% names(rules), , drop = FALSE]
+  v <- v[v$pair == (if (any(v$pair == "overall")) "overall" else
+    "consecutive"), , drop = FALSE]
+  v <- v[!duplicated(v$weighting), , drop = FALSE]
+  ends <- s$ends
+  cap <- function(z) paste0(toupper(substring(z, 1, 1)), substring(z, 2))
+  comp <- if (s$axis == "north") "north_velocity" else "east_velocity"
+  meas <- c(stats::setNames(comp, paste0("Centroid (", s$axis,
+                                         "ward component)")),
+            stats::setNames(paste0(ends[2], "_margin_velocity"),
+                            paste0(cap(ends[2]), "ern margin")),
+            stats::setNames(paste0(ends[1], "_margin_velocity"),
+                            paste0(cap(ends[1]), "ern margin")))
+  if (isTRUE(s$analog) && "forward_median" %in% names(v)) {
+    meas <- c(meas, "Forward, cell median" = "forward_median",
+              "Backward, cell median" = "backward_median")
+  }
+  d <- do.call(rbind, lapply(names(meas), function(m) {
+    data.frame(threshold = unname(rules[v$weighting]), what = m,
+               value = v[[meas[[m]]]])
+  }))
+  d$what <- factor(d$what, names(meas))
+  pal <- c("#1b9e77", "#7570b3", "#d95f02", "#e7298a", "#66a61e")
+  ggplot2::ggplot(d, ggplot2::aes(.data$threshold, .data$value,
+                                  colour = .data$what)) +
+    ggplot2::geom_hline(yintercept = 0, colour = "#8a8a86",
+                        linewidth = 0.4) +
+    ggplot2::geom_line(linewidth = 0.7, na.rm = TRUE) +
+    ggplot2::geom_point(size = 1.8, na.rm = TRUE) +
+    ggplot2::scale_colour_manual(values = pal[seq_along(meas)], name = NULL) +
+    ggplot2::labs(x = "Threshold of suitability",
+                  y = paste0("Velocity (km per ", s$time_unit, ")"),
+                  title = "Velocity under each threshold",
+                  subtitle = paste0(v$from[1], " to ", v$to[1],
+                                    "; positive margins and centroid: ",
+                                    s$axis, "ward")) +
+    theme_enm(base_size, "#3a3a38", "#8a8a86")
 }

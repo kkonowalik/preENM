@@ -33,8 +33,9 @@ by the layer names, or by \code{times} when the layers are unnamed or share
 a name.}
 
 \item{thresholds}{For continuous input: a \code{\link[=thresholds]{thresholds()}} result or a
-named numeric vector (names = rules). Each rule gives a binary
-weighting.}
+numeric vector, named (names = rules) or not (e.g. \code{seq(0.1, 0.9, 0.1)} to see how the velocity depends on the threshold, with
+\code{plot_biotic_velocity(type = "thresholds")}). Each threshold gives a
+binary weighting.}
 
 \item{model}{For a \code{\link[=thresholds]{thresholds()}} result of several models, the model to
 use.}
@@ -158,6 +159,16 @@ straight-line distances, ignoring barriers. For continuous
 predictions without a threshold, see \code{\link[=suitability_velocity]{suitability_velocity()}}; for the
 velocity of the climate itself, \code{\link[=climate_velocity]{climate_velocity()}}.
 }
+
+\strong{Forward and backward, in plain words} (terms of Hamann et al. 2015
+and Carroll et al. 2015). \emph{Forward} starts from the range of today: from
+each cell suitable now, how far is the nearest cell suitable later? It
+is 0 where the cell stays suitable and large where the range is lost
+locally and populations would have to move far. \emph{Backward} starts from
+the range of the future: to each cell suitable later, how far is the
+nearest cell suitable now? It is large in new parts of the range far
+from the present one, which colonists would have to reach. Forward is
+about the range being lost, backward about the range being gained.
 
 \strong{Binary or continuous weighting.} With binary maps (or continuous
 maps cut at \code{thresholds}), every suitable cell has the same weight per

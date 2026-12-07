@@ -69,6 +69,17 @@ unsuitable. The backward map asks the reverse: how far colonists from
 equally suitable places would have to come to a cell.
 }
 \details{
+\strong{Forward and backward, in plain words} (terms of Hamann et al. 2015
+and Carroll et al. 2015). \emph{Forward} starts from today: for the conditions
+a place offers now, how far away will equally good conditions be later?
+High values mark places whose suitability is lost locally, where
+populations would have to move far. \emph{Backward} starts from the future:
+for the conditions a place will offer, how far away were equally good
+conditions earlier? High values mark newly suitable places that are far
+from where the species could live before, so colonists would have to
+come far. Forward is about losing suitable conditions; backward about
+gaining them.
+
 \code{\link[=biotic_velocity]{biotic_velocity()}} maps velocities from binary maps: the distance to
 the nearest cell suitable in the other period. \code{suitability_velocity()}
 does the same for continuous predictions, without choosing a threshold,

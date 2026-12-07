@@ -12,6 +12,19 @@
 #' that sets the scale against which species' range shifts
 #' ([biotic_velocity()]) can be read.
 #'
+#' **Forward and backward, in plain words.** The two terms come from
+#' Hamann et al. (2015) and Carroll et al. (2015). *Forward* starts from
+#' today: a population living here now, where will its climate be later?
+#' It is high where today's climate leaves the place and the nearest place
+#' with that climate later is far: the exposure of what lives there now,
+#' and infinite where that climate disappears from the map. *Backward*
+#' starts from the future: the climate this place will have, where is it
+#' found today? It is high where the future climate of a place is far from
+#' anywhere that has it now, so that organisms adapted to it would have to
+#' come from far away (Hamann et al. use it to plan assisted migration),
+#' and infinite where that climate is new. Forward is about losing the
+#' conditions of today; backward about gaining new ones.
+#'
 #' A check of the climate layers, before or beside any model: for every
 #' cell, how far away the nearest cell lies whose climate in the other
 #' period matches, divided by the time between the periods. This is the
@@ -133,12 +146,47 @@ climate_velocity <- function(present, future, interval, width = NULL,
                              bins = 100, pca = NULL, n_axes = 2,
                              n_sample = 1e6, time_unit = "year",
                              filename = "", overwrite = FALSE) {
-  p <- as_grid(present)
-  f <- as_grid(future)
+  cv_check_interval(interval)
+  d <- cv_prepare(present, future, pca, n_axes, n_sample)
+  if (is.null(width)) {
+    if (!is.numeric(bins) || length(bins) != 1 || bins < 1) {
+      stop("`bins` must be one number of at least 1.", call. = FALSE)
+    }
+  }
+  width <- cv_width(d, width, bins)
+  m <- cv_match(d, width)
+  vf <- vb <- rep(NA_real_, length(d$cells))
+  vf[d$ip] <- m$fw / interval
+  vb[d$iff] <- m$bw / interval
+  maps <- sample_raster(d$p, d$cells, d$grid,
+                        list(forward = vf, backward = vb))
+  if (nzchar(filename)) {
+    maps <- terra::writeRaster(maps, filename, overwrite = overwrite)
+  }
+  summ <- cv_summary(d, m, interval)
+  structure(list(
+    maps = maps, summary = summ, pca = d$pc,
+    settings = list(variables = d$vars, interval = interval,
+                    time_unit = time_unit, pca = d$pca,
+                    n_axes = ncol(d$SP), width = width, bins = bins,
+                    n_bins_first = d$pool_rng[1] / width[1],
+                    n_cells = length(d$cells), spacing_km = d$spacing,
+                    lonlat = d$lonlat)),
+    class = "climate_velocity")
+}
+
+# Check of the interval (internal)
+cv_check_interval <- function(interval) {
   if (!is.numeric(interval) || length(interval) != 1 || is.na(interval) ||
       interval <= 0) {
     stop("`interval` must be one positive number.", call. = FALSE)
   }
+}
+
+# Read the cells, and the scores to bin (internal)
+cv_prepare <- function(present, future, pca, n_axes, n_sample) {
+  p <- as_grid(present)
+  f <- as_grid(future)
   if (terra::nlyr(p) != terra::nlyr(f) ||
       !setequal(names(p), names(f))) {
     stop("`present` and `future` must have the same layers (names).",
@@ -175,13 +223,9 @@ climate_velocity <- function(present, future, interval, width = NULL,
                                    call. = FALSE)
   xy <- terra::xyFromCell(p, cells)
   coord <- if (lonlat) xy else xy * km_per_unit
-  pts <- nn_points(coord, lonlat)
-  area <- if (lonlat) cos(xy[, 2] * pi / 180) else rep(1, nrow(xy))
   spacing <- if (lonlat) {
     step * terra::res(p)[2] * pi / 180 * earth_radius_km()
   } else step * mean(terra::res(p)) * km_per_unit
-
-  # scores to bin
   pc <- NULL
   if (pca && nv > 1) {
     pool <- rbind(P[okp, , drop = FALSE], Fu[okf, , drop = FALSE])
@@ -205,14 +249,20 @@ climate_velocity <- function(present, future, interval, width = NULL,
     SP <- P[okp, , drop = FALSE]
     SF <- Fu[okf, , drop = FALSE]
   }
-  na <- ncol(SP)
-  pool_rng <- apply(rbind(SP, SF), 2, function(v) diff(range(v)))
+  list(p = p, cells = cells, grid = grid, lonlat = lonlat,
+       pts = nn_points(coord, lonlat),
+       area = if (lonlat) cos(xy[, 2] * pi / 180) else rep(1, nrow(xy)),
+       spacing = spacing, SP = SP, SF = SF, ip = which(okp),
+       iff = which(okf), pc = pc, pca = pca && nv > 1, vars = names(p),
+       pool_rng = apply(rbind(SP, SF), 2, function(v) diff(range(v))))
+}
+
+# Bin widths (internal)
+cv_width <- function(d, width, bins) {
+  na <- ncol(d$SP)
   if (is.null(width)) {
-    if (!is.numeric(bins) || length(bins) != 1 || bins < 1) {
-      stop("`bins` must be one number of at least 1.", call. = FALSE)
-    }
-    width <- if (pca || na == 1) rep(pool_rng[1] / bins, na) else
-      pool_rng / bins
+    width <- if (d$pca || na == 1) rep(d$pool_rng[1] / bins, na) else
+      d$pool_rng / bins
   } else {
     if (!is.numeric(width) || any(width <= 0) ||
         !length(width) %in% c(1, na)) {
@@ -222,46 +272,40 @@ climate_velocity <- function(present, future, interval, width = NULL,
     width <- rep_len(width, na)
   }
   width[width == 0] <- 1
+  width
+}
+
+# Forward and backward distances (km) for one set of widths (internal)
+cv_match <- function(d, width) {
+  na <- ncol(d$SP)
   key <- function(S) {
     do.call(paste, c(lapply(seq_len(na), function(j) {
       floor(S[, j] / width[j] + 0.5)
     }), sep = "_"))
   }
-  kp <- key(SP)
-  kf <- key(SF)
-  ip <- which(okp)
-  iff <- which(okf)
-  fw <- nearest_match(pts, ip, iff, lonlat, kp, kf)
-  bw <- nearest_match(pts, iff, ip, lonlat, kf, kp)
-  vf <- vb <- rep(NA_real_, length(cells))
-  vf[ip] <- fw / interval
-  vb[iff] <- bw / interval
-  maps <- sample_raster(p, cells, grid, list(forward = vf, backward = vb))
-  if (nzchar(filename)) {
-    maps <- terra::writeRaster(maps, filename, overwrite = overwrite)
-  }
-  summ <- do.call(rbind, lapply(list(forward = list(fw, ip),
-                                     backward = list(bw, iff)),
+  kp <- key(d$SP)
+  kf <- key(d$SF)
+  list(fw = nearest_match(d$pts, d$ip, d$iff, d$lonlat, kp, kf),
+       bw = nearest_match(d$pts, d$iff, d$ip, d$lonlat, kf, kp))
+}
+
+# Summary of the velocities (internal)
+cv_summary <- function(d, m, interval) {
+  summ <- do.call(rbind, lapply(list(forward = list(m$fw, d$ip),
+                                     backward = list(m$bw, d$iff)),
                                 function(z) {
-    d <- z[[1]] / interval
-    w <- area[z[[2]]]
-    fin <- is.finite(d)
-    q <- weighted_quantile(d[fin], w[fin], c(0.05, 0.25, 0.5, 0.75, 0.95))
+    v <- z[[1]] / interval
+    w <- d$area[z[[2]]]
+    fin <- is.finite(v)
+    q <- weighted_quantile(v[fin], w[fin], c(0.05, 0.25, 0.5, 0.75, 0.95))
     data.frame(p5 = q[1], p25 = q[2], p50 = q[3], p75 = q[4], p95 = q[5],
-               share_zero = sum(w[d == 0]) / sum(w),
-               share_no_analogue = sum(w[!fin]) / sum(w), n_cells = length(d))
+               share_zero = sum(w[v == 0]) / sum(w),
+               share_no_analogue = sum(w[!fin]) / sum(w),
+               n_cells = length(v))
   }))
   summ <- cbind(direction = rownames(summ), summ, stringsAsFactors = FALSE)
   rownames(summ) <- NULL
-  structure(list(
-    maps = maps, summary = summ, pca = pc,
-    settings = list(variables = names(p), interval = interval,
-                    time_unit = time_unit, pca = pca && nv > 1,
-                    n_axes = na, width = width, bins = bins,
-                    n_bins_first = pool_rng[1] / width[1],
-                    n_cells = length(cells), spacing_km = spacing,
-                    lonlat = lonlat)),
-    class = "climate_velocity")
+  summ
 }
 
 #' @export
@@ -331,13 +375,19 @@ print.climate_velocity <- function(x, digits = 2, ...) {
 #' Plot climate velocity maps
 #'
 #' Maps of the forward and backward climate velocity of
-#' [climate_velocity()], in classes on a logarithmic scale as in Hamann et
-#' al. (2015), with cells that keep their climate (0) and cells without an
-#' analogue in the extent shown apart. The legend gives the number and
-#' share of cells in each class.
+#' [climate_velocity()] on a logarithmic scale, as in Hamann et al. (2015).
+#' By default (`style = "continuous"`) a continuous colour bar from blue
+#' (slow) to red (fast), with cells that keep their climate (0) in light
+#' grey and cells without an analogue in the extent in black, their numbers
+#' in the caption; `style = "classes"` uses
+#' logarithmic classes with the number and share of cells of each in the
+#' legend. With real climate layers at a fine resolution the maps show the
+#' structure of the landscape (slow on steep slopes, fast on plains, no
+#' analogue on summits), as in the maps of Hamann et al.
 #'
 #' @param x A [climate_velocity()] result.
 #' @param direction `"both"`, `"forward"` or `"backward"`.
+#' @param style `"continuous"` or `"classes"`.
 #' @param base_size Base font size.
 #' @param file Optional file path(s) to save the figure; the format follows
 #'   the extension, and a name without extension is saved as PNG and PDF.
@@ -358,8 +408,9 @@ print.climate_velocity <- function(x, digits = 2, ...) {
 #' plot_climate_velocity(cv)
 plot_climate_velocity <- function(x, direction = c("both", "forward",
                                                    "backward"),
+                                  style = c("continuous", "classes"),
                                   base_size = 11, file = NULL,
-                                  width = 2400, height = 1500) {
+                                  width = 2400, height = 1600) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
   }
@@ -367,17 +418,20 @@ plot_climate_velocity <- function(x, direction = c("both", "forward",
     stop("`x` must come from climate_velocity().", call. = FALSE)
   }
   direction <- match.arg(direction)
+  style <- match.arg(style)
   lay <- if (direction == "both") c("forward", "backward") else direction
   s <- x$settings
-  labs <- c(forward = "Forward", backward = "Backward")
+  labs <- c(forward = "Forward: how far today's climate moves",
+            backward = "Backward: how far away it is today")
   velocity_map_plot(x$maps[[lay]], labs[lay], s$time_unit, s$lonlat,
                     base_size, title = "Climate velocity",
                     subtitle = paste0(
-                      "Forward: to the nearest future analogue; backward: ",
-                      "from the nearest present\nanalogue; distance / ",
-                      s$interval, " ", s$time_unit, "s"),
+                      "Forward: to the nearest place with this climate in ",
+                      "the future; backward: from the\nnearest place with ",
+                      "this future climate today; distance / ", s$interval,
+                      " ", s$time_unit, "s"),
                     zero = "0 (climate stays in place)",
-                    none = "No analogue in the extent")
+                    none = "No analogue in the extent", style = style)
 }
 
 #' Write climate velocity to files
@@ -418,7 +472,9 @@ write_climate_velocity <- function(x, dir, prefix = "climate_velocity") {
 # Map of velocity layers in classes on a log scale (internal; shared by
 # plot_climate_velocity and plot_biotic_velocity)
 velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
-                              subtitle, zero, none) {
+                              subtitle, zero, none,
+                              style = c("continuous", "classes")) {
+  style <- match.arg(style)
   if (terra::ncell(r) > 4e5) {
     r <- terra::spatSample(r, 4e5, method = "regular", as.raster = TRUE)
   }
@@ -431,6 +487,88 @@ velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
     long$x <- long$x / 1000
     long$y <- long$y / 1000
   }
+  long$layer <- factor(long$layer, names(r),
+                       if (is.null(labels)) names(r) else labels)
+  n_all <- sum(!is.na(long$v))
+  pct <- function(k) {
+    z <- 100 * k / max(n_all, 1)
+    formatC(z, digits = if (z > 0 && z < 1) 1 else 0, format = "f")
+  }
+  ink <- "#3a3a38"
+  muted <- "#8a8a86"
+  base <- function(p) {
+    p <- p + ggplot2::scale_x_continuous(breaks = function(l) pretty(l, 3)) +
+      ggplot2::scale_y_continuous(breaks = function(l) pretty(l, 4)) +
+      ggplot2::labs(x = if (lonlat) "Longitude" else "x (km)",
+                    y = if (lonlat) "Latitude" else "y (km)", title = title,
+                    subtitle = subtitle) +
+      theme_enm(base_size, ink, muted) +
+      ggplot2::theme(panel.grid.major = ggplot2::element_blank(),
+                     panel.spacing = ggplot2::unit(1.5, "lines"))
+    p <- p + if (lonlat) ggplot2::coord_quickmap(expand = FALSE) else
+      ggplot2::coord_equal(expand = FALSE)
+    if (terra::nlyr(r) > 1) p <- p + ggplot2::facet_wrap(~layer)
+    p
+  }
+  if (style == "continuous") {
+    fin <- is.finite(long$v)
+    pos <- long$v[fin & long$v > 0]
+    lo <- if (length(pos)) 10^floor(log10(stats::quantile(pos, 0.02,
+                                                          names = FALSE)))
+    else 0.01
+    hi <- if (length(pos)) 10^ceiling(log10(stats::quantile(pos, 0.98,
+                                                            names = FALSE)))
+    else 10
+    lo <- max(lo, 1e-3)
+    hi <- max(hi, lo * 10)
+    long$lv <- ifelse(fin & long$v > 0, log10(pmin(pmax(long$v, lo), hi)),
+                      NA_real_)
+    brk <- seq(log10(lo), log10(hi))
+    labs <- format(10^brk, scientific = FALSE, drop0trailing = TRUE,
+                   trim = TRUE)
+    labs[1] <- paste0("\u2264", labs[1])
+    labs[length(labs)] <- paste0(labs[length(labs)], "+")
+    spectral <- c("#5e4fa2", "#3288bd", "#66c2a5", "#abdda4", "#e6f598",
+                  "#ffffbf", "#fee08b", "#fdae61", "#f46d43", "#d53e4f",
+                  "#9e0142")
+    n_inf <- sum(is.infinite(long$v))
+    n_zero <- sum(long$v %in% 0)
+    cap <- paste0(if (n_zero) paste0("Light grey: ", zero, ", ", n_zero,
+                                     " cells (", pct(n_zero), "%). ")
+                  else "",
+                  if (n_inf) paste0("Black: ", tolower(substring(none, 1, 1)),
+                                    substring(none, 2), ", ", n_inf,
+                                    " cells (", pct(n_inf), "%).") else "")
+    p <- ggplot2::ggplot(long, ggplot2::aes(.data$x, .data$y)) +
+      ggplot2::geom_raster(ggplot2::aes(fill = .data$lv), na.rm = TRUE)
+    ux <- sort(unique(long$x))
+    uy <- sort(unique(long$y))
+    rx <- if (length(ux) > 1) min(diff(ux)) else 1
+    ry <- if (length(uy) > 1) min(diff(uy)) else 1
+    if (n_zero) {
+      p <- p + ggplot2::geom_tile(data = long[long$v %in% 0, ],
+                                  fill = "#d9d9d9", width = rx * 1.1,
+                                  height = ry * 1.1, na.rm = TRUE)
+    }
+    if (n_inf) {
+      p <- p + ggplot2::geom_tile(data = long[is.infinite(long$v), ],
+                                  fill = "#252525", width = rx * 1.1,
+                                  height = ry * 1.1, na.rm = TRUE)
+    }
+    p <- p + ggplot2::scale_fill_gradientn(
+      colours = spectral, limits = log10(c(lo, hi)), breaks = brk,
+      labels = labs, name = paste0("Velocity (km per ", unit, ")"),
+      na.value = NA,
+      guide = ggplot2::guide_colourbar(title.position = "top",
+                                       barwidth = ggplot2::unit(14, "lines"),
+                                       barheight = ggplot2::unit(0.6,
+                                                                 "lines"))) +
+      ggplot2::labs(caption = if (nzchar(cap)) cap else NULL)
+    p <- base(p) + ggplot2::theme(legend.position = "bottom",
+                                  plot.caption = ggplot2::element_text(
+                                    colour = muted, hjust = 0))
+    return(p)
+  }
   brk <- c(0, 0.01, 0.1, 1, 10, 100, Inf)
   cls <- c("< 0.01", "0.01-0.1", "0.1-1", "1-10", "10-100", "> 100")
   k <- as.character(cut(long$v, brk, labels = cls, right = TRUE,
@@ -439,33 +577,241 @@ velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
   k[is.infinite(long$v)] <- none
   lev <- c(zero, cls, none)
   cnt <- table(factor(k, lev))
-  share <- 100 * as.numeric(cnt) / sum(cnt)
-  pct <- vapply(share, function(z) formatC(z, digits = if (z > 0 && z < 1)
-    1 else 0, format = "f"), character(1))
-  lab <- paste0(lev, "  (n = ", as.numeric(cnt), ", ", pct, "%)")
+  lab <- paste0(lev, "  (n = ", as.numeric(cnt), ", ",
+                vapply(as.numeric(cnt), pct, character(1)), "%)")
   keep <- cnt > 0
   long$k <- factor(k, lev[keep], lab[keep])
   pal <- stats::setNames(c("#c6dbef", "#ffffb2", "#fed976", "#feb24c",
                            "#fd8d3c", "#f03b20", "#bd0026", "#252525"), lev)
-  long$layer <- factor(long$layer, names(r),
-                       if (is.null(labels)) names(r) else labels)
   p <- ggplot2::ggplot(long, ggplot2::aes(.data$x, .data$y,
                                           fill = .data$k)) +
     ggplot2::geom_raster(na.rm = TRUE) +
     ggplot2::scale_fill_manual(values = stats::setNames(pal[keep],
                                                         lab[keep]),
                                name = paste0("km per ", unit),
-                               na.value = NA, na.translate = FALSE) +
-    ggplot2::scale_x_continuous(breaks = function(l) pretty(l, 3)) +
-    ggplot2::scale_y_continuous(breaks = function(l) pretty(l, 4)) +
-    ggplot2::labs(x = if (lonlat) "Longitude" else "x (km)",
-                  y = if (lonlat) "Latitude" else "y (km)", title = title,
-                  subtitle = subtitle) +
+                               na.value = NA, na.translate = FALSE)
+  base(p)
+}
+
+#' How much does climate velocity depend on the bins?
+#'
+#' **In plain words.** Climate velocity matches the climate of each cell
+#' with cells of "the same" climate in the other period, and "the same"
+#' means falling in the same bin. Narrow bins demand a close match, so the
+#' nearest match lies further away and velocities rise; with several
+#' variables, more cells also find no match at all. Wide bins accept loose
+#' matches, and velocities fall until most cells match themselves (0).
+#' Hamann et al. (2015, Fig. 2) showed this dependence and chose the bin
+#' width as small as possible while avoiding the noise of excessive
+#' precision, and, with several variables, balancing precision against the
+#' share of cells without an analogue. `climate_velocity_sensitivity()`
+#' recomputes [climate_velocity()] over a range of bins (or widths) from one
+#' reading of the layers and draws the same picture.
+#'
+#' **Reading it.** Look for a range of bins over which the median velocity
+#' changes slowly and the share of cells without an analogue stays small;
+#' the printout marks the settings at which more than 10% of the area has
+#' no analogue or more than half keeps its bin (both preENM defaults, not
+#' from the literature). Report the bins used, and the velocities at the
+#' neighbouring settings as their sensitivity.
+#'
+#' **Status and what to vary.** Established (Hamann et al. 2015, Fig. 2),
+#' as a preENM sensitivity analysis (see [sensitivity_analyses]). Vary the
+#' bins, the variables and `n_axes`.
+#'
+#' @inheritParams climate_velocity
+#' @param bins Numbers of bins over the first variable or axis to try.
+#' @param width Optional bin widths to try instead of `bins` (one width per
+#'   setting, used on every axis).
+#' @return A list of class `climate_velocity_sensitivity`: `table` (one row
+#'   per setting and direction: bins, width, the 25th, 50th and 75th
+#'   percentiles of the velocity, and the shares of the area with velocity
+#'   0 and without an analogue) and `settings`. See
+#'   [plot_climate_velocity_sensitivity()].
+#' @references Hamann, A., Roberts, D.R., Barber, Q.E., Carroll, C.,
+#'   Nielsen, S.E. (2015) Velocity of climate change algorithms for guiding
+#'   conservation and management. *Global Change Biology* 21, 997-1004.
+#'   \doi{10.1111/gcb.12736}
+#' @seealso [climate_velocity()]
+#' @export
+#' @examples
+#' r0 <- terra::rast(nrows = 60, ncols = 30, xmin = 0, xmax = 3e5,
+#'                   ymin = 0, ymax = 6e5, crs = "EPSG:32633")
+#' now <- terra::init(r0, "y") / 1e5 + terra::init(r0, "x") / 3e5
+#' names(now) <- "temp"
+#' s <- climate_velocity_sensitivity(now, now + 1, interval = 50,
+#'                                   bins = c(5, 10, 20, 40, 80))
+#' s
+#' plot_climate_velocity_sensitivity(s)
+climate_velocity_sensitivity <- function(present, future, interval,
+                                         bins = c(10, 25, 50, 100, 200, 400),
+                                         width = NULL, pca = NULL,
+                                         n_axes = 2, n_sample = 2e5,
+                                         time_unit = "year") {
+  cv_check_interval(interval)
+  d <- cv_prepare(present, future, pca, n_axes, n_sample)
+  if (!is.null(width)) {
+    if (!is.numeric(width) || any(width <= 0)) {
+      stop("`width` must be positive numbers.", call. = FALSE)
+    }
+    widths <- sort(width, decreasing = TRUE)
+  } else {
+    if (!is.numeric(bins) || any(bins < 1)) {
+      stop("`bins` must be numbers of at least 1.", call. = FALSE)
+    }
+    widths <- d$pool_rng[1] / sort(bins)
+  }
+  rows <- lapply(widths, function(w) {
+    wv <- if (d$pca || ncol(d$SP) == 1) rep(w, ncol(d$SP)) else
+      d$pool_rng / (d$pool_rng[1] / w)
+    sm <- cv_summary(d, cv_match(d, wv), interval)
+    data.frame(bins = d$pool_rng[1] / w, width = w, sm[c(
+      "direction", "p25", "p50", "p75", "share_zero",
+      "share_no_analogue")], stringsAsFactors = FALSE, row.names = NULL)
+  })
+  tab <- do.call(rbind, rows)
+  rownames(tab) <- NULL
+  structure(list(table = tab,
+                 settings = list(variables = d$vars, interval = interval,
+                                 time_unit = time_unit, pca = d$pca,
+                                 n_axes = ncol(d$SP),
+                                 by_width = !is.null(width),
+                                 n_cells = length(d$cells),
+                                 spacing_km = d$spacing)),
+            class = "climate_velocity_sensitivity")
+}
+
+#' @export
+print.climate_velocity_sensitivity <- function(x, digits = 2, ...) {
+  t <- x$table
+  s <- x$settings
+  say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
+                                   exdent = 2), sep = "\n")
+  f <- function(z) formatC(z, digits = digits, format = "f")
+  fw <- t[t$direction == "forward", ]
+  fw <- fw[order(fw$bins), ]
+  lab <- function(z) paste0(round(z$bins), " bins (width ",
+                            signif(z$width, 3), ")")
+  cat("Climate velocity at ", nrow(fw), " bin settings, ", s$interval, " ",
+      s$time_unit, "s\n\nIN SHORT\n", sep = "")
+  say(paste0("The median forward velocity ranges from ", f(min(fw$p50)),
+             " to ", f(max(fw$p50)), " km per ", s$time_unit, " over ",
+             lab(fw[1, ]), " to ", lab(fw[nrow(fw), ]), "; finer bins ",
+             "give larger velocities."))
+  many <- fw[fw$share_no_analogue > 0.1, ]
+  if (nrow(many)) {
+    say(paste0("More than 10% of the area has no analogue from ",
+               lab(many[1, ]), " on: velocities there describe a shrinking ",
+               "share of the map."))
+  }
+  flat <- fw[fw$share_zero > 0.5, ]
+  if (nrow(flat)) {
+    say(paste0("More than half of the area keeps its bin up to ",
+               lab(flat[nrow(flat), ]), ": the bins are too wide to show ",
+               "the change."))
+  }
+  ok <- fw[fw$share_no_analogue <= 0.1 & fw$share_zero <= 0.5, ]
+  if (nrow(ok) >= 2) {
+    say(paste0("Between ", lab(ok[1, ]), " and ", lab(ok[nrow(ok), ]),
+               " neither happens; within that range the median changes from ",
+               f(min(ok$p50)), " to ", f(max(ok$p50)), " km per ",
+               s$time_unit, ". Choose there, and report the neighbouring ",
+               "settings as the sensitivity."))
+  } else {
+    say(paste0("No setting avoids both a large share without analogue and ",
+               "a large share that keeps its bin; consider fewer variables, ",
+               "fewer axes or a larger extent."))
+  }
+  cat("\n")
+  say("Thresholds of 10% without analogue and half the area unchanged are preENM defaults, not from the literature. Hamann et al. (2015, Fig. 2) show the same dependence.")
+  sensitivity_footer("the bin width of the climate match")
+  invisible(x)
+}
+
+#' Plot the sensitivity of climate velocity to the bins
+#'
+#' The median forward and backward velocity with the band between the 25th
+#' and 75th percentiles (as Fig. 2 of Hamann et al. 2015), and the shares
+#' of the area without an analogue and with velocity 0, against the number
+#' of bins (or the bin width).
+#'
+#' @param x A [climate_velocity_sensitivity()] result.
+#' @param base_size Base font size.
+#' @param file Optional file path(s) to save the figure; the format follows
+#'   the extension, and a name without extension is saved as PNG and PDF.
+#' @param width,height Size of the saved figure in pixels (at 300 pixels
+#'   per inch).
+#' @return A ggplot object.
+#' @references Hamann, A., Roberts, D.R., Barber, Q.E., Carroll, C.,
+#'   Nielsen, S.E. (2015) Velocity of climate change algorithms for guiding
+#'   conservation and management. *Global Change Biology* 21, 997-1004.
+#'   \doi{10.1111/gcb.12736}
+#' @export
+#' @examples
+#' r0 <- terra::rast(nrows = 60, ncols = 30, xmin = 0, xmax = 3e5,
+#'                   ymin = 0, ymax = 6e5, crs = "EPSG:32633")
+#' now <- terra::init(r0, "y") / 1e5 + terra::init(r0, "x") / 3e5
+#' names(now) <- "temp"
+#' s <- climate_velocity_sensitivity(now, now + 1, interval = 50,
+#'                                   bins = c(5, 10, 20, 40, 80))
+#' plot_climate_velocity_sensitivity(s)
+plot_climate_velocity_sensitivity <- function(x, base_size = 11, file = NULL,
+                                              width = 2400, height = 1300) {
+  if (!is.null(file)) {
+    return(save_call(match.call(), parent.frame(), file, width, height))
+  }
+  if (!inherits(x, "climate_velocity_sensitivity")) {
+    stop("`x` must come from climate_velocity_sensitivity().",
+         call. = FALSE)
+  }
+  t <- x$table
+  s <- x$settings
+  xv <- if (s$by_width) "width" else "bins"
+  xl <- if (s$by_width) "Bin width" else
+    paste0("Number of bins over the first ", if (s$pca) "axis" else
+      "variable")
+  vel_lab <- paste0("Velocity (km per ", s$time_unit, ")")
+  sh_lab <- "Share of the area (%)"
+  t$direction <- factor(t$direction, c("forward", "backward"),
+                        c("Forward", "Backward"))
+  v <- data.frame(x = t[[xv]], direction = t$direction, panel = vel_lab,
+                  y = t$p50, lo = t$p25, hi = t$p75)
+  sh <- rbind(
+    data.frame(x = t[[xv]], direction = t$direction, panel = sh_lab,
+               what = "Without an analogue", y = 100 * t$share_no_analogue),
+    data.frame(x = t[[xv]], direction = t$direction, panel = sh_lab,
+               what = "Velocity 0 (keeps its bin)",
+               y = 100 * t$share_zero))
+  v$panel <- factor(v$panel, c(vel_lab, sh_lab))
+  sh$panel <- factor(sh$panel, c(vel_lab, sh_lab))
+  pal <- c(Forward = "#1b9e77", Backward = "#7570b3")
+  ggplot2::ggplot() +
+    ggplot2::geom_ribbon(data = v, ggplot2::aes(.data$x, ymin = .data$lo,
+                                                ymax = .data$hi,
+                                                fill = .data$direction),
+                         alpha = 0.2, na.rm = TRUE) +
+    ggplot2::geom_line(data = v, ggplot2::aes(.data$x, .data$y,
+                                              colour = .data$direction),
+                       linewidth = 0.7, na.rm = TRUE) +
+    ggplot2::geom_point(data = v, ggplot2::aes(.data$x, .data$y,
+                                               colour = .data$direction),
+                        size = 1.8, na.rm = TRUE) +
+    ggplot2::geom_line(data = sh, ggplot2::aes(.data$x, .data$y,
+                                               colour = .data$direction,
+                                               linetype = .data$what),
+                       linewidth = 0.7) +
+    ggplot2::geom_point(data = sh, ggplot2::aes(.data$x, .data$y,
+                                                colour = .data$direction),
+                        size = 1.4) +
+    ggplot2::facet_wrap(~panel, scales = "free_y") +
+    ggplot2::scale_colour_manual(values = pal, name = NULL) +
+    ggplot2::scale_fill_manual(values = pal, guide = "none") +
+    ggplot2::scale_linetype_manual(values = c("solid", "22"), name = NULL) +
+    ggplot2::labs(x = xl, y = NULL,
+                  title = "Climate velocity and the width of the climate match",
+                  subtitle = paste0("Left: median, band between the 25th and ",
+                                    "75th percentiles; right: shares of ",
+                                    "the area")) +
     theme_enm(base_size, "#3a3a38", "#8a8a86") +
-    ggplot2::theme(panel.grid.major = ggplot2::element_blank(),
-                   panel.spacing = ggplot2::unit(1.5, "lines"))
-  p <- p + if (lonlat) ggplot2::coord_quickmap(expand = FALSE) else
-    ggplot2::coord_equal(expand = FALSE)
-  if (terra::nlyr(r) > 1) p <- p + ggplot2::facet_wrap(~layer)
-  p
+    ggplot2::theme(legend.position = "bottom")
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## preENM 2.78.1
+
+- `plot_niche_contiguity(type = "variables")` no longer fails when no
+  record lies in a contiguous cell.
+
 ## preENM 2.78.0
 
 - New

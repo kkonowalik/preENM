@@ -79,5 +79,4 @@ nc <- niche_contiguity(sim$presence, sim$env)
 plot_niche_contiguity(nc)
 
 plot_niche_contiguity(nc, type = "variables")
-#> Error in data.frame(variable = v, score = d[[ax]], value = d[[v]], what = what,     stringsAsFactors = FALSE): arguments imply differing number of rows: 1, 0
 ```

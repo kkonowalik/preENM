@@ -510,6 +510,10 @@ sparseness
   : Plot suitability velocity maps
 - [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md)
   : Climate velocity: how far the present climate of each cell moves
+- [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md)
+  : How much does climate velocity depend on the bins?
+- [`plot_climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity_sensitivity.md)
+  : Plot the sensitivity of climate velocity to the bins
 - [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md)
   : Plot climate velocity maps
 - [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md)

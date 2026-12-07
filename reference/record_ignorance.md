@@ -1,9 +1,13 @@
 # Map of biogeographical ignorance from occurrence records
 
-Builds a map of biogeographical ignorance from the records themselves
-(e.g. a GBIF download of the reference group), following the components
-of Tessarolo et al. (2021). Each record gets a quality from the
-components available:
+**In plain words.** Where many naturalists have recorded many species,
+the lack of a record of your species probably means it is absent; where
+hardly anyone has looked, it means nothing. `record_ignorance()` turns
+the records of a reference group (e.g. all vascular plants of a GBIF
+download) into a map of how little is known in each cell: how complete
+the inventory is, how old the records are, and how reliable their
+identifications. Use it to read a prediction with caution where
+ignorance is high, or to decide where surveys would add most.
 
 ## Usage
 
@@ -128,6 +132,11 @@ with one layer per component, `limiting` (the weakest component per
 cell) and `source` (see Details).
 
 ## Details
+
+Builds a map of biogeographical ignorance from the records themselves
+(e.g. a GBIF download of the reference group), following the components
+of Tessarolo et al. (2021). Each record gets a quality from the
+components available:
 
 - **Completeness** of the inventory of its cell, from the species
   accumulation curve: `1 - f1 / N`, where `N` is the number of records

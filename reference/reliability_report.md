@@ -1,22 +1,16 @@
 # Sources of uncertainty of a prediction, side by side
 
-preENM measures the uncertainty of a prediction from several sources,
-each in its own function: the georeferencing error of the records
-([`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md)),
-the disagreement between algorithms
-([`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)),
-environmental novelty
-([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)),
-the sparseness of the data
-([`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
-[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md))
-and the variance between projections of different scenarios or models
-([`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)).
-The field lacks tools to consider these sources jointly, and asks for
-maps of aggregated model confidence (Kass et al. 2025).
-`reliability_report()` brings the results you have onto one grid and
-reports them **side by side**, each on its own scale; a combined index
-is offered only second, on request.
+**In plain words.** A suitability map can be uncertain for different
+reasons in different places: here the records were badly georeferenced,
+there the algorithms disagree, elsewhere the conditions are new, the
+area was barely surveyed, or the climate models diverge. Knowing which
+reason applies where tells you what would help (better coordinates, more
+surveys, another climate model). `reliability_report()` puts the
+uncertainty layers you have computed side by side on one grid, says how
+far they tell the same story (their correlations), and maps which source
+dominates in each cell. A single combined index is offered only on
+request, because collapsing different reasons into one number hides
+which one matters.
 
 ## Usage
 
@@ -146,6 +140,24 @@ and 90th percentiles), `dominant` (share of cells each component
 dominates) and `settings`.
 
 ## Details
+
+preENM measures the uncertainty of a prediction from several sources,
+each in its own function: the georeferencing error of the records
+([`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md)),
+the disagreement between algorithms
+([`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)),
+environmental novelty
+([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)),
+the sparseness of the data
+([`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
+[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md))
+and the variance between projections of different scenarios or models
+([`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)).
+The field lacks tools to consider these sources jointly, and asks for
+maps of aggregated model confidence (Kass et al. 2025).
+`reliability_report()` brings the results you have onto one grid and
+reports them **side by side**, each on its own scale; a combined index
+is offered only second, on request.
 
 |  |  |  |
 |----|----|----|

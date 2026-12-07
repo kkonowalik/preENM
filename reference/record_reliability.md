@@ -1,11 +1,14 @@
 # Approximate taxonomic reliability of records from what a GBIF download holds
 
-Tessarolo et al. (2021) weighted each record by the class of its
-identifier (1, 0.9 and 0.75 for taxonomists, experts and amateurs). GBIF
-downloads rarely say who identified a record, so `record_reliability()`
-approximates the weight from what they do hold, and
-[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
-uses it like any other reliability:
+**In plain words.** Some records are more trustworthy than others: a
+herbarium specimen can be checked again, a photograph-less observation
+cannot, and a name that GBIF could match only approximately may belong
+to another species. `record_reliability()` gives every record a weight
+between 0 and 1 from what a GBIF download says about it, for use where
+records are weighted by their reliability (e.g.
+[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)).
+The weights are rough proxies, stated as such; replace them with your
+own knowledge of the identifiers where you have it.
 
 ## Usage
 
@@ -56,6 +59,13 @@ record). Pass it as `reliability` to
 [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md).
 
 ## Details
+
+Tessarolo et al. (2021) weighted each record by the class of its
+identifier (1, 0.9 and 0.75 for taxonomists, experts and amateurs). GBIF
+downloads rarely say who identified a record, so `record_reliability()`
+approximates the weight from what they do hold, and
+[`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md)
+uses it like any other reliability:
 
 - **Verifiability** (`basisOfRecord`): a specimen can be re-examined and
   re-identified, an observation cannot. Specimens 1, observations and

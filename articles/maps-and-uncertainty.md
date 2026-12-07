@@ -291,7 +291,19 @@ three periods, labelled with their velocities
   centroid and margins towards its middle, so continuous velocities are
   smaller and depend on the scale of the output. With `thresholds`, both
   are reported, and the spread over the rules shows how much the
-  velocity depends on the thresholding.
+  velocity depends on the thresholding. Give a sequence of thresholds
+  (`thresholds = seq(0.1, 0.9, 0.1)`) and
+  `plot_biotic_velocity(bv, type = "thresholds")` draws every velocity
+  against the threshold: the counterpart, for predictions, of the bin
+  width of climate velocity (23.3 below).
+- **Forward and backward** (terms of Hamann et al. 2015 and Carroll et
+  al. 2015): *forward* starts from today’s range and asks how far each
+  currently suitable cell is from the nearest cell suitable later, which
+  is high where the range is lost locally; *backward* starts from the
+  future range and asks how far each newly suitable cell is from the
+  nearest cell suitable today, which is high in new parts of the range
+  that colonists would have to reach. Forward is about losing, backward
+  about gaining.
 - **Cell by cell**: for binary weightings, the forward velocity of each
   cell suitable earlier (the distance to the nearest cell suitable
   later) and the backward velocity of each cell suitable later (from the
@@ -352,7 +364,8 @@ while a new suitable area appears in the north-east
   velocity in 23.3 below. With `levels = "auto"` the number is doubled
   from 8 until the weighted median and 90th percentile change by less
   than 2% (`tol`; a preENM default, not from the literature);
-  `sv$convergence` shows the path.
+  `sv$convergence` and
+  `plot_suitability_velocity(sv, type = "convergence")` show the path.
 - **Gradient** (`method = "gradient"`): the temporal change of
   suitability divided by its spatial gradient, the speed of the
   iso-lines of suitability (Serra-Diaz et al. 2014, *Diversity and
@@ -383,14 +396,16 @@ plot_climate_velocity(cv)                    # forward and backward maps
 write_climate_velocity(cv, "climate_velocity")
 ```
 
-![Forward and backward climate velocity of a temperature gradient with a
-mountain, warming by 1.5 degrees in 80 years: the climate of the summit
-has no future analogue, and the warmest future climates none
-today](../reference/figures/climate_velocity.png)
+![Forward and backward climate velocity of a mountainous landscape
+warming by 2 degrees in 80 years, on a logarithmic colour scale: slow on
+slopes, faster on plains, no analogue (black) on the highest summits
+and, backward, for the warmest future
+climates](../reference/figures/climate_velocity.png)
 
-Forward and backward climate velocity of a temperature gradient with a
-mountain, warming by 1.5 degrees in 80 years: the climate of the summit
-has no future analogue, and the warmest future climates none today
+Forward and backward climate velocity of a mountainous landscape warming
+by 2 degrees in 80 years, on a logarithmic colour scale: slow on slopes,
+faster on plains, no analogue (black) on the highest summits and,
+backward, for the warmest future climates
 
 - **Forward** (present to future): the distance from each cell to the
   nearest cell with its present climate in the future, the exposure of
@@ -408,6 +423,38 @@ has no future analogue, and the warmest future climates none today
   velocities and the share of cells without an analogue; wider bins
   lower them until most cells keep their bin. Compare maps made with the
   same layers, bins and resolution.
+- **How much the bins matter**:
+  [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md)
+  recomputes the velocity over a range of bins from one reading of the
+  layers and draws the picture of Hamann et al. (2015, Fig. 2): the
+  median velocity with its interquartile band, and the shares of the
+  area without an analogue and with velocity 0. Choose bins where the
+  median changes slowly and few cells lack an analogue, and report the
+  neighbouring settings as the sensitivity:
+
+``` r
+
+s <- climate_velocity_sensitivity(climate_1981_2010, climate_2071_2100,
+                                  interval = 90,
+                                  bins = c(10, 25, 50, 100, 200, 400))
+s                                     # where velocities are stable
+plot_climate_velocity_sensitivity(s)
+```
+
+![Median forward and backward climate velocity with interquartile band,
+and the shares of the area without an analogue and unchanged, against
+the number of
+bins](../reference/figures/climate_velocity_sensitivity.png)
+
+Median forward and backward climate velocity with interquartile band,
+and the shares of the area without an analogue and unchanged, against
+the number of bins
+
+- **Forward and backward**: forward starts from today (where will this
+  place’s climate be found later; high where today’s climate leaves, the
+  exposure of what lives there), backward from the future (where is this
+  place’s future climate found today; high where it is far from anywhere
+  that has it now, so adapted organisms would have to come far).
 - **Reading it beside biotic velocity**: climate velocity assumes that a
   population needs exactly its present climate and is an upper bound on
   the movement a species needs; biotic velocity

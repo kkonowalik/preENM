@@ -25,7 +25,7 @@ fast the species would have to move to keep up, not how fast it can."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -135,8 +135,9 @@ a name.</p></dd>
 
 <dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
 <dd><p>For continuous input: a <code><a href="thresholds.html">thresholds()</a></code> result or a
-named numeric vector (names = rules). Each rule gives a binary
-weighting.</p></dd>
+numeric vector, named (names = rules) or not (e.g. <code>seq(0.1, 0.9, 0.1)</code> to see how the velocity depends on the threshold, with
+<code>plot_biotic_velocity(type = "thresholds")</code>). Each threshold gives a
+binary weighting.</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -267,7 +268,16 @@ value per cell, as in the maps of Carroll et al. (2015); they are
 straight-line distances, ignoring barriers. For continuous
 predictions without a threshold, see <code><a href="suitability_velocity.html">suitability_velocity()</a></code>; for the
 velocity of the climate itself, <code><a href="climate_velocity.html">climate_velocity()</a></code>.</p></li>
-</ul><p><strong>Binary or continuous weighting.</strong> With binary maps (or continuous
+</ul><p><strong>Forward and backward, in plain words</strong> (terms of Hamann et al. 2015
+and Carroll et al. 2015). <em>Forward</em> starts from the range of today: from
+each cell suitable now, how far is the nearest cell suitable later? It
+is 0 where the cell stays suitable and large where the range is lost
+locally and populations would have to move far. <em>Backward</em> starts from
+the range of the future: to each cell suitable later, how far is the
+nearest cell suitable now? It is large in new parts of the range far
+from the present one, which colonists would have to reach. Forward is
+about the range being lost, backward about the range being gained.</p>
+<p><strong>Binary or continuous weighting.</strong> With binary maps (or continuous
 maps cut at <code>thresholds</code>), every suitable cell has the same weight per
 unit area: the centroid is that of the suitable area, and the margins
 are those of the suitable area. With continuous predictions, each cell

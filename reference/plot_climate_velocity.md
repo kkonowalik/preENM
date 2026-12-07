@@ -1,11 +1,16 @@
 # Plot climate velocity maps
 
 Maps of the forward and backward climate velocity of
-[`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md),
-in classes on a logarithmic scale as in Hamann et al. (2015), with cells
-that keep their climate (0) and cells without an analogue in the extent
-shown apart. The legend gives the number and share of cells in each
-class.
+[`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md)
+on a logarithmic scale, as in Hamann et al. (2015). By default
+(`style = "continuous"`) a continuous colour bar from blue (slow) to red
+(fast), with cells that keep their climate (0) in light grey and cells
+without an analogue in the extent in black, their numbers in the
+caption; `style = "classes"` uses logarithmic classes with the number
+and share of cells of each in the legend. With real climate layers at a
+fine resolution the maps show the structure of the landscape (slow on
+steep slopes, fast on plains, no analogue on summits), as in the maps of
+Hamann et al.
 
 ## Usage
 
@@ -13,10 +18,11 @@ class.
 plot_climate_velocity(
   x,
   direction = c("both", "forward", "backward"),
+  style = c("continuous", "classes"),
   base_size = 11,
   file = NULL,
   width = 2400,
-  height = 1500
+  height = 1600
 )
 ```
 
@@ -31,6 +37,10 @@ plot_climate_velocity(
 - direction:
 
   `"both"`, `"forward"` or `"backward"`.
+
+- style:
+
+  `"continuous"` or `"classes"`.
 
 - base_size:
 

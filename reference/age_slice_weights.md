@@ -1,13 +1,11 @@
 # Probability of each climate slice from the age of a record
 
-A dated record is rarely certain to belong to one climate time slice:
-its age has an error, and a radiocarbon age becomes an irregular
-calendar-age distribution after calibration. `age_slice_weights()`
-gives, for every record, the probability that its true age falls in each
-slice, to be used as `weight` in
-[`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
-so that each plausible slice counts by how likely it is (rather than a
-single slice, or all slices of a bin equally).
+**In plain words.** A fossil dated to "about 6,000 years ago" may in
+truth be from 5,700 or 6,300 years ago, and the past climate changed in
+between. To compare it with the climate of the right time, it is fairer
+to let it count partly for each plausible century, in proportion to how
+likely its age falls there. `age_slice_weights()` computes these shares
+from the age and its error (calibrating radiocarbon ages first).
 
 ## Usage
 
@@ -57,6 +55,15 @@ A data.frame with `id` (the position of the age in the input), `slice`
 and `weight` (summing to 1 for each `id`).
 
 ## Details
+
+A dated record is rarely certain to belong to one climate time slice:
+its age has an error, and a radiocarbon age becomes an irregular
+calendar-age distribution after calibration. `age_slice_weights()`
+gives, for every record, the probability that its true age falls in each
+slice, to be used as `weight` in
+[`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
+so that each plausible slice counts by how likely it is (rather than a
+single slice, or all slices of a bin equally).
 
 Calendar ages (`age`, `sd`) are taken as normal; radiocarbon ages
 (`c14`, `err`) are calibrated as in

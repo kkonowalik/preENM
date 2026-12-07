@@ -1,19 +1,13 @@
 # Do the response curves of models fitted to different groups agree where the groups share data?
 
-preENM's extrapolation diagnostics
-([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md),
-[`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md))
-ask whether a projection presents unfamiliar predictor values; they
-cannot see a change in the species' response to familiar values.
-Different response regimes can share one distribution of the predictors
-and so evade feature-space diagnostics (Chen et al. 2026). Tests of
-non-stationarity need observations in each setting; with models you
-fitted separately to two or more groups (regions, periods,
-cross-validation folds), `response_stability()` compares their response
-curves and separates three things: a different response where both
-groups have data (instability), a difference only over a range one group
-never sampled (extrapolation), and how well the groups' models transfer
-to each other.
+**In plain words.** You fitted the same model to two regions (or two
+periods, or the folds of a cross-validation) and plotted the response
+curves. They differ: does the species respond differently, or did one
+model simply extrapolate over temperatures that its region does not
+have? `response_stability()` compares the curves only where both groups
+have data, so a real difference in response is told apart from a
+difference caused by one group never seeing part of the gradient, and it
+says how well each group's model predicts the other's records.
 
 ## Usage
 
@@ -92,6 +86,21 @@ derived). See
 [`plot_response_stability()`](https://kkonowalik.github.io/preENM/reference/plot_response_stability.md).
 
 ## Details
+
+preENM's extrapolation diagnostics
+([`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md),
+[`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md))
+ask whether a projection presents unfamiliar predictor values; they
+cannot see a change in the species' response to familiar values.
+Different response regimes can share one distribution of the predictors
+and so evade feature-space diagnostics (Chen et al. 2026). Tests of
+non-stationarity need observations in each setting; with models you
+fitted separately to two or more groups (regions, periods,
+cross-validation folds), `response_stability()` compares their response
+curves and separates three things: a different response where both
+groups have data (instability), a difference only over a range one group
+never sampled (extrapolation), and how well the groups' models transfer
+to each other.
 
 **Input.** Response curves per group: a long table with `group`,
 `variable`, `value` and `suitability` (e.g. partial-dependence or

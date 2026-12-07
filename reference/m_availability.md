@@ -1,16 +1,12 @@
 # How evenly does M offer the conditions the species occupies?
 
-Presence records come from the conditions that M offers, and M rarely
-offers them evenly: a climate common in M will be sampled often whatever
-the species prefers, and one that M offers in a few cells will be
-sampled rarely even if the species thrives there. Uneven availability of
-climates inside the calibration area therefore biases the estimated
-niche (Jimenez & Soberon 2022). `m_availability()` is the continuous
-analogue of
-[`m_class_shares()`](https://kkonowalik.github.io/preENM/reference/m_class_shares.md):
-for each predictor, it divides the range of the records' values into
-`bins` equal bins and compares the share of M's cells in each bin with
-the share an even spread over M's range would give.
+**In plain words.** If the calibration area is mostly lowland with a few
+mountains, a species of any preference will have most records in lowland
+conditions, simply because there is most lowland to find them in. The
+model may then mistake abundance of a climate for preference.
+`m_availability()` shows, for each predictor, how evenly the calibration
+area offers the range of conditions where the records lie, so that you
+can see which parts of the response rest on few cells.
 
 ## Usage
 
@@ -85,6 +81,18 @@ See
 [`plot_m_availability()`](https://kkonowalik.github.io/preENM/reference/plot_m_availability.md).
 
 ## Details
+
+Presence records come from the conditions that M offers, and M rarely
+offers them evenly: a climate common in M will be sampled often whatever
+the species prefers, and one that M offers in a few cells will be
+sampled rarely even if the species thrives there. Uneven availability of
+climates inside the calibration area therefore biases the estimated
+niche (Jimenez & Soberon 2022). `m_availability()` is the continuous
+analogue of
+[`m_class_shares()`](https://kkonowalik.github.io/preENM/reference/m_class_shares.md):
+for each predictor, it divides the range of the records' values into
+`bins` equal bins and compares the share of M's cells in each bin with
+the share an even spread over M's range would give.
 
 - `ratio` (per bin, in `bins`): observed / even share; 1 = as available
   as an even spread, 0.1 = a tenth of it.

@@ -1,5 +1,57 @@
 # Changelog
 
+## preENM 2.79.1
+
+- Thirteen help pages open with an “In plain words” paragraph, a
+  concrete situation and what the function answers, which becomes the
+  Description of the page while the technical text follows in Details:
+  [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md),
+  [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md),
+  [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md),
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md),
+  [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md),
+  [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md),
+  [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md),
+  [`effort_layers()`](https://kkonowalik.github.io/preENM/reference/effort_layers.md),
+  [`m_availability()`](https://kkonowalik.github.io/preENM/reference/m_availability.md),
+  [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md),
+  [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md),
+  [`age_slice_weights()`](https://kkonowalik.github.io/preENM/reference/age_slice_weights.md)
+  and
+  [`anomaly_climate()`](https://kkonowalik.github.io/preENM/reference/anomaly_climate.md).
+
+## preENM 2.79.0
+
+- New
+  [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md)
+  and
+  [`plot_climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity_sensitivity.md):
+  climate velocity over a range of bins (or widths) from one reading of
+  the layers, drawn as Fig. 2 of Hamann et al. (2015): the median
+  velocity with its interquartile band, and the shares of the area
+  without an analogue and with velocity 0. The printout marks the
+  settings with more than 10% of the area without an analogue or more
+  than half unchanged, and the range between them. A member of the
+  sensitivity family.
+- [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md)
+  accepts an unnamed vector of `thresholds` (e.g. `seq(0.1, 0.9, 0.1)`),
+  and `plot_biotic_velocity(type = "thresholds")` draws every velocity
+  against the threshold.
+  `plot_suitability_velocity(type = "convergence")` draws the velocity
+  against the number of levels.
+- Velocity maps
+  ([`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md),
+  [`plot_suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_velocity.md),
+  `plot_biotic_velocity(type = "map")`) use by default a continuous
+  colour bar on a logarithmic scale, as in the maps of Hamann et
+  al. (2015), with cells of velocity 0 in light grey and cells without a
+  match in black, their numbers in the caption; `style = "classes"`
+  keeps the classes with counts in the legend. Panel titles say in words
+  what forward and backward mean, and the help pages and manual explain
+  them plainly (forward: losing today’s conditions; backward: gaining
+  new ones).
+- The manual’s climate velocity figure is now a mountainous landscape.
+
 ## preENM 2.78.3
 
 - Plainer help and manual:

@@ -1,10 +1,12 @@
 # Which source of uncertainty dominates a set of projections, and where?
 
-A realistic set of projections varies at the same time in climate model
-(GCM), emission scenario, modelling algorithm and cross-validation run
-(or any other factors). `partition_uncertainty()` splits, in every cell,
-the variance of the projected suitability among these factors, so you
-can see which choice matters most, and where.
+**In plain words.** You projected your species to 2070 with three
+climate models, two emission scenarios and four algorithms, and the 24
+maps disagree. Is it mostly the climate models, the scenarios or the
+algorithms? The answer says where effort pays: more climate models, or a
+better-chosen algorithm. `partition_uncertainty()` splits the
+disagreement in every cell among these choices and maps which one
+dominates where.
 
 ## Usage
 
@@ -79,6 +81,12 @@ each cell weighted by its variance, and the share of cells each factor
 dominates), `factors`, `balanced`, `design` and `scales`.
 
 ## Details
+
+A realistic set of projections varies at the same time in climate model
+(GCM), emission scenario, modelling algorithm and cross-validation run
+(or any other factors). `partition_uncertainty()` splits, in every cell,
+the variance of the projected suitability among these factors, so you
+can see which choice matters most, and where.
 
 **Method.** For each cell, the projections are the response of a linear
 model with the factors as main effects, as in an analysis of variance;

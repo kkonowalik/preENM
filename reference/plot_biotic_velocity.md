@@ -28,9 +28,10 @@ result:
 ``` r
 plot_biotic_velocity(
   x,
-  type = c("shift", "track", "velocity", "map"),
+  type = c("shift", "track", "velocity", "map", "thresholds"),
   weighting = NULL,
   layers = NULL,
+  style = c("continuous", "classes"),
   base_size = 11,
   file = NULL,
   width = 2100,
@@ -48,7 +49,7 @@ plot_biotic_velocity(
 
 - type:
 
-  `"shift"`, `"track"`, `"velocity"` or `"map"`.
+  `"shift"`, `"track"`, `"velocity"`, `"map"` or `"thresholds"`.
 
 - weighting:
 
@@ -57,6 +58,13 @@ plot_biotic_velocity(
 - layers:
 
   For `type = "map"`, the layers of `x$maps` to draw (default: all).
+
+- style:
+
+  For `type = "map"`: `"continuous"` (a continuous logarithmic colour
+  bar, as in Hamann et al. 2015, with cells without a suitable cell in
+  black) or `"classes"` (logarithmic classes with their counts in the
+  legend).
 
 - base_size:
 
@@ -75,12 +83,26 @@ plot_biotic_velocity(
 
 A ggplot object.
 
+## Details
+
+- `"thresholds"`: with continuous predictions and several `thresholds`,
+  the velocities of the centroid, the two margins and, cell by cell, the
+  median forward and backward velocity, against the threshold, from the
+  first period to the last: how much the result depends on where
+  suitable begins (the counterpart, for predictions, of the bin width in
+  [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md)).
+
 ## References
 
 Ordonez, A., Williams, J.W. (2013) Climatic and biotic velocities for
 woody taxa distributions over the last 16 000 years in eastern North
 America. *Ecology Letters* 16, 773-781.
 [doi:10.1111/ele.12110](https://doi.org/10.1111/ele.12110)
+
+Hamann, A., Roberts, D.R., Barber, Q.E., Carroll, C., Nielsen, S.E.
+(2015) Velocity of climate change algorithms for guiding conservation
+and management. *Global Change Biology* 21, 997-1004.
+[doi:10.1111/gcb.12736](https://doi.org/10.1111/gcb.12736)
 
 ## Examples
 

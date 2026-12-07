@@ -23,7 +23,7 @@ equally suitable places would have to come to a cell."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -177,7 +177,17 @@ levels tried) and <code>settings</code>. See <code><a href="plot_suitability_vel
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code><a href="biotic_velocity.html">biotic_velocity()</a></code> maps velocities from binary maps: the distance to
+    <p><strong>Forward and backward, in plain words</strong> (terms of Hamann et al. 2015
+and Carroll et al. 2015). <em>Forward</em> starts from today: for the conditions
+a place offers now, how far away will equally good conditions be later?
+High values mark places whose suitability is lost locally, where
+populations would have to move far. <em>Backward</em> starts from the future:
+for the conditions a place will offer, how far away were equally good
+conditions earlier? High values mark newly suitable places that are far
+from where the species could live before, so colonists would have to
+come far. Forward is about losing suitable conditions; backward about
+gaining them.</p>
+<p><code><a href="biotic_velocity.html">biotic_velocity()</a></code> maps velocities from binary maps: the distance to
 the nearest cell suitable in the other period. <code>suitability_velocity()</code>
 does the same for continuous predictions, without choosing a threshold,
 by one of two methods.</p>

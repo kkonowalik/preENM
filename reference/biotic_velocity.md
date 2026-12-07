@@ -52,8 +52,10 @@ biotic_velocity(
 
   For continuous input: a
   [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
-  result or a named numeric vector (names = rules). Each rule gives a
-  binary weighting.
+  result or a numeric vector, named (names = rules) or not (e.g.
+  `seq(0.1, 0.9, 0.1)` to see how the velocity depends on the threshold,
+  with `plot_biotic_velocity(type = "thresholds")`). Each threshold
+  gives a binary weighting.
 
 - model:
 
@@ -204,6 +206,16 @@ first to the last when there are more than two):
   [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md);
   for the velocity of the climate itself,
   [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md).
+
+**Forward and backward, in plain words** (terms of Hamann et al. 2015
+and Carroll et al. 2015). *Forward* starts from the range of today: from
+each cell suitable now, how far is the nearest cell suitable later? It
+is 0 where the cell stays suitable and large where the range is lost
+locally and populations would have to move far. *Backward* starts from
+the range of the future: to each cell suitable later, how far is the
+nearest cell suitable now? It is large in new parts of the range far
+from the present one, which colonists would have to reach. Forward is
+about the range being lost, backward about the range being gained.
 
 **Binary or continuous weighting.** With binary maps (or continuous maps
 cut at `thresholds`), every suitable cell has the same weight per unit

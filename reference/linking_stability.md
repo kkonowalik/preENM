@@ -1,9 +1,15 @@
 # Stability of the linking distance L
 
-The linking distance L of
+**In plain words.** The calibration area of
 [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
-is derived from the records, so it depends on how they were recorded and
-prepared. `linking_stability()` recomputes L
+links records that lie close enough to belong to one connected range,
+and "close enough" (the linking distance L) is taken from the records
+themselves. If a region had been recorded less intensively, or the
+records thinned differently, would L, and therefore the calibration
+area, change much? `linking_stability()` recomputes L under such changes
+and reports how far it moves, so you know whether the calibration area
+is a property of the species' range or of how it happened to be
+recorded.
 
 ## Usage
 
@@ -117,6 +123,11 @@ and search range: `thin_km`, `search_from`, `search_to`, `n_records`,
 `L`), `subsamples` (`type`, `rep`, `L`), `base_L` and `settings_used`.
 
 ## Details
+
+The linking distance L of
+[`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+is derived from the records, so it depends on how they were recorded and
+prepared. `linking_stability()` recomputes L
 
 - at every combination of thinning grain (`thin_km`) and search range
   (`link_search`), and

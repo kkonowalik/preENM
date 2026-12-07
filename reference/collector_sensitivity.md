@@ -1,16 +1,12 @@
 # How much does the observer-weighted background depend on who the collectors are?
 
-The presence-weighted observer-oriented background (PW-OOA, Balej et al.
-2025;
-[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
-with `target_observer`) weights the recording effort of each collector
-by that collector's share of the records of the species. It therefore
-depends on which records belong to the same person, which
-[`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
-can establish only in part. Instead of treating one resolution as
-correct, `collector_sensitivity()` draws `n_rep` plausible identity
-assignments and reports how much the background design varies across
-them:
+**In plain words.** A background weighted by observer depends on which
+records were made by the same person, and names cannot always tell
+("Smith" may be two people). Rather than trusting one guess,
+`collector_sensitivity()` repeats the construction of the background
+under many plausible ways of assigning the uncertain names to people,
+and maps where the background changes: where it does, the model built on
+it depends on a guess about the collectors.
 
 ## Usage
 
@@ -92,6 +88,18 @@ up-weighted), `backgrounds`, `resolution` and `settings`. See
 [`plot_collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_collector_sensitivity.md).
 
 ## Details
+
+The presence-weighted observer-oriented background (PW-OOA, Balej et al.
+2025;
+[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+with `target_observer`) weights the recording effort of each collector
+by that collector's share of the records of the species. It therefore
+depends on which records belong to the same person, which
+[`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
+can establish only in part. Instead of treating one resolution as
+correct, `collector_sensitivity()` draws `n_rep` plausible identity
+assignments and reports how much the background design varies across
+them:
 
 - **Replicates.** Strings resolved to one cluster keep it; a string that
   fits several clusters (`ambiguous`) is assigned to one of its

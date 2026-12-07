@@ -341,6 +341,11 @@ Model evaluation and selection:
   maps of the distance to the nearest climate analogue in the other
   period, forward and backward.
 
+- [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md),
+  [`plot_climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity_sensitivity.md):
+  how much climate velocity depends on the bins (Hamann et al. 2015,
+  Fig. 2).
+
 - [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
   [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),
   [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md),

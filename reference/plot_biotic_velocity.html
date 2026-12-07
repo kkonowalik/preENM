@@ -41,7 +41,7 @@ legend gives the number and share of cells in each class.
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,9 +121,10 @@ legend gives the number and share of cells in each class.</p></li>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">plot_biotic_velocity</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
-<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shift"</span>, <span class="st">"track"</span>, <span class="st">"velocity"</span>, <span class="st">"map"</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"shift"</span>, <span class="st">"track"</span>, <span class="st">"velocity"</span>, <span class="st">"map"</span>, <span class="st">"thresholds"</span><span class="op">)</span>,</span>
 <span>  weighting <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  layers <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"continuous"</span>, <span class="st">"classes"</span><span class="op">)</span>,</span>
 <span>  base_size <span class="op">=</span> <span class="fl">11</span>,</span>
 <span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">2100</span>,</span>
@@ -140,7 +141,8 @@ legend gives the number and share of cells in each class.</p></li>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p><code>"shift"</code>, <code>"track"</code>, <code>"velocity"</code> or <code>"map"</code>.</p></dd>
+<dd><p><code>"shift"</code>, <code>"track"</code>, <code>"velocity"</code>, <code>"map"</code> or
+<code>"thresholds"</code>.</p></dd>
 
 
 <dt id="arg-weighting">weighting<a class="anchor" aria-label="anchor" href="#arg-weighting"></a></dt>
@@ -150,6 +152,13 @@ legend gives the number and share of cells in each class.</p></li>
 <dt id="arg-layers">layers<a class="anchor" aria-label="anchor" href="#arg-layers"></a></dt>
 <dd><p>For <code>type = "map"</code>, the layers of <code>x$maps</code> to draw
 (default: all).</p></dd>
+
+
+<dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
+<dd><p>For <code>type = "map"</code>: <code>"continuous"</code> (a continuous
+logarithmic colour bar, as in Hamann et al. 2015, with cells without a
+suitable cell in black) or <code>"classes"</code> (logarithmic classes with their
+counts in the legend).</p></dd>
 
 
 <dt id="arg-base-size">base_size<a class="anchor" aria-label="anchor" href="#arg-base-size"></a></dt>
@@ -171,11 +180,25 @@ per inch).</p></dd>
     <p>A ggplot object.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+
+<ul><li><p><code>"thresholds"</code>: with continuous predictions and several <code>thresholds</code>,
+the velocities of the centroid, the two margins and, cell by cell, the
+median forward and backward velocity, against the threshold, from the
+first period to the last: how much the result depends on where
+suitable begins (the counterpart, for predictions, of the bin width in
+<code><a href="climate_velocity_sensitivity.html">climate_velocity_sensitivity()</a></code>).</p></li>
+</ul></div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Ordonez, A., Williams, J.W. (2013) Climatic and biotic
 velocities for woody taxa distributions over the last 16 000 years in
 eastern North America. <em>Ecology Letters</em> 16, 773-781.
 <a href="https://doi.org/10.1111/ele.12110" class="external-link">doi:10.1111/ele.12110</a></p>
+<p>Hamann, A., Roberts, D.R., Barber, Q.E., Carroll, C., Nielsen, S.E.
+(2015) Velocity of climate change algorithms for guiding conservation
+and management. <em>Global Change Biology</em> 21, 997-1004.
+<a href="https://doi.org/10.1111/gcb.12736" class="external-link">doi:10.1111/gcb.12736</a></p>
     </div>
 
     <div class="section level2">

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.78.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.79.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,18 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.79.1" id="preenm-2791">preENM 2.79.1<a class="anchor" aria-label="anchor" href="#preenm-2791"></a></h2>
+<ul><li>Thirteen help pages open with an “In plain words” paragraph, a concrete situation and what the function answers, which becomes the Description of the page while the technical text follows in Details: <code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code>, <code><a href="../reference/reliability_report.html">reliability_report()</a></code>, <code><a href="../reference/response_stability.html">response_stability()</a></code>, <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code>, <code><a href="../reference/record_reliability.html">record_reliability()</a></code>, <code><a href="../reference/resolve_collectors.html">resolve_collectors()</a></code>, <code><a href="../reference/collector_sensitivity.html">collector_sensitivity()</a></code>, <code><a href="../reference/effort_layers.html">effort_layers()</a></code>, <code><a href="../reference/m_availability.html">m_availability()</a></code>, <code><a href="../reference/linking_stability.html">linking_stability()</a></code>, <code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>, <code><a href="../reference/age_slice_weights.html">age_slice_weights()</a></code> and <code><a href="../reference/anomaly_climate.html">anomaly_climate()</a></code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.79.0" id="preenm-2790">preENM 2.79.0<a class="anchor" aria-label="anchor" href="#preenm-2790"></a></h2>
+<ul><li>New <code><a href="../reference/climate_velocity_sensitivity.html">climate_velocity_sensitivity()</a></code> and <code><a href="../reference/plot_climate_velocity_sensitivity.html">plot_climate_velocity_sensitivity()</a></code>: climate velocity over a range of bins (or widths) from one reading of the layers, drawn as Fig. 2 of Hamann et al. (2015): the median velocity with its interquartile band, and the shares of the area without an analogue and with velocity 0. The printout marks the settings with more than 10% of the area without an analogue or more than half unchanged, and the range between them. A member of the sensitivity family.</li>
+<li>
+<code><a href="../reference/biotic_velocity.html">biotic_velocity()</a></code> accepts an unnamed vector of <code>thresholds</code> (e.g. <code>seq(0.1, 0.9, 0.1)</code>), and <code>plot_biotic_velocity(type = "thresholds")</code> draws every velocity against the threshold. <code>plot_suitability_velocity(type = "convergence")</code> draws the velocity against the number of levels.</li>
+<li>Velocity maps (<code><a href="../reference/plot_climate_velocity.html">plot_climate_velocity()</a></code>, <code><a href="../reference/plot_suitability_velocity.html">plot_suitability_velocity()</a></code>, <code>plot_biotic_velocity(type = "map")</code>) use by default a continuous colour bar on a logarithmic scale, as in the maps of Hamann et al. (2015), with cells of velocity 0 in light grey and cells without a match in black, their numbers in the caption; <code>style = "classes"</code> keeps the classes with counts in the legend. Panel titles say in words what forward and backward mean, and the help pages and manual explain them plainly (forward: losing today’s conditions; backward: gaining new ones).</li>
+<li>The manual’s climate velocity figure is now a mountainous landscape.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.78.3" id="preenm-2783">preENM 2.78.3<a class="anchor" aria-label="anchor" href="#preenm-2783"></a></h2>
 <ul><li>Plainer help and manual: <code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code> and manual 28 now start from the question a user has (does an extrapolation or uncertainty warning mark where the map is wrong?) and a worked example with a virtual species, explain error prediction, decision value, the retained fraction and random exclusion in plain words, and call the reference diagnostic of the examples and figure “ideal” (the true error) instead of “oracle”. <code><a href="../reference/biotic_velocity.html">biotic_velocity()</a></code>, <code><a href="../reference/suitability_velocity.html">suitability_velocity()</a></code>, <code><a href="../reference/climate_velocity.html">climate_velocity()</a></code> and <code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code> open with an “In plain words” paragraph.</li>

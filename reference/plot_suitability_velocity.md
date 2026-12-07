@@ -1,18 +1,23 @@
 # Plot suitability velocity maps
 
-Maps of
-[`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md)
-in classes on a logarithmic scale, as
-[`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md),
-with cells of velocity 0 and `Inf` shown apart and the number and share
-of cells of each class in the legend.
+`type = "map"`: the maps of
+[`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md),
+as
+[`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md)
+(see `style`). `type = "convergence"`: for `levels = "auto"`, the
+weighted median and 90th percentile of the forward velocity against the
+number of levels tried: coarse levels underestimate, and the curve
+flattens as the answer converges (the counterpart of the bin-width
+sensitivity of Hamann et al. 2015, Fig. 2).
 
 ## Usage
 
 ``` r
 plot_suitability_velocity(
   x,
+  type = c("map", "convergence"),
   layers = NULL,
+  style = c("continuous", "classes"),
   base_size = 11,
   file = NULL,
   width = 2400,
@@ -28,9 +33,20 @@ plot_suitability_velocity(
   [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md)
   result.
 
+- type:
+
+  `"map"` or `"convergence"`.
+
 - layers:
 
   The layers of `x$maps` to draw (default: all).
+
+- style:
+
+  `"continuous"` (default): a continuous colour bar on a logarithmic
+  scale, as in the maps of Hamann et al. (2015), with cells without a
+  match in black; `"classes"`: logarithmic classes with the number and
+  share of cells of each in the legend.
 
 - base_size:
 

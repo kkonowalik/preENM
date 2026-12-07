@@ -1,12 +1,13 @@
 # Resolve collector names into clusters of strings, with qualification levels
 
-Weighting a background by observer (the PW-OOA of Balej et al. 2025, in
-[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
-with `target_observer`) needs to know which records were made by the
-same person, and collector names are the obstacle (Kass et al. 2025).
-Parsing name strings is automatable, establishing who the people are
-needs biographical context (Groom et al. 2022). `resolve_collectors()`
-does the first part only and says how far it got:
+**In plain words.** The same collector appears in the records as "Smith,
+J.", "J. Smith", "John Smith" and "SMITH J", and several people may
+share a surname. Before records can be grouped by the person who made
+them (e.g. to weight a background by observer), these strings must be
+resolved. `resolve_collectors()` cleans and groups the strings that
+surely belong together, flags those that could belong to several people,
+and grades how well each name identifies a person; it does not claim to
+know who the people are, which needs biographical sources.
 
 ## Usage
 
@@ -42,6 +43,14 @@ reduction, shares by level and the unresolvable share of records) and
 `settings`.
 
 ## Details
+
+Weighting a background by observer (the PW-OOA of Balej et al. 2025, in
+[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+with `target_observer`) needs to know which records were made by the
+same person, and collector names are the obstacle (Kass et al. 2025).
+Parsing name strings is automatable, establishing who the people are
+needs biographical context (Groom et al. 2022). `resolve_collectors()`
+does the first part only and says how far it got:
 
 1.  **Agents.** A `recordedBy` value can list several people (GBIF
     separates them with `|`; labels use `&`, `;`, "and", "et", "y",

@@ -390,7 +390,8 @@ conclusions of distribution models (Henderson et al. 2023), and how well
 suitability predicts local abundance depends on grain and on the scale of
 the covariates (Brambilla et al. 2023; Ferrer-Ferrando et al. 2025).
 `grain_sensitivity()` repeats the preparation at a series of coarser
-grains and reports how the design changes. At each grain it:
+grains and reports how the design changes; `niche_scaling()` ([below](#niche-breadth-and-shape-across-grains)) does the same for the breadth
+and shape of the niche. At each grain `grain_sensitivity()`:
 
 1. aggregates the layers on disk with GDAL, one grain at a time (as
    `crop_rasters()` does), to the mean of the native cells, in floating
@@ -429,6 +430,74 @@ Grain is a choice about the ecology (the scale at which the species
 responds) and the data (the positional accuracy of the records); the stable
 range is the room within which to make it. Treat "stable" (by default the
 same set) as a preENM default, not a published limit.
+
+### 13.1 Niche breadth and shape across grains {#niche-breadth-and-shape-across-grains}
+
+The grain also changes the niche the records describe. Matched to a 1 km
+cell, a record gets the climate of that cell; matched to a 100 km cell, the
+average of a large area, and records that fall in the same coarse cell
+become one. Lu & Jetz (2026, *Global Ecology and Biogeography* 35, e70350)
+measured the niche of 1810 bird species at grains from 1 to 128 km: for a
+quarter of them the niche breadth differed twofold or more over that
+range, and only 63% of the species counted as niche specialists (the
+narrowest fifth) at 1 km were still specialists at 128 km.
+`niche_scaling()` repeats their measurement for one set of records. At
+each grain it:
+
+1. averages the layers with GDAL over the coarse cells that hold records
+   only (so a global 30 arc-second layer is not averaged as a whole), and
+   keeps the coordinates of the records;
+2. counts the records in the same cell once (`dedupe = TRUE`, as Lu & Jetz
+   did);
+3. computes the niche breadth as the generalized variance, the determinant
+   of the covariance matrix of the variables at the records (Lu et al.
+   2021, *Methods in Ecology and Evolution* 12, 1953-1968), and splits it
+   into the variance of each variable (the univariate breadths) and the
+   niche shape, the determinant of the correlation matrix (1 - rho^2 for
+   two variables: 1 for a round niche, near 0 for an elongated one).
+
+```r
+ns <- niche_scaling(records, env[[c("bio1", "bio12")]],
+                    factors = c(1, 2, 4, 8, 16, 32, 64, 128),
+                    thin_km = 5, n_rep = 100)
+ns                               # IN SHORT: how much breadth and shape change
+plot_niche_scaling(ns, file = "niche_scaling")
+plot_niche_scaling(ns, type = "ellipses")   # the niche at each grain
+write_niche_scaling(ns, "grain")
+```
+
+![Niche breadth, the breadth of each variable and the niche shape at four grains, relative to the finest](../reference/figures/niche_scaling.png)
+
+The printout says how many times wider or narrower the niche is at the
+coarsest grain, which variable drives the change and whether the shape
+changes. The table under it gives the measures of Lu & Jetz: the
+coefficient of variation across grains (scale variability) and the slope
+of log2(breadth) on the cell size in km (scale slope). It adds the change
+per doubling of the cell, which does not depend on the grains chosen, and
+the share of the change that comes from each variable. The breadth is the
+product of its parts, so these shares sum to one. All these measures are
+unit-free.
+
+With `thin_km`, the records are thinned by distance `n_rep` times
+(`thin_distance()`, [section 8](sampling-bias.html#environmental-thinning-and-thinning-by-distance)), and medians and 95% bands of the runs are
+reported, as Lu & Jetz did with 100 thinned sets.
+
+Counting the records of a coarse cell once gives isolated records in rare
+conditions more weight, which can widen the niche at coarse grains (Lu &
+Jetz 2026). The function therefore also reports the breadth with the
+duplicates kept, as a dotted line in the figure. In the example above it
+hardly changes, so the widening there comes from counting records once,
+not from the climate. With real layers the averaging matters more:
+temperature changes over short distances in mountains, and in Lu & Jetz
+(2026) the temperature breadth changed most with grain, narrower at coarse
+grains for some species and wider for others.
+
+A change of twofold or more is called strong after the difference Lu &
+Jetz counted. The limit of 1.25 for a moderate change, and 20% for the
+shape, are preENM defaults, not from the literature. Use the result to
+pick a grain matched to the accuracy of the records, to report the grain
+with any niche breadth, and to compare species or studies only at the same
+grain.
 
 ## 14. Mapping where a projection extrapolates {#mapping-where-a-projection-extrapolates}
 

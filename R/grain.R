@@ -118,7 +118,8 @@
 #'   Fernandez-Lopez, J. (2025) Disentangling the effect of the spatial
 #'   scale and species spatial pattern on the abundance-suitability
 #'   relationship. *Ecography* 2025, e07766. \doi{10.1111/ecog.07766}
-#' @seealso [thin_by_cell()], [thin_environment()],
+#' @seealso [niche_scaling()] for the breadth and shape of the niche
+#'   across grains (Lu & Jetz 2026); [thin_by_cell()], [thin_environment()],
 #'   [uncertainty_environment()], [select_variables()]
 #' @export
 #' @examples
@@ -353,7 +354,7 @@ jaccard_sets <- function(a, b) {
 # file (internal). Layers held in memory are written to a file first. The
 # coarse grid starts at the top-left corner of the input, as in
 # terra::aggregate(), and the output is Float32 so averages are not rounded.
-aggregate_on_disk <- function(r, fact, method, dir) {
+aggregate_on_disk <- function(r, fact, method, dir, window = NULL) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   src <- terra::sources(r, bands = TRUE)
   e <- terra::ext(r)
@@ -362,6 +363,18 @@ aggregate_on_disk <- function(r, fact, method, dir) {
   nr <- ceiling(terra::nrow(r) / fact)
   te <- c(terra::xmin(e), terra::ymax(e) - nr * rs[2],
           terra::xmin(e) + nc * rs[1], terra::ymax(e))
+  if (!is.null(window)) {
+    # only the coarse cells that cover `window` (xmin, xmax, ymin, ymax),
+    # on the same coarse grid, so that a regional set of records does not
+    # make GDAL average a global layer
+    w <- as.vector(window)
+    c0 <- max(0, floor((w[1] - te[1]) / rs[1]))
+    c1 <- min(nc, floor((w[2] - te[1]) / rs[1]) + 1)
+    r0 <- max(0, floor((te[4] - w[4]) / rs[2]))
+    r1 <- min(nr, floor((te[4] - w[3]) / rs[2]) + 1)
+    te <- c(te[1] + c0 * rs[1], te[4] - r1 * rs[2], te[1] + c1 * rs[1],
+            te[4] - r0 * rs[2])
+  }
   layers <- vector("list", terra::nlyr(r))
   for (s in unique(src$sid)) {
     i <- which(src$sid == s)

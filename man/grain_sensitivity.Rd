@@ -185,6 +185,7 @@ scale and species spatial pattern on the abundance-suitability
 relationship. \emph{Ecography} 2025, e07766. \doi{10.1111/ecog.07766}
 }
 \seealso{
-\code{\link[=thin_by_cell]{thin_by_cell()}}, \code{\link[=thin_environment]{thin_environment()}},
+\code{\link[=niche_scaling]{niche_scaling()}} for the breadth and shape of the niche
+across grains (Lu & Jetz 2026); \code{\link[=thin_by_cell]{thin_by_cell()}}, \code{\link[=thin_environment]{thin_environment()}},
 \code{\link[=uncertainty_environment]{uncertainty_environment()}}, \code{\link[=select_variables]{select_variables()}}
 }

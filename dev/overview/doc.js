@@ -94,7 +94,7 @@ const parts = [
     ["Imprecise records and sampling bias", "sampling-bias", ["env_thinning.png", "plot_env_thinning(): records kept by environmental thinning"]],
     ["Checking the design", "design-checks", ["niche_truncation.png", "plot_niche_truncation(): where M truncates the niche"]],
   ]],
-  ["After modelling", "Sections 17–28: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
+  ["After modelling", "Sections 17–30: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
     ["Evaluating and selecting models", "evaluation", ["pareto_example.png", "plot_pareto(): AUC against MAE with the Pareto front"]],
     ["Validation", "validation", ["folds.png", "plot_folds(): spatial cross-validation folds", 4.6]],
     ["Maps, ranges and uncertainty", "maps-and-uncertainty", ["ensemble.png", "plot_ensemble(): ensemble and the disagreement between models"]],

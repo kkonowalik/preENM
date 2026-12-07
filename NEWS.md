@@ -1,3 +1,28 @@
+# preENM 2.80.0
+
+* New `niche_scaling()`, `plot_niche_scaling()` and
+  `write_niche_scaling()` (manual section 13.1): how the niche the records
+  describe changes with the grain of the layers, after Lu & Jetz (2026,
+  *Global Ecology and Biogeography* 35, e70350). At each coarser grain the
+  layers are averaged over the coarse cells that hold records only, the
+  records keep their coordinates and count once per cell, and the niche
+  breadth is measured as the generalized variance, split into the
+  variance of each variable and the niche shape (the determinant of the
+  correlation matrix; Lu et al. 2021). The printout says how many times
+  wider or narrower the niche is at the coarsest grain, which variable
+  drives the change, whether the shape changes, and whether the change
+  comes from the averaging of the climate or from counting the records of
+  a cell once (the breadth with duplicates kept is reported alongside).
+  It gives the scale variability (coefficient of variation) and scale
+  slope of Lu & Jetz, and adds the change per doubling of the cell. With
+  `thin_km`, medians and 95% bands over repeated distance thinning, as in
+  Lu & Jetz. Graded reading: twofold is the difference Lu & Jetz counted;
+  1.25 and 20% for the shape are preENM defaults, not from the
+  literature. Fits no model.
+* `grain_sensitivity()` points to `niche_scaling()`; the internal GDAL
+  aggregation can now be limited to the coarse cells that cover a window,
+  so a regional set of records does not average a global layer.
+
 # preENM 2.79.2
 
 * A final check of the review record (seven rounds and the literature

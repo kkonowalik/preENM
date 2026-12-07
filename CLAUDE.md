@@ -56,7 +56,7 @@ and in every session.
 - The manual is the website (pkgdown, Bootswatch Spacelab): the short
   README.md is its home page and overview, the articles in
   `vignettes/articles/` hold the numbered sections (1-16 before modelling,
-  17-28 after), and `vignettes/preENM.Rmd` is a runnable "Get started" on
+  17-30 after), and `vignettes/preENM.Rmd` is a runnable "Get started" on
   simulated data. Keep the manual coherent, ordered as the workflow is
   done:
   - Insert a new part where it belongs in the workflow, not simply after

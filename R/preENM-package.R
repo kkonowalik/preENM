@@ -94,6 +94,10 @@
 #'   [write_grain_sensitivity()]: how records kept, records too uncertain,
 #'   correlation structure and the selected variable set change at coarser
 #'   grains, and up to which grain the selection is stable.
+#' * [niche_scaling()], [plot_niche_scaling()], [write_niche_scaling()]:
+#'   how the niche breadth (generalized variance), the breadth of each
+#'   variable and the niche shape change at coarser grains (Lu & Jetz
+#'   2026).
 #' * [merge_occurrences()], [thin_by_cell()]: one record per raster cell;
 #'   the data type of each source (presence-only, presence-absence,
 #'   abundance) is kept through filtering.

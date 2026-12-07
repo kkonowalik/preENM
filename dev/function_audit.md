@@ -99,6 +99,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 12 | `random_variables()` | Spatially structured random predictors | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
 | 12 | `variable_relevance()` | Relevance of predictors | adapted | after Fourcade et al. (2018) | yes | yes | yes | - |
 | 13 | `grain_sensitivity()` | Design under coarser grains | new | - | yes | yes | yes | - |
+| 13.1 | `niche_scaling()` | Niche breadth (generalized variance), univariate breadths and shape across grains; scale variability and slope | adapted | Lu & Jetz (2026), Lu et al. (2021); per-doubling slope, contributions and the breadth with duplicates kept preENM | yes | yes | yes | - |
 | 14 | `environment_shift()` | Disappearing and novel conditions | established | Williams et al. (2007) | yes | yes | yes | - |
 | 14 | `extrapolation_risk()` | ExDet, MOP, AOA and DI, LPD, Shape, compared | established | Mesgaran et al. (2014), Owens et al. (2013), Meyer & Pebesma (2021), Schumacher et al. (2025), Velazco et al. (2024); support, not a validated error domain | yes | yes | yes | - |
 | 14 | `plot_extrapolation_risk()` | Maps of the flags of each method | utility | - | yes | yes | yes | - |
@@ -182,7 +183,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 164 functions: 41 established, 27 adapted, 36 new, 60 utility.
+- 165 functions: 41 established, 28 adapted, 36 new, 60 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

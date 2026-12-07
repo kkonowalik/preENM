@@ -189,9 +189,11 @@ reference:
   - 'niche_coverage'
   - 'niche_contiguity'
   - 'plot_niche_contiguity'
+  - 'niche_scaling'
   - 'niche_truncation'
   - 'plot_grain_sensitivity'
   - 'plot_niche_coverage'
+  - 'plot_niche_scaling'
   - 'plot_niche_truncation'
   - 'plot_truncation_remedy'
   - 'random_variables'
@@ -200,6 +202,7 @@ reference:
   - 'variable_relevance'
   - 'write_grain_sensitivity'
   - 'write_integrated'
+  - 'write_niche_scaling'
   - 'write_truncation_remedy'
 - title: "Evaluating and selecting models"
   desc: >

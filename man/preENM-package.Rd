@@ -102,6 +102,10 @@ modelling and inside the models?
 \code{\link[=write_grain_sensitivity]{write_grain_sensitivity()}}: how records kept, records too uncertain,
 correlation structure and the selected variable set change at coarser
 grains, and up to which grain the selection is stable.
+\item \code{\link[=niche_scaling]{niche_scaling()}}, \code{\link[=plot_niche_scaling]{plot_niche_scaling()}}, \code{\link[=write_niche_scaling]{write_niche_scaling()}}:
+how the niche breadth (generalized variance), the breadth of each
+variable and the niche shape change at coarser grains (Lu & Jetz
+2026).
 \item \code{\link[=merge_occurrences]{merge_occurrences()}}, \code{\link[=thin_by_cell]{thin_by_cell()}}: one record per raster cell;
 the data type of each source (presence-only, presence-absence,
 abundance) is kept through filtering.

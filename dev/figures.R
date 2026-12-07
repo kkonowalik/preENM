@@ -306,3 +306,9 @@ s233 <- climate_velocity_sensitivity(temp233, temp233 + 2, interval = 80,
                                      bins = c(10, 25, 50, 100, 200, 400))
 plot_climate_velocity_sensitivity(s233,
                                   file = out("climate_velocity_sensitivity.png"))
+
+# 13.1 Niche breadth and shape across grains (thinned 20 times at 10 km)
+sim131 <- simulate_enm_data(seed = 1, n_presence = 300)
+ns131 <- niche_scaling(sim131$presence, sim131$env, factors = c(1, 2, 4, 8),
+                       thin_km = 10, n_rep = 20, verbose = FALSE)
+plot_niche_scaling(ns131, file = out("niche_scaling.png"))

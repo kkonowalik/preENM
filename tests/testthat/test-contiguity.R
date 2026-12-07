@@ -103,3 +103,11 @@ test_that("plots, files and bad input", {
   expect_error(niche_contiguity(records_in(c(0, 1), c(0, 1)), env,
                                 projections = list(env)), "named list")
 })
+
+test_that("the variables plot works when no record is in a contiguous cell", {
+  env <- square_env()
+  nc <- niche_contiguity(records_in(c(0.35, 0.65), c(0.35, 0.65)), env,
+                         grid = 50)
+  expect_false(any(nc$records$contiguous))
+  expect_s3_class(plot_niche_contiguity(nc, "variables"), "ggplot")
+})

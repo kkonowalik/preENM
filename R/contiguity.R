@@ -496,6 +496,7 @@ plot_niche_contiguity <- function(x, type = c("space", "variables"),
   if (nrow(av) > 5000) av <- av[seq(1, nrow(av), length.out = 5000), ]
   rec <- x$records
   long <- function(d, what) {
+    if (!nrow(d)) return(NULL)
     do.call(rbind, lapply(lay, function(v) {
       data.frame(variable = v, score = d[[ax]], value = d[[v]],
                  what = what, stringsAsFactors = FALSE)

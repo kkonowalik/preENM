@@ -1,3 +1,11 @@
+# preENM 2.78.2
+
+* `benchmark_diagnostics()` and the bundle's evaluation script compare
+  local errors and diagnostics to 10 significant digits, so differences in
+  the last bits (arithmetic, or reading the bundle on another platform)
+  cannot reorder cells: on macOS the script's results differed slightly
+  from the package's.
+
 # preENM 2.78.1
 
 * `plot_niche_contiguity(type = "variables")` no longer fails when no

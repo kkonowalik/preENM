@@ -418,6 +418,9 @@ negative_control_truth <- function(truth, region) {
 #' evaluation scenarios the intervals over scenarios are unreliable
 #' (preENM default, not from the literature); the printout warns.
 #'
+#' Local errors and diagnostics are compared to 10 significant digits, so
+#' that differences in the last bits cannot reorder cells.
+#'
 #' **Status.** A preENM method: a harness, not a diagnostic. Vary the
 #' scenarios (niche breadth, prevalence, sample size, background design,
 #' landscape structure), `retention` and `error`.
@@ -775,18 +778,22 @@ bench_split <- function(split, scen, dev_share, seed) {
   unname(split)
 }
 
-# Local error of the prediction (internal)
+# Local error of the prediction (internal), to 10 significant digits so
+# that differences in the last bits (arithmetic, or reading the bundle on
+# another platform) cannot reorder cells
 bench_error <- function(d, error) {
-  switch(error,
-         absolute = abs(d$prediction - d$truth),
-         squared = (d$prediction - d$truth)^2,
-         rank = abs(rank(d$prediction) - rank(d$truth)) / nrow(d))
+  signif(switch(error,
+                absolute = abs(d$prediction - d$truth),
+                squared = (d$prediction - d$truth)^2,
+                rank = abs(rank(d$prediction) - rank(d$truth)) / nrow(d)),
+         10)
 }
 
 # A diagnostic oriented so that higher = less reliable (internal)
 bench_oriented <- function(u, k) {
   v <- u$data[[paste0("diag_", k)]]
   if (is.null(v)) return(rep(NA_real_, nrow(u$data)))
+  v <- signif(v, 10)
   if (u$diagnostics$direction[u$diagnostics$diagnostic == k] ==
       "higher_better") -v else v
 }

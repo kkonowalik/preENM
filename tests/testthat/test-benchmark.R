@@ -78,7 +78,7 @@ test_that("matched retention: random exclusions of the same area score alike", {
   da <- fd$decision[fd$decision$diagnostic == "a", "error_kept"]
   db <- fd$decision[fd$decision$diagnostic == "b", "error_kept"]
   expect_equal(da, db)
-  expect_true(all(fd$decision$improvement == 0))
+  expect_equal(fd$decision$improvement, rep(0, nrow(fd$decision)))
 })
 
 test_that("a scenario that straddles the split is refused", {

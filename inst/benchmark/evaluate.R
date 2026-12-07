@@ -23,11 +23,13 @@ retention <- as.numeric(strsplit(get_set("retention"), ";")[[1]])
 manifest <- read.csv(file.path(dir, "manifest.csv"), stringsAsFactors = FALSE)
 diags <- read.csv(file.path(dir, "diagnostics.csv"), stringsAsFactors = FALSE)
 
+# errors and diagnostics are compared to 10 significant digits
 local_error <- function(d) {
-  switch(error,
-         absolute = abs(d$prediction - d$truth),
-         squared = (d$prediction - d$truth)^2,
-         rank = abs(rank(d$prediction) - rank(d$truth)) / nrow(d))
+  signif(switch(error,
+                absolute = abs(d$prediction - d$truth),
+                squared = (d$prediction - d$truth)^2,
+                rank = abs(rank(d$prediction) - rank(d$truth)) / nrow(d)),
+         10)
 }
 spearman <- function(a, b) {
   ok <- !is.na(a) & !is.na(b)
@@ -43,7 +45,7 @@ for (i in seq_len(nrow(manifest))) {
   regions <- sub("^region_", "", grep("^region_", names(d), value = TRUE))
   envs <- grep("^env_", names(d), value = TRUE)
   for (k in sub("^diag_", "", grep("^diag_", names(d), value = TRUE))) {
-    v <- d[[paste0("diag_", k)]]
+    v <- signif(d[[paste0("diag_", k)]], 10)
     if (diags$direction[diags$diagnostic == k] == "higher_better") v <- -v
     for (use in regions) {
       sel <- as.logical(d[[paste0("region_", use)]])

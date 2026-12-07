@@ -200,6 +200,9 @@ literature on minimum numbers of records shows. With fewer than 5
 evaluation scenarios the intervals over scenarios are unreliable
 (preENM default, not from the literature); the printout warns.
 
+Local errors and diagnostics are compared to 10 significant digits, so
+that differences in the last bits cannot reorder cells.
+
 \strong{Status.} A preENM method: a harness, not a diagnostic. Vary the
 scenarios (niche breadth, prevalence, sample size, background design,
 landscape structure), \code{retention} and \code{error}.

@@ -1,3 +1,36 @@
+# preENM 2.78.0
+
+* New `benchmark_diagnostics()`: a harness that evaluates diagnostics
+  (preENM's or any other) against known truth, with `benchmark_unit()`,
+  `benchmark_truth()` (virtualspecies or `simulate_enm_data()`),
+  `negative_control_truth()`, `plot_benchmark_diagnostics()` and
+  `write_benchmark_bundle()`. It generates no species and fits no model.
+  Pairing is enforced by the structure: a unit holds one realisation, its
+  prediction and all its diagnostics, with checksums. Scenarios, not units,
+  are split into development and evaluation, and a scenario on both sides is
+  refused. Two endpoints are reported separately: error prediction (the
+  Spearman correlation with the local error against the truth) and
+  decision value at matched retained fractions (against random exclusion
+  of the same area). The headline is paired across scenarios with
+  bootstrap intervals; a combined layer is tested against the best single
+  component chosen on development data, on held-out scenarios. Uses
+  (within the sampled region, transfer, response recovery), support
+  (presences or the full training sample) and treatments are kept apart;
+  negative controls are reported separately; prevalence (target and
+  achieved) and the presence:background ratio are separate factors; models
+  are scored by Sorensen and Jaccard similarity, not TSS, with calibration
+  apart. The bundle holds truth, realisations, predictions, diagnostics,
+  split and results with a stand-alone evaluation script in base R.
+* New `truncation_scenario_set()` and `truncation_contrasts()`: the
+  crossed treatments for testing truncation remedies (background expansion,
+  occurrence coverage, correction, correction against random deletion,
+  proposed against area- and environment-matched polygons, each against a
+  full-information fit), fitted with your own `fit` function and scored in
+  the omitted environmental segment, the projection region and the response
+  separately.
+* Manual 28; niche overlap is now 29 and ODMAP 30. virtualspecies is
+  suggested.
+
 # preENM 2.77.1
 
 * `biotic_velocity()` and `suitability_velocity()` name the periods by

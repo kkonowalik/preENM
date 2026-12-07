@@ -691,3 +691,107 @@ relevant subgroups (regions, habitats, species) and not only on average;
 that test has not been done, and `worst_fold()` (errors by stratum,
 [19.3](validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance))
 gives the material for it.
+
+## 28. Do the diagnostics work? Benchmarking against known truth {#do-the-diagnostics-work-benchmarking-against-known-truth}
+
+Sections 14 and 27 give diagnostics whose reading is not validated: no
+combined surface of data quality and novelty has been shown to predict
+independent error better than its best component, and neither the area of
+applicability nor the local point density has been validated for
+presence-background models. `benchmark_diagnostics()` tests them, or any
+other diagnostic, against known truth. It generates no species and fits no
+model: each `benchmark_unit()` packs one realisation of a scenario (the
+true occurrence probability, the records and background drawn from it, the
+prediction of your model fitted to them) with every diagnostic computed
+for it.
+
+```r
+units <- lapply(scenarios, function(s) benchmark_unit(
+  s$name, truth = s$truth, prediction = s$prediction,
+  diagnostics = list(aoa_di = s$di, lpd = s$lpd, index = s$index),
+  direction = c(lpd = "higher_better"),
+  support = c(aoa_di = "all", lpd = "presence"),
+  regions = list(within = s$sampled, transfer = s$outside), env = s$env))
+b <- benchmark_diagnostics(units, split = "auto", combined = "index",
+                           bundle = "benchmark_bundle")
+b                                            # headline, combined test
+plot_benchmark_diagnostics(b)                # decision value at matched retention
+```
+
+![Decision value of three diagnostics at matched retained fractions, mean over scenarios with intervals](../reference/figures/benchmark_diagnostics.png)
+
+Each design property closes a way the experiment can flatter itself:
+
+- **Pairing**: diagnostics are compared only within a unit, on the same
+  records, background and prediction; units carry checksums, and two units
+  of the same scenario, replicate and treatment are refused.
+- **Splitting**: scenarios, not units, go to development or evaluation, so
+  weights or thresholds chosen on development data cannot exploit repeated
+  versions of the same truth; a scenario on both sides is refused.
+- **Two endpoints**, reported separately: *error prediction* (the Spearman
+  correlation of the diagnostic with the local error against the truth)
+  and *decision value* (the error left after excluding cells by the
+  diagnostic, at matched retained fractions, against random exclusion of
+  the same area). Without matching, a diagnostic wins by rejecting more of
+  the map: truncating projections improved predictions whichever
+  extrapolation metric was used (Velazco et al. 2024, *Ecography* 2024,
+  e06992).
+- **The headline is paired across scenarios**, with a bootstrap interval
+  over scenarios, not a correlation pooled over cells. For a combined
+  layer (`combined`, or one built from `components`), the primary test:
+  on held-out scenarios, does it predict local error better than the best
+  single component chosen on the development scenarios?
+- **Three uses**: prediction within the sampled region, transfer outside
+  it, and recovery of the response (cells binned along each predictor).
+  Cross-validation favoured uncorrected models where correction recovered
+  responses and transfer better (Pili et al. 2025, *Ecography* 2025,
+  e08002), so they are never collapsed.
+- **Support and background**: diagnostics built from presences alone and
+  from the full training sample are reported apart, and treatments of a
+  replicate (e.g. narrow and wide background) must share the evaluation
+  set.
+- **Negative controls** (`control = TRUE`, truth from
+  `negative_control_truth()`): the same predictor values imply different
+  probabilities in different regions. A feature-space diagnostic cannot
+  see this and should not be credited with reliability there, the failure
+  Chen et al. (2026, *IEEE Transactions on Geoscience and Remote Sensing*
+  64, 4418217) showed for the area of applicability.
+- **Prevalence** (target and achieved) and the presence:background ratio
+  are separate factors. Models are scored by Sorensen and Jaccard
+  similarity, not TSS (Leroy et al. 2018, *Journal of Biogeography* 45,
+  1994-2002), and calibration apart.
+
+**The truncation scenario set.** `truncation_scenario_set()` crosses the
+remedies for a truncated niche against a common withheld projection
+region, with your model as `fit`: truncated records with a narrow and a
+wide background (background expansion without new presences), truncated
+and environmentally supplemented records on the same wide background
+(occurrence coverage), corrected and uncorrected records (the correction's
+own effect), correction against random deletion of the same number of
+records, a proposed area polygon against area-matched and
+environmentally matched ones, and every treatment against a
+full-information fit. Score them with `contrasts = truncation_contrasts()`;
+read the omitted environmental segment and the response apart from the
+whole projection region, since a whole-map gain can coexist with failure
+where truncation mattered. Internal cross-validation is not used to judge
+them.
+
+```r
+units <- truncation_scenario_set(truth, env, full = range_all,
+                                 truncated = region, wide = region_buffer,
+                                 projection = elsewhere, fit = my_model,
+                                 replicates = 10)
+benchmark_diagnostics(units, contrasts = truncation_contrasts())
+```
+
+**The bundle** (`bundle =`, or `write_benchmark_bundle()`) holds the truth,
+the realisations, backgrounds, predictions, diagnostics, split and results
+in a documented folder, with `code/evaluate.R` in base R that recomputes
+both endpoints from the cells: another implementation can test the same
+claim without preENM.
+
+**Caveats.** Independent Bernoulli occurrences omit the dispersal and
+population processes that create spatial dependence and non-stationarity,
+so passing a simple benchmark does not establish robustness (Grimmett et
+al. 2021, *Ecography* 44, 753-765); a result from an ideal virtual
+landscape is not a requirement for field data.

@@ -8,7 +8,7 @@ knitr::opts_chunk$set(eval = FALSE)
 
 Comparing the niches of groups and reporting with ODMAP.
 
-## 28. How different are the niches of two groups? {#how-different-are-the-niches-of-two-groups}
+## 29. How different are the niches of two groups? {#how-different-are-the-niches-of-two-groups}
 
 Comparing the niches of species, lineages, cytotypes or native and
 introduced ranges follows Broennimann et al. (2012, *Global Ecology and
@@ -81,7 +81,7 @@ os <- overlap_scenarios(records, env, group = "cytotype",
 os                                     # robust, or which choice flips it
 ```
 
-## 29. Reporting with ODMAP {#reporting-with-odmap}
+## 30. Reporting with ODMAP {#reporting-with-odmap}
 
 `odmap_table()` writes the entries of the ODMAP protocol (Zurell et al.
 

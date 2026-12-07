@@ -168,6 +168,10 @@ replicates.
 uncertainty of a prediction (coordinates, models, novelty, ignorance,
 projections) side by side, their correlations, and on request a
 combined index and the dominant source.
+\item \code{\link[=benchmark_diagnostics]{benchmark_diagnostics()}}, \code{\link[=benchmark_unit]{benchmark_unit()}},
+\code{\link[=truncation_scenario_set]{truncation_scenario_set()}}, \code{\link[=plot_benchmark_diagnostics]{plot_benchmark_diagnostics()}},
+\code{\link[=write_benchmark_bundle]{write_benchmark_bundle()}}: do the diagnostics work? A harness that
+tests them, and truncation remedies, against known truth.
 \item \code{\link[=ignorance_map]{ignorance_map()}}, \code{\link[=record_ignorance]{record_ignorance()}}, \code{\link[=record_reliability]{record_reliability()}},
 \code{\link[=taxon_complexity]{taxon_complexity()}},
 \code{\link[=plot_ignorance]{plot_ignorance()}}:

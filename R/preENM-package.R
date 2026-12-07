@@ -158,6 +158,10 @@
 #'   uncertainty of a prediction (coordinates, models, novelty, ignorance,
 #'   projections) side by side, their correlations, and on request a
 #'   combined index and the dominant source.
+#' * [benchmark_diagnostics()], [benchmark_unit()],
+#'   [truncation_scenario_set()], [plot_benchmark_diagnostics()],
+#'   [write_benchmark_bundle()]: do the diagnostics work? A harness that
+#'   tests them, and truncation remedies, against known truth.
 #' * [ignorance_map()], [record_ignorance()], [record_reliability()],
 #'   [taxon_complexity()],
 #'   [plot_ignorance()]:

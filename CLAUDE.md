@@ -75,7 +75,8 @@ and in every session.
     article `](other.html#anchor)`, and the README links to
     `https://kkonowalik.github.io/preENM/articles/...`.
     Check that every link matches a heading.
-  - Section numbers in the overview table must match the headings, and its
+  - Section numbers in the overview table and in the Articles menu of
+    `_pkgdown.yml` must match the headings, and the table's
     rows must follow the manual's order.
 
 ## Output objects and printed output

@@ -8,12 +8,10 @@
 \description{
 preENM covers the steps around fitting an ecological niche or species
 distribution model, and never fits one: it takes records, rasters and
-predictions from any software. In the workflow of Kass et al. (2025),
-who catalogue the R packages for species distribution modelling in
-sdmverse and show how they can be combined, it is used together with
-the package that fits the models. To judge a study against the standards
-for biodiversity assessments of Araujo et al. (2019), see the manual
-(section 30).
+predictions from any software, and hands its data design to the
+package that fits the models (\code{\link[=to_biomod2]{to_biomod2()}}, \link{sdm_software}). To judge
+a study against the standards for biodiversity assessments of Araujo et
+al. (2019), see the manual (section 30).
 }
 \details{
 Throughout, preENM reports how much a result depends on the choices the
@@ -246,10 +244,10 @@ preENM as arguments of biomod2; its predictions and variable
 importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
 \code{\link[=importance_stability]{importance_stability()}} (article "preENM with biomod2").
 \item \code{\link[=to_maxent]{to_maxent()}}, \code{\link[=read_maxent]{read_maxent()}}, \code{\link[=to_enmeval]{to_enmeval()}}, \code{\link[=to_predicts]{to_predicts()}},
-\code{\link[=to_sdm]{to_sdm()}}, \code{\link[=to_flexsdm]{to_flexsdm()}}, \code{\link[=to_tidysdm]{to_tidysdm()}}, \code{\link[=to_wallace]{to_wallace()}}: the same
-data design for the Maxent program, ENMeval, predicts and dismo, sdm,
-flexsdm, tidysdm and Wallace (article "preENM with other modelling
-software").
+\code{\link[=to_sdm]{to_sdm()}}, \code{\link[=to_flexsdm]{to_flexsdm()}}, \code{\link[=to_tidysdm]{to_tidysdm()}}, \code{\link[=to_enmtools]{to_enmtools()}},
+\code{\link[=to_wallace]{to_wallace()}}: the same data design for the Maxent program, ENMeval,
+predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace
+(article "preENM with other modelling software").
 \item \code{\link[=simulate_enm_data]{simulate_enm_data()}}: example data.
 }
 
@@ -257,13 +255,6 @@ Please cite Konowalik & Nosol (2021) \doi{10.1038/s41598-020-80062-1}
 when using this package (see \code{citation("preENM")}).
 }
 \references{
-Kass, J.M., Smith, A.B., Warren, D.L., Vignali, S., Schmitt,
-S., Aiello-Lammens, M.E., Arle, E., Marcia Barbosa, A., Broennimann,
-O., Cobos, M.E., Gueguen, M., Guisan, A., et al. (2025) Achieving
-higher standards in species distribution modeling by leveraging the
-diversity of available software. \emph{Ecography} 2025, e07346.
-\doi{10.1111/ecog.07346}
-
 Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M.,
 Dormann, C.F., Early, R., Garcia, R.A., Guisan, A., Maiorano, L.,
 Naimi, B., O'Hara, R.B., Zimmermann, N.E., Rahbek, C. (2019)

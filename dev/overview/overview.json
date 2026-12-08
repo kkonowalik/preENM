@@ -1,6 +1,6 @@
 {
-  "version": "2.83.0",
-  "n_functions": 234,
+  "version": "2.84.0",
+  "n_functions": 235,
   "groups": [
     {
       "title": "Overview",
@@ -36,6 +36,10 @@
         },
         {
           "name": "to_wallace",
+          "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "to_enmtools",
           "title": "Hand a preENM data design to other modelling software"
         },
         {
@@ -1375,8 +1379,8 @@
       "stage": "With other programs",
       "section": "article",
       "url": "https://kkonowalik.github.io/preENM/articles/other-software.html",
-      "what": "**The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back",
-      "functions": ["`to_maxent()`", "`read_maxent()`", "`to_enmeval()`", "`to_predicts()`", "`to_sdm()`", "`to_flexsdm()`", "`to_tidysdm()`", "`to_wallace()`"]
+      "what": "**The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back",
+      "functions": ["`to_maxent()`", "`read_maxent()`", "`to_enmeval()`", "`to_predicts()`", "`to_sdm()`", "`to_flexsdm()`", "`to_tidysdm()`", "`to_enmtools()`", "`to_wallace()`"]
     }
   ],
   "sensitivity": [

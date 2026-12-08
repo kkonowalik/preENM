@@ -9,6 +9,7 @@
 \alias{to_sdm}
 \alias{to_tidysdm}
 \alias{to_wallace}
+\alias{to_enmtools}
 \title{Hand a preENM data design to other modelling software}
 \usage{
 to_maxent(
@@ -92,6 +93,17 @@ to_wallace(
   points_crs = "EPSG:4326",
   overwrite = FALSE
 )
+
+to_enmtools(
+  presence,
+  env,
+  species,
+  background = NULL,
+  m = NULL,
+  bg_set = 1,
+  coords = NULL,
+  points_crs = "EPSG:4326"
+)
 }
 \arguments{
 \item{presence}{Presence records: a data.frame with coordinates, an \code{sf}
@@ -170,6 +182,9 @@ independent test data.
 \item \code{to_tidysdm()}: an \code{sf} table with the factor \code{class} (\code{presence}
 first) for tidysdm (Leonardi et al. 2024), with the folds as an
 \code{rsample} resampling object when rsample is installed.
+\item \code{to_enmtools()}: an \code{enmtools.species} object of ENMTools (Warren et
+al. 2021), with the presences, the background and, from M, the range
+raster, for its models, niche breadth and overlap tests.
 \item \code{to_wallace()} writes what the Wallace application (Kass et al. 2023)
 can upload: the records as a CSV, the accessible area as a polygon,
 the predictors as GeoTIFF files.
@@ -186,11 +201,12 @@ against held-out background. With several background sets
 
 \strong{Status and limits.} Utilities; preENM fits nothing and needs none of
 these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
-flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0 and
-Wallace 2.2. Coordinates are given in the CRS of \code{env}. Points without
-values in all layers of \code{env} are dropped, as the programs would. Wallace
-cannot take user folds or a user background: it samples its own within
-the area. The Maxent files were written to the documented formats but
+flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
+1.1 and Wallace 2.2. Coordinates are given in the CRS of \code{env}. Points
+without values in all layers of \code{env} are dropped, as the programs
+would. ENMTools takes no user folds (it holds out a random share or
+spatial blocks of its own), and Wallace neither user folds nor a user
+background: it samples its own within the area. The Maxent files were written to the documented formats but
 could not be run with the Maxent program in the tests of preENM.
 
 \code{to_maxent()} writes \code{samples.csv} (species, x, y and the
@@ -253,6 +269,15 @@ as a user background extent) and \verb{envs/<layer>.tif} (one single-band
 GeoTIFF per predictor). Upload them in Wallace's "Occ Data" (user
 CSV), "Env Data" (user-specified variables) and "Process Envs" (user
 polygon) steps. Records must be in longitude/latitude.
+
+\code{to_enmtools()} returns \code{species}, a list of class
+\code{enmtools.species} (\code{presence.points} and \code{background.points} as
+\link[terra:SpatVector-class]{terra::SpatVector}s in the CRS of \code{env}, \code{range}, \code{species.name},
+\code{models}), checked with \code{ENMTools::check.species()} when ENMTools is
+installed. With \code{m}, \code{range} is M rasterized on the grid of \code{env}
+(1 inside, \code{NA} outside, cropped to M), which ENMTools uses to draw
+background (\code{bg.source = "range"}) and in its range-based tests. Fit
+with \code{bg.source = "points"} to use preENM's background.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 100)
@@ -313,6 +338,12 @@ M.E., Merow, C., Blair, M.E., Anderson, R.P. (2023) wallace 2: a
 shiny app for modeling species niches and distributions redesigned to
 facilitate expansion via module contributions. \emph{Ecography} 2023,
 e06547. \doi{10.1111/ecog.06547}
+
+Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
+L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,
+Piquet, J.C., Dinnage, R. (2021) ENMTools 1.0: an R package for
+comparative ecological biogeography. \emph{Ecography} 44, 504-511.
+\doi{10.1111/ecog.05485}
 }
 \seealso{
 \code{\link[=to_biomod2]{to_biomod2()}}, \code{\link[=read_maxent]{read_maxent()}}, \code{\link[=sample_background]{sample_background()}},

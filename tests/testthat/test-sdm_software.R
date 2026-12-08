@@ -223,3 +223,31 @@ test_that("to_wallace writes the files Wallace reads", {
   expect_error(to_wallace(sim$presence, dir, "species"), "Genus epithet")
   expect_output(print(w), "Wallace")
 })
+
+test_that("to_enmtools builds an enmtools.species with M as the range", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60)
+  bg <- suppressMessages(sample_background(sim$env, n = 200, seed = 1))
+  m <- suppressMessages(delimit_m(sim$presence, link_km = 120, thin_km = 5))
+  en <- to_enmtools(sim$presence, sim$env, species = "sim one",
+                    background = bg, m = m)
+  sp <- en$species
+  expect_s3_class(sp, "enmtools.species")
+  expect_equal(sp$species.name, "sim one")
+  expect_equal(nrow(sp$presence.points), 60)
+  expect_equal(nrow(sp$background.points), 200)
+  expect_equal(terra::crds(sp$presence.points),
+               terra::crds(as_points(sim$presence)), ignore_attr = TRUE)
+  # every presence lies in M, so in a range cell of value 1
+  v <- terra::extract(sp$range, sp$presence.points)[, 2]
+  expect_true(all(v == 1))
+  rv <- terra::values(sp$range)[, 1]
+  expect_true(all(is.na(rv) | rv == 1))
+  expect_lte(terra::ncell(sp$range), terra::ncell(sim$env))
+  expect_output(print(en), "random share")
+  expect_error(to_enmtools(sim$presence, sim$env), "species")
+  skip_if_not_installed("ENMTools")
+  mod <- suppressWarnings(suppressMessages(ENMTools::enmtools.glm(
+    sp, sim$env, f = pres ~ env1 + env2, bg.source = "points",
+    test.prop = 0.2)))
+  expect_s4_class(mod$suitability, "SpatRaster")
+})

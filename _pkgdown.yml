@@ -17,6 +17,40 @@ navbar:
     left: [intro, articles, learn, reference, news]
     right: [search, github, lightswitch]
   components:
+    # the articles menu, with the section numbers of each article (keep
+    # them in step with the headings and the overview table of README.md)
+    articles:
+      text: Articles
+      menu:
+      - text: "Before modelling"
+      - text: "Records and the accessible area (1-3)"
+        href: articles/records-and-m.html
+      - text: "Predictors and their selection (4-5)"
+        href: articles/predictors.html
+      - text: "Imprecise records and sampling bias (6-10)"
+        href: articles/sampling-bias.html
+      - text: "Checking the design (11-16)"
+        href: articles/design-checks.html
+      - text: "-------"
+      - text: "After modelling"
+      - text: "Evaluating and selecting models (17-18)"
+        href: articles/evaluation.html
+      - text: "Validation (19-20)"
+        href: articles/validation.html
+      - text: "Maps, ranges and uncertainty (21-28)"
+        href: articles/maps-and-uncertainty.html
+      - text: "Niche comparison and reporting (29-30)"
+        href: articles/niches-and-reporting.html
+      - text: "-------"
+      - text: "Across the workflow"
+      - text: "How much does the result depend on your choices?"
+        href: articles/sensitivity.html
+      - text: "-------"
+      - text: "With modelling packages"
+      - text: "preENM with biomod2"
+        href: articles/biomod2.html
+      - text: "preENM with other modelling software"
+        href: articles/other-software.html
     learn:
       text: Learn
       menu:

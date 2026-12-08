@@ -125,6 +125,9 @@ design_summary <- function(dp, f, tool) {
 #' * `to_tidysdm()`: an `sf` table with the factor `class` (`presence`
 #'   first) for tidysdm (Leonardi et al. 2024), with the folds as an
 #'   `rsample` resampling object when rsample is installed.
+#' * `to_enmtools()`: an `enmtools.species` object of ENMTools (Warren et
+#'   al. 2021), with the presences, the background and, from M, the range
+#'   raster, for its models, niche breadth and overlap tests.
 #' * `to_wallace()` writes what the Wallace application (Kass et al. 2023)
 #'   can upload: the records as a CSV, the accessible area as a polygon,
 #'   the predictors as GeoTIFF files.
@@ -140,11 +143,12 @@ design_summary <- function(dp, f, tool) {
 #'
 #' **Status and limits.** Utilities; preENM fits nothing and needs none of
 #' these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
-#' flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0 and
-#' Wallace 2.2. Coordinates are given in the CRS of `env`. Points without
-#' values in all layers of `env` are dropped, as the programs would. Wallace
-#' cannot take user folds or a user background: it samples its own within
-#' the area. The Maxent files were written to the documented formats but
+#' flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
+#' 1.1 and Wallace 2.2. Coordinates are given in the CRS of `env`. Points
+#' without values in all layers of `env` are dropped, as the programs
+#' would. ENMTools takes no user folds (it holds out a random share or
+#' spatial blocks of its own), and Wallace neither user folds nor a user
+#' background: it samples its own within the area. The Maxent files were written to the documented formats but
 #' could not be run with the Maxent program in the tests of preENM.
 #'
 #' @param presence Presence records: a data.frame with coordinates, an `sf`
@@ -200,6 +204,12 @@ design_summary <- function(dp, f, tool) {
 #'   shiny app for modeling species niches and distributions redesigned to
 #'   facilitate expansion via module contributions. *Ecography* 2023,
 #'   e06547. \doi{10.1111/ecog.06547}
+#'
+#'   Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
+#'   L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,
+#'   Piquet, J.C., Dinnage, R. (2021) ENMTools 1.0: an R package for
+#'   comparative ecological biogeography. *Ecography* 44, 504-511.
+#'   \doi{10.1111/ecog.05485}
 #' @seealso [to_biomod2()], [read_maxent()], [sample_background()],
 #'   [spatial_folds()], [evaluate_models()]
 #' @name sdm_software
@@ -626,6 +636,53 @@ to_wallace <- function(presence, dir, species, m = NULL, env = NULL,
             class = "sdm_input")
 }
 
+#' @rdname sdm_software
+#' @details `to_enmtools()` returns `species`, a list of class
+#'   `enmtools.species` (`presence.points` and `background.points` as
+#'   [terra::SpatVector]s in the CRS of `env`, `range`, `species.name`,
+#'   `models`), checked with `ENMTools::check.species()` when ENMTools is
+#'   installed. With `m`, `range` is M rasterized on the grid of `env`
+#'   (1 inside, `NA` outside, cropped to M), which ENMTools uses to draw
+#'   background (`bg.source = "range"`) and in its range-based tests. Fit
+#'   with `bg.source = "points"` to use preENM's background.
+#' @export
+to_enmtools <- function(presence, env, species, background = NULL,
+                        m = NULL, bg_set = 1, coords = NULL,
+                        points_crs = "EPSG:4326") {
+  env <- as_grid(env)
+  if (missing(species) || !nzchar(species)) {
+    stop("Give the name of the species in `species`.", call. = FALSE)
+  }
+  dp <- design(presence, env, background, NULL, NULL, bg_set, coords,
+               points_crs)
+  p <- dp$points
+  pts <- function(i) {
+    if (!length(i)) return(NA)
+    terra::vect(as.matrix(p[i, c("x", "y")]), crs = terra::crs(env))
+  }
+  rng <- NA
+  if (!is.null(m)) {
+    poly <- if (inherits(m, "m_area")) terra::vect(sf::st_sfc(m$m)) else
+      terra::vect(m)
+    poly <- terra::project(poly, env)
+    r0 <- terra::crop(env[[1]], poly, snap = "out")
+    rng <- terra::rasterize(poly, r0, field = 1)
+    names(rng) <- "range"
+  }
+  sp <- list(range = rng,
+             presence.points = pts(which(p$resp %in% 1)),
+             background.points = pts(which(is.na(p$resp))),
+             models = NA, species.name = species)
+  class(sp) <- c("list", "enmtools.species")
+  if (requireNamespace("ENMTools", quietly = TRUE)) {
+    sp <- ENMTools::check.species(sp, env = env)
+  }
+  p$fold <- NA_integer_
+  structure(list(tool = "enmtools", species = sp, points = p,
+                 summary = design_summary(dp, NULL, "ENMTools")),
+            class = "sdm_input")
+}
+
 #' @export
 print.sdm_input <- function(x, ...) {
   s <- x$summary
@@ -645,6 +702,9 @@ print.sdm_input <- function(x, ...) {
   if (s$folds) {
     say(paste0(s$folds, " folds from preENM, for presences and background ",
                "alike."))
+  } else if (x$tool == "enmtools") {
+    say(paste0("ENMTools takes no user folds: it holds out a random share ",
+               "(test.prop) or spatial blocks (test.prop = \"block\")."))
   } else if (x$tool != "wallace") {
     say("No folds given: the program will make its own partition.")
   }
@@ -682,6 +742,10 @@ print.sdm_input <- function(x, ...) {
                 "        list(glm = tidysdm::sdm_spec_glm()))",
                 "ws <- workflowsets::workflow_map(ws, \"fit_resamples\",",
                 "        resamples = x$folds, metrics = tidysdm::sdm_metric_set())"),
+    enmtools = c("m <- ENMTools::enmtools.glm(x$species, env,",
+                 "       bg.source = \"points\", test.prop = 0.2)",
+                 "b <- ENMTools::env.breadth(m, env)",
+                 "# x$species also feeds identity.test() and background.test()"),
     wallace = c(paste0("Files in ", x$dir, ": upload the CSV in Occ Data, ",
                        "envs/ in Env Data, m.shp (or m.csv) in Process ",
                        "Envs.")))

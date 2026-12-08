@@ -1,3 +1,17 @@
+# preENM 2.84.0
+
+* New `to_enmtools()`: preENM's presences and background as an
+  `enmtools.species` of ENMTools (Warren et al. 2021), with the accessible
+  area rasterized as its range, for ENMTools' models, niche breadth and
+  identity, background and range-breaking tests (new section of the
+  article "preENM with other modelling software"; ENMTools in Suggests).
+  ENMTools takes no user folds, and the printout says so.
+* The website: the Articles menu now shows the section numbers of each
+  article (e.g. "Predictors and their selection (4-5)"), so that a section
+  can be found by its number; the home page and the package help no
+  longer open with the workflow of Kass et al. (2025), which remains cited
+  in section 30.1, and name the programs preENM hands its design to.
+
 # preENM 2.83.0
 
 * preENM's data design can now go to the other widely used modelling

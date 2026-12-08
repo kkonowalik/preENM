@@ -198,7 +198,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   s.addText([
     { text: "Your modelling software", options: { bold: true, fontSize: 18, breakLine: true } },
     { text: " ", options: { fontSize: 8, breakLine: true } },
-    { text: "biomod2, Maxent, ENMeval, sdm, flexsdm, tidysdm or your own code", options: { fontSize: 14, color: C.accent5 } },
+    { text: "biomod2, Maxent, ENMeval, sdm, flexsdm, tidysdm, ENMTools or your own code", options: { fontSize: 14, color: C.accent5 } },
   ], { x: 5.15, y: 2.55, w: 3.03, h: 3.2, color: C.background1, align: "center", valign: "middle", margin: 0, isTextBox: true });
   s.addShape(pres.shapes.LINE, { x: 4.3, y: 4.15, w: 0.6, h: 0, line: { color: C.accent4, width: 2.5, endArrowType: "triangle" } });
   s.addShape(pres.shapes.LINE, { x: 8.43, y: 4.15, w: 0.6, h: 0, line: { color: C.accent4, width: 2.5, endArrowType: "triangle" } });
@@ -320,6 +320,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ["sdm", "to_sdm()", "sdmData() arguments; one set per fold, held-out fold as test data", "predict(), getVarImp()"],
     ["flexsdm", "to_flexsdm()", "pr_ab tables with .part, background apart", "sdm_predict()"],
     ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()"],
+    ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability"],
     ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps"],
   ].map((r) => [
     { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },

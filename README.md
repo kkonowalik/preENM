@@ -8,12 +8,9 @@
 sensitivity analysis and evaluation throughout ecological niche and species
 distribution modelling (ENM/SDM). It covers every step before and after
 fitting, but never fits a model itself: it takes records, rasters and
-predictions from any software (biomod2, ENMeval, Maxent, tidymodels or your
-own code), so the same checks apply whatever algorithm you use. In the
-workflow of Kass et al. (2025, *Ecography* e07346), who catalogue the R
-software for species distribution modelling in sdmverse and show how
-packages can be combined, preENM covers the steps around fitting and is
-used together with the package that fits the models.
+predictions from any software (biomod2, Maxent, ENMeval, sdm, flexsdm,
+tidysdm, ENMTools or your own code), so the same checks apply whatever
+algorithm you use.
 
 - **Before fitting:** clean and match the records, delimit the calibration
   area, compute and compare predictors (climate, terrain, soil), correct
@@ -21,7 +18,7 @@ used together with the package that fits the models.
   grain, extrapolation.
 - **After fitting:** evaluate, validate and select models, combine them,
   set thresholds and range metrics, separate the sources of uncertainty in
-  projections, compare niches and report (ODMAP).
+  projections, compare niches and report (ODMAP, RMMS).
 - **How sensitive is the result?** Most steps can be repeated under
   alternative choices, such as several calibration areas, thinning
   distances, background strategies, grains or threshold rules, to show
@@ -124,7 +121,7 @@ own.
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | `odmap_table()`, `rmm_table()` |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | `odmap_table()` and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
-| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_wallace()` |
+| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_enmtools()`, `to_wallace()` |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.

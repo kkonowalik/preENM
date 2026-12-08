@@ -96,6 +96,17 @@ to_wallace(
   points_crs = "EPSG:4326",
   overwrite = FALSE
 )
+
+to_enmtools(
+  presence,
+  env,
+  species,
+  background = NULL,
+  m = NULL,
+  bg_set = 1,
+  coords = NULL,
+  points_crs = "EPSG:4326"
+)
 ```
 
 ## Arguments
@@ -212,6 +223,10 @@ to call it.
   first) for tidysdm (Leonardi et al. 2024), with the folds as an
   `rsample` resampling object when rsample is installed.
 
+- `to_enmtools()`: an `enmtools.species` object of ENMTools (Warren et
+  al. 2021), with the presences, the background and, from M, the range
+  raster, for its models, niche breadth and overlap tests.
+
 - `to_wallace()` writes what the Wallace application (Kass et al. 2023)
   can upload: the records as a CSV, the accessible area as a polygon,
   the predictors as GeoTIFF files.
@@ -233,12 +248,14 @@ function once per set to repeat the models.
 
 **Status and limits.** Utilities; preENM fits nothing and needs none of
 these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
-flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0 and
-Wallace 2.2. Coordinates are given in the CRS of `env`. Points without
-values in all layers of `env` are dropped, as the programs would.
-Wallace cannot take user folds or a user background: it samples its own
-within the area. The Maxent files were written to the documented formats
-but could not be run with the Maxent program in the tests of preENM.
+flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
+1.1 and Wallace 2.2. Coordinates are given in the CRS of `env`. Points
+without values in all layers of `env` are dropped, as the programs
+would. ENMTools takes no user folds (it holds out a random share or
+spatial blocks of its own), and Wallace neither user folds nor a user
+background: it samples its own within the area. The Maxent files were
+written to the documented formats but could not be run with the Maxent
+program in the tests of preENM.
 
 `to_maxent()` writes `samples.csv` (species, x, y and the predictor
 values of the presences; Maxent's "samples with data" format) and
@@ -299,6 +316,16 @@ in Wallace's "Occ Data" (user CSV), "Env Data" (user-specified
 variables) and "Process Envs" (user polygon) steps. Records must be in
 longitude/latitude.
 
+`to_enmtools()` returns `species`, a list of class `enmtools.species`
+(`presence.points` and `background.points` as
+[terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)s
+in the CRS of `env`, `range`, `species.name`, `models`), checked with
+[`ENMTools::check.species()`](https://rdrr.io/pkg/ENMTools/man/check.species.html)
+when ENMTools is installed. With `m`, `range` is M rasterized on the
+grid of `env` (1 inside, `NA` outside, cropped to M), which ENMTools
+uses to draw background (`bg.source = "range"`) and in its range-based
+tests. Fit with `bg.source = "points"` to use preENM's background.
+
 ## References
 
 Phillips, S.J., Anderson, R.P., Schapire, R.E. (2006) Maximum entropy
@@ -340,6 +367,12 @@ M.E., Merow, C., Blair, M.E., Anderson, R.P. (2023) wallace 2: a shiny
 app for modeling species niches and distributions redesigned to
 facilitate expansion via module contributions. *Ecography* 2023, e06547.
 [doi:10.1111/ecog.06547](https://doi.org/10.1111/ecog.06547)
+
+Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
+L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,
+Piquet, J.C., Dinnage, R. (2021) ENMTools 1.0: an R package for
+comparative ecological biogeography. *Ecography* 44, 504-511.
+[doi:10.1111/ecog.05485](https://doi.org/10.1111/ecog.05485)
 
 ## See also
 
@@ -390,7 +423,7 @@ mx
 #> - 3 folds from preENM, for presences and background alike.
 #> 
 #> Use:
-#>   Files in /tmp/RtmplSg0Hd/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+#>   Files in /tmp/RtmpeFvmV0/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
 # \donttest{
 if (requireNamespace("ENMeval", quietly = TRUE) &&
     requireNamespace("maxnet", quietly = TRUE)) {
@@ -412,6 +445,6 @@ if (requireNamespace("ENMeval", quietly = TRUE) &&
   |                                                                            
   |======================================================================| 100%
 #> Making model prediction rasters...
-#> ENMevaluate completed in 0 minutes 1 seconds.
+#> ENMevaluate completed in 0 minutes 1.2 seconds.
 # }
 ```

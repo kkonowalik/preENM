@@ -5,8 +5,8 @@ and judges them after, whatever program fits them. biomod2 has its own
 article ([preENM with
 biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md)). This
 one shows the same hand-over for the other widely used programs: the
-Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm
-and Wallace.
+Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm,
+ENMTools and Wallace.
 
 Each `to_*()` function takes the records, background points, predictors
 and folds chosen with preENM and returns them in the form the program
@@ -23,6 +23,7 @@ The predictions come back into preENM as rasters or values
 | sdm | [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | [`sdmData()`](https://rdrr.io/pkg/sdm/man/sdmData.html) arguments, and one set per fold with the held-out fold as test data | [`predict()`](https://rspatial.github.io/terra/reference/predict.html), [`getVarImp()`](https://rdrr.io/pkg/sdm/man/varImportance.html) |
 | flexsdm | [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `pr_ab` tables with `.part`, background apart | `sdm_predict()` |
 | tidysdm | [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | an `sf` table with `class`, the folds as an `rset` | `predict_raster()` |
+| ENMTools | [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | an `enmtools.species` with presences, background and M as the range | `m$suitability` |
 | Wallace | [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | the records as CSV, M as a polygon, the layers as GeoTIFF | the maps Wallace writes |
 
 The design is prepared once, as in the rest of the manual:
@@ -254,6 +255,41 @@ of its own, so write
 [`preENM::sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
 when tidysdm is attached after preENM.
 
+## ENMTools
+
+ENMTools (Warren et al. 2021, *Ecography* 44, 504-511) fits models and
+compares niches: niche breadth in environmental space, and the identity,
+background and range-breaking tests between species or groups. It works
+on `enmtools.species` objects, which
+[`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+builds:
+
+``` r
+
+et <- to_enmtools(pres, env, species = "Genus species",
+                  background = bg, m = m)
+m1 <- ENMTools::enmtools.glm(et$species, env, bg.source = "points",
+                             test.prop = 0.2)
+ENMTools::env.breadth(m1, env)
+# two groups, each prepared with preENM
+other <- to_enmtools(pres_b, env, species = "group B", background = bg_b)
+ENMTools::identity.test(et$species, other$species, env, type = "glm",
+                        nreps = 99)
+```
+
+`et$species` holds the presences and the background as terra points and,
+with `m`, the range: M rasterized on the grid of `env`, which ENMTools
+uses to draw background (`bg.source = "range"`) and in its range-based
+tests. Use `bg.source = "points"` to fit with preENM’s background.
+ENMTools takes no user folds: it holds out a random share (`test.prop`)
+or spatial blocks (`test.prop = "block"`). Its suitability maps
+(`m1$suitability`) go back into preENM like any other prediction. Niche
+overlap between groups can also be compared in preENM with
+[`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md)
+([section
+29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups)),
+with the background and grid chosen there.
+
 ## Wallace
 
 Wallace (Kass et al. 2023, *Ecography* 2023, e06547) is an application
@@ -310,10 +346,10 @@ as a long table.
 ## Notes
 
 - The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
-  1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0 and Wallace 2.2. The converters
-  for ENMeval, flexsdm, sdm and tidysdm were run with those programs in
-  preENM’s tests. The Maxent files follow the program’s documented
-  formats but were not run with the program itself.
+  1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1 and Wallace 2.2.
+  The converters for ENMeval, flexsdm, sdm, tidysdm and ENMTools were
+  run with those programs in preENM’s tests. The Maxent files follow the
+  program’s documented formats but were not run with the program itself.
 - Each program has its own way of making folds and background. With
   preENM’s, they can be audited before modelling
   ([`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),

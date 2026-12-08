@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.83.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.84.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,18 +38,17 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
-    <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
-    <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
-    <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
+<li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
+    <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area (1-3)</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection (4-5)</a></li>
+    <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias (6-10)</a></li>
+    <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design (11-16)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>After modelling</h6></li>
-    <li><a class="dropdown-item" href="../articles/evaluation.html">Evaluating and selecting models</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation</a></li>
-    <li><a class="dropdown-item" href="../articles/maps-and-uncertainty.html">Maps, ranges and uncertainty</a></li>
-    <li><a class="dropdown-item" href="../articles/niches-and-reporting.html">Niche comparison and reporting</a></li>
+    <li><a class="dropdown-item" href="../articles/evaluation.html">Evaluating and selecting models (17-18)</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation (19-20)</a></li>
+    <li><a class="dropdown-item" href="../articles/maps-and-uncertainty.html">Maps, ranges and uncertainty (21-28)</a></li>
+    <li><a class="dropdown-item" href="../articles/niches-and-reporting.html">Niche comparison and reporting (29-30)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Across the workflow</h6></li>
     <li><a class="dropdown-item" href="../articles/sensitivity.html">How much does the result depend on your choices?</a></li>
@@ -57,7 +56,6 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
-    <li><a class="dropdown-item" href="../articles/overview.html">Function overview</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -107,8 +105,8 @@
 fitted and judges them after, whatever program fits them. biomod2 has
 its own article (<a href="biomod2.html">preENM with biomod2</a>). This
 one shows the same hand-over for the other widely used programs: the
-Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm
-and Wallace.</p>
+Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm,
+ENMTools and Wallace.</p>
 <p>Each <code>to_*()</code> function takes the records, background
 points, predictors and folds chosen with preENM and returns them in the
 form the program expects, so that the models use exactly the points and
@@ -183,6 +181,13 @@ apart</td>
 <td><code>predict_raster()</code></td>
 </tr>
 <tr class="odd">
+<td>ENMTools</td>
+<td><code><a href="../reference/sdm_software.html">to_enmtools()</a></code></td>
+<td>an <code>enmtools.species</code> with presences, background and M as
+the range</td>
+<td><code>m$suitability</code></td>
+</tr>
+<tr class="even">
 <td>Wallace</td>
 <td><code><a href="../reference/sdm_software.html">to_wallace()</a></code></td>
 <td>the records as CSV, M as a polygon, the layers as GeoTIFF</td>
@@ -395,12 +400,43 @@ tidysdm has a <code><a href="../reference/sample_background.html">sample_backgro
 preENM.</p>
 </div>
 <div class="section level2">
+<h2 id="enmtools">ENMTools<a class="anchor" aria-label="anchor" href="#enmtools"></a>
+</h2>
+<p>ENMTools (Warren et al. 2021, <em>Ecography</em> 44, 504-511) fits
+models and compares niches: niche breadth in environmental space, and
+the identity, background and range-breaking tests between species or
+groups. It works on <code>enmtools.species</code> objects, which
+<code><a href="../reference/sdm_software.html">to_enmtools()</a></code> builds:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">et</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_enmtools</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">env</span>, species <span class="op">=</span> <span class="st">"Genus species"</span>,</span>
+<span>                  background <span class="op">=</span> <span class="va">bg</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
+<span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu">ENMTools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ENMTools/man/enmtools.glm.html" class="external-link">enmtools.glm</a></span><span class="op">(</span><span class="va">et</span><span class="op">$</span><span class="va">species</span>, <span class="va">env</span>, bg.source <span class="op">=</span> <span class="st">"points"</span>,</span>
+<span>                             test.prop <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="fu">ENMTools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ENMTools/man/env.breadth.html" class="external-link">env.breadth</a></span><span class="op">(</span><span class="va">m1</span>, <span class="va">env</span><span class="op">)</span></span>
+<span><span class="co"># two groups, each prepared with preENM</span></span>
+<span><span class="va">other</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_enmtools</a></span><span class="op">(</span><span class="va">pres_b</span>, <span class="va">env</span>, species <span class="op">=</span> <span class="st">"group B"</span>, background <span class="op">=</span> <span class="va">bg_b</span><span class="op">)</span></span>
+<span><span class="fu">ENMTools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ENMTools/man/identity.test.html" class="external-link">identity.test</a></span><span class="op">(</span><span class="va">et</span><span class="op">$</span><span class="va">species</span>, <span class="va">other</span><span class="op">$</span><span class="va">species</span>, <span class="va">env</span>, type <span class="op">=</span> <span class="st">"glm"</span>,</span>
+<span>                        nreps <span class="op">=</span> <span class="fl">99</span><span class="op">)</span></span></code></pre></div>
+<p><code>et$species</code> holds the presences and the background as
+terra points and, with <code>m</code>, the range: M rasterized on the
+grid of <code>env</code>, which ENMTools uses to draw background
+(<code>bg.source = "range"</code>) and in its range-based tests. Use
+<code>bg.source = "points"</code> to fit with preENM’s background.
+ENMTools takes no user folds: it holds out a random share
+(<code>test.prop</code>) or spatial blocks
+(<code>test.prop = "block"</code>). Its suitability maps
+(<code>m1$suitability</code>) go back into preENM like any other
+prediction. Niche overlap between groups can also be compared in preENM
+with <code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> (<a href="niches-and-reporting.html#how-different-are-the-niches-of-two-groups">section
+29</a>), with the background and grid chosen there.</p>
+</div>
+<div class="section level2">
 <h2 id="wallace">Wallace<a class="anchor" aria-label="anchor" href="#wallace"></a>
 </h2>
 <p>Wallace (Kass et al. 2023, <em>Ecography</em> 2023, e06547) is an
 application run in the browser. It takes uploaded files, so
 <code><a href="../reference/sdm_software.html">to_wallace()</a></code> writes them:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sdm_software.html">to_wallace</a></span><span class="op">(</span><span class="va">pres</span>, dir <span class="op">=</span> <span class="st">"wallace_upload"</span>, species <span class="op">=</span> <span class="st">"Genus species"</span>,</span>
 <span>           m <span class="op">=</span> <span class="va">m</span>, env <span class="op">=</span> <span class="va">env</span><span class="op">)</span></span></code></pre></div>
 <ul>
@@ -429,7 +465,7 @@ preENM like any other.</p>
 </h2>
 <p>Whatever the program, its predictions are rasters (or values at
 points), and the rest of the manual applies to them:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">e</span><span class="op">@</span><span class="va">predictions</span>, <span class="va">p</span>, <span class="va">pr</span><span class="op">$</span><span class="va">glm</span>, <span class="va">mr</span><span class="op">$</span><span class="va">predictions</span><span class="op">)</span>   <span class="co"># any mix of programs</span></span>
 <span><span class="va">ev</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">pred</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span><span class="op">)</span></span>
 <span><span class="va">sel</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_models.html">select_models</a></span><span class="op">(</span><span class="va">ev</span>, rule <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
@@ -449,10 +485,11 @@ as a long table.</p>
 </h2>
 <ul>
 <li>The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
-1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0 and Wallace 2.2. The converters
-for ENMeval, flexsdm, sdm and tidysdm were run with those programs in
-preENM’s tests. The Maxent files follow the program’s documented formats
-but were not run with the program itself.</li>
+1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1 and Wallace 2.2.
+The converters for ENMeval, flexsdm, sdm, tidysdm and ENMTools were run
+with those programs in preENM’s tests. The Maxent files follow the
+program’s documented formats but were not run with the program
+itself.</li>
 <li>Each program has its own way of making folds and background. With
 preENM’s, they can be audited before modelling
 (<code><a href="../reference/fold_report.html">fold_report()</a></code>, <code><a href="../reference/plot_folds.html">plot_folds()</a></code>, <a href="validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias">section

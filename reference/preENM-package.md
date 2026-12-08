@@ -2,12 +2,12 @@
 
 preENM covers the steps around fitting an ecological niche or species
 distribution model, and never fits one: it takes records, rasters and
-predictions from any software. In the workflow of Kass et al. (2025),
-who catalogue the R packages for species distribution modelling in
-sdmverse and show how they can be combined, it is used together with the
-package that fits the models. To judge a study against the standards for
-biodiversity assessments of Araujo et al. (2019), see the manual
-(section 30).
+predictions from any software, and hands its data design to the package
+that fits the models
+([`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md),
+[sdm_software](https://kkonowalik.github.io/preENM/reference/sdm_software.md)).
+To judge a study against the standards for biodiversity assessments of
+Araujo et al. (2019), see the manual (section 30).
 
 ## Details
 
@@ -452,10 +452,11 @@ Model evaluation and selection:
   [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
   [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
   [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
   [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md):
   the same data design for the Maxent program, ENMeval, predicts and
-  dismo, sdm, flexsdm, tidysdm and Wallace (article "preENM with other
-  modelling software").
+  dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace (article "preENM
+  with other modelling software").
 
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md):
   example data.
@@ -465,13 +466,6 @@ Please cite Konowalik & Nosol (2021)
 when using this package (see `citation("preENM")`).
 
 ## References
-
-Kass, J.M., Smith, A.B., Warren, D.L., Vignali, S., Schmitt, S.,
-Aiello-Lammens, M.E., Arle, E., Marcia Barbosa, A., Broennimann, O.,
-Cobos, M.E., Gueguen, M., Guisan, A., et al. (2025) Achieving higher
-standards in species distribution modeling by leveraging the diversity
-of available software. *Ecography* 2025, e07346.
-[doi:10.1111/ecog.07346](https://doi.org/10.1111/ecog.07346)
 
 Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M., Dormann,
 C.F., Early, R., Garcia, R.A., Guisan, A., Maiorano, L., Naimi, B.,

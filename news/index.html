@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.83.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.84.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,18 +18,17 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/preENM.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
-    <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection</a></li>
-    <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
-    <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
+    <li><a class="dropdown-item" href="../articles/records-and-m.html">Records and the accessible area (1-3)</a></li>
+    <li><a class="dropdown-item" href="../articles/predictors.html">Predictors and their selection (4-5)</a></li>
+    <li><a class="dropdown-item" href="../articles/sampling-bias.html">Imprecise records and sampling bias (6-10)</a></li>
+    <li><a class="dropdown-item" href="../articles/design-checks.html">Checking the design (11-16)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>After modelling</h6></li>
-    <li><a class="dropdown-item" href="../articles/evaluation.html">Evaluating and selecting models</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation</a></li>
-    <li><a class="dropdown-item" href="../articles/maps-and-uncertainty.html">Maps, ranges and uncertainty</a></li>
-    <li><a class="dropdown-item" href="../articles/niches-and-reporting.html">Niche comparison and reporting</a></li>
+    <li><a class="dropdown-item" href="../articles/evaluation.html">Evaluating and selecting models (17-18)</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation (19-20)</a></li>
+    <li><a class="dropdown-item" href="../articles/maps-and-uncertainty.html">Maps, ranges and uncertainty (21-28)</a></li>
+    <li><a class="dropdown-item" href="../articles/niches-and-reporting.html">Niche comparison and reporting (29-30)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Across the workflow</h6></li>
     <li><a class="dropdown-item" href="../articles/sensitivity.html">How much does the result depend on your choices?</a></li>
@@ -37,7 +36,6 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
-    <li><a class="dropdown-item" href="../articles/overview.html">Function overview</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
@@ -65,6 +63,11 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.84.0" id="preenm-2840">preENM 2.84.0<a class="anchor" aria-label="anchor" href="#preenm-2840"></a></h2>
+<ul><li>New <code><a href="../reference/sdm_software.html">to_enmtools()</a></code>: preENM’s presences and background as an <code>enmtools.species</code> of ENMTools (Warren et al. 2021), with the accessible area rasterized as its range, for ENMTools’ models, niche breadth and identity, background and range-breaking tests (new section of the article “preENM with other modelling software”; ENMTools in Suggests). ENMTools takes no user folds, and the printout says so.</li>
+<li>The website: the Articles menu now shows the section numbers of each article (e.g. “Predictors and their selection (4-5)”), so that a section can be found by its number; the home page and the package help no longer open with the workflow of Kass et al. (2025), which remains cited in section 30.1, and name the programs preENM hands its design to.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.83.0" id="preenm-2830">preENM 2.83.0<a class="anchor" aria-label="anchor" href="#preenm-2830"></a></h2>
 <ul><li>preENM’s data design can now go to the other widely used modelling programs, as it already went to biomod2 (new manual article “preENM with other modelling software”). Each converter takes the records, background points, predictors and folds prepared with preENM and returns them in the program’s own format, so that the models use exactly the points and folds preENM prepared and audited; the folds can be given as a function of the points table and cover the background too:

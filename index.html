@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.83.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.84.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,18 +41,17 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
-    <li><a class="dropdown-item" href="articles/records-and-m.html">Records and the accessible area</a></li>
-    <li><a class="dropdown-item" href="articles/predictors.html">Predictors and their selection</a></li>
-    <li><a class="dropdown-item" href="articles/sampling-bias.html">Imprecise records and sampling bias</a></li>
-    <li><a class="dropdown-item" href="articles/design-checks.html">Checking the design</a></li>
+<li><h6 class="dropdown-header" data-toc-skip>Before modelling</h6></li>
+    <li><a class="dropdown-item" href="articles/records-and-m.html">Records and the accessible area (1-3)</a></li>
+    <li><a class="dropdown-item" href="articles/predictors.html">Predictors and their selection (4-5)</a></li>
+    <li><a class="dropdown-item" href="articles/sampling-bias.html">Imprecise records and sampling bias (6-10)</a></li>
+    <li><a class="dropdown-item" href="articles/design-checks.html">Checking the design (11-16)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>After modelling</h6></li>
-    <li><a class="dropdown-item" href="articles/evaluation.html">Evaluating and selecting models</a></li>
-    <li><a class="dropdown-item" href="articles/validation.html">Validation</a></li>
-    <li><a class="dropdown-item" href="articles/maps-and-uncertainty.html">Maps, ranges and uncertainty</a></li>
-    <li><a class="dropdown-item" href="articles/niches-and-reporting.html">Niche comparison and reporting</a></li>
+    <li><a class="dropdown-item" href="articles/evaluation.html">Evaluating and selecting models (17-18)</a></li>
+    <li><a class="dropdown-item" href="articles/validation.html">Validation (19-20)</a></li>
+    <li><a class="dropdown-item" href="articles/maps-and-uncertainty.html">Maps, ranges and uncertainty (21-28)</a></li>
+    <li><a class="dropdown-item" href="articles/niches-and-reporting.html">Niche comparison and reporting (29-30)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Across the workflow</h6></li>
     <li><a class="dropdown-item" href="articles/sensitivity.html">How much does the result depend on your choices?</a></li>
@@ -60,7 +59,6 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="articles/other-software.html">preENM with other modelling software</a></li>
-    <li><a class="dropdown-item" href="articles/overview.html">Function overview</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -99,12 +97,12 @@
 </div>
 <!-- badges: start -->
 
-<p><strong><code>preENM</code></strong> is a toolkit for data preparation, quality assessment, sensitivity analysis and evaluation throughout ecological niche and species distribution modelling (ENM/SDM). It covers every step before and after fitting, but never fits a model itself: it takes records, rasters and predictions from any software (biomod2, ENMeval, Maxent, tidymodels or your own code), so the same checks apply whatever algorithm you use. In the workflow of Kass et al. (2025, <em>Ecography</em> e07346), who catalogue the R software for species distribution modelling in sdmverse and show how packages can be combined, preENM covers the steps around fitting and is used together with the package that fits the models.</p>
+<p><strong><code>preENM</code></strong> is a toolkit for data preparation, quality assessment, sensitivity analysis and evaluation throughout ecological niche and species distribution modelling (ENM/SDM). It covers every step before and after fitting, but never fits a model itself: it takes records, rasters and predictions from any software (biomod2, Maxent, ENMeval, sdm, flexsdm, tidysdm, ENMTools or your own code), so the same checks apply whatever algorithm you use.</p>
 <ul>
 <li>
 <strong>Before fitting:</strong> clean and match the records, delimit the calibration area, compute and compare predictors (climate, terrain, soil), correct sampling bias, and check the design: niche truncation, collinearity, grain, extrapolation.</li>
 <li>
-<strong>After fitting:</strong> evaluate, validate and select models, combine them, set thresholds and range metrics, separate the sources of uncertainty in projections, compare niches and report (ODMAP).</li>
+<strong>After fitting:</strong> evaluate, validate and select models, combine them, set thresholds and range metrics, separate the sources of uncertainty in projections, compare niches and report (ODMAP, RMMS).</li>
 <li>
 <strong>How sensitive is the result?</strong> Most steps can be repeated under alternative choices, such as several calibration areas, thinning distances, background strategies, grains or threshold rules, to show how much the conclusions depend on them.</li>
 </ul>
@@ -613,9 +611,9 @@
 <td>With other programs</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/other-software.html">article</a></td>
 <td>
-<strong>The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm and Wallace</strong>: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back</td>
+<strong>The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace</strong>: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back</td>
 <td>
-<code><a href="reference/sdm_software.html">to_maxent()</a></code>, <code><a href="reference/read_maxent.html">read_maxent()</a></code>, <code><a href="reference/sdm_software.html">to_enmeval()</a></code>, <code><a href="reference/sdm_software.html">to_predicts()</a></code>, <code><a href="reference/sdm_software.html">to_sdm()</a></code>, <code><a href="reference/sdm_software.html">to_flexsdm()</a></code>, <code><a href="reference/sdm_software.html">to_tidysdm()</a></code>, <code><a href="reference/sdm_software.html">to_wallace()</a></code>
+<code><a href="reference/sdm_software.html">to_maxent()</a></code>, <code><a href="reference/read_maxent.html">read_maxent()</a></code>, <code><a href="reference/sdm_software.html">to_enmeval()</a></code>, <code><a href="reference/sdm_software.html">to_predicts()</a></code>, <code><a href="reference/sdm_software.html">to_sdm()</a></code>, <code><a href="reference/sdm_software.html">to_flexsdm()</a></code>, <code><a href="reference/sdm_software.html">to_tidysdm()</a></code>, <code><a href="reference/sdm_software.html">to_enmtools()</a></code>, <code><a href="reference/sdm_software.html">to_wallace()</a></code>
 </td>
 </tr>
 </tbody>

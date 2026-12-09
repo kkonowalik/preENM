@@ -27,9 +27,7 @@ the result is written to `validation/results/<name>.md`.
 
 Every function that draws random numbers takes a `seed` (default `1` or
 `NULL` as documented) and restores the caller's random state afterwards
-(`with_seed()`), so results do not depend on what ran before. The audit
-in review 1 added seeds to `prediction_overlap()`, `response_check()`,
-`select_variables()` and `range_metrics()`.
+(`with_seed()`), so results do not depend on what ran before. 
 
 ## Provenance of downloaded data (R65)
 

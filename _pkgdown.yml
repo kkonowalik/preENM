@@ -356,6 +356,9 @@ reference:
   - 'plot_climate_velocity_sensitivity'
   - 'plot_climate_velocity'
   - 'write_climate_velocity'
+  - 'suitability_trend'
+  - 'plot_suitability_trend'
+  - 'write_suitability_trend'
 - title: "Niche comparison and reporting"
   desc: >
     Niche overlap, ODMAP, RMMS and the assessment report

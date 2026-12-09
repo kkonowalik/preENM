@@ -158,6 +158,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 23.1 | `biotic_velocity()` | Centroid, margin, elevational and analog velocity between periods, and its maps | established | Ordonez & Williams (2013), Lenoir & Svenning (2015), as in enmSdmX (Smith et al. 2023); analog: Carroll et al. (2015), Hamann et al. (2015) | yes | yes | yes | - |
 | 23.2 | `suitability_velocity()` | Velocity of continuous suitability: at least as suitable (levels by convergence); gradient | new | preENM (levels), generalising Carroll et al. (2015); gradient: Serra-Diaz et al. (2014), Loarie et al. (2009) | yes | yes | yes | - |
 | 23.3 | `climate_velocity()` | Distance-based climate velocity, forward and backward | established | Hamann et al. (2015); Carroll et al. (2015) | yes | yes | yes | - |
+| 23.4 | `suitability_trend()` | Per-cell slope of suitability over a time series; change, r2, classes | adapted | Romera-Romera et al. (2026); change, r2 and classes preENM | yes | yes | yes | - |
 | 23.3 | `climate_velocity_sensitivity()` | Climate velocity over a range of bins | established | Hamann et al. (2015, Fig. 2) | yes | yes | yes | - |
 | 24 | `null_occurrences()` | Random points with the records' bias | new | - | yes | yes | yes | - |
 | 24 | `transfer_bias_test()` | Design bias of projections | new | - | yes | yes | yes | - |
@@ -198,7 +199,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 180 functions: 41 established, 30 adapted, 36 new, 73 utility.
+- 181 functions: 41 established, 31 adapted, 36 new, 73 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

@@ -1,0 +1,63 @@
+st_grid <- function() {
+  terra::rast(nrows = 3, ncols = 3, xmin = 0, xmax = 3, ymin = 0, ymax = 3)
+}
+
+test_that("a straight series gives its slope, change and r2 of 1", {
+  r <- st_grid()
+  times <- c(0, 10, 30, 60)                     # unevenly spaced
+  # cell values 0.2 + 0.005 * t everywhere
+  s <- terra::rast(lapply(times, function(t) terra::init(r, 0.2 + 0.005 * t)))
+  tr <- suitability_trend(s, times, per = 10)
+  v <- terra::values(tr$raster)
+  expect_equal(unique(round(v[, "slope"], 10)), 0.05)       # per 10 units
+  expect_equal(unique(round(v[, "change"], 10)), 0.3)       # 0.005 * 60
+  expect_equal(unique(round(v[, "difference"], 10)), 0.3)
+  expect_equal(unique(round(v[, "r2"], 10)), 1)
+  expect_equal(unique(v[, "class"]), 3)                     # gain
+  expect_equal(tr$summary$cells, c(0, 0, 9))
+  # the same as lm() on one cell
+  y <- 0.2 + 0.005 * times + c(0.01, -0.02, 0.015, -0.005)
+  s2 <- terra::rast(lapply(seq_along(times), function(i) terra::init(r, y[i])))
+  t2 <- suitability_trend(s2, times)
+  expect_equal(terra::values(t2$raster)[1, "slope"],
+               unname(coef(lm(y ~ times))[2]), ignore_attr = TRUE)
+  expect_equal(terra::values(t2$raster)[1, "r2"],
+               summary(lm(y ~ times))$r.squared, ignore_attr = TRUE)
+})
+
+test_that("a rise and fall has no slope; never-suitable cells are left out", {
+  r <- st_grid()
+  times <- 1:5
+  y <- c(0.2, 0.5, 0.8, 0.5, 0.2)                       # symmetric
+  s <- terra::rast(lapply(times, function(i) {
+    v <- rep(y[i], 9)
+    v[1] <- 0.1                                         # never above 0.3
+    terra::setValues(r, v)
+  }))
+  tr <- suitability_trend(s, times, threshold = 0.3)
+  v <- terra::values(tr$raster)
+  expect_equal(round(v[2, "slope"], 12), 0, ignore_attr = TRUE)
+  expect_equal(round(v[2, "r2"], 12), 0, ignore_attr = TRUE)
+  expect_equal(v[2, "class"], 2, ignore_attr = TRUE)    # little change
+  expect_true(is.na(v[1, "class"]))
+  expect_equal(sum(tr$summary$cells), 8)
+  expect_equal(tr$suitable$suitable_cells, c(0, 8, 8, 8, 0))
+  expect_output(print(tr), "changed little in 100%")
+})
+
+test_that("rescaling, plots, files and errors", {
+  r <- st_grid()
+  times <- c(0, 1, 2)
+  s <- terra::rast(lapply(times, function(t) terra::init(r, 200 + 300 * t)))
+  tr <- suppressMessages(suitability_trend(s, times))
+  expect_equal(tr$settings$divisor, 1000)
+  expect_equal(unique(round(terra::values(tr$raster)[, "change"], 10)), 0.6)
+  for (l in c("change", "slope", "difference", "r2", "class")) {
+    expect_s3_class(plot_suitability_trend(tr, l), "ggplot")
+  }
+  f <- write_suitability_trend(tr, tempfile(fileext = ".tif"))
+  expect_equal(names(terra::rast(f)), names(tr$raster))
+  expect_error(suitability_trend(s, 1:2), "a number for each")
+  expect_error(suitability_trend(s, c(2, 1, 0)), "increase")
+  expect_error(suitability_trend(s[[1]], 1), "at least two")
+})

@@ -1,3 +1,17 @@
+# preENM 2.88.0
+
+* New `suitability_trend()`, `plot_suitability_trend()` and
+  `write_suitability_trend()` (manual section 23.4): with predictions for
+  many times, the trend of each cell shows where suitability rose, fell or
+  hardly changed, as Romera-Romera et al. (2026) mapped from the Last
+  Glacial Maximum to today. Per cell: the least-squares slope on the
+  actual times, the change it implies over the period, the last minus the
+  first prediction, and how well a straight line fits (a low r2 with a
+  small slope can hide a rise and a fall); cells never above `threshold`
+  are left out, and the printout gives the shares of gain, loss and little
+  change. It streams through the rasters, so large layers are not read at
+  once.
+
 # preENM 2.87.0
 
 * Joint species distribution models (new manual article "Joint species

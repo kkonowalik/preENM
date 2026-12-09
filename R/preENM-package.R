@@ -197,6 +197,9 @@
 #' * [climate_velocity_sensitivity()],
 #'   [plot_climate_velocity_sensitivity()]: how much climate velocity
 #'   depends on the bins (Hamann et al. 2015, Fig. 2).
+#' * [suitability_trend()], [plot_suitability_trend()],
+#'   [write_suitability_trend()]: where suitability rose or fell over a
+#'   time series (the slope of each cell).
 #' * [niche_overlap()], [overlap_scenarios()], [plot_niche_overlap()],
 #'   [prediction_overlap()]: niche overlap between groups of records, its
 #'   tests and its sensitivity to methodological choices.

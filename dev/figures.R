@@ -332,3 +332,15 @@ recc <- do.call(rbind, lapply(which(visc > 0), function(k) {
 }))
 cmc <- community_matrix(recc, rc, threshold = 0.75)
 plot_community_matrix(cmc, file = out("community_matrix.png"))
+
+# 23.4 Trend of suitability over ten time slices
+rt <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 20, ymin = 0,
+                  ymax = 20)
+xt <- terra::init(rt, "x")
+yt <- terra::init(rt, "y")
+times_t <- seq(-9000, 0, by = 1000)
+st <- terra::rast(lapply(seq_along(times_t), function(i) {
+  terra::clamp(0.9 * exp(-((xt - 4 - 1.2 * i)^2 + (yt - 10)^2) / 40), 0, 1)
+}))
+tr234 <- suitability_trend(st, times_t, threshold = 0.3, per = 1000)
+plot_suitability_trend(tr234, file = out("suitability_trend.png"))

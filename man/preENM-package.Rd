@@ -207,6 +207,9 @@ climate analogue in the other period, forward and backward.
 \item \code{\link[=climate_velocity_sensitivity]{climate_velocity_sensitivity()}},
 \code{\link[=plot_climate_velocity_sensitivity]{plot_climate_velocity_sensitivity()}}: how much climate velocity
 depends on the bins (Hamann et al. 2015, Fig. 2).
+\item \code{\link[=suitability_trend]{suitability_trend()}}, \code{\link[=plot_suitability_trend]{plot_suitability_trend()}},
+\code{\link[=write_suitability_trend]{write_suitability_trend()}}: where suitability rose or fell over a
+time series (the slope of each cell).
 \item \code{\link[=niche_overlap]{niche_overlap()}}, \code{\link[=overlap_scenarios]{overlap_scenarios()}}, \code{\link[=plot_niche_overlap]{plot_niche_overlap()}},
 \code{\link[=prediction_overlap]{prediction_overlap()}}: niche overlap between groups of records, its
 tests and its sensitivity to methodological choices.

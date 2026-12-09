@@ -323,6 +323,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()"],
     ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability"],
     ["voluModel (3D)", "to_volumodel()", "maxent_df, occs and folds in three dimensions", "slices sampled with xyzSample()"],
+    ["Hmsc (joint)", "community_matrix(), to_hmsc()", "site x species matrix of complete cells; Y, XData, spatial level, folds", "hmsc_maps(): one raster per species"],
     ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps"],
   ].map((r) => [
     { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },

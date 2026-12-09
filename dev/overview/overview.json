@@ -1,6 +1,6 @@
 {
-  "version": "2.85.0",
-  "n_functions": 236,
+  "version": "2.88.0",
+  "n_functions": 246,
   "groups": [
     {
       "title": "Overview",
@@ -45,6 +45,30 @@
         {
           "name": "to_volumodel",
           "title": "Hand a preENM data design to other modelling software"
+        },
+        {
+          "name": "community_matrix",
+          "title": "Build a site-by-species matrix for joint models from occurrence records"
+        },
+        {
+          "name": "plot_community_matrix",
+          "title": "Plot the completeness of the cells and the matrix it gives"
+        },
+        {
+          "name": "write_community_matrix",
+          "title": "Write a community matrix to CSV files"
+        },
+        {
+          "name": "to_hmsc",
+          "title": "Arguments for Hmsc (joint species distribution models) from preENM"
+        },
+        {
+          "name": "hmsc_grid",
+          "title": "Prepare a grid for Hmsc predictions, and turn them into maps"
+        },
+        {
+          "name": "hmsc_maps",
+          "title": "Prepare a grid for Hmsc predictions, and turn them into maps"
         },
         {
           "name": "read_maxent",
@@ -781,6 +805,10 @@
           "title": "Validate hindcasts against dated records (e.g. fossils)"
         },
         {
+          "name": "combine_taxa",
+          "title": "Merge the predictions of taxa that records cannot tell apart"
+        },
+        {
           "name": "worst_fold",
           "title": "Which cross-validation fold does the model fail in, and what is distinctive about it?"
         },
@@ -973,6 +1001,18 @@
         {
           "name": "write_climate_velocity",
           "title": "Write climate velocity to files"
+        },
+        {
+          "name": "suitability_trend",
+          "title": "Where has suitability risen or fallen? Trends over a time series"
+        },
+        {
+          "name": "plot_suitability_trend",
+          "title": "Map the trend of suitability over a time series"
+        },
+        {
+          "name": "write_suitability_trend",
+          "title": "Write the trend of suitability to a raster file"
         }
       ]
     },
@@ -1257,8 +1297,8 @@
       "stage": "Validation",
       "section": "19.4",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation",
-      "what": "**Validation with fossil records** (hindcasts)",
-      "functions": ["`temporal_validation()`", "`download_neotoma()`", "`neotoma_records()`", "`calibrate_radiocarbon()`", "`age_slice_weights()`", "`fossil_site_bins()`", "`site_bin_slices()`"]
+      "what": "**Validation with fossil records** (hindcasts), including records such as pollen types that cover several species",
+      "functions": ["`temporal_validation()`", "`combine_taxa()`", "`download_neotoma()`", "`neotoma_records()`", "`calibrate_radiocarbon()`", "`age_slice_weights()`", "`fossil_site_bins()`", "`site_bin_slices()`"]
     },
     {
       "stage": "Validation",
@@ -1308,6 +1348,13 @@
       "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-fast-does-the-climate-move-climate-velocity",
       "what": "**Climate velocity**: maps of the distance to the nearest climate analogue, forward and backward, disappearing and novel climates, and how much it depends on the bins",
       "functions": ["`climate_velocity()`", "`plot_climate_velocity()`", "`write_climate_velocity()`", "`climate_velocity_sensitivity()`"]
+    },
+    {
+      "stage": "Maps",
+      "section": "23.4",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-has-suitability-risen-or-fallen-trends-over-a-time-series",
+      "what": "**Trend of suitability over a time series**: slope, change over the period and fit of a straight line per cell; gain, loss and little change",
+      "functions": ["`suitability_trend()`", "`plot_suitability_trend()`", "`write_suitability_trend()`"]
     },
     {
       "stage": "Projections",
@@ -1385,6 +1432,13 @@
       "url": "https://kkonowalik.github.io/preENM/articles/other-software.html",
       "what": "**The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back",
       "functions": ["`to_maxent()`", "`read_maxent()`", "`to_enmeval()`", "`to_predicts()`", "`to_sdm()`", "`to_flexsdm()`", "`to_tidysdm()`", "`to_enmtools()`", "`to_volumodel()`", "`to_wallace()`"]
+    },
+    {
+      "stage": "Joint models (Hmsc)",
+      "section": "article",
+      "url": "https://kkonowalik.github.io/preENM/articles/hmsc.html",
+      "what": "**Joint species distribution models**: a site x species matrix from opportunistic records (one or several GBIF downloads), keeping cells with a complete inventory; the arguments of Hmsc with preENM's folds; Hmsc predictions back as maps for evaluation",
+      "functions": ["`community_matrix()`", "`plot_community_matrix()`", "`write_community_matrix()`", "`to_hmsc()`", "`hmsc_grid()`", "`hmsc_maps()`"]
     }
   ],
   "sensitivity": [

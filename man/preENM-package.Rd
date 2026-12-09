@@ -144,7 +144,9 @@ background choices change the data design (no model is fitted), each
 design against random removal of the same number of records.
 \item \code{\link[=download_neotoma]{download_neotoma()}}, \code{\link[=neotoma_records]{neotoma_records()}}, \code{\link[=fossil_site_bins]{fossil_site_bins()}},
 \code{\link[=site_bin_slices]{site_bin_slices()}}, \code{\link[=age_slice_weights]{age_slice_weights()}}: dated fossil records for
-\code{\link[=temporal_validation]{temporal_validation()}}, each climate slice weighted by the dating.
+\code{\link[=temporal_validation]{temporal_validation()}}, each climate slice weighted by the dating;
+\code{\link[=combine_taxa]{combine_taxa()}} merges the predictions of species into the types
+records resolve, such as pollen types.
 }
 
 Model evaluation and selection:

@@ -1,3 +1,17 @@
+# preENM 2.86.0
+
+* Hindcasts can be validated against records that identify only a group
+  of species, such as pollen types: `temporal_validation()` takes `types`
+  (which type each species belongs to), merges the predictions of the
+  species of each type and scores every record with the merged prediction
+  of its own type, one result row per type and model. New
+  `combine_taxa()` does the merge on any table of predictions, either with
+  the largest prediction (`"max"`, the default: the least the chance of
+  "at least one" can be, whatever the species do to each other; used by
+  Romera-Romera et al. 2026, *Journal of Biogeography* 53, e70440) or
+  assuming independence (`"any"`, 1 - product of 1 - p). Manual section
+  19.4 explains both and suggests running both.
+
 # preENM 2.85.0
 
 * preENM is archived on Zenodo: <https://doi.org/10.5281/zenodo.25007923> (all

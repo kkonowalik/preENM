@@ -136,7 +136,9 @@
 #'   design against random removal of the same number of records.
 #' * [download_neotoma()], [neotoma_records()], [fossil_site_bins()],
 #'   [site_bin_slices()], [age_slice_weights()]: dated fossil records for
-#'   [temporal_validation()], each climate slice weighted by the dating.
+#'   [temporal_validation()], each climate slice weighted by the dating;
+#'   [combine_taxa()] merges the predictions of species into the types
+#'   records resolve, such as pollen types.
 #'
 #' Model evaluation and selection:
 #' * [suggest_block_size()], [spatial_folds()], [evaluate_cv()]: spatial

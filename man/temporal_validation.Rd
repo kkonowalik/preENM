@@ -24,7 +24,11 @@ temporal_validation(
   seed = NULL,
   prefix = "temporal",
   rescale = TRUE,
-  weight = NULL
+  weight = NULL,
+  types = NULL,
+  taxon = NULL,
+  record_type = NULL,
+  combine_taxa = c("max", "any")
 )
 }
 \arguments{
@@ -91,6 +95,20 @@ record-slice row, e.g. the probability of the slice from the dating of
 the record (\code{\link[=age_slice_weights]{age_slice_weights()}}); a record's score is then the
 weighted mean of its slice scores. \code{NULL} (default) weighs the slices
 of a record equally.}
+
+\item{types}{Optional mapping of taxa to the types the records resolve
+(e.g. pollen types): a named character vector (names = taxa, values =
+types) or a data.frame with columns \code{taxon} and \code{type}. See \emph{Records
+that cannot tell species apart}.}
+
+\item{taxon}{Column of \code{sites} and \code{background} naming the taxon whose
+model gave \code{pred} (with \code{types}).}
+
+\item{record_type}{Column of \code{sites} naming the type found at each record
+(with \code{types}).}
+
+\item{combine_taxa}{How the predictions of the taxa of a type are merged:
+\code{"max"} (default) or \code{"any"}; see \code{\link[=combine_taxa]{combine_taxa()}}.}
 }
 \value{
 A data.frame with one row per model: \verb{<prefix>_AUC}, per-period and
@@ -135,6 +153,21 @@ above a present-day threshold (\code{thresholds}, see \code{\link[=threshold_p10
 with the share of background predicted suitable (\code{area}) and their ratio
 (\code{lift} = sensitivity / area; 1 = no better than chance, so a model cannot
 gain sensitivity simply by predicting everything as suitable).
+
+\strong{Records that cannot tell species apart (e.g. pollen types).} Pollen
+is often identified to a type that holds several species (e.g. \emph{Quercus
+ilex}-type for \emph{Q. ilex}, \emph{Q. rotundifolia} and \emph{Q. coccifera}). A record
+of the type then says that at least one of its species was there, so the
+predictions of the species models must be merged into one prediction per
+type before they are compared with the record. Give \code{types} (which type
+each taxon belongs to), the \code{taxon} column of \code{sites} and \code{background}
+and the \code{record_type} column of \code{sites} (the type found at each record):
+the predictions of the taxa of a type are merged with \code{\link[=combine_taxa]{combine_taxa()}}
+(\code{combine_taxa = "max"} or \code{"any"}; see there), each record is scored
+with the merged prediction of its own type against the background of
+that type, and the result has one row per model and type (column
+\code{type}). This is how Romera-Romera et al. (2026) validated hindcasts of
+twelve tree species against pollen types (with the maximum).
 
 \strong{Uncertainty of fossil records.} Fossils carry their own uncertainty:
 identification (a fossil taxon may not match the modern species concept),
@@ -188,9 +221,27 @@ tv <- temporal_validation(st, bg, period = "period", prefix = "fossil",
                           n_boot = 200, margin = 0.02, seed = 1)
 tv[c("model", "fossil_AUC", "fossil_AUC_lower", "fossil_AUC_upper",
      "fossil_AUC_diff", "fossil_AUC_p_best", "fossil_AUC_worse")]
+
+# pollen types: two oak species form one type, recorded at 40 records
+types <- c("Quercus ilex" = "Quercus ilex-type",
+           "Quercus coccifera" = "Quercus ilex-type")
+bt <- expand.grid(cell = 1:300, slice = 1:3, model = "GLM",
+                  taxon = names(types))
+bt$pred <- runif(nrow(bt))
+stx <- expand.grid(record = 1:40, model = "GLM", taxon = names(types))
+stx$slice <- rep(sample(1:3, 40, replace = TRUE), 2)
+stx$pred <- rbeta(nrow(stx), 3, 2)
+stx$found <- "Quercus ilex-type"
+temporal_validation(stx, bt, types = types, taxon = "taxon",
+                    record_type = "found", prefix = "pollen")
 }
 \references{
 Nogues-Bravo, D. (2009) Predicting the past distribution of
 species climatic niches. \emph{Global Ecology and Biogeography} 18, 521-531.
 \doi{10.1111/j.1466-8238.2009.00476.x}
+
+Romera-Romera, D., Alba-Sanchez, F., Abel-Schaad, D., Svenning, J.-C.,
+Nieto-Lugilde, D. (2026) Accounting for co-occurrences improves
+projections of species dynamics from the LGM into the future.
+\emph{Journal of Biogeography} 53, e70440. \doi{10.1111/jbi.70440}
 }

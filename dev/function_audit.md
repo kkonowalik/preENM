@@ -144,7 +144,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 19.2 | `neotoma_records()` | Neotoma records | utility | - | yes | - | - | - |
 | 19.2 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
 | 19.2 | `temporal_folds()` | Temporal blocks | established | Roberts et al. (2017) | yes | yes | yes | - |
-| 19.2 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
+| 19.4 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
+| 19.4 | `combine_taxa()` | Predictions of species merged into the types records resolve (maximum or 'at least one') | adapted | Romera-Romera et al. (2026); 'any' preENM | yes | yes | yes | - |
 | 19.3 | `worst_fold()` | Worst fold, discrimination and calibration per fold, error against distance, strata | new | preENM audit; Kass et al. (2025), Brenning (2022), Cohen's d | yes | yes | yes | - |
 | 19.3 | `plot_worst_fold()` | Plots of the worst-fold audit | utility | Brenning (2022) | yes | yes | yes | - |
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
@@ -194,7 +195,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 ## Summary
 
-- 176 functions: 41 established, 28 adapted, 36 new, 71 utility.
+- 177 functions: 41 established, 29 adapted, 36 new, 71 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

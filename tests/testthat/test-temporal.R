@@ -258,3 +258,69 @@ test_that("age_slice_weights spreads an age over the slices it may fall in", {
                1:2)
   expect_error(age_slice_weights(age = 1000), "sd")
 })
+
+test_that("combine_taxa merges taxa by the maximum or 'at least one'", {
+  x <- data.frame(record = c(1, 1, 2, 2, 3),
+                  taxon = c("a", "b", "a", "b", "c"),
+                  pred = c(0.6, 0.5, 0.1, 0.2, 0.9))
+  ty <- c(a = "AB", b = "AB")
+  m <- suppressMessages(combine_taxa(x, ty))
+  expect_equal(m$pred, c(0.6, 0.2))
+  expect_equal(m$n_taxa, c(2L, 2L))
+  y <- suppressMessages(combine_taxa(x, ty, method = "any"))
+  expect_equal(y$pred, c(1 - 0.4 * 0.5, 1 - 0.9 * 0.8))
+  expect_message(combine_taxa(x, ty), "left out: c")
+  # the data.frame form of types gives the same
+  expect_equal(suppressMessages(combine_taxa(
+    x, data.frame(taxon = c("a", "b"), type = "AB"))), m)
+  expect_error(combine_taxa(transform(x, pred = pred * 100), ty),
+               "0-1 scale")
+  expect_error(combine_taxa(x, c("AB", "AB")), "named")
+})
+
+test_that("temporal_validation scores records against their own type", {
+  # one record type AB, taxa a and b; 20 records, 50 background cells,
+  # one slice. Records: a = b = 0.6. Background: a = 0.7, b = 0.
+  # max: 0.6 < 0.7, so every record is below every cell (AUC 0);
+  # any: 1 - 0.4^2 = 0.84 > 0.7 (AUC 1).
+  st <- expand.grid(record = 1:20, taxon = c("a", "b"), model = "m",
+                    slice = 1, stringsAsFactors = FALSE)
+  st$pred <- 0.6
+  st$found <- "AB"
+  bg <- expand.grid(cell = 1:50, taxon = c("a", "b"), model = "m",
+                    slice = 1, stringsAsFactors = FALSE)
+  bg$pred <- ifelse(bg$taxon == "a", 0.7, 0)
+  ty <- c(a = "AB", b = "AB")
+  mx <- temporal_validation(st, bg, types = ty, taxon = "taxon",
+                            record_type = "found", prefix = "p")
+  an <- temporal_validation(st, bg, types = ty, taxon = "taxon",
+                            record_type = "found", prefix = "p",
+                            combine_taxa = "any")
+  expect_equal(mx$type, "AB")
+  expect_equal(mx$p_AUC, 0)
+  expect_equal(an$p_AUC, 1)
+  expect_equal(attr(an, "combine_taxa"), "any")
+  # predictions on 0-1000 are rescaled per model before merging
+  st2 <- transform(st, pred = pred * 1000)
+  bg2 <- transform(bg, pred = pred * 1000)
+  an2 <- suppressMessages(temporal_validation(
+    st2, bg2, types = ty, taxon = "taxon", record_type = "found",
+    prefix = "p", combine_taxa = "any"))
+  expect_equal(an2$p_AUC, 1)
+  # two types are scored apart, each with its own records
+  st3 <- rbind(st, transform(st[st$taxon == "a", ], taxon = "c",
+                             found = "C", record = record + 100))
+  bg3 <- rbind(bg, transform(bg[bg$taxon == "a", ], taxon = "c",
+                             pred = 0.1))
+  two <- temporal_validation(st3, bg3, types = c(ty, c = "C"),
+                             taxon = "taxon", record_type = "found",
+                             prefix = "p")
+  expect_equal(two$type, c("AB", "C"))
+  expect_equal(two$p_AUC, c(0, 1))
+  expect_equal(two$p_n_records, c(20, 20))
+  expect_error(temporal_validation(st, bg, types = ty, taxon = "taxon"),
+               "record_type")
+  expect_error(temporal_validation(st, bg, types = ty, taxon = "taxon",
+                                   record_type = "found",
+                                   thresholds = c(m = 0.5)), "per type")
+})

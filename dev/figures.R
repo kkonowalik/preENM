@@ -312,3 +312,23 @@ sim131 <- simulate_enm_data(seed = 1, n_presence = 300)
 ns131 <- niche_scaling(sim131$presence, sim131$env, factors = c(1, 2, 4, 8),
                        thin_km = 10, n_rep = 20, verbose = FALSE)
 plot_niche_scaling(ns131, file = out("niche_scaling.png"))
+
+# Article "Joint species distribution models with Hmsc": completeness per
+# cell (12 species, the west rarely visited)
+set.seed(1)
+rc <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 10, ymin = 40,
+                  ymax = 50, crs = "EPSG:4326")
+xyc <- terra::xyFromCell(rc, 1:100)
+spc <- paste0("sp_", letters[1:12])
+presc <- matrix(runif(1200) < rep(seq(0.9, 0.2, length.out = 12), each = 100),
+                100, 12, dimnames = list(NULL, spc))
+visc <- rpois(100, ifelse(xyc[, 1] < 4, 2, 12))
+recc <- do.call(rbind, lapply(which(visc > 0), function(k) {
+  v <- rep(seq_len(visc[k]), each = 12)
+  seen <- rep(presc[k, ], visc[k]) & runif(length(v)) < 0.4
+  data.frame(species = rep(spc, visc[k])[seen], lon = unname(xyc[k, 1]),
+             lat = unname(xyc[k, 2]),
+             eventDate = as.character(as.Date("2020-01-01") + v[seen]))
+}))
+cmc <- community_matrix(recc, rc, threshold = 0.75)
+plot_community_matrix(cmc, file = out("community_matrix.png"))

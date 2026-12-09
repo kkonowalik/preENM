@@ -108,7 +108,10 @@ the group in the cell and \code{f1} the number of species recorded only
 once. \code{f1 / N} is the expected slope at the end of a randomised
 accumulation curve, the quantity Tessarolo et al. averaged over 100
 randomisations. Cells with fewer than \code{min_records} records have
-completeness 0 (Tessarolo et al. used 50 individuals).
+completeness 0 (Tessarolo et al. used 50 individuals). The same
+completeness, or the Chao2 estimator, picks the cells whose 0s can be
+trusted when a community matrix for joint models is built from
+records (\code{\link[=community_matrix]{community_matrix()}}; Romera-Romera & Nieto-Lugilde 2025).
 \item \strong{Age} (\code{year}): a Gaussian decay with the time since the record, 1
 for the most recent record; \code{half_life} is the age at which it falls
 to 0.5 (default: half of the period spanned by the records, so the
@@ -193,6 +196,11 @@ Tessarolo, G., Ladle, R.J., Lobo, J.M., Rangel, T.F.,
 Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
 uncertainty in distributional data hidden in species distribution
 models. \emph{Ecography} 44, 1743-1755. \doi{10.1111/ecog.05793}
+
+Romera-Romera, D., Nieto-Lugilde, D. (2025) Should we exploit
+opportunistic databases with joint species distribution models?
+Artificial and real data suggest it depends on the sampling
+completeness. \emph{Ecography} 2025, e07340. \doi{10.1111/ecog.07340}
 }
 \seealso{
 \code{\link[=ignorance_map]{ignorance_map()}}, \code{\link[=plot_ignorance]{plot_ignorance()}}

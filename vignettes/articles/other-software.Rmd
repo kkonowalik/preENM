@@ -11,7 +11,9 @@ judges them after, whatever program fits them. biomod2 has its own
 article ([preENM with biomod2](biomod2.html)). This one shows the same
 hand-over for the other widely used programs: the Maxent Java program,
 ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel
-and Wallace.
+and Wallace. Joint species distribution
+models (Hmsc) have an article of their own ([Joint species distribution
+models with Hmsc](hmsc.html)).
 
 Each `to_*()` function takes the records, background points, predictors
 and folds chosen with preENM and returns them in the form the program

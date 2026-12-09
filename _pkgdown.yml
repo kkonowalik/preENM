@@ -51,6 +51,8 @@ navbar:
         href: articles/biomod2.html
       - text: "preENM with other modelling software"
         href: articles/other-software.html
+      - text: "Joint species distribution models with Hmsc"
+        href: articles/hmsc.html
     learn:
       text: Learn
       menu:
@@ -81,6 +83,7 @@ articles:
   contents:
   - articles/biomod2
   - articles/other-software
+  - articles/hmsc
 - title: Learning materials
   navbar: ~
   contents:
@@ -93,6 +96,11 @@ reference:
   contents:
   - 'to_biomod2'
   - 'sdm_software'
+  - 'community_matrix'
+  - 'plot_community_matrix'
+  - 'write_community_matrix'
+  - 'to_hmsc'
+  - 'hmsc_grid'
   - 'read_maxent'
   - 'sensitivity_analyses'
   - 'simulate_enm_data'
@@ -296,6 +304,7 @@ reference:
   - 'suggest_block_size'
   - 'temporal_folds'
   - 'temporal_validation'
+  - 'combine_taxa'
   - 'worst_fold'
   - 'plot_worst_fold'
 - title: "Maps, ranges and uncertainty"

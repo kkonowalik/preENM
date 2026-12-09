@@ -241,6 +241,12 @@
 #'   program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools,
 #'   voluModel (in three dimensions) and Wallace (article "preENM with
 #'   other modelling software").
+#' * [community_matrix()], [plot_community_matrix()],
+#'   [write_community_matrix()], [to_hmsc()], [hmsc_grid()], [hmsc_maps()]:
+#'   joint species distribution models: a site x species matrix from
+#'   occurrence records, keeping the cells with a complete inventory, the
+#'   arguments of Hmsc, and its predictions back as maps (article "Joint
+#'   species distribution models with Hmsc").
 #' * [simulate_enm_data()]: example data.
 #'
 #' Please cite the software, archived on Zenodo (\doi{10.5281/zenodo.25007923},

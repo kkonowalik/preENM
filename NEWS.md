@@ -1,3 +1,36 @@
+# preENM 2.87.0
+
+* Joint species distribution models (new manual article "Joint species
+  distribution models with Hmsc", written for readers new to Hmsc):
+  * New `community_matrix()`, `plot_community_matrix()` and
+    `write_community_matrix()`: the site x species matrix that joint models
+    need, built from occurrence records by keeping the cells whose
+    inventory is complete enough for a missing species to count as absent
+    (Romera-Romera & Nieto-Lugilde 2025, *Ecography* 2025, e07340). It
+    reads and merges several sources at once (data frames, CSV files, GBIF
+    downloads), counting a record found in more than one source once;
+    completeness is the bias-corrected Chao2 of bdvis or one minus the
+    final slope of the accumulation curve, from the modelled species or a
+    wider reference group. The printout grades the threshold against the
+    50% (niches, distributions) and 75% (residual associations) of
+    Romera-Romera & Nieto-Lugilde (2025), flags species with few presences,
+    and warns about cells kept for rare species and sites where all species
+    are assumed absent; `sensitivity` and the threshold plot show the
+    matrix at other thresholds.
+  * New `to_hmsc()`: the arguments of `Hmsc::Hmsc()` (Y, predictor values
+    at the sites, formula, a spatial random level in km, NNGP or full) and
+    preENM's folds for `computePredictedValues()`. New `hmsc_grid()` and
+    `hmsc_maps()`: the grid for Hmsc predictions and the predictions back
+    as rasters, one per species, for `evaluate_models()` and the rest of
+    preENM. Hmsc in Suggests.
+  * The help and the article explain the sampler and convergence, that
+    residual associations are not interactions, and that a model with a
+    spatial random level carries today's residual spatial pattern into
+    projections to other times, with code to compare it with a model
+    without the spatial level.
+* `record_ignorance()` points to `community_matrix()` for the same use of
+  completeness.
+
 # preENM 2.86.0
 
 * Hindcasts can be validated against records that identify only a group

@@ -251,6 +251,12 @@ importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
 program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools,
 voluModel (in three dimensions) and Wallace (article "preENM with
 other modelling software").
+\item \code{\link[=community_matrix]{community_matrix()}}, \code{\link[=plot_community_matrix]{plot_community_matrix()}},
+\code{\link[=write_community_matrix]{write_community_matrix()}}, \code{\link[=to_hmsc]{to_hmsc()}}, \code{\link[=hmsc_grid]{hmsc_grid()}}, \code{\link[=hmsc_maps]{hmsc_maps()}}:
+joint species distribution models: a site x species matrix from
+occurrence records, keeping the cells with a complete inventory, the
+arguments of Hmsc, and its predictions back as maps (article "Joint
+species distribution models with Hmsc").
 \item \code{\link[=simulate_enm_data]{simulate_enm_data()}}: example data.
 }
 

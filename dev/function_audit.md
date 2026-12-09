@@ -191,11 +191,14 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | - | `to_tidysdm()` | Data design as tidysdm sf table and rset | utility | tidysdm 1.0 (Leonardi et al. 2024) | yes | yes | - | - |
 | - | `to_enmtools()` | Data design as an enmtools.species with M as the range | utility | ENMTools 1.1 (Warren et al. 2021) | yes | yes | - | - |
 | - | `to_volumodel()` | Presences and background in 3D with values per depth slice and folds, for voluModel | utility | voluModel 0.2 (Owens & Rahbek 2023) | yes | yes | - | - |
+| - | `community_matrix()` | Site x species matrix from opportunistic records, cells with a complete inventory | adapted | Romera-Romera & Nieto-Lugilde (2025), Romera-Romera et al. (2026), Chao2 (Chao 1987) as in bdvis; slope option, two-visit rule, sensitivity and merging preENM | yes | yes | yes | - |
+| - | `to_hmsc()` | Community matrix and predictors as Hmsc arguments, spatial level in km, preENM folds | utility | Hmsc 3.3 (Tikhonov et al. 2020) | yes | yes | - | - |
+| - | `hmsc_grid()` | Prediction grid for Hmsc and predictions back to rasters (with hmsc_maps()) | utility | Hmsc 3.3 | yes | yes | - | - |
 | - | `to_wallace()` | Records, M and layers as Wallace uploads | utility | Wallace 2.2 (Kass et al. 2023) | yes | yes | - | - |
 
 ## Summary
 
-- 177 functions: 41 established, 29 adapted, 36 new, 71 utility.
+- 180 functions: 41 established, 30 adapted, 36 new, 73 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

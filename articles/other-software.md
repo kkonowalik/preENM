@@ -146,7 +146,7 @@ rather than by one statistic. ENMeval also writes range model metadata
 
 ## predicts and dismo
 
-predicts and dismo are by the same author. predicts is built on terra,
+Both predicts and dismo are authored by Robert Hijmans. predicts is built on terra,
 dismo on raster and sp. Both call the Maxent program through `MaxEnt()`
 (predicts) or `maxent()` (dismo), which needs `maxent.jar` and rJava,
 and both offer simpler methods such as `envelope()` (predicts) or

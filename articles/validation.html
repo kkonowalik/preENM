@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="../articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -594,6 +595,56 @@ ages in cal BP.</li>
 <code><a href="../reference/threshold_p10.html">threshold_p10()</a></code>: the 10th-percentile training presence
 threshold, for sensitivity.</li>
 </ul>
+<p><strong>Records that cannot tell species apart: pollen
+types.</strong> Pollen is often identified only to a type that holds
+several species, such as the <em>Quercus ilex</em> type, which covers
+<em>Q. ilex</em>, <em>Q. rotundifolia</em> and <em>Q. coccifera</em>. A
+record of the type says that <em>at least one</em> of these species was
+there, while each model predicts one species. Before a record is scored,
+the predictions of the species of its type must therefore be merged into
+one prediction for the type. Romera-Romera et al. (2026, <em>Journal of
+Biogeography</em> 53, e70440) did this for twelve tree species validated
+against six pollen types, taking the largest prediction.</p>
+<p>Give <code><a href="../reference/temporal_validation.html">temporal_validation()</a></code> the mapping of species to
+types, the column with the species of each prediction and the column
+with the type found at each record:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Quercus ilex"</span>         <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span>
+<span>           <span class="st">"Quercus rotundifolia"</span> <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span>
+<span>           <span class="st">"Quercus coccifera"</span>    <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span>
+<span>           <span class="st">"Pinus nigra"</span>          <span class="op">=</span> <span class="st">"Pinus nigra/sylvestris-type"</span>,</span>
+<span>           <span class="st">"Pinus sylvestris"</span>     <span class="op">=</span> <span class="st">"Pinus nigra/sylvestris-type"</span><span class="op">)</span></span>
+<span><span class="co"># sites: record x slice x model x species, with pred and the type found</span></span>
+<span><span class="co">#        at the record (column found); background: cell x slice x model x</span></span>
+<span><span class="co">#        species, with pred</span></span>
+<span><span class="va">pol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/temporal_validation.html">temporal_validation</a></span><span class="op">(</span><span class="va">sites</span>, <span class="va">bg</span>, types <span class="op">=</span> <span class="va">types</span>, taxon <span class="op">=</span> <span class="st">"species"</span>,</span>
+<span>                           record_type <span class="op">=</span> <span class="st">"found"</span>, period <span class="op">=</span> <span class="st">"period"</span>,</span>
+<span>                           combine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>deep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Lateglacial"</span>, <span class="st">"Glacial"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                           prefix <span class="op">=</span> <span class="st">"pollen"</span><span class="op">)</span></span>
+<span><span class="va">pol</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"type"</span>, <span class="st">"model"</span>, <span class="st">"pollen_AUC"</span>, <span class="st">"pollen_AUC_deep"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>The result has one row per type and model. Each record is scored with
+the merged prediction of its own type, against background cells whose
+predictions were merged in the same way. <code>combine_taxa</code>
+chooses how:</p>
+<ul>
+<li>
+<code>"max"</code> (default): the largest prediction of the species
+of the type. Whatever the species do to each other, the chance that at
+least one is present is at least this large, so it is the cautious
+choice, and the one used by Romera-Romera et al. (2026).</li>
+<li>
+<code>"any"</code>: <code>1 - (1 - p1)(1 - p2)...</code>, the chance
+that at least one is present if the species occur independently of each
+other. It is higher than <code>"max"</code> where several species are
+likely, and too high for species that replace each other.</li>
+</ul>
+<p>Run both: if the ranking of models changes, the result depends on an
+assumption the records cannot check. <code><a href="../reference/combine_taxa.html">combine_taxa()</a></code> does
+the same merge on any table of predictions, e.g. before
+<code>evaluate_models(data = )</code>. Pollen also differs in how much
+each species produces and how far it travels, which neither method
+models: a type dominated by one abundant producer may be better matched
+by that species alone.</p>
 </div>
 </div>
 <div class="section level2">
@@ -604,7 +655,7 @@ threshold, for sensitivity.</li>
 locations drawn in proportion to recording effort and recomputes the
 metrics, many times; the p-value is the share of these null values at
 least as good as the real one:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">presence</span>, <span class="va">background</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/null_model_test.html">null_model_test</a></span><span class="op">(</span><span class="va">tab</span>, pool <span class="op">=</span> <span class="va">models</span>, weight <span class="op">=</span> <span class="va">effort</span>, n_null <span class="op">=</span> <span class="fl">499</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><code>pool</code> supplies the predictions at candidate cells (the

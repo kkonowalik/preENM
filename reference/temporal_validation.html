@@ -15,7 +15,7 @@ same time slice:"><meta property="og:image" content="https://kkonowalik.github.i
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,7 @@ same time slice:"><meta property="og:image" content="https://kkonowalik.github.i
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="../articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
@@ -102,7 +103,11 @@ same time slice</strong>:</p>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  prefix <span class="op">=</span> <span class="st">"temporal"</span>,</span>
 <span>  rescale <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  weight <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  weight <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  types <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  taxon <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  record_type <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  combine_taxa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"max"</span>, <span class="st">"any"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -201,6 +206,28 @@ the record (<code><a href="age_slice_weights.html">age_slice_weights()</a></code
 weighted mean of its slice scores. <code>NULL</code> (default) weighs the slices
 of a record equally.</p></dd>
 
+
+<dt id="arg-types">types<a class="anchor" aria-label="anchor" href="#arg-types"></a></dt>
+<dd><p>Optional mapping of taxa to the types the records resolve
+(e.g. pollen types): a named character vector (names = taxa, values =
+types) or a data.frame with columns <code>taxon</code> and <code>type</code>. See <em>Records
+that cannot tell species apart</em>.</p></dd>
+
+
+<dt id="arg-taxon">taxon<a class="anchor" aria-label="anchor" href="#arg-taxon"></a></dt>
+<dd><p>Column of <code>sites</code> and <code>background</code> naming the taxon whose
+model gave <code>pred</code> (with <code>types</code>).</p></dd>
+
+
+<dt id="arg-record-type">record_type<a class="anchor" aria-label="anchor" href="#arg-record-type"></a></dt>
+<dd><p>Column of <code>sites</code> naming the type found at each record
+(with <code>types</code>).</p></dd>
+
+
+<dt id="arg-combine-taxa">combine_taxa<a class="anchor" aria-label="anchor" href="#arg-combine-taxa"></a></dt>
+<dd><p>How the predictions of the taxa of a type are merged:
+<code>"max"</code> (default) or <code>"any"</code>; see <code><a href="combine_taxa.html">combine_taxa()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -238,6 +265,20 @@ above a present-day threshold (<code>thresholds</code>, see <code><a href="thres
 with the share of background predicted suitable (<code>area</code>) and their ratio
 (<code>lift</code> = sensitivity / area; 1 = no better than chance, so a model cannot
 gain sensitivity simply by predicting everything as suitable).</p>
+<p><strong>Records that cannot tell species apart (e.g. pollen types).</strong> Pollen
+is often identified to a type that holds several species (e.g. <em>Quercus
+ilex</em>-type for <em>Q. ilex</em>, <em>Q. rotundifolia</em> and <em>Q. coccifera</em>). A record
+of the type then says that at least one of its species was there, so the
+predictions of the species models must be merged into one prediction per
+type before they are compared with the record. Give <code>types</code> (which type
+each taxon belongs to), the <code>taxon</code> column of <code>sites</code> and <code>background</code>
+and the <code>record_type</code> column of <code>sites</code> (the type found at each record):
+the predictions of the taxa of a type are merged with <code><a href="combine_taxa.html">combine_taxa()</a></code>
+(<code>combine_taxa = "max"</code> or <code>"any"</code>; see there), each record is scored
+with the merged prediction of its own type against the background of
+that type, and the result has one row per model and type (column
+<code>type</code>). This is how Romera-Romera et al. (2026) validated hindcasts of
+twelve tree species against pollen types (with the maximum).</p>
 <p><strong>Uncertainty of fossil records.</strong> Fossils carry their own uncertainty:
 identification (a fossil taxon may not match the modern species concept),
 position, dating, and preservation and collection bias. Palaeoclimate
@@ -275,6 +316,10 @@ The replicates are in <code>attr(x, "bootstrap")</code>.</p>
     <p>Nogues-Bravo, D. (2009) Predicting the past distribution of
 species climatic niches. <em>Global Ecology and Biogeography</em> 18, 521-531.
 <a href="https://doi.org/10.1111/j.1466-8238.2009.00476.x" class="external-link">doi:10.1111/j.1466-8238.2009.00476.x</a></p>
+<p>Romera-Romera, D., Alba-Sanchez, F., Abel-Schaad, D., Svenning, J.-C.,
+Nieto-Lugilde, D. (2026) Accounting for co-occurrences improves
+projections of species dynamics from the LGM into the future.
+<em>Journal of Biogeography</em> 53, e70440. <a href="https://doi.org/10.1111/jbi.70440" class="external-link">doi:10.1111/jbi.70440</a></p>
     </div>
 
     <div class="section level2">
@@ -304,6 +349,21 @@ species climatic niches. <em>Global Ecology and Biogeography</em> 18, 521-531.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   fossil_AUC_p_best fossil_AUC_worse</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                 1            FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                 0             TRUE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># pollen types: two oak species form one type, recorded at 40 records</span></span></span>
+<span class="r-in"><span><span class="va">types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Quercus ilex"</span> <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"Quercus coccifera"</span> <span class="op">=</span> <span class="st">"Quercus ilex-type"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">bt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>cell <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">300</span>, slice <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, model <span class="op">=</span> <span class="st">"GLM"</span>,</span></span>
+<span class="r-in"><span>                  taxon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">types</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">bt</span><span class="op">$</span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">bt</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>record <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, model <span class="op">=</span> <span class="st">"GLM"</span>, taxon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">types</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stx</span><span class="op">$</span><span class="va">slice</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">40</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stx</span><span class="op">$</span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">stx</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">stx</span><span class="op">$</span><span class="va">found</span> <span class="op">&lt;-</span> <span class="st">"Quercus ilex-type"</span></span></span>
+<span class="r-in"><span><span class="fu">temporal_validation</span><span class="op">(</span><span class="va">stx</span>, <span class="va">bt</span>, types <span class="op">=</span> <span class="va">types</span>, taxon <span class="op">=</span> <span class="st">"taxon"</span>,</span></span>
+<span class="r-in"><span>                    record_type <span class="op">=</span> <span class="st">"found"</span>, prefix <span class="op">=</span> <span class="st">"pollen"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                type model pollen_AUC pollen_n_records</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Quercus ilex-type   GLM      0.488               40</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

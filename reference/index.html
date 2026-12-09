@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="../articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
@@ -85,6 +86,41 @@
 
         </dt>
         <dd>Hand a preENM data design to other modelling software</dd>
+
+        <dt>
+
+          <code><a href="community_matrix.html">community_matrix()</a></code>
+
+        </dt>
+        <dd>Build a site-by-species matrix for joint models from occurrence records</dd>
+
+        <dt>
+
+          <code><a href="plot_community_matrix.html">plot_community_matrix()</a></code>
+
+        </dt>
+        <dd>Plot the completeness of the cells and the matrix it gives</dd>
+
+        <dt>
+
+          <code><a href="write_community_matrix.html">write_community_matrix()</a></code>
+
+        </dt>
+        <dd>Write a community matrix to CSV files</dd>
+
+        <dt>
+
+          <code><a href="to_hmsc.html">to_hmsc()</a></code>
+
+        </dt>
+        <dd>Arguments for Hmsc (joint species distribution models) from preENM</dd>
+
+        <dt>
+
+          <code><a href="hmsc_grid.html">hmsc_grid()</a></code> <code><a href="hmsc_grid.html">hmsc_maps()</a></code>
+
+        </dt>
+        <dd>Prepare a grid for Hmsc predictions, and turn them into maps</dd>
 
         <dt>
 
@@ -1376,6 +1412,13 @@
 
         <dt>
 
+          <code><a href="combine_taxa.html">combine_taxa()</a></code>
+
+        </dt>
+        <dd>Merge the predictions of taxa that records cannot tell apart</dd>
+
+        <dt>
+
           <code><a href="worst_fold.html">worst_fold()</a></code>
 
         </dt>
@@ -1711,6 +1754,27 @@
 
         </dt>
         <dd>Write climate velocity to files</dd>
+
+        <dt>
+
+          <code><a href="suitability_trend.html">suitability_trend()</a></code>
+
+        </dt>
+        <dd>Where has suitability risen or fallen? Trends over a time series</dd>
+
+        <dt>
+
+          <code><a href="plot_suitability_trend.html">plot_suitability_trend()</a></code>
+
+        </dt>
+        <dd>Map the trend of suitability over a time series</dd>
+
+        <dt>
+
+          <code><a href="write_suitability_trend.html">write_suitability_trend()</a></code>
+
+        </dt>
+        <dd>Write the trend of suitability to a raster file</dd>
       </dl></div><div class="section level2">
       <h2 id="niche-comparison-and-reporting">Niche comparison and reporting<a class="anchor" aria-label="anchor" href="#niche-comparison-and-reporting"></a></h2>
 

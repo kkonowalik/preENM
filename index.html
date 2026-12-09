@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -456,9 +457,9 @@
 <td>Validation</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation">19.4</a></td>
 <td>
-<strong>Validation with fossil records</strong> (hindcasts)</td>
+<strong>Validation with fossil records</strong> (hindcasts), including records such as pollen types that cover several species</td>
 <td>
-<code><a href="reference/temporal_validation.html">temporal_validation()</a></code>, <code><a href="reference/download_neotoma.html">download_neotoma()</a></code>, <code><a href="reference/neotoma_records.html">neotoma_records()</a></code>, <code><a href="reference/calibrate_radiocarbon.html">calibrate_radiocarbon()</a></code>, <code><a href="reference/age_slice_weights.html">age_slice_weights()</a></code>, <code><a href="reference/fossil_site_bins.html">fossil_site_bins()</a></code>, <code><a href="reference/site_bin_slices.html">site_bin_slices()</a></code>
+<code><a href="reference/temporal_validation.html">temporal_validation()</a></code>, <code><a href="reference/combine_taxa.html">combine_taxa()</a></code>, <code><a href="reference/download_neotoma.html">download_neotoma()</a></code>, <code><a href="reference/neotoma_records.html">neotoma_records()</a></code>, <code><a href="reference/calibrate_radiocarbon.html">calibrate_radiocarbon()</a></code>, <code><a href="reference/age_slice_weights.html">age_slice_weights()</a></code>, <code><a href="reference/fossil_site_bins.html">fossil_site_bins()</a></code>, <code><a href="reference/site_bin_slices.html">site_bin_slices()</a></code>
 </td>
 </tr>
 <tr>
@@ -519,6 +520,15 @@
 <strong>Climate velocity</strong>: maps of the distance to the nearest climate analogue, forward and backward, disappearing and novel climates, and how much it depends on the bins</td>
 <td>
 <code><a href="reference/climate_velocity.html">climate_velocity()</a></code>, <code><a href="reference/plot_climate_velocity.html">plot_climate_velocity()</a></code>, <code><a href="reference/write_climate_velocity.html">write_climate_velocity()</a></code>, <code><a href="reference/climate_velocity_sensitivity.html">climate_velocity_sensitivity()</a></code>
+</td>
+</tr>
+<tr>
+<td>Maps</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-has-suitability-risen-or-fallen-trends-over-a-time-series">23.4</a></td>
+<td>
+<strong>Trend of suitability over a time series</strong>: slope, change over the period and fit of a straight line per cell; gain, loss and little change</td>
+<td>
+<code><a href="reference/suitability_trend.html">suitability_trend()</a></code>, <code><a href="reference/plot_suitability_trend.html">plot_suitability_trend()</a></code>, <code><a href="reference/write_suitability_trend.html">write_suitability_trend()</a></code>
 </td>
 </tr>
 <tr>
@@ -614,6 +624,15 @@
 <strong>The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace</strong>: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back</td>
 <td>
 <code><a href="reference/sdm_software.html">to_maxent()</a></code>, <code><a href="reference/read_maxent.html">read_maxent()</a></code>, <code><a href="reference/sdm_software.html">to_enmeval()</a></code>, <code><a href="reference/sdm_software.html">to_predicts()</a></code>, <code><a href="reference/sdm_software.html">to_sdm()</a></code>, <code><a href="reference/sdm_software.html">to_flexsdm()</a></code>, <code><a href="reference/sdm_software.html">to_tidysdm()</a></code>, <code><a href="reference/sdm_software.html">to_enmtools()</a></code>, <code><a href="reference/sdm_software.html">to_volumodel()</a></code>, <code><a href="reference/sdm_software.html">to_wallace()</a></code>
+</td>
+</tr>
+<tr>
+<td>Joint models (Hmsc)</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/hmsc.html">article</a></td>
+<td>
+<strong>Joint species distribution models</strong>: a site x species matrix from opportunistic records (one or several GBIF downloads), keeping cells with a complete inventory; the arguments of Hmsc with preENM’s folds; Hmsc predictions back as maps for evaluation</td>
+<td>
+<code><a href="reference/community_matrix.html">community_matrix()</a></code>, <code><a href="reference/plot_community_matrix.html">plot_community_matrix()</a></code>, <code><a href="reference/write_community_matrix.html">write_community_matrix()</a></code>, <code><a href="reference/to_hmsc.html">to_hmsc()</a></code>, <code><a href="reference/hmsc_grid.html">hmsc_grid()</a></code>, <code><a href="reference/hmsc_grid.html">hmsc_maps()</a></code>
 </td>
 </tr>
 </tbody>

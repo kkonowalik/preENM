@@ -255,7 +255,10 @@ Data preparation:
   [`age_slice_weights()`](https://kkonowalik.github.io/preENM/reference/age_slice_weights.md):
   dated fossil records for
   [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md),
-  each climate slice weighted by the dating.
+  each climate slice weighted by the dating;
+  [`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md)
+  merges the predictions of species into the types records resolve, such
+  as pollen types.
 
 Model evaluation and selection:
 
@@ -363,6 +366,12 @@ Model evaluation and selection:
   how much climate velocity depends on the bins (Hamann et al. 2015,
   Fig. 2).
 
+- [`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md),
+  [`plot_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_trend.md),
+  [`write_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/write_suitability_trend.md):
+  where suitability rose or fell over a time series (the slope of each
+  cell).
+
 - [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
   [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),
   [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md),
@@ -459,6 +468,17 @@ Model evaluation and selection:
   dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (in three
   dimensions) and Wallace (article "preENM with other modelling
   software").
+
+- [`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md),
+  [`plot_community_matrix()`](https://kkonowalik.github.io/preENM/reference/plot_community_matrix.md),
+  [`write_community_matrix()`](https://kkonowalik.github.io/preENM/reference/write_community_matrix.md),
+  [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md),
+  [`hmsc_grid()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md),
+  [`hmsc_maps()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md):
+  joint species distribution models: a site x species matrix from
+  occurrence records, keeping the cells with a complete inventory, the
+  arguments of Hmsc, and its predictions back as maps (article "Joint
+  species distribution models with Hmsc").
 
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md):
   example data.

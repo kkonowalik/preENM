@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="../articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
@@ -63,6 +64,24 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.88.0" id="preenm-2880">preENM 2.88.0<a class="anchor" aria-label="anchor" href="#preenm-2880"></a></h2>
+<ul><li>New <code><a href="../reference/suitability_trend.html">suitability_trend()</a></code>, <code><a href="../reference/plot_suitability_trend.html">plot_suitability_trend()</a></code> and <code><a href="../reference/write_suitability_trend.html">write_suitability_trend()</a></code> (manual section 23.4): with predictions for many times, the trend of each cell shows where suitability rose, fell or hardly changed, as Romera-Romera et al. (2026) mapped from the Last Glacial Maximum to today. Per cell: the least-squares slope on the actual times, the change it implies over the period, the last minus the first prediction, and how well a straight line fits (a low r2 with a small slope can hide a rise and a fall); cells never above <code>threshold</code> are left out, and the printout gives the shares of gain, loss and little change. It streams through the rasters, so large layers are not read at once.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.87.0" id="preenm-2870">preENM 2.87.0<a class="anchor" aria-label="anchor" href="#preenm-2870"></a></h2>
+<ul><li>Joint species distribution models (new manual article “Joint species distribution models with Hmsc”, written for readers new to Hmsc):
+<ul><li>New <code><a href="../reference/community_matrix.html">community_matrix()</a></code>, <code><a href="../reference/plot_community_matrix.html">plot_community_matrix()</a></code> and <code><a href="../reference/write_community_matrix.html">write_community_matrix()</a></code>: the site x species matrix that joint models need, built from occurrence records by keeping the cells whose inventory is complete enough for a missing species to count as absent (Romera-Romera &amp; Nieto-Lugilde 2025, <em>Ecography</em> 2025, e07340). It reads and merges several sources at once (data frames, CSV files, GBIF downloads), counting a record found in more than one source once; completeness is the bias-corrected Chao2 of bdvis or one minus the final slope of the accumulation curve, from the modelled species or a wider reference group. The printout grades the threshold against the 50% (niches, distributions) and 75% (residual associations) of Romera-Romera &amp; Nieto-Lugilde (2025), flags species with few presences, and warns about cells kept for rare species and sites where all species are assumed absent; <code>sensitivity</code> and the threshold plot show the matrix at other thresholds.</li>
+<li>New <code><a href="../reference/to_hmsc.html">to_hmsc()</a></code>: the arguments of <code><a href="https://rdrr.io/pkg/Hmsc/man/Hmsc.html" class="external-link">Hmsc::Hmsc()</a></code> (Y, predictor values at the sites, formula, a spatial random level in km, NNGP or full) and preENM’s folds for <code><a href="https://rdrr.io/pkg/Hmsc/man/computePredictedValues.html" class="external-link">computePredictedValues()</a></code>. New <code><a href="../reference/hmsc_grid.html">hmsc_grid()</a></code> and <code><a href="../reference/hmsc_grid.html">hmsc_maps()</a></code>: the grid for Hmsc predictions and the predictions back as rasters, one per species, for <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> and the rest of preENM. Hmsc in Suggests.</li>
+<li>The help and the article explain the sampler and convergence, that residual associations are not interactions, and that a model with a spatial random level carries today’s residual spatial pattern into projections to other times, with code to compare it with a model without the spatial level.</li>
+</ul></li>
+<li>
+<code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> points to <code><a href="../reference/community_matrix.html">community_matrix()</a></code> for the same use of completeness.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.86.0" id="preenm-2860">preENM 2.86.0<a class="anchor" aria-label="anchor" href="#preenm-2860"></a></h2>
+<ul><li>Hindcasts can be validated against records that identify only a group of species, such as pollen types: <code><a href="../reference/temporal_validation.html">temporal_validation()</a></code> takes <code>types</code> (which type each species belongs to), merges the predictions of the species of each type and scores every record with the merged prediction of its own type, one result row per type and model. New <code><a href="../reference/combine_taxa.html">combine_taxa()</a></code> does the merge on any table of predictions, either with the largest prediction (<code>"max"</code>, the default: the least the chance of “at least one” can be, whatever the species do to each other; used by Romera-Romera et al. 2026, <em>Journal of Biogeography</em> 53, e70440) or assuming independence (<code>"any"</code>, 1 - product of 1 - p). Manual section 19.4 explains both and suggests running both.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.85.0" id="preenm-2850">preENM 2.85.0<a class="anchor" aria-label="anchor" href="#preenm-2850"></a></h2>
 <ul><li>preENM is archived on Zenodo: <a href="https://doi.org/10.5281/zenodo.25007923" class="external-link uri">https://doi.org/10.5281/zenodo.25007923</a> (all versions; version 2.84 is 10.5281/zenodo.25007924). <code>citation("preENM")</code> now gives the software as well as the paper on the model-selection method, and the README and the package help say so.</li>

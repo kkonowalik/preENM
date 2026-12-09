@@ -464,6 +464,57 @@ the number of bins
   extent: a cell near the edge may have its match outside and get a
   larger or infinite value.
 
+### 23.4 Where has suitability risen or fallen? Trends over a time series
+
+Velocities compare two times. With predictions for many times,
+e.g. every 1000 years since the Last Glacial Maximum or every decade to
+2100, the trend of each cell shows at a glance where conditions became
+more suitable, where less, and where they hardly changed: the expanding
+and retreating edges of a range and its stable refugia. Romera-Romera et
+al. (2026, *Journal of Biogeography* 53, e70440) mapped such trends from
+22,000 years ago to today.
+[`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md)
+fits a straight line through the predictions of every cell against time:
+
+``` r
+
+# hind: one layer per time slice, oldest first; ages BP as negative years
+tr <- suitability_trend(hind, times = -seq(21000, 0, by = -1000),
+                        threshold = 0.3, per = 1000)
+tr                                     # IN SHORT: shares of gain, loss, little change
+plot_suitability_trend(tr)             # change over the whole period
+plot_suitability_trend(tr, "class")    # gain, little change, loss
+plot_suitability_trend(tr, "r2")       # how well a straight line fits
+write_suitability_trend(tr, "trend.tif")
+```
+
+![Change of suitability over the period implied by the trend of each
+cell, with cells never suitable in
+grey](../reference/figures/suitability_trend.png)
+
+Change of suitability over the period implied by the trend of each cell,
+with cells never suitable in grey
+
+- `slope` is the least-squares slope per `per` time units, using the
+  actual times (they need not be evenly spaced); `change` is the change
+  it implies over the whole period, on the 0-1 scale of suitability, and
+  `difference` the last prediction minus the first.
+- `r2` says how well a straight line describes the series. A cell
+  suitable only in the middle of the period has a slope near 0 and a low
+  `r2`: the trend hides a rise and a fall, so look at such series before
+  reading the map.
+- With `threshold`, cells below it at every time are left out (grey), so
+  that the classes describe the cells the species could use at some
+  time; `tr$suitable` gives the number of suitable cells at each time.
+- Gain and loss are a `change` beyond `stable` (0.05 by default, a
+  preENM default, not from the literature).
+
+The trend inherits every assumption of the models and the climate
+series: compare the trends of several algorithms, or of joint and
+single-species models, before reading one. For models with a spatial
+random level, see [Joint species distribution models with
+Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.html#projections-with-a-spatial-random-level).
+
 ## 24. Is a projected change driven by the data or by the study design?
 
 A model projected to another period can predict a decline (or an

@@ -6,7 +6,9 @@ article ([preENM with
 biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md)). This
 one shows the same hand-over for the other widely used programs: the
 Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm,
-ENMTools, voluModel and Wallace.
+ENMTools, voluModel and Wallace. Joint species distribution models
+(Hmsc) have an article of their own ([Joint species distribution models
+with Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.md)).
 
 Each `to_*()` function takes the records, background points, predictors
 and folds chosen with preENM and returns them in the form the program

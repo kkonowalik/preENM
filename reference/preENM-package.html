@@ -17,7 +17,7 @@ al. (2019), see the manual (section 30)."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,7 @@ al. (2019), see the manual (section 30)."><meta property="og:image" content="htt
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="../articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
@@ -214,7 +215,9 @@ background choices change the data design (no model is fitted), each
 design against random removal of the same number of records.</p></li>
 <li><p><code><a href="download_neotoma.html">download_neotoma()</a></code>, <code><a href="neotoma_records.html">neotoma_records()</a></code>, <code><a href="fossil_site_bins.html">fossil_site_bins()</a></code>,
 <code><a href="site_bin_slices.html">site_bin_slices()</a></code>, <code><a href="age_slice_weights.html">age_slice_weights()</a></code>: dated fossil records for
-<code><a href="temporal_validation.html">temporal_validation()</a></code>, each climate slice weighted by the dating.</p></li>
+<code><a href="temporal_validation.html">temporal_validation()</a></code>, each climate slice weighted by the dating;
+<code><a href="combine_taxa.html">combine_taxa()</a></code> merges the predictions of species into the types
+records resolve, such as pollen types.</p></li>
 </ul><p>Model evaluation and selection:</p><ul><li><p><code><a href="suggest_block_size.html">suggest_block_size()</a></code>, <code><a href="spatial_folds.html">spatial_folds()</a></code>, <code><a href="evaluate_cv.html">evaluate_cv()</a></code>: spatial
 block cross-validation with a block size from the autocorrelation of
 the predictors.</p></li>
@@ -271,6 +274,9 @@ climate analogue in the other period, forward and backward.</p></li>
 <li><p><code><a href="climate_velocity_sensitivity.html">climate_velocity_sensitivity()</a></code>,
 <code><a href="plot_climate_velocity_sensitivity.html">plot_climate_velocity_sensitivity()</a></code>: how much climate velocity
 depends on the bins (Hamann et al. 2015, Fig. 2).</p></li>
+<li><p><code><a href="suitability_trend.html">suitability_trend()</a></code>, <code><a href="plot_suitability_trend.html">plot_suitability_trend()</a></code>,
+<code><a href="write_suitability_trend.html">write_suitability_trend()</a></code>: where suitability rose or fell over a
+time series (the slope of each cell).</p></li>
 <li><p><code><a href="niche_overlap.html">niche_overlap()</a></code>, <code><a href="overlap_scenarios.html">overlap_scenarios()</a></code>, <code><a href="plot_niche_overlap.html">plot_niche_overlap()</a></code>,
 <code><a href="prediction_overlap.html">prediction_overlap()</a></code>: niche overlap between groups of records, its
 tests and its sensitivity to methodological choices.</p></li>
@@ -315,6 +321,12 @@ importance go back into <code><a href="evaluate_models.html">evaluate_models()</
 program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools,
 voluModel (in three dimensions) and Wallace (article "preENM with
 other modelling software").</p></li>
+<li><p><code><a href="community_matrix.html">community_matrix()</a></code>, <code><a href="plot_community_matrix.html">plot_community_matrix()</a></code>,
+<code><a href="write_community_matrix.html">write_community_matrix()</a></code>, <code><a href="to_hmsc.html">to_hmsc()</a></code>, <code><a href="hmsc_grid.html">hmsc_grid()</a></code>, <code><a href="hmsc_grid.html">hmsc_maps()</a></code>:
+joint species distribution models: a site x species matrix from
+occurrence records, keeping the cells with a complete inventory, the
+arguments of Hmsc, and its predictions back as maps (article "Joint
+species distribution models with Hmsc").</p></li>
 <li><p><code><a href="simulate_enm_data.html">simulate_enm_data()</a></code>: example data.</p></li>
 </ul><p>Please cite the software, archived on Zenodo (<a href="https://doi.org/10.5281/zenodo.25007923" class="external-link">doi:10.5281/zenodo.25007923</a>
 ,

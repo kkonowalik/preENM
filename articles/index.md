@@ -32,6 +32,8 @@
   biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md):
 - [preENM with other modelling
   software](https://kkonowalik.github.io/preENM/articles/other-software.md):
+- [Joint species distribution models with
+  Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.md):
 
 ### Learning materials
 

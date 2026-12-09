@@ -21,7 +21,7 @@ ignorance is high, or to decide where surveys would add most."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,7 @@ ignorance is high, or to decide where surveys would add most."><meta property="o
     <li><h6 class="dropdown-header" data-toc-skip>With modelling packages</h6></li>
     <li><a class="dropdown-item" href="../articles/biomod2.html">preENM with biomod2</a></li>
     <li><a class="dropdown-item" href="../articles/other-software.html">preENM with other modelling software</a></li>
+    <li><a class="dropdown-item" href="../articles/hmsc.html">Joint species distribution models with Hmsc</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-learn" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Learn</button>
@@ -223,7 +224,10 @@ the group in the cell and <code>f1</code> the number of species recorded only
 once. <code>f1 / N</code> is the expected slope at the end of a randomised
 accumulation curve, the quantity Tessarolo et al. averaged over 100
 randomisations. Cells with fewer than <code>min_records</code> records have
-completeness 0 (Tessarolo et al. used 50 individuals).</p></li>
+completeness 0 (Tessarolo et al. used 50 individuals). The same
+completeness, or the Chao2 estimator, picks the cells whose 0s can be
+trusted when a community matrix for joint models is built from
+records (<code><a href="community_matrix.html">community_matrix()</a></code>; Romera-Romera &amp; Nieto-Lugilde 2025).</p></li>
 <li><p><strong>Age</strong> (<code>year</code>): a Gaussian decay with the time since the record, 1
 for the most recent record; <code>half_life</code> is the age at which it falls
 to 0.5 (default: half of the period spanned by the records, so the
@@ -290,6 +294,10 @@ read the broad pattern of the map, which should be stable across them.</p>
 Hortal, J. (2021) Using maps of biogeographical ignorance to reveal the
 uncertainty in distributional data hidden in species distribution
 models. <em>Ecography</em> 44, 1743-1755. <a href="https://doi.org/10.1111/ecog.05793" class="external-link">doi:10.1111/ecog.05793</a></p>
+<p>Romera-Romera, D., Nieto-Lugilde, D. (2025) Should we exploit
+opportunistic databases with joint species distribution models?
+Artificial and real data suggest it depends on the sampling
+completeness. <em>Ecography</em> 2025, e07340. <a href="https://doi.org/10.1111/ecog.07340" class="external-link">doi:10.1111/ecog.07340</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

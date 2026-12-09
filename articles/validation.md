@@ -507,6 +507,61 @@ Helpers for preparing the climate of each record:
 - [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md):
   the 10th-percentile training presence threshold, for sensitivity.
 
+**Records that cannot tell species apart: pollen types.** Pollen is
+often identified only to a type that holds several species, such as the
+*Quercus ilex* type, which covers *Q. ilex*, *Q. rotundifolia* and *Q.
+coccifera*. A record of the type says that *at least one* of these
+species was there, while each model predicts one species. Before a
+record is scored, the predictions of the species of its type must
+therefore be merged into one prediction for the type. Romera-Romera et
+al. (2026, *Journal of Biogeography* 53, e70440) did this for twelve
+tree species validated against six pollen types, taking the largest
+prediction.
+
+Give
+[`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
+the mapping of species to types, the column with the species of each
+prediction and the column with the type found at each record:
+
+``` r
+
+types <- c("Quercus ilex"         = "Quercus ilex-type",
+           "Quercus rotundifolia" = "Quercus ilex-type",
+           "Quercus coccifera"    = "Quercus ilex-type",
+           "Pinus nigra"          = "Pinus nigra/sylvestris-type",
+           "Pinus sylvestris"     = "Pinus nigra/sylvestris-type")
+# sites: record x slice x model x species, with pred and the type found
+#        at the record (column found); background: cell x slice x model x
+#        species, with pred
+pol <- temporal_validation(sites, bg, types = types, taxon = "species",
+                           record_type = "found", period = "period",
+                           combine = list(deep = c("Lateglacial", "Glacial")),
+                           prefix = "pollen")
+pol[c("type", "model", "pollen_AUC", "pollen_AUC_deep")]
+```
+
+The result has one row per type and model. Each record is scored with
+the merged prediction of its own type, against background cells whose
+predictions were merged in the same way. `combine_taxa` chooses how:
+
+- `"max"` (default): the largest prediction of the species of the type.
+  Whatever the species do to each other, the chance that at least one is
+  present is at least this large, so it is the cautious choice, and the
+  one used by Romera-Romera et al. (2026).
+- `"any"`: `1 - (1 - p1)(1 - p2)...`, the chance that at least one is
+  present if the species occur independently of each other. It is higher
+  than `"max"` where several species are likely, and too high for
+  species that replace each other.
+
+Run both: if the ranking of models changes, the result depends on an
+assumption the records cannot check.
+[`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md)
+does the same merge on any table of predictions, e.g. before
+`evaluate_models(data = )`. Pollen also differs in how much each species
+produces and how far it travels, which neither method models: a type
+dominated by one abundant producer may be better matched by that species
+alone.
+
 ## 20. Testing the models against sampling bias
 
 A model can reach a high AUC by predicting where people record.

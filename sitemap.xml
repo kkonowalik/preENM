@@ -5,6 +5,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/articles/biomod2.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/design-checks.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/evaluation.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/articles/hmsc.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/index.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html</loc></url>
@@ -52,6 +53,8 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/collector_sensitivity.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/combine_taxa.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/community_matrix.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/compare_to_random.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/coordinate_layers.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/coordinate_spread.html</loc></url>
@@ -92,6 +95,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/geographic_null.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/grain_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/group_folds.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/hmsc_grid.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/ignorance_map.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/importance_stability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/index.html</loc></url>
@@ -139,6 +143,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_climate_velocity_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_collector_sensitivity.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_community_matrix.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_correlation.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_cv_sensitivity.html</loc></url>
@@ -171,6 +176,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_response_stability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_sampling_aggregation.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_selection.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_suitability_trend.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_suitability_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_target_group.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_thresholds.html</loc></url>
@@ -210,6 +216,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/spatial_folds.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/suggest_block_size.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/suitability_trend.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/suitability_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/target_group_check.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/taxon_complexity.html</loc></url>
@@ -222,6 +229,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/threshold_p10.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/thresholds.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/to_biomod2.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/to_hmsc.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/topo_indices.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/trace21k_id.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/trace21k_time.html</loc></url>
@@ -240,6 +248,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_sources.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_velocity.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_community_matrix.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_env_thinning.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_filter_results.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_grain_sensitivity.html</loc></url>
@@ -249,6 +258,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_niche_scaling.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_provenance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_range_metrics.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_suitability_trend.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_variable_selection.html</loc></url>
 </urlset>

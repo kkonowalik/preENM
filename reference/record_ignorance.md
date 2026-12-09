@@ -144,7 +144,11 @@ components available:
   once. `f1 / N` is the expected slope at the end of a randomised
   accumulation curve, the quantity Tessarolo et al. averaged over 100
   randomisations. Cells with fewer than `min_records` records have
-  completeness 0 (Tessarolo et al. used 50 individuals).
+  completeness 0 (Tessarolo et al. used 50 individuals). The same
+  completeness, or the Chao2 estimator, picks the cells whose 0s can be
+  trusted when a community matrix for joint models is built from records
+  ([`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md);
+  Romera-Romera & Nieto-Lugilde 2025).
 
 - **Age** (`year`): a Gaussian decay with the time since the record, 1
   for the most recent record; `half_life` is the age at which it falls
@@ -228,6 +232,12 @@ Using maps of biogeographical ignorance to reveal the uncertainty in
 distributional data hidden in species distribution models. *Ecography*
 44, 1743-1755.
 [doi:10.1111/ecog.05793](https://doi.org/10.1111/ecog.05793)
+
+Romera-Romera, D., Nieto-Lugilde, D. (2025) Should we exploit
+opportunistic databases with joint species distribution models?
+Artificial and real data suggest it depends on the sampling
+completeness. *Ecography* 2025, e07340.
+[doi:10.1111/ecog.07340](https://doi.org/10.1111/ecog.07340)
 
 ## See also
 

@@ -29,7 +29,11 @@ temporal_validation(
   seed = NULL,
   prefix = "temporal",
   rescale = TRUE,
-  weight = NULL
+  weight = NULL,
+  types = NULL,
+  taxon = NULL,
+  record_type = NULL,
+  combine_taxa = c("max", "any")
 )
 ```
 
@@ -126,6 +130,28 @@ temporal_validation(
   a record's score is then the weighted mean of its slice scores. `NULL`
   (default) weighs the slices of a record equally.
 
+- types:
+
+  Optional mapping of taxa to the types the records resolve (e.g. pollen
+  types): a named character vector (names = taxa, values = types) or a
+  data.frame with columns `taxon` and `type`. See *Records that cannot
+  tell species apart*.
+
+- taxon:
+
+  Column of `sites` and `background` naming the taxon whose model gave
+  `pred` (with `types`).
+
+- record_type:
+
+  Column of `sites` naming the type found at each record (with `types`).
+
+- combine_taxa:
+
+  How the predictions of the taxa of a type are merged: `"max"`
+  (default) or `"any"`; see
+  [`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md).
+
 ## Value
 
 A data.frame with one row per model: `<prefix>_AUC`, per-period and
@@ -170,6 +196,23 @@ with the share of background predicted suitable (`area`) and their ratio
 (`lift` = sensitivity / area; 1 = no better than chance, so a model
 cannot gain sensitivity simply by predicting everything as suitable).
 
+**Records that cannot tell species apart (e.g. pollen types).** Pollen
+is often identified to a type that holds several species (e.g. *Quercus
+ilex*-type for *Q. ilex*, *Q. rotundifolia* and *Q. coccifera*). A
+record of the type then says that at least one of its species was there,
+so the predictions of the species models must be merged into one
+prediction per type before they are compared with the record. Give
+`types` (which type each taxon belongs to), the `taxon` column of
+`sites` and `background` and the `record_type` column of `sites` (the
+type found at each record): the predictions of the taxa of a type are
+merged with
+[`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md)
+(`combine_taxa = "max"` or `"any"`; see there), each record is scored
+with the merged prediction of its own type against the background of
+that type, and the result has one row per model and type (column
+`type`). This is how Romera-Romera et al. (2026) validated hindcasts of
+twelve tree species against pollen types (with the maximum).
+
 **Uncertainty of fossil records.** Fossils carry their own uncertainty:
 identification (a fossil taxon may not match the modern species
 concept), position, dating, and preservation and collection bias.
@@ -212,6 +255,12 @@ Nogues-Bravo, D. (2009) Predicting the past distribution of species
 climatic niches. *Global Ecology and Biogeography* 18, 521-531.
 [doi:10.1111/j.1466-8238.2009.00476.x](https://doi.org/10.1111/j.1466-8238.2009.00476.x)
 
+Romera-Romera, D., Alba-Sanchez, F., Abel-Schaad, D., Svenning, J.-C.,
+Nieto-Lugilde, D. (2026) Accounting for co-occurrences improves
+projections of species dynamics from the LGM into the future. *Journal
+of Biogeography* 53, e70440.
+[doi:10.1111/jbi.70440](https://doi.org/10.1111/jbi.70440)
+
 ## Examples
 
 ``` r
@@ -240,4 +289,19 @@ tv[c("model", "fossil_AUC", "fossil_AUC_lower", "fossil_AUC_upper",
 #>   fossil_AUC_p_best fossil_AUC_worse
 #> 1                 1            FALSE
 #> 2                 0             TRUE
+
+# pollen types: two oak species form one type, recorded at 40 records
+types <- c("Quercus ilex" = "Quercus ilex-type",
+           "Quercus coccifera" = "Quercus ilex-type")
+bt <- expand.grid(cell = 1:300, slice = 1:3, model = "GLM",
+                  taxon = names(types))
+bt$pred <- runif(nrow(bt))
+stx <- expand.grid(record = 1:40, model = "GLM", taxon = names(types))
+stx$slice <- rep(sample(1:3, 40, replace = TRUE), 2)
+stx$pred <- rbeta(nrow(stx), 3, 2)
+stx$found <- "Quercus ilex-type"
+temporal_validation(stx, bt, types = types, taxon = "taxon",
+                    record_type = "found", prefix = "pollen")
+#>                type model pollen_AUC pollen_n_records
+#> 1 Quercus ilex-type   GLM      0.488               40
 ```

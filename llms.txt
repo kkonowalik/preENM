@@ -104,7 +104,7 @@ be used on its own.
 | Validation | [19.1](https://kkonowalik.github.io/preENM/articles/validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing the folds** (leakage, separation, spatial sorting bias) | [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md), [`plot_folds()`](https://kkonowalik.github.io/preENM/reference/plot_folds.md), [`spatial_sorting_bias()`](https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.md) |
 | Validation | [19.2](https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result) | **Other fold designs** (buffered, groups, periods, shifted blocks), how much the evaluation depends on the design, geographic-distance null | [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md), [`group_folds()`](https://kkonowalik.github.io/preENM/reference/group_folds.md), [`temporal_folds()`](https://kkonowalik.github.io/preENM/reference/temporal_folds.md), [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md), [`plot_cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_cv_sensitivity.md), [`geographic_null()`](https://kkonowalik.github.io/preENM/reference/geographic_null.md) |
 | Validation | [19.3](https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance) | **Where the model fails**: the worst fold, discrimination and calibration per fold, error against distance, errors by stratum | [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md), [`plot_worst_fold()`](https://kkonowalik.github.io/preENM/reference/plot_worst_fold.md), `plot_folds(highlight = )` |
-| Validation | [19.4](https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation) | **Validation with fossil records** (hindcasts) | [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md), [`download_neotoma()`](https://kkonowalik.github.io/preENM/reference/download_neotoma.md), [`neotoma_records()`](https://kkonowalik.github.io/preENM/reference/neotoma_records.md), [`calibrate_radiocarbon()`](https://kkonowalik.github.io/preENM/reference/calibrate_radiocarbon.md), [`age_slice_weights()`](https://kkonowalik.github.io/preENM/reference/age_slice_weights.md), [`fossil_site_bins()`](https://kkonowalik.github.io/preENM/reference/fossil_site_bins.md), [`site_bin_slices()`](https://kkonowalik.github.io/preENM/reference/site_bin_slices.md) |
+| Validation | [19.4](https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation) | **Validation with fossil records** (hindcasts), including records such as pollen types that cover several species | [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md), [`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md), [`download_neotoma()`](https://kkonowalik.github.io/preENM/reference/download_neotoma.md), [`neotoma_records()`](https://kkonowalik.github.io/preENM/reference/neotoma_records.md), [`calibrate_radiocarbon()`](https://kkonowalik.github.io/preENM/reference/calibrate_radiocarbon.md), [`age_slice_weights()`](https://kkonowalik.github.io/preENM/reference/age_slice_weights.md), [`fossil_site_bins()`](https://kkonowalik.github.io/preENM/reference/fossil_site_bins.md), [`site_bin_slices()`](https://kkonowalik.github.io/preENM/reference/site_bin_slices.md) |
 | Validation | [20](https://kkonowalik.github.io/preENM/articles/validation.html#testing-the-models-against-sampling-bias) | **Significance against sampling bias** | [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md) |
 | Maps | [21](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#ensembles-and-disagreement) | **Ensemble** of the selected models and the disagreement between them; the methods compared | [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md), [`plot_ensemble()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble.md), [`plot_ensemble_pca()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_pca.md), [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md) |
 | Maps | [22](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#thresholds-how-much-does-the-mapped-range-depend-on-the-rule) | **Thresholds under several rules** and the cells on which they agree | [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md), [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md), [`plot_thresholds()`](https://kkonowalik.github.io/preENM/reference/plot_thresholds.md) |
@@ -112,6 +112,7 @@ be used on its own.
 | Maps | [23.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-fast-does-the-range-move-biotic-velocity) | **Biotic velocity**: speed and direction of the centroid, the two margins and elevation between periods; maps of cell-by-cell forward and backward velocity | [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md), [`plot_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_biotic_velocity.md), [`write_biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.md) |
 | Maps | [23.2](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#velocity-without-a-threshold-continuous-suitability) | **Suitability velocity** without a threshold: maps of the distance to the nearest cell at least as suitable (levels chosen by convergence), or bioclimatic (gradient) velocity | [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md), [`plot_suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_velocity.md) |
 | Maps | [23.3](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-fast-does-the-climate-move-climate-velocity) | **Climate velocity**: maps of the distance to the nearest climate analogue, forward and backward, disappearing and novel climates, and how much it depends on the bins | [`climate_velocity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity.md), [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md), [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md), [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md) |
+| Maps | [23.4](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-has-suitability-risen-or-fallen-trends-over-a-time-series) | **Trend of suitability over a time series**: slope, change over the period and fit of a straight line per cell; gain, loss and little change | [`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md), [`plot_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_trend.md), [`write_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/write_suitability_trend.md) |
 | Projections | [24](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design) | **Design bias of projections** (models of random points with the records’ sampling bias) | [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md), [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md), [`plot_transfer_bias()`](https://kkonowalik.github.io/preENM/reference/plot_transfer_bias.md) |
 | Projections | [25](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections) | **Partitioning projection uncertainty** (GCM, scenario, algorithm, run) | [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md), [`plot_partition()`](https://kkonowalik.github.io/preENM/reference/plot_partition.md) |
 | Projections | [25.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#spread-due-to-coordinate-error) | **Spread due to coordinate error**, compared with the disagreement between models | [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md), [`plot_coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.md) |
@@ -123,6 +124,7 @@ be used on its own.
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md) |
 | With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back | [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md), [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) |
+| Joint models (Hmsc) | [article](https://kkonowalik.github.io/preENM/articles/hmsc.html) | **Joint species distribution models**: a site x species matrix from opportunistic records (one or several GBIF downloads), keeping cells with a complete inventory; the arguments of Hmsc with preENM’s folds; Hmsc predictions back as maps for evaluation | [`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md), [`plot_community_matrix()`](https://kkonowalik.github.io/preENM/reference/plot_community_matrix.md), [`write_community_matrix()`](https://kkonowalik.github.io/preENM/reference/write_community_matrix.md), [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md), [`hmsc_grid()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md), [`hmsc_maps()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md) |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.
@@ -226,6 +228,18 @@ The package, simulated data and the sensitivity analyses
   [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   : Hand a preENM data design to other modelling software
+- [`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md)
+  : Build a site-by-species matrix for joint models from occurrence
+  records
+- [`plot_community_matrix()`](https://kkonowalik.github.io/preENM/reference/plot_community_matrix.md)
+  : Plot the completeness of the cells and the matrix it gives
+- [`write_community_matrix()`](https://kkonowalik.github.io/preENM/reference/write_community_matrix.md)
+  : Write a community matrix to CSV files
+- [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md)
+  : Arguments for Hmsc (joint species distribution models) from preENM
+- [`hmsc_grid()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md)
+  [`hmsc_maps()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md)
+  : Prepare a grid for Hmsc predictions, and turn them into maps
 - [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
   : Read the results of the Maxent Java program
 - [`sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
@@ -640,6 +654,8 @@ Cross-validation designs, fossil validation, null and bias tests
   : Temporal folds: blocks of consecutive years
 - [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
   : Validate hindcasts against dated records (e.g. fossils)
+- [`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md)
+  : Merge the predictions of taxa that records cannot tell apart
 - [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
   : Which cross-validation fold does the model fail in, and what is
   distinctive about it?
@@ -746,6 +762,12 @@ sparseness
   : Plot climate velocity maps
 - [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md)
   : Write climate velocity to files
+- [`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md)
+  : Where has suitability risen or fallen? Trends over a time series
+- [`plot_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_trend.md)
+  : Map the trend of suitability over a time series
+- [`write_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/write_suitability_trend.md)
+  : Write the trend of suitability to a raster file
 
 ## Niche comparison and reporting
 
@@ -799,6 +821,8 @@ Niche overlap, ODMAP, RMMS and the assessment report
   biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md):
 - [preENM with other modelling
   software](https://kkonowalik.github.io/preENM/articles/other-software.md):
+- [Joint species distribution models with
+  Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.md):
 
 ### Learning materials
 

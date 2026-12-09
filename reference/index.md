@@ -16,6 +16,18 @@ The package, simulated data and the sensitivity analyses
   [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   : Hand a preENM data design to other modelling software
+- [`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md)
+  : Build a site-by-species matrix for joint models from occurrence
+  records
+- [`plot_community_matrix()`](https://kkonowalik.github.io/preENM/reference/plot_community_matrix.md)
+  : Plot the completeness of the cells and the matrix it gives
+- [`write_community_matrix()`](https://kkonowalik.github.io/preENM/reference/write_community_matrix.md)
+  : Write a community matrix to CSV files
+- [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md)
+  : Arguments for Hmsc (joint species distribution models) from preENM
+- [`hmsc_grid()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md)
+  [`hmsc_maps()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md)
+  : Prepare a grid for Hmsc predictions, and turn them into maps
 - [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
   : Read the results of the Maxent Java program
 - [`sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
@@ -430,6 +442,8 @@ Cross-validation designs, fossil validation, null and bias tests
   : Temporal folds: blocks of consecutive years
 - [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
   : Validate hindcasts against dated records (e.g. fossils)
+- [`combine_taxa()`](https://kkonowalik.github.io/preENM/reference/combine_taxa.md)
+  : Merge the predictions of taxa that records cannot tell apart
 - [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
   : Which cross-validation fold does the model fail in, and what is
   distinctive about it?
@@ -536,6 +550,12 @@ sparseness
   : Plot climate velocity maps
 - [`write_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/write_climate_velocity.md)
   : Write climate velocity to files
+- [`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md)
+  : Where has suitability risen or fallen? Trends over a time series
+- [`plot_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_trend.md)
+  : Map the trend of suitability over a time series
+- [`write_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/write_suitability_trend.md)
+  : Write the trend of suitability to a raster file
 
 ## Niche comparison and reporting
 

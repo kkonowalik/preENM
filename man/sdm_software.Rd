@@ -10,6 +10,7 @@
 \alias{to_tidysdm}
 \alias{to_wallace}
 \alias{to_enmtools}
+\alias{to_volumodel}
 \title{Hand a preENM data design to other modelling software}
 \usage{
 to_maxent(
@@ -104,6 +105,16 @@ to_enmtools(
   coords = NULL,
   points_crs = "EPSG:4326"
 )
+
+to_volumodel(
+  presence,
+  env,
+  background,
+  folds = NULL,
+  depth = "depth",
+  coords = NULL,
+  points_crs = "EPSG:4326"
+)
 }
 \arguments{
 \item{presence}{Presence records: a data.frame with coordinates, an \code{sf}
@@ -144,6 +155,9 @@ points are tables.}
 
 \item{m}{Optional accessible area from \code{\link[=delimit_m]{delimit_m()}} (or an \code{sf} or
 \link[terra:SpatVector-class]{terra::SpatVector} polygon), written as the user background extent.}
+
+\item{depth}{Name of the depth column of \code{presence} and \code{background}
+(positive, in the units of the layer names of \code{env}).}
 }
 \value{
 An object of class \code{sdm_input} (\code{to_wallace()} and \code{to_maxent()}
@@ -185,6 +199,9 @@ first) for tidysdm (Leonardi et al. 2024), with the folds as an
 \item \code{to_enmtools()}: an \code{enmtools.species} object of ENMTools (Warren et
 al. 2021), with the presences, the background and, from M, the range
 raster, for its models, niche breadth and overlap tests.
+\item \code{to_volumodel()}: the presences and background in three dimensions
+(longitude, latitude, depth) with their values in each depth slice and
+preENM's folds, for \code{voluModel::maxent_3D()} (Owens & Rahbek 2023).
 \item \code{to_wallace()} writes what the Wallace application (Kass et al. 2023)
 can upload: the records as a CSV, the accessible area as a polygon,
 the predictors as GeoTIFF files.
@@ -202,7 +219,7 @@ against held-out background. With several background sets
 \strong{Status and limits.} Utilities; preENM fits nothing and needs none of
 these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
 flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
-1.1 and Wallace 2.2. Coordinates are given in the CRS of \code{env}. Points
+1.1, voluModel 0.2 and Wallace 2.2. Coordinates are given in the CRS of \code{env}. Points
 without values in all layers of \code{env} are dropped, as the programs
 would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
@@ -278,6 +295,25 @@ installed. With \code{m}, \code{range} is M rasterized on the grid of \code{env}
 (1 inside, \code{NA} outside, cropped to M), which ENMTools uses to draw
 background (\code{bg.source = "range"}) and in its range-based tests. Fit
 with \code{bg.source = "points"} to use preENM's background.
+
+\code{to_volumodel()} works in three dimensions: \code{env} is a named
+list of \link[terra:SpatRaster-class]{terra::SpatRaster}s, one per variable, whose layers are the
+depth slices, named by their depth (voluModel's format); \code{presence}
+and \code{background} carry a depth column. A point takes the values of
+the slice whose depth is nearest to its own, the shallower one on a
+tie (\code{voluModel::xyzSample()}, so voluModel is needed). The background
+comes from \code{voluModel::mSampling3D()}, e.g. within the accessible
+area of \code{\link[=delimit_m]{delimit_m()}}. The result holds \code{maxent_df} (\code{p} and the
+values), \code{coord_df} (\code{longitude}, \code{latitude}, \code{depth}), \code{occs} and,
+with \code{folds}, \code{wanted_partition}; \code{args} gathers them for
+\code{voluModel::maxent_3D()}, to which you add the feature classes,
+regularization, \code{projection_layers}
+(\code{voluModel::env_stack_transform()}) and \code{depth_list}. The folds are
+made on the points table (\code{x}, \code{y}, \code{depth}, \code{resp}), e.g. spatial
+blocks in longitude and latitude, which hold every depth of a place
+together. preENM's two-dimensional steps (thinning by cell,
+background, grain) do not apply in three dimensions: use voluModel's
+\code{downsample()} and \code{mSampling3D()} for those.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 100)
@@ -338,6 +374,10 @@ M.E., Merow, C., Blair, M.E., Anderson, R.P. (2023) wallace 2: a
 shiny app for modeling species niches and distributions redesigned to
 facilitate expansion via module contributions. \emph{Ecography} 2023,
 e06547. \doi{10.1111/ecog.06547}
+
+Owens, H.L., Rahbek, C. (2023) voluModel: modelling species
+distributions in three-dimensional space. \emph{Methods in Ecology and
+Evolution} 14, 841-847. \doi{10.1111/2041-210X.14064}
 
 Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
 L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,

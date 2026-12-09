@@ -189,11 +189,12 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | - | `to_flexsdm()` | Data design as flexsdm tables with partitions | utility | flexsdm 1.4 (Velazco et al. 2022) | yes | yes | - | - |
 | - | `to_tidysdm()` | Data design as tidysdm sf table and rset | utility | tidysdm 1.0 (Leonardi et al. 2024) | yes | yes | - | - |
 | - | `to_enmtools()` | Data design as an enmtools.species with M as the range | utility | ENMTools 1.1 (Warren et al. 2021) | yes | yes | - | - |
+| - | `to_volumodel()` | Presences and background in 3D with values per depth slice and folds, for voluModel | utility | voluModel 0.2 (Owens & Rahbek 2023) | yes | yes | - | - |
 | - | `to_wallace()` | Records, M and layers as Wallace uploads | utility | Wallace 2.2 (Kass et al. 2023) | yes | yes | - | - |
 
 ## Summary
 
-- 175 functions: 41 established, 28 adapted, 36 new, 70 utility.
+- 176 functions: 41 established, 28 adapted, 36 new, 71 utility.
 - Missing references: 0; missing assumptions/limits: 0; missing "what to vary": 0.
 - Help pages of new and adapted methods get one line stating the status
   ("A preENM method" or "Adapted from ..."), so the scientific

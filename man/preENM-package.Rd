@@ -245,14 +245,17 @@ importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
 \code{\link[=importance_stability]{importance_stability()}} (article "preENM with biomod2").
 \item \code{\link[=to_maxent]{to_maxent()}}, \code{\link[=read_maxent]{read_maxent()}}, \code{\link[=to_enmeval]{to_enmeval()}}, \code{\link[=to_predicts]{to_predicts()}},
 \code{\link[=to_sdm]{to_sdm()}}, \code{\link[=to_flexsdm]{to_flexsdm()}}, \code{\link[=to_tidysdm]{to_tidysdm()}}, \code{\link[=to_enmtools]{to_enmtools()}},
-\code{\link[=to_wallace]{to_wallace()}}: the same data design for the Maxent program, ENMeval,
-predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace
-(article "preENM with other modelling software").
+\code{\link[=to_volumodel]{to_volumodel()}}, \code{\link[=to_wallace]{to_wallace()}}: the same data design for the Maxent
+program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools,
+voluModel (in three dimensions) and Wallace (article "preENM with
+other modelling software").
 \item \code{\link[=simulate_enm_data]{simulate_enm_data()}}: example data.
 }
 
-Please cite Konowalik & Nosol (2021) \doi{10.1038/s41598-020-80062-1}
-when using this package (see \code{citation("preENM")}).
+Please cite the software, archived on Zenodo (\doi{10.5281/zenodo.25007923},
+all versions), and Konowalik & Nosol (2021)
+\doi{10.1038/s41598-020-80062-1} for the model-selection method (see
+\code{citation("preENM")}).
 }
 \references{
 Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M.,

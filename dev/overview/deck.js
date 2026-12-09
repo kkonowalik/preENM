@@ -169,7 +169,8 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     { text: "Before and after ecological niche and species distribution models", options: { breakLine: true } },
     { text: " ", options: { fontSize: 10, breakLine: true } },
     { text: `Function overview  ·  version ${D.version}  ·  ${D.n_functions} functions`, options: { fontSize: 16, color: C.background1, breakLine: true } },
-    { text: "kkonowalik.github.io/preENM", options: { fontSize: 16, color: C.accent3 } },
+    { text: "kkonowalik.github.io/preENM", options: { fontSize: 16, color: C.accent3, breakLine: true } },
+    { text: "doi.org/10.5281/zenodo.25007923", options: { fontSize: 14, color: C.accent3 } },
   ], { placeholder: "body" });
   s.addImage({ path: FIG("logo.png"), x: 8.95, y: 1.05, w: 4.5 * 519 / 600, h: 4.5, altText: "preENM hex logo" });
   s.addNotes("preENM covers the steps before and after fitting ENM/SDM models with any software. This deck lists every function in the order of the workflow; the website holds the full manual.");
@@ -321,6 +322,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ["flexsdm", "to_flexsdm()", "pr_ab tables with .part, background apart", "sdm_predict()"],
     ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()"],
     ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability"],
+    ["voluModel (3D)", "to_volumodel()", "maxent_df, occs and folds in three dimensions", "slices sampled with xyzSample()"],
     ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps"],
   ].map((r) => [
     { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },

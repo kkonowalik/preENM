@@ -1,3 +1,21 @@
+# preENM 2.85.0
+
+* preENM is archived on Zenodo: <https://doi.org/10.5281/zenodo.25007923> (all
+  versions; version 2.84 is 10.5281/zenodo.25007924). `citation("preENM")`
+  now gives the software as well as the paper on the model-selection
+  method, and the README and the package help say so.
+* New `to_volumodel()`: presences and background in three dimensions
+  (longitude, latitude, depth), sampled in the depth slice nearest to
+  each point as voluModel does, with preENM's folds as
+  `wanted_partition`, for `voluModel::maxent_3D()` (Owens & Rahbek 2023).
+  The new section of the article "preENM with other modelling software"
+  says which steps of preENM carry over to three dimensions (cleaning,
+  the accessible area, folds, evaluation of predicted values) and which do
+  not (thinning by cell, background, grain); voluModel in Suggests.
+* Badges on the home page: project status, DOI and licence next to
+  R-CMD-check; the CRAN and download badges are ready, commented, for
+  after acceptance on CRAN.
+
 # preENM 2.84.0
 
 * New `to_enmtools()`: preENM's presences and background as an

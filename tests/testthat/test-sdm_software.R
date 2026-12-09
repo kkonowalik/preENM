@@ -251,3 +251,41 @@ test_that("to_enmtools builds an enmtools.species with M as the range", {
     test.prop = 0.2)))
   expect_s4_class(mod$suitability, "SpatRaster")
 })
+
+test_that("to_volumodel samples each point in its depth slice", {
+  skip_if_not_installed("voluModel")
+  r <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 10, ymin = 0,
+                   ymax = 10, crs = "EPSG:4326")
+  # temperature is the slice number, salinity the column of the cell
+  temp <- c(terra::setValues(r, 1), terra::setValues(r, 2),
+            terra::setValues(r, 3))
+  colv <- terra::values(terra::init(r, "col"))[, 1]
+  sal <- c(terra::setValues(r, colv), terra::setValues(r, colv),
+           terra::setValues(r, colv))
+  names(temp) <- names(sal) <- c("0", "10", "50")
+  env <- list(temp = temp, sal = sal)
+  pres <- data.frame(longitude = c(0.5, 2.5, 4.5, 6.5),
+                     latitude = c(5.5, 5.5, 5.5, 5.5),
+                     depth = c(0, 10, 50, 5))
+  bg <- data.frame(longitude = c(1.5, 3.5, 5.5, 7.5, 9.5, 8.5),
+                   latitude = c(2.5, 2.5, 2.5, 2.5, 2.5, 7.5),
+                   depth = c(30, 0, 60, 10, 0, 49))
+  v <- to_volumodel(pres, env, background = bg,
+                    folds = function(p) ifelse(p$x < 5, 1L, 2L))
+  md <- v$maxent_df
+  expect_equal(md$p, c(1, 1, 1, 1, 0, 0, 0, 0, 0, 0))
+  # the slice of the nearest depth, the shallower on a tie (5 -> 0, 30 -> 10)
+  expect_equal(md$temp, c(1, 2, 3, 1, 2, 1, 3, 2, 1, 3))
+  expect_equal(md$sal, c(1, 3, 5, 7, 2, 4, 6, 8, 10, 9))
+  expect_equal(v$wanted_partition, c(1, 1, 1, 2, 1, 1, 2, 2, 2, 2))
+  expect_equal(v$depth_list, c(0, 10, 50))
+  expect_equal(nrow(v$occs), 4)
+  expect_equal(names(v$coord_df), c("longitude", "latitude", "depth"))
+  expect_equal(names(v$args), c("maxent_df", "occs", "wanted_partition"))
+  expect_output(print(v), "maxent_3D")
+  expect_error(to_volumodel(pres, temp, background = bg), "named list")
+  expect_error(to_volumodel(pres, env), "background")
+  names(temp) <- c("a", "b", "c")
+  expect_error(to_volumodel(pres, list(temp = temp), background = bg),
+               "depth of each slice")
+})

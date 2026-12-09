@@ -1,3 +1,20 @@
+citHeader("To cite preENM in publications, please use the software and, if you use the model-selection method, the paper:")
+
+bibentry(
+  bibtype = "Manual",
+  title = paste0("{preENM}: ", gsub("\\s+", " ", meta$Title)),
+  author = person("Kamil", "Konowalik"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  publisher = "Zenodo",
+  doi = "10.5281/zenodo.25007923",
+  url = "https://kkonowalik.github.io/preENM/",
+  textVersion = paste0(
+    "Konowalik, K. (2026). preENM: ", gsub("\\s+", " ", meta$Title),
+    ". R package version ", meta$Version, ". Zenodo. ",
+    "https://doi.org/10.5281/zenodo.25007923")
+)
+
 bibentry(
   bibtype = "Article",
   title = "Evaluation metrics and validation of presence-only species distribution models based on distributional maps with varying coverage",

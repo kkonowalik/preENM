@@ -128,6 +128,9 @@ design_summary <- function(dp, f, tool) {
 #' * `to_enmtools()`: an `enmtools.species` object of ENMTools (Warren et
 #'   al. 2021), with the presences, the background and, from M, the range
 #'   raster, for its models, niche breadth and overlap tests.
+#' * `to_volumodel()`: the presences and background in three dimensions
+#'   (longitude, latitude, depth) with their values in each depth slice and
+#'   preENM's folds, for `voluModel::maxent_3D()` (Owens & Rahbek 2023).
 #' * `to_wallace()` writes what the Wallace application (Kass et al. 2023)
 #'   can upload: the records as a CSV, the accessible area as a polygon,
 #'   the predictors as GeoTIFF files.
@@ -144,7 +147,7 @@ design_summary <- function(dp, f, tool) {
 #' **Status and limits.** Utilities; preENM fits nothing and needs none of
 #' these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
 #' flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
-#' 1.1 and Wallace 2.2. Coordinates are given in the CRS of `env`. Points
+#' 1.1, voluModel 0.2 and Wallace 2.2. Coordinates are given in the CRS of `env`. Points
 #' without values in all layers of `env` are dropped, as the programs
 #' would. ENMTools takes no user folds (it holds out a random share or
 #' spatial blocks of its own), and Wallace neither user folds nor a user
@@ -204,6 +207,10 @@ design_summary <- function(dp, f, tool) {
 #'   shiny app for modeling species niches and distributions redesigned to
 #'   facilitate expansion via module contributions. *Ecography* 2023,
 #'   e06547. \doi{10.1111/ecog.06547}
+#'
+#'   Owens, H.L., Rahbek, C. (2023) voluModel: modelling species
+#'   distributions in three-dimensional space. *Methods in Ecology and
+#'   Evolution* 14, 841-847. \doi{10.1111/2041-210X.14064}
 #'
 #'   Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
 #'   L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,
@@ -683,6 +690,104 @@ to_enmtools <- function(presence, env, species, background = NULL,
             class = "sdm_input")
 }
 
+#' @rdname sdm_software
+#' @param depth Name of the depth column of `presence` and `background`
+#'   (positive, in the units of the layer names of `env`).
+#' @details `to_volumodel()` works in three dimensions: `env` is a named
+#'   list of [terra::SpatRaster]s, one per variable, whose layers are the
+#'   depth slices, named by their depth (voluModel's format); `presence`
+#'   and `background` carry a depth column. A point takes the values of
+#'   the slice whose depth is nearest to its own, the shallower one on a
+#'   tie (`voluModel::xyzSample()`, so voluModel is needed). The background
+#'   comes from `voluModel::mSampling3D()`, e.g. within the accessible
+#'   area of [delimit_m()]. The result holds `maxent_df` (`p` and the
+#'   values), `coord_df` (`longitude`, `latitude`, `depth`), `occs` and,
+#'   with `folds`, `wanted_partition`; `args` gathers them for
+#'   `voluModel::maxent_3D()`, to which you add the feature classes,
+#'   regularization, `projection_layers`
+#'   (`voluModel::env_stack_transform()`) and `depth_list`. The folds are
+#'   made on the points table (`x`, `y`, `depth`, `resp`), e.g. spatial
+#'   blocks in longitude and latitude, which hold every depth of a place
+#'   together. preENM's two-dimensional steps (thinning by cell,
+#'   background, grain) do not apply in three dimensions: use voluModel's
+#'   `downsample()` and `mSampling3D()` for those.
+#' @export
+to_volumodel <- function(presence, env, background, folds = NULL,
+                         depth = "depth", coords = NULL,
+                         points_crs = "EPSG:4326") {
+  if (!requireNamespace("voluModel", quietly = TRUE)) {
+    stop("Install voluModel: install.packages(\"voluModel\")",
+         call. = FALSE)
+  }
+  if (inherits(env, "SpatRaster") || !is.list(env) || is.null(names(env)) ||
+      any(!nzchar(names(env)))) {
+    stop("`env` must be a named list of SpatRasters, one per variable, ",
+         "with the depth slices as layers.", call. = FALSE)
+  }
+  env <- lapply(env, as_grid)
+  depths <- suppressWarnings(as.numeric(names(env[[1]])))
+  if (anyNA(depths)) {
+    stop("Name the layers of `env` by the depth of each slice, e.g. ",
+         "\"0\", \"10\", \"50\".", call. = FALSE)
+  }
+  if (missing(background) || is.null(background)) {
+    stop("voluModel needs background points in three dimensions, e.g. ",
+         "from voluModel::mSampling3D().", call. = FALSE)
+  }
+  xyz <- function(p, what) {
+    if (!is.data.frame(p) || !depth %in% names(p)) {
+      stop("`", what, "` must be a data.frame with a column `", depth,
+           "`.", call. = FALSE)
+    }
+    v <- as_points(p, coords, points_crs)
+    if (!terra::same.crs(v, env[[1]])) v <- terra::project(v, env[[1]])
+    xy <- terra::crds(v)
+    ok <- stats::complete.cases(as_number(p[[coords_of(p, coords)[1]]]),
+                                as_number(p[[coords_of(p, coords)[2]]]))
+    data.frame(longitude = xy[, 1], latitude = xy[, 2],
+               depth = as_number(p[[depth]][ok]))
+  }
+  occ <- xyz(presence, "presence")
+  bg <- xyz(background, "background")
+  pts <- rbind(cbind(occ, resp = 1), cbind(bg, resp = NA_real_))
+  vals <- as.data.frame(lapply(env, function(r) {
+    suppressMessages(voluModel::xyzSample(pts[c("longitude", "latitude",
+                                                "depth")], r))
+  }))
+  names(vals) <- names(env)
+  ok <- stats::complete.cases(vals) & !is.na(pts$depth)
+  dp <- list(points = data.frame(x = pts$longitude[ok],
+                                 y = pts$latitude[ok],
+                                 depth = pts$depth[ok], resp = pts$resp[ok],
+                                 set = ifelse(is.na(pts$resp[ok]), 1L, 0L)),
+             values = vals[ok, , drop = FALSE], ok = ok,
+             dropped = sum(!ok))
+  rownames(dp$values) <- NULL
+  if (!any(dp$points$resp %in% 1)) {
+    stop("No presence has values in all variables of `env`.", call. = FALSE)
+  }
+  f <- design_folds(folds, dp)
+  p <- dp$points
+  md <- data.frame(p = ifelse(is.na(p$resp), 0L, 1L), dp$values,
+                   check.names = FALSE)
+  cd <- data.frame(longitude = p$x, latitude = p$y, depth = p$depth)
+  occs <- cd[md$p == 1, , drop = FALSE]
+  rownames(occs) <- NULL
+  a <- list(maxent_df = md, occs = occs)
+  if (!is.null(f)) a$wanted_partition <- as.integer(f)
+  p$fold <- if (is.null(f)) NA_integer_ else f
+  structure(list(tool = "volumodel", maxent_df = md, coord_df = cd,
+                 occs = occs, wanted_partition = a$wanted_partition,
+                 depth_list = depths, args = a, points = p,
+                 summary = design_summary(dp, f, "voluModel")),
+            class = "sdm_input")
+}
+
+# Coordinate columns of a table (internal)
+coords_of <- function(p, coords) {
+  if (is.null(coords)) guess_coords(names(p)) else coords
+}
+
 #' @export
 print.sdm_input <- function(x, ...) {
   s <- x$summary
@@ -746,6 +851,11 @@ print.sdm_input <- function(x, ...) {
                  "       bg.source = \"points\", test.prop = 0.2)",
                  "b <- ENMTools::env.breadth(m, env)",
                  "# x$species also feeds identity.test() and background.test()"),
+    volumodel = c("layers <- voluModel::env_stack_transform(env, names(env))",
+                  "m <- do.call(voluModel::maxent_3D, c(x$args,",
+                  "       list(wanted_fc = c(\"L\", \"LQ\"), wanted_rm = 1:3,",
+                  "            projection_layers = layers,",
+                  "            depth_list = x$depth_list)))"),
     wallace = c(paste0("Files in ", x$dir, ": upload the CSV in Occ Data, ",
                        "envs/ in Env Data, m.shp (or m.csv) in Process ",
                        "Envs.")))

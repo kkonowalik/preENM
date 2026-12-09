@@ -2,6 +2,13 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kkonowalik/preENM/actions/workflows/R-CMD-check.yaml)
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25007923.svg)](https://doi.org/10.5281/zenodo.25007923)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kkonowalik/preENM/blob/main/LICENSE.md)
+<!-- After acceptance on CRAN, uncomment these two:
+[![CRAN status](https://www.r-pkg.org/badges/version/preENM)](https://CRAN.R-project.org/package=preENM)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/preENM)](https://CRAN.R-project.org/package=preENM)
+-->
 <!-- badges: end -->
 
 **`preENM`** is a toolkit for data preparation, quality assessment,
@@ -121,7 +128,7 @@ own.
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | `odmap_table()`, `rmm_table()` |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | `odmap_table()` and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
-| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_enmtools()`, `to_wallace()` |
+| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_enmtools()`, `to_volumodel()`, `to_wallace()` |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.
@@ -182,8 +189,13 @@ including the conditions in which the methods fail; see
 
 ## Citation
 
-The package is still under development. You can use it but some functions may be upgraded or added in near future. Therefore we do not have a formal publication desribing the package yet. But if you wish to use it, especially if you use the model-selection method, please cite the paper
-(`citation("preENM")`):
+The package is still under development. You can use it but some functions may be upgraded or added in near future. Therefore we do not have a formal publication describing the package yet. If you use it, please cite the software, archived on Zenodo, and, especially if you use the model-selection method, the paper
+(both in `citation("preENM")`):
+
+> Konowalik, K. (2026). preENM: Data Preparation, Diagnostics and
+> Evaluation for Ecological Niche and Species Distribution Models. R
+> package, Zenodo.
+> <https://doi.org/10.5281/zenodo.25007923>
 
 > Konowalik, K., Nosol, A. (2021). Evaluation metrics and validation of
 > presence-only species distribution models based on distributional maps with

@@ -235,13 +235,16 @@
 #'   [importance_stability()] (article "preENM with biomod2").
 #' * [to_maxent()], [read_maxent()], [to_enmeval()], [to_predicts()],
 #'   [to_sdm()], [to_flexsdm()], [to_tidysdm()], [to_enmtools()],
-#'   [to_wallace()]: the same data design for the Maxent program, ENMeval,
-#'   predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace
-#'   (article "preENM with other modelling software").
+#'   [to_volumodel()], [to_wallace()]: the same data design for the Maxent
+#'   program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools,
+#'   voluModel (in three dimensions) and Wallace (article "preENM with
+#'   other modelling software").
 #' * [simulate_enm_data()]: example data.
 #'
-#' Please cite Konowalik & Nosol (2021) \doi{10.1038/s41598-020-80062-1}
-#' when using this package (see `citation("preENM")`).
+#' Please cite the software, archived on Zenodo (\doi{10.5281/zenodo.25007923},
+#' all versions), and Konowalik & Nosol (2021)
+#' \doi{10.1038/s41598-020-80062-1} for the model-selection method (see
+#' `citation("preENM")`).
 #'
 #' @references Araujo, M.B., Anderson, R.P., Marcia Barbosa, A., Beale, C.M.,
 #'   Dormann, C.F., Early, R., Garcia, R.A., Guisan, A., Maiorano, L.,

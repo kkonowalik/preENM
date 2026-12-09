@@ -107,6 +107,16 @@ to_enmtools(
   coords = NULL,
   points_crs = "EPSG:4326"
 )
+
+to_volumodel(
+  presence,
+  env,
+  background,
+  folds = NULL,
+  depth = "depth",
+  coords = NULL,
+  points_crs = "EPSG:4326"
+)
 ```
 
 ## Arguments
@@ -185,6 +195,11 @@ to_enmtools(
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)
   polygon), written as the user background extent.
 
+- depth:
+
+  Name of the depth column of `presence` and `background` (positive, in
+  the units of the layer names of `env`).
+
 ## Value
 
 An object of class `sdm_input` (`to_wallace()` and `to_maxent()` also
@@ -227,6 +242,12 @@ to call it.
   al. 2021), with the presences, the background and, from M, the range
   raster, for its models, niche breadth and overlap tests.
 
+- `to_volumodel()`: the presences and background in three dimensions
+  (longitude, latitude, depth) with their values in each depth slice and
+  preENM's folds, for
+  [`voluModel::maxent_3D()`](https://hannahlowens.github.io/voluModel/reference/maxent_3D.html)
+  (Owens & Rahbek 2023).
+
 - `to_wallace()` writes what the Wallace application (Kass et al. 2023)
   can upload: the records as a CSV, the accessible area as a polygon,
   the predictors as GeoTIFF files.
@@ -249,13 +270,13 @@ function once per set to repeat the models.
 **Status and limits.** Utilities; preENM fits nothing and needs none of
 these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
 flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
-1.1 and Wallace 2.2. Coordinates are given in the CRS of `env`. Points
-without values in all layers of `env` are dropped, as the programs
-would. ENMTools takes no user folds (it holds out a random share or
-spatial blocks of its own), and Wallace neither user folds nor a user
-background: it samples its own within the area. The Maxent files were
-written to the documented formats but could not be run with the Maxent
-program in the tests of preENM.
+1.1, voluModel 0.2 and Wallace 2.2. Coordinates are given in the CRS of
+`env`. Points without values in all layers of `env` are dropped, as the
+programs would. ENMTools takes no user folds (it holds out a random
+share or spatial blocks of its own), and Wallace neither user folds nor
+a user background: it samples its own within the area. The Maxent files
+were written to the documented formats but could not be run with the
+Maxent program in the tests of preENM.
 
 `to_maxent()` writes `samples.csv` (species, x, y and the predictor
 values of the presences; Maxent's "samples with data" format) and
@@ -326,6 +347,30 @@ grid of `env` (1 inside, `NA` outside, cropped to M), which ENMTools
 uses to draw background (`bg.source = "range"`) and in its range-based
 tests. Fit with `bg.source = "points"` to use preENM's background.
 
+`to_volumodel()` works in three dimensions: `env` is a named list of
+[terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)s,
+one per variable, whose layers are the depth slices, named by their
+depth (voluModel's format); `presence` and `background` carry a depth
+column. A point takes the values of the slice whose depth is nearest to
+its own, the shallower one on a tie
+([`voluModel::xyzSample()`](https://hannahlowens.github.io/voluModel/reference/xyzSample.html),
+so voluModel is needed). The background comes from
+[`voluModel::mSampling3D()`](https://hannahlowens.github.io/voluModel/reference/mSampling3D.html),
+e.g. within the accessible area of
+[`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md).
+The result holds `maxent_df` (`p` and the values), `coord_df`
+(`longitude`, `latitude`, `depth`), `occs` and, with `folds`,
+`wanted_partition`; `args` gathers them for
+[`voluModel::maxent_3D()`](https://hannahlowens.github.io/voluModel/reference/maxent_3D.html),
+to which you add the feature classes, regularization,
+`projection_layers`
+([`voluModel::env_stack_transform()`](https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html))
+and `depth_list`. The folds are made on the points table (`x`, `y`,
+`depth`, `resp`), e.g. spatial blocks in longitude and latitude, which
+hold every depth of a place together. preENM's two-dimensional steps
+(thinning by cell, background, grain) do not apply in three dimensions:
+use voluModel's `downsample()` and `mSampling3D()` for those.
+
 ## References
 
 Phillips, S.J., Anderson, R.P., Schapire, R.E. (2006) Maximum entropy
@@ -367,6 +412,11 @@ M.E., Merow, C., Blair, M.E., Anderson, R.P. (2023) wallace 2: a shiny
 app for modeling species niches and distributions redesigned to
 facilitate expansion via module contributions. *Ecography* 2023, e06547.
 [doi:10.1111/ecog.06547](https://doi.org/10.1111/ecog.06547)
+
+Owens, H.L., Rahbek, C. (2023) voluModel: modelling species
+distributions in three-dimensional space. *Methods in Ecology and
+Evolution* 14, 841-847.
+[doi:10.1111/2041-210X.14064](https://doi.org/10.1111/2041-210X.14064)
 
 Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
 L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,
@@ -423,7 +473,7 @@ mx
 #> - 3 folds from preENM, for presences and background alike.
 #> 
 #> Use:
-#>   Files in /tmp/RtmpDOAe33/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+#>   Files in /tmp/RtmpyGoP0P/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
 # \donttest{
 if (requireNamespace("ENMeval", quietly = TRUE) &&
     requireNamespace("maxnet", quietly = TRUE)) {
@@ -445,6 +495,6 @@ if (requireNamespace("ENMeval", quietly = TRUE) &&
   |                                                                            
   |======================================================================| 100%
 #> Making model prediction rasters...
-#> ENMevaluate completed in 0 minutes 0.9 seconds.
+#> ENMevaluate completed in 0 minutes 1.2 seconds.
 # }
 ```

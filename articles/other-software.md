@@ -6,7 +6,7 @@ article ([preENM with
 biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md)). This
 one shows the same hand-over for the other widely used programs: the
 Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm,
-ENMTools and Wallace.
+ENMTools, voluModel and Wallace.
 
 Each `to_*()` function takes the records, background points, predictors
 and folds chosen with preENM and returns them in the form the program
@@ -24,6 +24,7 @@ The predictions come back into preENM as rasters or values
 | flexsdm | [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `pr_ab` tables with `.part`, background apart | `sdm_predict()` |
 | tidysdm | [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | an `sf` table with `class`, the folds as an `rset` | `predict_raster()` |
 | ENMTools | [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | an `enmtools.species` with presences, background and M as the range | `m$suitability` |
+| voluModel (3D) | [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `maxent_df`, `occs` and the folds as `wanted_partition`, in three dimensions | predictions per depth slice, sampled with [`xyzSample()`](https://hannahlowens.github.io/voluModel/reference/xyzSample.html) |
 | Wallace | [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | the records as CSV, M as a polygon, the layers as GeoTIFF | the maps Wallace writes |
 
 The design is prepared once, as in the rest of the manual:
@@ -146,7 +147,7 @@ rather than by one statistic. ENMeval also writes range model metadata
 
 ## predicts and dismo
 
-Both predicts and dismo are authored by Robert Hijmans. predicts is built on terra,
+predicts and dismo are by the same author. predicts is built on terra,
 dismo on raster and sp. Both call the Maxent program through `MaxEnt()`
 (predicts) or `maxent()` (dismo), which needs `maxent.jar` and rJava,
 and both offer simpler methods such as `envelope()` (predicts) or
@@ -290,6 +291,69 @@ overlap between groups can also be compared in preENM with
 29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups)),
 with the background and grid chosen there.
 
+## voluModel: three dimensions
+
+voluModel (Owens & Rahbek 2023, *Methods in Ecology and Evolution* 14,
+841-847) models species in the water column (or any other volume):
+records have a depth, each predictor is a stack of depth slices, and the
+model is projected to every slice. Most of preENM works in two
+dimensions, so the hand-over is narrower than for the other programs:
+
+- **What carries over.** Record cleaning
+  ([`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)),
+  the accessible area
+  ([`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  whose polygon voluModel’s
+  [`mSampling3D()`](https://hannahlowens.github.io/voluModel/reference/mSampling3D.html)
+  takes to sample background in every slice), folds made on longitude
+  and latitude
+  ([`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md),
+  which keep all depths of a place together), and everything after
+  modelling that works on predicted values: evaluation and selection,
+  thresholds, bootstraps.
+- **What does not.** Thinning by cell, background sampling, grain and
+  the raster-based checks of preENM are two-dimensional. Thin the
+  records within each depth slice (voluModel’s
+  [`downsample()`](https://hannahlowens.github.io/voluModel/reference/downsample.html)
+  works on one slice) and sample the background with
+  [`mSampling3D()`](https://hannahlowens.github.io/voluModel/reference/mSampling3D.html).
+
+``` r
+
+library(voluModel)
+# env: a named list, one SpatRaster per variable, layers = depth slices
+# occs: longitude, latitude and depth of the records, thinned per slice
+bg <- mSampling3D(occs, env[[1]], mShp = terra::vect(sf::st_sfc(m$m)))
+vm <- to_volumodel(occs, env, background = bg,
+                   folds = function(p) spatial_folds(p, k = 4,
+                     block_size = 200, coords = c("x", "y"), seed = 1))
+layers <- env_stack_transform(env, names(env))
+fit <- do.call(maxent_3D, c(vm$args, list(
+  wanted_fc = c("L", "LQ"), wanted_rm = 1:3,
+  projection_layers = layers, depth_list = vm$depth_list)))
+```
+
+[`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+samples every point in the depth slice nearest to its depth, as
+voluModel does, and returns `maxent_df` (`p` and the values),
+`coord_df`, `occs` and the folds as `wanted_partition`
+([`maxent_3D()`](https://hannahlowens.github.io/voluModel/reference/maxent_3D.html)
+fits through predicts and needs rJava and `maxent.jar`). To evaluate the
+predictions in preENM, sample each prediction stack (one layer per depth
+slice) at held-out points with
+[`xyzSample()`](https://hannahlowens.github.io/voluModel/reference/xyzSample.html)
+and pass the values:
+
+``` r
+
+pred <- terra::rast(fit$predictions[[1]])  # first model, one layer per slice
+names(pred) <- vm$depth_list
+tab <- data.frame(obs = c(rep(1, nrow(test_occs)), rep(0, nrow(test_bg))),
+                  maxent = c(xyzSample(test_occs, pred),
+                             xyzSample(test_bg, pred)))
+evaluate_models(data = tab)
+```
+
 ## Wallace
 
 Wallace (Kass et al. 2023, *Ecography* 2023, e06547) is an application
@@ -346,10 +410,12 @@ as a long table.
 ## Notes
 
 - The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
-  1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1 and Wallace 2.2.
-  The converters for ENMeval, flexsdm, sdm, tidysdm and ENMTools were
-  run with those programs in preENM’s tests. The Maxent files follow the
-  program’s documented formats but were not run with the program itself.
+  1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1, voluModel 0.2
+  and Wallace 2.2. The converters for ENMeval, flexsdm, sdm, tidysdm,
+  ENMTools and voluModel were run with those programs in preENM’s tests
+  (for voluModel up to the model, which needs Java). The Maxent files
+  follow the program’s documented formats but were not run with the
+  program itself.
 - Each program has its own way of making folds and background. With
   preENM’s, they can be audited before modelling
   ([`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),

@@ -453,17 +453,21 @@ Model evaluation and selection:
   [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
   [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
   [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
   [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md):
   the same data design for the Maxent program, ENMeval, predicts and
-  dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace (article "preENM
-  with other modelling software").
+  dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (in three
+  dimensions) and Wallace (article "preENM with other modelling
+  software").
 
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md):
   example data.
 
-Please cite Konowalik & Nosol (2021)
+Please cite the software, archived on Zenodo
+([doi:10.5281/zenodo.25007923](https://doi.org/10.5281/zenodo.25007923)
+, all versions), and Konowalik & Nosol (2021)
 [doi:10.1038/s41598-020-80062-1](https://doi.org/10.1038/s41598-020-80062-1)
-when using this package (see `citation("preENM")`).
+for the model-selection method (see `citation("preENM")`).
 
 ## References
 

@@ -122,7 +122,7 @@ be used on its own.
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md), [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md) |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md) |
-| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools and Wallace**: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back | [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md), [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) |
+| With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back | [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md), [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) |
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.
@@ -186,9 +186,13 @@ see `validation/README.md`.
 
 The package is still under development. You can use it but some
 functions may be upgraded or added in near future. Therefore we do not
-have a formal publication desribing the package yet. But if you wish to
-use it, especially if you use the model-selection method, please cite
-the paper (`citation("preENM")`):
+have a formal publication describing the package yet. If you use it,
+please cite the software, archived on Zenodo, and, especially if you use
+the model-selection method, the paper (both in `citation("preENM")`):
+
+> Konowalik, K. (2026). preENM: Data Preparation, Diagnostics and
+> Evaluation for Ecological Niche and Species Distribution Models. R
+> package, Zenodo. <https://doi.org/10.5281/zenodo.25007923>
 
 > Konowalik, K., Nosol, A. (2021). Evaluation metrics and validation of
 > presence-only species distribution models based on distributional maps
@@ -220,6 +224,7 @@ The package, simulated data and the sensitivity analyses
   [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   : Hand a preENM data design to other modelling software
 - [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
   : Read the results of the Maxent Java program

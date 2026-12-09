@@ -21,7 +21,7 @@ software&quot;); biomod2 has its own function, to_biomod2()."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.84.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -182,6 +182,16 @@ software"); biomod2 has its own function, <code><a href="to_biomod2.html">to_bio
 <span>  bg_set <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">to_volumodel</span><span class="op">(</span></span>
+<span>  <span class="va">presence</span>,</span>
+<span>  <span class="va">env</span>,</span>
+<span>  <span class="va">background</span>,</span>
+<span>  folds <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  depth <span class="op">=</span> <span class="st">"depth"</span>,</span>
+<span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -257,6 +267,11 @@ points are tables.</p></dd>
 <dd><p>Optional accessible area from <code><a href="delimit_m.html">delimit_m()</a></code> (or an <code>sf</code> or
 <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a> polygon), written as the user background extent.</p></dd>
 
+
+<dt id="arg-depth">depth<a class="anchor" aria-label="anchor" href="#arg-depth"></a></dt>
+<dd><p>Name of the depth column of <code>presence</code> and <code>background</code>
+(positive, in the units of the layer names of <code>env</code>).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -290,6 +305,9 @@ first) for tidysdm (Leonardi et al. 2024), with the folds as an
 <li><p><code>to_enmtools()</code>: an <code>enmtools.species</code> object of ENMTools (Warren et
 al. 2021), with the presences, the background and, from M, the range
 raster, for its models, niche breadth and overlap tests.</p></li>
+<li><p><code>to_volumodel()</code>: the presences and background in three dimensions
+(longitude, latitude, depth) with their values in each depth slice and
+preENM's folds, for <code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">voluModel::maxent_3D()</a></code> (Owens &amp; Rahbek 2023).</p></li>
 <li><p><code>to_wallace()</code> writes what the Wallace application (Kass et al. 2023)
 can upload: the records as a CSV, the accessible area as a polygon,
 the predictors as GeoTIFF files.</p></li>
@@ -304,7 +322,7 @@ against held-out background. With several background sets
 <p><strong>Status and limits.</strong> Utilities; preENM fits nothing and needs none of
 these programs to run. The formats follow Maxent 3.4, ENMeval 2.0,
 flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
-1.1 and Wallace 2.2. Coordinates are given in the CRS of <code>env</code>. Points
+1.1, voluModel 0.2 and Wallace 2.2. Coordinates are given in the CRS of <code>env</code>. Points
 without values in all layers of <code>env</code> are dropped, as the programs
 would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
@@ -372,6 +390,24 @@ installed. With <code>m</code>, <code>range</code> is M rasterized on the grid o
 (1 inside, <code>NA</code> outside, cropped to M), which ENMTools uses to draw
 background (<code>bg.source = "range"</code>) and in its range-based tests. Fit
 with <code>bg.source = "points"</code> to use preENM's background.</p>
+<p><code>to_volumodel()</code> works in three dimensions: <code>env</code> is a named
+list of <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a>s, one per variable, whose layers are the
+depth slices, named by their depth (voluModel's format); <code>presence</code>
+and <code>background</code> carry a depth column. A point takes the values of
+the slice whose depth is nearest to its own, the shallower one on a
+tie (<code><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">voluModel::xyzSample()</a></code>, so voluModel is needed). The background
+comes from <code><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">voluModel::mSampling3D()</a></code>, e.g. within the accessible
+area of <code><a href="delimit_m.html">delimit_m()</a></code>. The result holds <code>maxent_df</code> (<code>p</code> and the
+values), <code>coord_df</code> (<code>longitude</code>, <code>latitude</code>, <code>depth</code>), <code>occs</code> and,
+with <code>folds</code>, <code>wanted_partition</code>; <code>args</code> gathers them for
+<code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">voluModel::maxent_3D()</a></code>, to which you add the feature classes,
+regularization, <code>projection_layers</code>
+(<code><a href="https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html" class="external-link">voluModel::env_stack_transform()</a></code>) and <code>depth_list</code>. The folds are
+made on the points table (<code>x</code>, <code>y</code>, <code>depth</code>, <code>resp</code>), e.g. spatial
+blocks in longitude and latitude, which hold every depth of a place
+together. preENM's two-dimensional steps (thinning by cell,
+background, grain) do not apply in three dimensions: use voluModel's
+<code>downsample()</code> and <code>mSampling3D()</code> for those.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -404,6 +440,9 @@ M.E., Merow, C., Blair, M.E., Anderson, R.P. (2023) wallace 2: a
 shiny app for modeling species niches and distributions redesigned to
 facilitate expansion via module contributions. <em>Ecography</em> 2023,
 e06547. <a href="https://doi.org/10.1111/ecog.06547" class="external-link">doi:10.1111/ecog.06547</a></p>
+<p>Owens, H.L., Rahbek, C. (2023) voluModel: modelling species
+distributions in three-dimensional space. <em>Methods in Ecology and
+Evolution</em> 14, 841-847. <a href="https://doi.org/10.1111/2041-210X.14064" class="external-link">doi:10.1111/2041-210X.14064</a></p>
 <p>Warren, D.L., Matzke, N.J., Cardillo, M., Baumgartner, J.B., Beaumont,
 L.J., Turelli, M., Glor, R.E., Huron, N.A., Simoes, M., Iglesias, T.L.,
 Piquet, J.C., Dinnage, R. (2021) ENMTools 1.0: an R package for
@@ -456,7 +495,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 3 folds from preENM, for presences and background alike.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Use:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/RtmpDOAe33/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/RtmpyGoP0P/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ENMeval"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"maxnet"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -478,7 +517,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
   |                                                                            
   |======================================================================| 100%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Making model prediction rasters...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ENMevaluate completed in 0 minutes 0.9 seconds.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ENMevaluate completed in 0 minutes 1.2 seconds.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

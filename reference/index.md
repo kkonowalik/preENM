@@ -14,6 +14,7 @@ The package, simulated data and the sensitivity analyses
   [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   : Hand a preENM data design to other modelling software
 - [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
   : Read the results of the Maxent Java program

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.84.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,6 +63,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.85.0" id="preenm-2850">preENM 2.85.0<a class="anchor" aria-label="anchor" href="#preenm-2850"></a></h2>
+<ul><li>preENM is archived on Zenodo: <a href="https://doi.org/10.5281/zenodo.25007923" class="external-link uri">https://doi.org/10.5281/zenodo.25007923</a> (all versions; version 2.84 is 10.5281/zenodo.25007924). <code>citation("preENM")</code> now gives the software as well as the paper on the model-selection method, and the README and the package help say so.</li>
+<li>New <code><a href="../reference/sdm_software.html">to_volumodel()</a></code>: presences and background in three dimensions (longitude, latitude, depth), sampled in the depth slice nearest to each point as voluModel does, with preENM’s folds as <code>wanted_partition</code>, for <code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">voluModel::maxent_3D()</a></code> (Owens &amp; Rahbek 2023). The new section of the article “preENM with other modelling software” says which steps of preENM carry over to three dimensions (cleaning, the accessible area, folds, evaluation of predicted values) and which do not (thinning by cell, background, grain); voluModel in Suggests.</li>
+<li>Badges on the home page: project status, DOI and licence next to R-CMD-check; the CRAN and download badges are ready, commented, for after acceptance on CRAN.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.84.0" id="preenm-2840">preENM 2.84.0<a class="anchor" aria-label="anchor" href="#preenm-2840"></a></h2>
 <ul><li>New <code><a href="../reference/sdm_software.html">to_enmtools()</a></code>: preENM’s presences and background as an <code>enmtools.species</code> of ENMTools (Warren et al. 2021), with the accessible area rasterized as its range, for ENMTools’ models, niche breadth and identity, background and range-breaking tests (new section of the article “preENM with other modelling software”; ENMTools in Suggests). ENMTools takes no user folds, and the printout says so.</li>

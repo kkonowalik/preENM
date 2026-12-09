@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.84.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.85.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,7 @@ fitted and judges them after, whatever program fits them. biomod2 has
 its own article (<a href="biomod2.html">preENM with biomod2</a>). This
 one shows the same hand-over for the other widely used programs: the
 Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm,
-ENMTools and Wallace.</p>
+ENMTools, voluModel and Wallace.</p>
 <p>Each <code>to_*()</code> function takes the records, background
 points, predictors and folds chosen with preENM and returns them in the
 form the program expects, so that the models use exactly the points and
@@ -188,6 +188,16 @@ the range</td>
 <td><code>m$suitability</code></td>
 </tr>
 <tr class="even">
+<td>voluModel (3D)</td>
+<td><code><a href="../reference/sdm_software.html">to_volumodel()</a></code></td>
+<td>
+<code>maxent_df</code>, <code>occs</code> and the folds as
+<code>wanted_partition</code>, in three dimensions</td>
+<td>predictions per depth slice, sampled with
+<code><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample()</a></code>
+</td>
+</tr>
+<tr class="odd">
 <td>Wallace</td>
 <td><code><a href="../reference/sdm_software.html">to_wallace()</a></code></td>
 <td>the records as CSV, M as a polygon, the layers as GeoTIFF</td>
@@ -300,7 +310,7 @@ also writes range model metadata (<code>e@rmm</code>), which complements
 <div class="section level2">
 <h2 id="predicts-and-dismo">predicts and dismo<a class="anchor" aria-label="anchor" href="#predicts-and-dismo"></a>
 </h2>
-<p>Both predicts and dismo are authored by Robert Hijmans. predicts is built on
+<p>predicts and dismo are by the same author. predicts is built on
 terra, dismo on raster and sp. Both call the Maxent program through
 <code>MaxEnt()</code> (predicts) or <code>maxent()</code> (dismo), which
 needs <code>maxent.jar</code> and rJava, and both offer simpler methods
@@ -431,12 +441,67 @@ with <code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> 
 29</a>), with the background and grid chosen there.</p>
 </div>
 <div class="section level2">
+<h2 id="volumodel-three-dimensions">voluModel: three dimensions<a class="anchor" aria-label="anchor" href="#volumodel-three-dimensions"></a>
+</h2>
+<p>voluModel (Owens &amp; Rahbek 2023, <em>Methods in Ecology and
+Evolution</em> 14, 841-847) models species in the water column (or any
+other volume): records have a depth, each predictor is a stack of depth
+slices, and the model is projected to every slice. Most of preENM works
+in two dimensions, so the hand-over is narrower than for the other
+programs:</p>
+<ul>
+<li>
+<strong>What carries over.</strong> Record cleaning
+(<code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code>), the accessible area
+(<code><a href="../reference/delimit_m.html">delimit_m()</a></code>, whose polygon voluModel’s
+<code><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">mSampling3D()</a></code> takes to sample background in every slice),
+folds made on longitude and latitude (<code><a href="../reference/spatial_folds.html">spatial_folds()</a></code>,
+which keep all depths of a place together), and everything after
+modelling that works on predicted values: evaluation and selection,
+thresholds, bootstraps.</li>
+<li>
+<strong>What does not.</strong> Thinning by cell, background
+sampling, grain and the raster-based checks of preENM are
+two-dimensional. Thin the records within each depth slice (voluModel’s
+<code><a href="https://hannahlowens.github.io/voluModel/reference/downsample.html" class="external-link">downsample()</a></code> works on one slice) and sample the background
+with <code><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">mSampling3D()</a></code>.</li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://hannahlowens.github.io/voluModel/" class="external-link">voluModel</a></span><span class="op">)</span></span>
+<span><span class="co"># env: a named list, one SpatRaster per variable, layers = depth slices</span></span>
+<span><span class="co"># occs: longitude, latitude and depth of the records, thinned per slice</span></span>
+<span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">mSampling3D</a></span><span class="op">(</span><span class="va">occs</span>, <span class="va">env</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, mShp <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_volumodel</a></span><span class="op">(</span><span class="va">occs</span>, <span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>,</span>
+<span>                   folds <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="va">p</span>, k <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>                     block_size <span class="op">=</span> <span class="fl">200</span>, coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">layers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html" class="external-link">env_stack_transform</a></span><span class="op">(</span><span class="va">env</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">maxent_3D</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vm</span><span class="op">$</span><span class="va">args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  wanted_fc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"LQ"</span><span class="op">)</span>, wanted_rm <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>  projection_layers <span class="op">=</span> <span class="va">layers</span>, depth_list <span class="op">=</span> <span class="va">vm</span><span class="op">$</span><span class="va">depth_list</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/sdm_software.html">to_volumodel()</a></code> samples every point in the depth slice
+nearest to its depth, as voluModel does, and returns
+<code>maxent_df</code> (<code>p</code> and the values),
+<code>coord_df</code>, <code>occs</code> and the folds as
+<code>wanted_partition</code> (<code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">maxent_3D()</a></code> fits through
+predicts and needs rJava and <code>maxent.jar</code>). To evaluate the
+predictions in preENM, sample each prediction stack (one layer per depth
+slice) at held-out points with <code><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample()</a></code> and pass the
+values:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">predictions</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>  <span class="co"># first model, one layer per slice</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pred</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">depth_list</span></span>
+<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">test_occs</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">test_bg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                  maxent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample</a></span><span class="op">(</span><span class="va">test_occs</span>, <span class="va">pred</span><span class="op">)</span>,</span>
+<span>                             <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample</a></span><span class="op">(</span><span class="va">test_bg</span>, <span class="va">pred</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tab</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="wallace">Wallace<a class="anchor" aria-label="anchor" href="#wallace"></a>
 </h2>
 <p>Wallace (Kass et al. 2023, <em>Ecography</em> 2023, e06547) is an
 application run in the browser. It takes uploaded files, so
 <code><a href="../reference/sdm_software.html">to_wallace()</a></code> writes them:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sdm_software.html">to_wallace</a></span><span class="op">(</span><span class="va">pres</span>, dir <span class="op">=</span> <span class="st">"wallace_upload"</span>, species <span class="op">=</span> <span class="st">"Genus species"</span>,</span>
 <span>           m <span class="op">=</span> <span class="va">m</span>, env <span class="op">=</span> <span class="va">env</span><span class="op">)</span></span></code></pre></div>
 <ul>
@@ -465,7 +530,7 @@ preENM like any other.</p>
 </h2>
 <p>Whatever the program, its predictions are rasters (or values at
 points), and the rest of the manual applies to them:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">e</span><span class="op">@</span><span class="va">predictions</span>, <span class="va">p</span>, <span class="va">pr</span><span class="op">$</span><span class="va">glm</span>, <span class="va">mr</span><span class="op">$</span><span class="va">predictions</span><span class="op">)</span>   <span class="co"># any mix of programs</span></span>
 <span><span class="va">ev</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">pred</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span><span class="op">)</span></span>
 <span><span class="va">sel</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_models.html">select_models</a></span><span class="op">(</span><span class="va">ev</span>, rule <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
@@ -485,10 +550,11 @@ as a long table.</p>
 </h2>
 <ul>
 <li>The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
-1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1 and Wallace 2.2.
-The converters for ENMeval, flexsdm, sdm, tidysdm and ENMTools were run
-with those programs in preENM’s tests. The Maxent files follow the
-program’s documented formats but were not run with the program
+1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1, voluModel 0.2 and
+Wallace 2.2. The converters for ENMeval, flexsdm, sdm, tidysdm, ENMTools
+and voluModel were run with those programs in preENM’s tests (for
+voluModel up to the model, which needs Java). The Maxent files follow
+the program’s documented formats but were not run with the program
 itself.</li>
 <li>Each program has its own way of making folds and background. With
 preENM’s, they can be audited before modelling

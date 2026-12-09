@@ -423,7 +423,7 @@ mx
 #> - 3 folds from preENM, for presences and background alike.
 #> 
 #> Use:
-#>   Files in /tmp/RtmpeFvmV0/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+#>   Files in /tmp/RtmpDOAe33/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
 # \donttest{
 if (requireNamespace("ENMeval", quietly = TRUE) &&
     requireNamespace("maxnet", quietly = TRUE)) {
@@ -445,6 +445,6 @@ if (requireNamespace("ENMeval", quietly = TRUE) &&
   |                                                                            
   |======================================================================| 100%
 #> Making model prediction rasters...
-#> ENMevaluate completed in 0 minutes 1.2 seconds.
+#> ENMevaluate completed in 0 minutes 0.9 seconds.
 # }
 ```

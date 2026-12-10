@@ -105,6 +105,76 @@ st
 plot_importance_stability(st)
 ```
 
+## How many pseudo-absence sets and runs? {#how-many-pseudo-absence-sets-and-runs}
+
+`PA.nb.rep` (pseudo-absence sets) and `CV.nb.rep` (runs) are often set by
+habit. `replicate_sufficiency()` answers the question from a pilot: fit
+once with more sets and runs than you think you need, then ask how many
+would have been enough for the maps, the variable importance and the
+evaluation scores (manual section
+[21.1](maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough)).
+It reads biomod2's model names (`species_PA1_RUN2_GLM`) and the columns of
+`get_evaluations()` and `get_variables_importance()` as they are.
+
+```r
+# pilot: 5 pseudo-absence sets x 5 runs (here preENM's folds, repeated in
+# every set), four algorithms
+bg  <- sample_background(env, n = 10000, n_sets = 5, seed = 1)
+b2  <- to_biomod2(pres, env, background = bg, resp_name = "species",
+                  folds = function(p) spatial_folds(p, k = 5,
+                    block_size = 100, coords = c("x", "y"), seed = 1))
+dat <- do.call(BIOMOD_FormatingData, b2$formating)
+mod <- do.call(BIOMOD_Modeling,
+               c(list(bm.format = dat, modeling.id = "pilot",
+                      models = c("GLM", "GAM", "RF", "MAXNET"),
+                      var.import = 3, CV.do.full.models = TRUE),
+                 b2$modeling))
+
+# 1. the maps: projections of every run (the layers are read only at a
+#    sample of cells)
+proj <- BIOMOD_Projection(bm.mod = mod, proj.name = "pilot", new.env = env,
+                          models.chosen = "all")
+rs_map <- replicate_sufficiency(get_predictions(proj), threshold = 0.5)
+rs_map                                   # ensemble and each algorithm
+plot_replicate_sufficiency(rs_map, algorithms = TRUE)
+
+# 2. the evaluation scores of the runs: is the order of the algorithms
+#    resolved?
+rs_eval <- replicate_sufficiency(get_evaluations(mod), what = "evaluation")
+
+# 3. variable importance: is the order of the variables resolved?
+rs_imp <- replicate_sufficiency(get_variables_importance(mod),
+                                what = "importance")
+```
+
+When both the runs and the full models of each set (`allRun`) are present,
+the full models are left out by default, since they are a different kind
+of replicate (`full_models = "only"` keeps only them).
+
+**Full models projected, runs only evaluated.** A common design projects
+only the full model of each set and algorithm to every period, and uses
+the runs for evaluation alone. For the maps, the only replicates are then
+the sets, each costing one projection per algorithm and period; for the
+scores, the runs. Judge the two separately:
+
+```r
+full <- get_predictions(proj)
+full <- full[[grep("_allRun_", names(full))]]   # one map per set and algorithm
+replicate_sufficiency(full)                     # how many sets for the maps
+replicate_sufficiency(get_evaluations(mod), what = "evaluation")  # runs
+```
+
+If every run is projected instead, and projecting is the expensive step,
+give the extra cost of a set relative to a run, e.g.
+`cost = c(set = 20, run = 1)`, and the cheapest split between sets and
+runs follows.
+
+A quick check of this kind, the change in the ensemble when one set is
+left out, underestimates the remaining noise: with `K` sets, dropping one
+changes the mean by about `1 / sqrt(K - 1)` of the error that remains (half
+of it with 5 sets). `replicate_sufficiency()` reports the error itself and
+the number of sets that brings it below the tolerance.
+
 ## Notes {#notes}
 
 - biomod2 reports its own evaluation on the cross-validation folds. preENM

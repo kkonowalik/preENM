@@ -75,7 +75,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 8 | `thin_distance()` | Distance thinning, most crowded record removed first, replicate runs | established | Aiello-Lammens et al. (2015) | yes | yes | yes | - |
 | 8 | `thin_environment()` | Environmental thinning in PCA bins with protected extremes and quota | new | preENM; related to environmental filtering of Varela et al. (2014) | yes | yes | yes | - |
 | 9 | `accessibility_effort()` | Effort from proximity to roads, settlements, water | adapted | Monsarrat et al. (2019); decay and defaults preENM | yes | yes | yes | - |
-| 9 | `background_sufficiency()` | Coverage of M against background size | new | - | yes | yes | yes | - |
+| 9 | `background_sufficiency()` | Coverage of M against background size; differences between background sets | new | - | yes | yes | yes | - |
 | 9 | `download_gbif_effort()` | Effort download | utility | - | **no** | - | - | - |
 | 9 | `effort_layers()` | Effort covariate to fit and constant to predict (model-based bias control) | established | Warton et al. (2013); alignment, transform and constant preENM | yes | yes | yes | - |
 | 9 | `gbif_effort_rasters()` | Effort rasters | utility | - | **no** | - | - | - |
@@ -151,6 +151,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
 | 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |
+| 21.1 | `replicate_sufficiency()` | Monte Carlo error of replicate ensembles; sets and runs needed | new | preENM; nested variance components (Searle et al. 1992), two-stage allocation (Cochran 1977), Monte Carlo error (Koehler et al. 2009), variance moderation (Smyth 2004) | yes | yes | yes | - |
 | 22 | `threshold_agreement()` | Cells on which rules agree | new | - | yes | yes | yes | - |
 | 22 | `threshold_p10()` | 10th percentile threshold | established | - | yes | yes | yes | - |
 | 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005, 2016), Hellegers et al. (2025); mutation_point evaluated only by its developers (Yu et al. 2024) | yes | yes | yes | - |

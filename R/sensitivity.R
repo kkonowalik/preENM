@@ -32,6 +32,7 @@
 #' | region, period or fold behind the response curves | [response_stability()] | 18.5 |
 #' | the cross-validation design | [cv_sensitivity()] | 19.2 |
 #' | how the ensemble is built | [ensemble_scenarios()] | 21 |
+#' | the number of runs and background sets | [replicate_sufficiency()] | 21.1 |
 #' | the threshold rule | [thresholds()], [range_metrics()], [biotic_velocity()] | 22, 23, 23.1 |
 #' | the bin width of a climate match | [climate_velocity_sensitivity()] | 23.3 |
 #' | data versus study design in a projected change | [transfer_bias_test()] | 24 |

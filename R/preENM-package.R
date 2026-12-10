@@ -161,6 +161,10 @@
 #'   ensemble of the selected models and the disagreement between them;
 #'   [ensemble_scenarios()], [plot_ensemble_scenarios()]: how much it
 #'   depends on the method of combination.
+#' * [replicate_sufficiency()], [plot_replicate_sufficiency()],
+#'   [write_replicate_sufficiency()]: how many runs and background sets are
+#'   enough, from the Monte Carlo error of a pilot, per algorithm and for
+#'   the ensemble, with the cheapest design.
 #' * [partition_uncertainty()], [plot_partition()]: which source (GCM,
 #'   scenario, algorithm, run) dominates the variance of projections, and
 #'   where.

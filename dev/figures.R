@@ -344,3 +344,34 @@ st <- terra::rast(lapply(seq_along(times_t), function(i) {
 }))
 tr234 <- suitability_trend(st, times_t, threshold = 0.3, per = 1000)
 plot_suitability_trend(tr234, file = out("suitability_trend.png"))
+
+# 21.1 How many runs and background sets? A pilot of 5 background sets x 5
+# runs x 3 algorithms; each set shifts the predictions by a smooth field,
+# and the runs of GBM are noisier than those of the other algorithms
+algs_r <- c("GLM", "GBM", "Maxent_LQ")
+set.seed(211)
+field <- function(sd) {
+  f <- terra::rast(sim$models[[1]])
+  coarse <- terra::aggregate(f, 8)
+  terra::values(coarse) <- stats::rnorm(terra::ncell(coarse), 0, sd)
+  terra::resample(coarse, f, method = "bilinear")
+}
+set_fields <- lapply(1:5, function(k) field(0.05))
+noise_sd <- c(GLM = 0.02, GBM = 0.07, Maxent_LQ = 0.03)
+des211 <- expand.grid(run = 1:5, set = 1:5, algorithm = algs_r,
+                      stringsAsFactors = FALSE)
+pilot211 <- terra::rast(lapply(seq_len(nrow(des211)), function(i) {
+  d <- des211[i, ]
+  m <- sim$models[[d$algorithm]] + set_fields[[d$set]]
+  m <- m + field(noise_sd[[d$algorithm]] / 2) +
+    terra::init(m, function(n) stats::rnorm(n, 0, noise_sd[[d$algorithm]]))
+  terra::clamp(m, 0, 1)
+}))
+names(pilot211) <- paste0("sp_PA", des211$set, "_RUN", des211$run, "_",
+                          des211$algorithm)
+rs211 <- replicate_sufficiency(pilot211, threshold = 0.5, seed = 1)
+plot_replicate_sufficiency(rs211, file = out("replicate_designs.png"),
+                           algorithms = TRUE, width = 2400, height = 1800)
+plot_replicate_sufficiency(rs211, "components",
+                           file = out("replicate_components.png"),
+                           width = 2100, height = 1200)

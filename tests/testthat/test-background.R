@@ -45,3 +45,20 @@ test_that("not saturated within the range is reported; print and plot", {
   expect_true(file.exists(f))
   expect_error(background_sufficiency(sim$env, ns = 100), "two")
 })
+
+test_that("background sets differ less as n grows, not at all with every cell", {
+  sim <- simulate_enm_data(seed = 1)
+  all_cells <- sum(!is.na(terra::values(sim$env[[1]], mat = FALSE)))
+  bs <- suppressMessages(background_sufficiency(
+    sim$env, ns = c(100, 1000, all_cells + 10), n_rep = 3, total_bins = 400,
+    seed = 1))
+  s <- bs$summary
+  expect_true(all(diff(s$set_difference) < 0))
+  expect_true(all(diff(s$set_overlap) > 0))
+  # every draw takes every cell: identical sets
+  expect_equal(s$set_overlap[nrow(s)], 1)
+  expect_equal(s$set_difference[nrow(s)], 0)
+  one <- background_sufficiency(sim$env, ns = c(100, 500), n_rep = 1,
+                                total_bins = 400, seed = 1)
+  expect_true(all(is.na(one$summary$set_difference)))
+})

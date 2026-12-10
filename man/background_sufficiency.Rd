@@ -51,7 +51,8 @@ the one assessed.}
 \value{
 An object of class \code{background_sufficiency}: \code{draws} (one row
 per \code{n} and replicate), \code{summary} (per \code{n}: mean and SD of the
-measures), \code{recommended_n}, \code{saturated}, \code{reference} (bins, PCs) and
+measures, and the differences between draws, \code{set_overlap} and
+\code{set_difference}), \code{recommended_n}, \code{saturated}, \code{reference} (bins, PCs) and
 \code{settings}. See \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}.
 }
 \description{
@@ -79,6 +80,17 @@ Kolmogorov-Smirnov distance between the background and the reference
 values of any layer (\code{ks_max}). It falls roughly as one over the
 square root of \code{n} for a uniform background; for a biased (effort or
 target-group) background it levels off at the size of the bias.
+\item \strong{Differences between background sets}: when the models are fitted
+to several background sets, how different are the sets themselves?
+For every pair of draws of the same \code{n}: the share of covered bins they
+have in common (\code{set_overlap}) and the total variation distance
+between their distributions over the bins (\code{set_difference}, the
+share of points that would have to move to other bins to make the two
+alike). It falls as \code{n} grows. This is the part of the difference
+between models fitted to different sets that comes from the
+environment sampled, a hint before modelling; how much the models
+themselves differ, and so how many sets are needed, is measured on
+pilot models with \code{\link[=replicate_sufficiency]{replicate_sufficiency()}}.
 }
 
 \strong{Recommended n}: the smallest \code{n} whose mean coverage is within \code{tol}
@@ -124,5 +136,5 @@ points: impacts on current and future climate projections.
 \doi{10.1016/j.ecolmodel.2025.111177}
 }
 \seealso{
-\code{\link[=sample_background]{sample_background()}}
+\code{\link[=sample_background]{sample_background()}}, \code{\link[=replicate_sufficiency]{replicate_sufficiency()}}
 }

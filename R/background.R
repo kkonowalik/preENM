@@ -25,6 +25,18 @@
 #'   square root of `n` for a uniform background; for a biased (effort or
 #'   target-group) background it levels off at the size of the bias.
 #'
+#' * **Differences between background sets**: when the models are fitted
+#'   to several background sets, how different are the sets themselves?
+#'   For every pair of draws of the same `n`: the share of covered bins they
+#'   have in common (`set_overlap`) and the total variation distance
+#'   between their distributions over the bins (`set_difference`, the
+#'   share of points that would have to move to other bins to make the two
+#'   alike). It falls as `n` grows. This is the part of the difference
+#'   between models fitted to different sets that comes from the
+#'   environment sampled, a hint before modelling; how much the models
+#'   themselves differ, and so how many sets are needed, is measured on
+#'   pilot models with [replicate_sufficiency()].
+#'
 #' **Recommended n**: the smallest `n` whose mean coverage is within `tol`
 #' (default 1 percentage point) of the coverage at the largest `n` tested.
 #' When coverage still rises by more than `tol` between the two largest
@@ -67,7 +79,8 @@
 #'   the one assessed.
 #' @return An object of class `background_sufficiency`: `draws` (one row
 #'   per `n` and replicate), `summary` (per `n`: mean and SD of the
-#'   measures), `recommended_n`, `saturated`, `reference` (bins, PCs) and
+#'   measures, and the differences between draws, `set_overlap` and
+#'   `set_difference`), `recommended_n`, `saturated`, `reference` (bins, PCs) and
 #'   `settings`. See [plot_background_sufficiency()].
 #' @references Whitford, A.M., Shipley, B.R., McGuire, J.L. (2024) The
 #'   influence of the number and distribution of background points in
@@ -79,7 +92,7 @@
 #'   points: impacts on current and future climate projections.
 #'   *Ecological Modelling* 507, 111177.
 #'   \doi{10.1016/j.ecolmodel.2025.111177}
-#' @seealso [sample_background()]
+#' @seealso [sample_background()], [replicate_sufficiency()]
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
@@ -132,11 +145,14 @@ background_sufficiency <- function(raster,
   }
 
   rows <- list()
+  shares <- list()
   for (n in ns) for (i in seq_len(n_rep)) {
     bg <- quiet(sample_background(r, n = n, seed = seed * 1000 + i, ...))
     B <- env_at_cells(r, bg$cell)
     B <- B[stats::complete.cases(B), , drop = FALSE]
-    covered <- unique(sp$bin_of(B))
+    bins <- sp$bin_of(B)
+    shares[[paste(n, i)]] <- table(bins) / length(bins)
+    covered <- unique(bins)
     inb <- names(ref_tab) %in% covered
     rows[[length(rows) + 1]] <- data.frame(
       n = n, replicate = i, n_drawn = nrow(bg),
@@ -145,12 +161,32 @@ background_sufficiency <- function(raster,
   }
   draws <- do.call(rbind, rows)
   agg <- function(v, f) as.vector(tapply(draws[[v]], draws$n, f))
+  # how different are background sets of the same n from each other?
+  between <- t(vapply(ns, function(n) {
+    sh <- shares[paste(n, seq_len(n_rep))]
+    if (length(sh) < 2) return(c(NA_real_, NA_real_))
+    pr <- utils::combn(length(sh), 2)
+    v <- apply(pr, 2, function(k) {
+      a <- sh[[k[1]]]
+      b <- sh[[k[2]]]
+      u <- union(names(a), names(b))
+      pa <- as.vector(a[u])
+      pb <- as.vector(b[u])
+      pa[is.na(pa)] <- 0
+      pb[is.na(pb)] <- 0
+      c(length(intersect(names(a), names(b))) / length(u),
+        0.5 * sum(abs(pa - pb)))
+    })
+    rowMeans(v)
+  }, numeric(2)))
   summ <- data.frame(n = ns,
                      coverage = agg("coverage", mean),
                      coverage_sd = agg("coverage", stats::sd),
                      coverage_area = agg("coverage_area", mean),
                      ks_max = agg("ks_max", mean),
-                     ks_sd = agg("ks_max", stats::sd))
+                     ks_sd = agg("ks_max", stats::sd),
+                     set_overlap = between[, 1],
+                     set_difference = between[, 2])
   m <- length(ns)
   plateau <- summ$coverage[m]
   every_cell <- max(ns) >= avail
@@ -223,6 +259,18 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
              if (st$method != "uniform") paste0(
                " A ", st$method, " background is biased on purpose, so ",
                "this distance does not fall to 0.") else ""))
+  if (!is.na(s$set_difference[i])) {
+    say(paste0("Two background sets of n = ", f(rec), " drawn the same way ",
+               "share ", pct(s$set_overlap[i]), " of their covered ",
+               "environmental bins, and ", pct(s$set_difference[i]),
+               " of the points of one would have to move to other bins to ",
+               "match the other. This is how much the environment sampled ",
+               "differs between sets: the smaller it is, the less reason ",
+               "models fitted to different sets have to differ, though ",
+               "some algorithms amplify small differences. How much the ",
+               "models themselves differ, and how many sets are enough, is ",
+               "measured on pilot models with replicate_sufficiency()."))
+  }
   if (!is.null(st$n_presences)) {
     say(paste0("With ", f(st$n_presences), " presences this is ",
                formatC(rec / st$n_presences, format = "f", digits = 1),
@@ -248,7 +296,10 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
     "least one background point; coverage_area = share of the area of M in ",
     "covered bins; ks_max = largest Kolmogorov-Smirnov distance between ",
     "background and reference values of any layer; _sd over ", st$n_rep,
-    " draws. Saturation = within ", st$tol, " of the coverage at the largest ",
+    " draws; set_overlap = mean share of the covered bins that two draws of ",
+    "the same n have in common; set_difference = mean total variation ",
+    "distance between the bin distributions of two draws (the share of ",
+    "points that would have to move). Saturation = within ", st$tol, " of the coverage at the largest ",
     "n: a preENM default, not from the literature."), width = 76),
     sep = "\n")
   sensitivity_footer("the number of background points")

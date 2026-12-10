@@ -31,12 +31,12 @@ not.
    the thinning and background design \tab \code{\link[=bias_sensitivity]{bias_sensitivity()}} \tab 10 \cr
    the margin that defines the edge of M \tab \code{niche_truncation(edge_check = )} \tab 11 \cr
    the grain of the rasters \tab \code{\link[=grain_sensitivity]{grain_sensitivity()}} \tab 13 \cr
+   the number of runs and background sets \tab \code{\link[=replicate_sufficiency]{replicate_sufficiency()}} \tab 15.1 \cr
    the evaluation points behind the ranking of models \tab \code{evaluate_models(n_boot = )} \tab 17.5 \cr
    algorithm, run and region behind variable importance \tab \code{\link[=importance_stability]{importance_stability()}} \tab 18.4 \cr
    region, period or fold behind the response curves \tab \code{\link[=response_stability]{response_stability()}} \tab 18.5 \cr
    the cross-validation design \tab \code{\link[=cv_sensitivity]{cv_sensitivity()}} \tab 19.2 \cr
    how the ensemble is built \tab \code{\link[=ensemble_scenarios]{ensemble_scenarios()}} \tab 21 \cr
-   the number of runs and background sets \tab \code{\link[=replicate_sufficiency]{replicate_sufficiency()}} \tab 21.1 \cr
    the threshold rule \tab \code{\link[=thresholds]{thresholds()}}, \code{\link[=range_metrics]{range_metrics()}}, \code{\link[=biotic_velocity]{biotic_velocity()}} \tab 22, 23, 23.1 \cr
    the bin width of a climate match \tab \code{\link[=climate_velocity_sensitivity]{climate_velocity_sensitivity()}} \tab 23.3 \cr
    data versus study design in a projected change \tab \code{\link[=transfer_bias_test]{transfer_bias_test()}} \tab 24 \cr

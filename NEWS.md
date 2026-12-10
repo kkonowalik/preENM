@@ -1,3 +1,15 @@
+# preENM 2.89.1
+
+* The manual section on `replicate_sufficiency()` moves from 21.1 to 15.1,
+  among the final checks before modelling: the number of runs and
+  background sets is chosen before the full run, from a pilot. It now says
+  what the pilot is (the predictions of the individual models of a small
+  run, never an ensemble) and how to get it from biomod2, from Maxent and
+  from any other software.
+* Plots no longer use `geom_errorbarh()` or the `label.size` of
+  `geom_label()`, both deprecated in ggplot2 4.0 (benchmark and velocity
+  plots).
+
 # preENM 2.89.0
 
 * New `replicate_sufficiency()`, `plot_replicate_sufficiency()` and

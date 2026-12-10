@@ -8,8 +8,11 @@
 #' is an average, and an average of a few noisy replicates is itself
 #' noisy: redraw the background sets or the runs and the map changes a
 #' little. `replicate_sufficiency()` measures how much, from the models you
-#' already have (a pilot), and works out how many sets and runs would make
-#' that noise smaller than a tolerance you choose, at the least cost.
+#' already have, and works out how many sets and runs would make that
+#' noise smaller than a tolerance you choose, at the least cost. Use it
+#' before the full run, on a small pilot fitted with more sets and runs
+#' than you think you need (e.g. 5 x 5): preENM fits nothing, so the pilot
+#' is fitted with your modelling software.
 #'
 #' More replicates do not make any single model better; they make the
 #' *average* over replicates, and the spread around it, less noisy. The
@@ -107,8 +110,11 @@
 #' projected to every period for every set, while the runs are only
 #' evaluated), give it in units of one run, e.g. `c(set = 20, run = 1)`.
 #'
-#' @param x Predictions: a [terra::SpatRaster] (or files) with one layer per
-#'   model, a matrix or data.frame with one column per model (columns `x`
+#' @param x Predictions of the individual models of the pilot (one per set,
+#'   run and algorithm; never an ensemble, which has already averaged the
+#'   replicates): a [terra::SpatRaster] (or files) with one layer per
+#'   model, e.g. biomod2's `get_predictions()` of a `BIOMOD_Projection()`
+#'   with `models.chosen = "all"`, a matrix or data.frame with one column per model (columns `x`
 #'   and `y` are kept as coordinates), or a long data.frame (give `value`).
 #' @param design Optional data.frame with one row per model (in the order of
 #'   the layers or columns, or with a column `model` or `layer` naming

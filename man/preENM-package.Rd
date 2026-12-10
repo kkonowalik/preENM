@@ -93,6 +93,10 @@ training points (area of applicability, local point density, Shape),
 compared on the same projection.
 \item \code{\link[=check_sample_size]{check_sample_size()}}, \code{\link[=match_climate_period]{match_climate_period()}}: enough records, and
 from the period of the climate data?
+\item \code{\link[=replicate_sufficiency]{replicate_sufficiency()}}, \code{\link[=plot_replicate_sufficiency]{plot_replicate_sufficiency()}},
+\code{\link[=write_replicate_sufficiency]{write_replicate_sufficiency()}}: how many runs and background sets are
+enough for the full run, from the Monte Carlo error of a pilot, per algorithm and for
+the ensemble, with the cheapest design.
 \item \code{\link[=variable_relevance]{variable_relevance()}}, \code{\link[=random_variables]{random_variables()}}, \code{\link[=compare_to_random]{compare_to_random()}}:
 are the predictors more informative than random variables, before
 modelling and inside the models?
@@ -171,10 +175,6 @@ calibration per fold, error against distance and by stratum.
 ensemble of the selected models and the disagreement between them;
 \code{\link[=ensemble_scenarios]{ensemble_scenarios()}}, \code{\link[=plot_ensemble_scenarios]{plot_ensemble_scenarios()}}: how much it
 depends on the method of combination.
-\item \code{\link[=replicate_sufficiency]{replicate_sufficiency()}}, \code{\link[=plot_replicate_sufficiency]{plot_replicate_sufficiency()}},
-\code{\link[=write_replicate_sufficiency]{write_replicate_sufficiency()}}: how many runs and background sets are
-enough, from the Monte Carlo error of a pilot, per algorithm and for
-the ensemble, with the cheapest design.
 \item \code{\link[=partition_uncertainty]{partition_uncertainty()}}, \code{\link[=plot_partition]{plot_partition()}}: which source (GCM,
 scenario, algorithm, run) dominates the variance of projections, and
 where.

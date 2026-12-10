@@ -85,6 +85,10 @@
 #'   compared on the same projection.
 #' * [check_sample_size()], [match_climate_period()]: enough records, and
 #'   from the period of the climate data?
+#' * [replicate_sufficiency()], [plot_replicate_sufficiency()],
+#'   [write_replicate_sufficiency()]: how many runs and background sets are
+#'   enough for the full run, from the Monte Carlo error of a pilot, per algorithm and for
+#'   the ensemble, with the cheapest design.
 #' * [variable_relevance()], [random_variables()], [compare_to_random()]:
 #'   are the predictors more informative than random variables, before
 #'   modelling and inside the models?
@@ -161,10 +165,6 @@
 #'   ensemble of the selected models and the disagreement between them;
 #'   [ensemble_scenarios()], [plot_ensemble_scenarios()]: how much it
 #'   depends on the method of combination.
-#' * [replicate_sufficiency()], [plot_replicate_sufficiency()],
-#'   [write_replicate_sufficiency()]: how many runs and background sets are
-#'   enough, from the Monte Carlo error of a pilot, per algorithm and for
-#'   the ensemble, with the cheapest design.
 #' * [partition_uncertainty()], [plot_partition()]: which source (GCM,
 #'   scenario, algorithm, run) dominates the variance of projections, and
 #'   where.

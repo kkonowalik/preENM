@@ -106,6 +106,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 15 | `assess_enm_data()` | One report of the diagnostics | new | preENM | yes | yes | yes | - |
 | 15 | `check_sample_size()` | Minimum sample sizes | established | van Proosdij et al. (2016); per predictor/fold conventions | yes | yes | yes | - |
 | 15 | `match_climate_period()` | Record years against climate period | utility | - | **no** | - | - | - |
+| 15.1 | `replicate_sufficiency()` | Monte Carlo error of replicate ensembles; sets and runs needed | new | preENM; nested variance components (Searle et al. 1992), two-stage allocation (Cochran 1977), Monte Carlo error (Koehler et al. 2009), variance moderation (Smyth 2004) | yes | yes | yes | - |
 | 16 | `export_integrated()` | Input of integrated SDMs | utility | intSDM, PointedSDMs, biomod2 formats | yes | - | - | - |
 | 17 | `auc_score()` | AUC (Mann-Whitney) | established | - | yes | yes | **no** | - |
 | 17 | `bias_score()` | Mean error | established | - | yes | yes | **no** | - |
@@ -151,7 +152,6 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
 | 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |
-| 21.1 | `replicate_sufficiency()` | Monte Carlo error of replicate ensembles; sets and runs needed | new | preENM; nested variance components (Searle et al. 1992), two-stage allocation (Cochran 1977), Monte Carlo error (Koehler et al. 2009), variance moderation (Smyth 2004) | yes | yes | yes | - |
 | 22 | `threshold_agreement()` | Cells on which rules agree | new | - | yes | yes | yes | - |
 | 22 | `threshold_p10()` | 10th percentile threshold | established | - | yes | yes | yes | - |
 | 22 | `thresholds()` | Thresholds under several rules | established | Liu et al. (2005, 2016), Hellegers et al. (2025); mutation_point evaluated only by its developers (Yu et al. 2024) | yes | yes | yes | - |

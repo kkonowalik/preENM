@@ -218,7 +218,7 @@ reference:
   - 'write_jitter'
 - title: "Checking the design"
   desc: >
-    Niche truncation, predictors against random variables, grain, extrapolation, final checks
+    Niche truncation, predictors against random variables, grain, extrapolation, final checks, replicates
   contents:
   - 'assess_enm_data'
   - 'check_sample_size'
@@ -242,12 +242,15 @@ reference:
   - 'plot_niche_truncation'
   - 'plot_truncation_remedy'
   - 'random_variables'
+  - 'replicate_sufficiency'
+  - 'plot_replicate_sufficiency'
   - 'truncation_remedy'
   - 'unfilled_records'
   - 'variable_relevance'
   - 'write_grain_sensitivity'
   - 'write_integrated'
   - 'write_niche_scaling'
+  - 'write_replicate_sufficiency'
   - 'write_truncation_remedy'
 - title: "Evaluating and selecting models"
   desc: >
@@ -317,7 +320,6 @@ reference:
   - 'ignorance_map'
   - 'null_occurrences'
   - 'partition_uncertainty'
-  - 'replicate_sufficiency'
   - 'plot_coordinate_spread'
   - 'plot_ensemble'
   - 'plot_ensemble_pca'
@@ -325,7 +327,6 @@ reference:
   - 'plot_ignorance'
   - 'plot_models'
   - 'plot_partition'
-  - 'plot_replicate_sufficiency'
   - 'plot_range_metrics'
   - 'plot_thresholds'
   - 'plot_transfer_bias'
@@ -343,7 +344,6 @@ reference:
   - 'truncation_contrasts'
   - 'plot_benchmark_diagnostics'
   - 'write_benchmark_bundle'
-  - 'write_replicate_sufficiency'
   - 'threshold_agreement'
   - 'threshold_p10'
   - 'thresholds'

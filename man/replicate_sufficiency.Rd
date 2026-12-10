@@ -34,8 +34,11 @@ replicate_sufficiency(
 )
 }
 \arguments{
-\item{x}{Predictions: a \link[terra:SpatRaster-class]{terra::SpatRaster} (or files) with one layer per
-model, a matrix or data.frame with one column per model (columns \code{x}
+\item{x}{Predictions of the individual models of the pilot (one per set,
+run and algorithm; never an ensemble, which has already averaged the
+replicates): a \link[terra:SpatRaster-class]{terra::SpatRaster} (or files) with one layer per
+model, e.g. biomod2's \code{get_predictions()} of a \code{BIOMOD_Projection()}
+with \code{models.chosen = "all"}, a matrix or data.frame with one column per model (columns \code{x}
 and \code{y} are kept as coordinates), or a long data.frame (give \code{value}).}
 
 \item{design}{Optional data.frame with one row per model (in the order of
@@ -119,8 +122,11 @@ have given a different map? Would 100 runs? An ensemble of replicates
 is an average, and an average of a few noisy replicates is itself
 noisy: redraw the background sets or the runs and the map changes a
 little. \code{replicate_sufficiency()} measures how much, from the models you
-already have (a pilot), and works out how many sets and runs would make
-that noise smaller than a tolerance you choose, at the least cost.
+already have, and works out how many sets and runs would make that
+noise smaller than a tolerance you choose, at the least cost. Use it
+before the full run, on a small pilot fitted with more sets and runs
+than you think you need (e.g. 5 x 5): preENM fits nothing, so the pilot
+is fitted with your modelling software.
 }
 \details{
 More replicates do not make any single model better; they make the

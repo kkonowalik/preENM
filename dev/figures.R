@@ -345,7 +345,7 @@ st <- terra::rast(lapply(seq_along(times_t), function(i) {
 tr234 <- suitability_trend(st, times_t, threshold = 0.3, per = 1000)
 plot_suitability_trend(tr234, file = out("suitability_trend.png"))
 
-# 21.1 How many runs and background sets? A pilot of 5 background sets x 5
+# 15.1 How many runs and background sets? A pilot of 5 background sets x 5
 # runs x 3 algorithms; each set shifts the predictions by a smooth field,
 # and the runs of GBM are noisier than those of the other algorithms
 algs_r <- c("GLM", "GBM", "Maxent_LQ")

@@ -458,7 +458,7 @@ alike. Both shrink as `n` grows. This is the part of the difference between
 models fitted to different sets that comes from the environment sampled; how
 many sets the models need is measured on pilot models with
 `replicate_sufficiency()`
-([21.1](maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough)).
+([15.1](design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run)).
 
 ## 10. Which bias correction? Sensitivity of the data design {#which-bias-correction-sensitivity-of-the-data-design}
 

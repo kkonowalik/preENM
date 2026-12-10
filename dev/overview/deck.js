@@ -242,14 +242,14 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Imprecise records and sampling bias", "sampling-bias", ["6", "7", "8"], [["jitter.png", "plot_jitter(): replicates within uncertainty"], ["env_thinning.png", "plot_env_thinning(): environmental thinning"]]],
       ["Sampling bias (continued)", "sampling-bias", ["9", "10"], [["target_group.png", "plot_target_group(): was the target group alike?"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]],
       ["Checking the design", "design-checks", ["11", "12", "13"], [["niche_truncation.png", "plot_niche_truncation(): truncation by M"], ["random_variables.png", "random_variables(): a layer and two random ones"]]],
-      ["Checking the design (continued)", "design-checks", ["13.1", "14", "15", "16"], [["niche_scaling.png", "plot_niche_scaling(): niche breadth across grains"], ["extrapolation.png", "extrapolation_risk(): NT1, NT2 and MOP"]]],
+      ["Checking the design (continued)", "design-checks", ["13.1", "14", "15", "15.1", "16"], [["niche_scaling.png", "plot_niche_scaling(): niche breadth across grains"], ["extrapolation.png", "extrapolation_risk(): NT1, NT2 and MOP"]]],
     ]],
     ["After modelling", "Sections 17–30: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
       ["Evaluating and selecting models", "evaluation", ["17", "17.3", "17.5", "17.6"], [["pareto_example.png", "plot_pareto(): AUC against MAE, Pareto front"], ["selection_zoom.png", "plot_selection(): zoom on the selected models"]]],
       ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4", "18.5"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
-      ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "21.1", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
+      ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
       ["Range shifts and projections", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4", "24"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
       ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27", "28"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
       ["Niches and reporting", "niches-and-reporting", ["29", "30", "30.1"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
@@ -289,9 +289,9 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   const sAfter = D.sensitivity.filter((r) => parseFloat(r.section) >= 17);
   const sparts = [
     ["How much does the result depend on your choices?", sBefore,
-     [["m_scenarios.png", "plot_m_scenarios(): M under several methods"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]],
+     [["m_scenarios.png", "plot_m_scenarios(): M under several methods"], ["replicate_designs.png", "plot_replicate_sufficiency(): how many runs and sets"]]],
     ["How much does the result depend on your choices? (continued)", sAfter,
-     [["replicate_designs.png", "plot_replicate_sufficiency(): how many runs and sets"], ["partition.png", "plot_partition(): sources of uncertainty"]]],
+     [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"], ["partition.png", "plot_partition(): sources of uncertainty"]]],
   ];
   for (const [title, rows, figs] of sparts) {
     s = slide("Content", sec);

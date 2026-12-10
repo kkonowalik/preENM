@@ -1,5 +1,5 @@
 {
-  "version": "2.89.0",
+  "version": "2.89.1",
   "n_functions": 249,
   "groups": [
     {
@@ -486,7 +486,7 @@
     },
     {
       "title": "Checking the design",
-      "desc": "Niche truncation, predictors against random variables, grain, extrapolation, final checks\n",
+      "desc": "Niche truncation, predictors against random variables, grain, extrapolation, final checks, replicates\n",
       "functions": [
         {
           "name": "assess_enm_data",
@@ -577,6 +577,14 @@
           "title": "Random variables with the values and the spatial structure of real ones"
         },
         {
+          "name": "replicate_sufficiency",
+          "title": "How many runs and background sets are enough?"
+        },
+        {
+          "name": "plot_replicate_sufficiency",
+          "title": "Plot how the Monte Carlo error falls with more runs and background sets"
+        },
+        {
           "name": "truncation_remedy",
           "title": "What to do about a niche truncated by the calibration area"
         },
@@ -599,6 +607,10 @@
         {
           "name": "write_niche_scaling",
           "title": "Write the scaling of niche breadth and shape to CSV files"
+        },
+        {
+          "name": "write_replicate_sufficiency",
+          "title": "Write the result of replicate_sufficiency() to CSV files"
         },
         {
           "name": "write_truncation_remedy",
@@ -847,10 +859,6 @@
           "title": "Which source of uncertainty dominates a set of projections, and where?"
         },
         {
-          "name": "replicate_sufficiency",
-          "title": "How many runs and background sets are enough?"
-        },
-        {
           "name": "plot_coordinate_spread",
           "title": "Plot the prediction spread due to coordinate error"
         },
@@ -877,10 +885,6 @@
         {
           "name": "plot_partition",
           "title": "Plot the partition of projection uncertainty"
-        },
-        {
-          "name": "plot_replicate_sufficiency",
-          "title": "Plot how the Monte Carlo error falls with more runs and background sets"
         },
         {
           "name": "plot_range_metrics",
@@ -949,10 +953,6 @@
         {
           "name": "write_benchmark_bundle",
           "title": "Write a benchmark bundle"
-        },
-        {
-          "name": "write_replicate_sufficiency",
-          "title": "Write the result of replicate_sufficiency() to CSV files"
         },
         {
           "name": "threshold_agreement",
@@ -1208,6 +1208,13 @@
       "functions": ["`check_sample_size()`", "`match_climate_period()`", "`assess_enm_data()`"]
     },
     {
+      "stage": "Design checks",
+      "section": "15.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run",
+      "what": "**How many runs and background sets** are enough: the Monte Carlo error of the ensemble from a pilot, per algorithm, and the cheapest design for the mean, binary or SD map, importance or scores",
+      "functions": ["`replicate_sufficiency()`", "`plot_replicate_sufficiency()`", "`write_replicate_sufficiency()`"]
+    },
+    {
       "stage": "Export",
       "section": "16",
       "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#preparing-data-for-integrated-models",
@@ -1325,13 +1332,6 @@
       "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#ensembles-and-disagreement",
       "what": "**Ensemble** of the selected models and the disagreement between them; the methods compared",
       "functions": ["`ensemble_models()`", "`plot_ensemble()`", "`plot_ensemble_pca()`", "`ensemble_scenarios()`"]
-    },
-    {
-      "stage": "Maps",
-      "section": "21.1",
-      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough",
-      "what": "**How many runs and background sets** are enough: the Monte Carlo error of the ensemble from a pilot, per algorithm, and the cheapest design for the mean, binary or SD map, importance or scores",
-      "functions": ["`replicate_sufficiency()`", "`plot_replicate_sufficiency()`", "`write_replicate_sufficiency()`"]
     },
     {
       "stage": "Maps",
@@ -1517,6 +1517,11 @@
       "section": "13"
     },
     {
+      "choice": "The number of runs and background sets",
+      "functions": "`replicate_sufficiency()`",
+      "section": "15.1"
+    },
+    {
       "choice": "The evaluation points behind the ranking of models",
       "functions": "`evaluate_models(n_boot = )`",
       "section": "17.5"
@@ -1540,11 +1545,6 @@
       "choice": "How the ensemble is built",
       "functions": "`ensemble_scenarios()`",
       "section": "21"
-    },
-    {
-      "choice": "The number of runs and background sets",
-      "functions": "`replicate_sufficiency()`",
-      "section": "21.1"
     },
     {
       "choice": "The threshold rule",

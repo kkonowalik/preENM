@@ -23,7 +23,7 @@ measures:"><meta property="og:image" content="https://kkonowalik.github.io/preEN
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,8 @@ the one assessed.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>background_sufficiency</code>: <code>draws</code> (one row
 per <code>n</code> and replicate), <code>summary</code> (per <code>n</code>: mean and SD of the
-measures), <code>recommended_n</code>, <code>saturated</code>, <code>reference</code> (bins, PCs) and
+measures, and the differences between draws, <code>set_overlap</code> and
+<code>set_difference</code>), <code>recommended_n</code>, <code>saturated</code>, <code>reference</code> (bins, PCs) and
 <code>settings</code>. See <code><a href="plot_background_sufficiency.html">plot_background_sufficiency()</a></code>.</p>
     </div>
     <div class="section level2">
@@ -187,6 +188,17 @@ Kolmogorov-Smirnov distance between the background and the reference
 values of any layer (<code>ks_max</code>). It falls roughly as one over the
 square root of <code>n</code> for a uniform background; for a biased (effort or
 target-group) background it levels off at the size of the bias.</p></li>
+<li><p><strong>Differences between background sets</strong>: when the models are fitted
+to several background sets, how different are the sets themselves?
+For every pair of draws of the same <code>n</code>: the share of covered bins they
+have in common (<code>set_overlap</code>) and the total variation distance
+between their distributions over the bins (<code>set_difference</code>, the
+share of points that would have to move to other bins to make the two
+alike). It falls as <code>n</code> grows. This is the part of the difference
+between models fitted to different sets that comes from the
+environment sampled, a hint before modelling; how much the models
+themselves differ, and so how many sets are needed, is measured on
+pilot models with <code><a href="replicate_sufficiency.html">replicate_sufficiency()</a></code>.</p></li>
 </ul><p><strong>Recommended n</strong>: the smallest <code>n</code> whose mean coverage is within <code>tol</code>
 (default 1 percentage point) of the coverage at the largest <code>n</code> tested.
 When coverage still rises by more than <code>tol</code> between the two largest
@@ -221,7 +233,7 @@ points: impacts on current and future climate projections.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="sample_background.html">sample_background()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="sample_background.html">sample_background()</a></code>, <code><a href="replicate_sufficiency.html">replicate_sufficiency()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -240,26 +252,43 @@ points: impacts on current and future climate projections.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - The marginal distributions differ from those of M by at most 0.009</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   (Kolmogorov-Smirnov distance, worst layer) at that n, 0.009 at the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   largest.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Two background sets of n = 2 500 drawn the same way share 100.0% of their</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   covered environmental bins, and 15.6% of the points of one would have to</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   move to other bins to match the other. This is how much the environment</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sampled differs between sets: the smaller it is, the less reason models</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   fitted to different sets have to differ, though some algorithms amplify</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   small differences. How much the models themselves differ, and how many</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sets are enough, is measured on pilot models with</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   replicate_sufficiency().</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - The number and spread of background points change model predictions in a</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   species-dependent way (Whitford et al. 2024); test your models at the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   chosen n and at a larger one if the result matters. Coverage of the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   environment is not the same as a stable model fit, which depends on the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   algorithm.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     n coverage coverage_sd coverage_area ks_max ks_sd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   100    0.224       0.008         0.224  0.128 0.062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   250    0.486       0.014         0.486  0.060 0.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   500    0.741       0.003         0.741  0.044 0.016</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1000    0.934       0.009         0.934  0.028 0.005</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  2500    1.000       0.000         1.000  0.009 0.003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     n coverage coverage_sd coverage_area ks_max ks_sd set_overlap</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   100    0.224       0.008         0.224  0.128 0.062       0.135</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   250    0.486       0.014         0.486  0.060 0.025       0.308</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   500    0.741       0.003         0.741  0.044 0.016       0.591</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1000    0.934       0.009         0.934  0.028 0.005       0.879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  2500    1.000       0.000         1.000  0.009 0.003       1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  set_difference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0.783</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0.616</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0.445</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0.324</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           0.156</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> coverage = share of the environmental bins of M (PC1-PC2, 100% of the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> variance, 20 bins per axis, from 4 800 reference cells) holding at least</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> one background point; coverage_area = share of the area of M in covered</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> bins; ks_max = largest Kolmogorov-Smirnov distance between background and</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> reference values of any layer; _sd over 3 draws. Saturation = within 0.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> of the coverage at the largest n: a preENM default, not from the</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> literature.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> reference values of any layer; _sd over 3 draws; set_overlap = mean share</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> of the covered bins that two draws of the same n have in common;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> set_difference = mean total variation distance between the bin</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> distributions of two draws (the share of points that would have to move).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Saturation = within 0.01 of the coverage at the largest n: a preENM</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> default, not from the literature.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> A preENM sensitivity analysis: how much the result depends on the number of</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> background points. The others are listed in ?sensitivity_analyses.</span>

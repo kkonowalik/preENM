@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -257,6 +257,72 @@ pseudo-absence sets and folds is the question of
 <span>                           algorithm <span class="op">=</span> <span class="st">"algo"</span>, run <span class="op">=</span> <span class="st">"full.name"</span><span class="op">)</span></span>
 <span><span class="va">st</span></span>
 <span><span class="fu"><a href="../reference/plot_importance_stability.html">plot_importance_stability</a></span><span class="op">(</span><span class="va">st</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-many-pseudo-absence-sets-and-runs">How many pseudo-absence sets and runs?<a class="anchor" aria-label="anchor" href="#how-many-pseudo-absence-sets-and-runs"></a>
+</h2>
+<p><code>PA.nb.rep</code> (pseudo-absence sets) and
+<code>CV.nb.rep</code> (runs) are often set by habit.
+<code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code> answers the question from a pilot:
+fit once with more sets and runs than you think you need, then ask how
+many would have been enough for the maps, the variable importance and
+the evaluation scores (manual section <a href="maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough">21.1</a>).
+It reads biomod2’s model names (<code>species_PA1_RUN2_GLM</code>) and
+the columns of <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code> and
+<code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance()</a></code> as they are.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># pilot: 5 pseudo-absence sets x 5 runs (here preENM's folds, repeated in</span></span>
+<span><span class="co"># every set), four algorithms</span></span>
+<span><span class="va">bg</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">10000</span>, n_sets <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">b2</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/to_biomod2.html">to_biomod2</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>, resp_name <span class="op">=</span> <span class="st">"species"</span>,</span>
+<span>                  folds <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="va">p</span>, k <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                    block_size <span class="op">=</span> <span class="fl">100</span>, coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">BIOMOD_FormatingData</span>, <span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">)</span></span>
+<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">BIOMOD_Modeling</span>,</span>
+<span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bm.format <span class="op">=</span> <span class="va">dat</span>, modeling.id <span class="op">=</span> <span class="st">"pilot"</span>,</span>
+<span>                      models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GLM"</span>, <span class="st">"GAM"</span>, <span class="st">"RF"</span>, <span class="st">"MAXNET"</span><span class="op">)</span>,</span>
+<span>                      var.import <span class="op">=</span> <span class="fl">3</span>, CV.do.full.models <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>                 <span class="va">b2</span><span class="op">$</span><span class="va">modeling</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 1. the maps: projections of every run (the layers are read only at a</span></span>
+<span><span class="co">#    sample of cells)</span></span>
+<span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_Projection.html" class="external-link">BIOMOD_Projection</a></span><span class="op">(</span>bm.mod <span class="op">=</span> <span class="va">mod</span>, proj.name <span class="op">=</span> <span class="st">"pilot"</span>, new.env <span class="op">=</span> <span class="va">env</span>,</span>
+<span>                          models.chosen <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
+<span><span class="va">rs_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_predictions</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span>, threshold <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">rs_map</span>                                   <span class="co"># ensemble and each algorithm</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs_map</span>, algorithms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 2. the evaluation scores of the runs: is the order of the algorithms</span></span>
+<span><span class="co">#    resolved?</span></span>
+<span><span class="va">rs_eval</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, what <span class="op">=</span> <span class="st">"evaluation"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># 3. variable importance: is the order of the variables resolved?</span></span>
+<span><span class="va">rs_imp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>,</span>
+<span>                                what <span class="op">=</span> <span class="st">"importance"</span><span class="op">)</span></span></code></pre></div>
+<p>When both the runs and the full models of each set
+(<code>allRun</code>) are present, the full models are left out by
+default, since they are a different kind of replicate
+(<code>full_models = "only"</code> keeps only them).</p>
+<p><strong>Full models projected, runs only evaluated.</strong> A common
+design projects only the full model of each set and algorithm to every
+period, and uses the runs for evaluation alone. For the maps, the only
+replicates are then the sets, each costing one projection per algorithm
+and period; for the scores, the runs. Judge the two separately:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_predictions</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span>
+<span><span class="va">full</span> <span class="op">&lt;-</span> <span class="va">full</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"_allRun_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">full</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>   <span class="co"># one map per set and algorithm</span></span>
+<span><span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">full</span><span class="op">)</span>                     <span class="co"># how many sets for the maps</span></span>
+<span><span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span>, what <span class="op">=</span> <span class="st">"evaluation"</span><span class="op">)</span>  <span class="co"># runs</span></span></code></pre></div>
+<p>If every run is projected instead, and projecting is the expensive
+step, give the extra cost of a set relative to a run, e.g.
+<code>cost = c(set = 20, run = 1)</code>, and the cheapest split between
+sets and runs follows.</p>
+<p>A quick check of this kind, the change in the ensemble when one set
+is left out, underestimates the remaining noise: with <code>K</code>
+sets, dropping one changes the mean by about
+<code>1 / sqrt(K - 1)</code> of the error that remains (half of it with
+5 sets). <code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code> reports the error itself
+and the number of sets that brings it below the tolerance.</p>
 </div>
 <div class="section level2">
 <h2 id="notes">Notes<a class="anchor" aria-label="anchor" href="#notes"></a>

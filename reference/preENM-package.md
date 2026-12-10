@@ -304,6 +304,13 @@ Model evaluation and selection:
   [`plot_ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_scenarios.md):
   how much it depends on the method of combination.
 
+- [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md),
+  [`plot_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.md),
+  [`write_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.md):
+  how many runs and background sets are enough, from the Monte Carlo
+  error of a pilot, per algorithm and for the ensemble, with the
+  cheapest design.
+
 - [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md),
   [`plot_partition()`](https://kkonowalik.github.io/preENM/reference/plot_partition.md):
   which source (GCM, scenario, algorithm, run) dominates the variance of

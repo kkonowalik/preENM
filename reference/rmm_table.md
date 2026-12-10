@@ -251,7 +251,7 @@ rm[rm$filled_by != "", ]
 #> 163                                                                                                 AUC, MAE, MAEbal, bias, TSS, Boyce
 #> 167                 Models (in this order): Maxent_LQ, Maxent_H_rm4, GLM, GBM, RandomForest, BIOCLIM, Random (preENM::evaluate_models)
 #> 168                                                                                                       R version 4.6.2 (2026-10-29)
-#> 169                                                                                                                      preENM 2.88.0
+#> 169                                                                                                                      preENM 2.89.0
 #>     filled_by
 #> 17       user
 #> 23     preENM

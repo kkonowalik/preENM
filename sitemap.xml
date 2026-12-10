@@ -172,6 +172,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_range_metrics.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_recalibrate.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_reliability_report.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_response_check.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_response_stability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_sampling_aggregation.html</loc></url>
@@ -200,6 +201,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_reliability.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/record_weights.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/reliability_report.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/resolve_collectors.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/response_check.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/response_stability.html</loc></url>
@@ -258,6 +260,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_niche_scaling.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_provenance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_range_metrics.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_suitability_trend.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_variable_selection.html</loc></url>

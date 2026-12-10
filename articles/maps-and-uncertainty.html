@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -191,6 +191,174 @@ the AUC at independent points:</p>
 <span>                         presence <span class="op">=</span> <span class="va">test_pres</span>, absence <span class="op">=</span> <span class="va">test_bg</span><span class="op">)</span></span>
 <span><span class="va">es</span></span>
 <span><span class="fu"><a href="../reference/plot_ensemble_scenarios.html">plot_ensemble_scenarios</a></span><span class="op">(</span><span class="va">es</span><span class="op">)</span>          <span class="co"># each method against the median</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="how-many-runs-and-background-sets-are-enough">21.1 How many runs and background sets are enough?<a class="anchor" aria-label="anchor" href="#how-many-runs-and-background-sets-are-enough"></a>
+</h3>
+<p>An ensemble of replicates (background or pseudo-absence sets, and
+runs within each set: cross-validation splits, bootstraps or seeds) is
+an average, and an average of a few noisy replicates is itself noisy:
+draw the sets and runs again and the map changes a little. Habit decides
+the number of replicates more often than the data (“we always use 5”),
+but the answer depends on how noisy the models are, and it can differ
+between algorithms and between the mean map, the binary map, the
+uncertainty map, variable importance and evaluation scores.
+<code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code> measures it on models you have
+already fitted (a pilot) and works out how many sets and runs would be
+enough, at the least cost.</p>
+<p><strong>What more replicates buy.</strong> More replicates do not
+make a single model better. They make the average over replicates, and
+the spread around it, less noisy. “How many are enough” is therefore a
+question about the Monte Carlo error of the ensemble: the standard error
+of the mean of the replicates (Koehler et al. 2009, <em>The American
+Statistician</em> 63, 155-162), which shrinks as one over the square
+root of their number.</p>
+<p><strong>Sets and runs are nested, and they are not
+interchangeable.</strong> A new run within a set re-uses that set’s
+background points; a new set draws new ones. In every cell, a nested
+analysis of variance of the pilot splits the variance of the predictions
+into a part between sets and a part between runs within a set. The error
+of the mean of <code>B</code> sets with <code>R</code> runs each is</p>
+<p><code>error = sqrt(var_set / B + var_run / (B * R))</code></p>
+<p>More runs shrink only the second term. When most of the noise comes
+from the background sets, 100 runs of 3 sets are worse than 3 runs of 10
+sets:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Design (sets x runs)</th>
+<th>Models</th>
+<th>Error of the mean, for sd_set = 0.04 and sd_run = 0.06</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>3 x 3</td>
+<td>9</td>
+<td>0.031</td>
+</tr>
+<tr class="even">
+<td>5 x 5</td>
+<td>25</td>
+<td>0.021</td>
+</tr>
+<tr class="odd">
+<td>10 x 3</td>
+<td>30</td>
+<td>0.017</td>
+</tr>
+<tr class="even">
+<td>3 x 100</td>
+<td>300</td>
+<td>0.023</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The cost of a set and of a run.</strong> If every model costs
+the same, the cheapest design usually has more sets and few runs. A set
+may cost more than a run, e.g. when only the full model of each set is
+projected to every period while the runs are only evaluated. The best
+number of runs per set is then about
+<code>sqrt(cost_set / cost_run * var_run / var_set)</code> (the optimal
+allocation of two-stage sampling; Cochran 1977, <em>Sampling
+Techniques</em>, chapter 10). <code>cost = c(set = 20, run = 1)</code>
+says that a set costs 20 runs more than its runs, and the function
+searches every whole number of sets and runs for the cheapest design
+that reaches the tolerance.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># a pilot: 5 background sets x 5 runs x 3 algorithms, predictions as rasters</span></span>
+<span><span class="co"># (or a matrix with one column per model); names in biomod2's format</span></span>
+<span><span class="co"># (species_PA1_RUN1_GLM) are read, otherwise give `design`</span></span>
+<span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">pilot</span>, threshold <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">rs</span>                                     <span class="co"># how many sets and runs are enough?</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, algorithms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># error against sets</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, <span class="st">"components"</span><span class="op">)</span>        <span class="co"># sets or runs?</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, <span class="st">"map"</span><span class="op">)</span>               <span class="co"># where the error is</span></span>
+<span><span class="fu"><a href="../reference/write_replicate_sufficiency.html">write_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, <span class="st">"replicates"</span><span class="op">)</span>       <span class="co"># the tables as CSV</span></span>
+<span></span>
+<span><span class="co"># a set costs 20 runs more (its projections); also judge the SD map</span></span>
+<span><span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">pilot</span>, cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>set <span class="op">=</span> <span class="fl">20</span>, run <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, sd_map <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/replicate_designs.png" alt="Monte Carlo error of the ensemble mean and of each algorithm against the number of background sets, for 1 to 10 runs per set, in a simulated pilot of 5 sets x 5 runs"><div class="figcaption">Monte Carlo error of the ensemble mean and of
+each algorithm against the number of background sets, for 1 to 10 runs
+per set, in a simulated pilot of 5 sets x 5 runs</div>
+</div>
+<p>The printout leads with the answer, for example:</p>
+<pre><code>- With 5 sets x 5 runs, the Monte Carlo error of the ensemble mean map is
+  at most 0.016 in 90% of the cells, above the tolerance of 0.01. The
+  cheapest design that reaches it is 18 sets x 1 run (18 models per
+  algorithm).
+- Background sets cause 85% of this error and runs within a set 15%. More
+  runs cannot reduce the part due to the sets: add sets rather than runs.
+- Resampling the 5 sets, the number of sets needed at 1 run per set ranges
+  from 14 to 21 (90% of 200 bootstrap resamples) ...
+- The algorithms differ: on its own, GBM 66 sets x 1 run, GLM 18 sets x 1
+  run and Maxent_LQ 21 sets x 1 run would reach the tolerance ...</code></pre>
+<div class="float">
+<img src="../reference/figures/replicate_components.png" alt="Standard deviation between background sets and between runs within a set, per algorithm and for the ensemble"><div class="figcaption">Standard deviation between background sets and
+between runs within a set, per algorithm and for the ensemble</div>
+</div>
+<p>What it reports, and how to read it:</p>
+<ul>
+<li>
+<strong>The ensemble and each algorithm.</strong> The ensemble is
+formed per set and run as the (weighted, <code>weights</code>) mean of
+the algorithms, so a background set shared by all algorithms is handled
+correctly. Each algorithm is also judged alone: a random forest or
+boosted trees may need many more replicates than a GLM. Its noise enters
+the ensemble scaled by its weight, so the ensemble may be precise while
+a map of that algorithm alone is not; if you report single-algorithm
+maps, read their rows.</li>
+<li>
+<strong>Targets other than the mean map.</strong> With
+<code>threshold</code>, the share of cells expected on the other side of
+the threshold than with infinitely many replicates (cells close to the
+threshold change class most easily). With <code>sd_map = TRUE</code>,
+the error of the map of the standard deviation between models, the usual
+uncertainty map (estimated by resampling the pilot; approximate).</li>
+<li>
+<strong>Variable importance</strong>
+(<code>what = "importance"</code>, a long table as from biomod2’s
+<code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance()</a></code>): the error of each variable’s
+mean share, and whether neighbours in the ranking are resolved (their
+difference larger than twice its error, from the paired
+differences).</li>
+<li>
+<strong>Evaluation scores</strong>
+(<code>what = "evaluation"</code>, e.g. <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code>):
+the error of each algorithm’s mean score, and whether the order of the
+algorithms is resolved. Comparing algorithms may need more runs than
+making the maps, or fewer.</li>
+<li>
+<strong>How firm the advice is.</strong> The variance between sets
+rests on the number of sets minus one. The per-cell variances are
+moderated by empirical Bayes (Smyth 2004, <em>Statistical Applications
+in Genetics and Molecular Biology</em> 3, 3): without it the 90th
+percentile of noisy estimates from 3-5 sets overstates the need by a
+third or more. A bootstrap of the sets gives an interval for the number
+of sets needed. With one set the variation between sets is unknown, and
+with one run per set the two sources cannot be told apart; the printout
+says so.</li>
+<li>
+<strong>What it does not measure.</strong> The error is the noise of
+replication, not the bias of the models: a precise ensemble can be
+precisely wrong. The defaults (an error of 0.01 on the 0-1 scale in 90%
+of the cells, 1% of cells changing class, twice the error for a resolved
+order) are preENM defaults, not from the literature; choose them for the
+use of the map.</li>
+</ul>
+<p><strong>Before modelling.</strong> Background sets differ partly
+because they sample different environments.
+<code><a href="../reference/background_sufficiency.html">background_sufficiency()</a></code> now also reports how different two
+sets of the same size are: the share of covered environmental bins they
+have in common and the share of points that would have to move to make
+them alike (<a href="sampling-bias.html#background-strategies-and-recording-effort">9</a>).
+Small differences make large differences between models less likely, but
+some algorithms amplify them, so the number of sets is settled on the
+pilot models.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="thresholds-how-much-does-the-mapped-range-depend-on-the-rule">22. Thresholds: how much does the mapped range depend on the
@@ -210,7 +378,7 @@ gives, for each rule, the threshold, sensitivity, specificity, TSS and
 the predicted-suitable share (the share of absence/background points at
 or above the threshold; with background that represents the study area,
 the share of the area mapped as suitable):</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">presence</span>, <span class="va">background</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span>                          <span class="co"># all rules, every model</span></span>
 <span><span class="va">th</span>                                             <span class="co"># how much the mapped range varies</span></span>
@@ -299,7 +467,7 @@ Evolution</em> 7, 11292-11303) or by hand in a GIS, and the landscape
 structure of the range (Curd et al. 2023, <em>Global Change Biology</em>
 29, 631-647). <code><a href="../reference/range_metrics.html">range_metrics()</a></code> computes them from the binary
 maps under every threshold rule:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"maxSSS"</span>, <span class="st">"p10"</span>, <span class="st">"maxMCC"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>present <span class="op">=</span> <span class="va">ens_now</span>, future <span class="op">=</span> <span class="va">ens_2070</span><span class="op">)</span>, <span class="va">th</span>,</span>
 <span>                    threat_km <span class="op">=</span> <span class="fl">10</span>, occurrences <span class="op">=</span> <span class="va">records</span>, occupied <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -391,7 +559,7 @@ consecutive periods (and from the first to the last), the velocity of
 the centroid in km per year with its bearing, the velocities of the two
 margins separately, and, with a digital elevation model, the velocity of
 the mean elevation and of the lower and upper elevational margins:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biotic_velocity.html">biotic_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2050</span>, <span class="va">ens_2090</span><span class="op">)</span>,</span>
 <span>                      times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2050</span>, <span class="fl">2090</span><span class="op">)</span>, thresholds <span class="op">=</span> <span class="va">th</span>,</span>
 <span>                      elevation <span class="op">=</span> <span class="va">dem</span><span class="op">)</span></span>
@@ -482,7 +650,7 @@ positions are resolved to its spacing, which the printout gives.</li>
 <p>The cell-by-cell velocities of 23.1 need binary maps.
 <code><a href="../reference/suitability_velocity.html">suitability_velocity()</a></code> maps velocity from continuous
 predictions, without a threshold:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suitability_velocity.html">suitability_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2090</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2090</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sv</span>                                     <span class="co"># weighted medians; levels chosen</span></span>
 <span><span class="fu"><a href="../reference/plot_suitability_velocity.html">plot_suitability_velocity</a></span><span class="op">(</span><span class="va">sv</span><span class="op">)</span></span>
@@ -536,7 +704,7 @@ in the other period matches, divided by the time between the periods
 (the distance-based velocity of Hamann et al. 2015, <em>Global Change
 Biology</em> 21, 997-1004). <code><a href="../reference/climate_velocity.html">climate_velocity()</a></code> computes it
 in two directions:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_velocity.html">climate_velocity</a></span><span class="op">(</span><span class="va">climate_1981_2010</span>, <span class="va">climate_2071_2100</span>, interval <span class="op">=</span> <span class="fl">90</span>,</span>
 <span>                       bins <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>           <span class="co"># PCA of the layers, 2 axes</span></span>
 <span><span class="va">cv</span>                                           <span class="co"># medians, disappearing and novel climates</span></span>
@@ -577,7 +745,7 @@ band, and the shares of the area without an analogue and with velocity
 0. Choose bins where the median changes slowly and few cells lack an
 analogue, and report the neighbouring settings as the sensitivity:</li>
 </ul>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_velocity_sensitivity.html">climate_velocity_sensitivity</a></span><span class="op">(</span><span class="va">climate_1981_2010</span>, <span class="va">climate_2071_2100</span>,</span>
 <span>                                  interval <span class="op">=</span> <span class="fl">90</span>,</span>
 <span>                                  bins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">400</span><span class="op">)</span><span class="op">)</span></span>
@@ -619,7 +787,7 @@ al. (2026, <em>Journal of Biogeography</em> 53, e70440) mapped such
 trends from 22,000 years ago to today. <code><a href="../reference/suitability_trend.html">suitability_trend()</a></code>
 fits a straight line through the predictions of every cell against
 time:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># hind: one layer per time slice, oldest first; ages BP as negative years</span></span>
 <span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suitability_trend.html">suitability_trend</a></span><span class="op">(</span><span class="va">hind</span>, times <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">21000</span>, <span class="fl">0</span>, by <span class="op">=</span> <span class="op">-</span><span class="fl">1000</span><span class="op">)</span>,</span>
 <span>                        threshold <span class="op">=</span> <span class="fl">0.3</span>, per <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
@@ -676,7 +844,7 @@ pipeline works with the predictions of any software, in three steps.</p>
 records. Real records are concentrated where people collect, so the
 random points should be too; otherwise the test is too easy to pass
 (Warren et al. 2026):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/null_occurrences.html">null_occurrences</a></span><span class="op">(</span>area <span class="op">=</span> <span class="va">env_m</span>, points <span class="op">=</span> <span class="va">occ</span>, method <span class="op">=</span> <span class="st">"bias"</span>,</span>
 <span>                         weight <span class="op">=</span> <span class="va">effort</span>, n_sets <span class="op">=</span> <span class="fl">99</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sets</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -692,7 +860,7 @@ as for the real records (same background, variables and settings), in
 your software. Save each result as one raster file with the present
 prediction and one layer per projection.</p>
 <p><strong>3. Compare:</strong></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transfer_bias_test.html">transfer_bias_test</a></span><span class="op">(</span>observed <span class="op">=</span> <span class="st">"models/real.tif"</span>,</span>
 <span>                         null <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"models/null"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                         region <span class="op">=</span> <span class="va">present_range</span>,     <span class="co"># optional second summary</span></span>
@@ -832,7 +1000,7 @@ variance with the factors as main effects (the partitioning used for
 climate projections by Hawkins and Sutton 2009 and for their ecological
 consequences by Wilson et al. 2024, <em>Ecological Informatics</em> 80,
 102537):</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>layer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">projections</span><span class="op">)</span>,          <span class="co"># one row per raster</span></span>
 <span>                     gcm <span class="op">=</span> <span class="va">...</span>, scenario <span class="op">=</span> <span class="va">...</span>, algorithm <span class="op">=</span> <span class="va">...</span>, run <span class="op">=</span> <span class="va">...</span><span class="op">)</span></span>
 <span><span class="va">pu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/partition_uncertainty.html">partition_uncertainty</a></span><span class="op">(</span><span class="va">projections</span>, <span class="va">design</span>, region <span class="op">=</span> <span class="va">alps</span><span class="op">)</span></span>
@@ -878,7 +1046,7 @@ disagreement layer of <code><a href="../reference/ensemble_models.html">ensemble
 directly comparable: with <code>ensemble</code>, it says in which share
 of cells coordinate error moves the predictions more than the choice of
 model.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coordinate_spread.html">coordinate_spread</a></span><span class="op">(</span><span class="st">"predictions/jittered"</span>, ensemble <span class="op">=</span> <span class="va">ens</span><span class="op">)</span></span>
 <span><span class="va">cs</span>                                       <span class="co"># IN SHORT: how much, and compared with the models</span></span>
 <span><span class="fu"><a href="../reference/plot_coordinate_spread.html">plot_coordinate_spread</a></span><span class="op">(</span><span class="va">cs</span>, file <span class="op">=</span> <span class="st">"coordinate_spread.pdf"</span><span class="op">)</span></span></code></pre></div>
@@ -899,7 +1067,7 @@ prediction (Tessarolo et al. 2021, <em>Ecography</em> 44, 1743-1755).
 <code><a href="../reference/gbif_effort_rasters.html">gbif_effort_rasters()</a></code>, <a href="sampling-bias.html#background-strategies-and-recording-effort">section
 9</a>) into an ignorance score from 0 (well recorded) to 1 (nothing
 recorded), and annotates a suitability raster with it:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gbif_effort_rasters.html">gbif_effort_rasters</a></span><span class="op">(</span><span class="st">"effort_table.csv"</span>, <span class="va">extent</span><span class="op">)</span></span>
 <span><span class="va">ig</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ignorance_map.html">ignorance_map</a></span><span class="op">(</span><span class="va">eff</span>, half <span class="op">=</span> <span class="fl">10</span>, radius_km <span class="op">=</span> <span class="fl">50</span>, suitability <span class="op">=</span> <span class="va">ens</span><span class="op">$</span><span class="va">raster</span><span class="op">[[</span><span class="st">"ensemble"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">ig</span>                                        <span class="co"># share of the suitable area that is poorly known</span></span>
@@ -942,7 +1110,7 @@ of its coordinates (<code>coordinateUncertaintyInMeters</code>, an
 addition). A cell takes its best record of the focal species, or the
 mean over the other species; empty cells are interpolated within
 <code>radius_km</code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ig</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_ignorance.html">record_ignorance</a></span><span class="op">(</span><span class="st">"gbif_group_download.csv"</span>, <span class="va">grid_10km</span>,</span>
 <span>                       species <span class="op">=</span> <span class="st">"Focal species"</span>, radius_km <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>                       reliability <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>PRESERVED_SPECIMEN <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -957,7 +1125,7 @@ Flora Online (via the WorldFlora package) or another Darwin Core
 backbone: <code>1 / (1 + log(1 + n))</code>, a preENM default rather
 than a published weighting (difficult groups have many synonyms, but
 well-studied ones too):</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">WorldFlora</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/WorldFlora/man/WFO.remember.html" class="external-link">WFO.download</a></span><span class="op">(</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/pkg/WorldFlora/man/WFO.remember.html" class="external-link">WFO.remember</a></span><span class="op">(</span><span class="op">)</span>           <span class="co"># the WFO backbone, once</span></span>
 <span><span class="va">tc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/taxon_complexity.html">taxon_complexity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">gbif</span><span class="op">$</span><span class="va">species</span><span class="op">)</span>, <span class="va">WFO.data</span><span class="op">)</span></span>
@@ -972,7 +1140,7 @@ taxonomic complexity of the species, multiplied. All values are preENM
 defaults, not from the literature, and the proxies are not validated
 against identification errors: the printouts of both functions say so.
 Use your own identifier classes when you have them.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_reliability.html">record_reliability</a></span><span class="op">(</span><span class="va">gbif</span>, complexity <span class="op">=</span> <span class="va">tc</span><span class="op">)</span></span>
 <span><span class="va">w</span>                                        <span class="co"># what was used, and its limits</span></span>
 <span><span class="va">ig</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_ignorance.html">record_ignorance</a></span><span class="op">(</span><span class="va">gbif</span>, <span class="va">grid_10km</span>, species <span class="op">=</span> <span class="st">"Focal species"</span>,</span>
@@ -999,7 +1167,7 @@ printout says which component is weakest where ignorance is high. Each
 component can be left out (<code>year = FALSE</code>,
 <code>uncertainty = FALSE</code>, no <code>reliability</code>);
 <code>half_life = Inf</code> gives every record the same age weight.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ignorance.html">plot_ignorance</a></span><span class="op">(</span><span class="va">ig</span>, <span class="st">"components"</span>, file <span class="op">=</span> <span class="st">"ignorance_components.png"</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
 <img src="../reference/figures/ignorance_components.png" alt="Each component of ignorance, and the weakest component in each cell"><div class="figcaption">Each component of ignorance, and the weakest
@@ -1018,7 +1186,7 @@ the sparseness of the data (26) and the variance between projections
 <em>Ecography</em> 2025, e07346). <code><a href="../reference/reliability_report.html">reliability_report()</a></code>
 brings the results you have onto one grid and reports them side by side,
 each on its own scale:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_report.html">reliability_report</a></span><span class="op">(</span>spread <span class="op">=</span> <span class="va">sp</span>, ensemble <span class="op">=</span> <span class="va">ens</span>, novelty <span class="op">=</span> <span class="va">ex</span>,</span>
 <span>                         ignorance <span class="op">=</span> <span class="va">ig</span>, partition <span class="op">=</span> <span class="va">pu</span>, region <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">rr</span>                                   <span class="co"># which sources, and how they correlate</span></span>
@@ -1042,7 +1210,7 @@ two quantiles with <code>rescale = "quantile"</code>), and the index is
 their weighted mean (equal weights unless given). With two or more
 components, <code>dominant</code> names the relatively worst source in
 each cell.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_report.html">reliability_report</a></span><span class="op">(</span>ensemble <span class="op">=</span> <span class="va">ens</span>, novelty <span class="op">=</span> <span class="va">ex</span>, ignorance <span class="op">=</span> <span class="va">ig</span>,</span>
 <span>                         index <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_reliability_report.html">plot_reliability_report</a></span><span class="op">(</span><span class="va">rr</span>, <span class="st">"both"</span><span class="op">)</span>  <span class="co"># index and dominant source</span></span></code></pre></div>
@@ -1112,7 +1280,7 @@ diagnostics; (4) pack the truth, prediction and diagnostics in a
 <code><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics()</a></code>. preENM does (4) and (5) and
 computes the diagnostics of (3); it generates no species and fits no
 model.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://borisleroy.com/virtualspecies/" class="external-link">virtualspecies</a></span><span class="op">)</span></span>
 <span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># (1) a virtual species with known probability of occurrence</span></span>
@@ -1230,7 +1398,7 @@ full-information fit. Score them with
 environmental segment and the response apart from the whole projection
 region, since a whole-map gain can coexist with failure where truncation
 mattered. Internal cross-validation is not used to judge them.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truncation_scenario_set.html">truncation_scenario_set</a></span><span class="op">(</span><span class="va">truth</span>, <span class="va">env</span>, full <span class="op">=</span> <span class="va">range_all</span>,</span>
 <span>                                 truncated <span class="op">=</span> <span class="va">region</span>, wide <span class="op">=</span> <span class="va">region_buffer</span>,</span>
 <span>                                 projection <span class="op">=</span> <span class="va">elsewhere</span>, fit <span class="op">=</span> <span class="va">my_model</span>,</span>

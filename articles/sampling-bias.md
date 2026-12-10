@@ -517,6 +517,18 @@ about 0.5-1 background points per presence or about 5% of the cells, and
 the number mattered little for projections to future climates
 (Rausell-Moreno et al. 2025, *Ecological Modelling* 507, 111177).
 
+When the models are fitted to several background sets
+(`sample_background(n_sets = )`), the printout and the columns
+`set_overlap` and `set_difference` also say how different two sets of
+the same `n` are: the share of covered environmental bins they have in
+common, and the share of points that would have to move to other bins to
+make them alike. Both shrink as `n` grows. This is the part of the
+difference between models fitted to different sets that comes from the
+environment sampled; how many sets the models need is measured on pilot
+models with
+[`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+([21.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough)).
+
 ## 10. Which bias correction? Sensitivity of the data design
 
 First, how aggregated are the records, and is it the species or the

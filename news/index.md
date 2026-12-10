@@ -1,5 +1,41 @@
 # Changelog
 
+## preENM 2.89.0
+
+- New
+  [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md),
+  [`plot_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.md)
+  and
+  [`write_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.md)
+  (manual section 21.1): how many runs and background (pseudo-absence)
+  sets are enough? From models already fitted (a pilot), a nested
+  analysis of variance splits the noise of the predictions in every cell
+  between sets and runs within a set, and the Monte Carlo error of the
+  ensemble mean follows for any number of each (Koehler et al. 2009).
+  The printout gives the error of the pilot, the cheapest design that
+  brings it below a tolerance (with an optional cost of a set relative
+  to a run, the optimal allocation of two-stage sampling; Cochran 1977),
+  the share of the error due to the sets (more runs cannot reduce it), a
+  bootstrap interval of the number of sets needed, and the answer for
+  each algorithm, since one algorithm may need many more replicates than
+  another. Per-cell variances from a few sets are moderated by empirical
+  Bayes (Smyth 2004), without which the 90th percentile of noisy
+  estimates overstates the need. Besides the mean map it judges the
+  binary map (cells expected to change class), the map of the SD between
+  models, variable importance (is the order of the variables resolved?)
+  and evaluation scores (is the order of the algorithms resolved?). It
+  reads rasters at a sample of cells, matrices and long tables, and
+  biomod2’s model names and the tables of
+  [`get_evaluations()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)
+  and
+  [`get_variables_importance()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)
+  as they are; the biomod2 article shows a pilot.
+- [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md)
+  also reports how different two background sets of the same size are
+  (`set_overlap`, `set_difference`): the part of the difference between
+  models fitted to different sets that comes from the environment
+  sampled, a hint before modelling.
+
 ## preENM 2.88.0
 
 - New

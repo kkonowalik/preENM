@@ -87,7 +87,8 @@ background_sufficiency(
 ## Value
 
 An object of class `background_sufficiency`: `draws` (one row per `n`
-and replicate), `summary` (per `n`: mean and SD of the measures),
+and replicate), `summary` (per `n`: mean and SD of the measures, and the
+differences between draws, `set_overlap` and `set_difference`),
 `recommended_n`, `saturated`, `reference` (bins, PCs) and `settings`.
 See
 [`plot_background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.md).
@@ -108,6 +109,19 @@ See
   values of any layer (`ks_max`). It falls roughly as one over the
   square root of `n` for a uniform background; for a biased (effort or
   target-group) background it levels off at the size of the bias.
+
+- **Differences between background sets**: when the models are fitted to
+  several background sets, how different are the sets themselves? For
+  every pair of draws of the same `n`: the share of covered bins they
+  have in common (`set_overlap`) and the total variation distance
+  between their distributions over the bins (`set_difference`, the share
+  of points that would have to move to other bins to make the two
+  alike). It falls as `n` grows. This is the part of the difference
+  between models fitted to different sets that comes from the
+  environment sampled, a hint before modelling; how much the models
+  themselves differ, and so how many sets are needed, is measured on
+  pilot models with
+  [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md).
 
 **Recommended n**: the smallest `n` whose mean coverage is within `tol`
 (default 1 percentage point) of the coverage at the largest `n` tested.
@@ -147,7 +161,8 @@ Modelling* 507, 111177.
 
 ## See also
 
-[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md),
+[`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
 
 ## Examples
 
@@ -166,26 +181,43 @@ bs
 #> - The marginal distributions differ from those of M by at most 0.009
 #>   (Kolmogorov-Smirnov distance, worst layer) at that n, 0.009 at the
 #>   largest.
+#> - Two background sets of n = 2 500 drawn the same way share 100.0% of their
+#>   covered environmental bins, and 15.6% of the points of one would have to
+#>   move to other bins to match the other. This is how much the environment
+#>   sampled differs between sets: the smaller it is, the less reason models
+#>   fitted to different sets have to differ, though some algorithms amplify
+#>   small differences. How much the models themselves differ, and how many
+#>   sets are enough, is measured on pilot models with
+#>   replicate_sufficiency().
 #> - The number and spread of background points change model predictions in a
 #>   species-dependent way (Whitford et al. 2024); test your models at the
 #>   chosen n and at a larger one if the result matters. Coverage of the
 #>   environment is not the same as a stable model fit, which depends on the
 #>   algorithm.
 #> 
-#>     n coverage coverage_sd coverage_area ks_max ks_sd
-#>   100    0.224       0.008         0.224  0.128 0.062
-#>   250    0.486       0.014         0.486  0.060 0.025
-#>   500    0.741       0.003         0.741  0.044 0.016
-#>  1000    0.934       0.009         0.934  0.028 0.005
-#>  2500    1.000       0.000         1.000  0.009 0.003
+#>     n coverage coverage_sd coverage_area ks_max ks_sd set_overlap
+#>   100    0.224       0.008         0.224  0.128 0.062       0.135
+#>   250    0.486       0.014         0.486  0.060 0.025       0.308
+#>   500    0.741       0.003         0.741  0.044 0.016       0.591
+#>  1000    0.934       0.009         0.934  0.028 0.005       0.879
+#>  2500    1.000       0.000         1.000  0.009 0.003       1.000
+#>  set_difference
+#>           0.783
+#>           0.616
+#>           0.445
+#>           0.324
+#>           0.156
 #> 
 #> coverage = share of the environmental bins of M (PC1-PC2, 100% of the
 #> variance, 20 bins per axis, from 4 800 reference cells) holding at least
 #> one background point; coverage_area = share of the area of M in covered
 #> bins; ks_max = largest Kolmogorov-Smirnov distance between background and
-#> reference values of any layer; _sd over 3 draws. Saturation = within 0.01
-#> of the coverage at the largest n: a preENM default, not from the
-#> literature.
+#> reference values of any layer; _sd over 3 draws; set_overlap = mean share
+#> of the covered bins that two draws of the same n have in common;
+#> set_difference = mean total variation distance between the bin
+#> distributions of two draws (the share of points that would have to move).
+#> Saturation = within 0.01 of the coverage at the largest n: a preENM
+#> default, not from the literature.
 #> 
 #> A preENM sensitivity analysis: how much the result depends on the number of
 #> background points. The others are listed in ?sensitivity_analyses.

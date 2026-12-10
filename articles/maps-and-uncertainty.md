@@ -97,6 +97,155 @@ es
 plot_ensemble_scenarios(es)          # each method against the median
 ```
 
+### 21.1 How many runs and background sets are enough?
+
+An ensemble of replicates (background or pseudo-absence sets, and runs
+within each set: cross-validation splits, bootstraps or seeds) is an
+average, and an average of a few noisy replicates is itself noisy: draw
+the sets and runs again and the map changes a little. Habit decides the
+number of replicates more often than the data (“we always use 5”), but
+the answer depends on how noisy the models are, and it can differ
+between algorithms and between the mean map, the binary map, the
+uncertainty map, variable importance and evaluation scores.
+[`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+measures it on models you have already fitted (a pilot) and works out
+how many sets and runs would be enough, at the least cost.
+
+**What more replicates buy.** More replicates do not make a single model
+better. They make the average over replicates, and the spread around it,
+less noisy. “How many are enough” is therefore a question about the
+Monte Carlo error of the ensemble: the standard error of the mean of the
+replicates (Koehler et al. 2009, *The American Statistician* 63,
+155-162), which shrinks as one over the square root of their number.
+
+**Sets and runs are nested, and they are not interchangeable.** A new
+run within a set re-uses that set’s background points; a new set draws
+new ones. In every cell, a nested analysis of variance of the pilot
+splits the variance of the predictions into a part between sets and a
+part between runs within a set. The error of the mean of `B` sets with
+`R` runs each is
+
+`error = sqrt(var_set / B + var_run / (B * R))`
+
+More runs shrink only the second term. When most of the noise comes from
+the background sets, 100 runs of 3 sets are worse than 3 runs of 10
+sets:
+
+| Design (sets x runs) | Models | Error of the mean, for sd_set = 0.04 and sd_run = 0.06 |
+|----|----|----|
+| 3 x 3 | 9 | 0.031 |
+| 5 x 5 | 25 | 0.021 |
+| 10 x 3 | 30 | 0.017 |
+| 3 x 100 | 300 | 0.023 |
+
+**The cost of a set and of a run.** If every model costs the same, the
+cheapest design usually has more sets and few runs. A set may cost more
+than a run, e.g. when only the full model of each set is projected to
+every period while the runs are only evaluated. The best number of runs
+per set is then about `sqrt(cost_set / cost_run * var_run / var_set)`
+(the optimal allocation of two-stage sampling; Cochran 1977, *Sampling
+Techniques*, chapter 10). `cost = c(set = 20, run = 1)` says that a set
+costs 20 runs more than its runs, and the function searches every whole
+number of sets and runs for the cheapest design that reaches the
+tolerance.
+
+``` r
+
+# a pilot: 5 background sets x 5 runs x 3 algorithms, predictions as rasters
+# (or a matrix with one column per model); names in biomod2's format
+# (species_PA1_RUN1_GLM) are read, otherwise give `design`
+rs <- replicate_sufficiency(pilot, threshold = 0.5)
+rs                                     # how many sets and runs are enough?
+plot_replicate_sufficiency(rs, algorithms = TRUE)   # error against sets
+plot_replicate_sufficiency(rs, "components")        # sets or runs?
+plot_replicate_sufficiency(rs, "map")               # where the error is
+write_replicate_sufficiency(rs, "replicates")       # the tables as CSV
+
+# a set costs 20 runs more (its projections); also judge the SD map
+replicate_sufficiency(pilot, cost = c(set = 20, run = 1), sd_map = TRUE)
+```
+
+![Monte Carlo error of the ensemble mean and of each algorithm against
+the number of background sets, for 1 to 10 runs per set, in a simulated
+pilot of 5 sets x 5 runs](../reference/figures/replicate_designs.png)
+
+Monte Carlo error of the ensemble mean and of each algorithm against the
+number of background sets, for 1 to 10 runs per set, in a simulated
+pilot of 5 sets x 5 runs
+
+The printout leads with the answer, for example:
+
+    - With 5 sets x 5 runs, the Monte Carlo error of the ensemble mean map is
+      at most 0.016 in 90% of the cells, above the tolerance of 0.01. The
+      cheapest design that reaches it is 18 sets x 1 run (18 models per
+      algorithm).
+    - Background sets cause 85% of this error and runs within a set 15%. More
+      runs cannot reduce the part due to the sets: add sets rather than runs.
+    - Resampling the 5 sets, the number of sets needed at 1 run per set ranges
+      from 14 to 21 (90% of 200 bootstrap resamples) ...
+    - The algorithms differ: on its own, GBM 66 sets x 1 run, GLM 18 sets x 1
+      run and Maxent_LQ 21 sets x 1 run would reach the tolerance ...
+
+![Standard deviation between background sets and between runs within a
+set, per algorithm and for the
+ensemble](../reference/figures/replicate_components.png)
+
+Standard deviation between background sets and between runs within a
+set, per algorithm and for the ensemble
+
+What it reports, and how to read it:
+
+- **The ensemble and each algorithm.** The ensemble is formed per set
+  and run as the (weighted, `weights`) mean of the algorithms, so a
+  background set shared by all algorithms is handled correctly. Each
+  algorithm is also judged alone: a random forest or boosted trees may
+  need many more replicates than a GLM. Its noise enters the ensemble
+  scaled by its weight, so the ensemble may be precise while a map of
+  that algorithm alone is not; if you report single-algorithm maps, read
+  their rows.
+- **Targets other than the mean map.** With `threshold`, the share of
+  cells expected on the other side of the threshold than with infinitely
+  many replicates (cells close to the threshold change class most
+  easily). With `sd_map = TRUE`, the error of the map of the standard
+  deviation between models, the usual uncertainty map (estimated by
+  resampling the pilot; approximate).
+- **Variable importance** (`what = "importance"`, a long table as from
+  biomod2’s
+  [`get_variables_importance()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)):
+  the error of each variable’s mean share, and whether neighbours in the
+  ranking are resolved (their difference larger than twice its error,
+  from the paired differences).
+- **Evaluation scores** (`what = "evaluation"`,
+  e.g. [`get_evaluations()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)):
+  the error of each algorithm’s mean score, and whether the order of the
+  algorithms is resolved. Comparing algorithms may need more runs than
+  making the maps, or fewer.
+- **How firm the advice is.** The variance between sets rests on the
+  number of sets minus one. The per-cell variances are moderated by
+  empirical Bayes (Smyth 2004, *Statistical Applications in Genetics and
+  Molecular Biology* 3, 3): without it the 90th percentile of noisy
+  estimates from 3-5 sets overstates the need by a third or more. A
+  bootstrap of the sets gives an interval for the number of sets needed.
+  With one set the variation between sets is unknown, and with one run
+  per set the two sources cannot be told apart; the printout says so.
+- **What it does not measure.** The error is the noise of replication,
+  not the bias of the models: a precise ensemble can be precisely wrong.
+  The defaults (an error of 0.01 on the 0-1 scale in 90% of the cells,
+  1% of cells changing class, twice the error for a resolved order) are
+  preENM defaults, not from the literature; choose them for the use of
+  the map.
+
+**Before modelling.** Background sets differ partly because they sample
+different environments.
+[`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md)
+now also reports how different two sets of the same size are: the share
+of covered environmental bins they have in common and the share of
+points that would have to move to make them alike
+([9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort)).
+Small differences make large differences between models less likely, but
+some algorithms amplify them, so the number of sets is settled on the
+pilot models.
+
 ## 22. Thresholds: how much does the mapped range depend on the rule?
 
 A binary map needs a threshold, and the rules for choosing it disagree

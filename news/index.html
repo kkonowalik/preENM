@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.88.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,12 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.89.0" id="preenm-2890">preENM 2.89.0<a class="anchor" aria-label="anchor" href="#preenm-2890"></a></h2>
+<ul><li>New <code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code>, <code><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency()</a></code> and <code><a href="../reference/write_replicate_sufficiency.html">write_replicate_sufficiency()</a></code> (manual section 21.1): how many runs and background (pseudo-absence) sets are enough? From models already fitted (a pilot), a nested analysis of variance splits the noise of the predictions in every cell between sets and runs within a set, and the Monte Carlo error of the ensemble mean follows for any number of each (Koehler et al. 2009). The printout gives the error of the pilot, the cheapest design that brings it below a tolerance (with an optional cost of a set relative to a run, the optimal allocation of two-stage sampling; Cochran 1977), the share of the error due to the sets (more runs cannot reduce it), a bootstrap interval of the number of sets needed, and the answer for each algorithm, since one algorithm may need many more replicates than another. Per-cell variances from a few sets are moderated by empirical Bayes (Smyth 2004), without which the 90th percentile of noisy estimates overstates the need. Besides the mean map it judges the binary map (cells expected to change class), the map of the SD between models, variable importance (is the order of the variables resolved?) and evaluation scores (is the order of the algorithms resolved?). It reads rasters at a sample of cells, matrices and long tables, and biomod2’s model names and the tables of <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code> and <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance()</a></code> as they are; the biomod2 article shows a pilot.</li>
+<li>
+<code><a href="../reference/background_sufficiency.html">background_sufficiency()</a></code> also reports how different two background sets of the same size are (<code>set_overlap</code>, <code>set_difference</code>): the part of the difference between models fitted to different sets that comes from the environment sampled, a hint before modelling.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.88.0" id="preenm-2880">preENM 2.88.0<a class="anchor" aria-label="anchor" href="#preenm-2880"></a></h2>
 <ul><li>New <code><a href="../reference/suitability_trend.html">suitability_trend()</a></code>, <code><a href="../reference/plot_suitability_trend.html">plot_suitability_trend()</a></code> and <code><a href="../reference/write_suitability_trend.html">write_suitability_trend()</a></code> (manual section 23.4): with predictions for many times, the trend of each cell shows where suitability rose, fell or hardly changed, as Romera-Romera et al. (2026) mapped from the Last Glacial Maximum to today. Per cell: the least-squares slope on the actual times, the change it implies over the period, the last minus the first prediction, and how well a straight line fits (a low r2 with a small slope can hide a rise and a fall); cells never above <code>threshold</code> are left out, and the printout gives the shares of gain, loss and little change. It streams through the rasters, so large layers are not read at once.</li>

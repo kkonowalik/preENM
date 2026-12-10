@@ -5,15 +5,21 @@ have given a different map? Would 100 runs? An ensemble of replicates
 is an average, and an average of a few noisy replicates is itself
 noisy: redraw the background sets or the runs and the map changes a
 little. replicate_sufficiency() measures how much, from the models you
-already have (a pilot), and works out how many sets and runs would make
-that noise smaller than a tolerance you choose, at the least cost."><meta property="og:description" content="In plain words. You fitted your models with 3 background
+already have, and works out how many sets and runs would make that
+noise smaller than a tolerance you choose, at the least cost. Use it
+before the full run, on a small pilot fitted with more sets and runs
+than you think you need (e.g. 5 x 5): preENM fits nothing, so the pilot
+is fitted with your modelling software."><meta property="og:description" content="In plain words. You fitted your models with 3 background
 (pseudo-absence) sets and 5 runs each and averaged them. Would 10 sets
 have given a different map? Would 100 runs? An ensemble of replicates
 is an average, and an average of a few noisy replicates is itself
 noisy: redraw the background sets or the runs and the map changes a
 little. replicate_sufficiency() measures how much, from the models you
-already have (a pilot), and works out how many sets and runs would make
-that noise smaller than a tolerance you choose, at the least cost."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
+already have, and works out how many sets and runs would make that
+noise smaller than a tolerance you choose, at the least cost. Use it
+before the full run, on a small pilot fitted with more sets and runs
+than you think you need (e.g. 5 x 5): preENM fits nothing, so the pilot
+is fitted with your modelling software."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +27,7 @@ that noise smaller than a tolerance you choose, at the least cost."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,8 +92,11 @@ have given a different map? Would 100 runs? An ensemble of replicates
 is an average, and an average of a few noisy replicates is itself
 noisy: redraw the background sets or the runs and the map changes a
 little. <code>replicate_sufficiency()</code> measures how much, from the models you
-already have (a pilot), and works out how many sets and runs would make
-that noise smaller than a tolerance you choose, at the least cost.</p>
+already have, and works out how many sets and runs would make that
+noise smaller than a tolerance you choose, at the least cost. Use it
+before the full run, on a small pilot fitted with more sets and runs
+than you think you need (e.g. 5 x 5): preENM fits nothing, so the pilot
+is fitted with your modelling software.</p>
     </div>
 
     <div class="section level2">
@@ -127,8 +136,11 @@ that noise smaller than a tolerance you choose, at the least cost.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Predictions: a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> (or files) with one layer per
-model, a matrix or data.frame with one column per model (columns <code>x</code>
+<dd><p>Predictions of the individual models of the pilot (one per set,
+run and algorithm; never an ensemble, which has already averaged the
+replicates): a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> (or files) with one layer per
+model, e.g. biomod2's <code>get_predictions()</code> of a <code>BIOMOD_Projection()</code>
+with <code>models.chosen = "all"</code>, a matrix or data.frame with one column per model (columns <code>x</code>
 and <code>y</code> are kept as coordinates), or a long data.frame (give <code>value</code>).</p></dd>
 
 

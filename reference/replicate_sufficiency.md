@@ -6,8 +6,11 @@ have given a different map? Would 100 runs? An ensemble of replicates is
 an average, and an average of a few noisy replicates is itself noisy:
 redraw the background sets or the runs and the map changes a little.
 `replicate_sufficiency()` measures how much, from the models you already
-have (a pilot), and works out how many sets and runs would make that
-noise smaller than a tolerance you choose, at the least cost.
+have, and works out how many sets and runs would make that noise smaller
+than a tolerance you choose, at the least cost. Use it before the full
+run, on a small pilot fitted with more sets and runs than you think you
+need (e.g. 5 x 5): preENM fits nothing, so the pilot is fitted with your
+modelling software.
 
 ## Usage
 
@@ -46,11 +49,15 @@ replicate_sufficiency(
 
 - x:
 
-  Predictions: a
+  Predictions of the individual models of the pilot (one per set, run
+  and algorithm; never an ensemble, which has already averaged the
+  replicates): a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  (or files) with one layer per model, a matrix or data.frame with one
-  column per model (columns `x` and `y` are kept as coordinates), or a
-  long data.frame (give `value`).
+  (or files) with one layer per model, e.g. biomod2's
+  `get_predictions()` of a `BIOMOD_Projection()` with
+  `models.chosen = "all"`, a matrix or data.frame with one column per
+  model (columns `x` and `y` are kept as coordinates), or a long
+  data.frame (give `value`).
 
 - design:
 

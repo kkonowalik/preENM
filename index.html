@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -326,6 +326,15 @@
 </td>
 </tr>
 <tr>
+<td>Design checks</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run">15.1</a></td>
+<td>
+<strong>How many runs and background sets</strong> are enough: the Monte Carlo error of the ensemble from a pilot, per algorithm, and the cheapest design for the mean, binary or SD map, importance or scores</td>
+<td>
+<code><a href="reference/replicate_sufficiency.html">replicate_sufficiency()</a></code>, <code><a href="reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency()</a></code>, <code><a href="reference/write_replicate_sufficiency.html">write_replicate_sufficiency()</a></code>
+</td>
+</tr>
+<tr>
 <td>Export</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#preparing-data-for-integrated-models">16</a></td>
 <td>
@@ -475,15 +484,6 @@
 <strong>Ensemble</strong> of the selected models and the disagreement between them; the methods compared</td>
 <td>
 <code><a href="reference/ensemble_models.html">ensemble_models()</a></code>, <code><a href="reference/plot_ensemble.html">plot_ensemble()</a></code>, <code><a href="reference/plot_ensemble_pca.html">plot_ensemble_pca()</a></code>, <code><a href="reference/ensemble_scenarios.html">ensemble_scenarios()</a></code>
-</td>
-</tr>
-<tr>
-<td>Maps</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough">21.1</a></td>
-<td>
-<strong>How many runs and background sets</strong> are enough: the Monte Carlo error of the ensemble from a pilot, per algorithm, and the cheapest design for the mean, binary or SD map, importance or scores</td>
-<td>
-<code><a href="reference/replicate_sufficiency.html">replicate_sufficiency()</a></code>, <code><a href="reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency()</a></code>, <code><a href="reference/write_replicate_sufficiency.html">write_replicate_sufficiency()</a></code>
 </td>
 </tr>
 <tr>
@@ -733,6 +733,11 @@
 </td>
 </tr>
 <tr>
+<td>The number of runs and background sets</td>
+<td><code><a href="reference/replicate_sufficiency.html">replicate_sufficiency()</a></code></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run">15.1</a></td>
+</tr>
+<tr>
 <td>The evaluation points behind the ranking of models</td>
 <td><code>evaluate_models(n_boot = )</code></td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/evaluation.html#how-the-selection-works">17.5</a></td>
@@ -756,11 +761,6 @@
 <td>How the ensemble is built</td>
 <td><code><a href="reference/ensemble_scenarios.html">ensemble_scenarios()</a></code></td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#ensembles-and-disagreement">21</a></td>
-</tr>
-<tr>
-<td>The number of runs and background sets</td>
-<td><code><a href="reference/replicate_sufficiency.html">replicate_sufficiency()</a></code></td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough">21.1</a></td>
 </tr>
 <tr>
 <td>The threshold rule</td>

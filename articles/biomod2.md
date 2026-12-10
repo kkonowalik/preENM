@@ -128,7 +128,7 @@ by habit.
 answers the question from a pilot: fit once with more sets and runs than
 you think you need, then ask how many would have been enough for the
 maps, the variable importance and the evaluation scores (manual section
-[21.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough)).
+[15.1](https://kkonowalik.github.io/preENM/articles/design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run)).
 It reads biomod2’s model names (`species_PA1_RUN2_GLM`) and the columns
 of
 [`get_evaluations()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)

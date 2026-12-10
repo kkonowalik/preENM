@@ -27,12 +27,12 @@ mattered and which did not.
 | the thinning and background design | [`bias_sensitivity()`](https://kkonowalik.github.io/preENM/reference/bias_sensitivity.md) | 10 |
 | the margin that defines the edge of M | `niche_truncation(edge_check = )` | 11 |
 | the grain of the rasters | [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md) | 13 |
+| the number of runs and background sets | [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md) | 15.1 |
 | the evaluation points behind the ranking of models | `evaluate_models(n_boot = )` | 17.5 |
 | algorithm, run and region behind variable importance | [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md) | 18.4 |
 | region, period or fold behind the response curves | [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md) | 18.5 |
 | the cross-validation design | [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md) | 19.2 |
 | how the ensemble is built | [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md) | 21 |
-| the number of runs and background sets | [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md) | 21.1 |
 | the threshold rule | [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md), [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md), [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md) | 22, 23, 23.1 |
 | the bin width of a climate match | [`climate_velocity_sensitivity()`](https://kkonowalik.github.io/preENM/reference/climate_velocity_sensitivity.md) | 23.3 |
 | data versus study design in a projected change | [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md) | 24 |

@@ -267,7 +267,7 @@ Coordinate uncertainty, thinning, background and effort
 ## Checking the design
 
 Niche truncation, predictors against random variables, grain,
-extrapolation, final checks
+extrapolation, final checks, replicates
 
 - [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md)
   : One report of the diagnostics of the data before modelling
@@ -318,6 +318,11 @@ extrapolation, final checks
 - [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md)
   : Random variables with the values and the spatial structure of real
   ones
+- [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+  : How many runs and background sets are enough?
+- [`plot_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.md)
+  : Plot how the Monte Carlo error falls with more runs and background
+  sets
 - [`truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/truncation_remedy.md)
   : What to do about a niche truncated by the calibration area
 - [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md)
@@ -330,6 +335,8 @@ extrapolation, final checks
   : Write the datasets for integrated SDMs to files
 - [`write_niche_scaling()`](https://kkonowalik.github.io/preENM/reference/write_niche_scaling.md)
   : Write the scaling of niche breadth and shape to CSV files
+- [`write_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.md)
+  : Write the result of replicate_sufficiency() to CSV files
 - [`write_truncation_remedy()`](https://kkonowalik.github.io/preENM/reference/write_truncation_remedy.md)
   : Write the parent and child datasets of a nested design
 
@@ -469,8 +476,6 @@ sparseness
 - [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)
   : Which source of uncertainty dominates a set of projections, and
   where?
-- [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
-  : How many runs and background sets are enough?
 - [`plot_coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/plot_coordinate_spread.md)
   : Plot the prediction spread due to coordinate error
 - [`plot_ensemble()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble.md)
@@ -485,9 +490,6 @@ sparseness
   : Plot models on any two or three metrics, static or interactive
 - [`plot_partition()`](https://kkonowalik.github.io/preENM/reference/plot_partition.md)
   : Plot the partition of projection uncertainty
-- [`plot_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.md)
-  : Plot how the Monte Carlo error falls with more runs and background
-  sets
 - [`plot_range_metrics()`](https://kkonowalik.github.io/preENM/reference/plot_range_metrics.md)
   : Plot range metrics under each threshold rule
 - [`plot_thresholds()`](https://kkonowalik.github.io/preENM/reference/plot_thresholds.md)
@@ -524,8 +526,6 @@ sparseness
   : Plot a benchmark of diagnostics
 - [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md)
   : Write a benchmark bundle
-- [`write_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.md)
-  : Write the result of replicate_sufficiency() to CSV files
 - [`threshold_agreement()`](https://kkonowalik.github.io/preENM/reference/threshold_agreement.md)
   : How many threshold rules call each cell suitable?
 - [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md)

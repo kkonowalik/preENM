@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -835,6 +835,210 @@ and a diagnostic that was not run is absent, not “ok”.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/assess_enm_data.html">assess_enm_data</a></span><span class="op">(</span>sample_size <span class="op">=</span> <span class="va">ss</span>, m <span class="op">=</span> <span class="va">m</span>, l_stability <span class="op">=</span> <span class="va">st</span>,</span>
 <span>                truncation <span class="op">=</span> <span class="va">tr</span>, predictors <span class="op">=</span> <span class="va">sel</span>, background <span class="op">=</span> <span class="va">bs</span>,</span>
 <span>                target_group <span class="op">=</span> <span class="va">tg</span>, aggregation <span class="op">=</span> <span class="va">sa</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="how-many-runs-and-background-sets-a-pilot-before-the-full-run">15.1 How many runs and background sets? A pilot before the full
+run<a class="anchor" aria-label="anchor" href="#how-many-runs-and-background-sets-a-pilot-before-the-full-run"></a>
+</h3>
+<p>An ensemble of replicates (background or pseudo-absence sets, and
+runs within each set: cross-validation splits, bootstraps or seeds) is
+an average, and an average of a few noisy replicates is itself noisy:
+draw the sets and runs again and the map changes a little. Habit decides
+the number of replicates more often than the data (“we always use 5”),
+but the answer depends on how noisy the models are, and it can differ
+between algorithms and between the mean map, the binary map, the
+uncertainty map, variable importance and evaluation scores. The number
+has to be chosen before the full run, yet it can only be measured on
+models: so fit a small pilot first. <code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code>
+measures the noise of the pilot and works out how many sets and runs the
+full run needs, at the least cost. preENM fits nothing; the pilot is
+fitted with your modelling software.</p>
+<p><strong>What is the pilot?</strong> A small version of the full run:
+the same records, predictors, background strategy, folds and algorithms,
+but with more sets and runs than you think you need (e.g. 5 sets x 5
+runs), predicted to the study area or to a sample of its cells. What
+goes into <code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code> are the predictions of
+the <strong>individual models</strong>, one per set, run and algorithm,
+never an ensemble: an ensemble has already averaged the replicates whose
+noise is to be measured. A raster is read only at <code>n_cells</code>
+random cells (5000 by default), so a pilot projected to part of the
+area, or only to a sample of its cells, is enough.</p>
+<p><strong>What more replicates buy.</strong> More replicates do not
+make a single model better. They make the average over replicates, and
+the spread around it, less noisy. “How many are enough” is therefore a
+question about the Monte Carlo error of the ensemble: the standard error
+of the mean of the replicates (Koehler et al. 2009, <em>The American
+Statistician</em> 63, 155-162), which shrinks as one over the square
+root of their number.</p>
+<p><strong>Sets and runs are nested, and they are not
+interchangeable.</strong> A new run within a set re-uses that set’s
+background points; a new set draws new ones. In every cell, a nested
+analysis of variance of the pilot splits the variance of the predictions
+into a part between sets and a part between runs within a set. The error
+of the mean of <code>B</code> sets with <code>R</code> runs each is</p>
+<p><code>error = sqrt(var_set / B + var_run / (B * R))</code></p>
+<p>More runs shrink only the second term. When most of the noise comes
+from the background sets, 100 runs of 3 sets are worse than 3 runs of 10
+sets:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Design (sets x runs)</th>
+<th>Models</th>
+<th>Error of the mean, for sd_set = 0.04 and sd_run = 0.06</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>3 x 3</td>
+<td>9</td>
+<td>0.031</td>
+</tr>
+<tr class="even">
+<td>5 x 5</td>
+<td>25</td>
+<td>0.021</td>
+</tr>
+<tr class="odd">
+<td>10 x 3</td>
+<td>30</td>
+<td>0.017</td>
+</tr>
+<tr class="even">
+<td>3 x 100</td>
+<td>300</td>
+<td>0.023</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The cost of a set and of a run.</strong> If every model costs
+the same, the cheapest design usually has more sets and few runs. A set
+may cost more than a run, e.g. when only the full model of each set is
+projected to every period while the runs are only evaluated. The best
+number of runs per set is then about
+<code>sqrt(cost_set / cost_run * var_run / var_set)</code> (the optimal
+allocation of two-stage sampling; Cochran 1977, <em>Sampling
+Techniques</em>, chapter 10). <code>cost = c(set = 20, run = 1)</code>
+says that a set costs 20 runs more than its runs, and the function
+searches every whole number of sets and runs for the cheapest design
+that reaches the tolerance.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># A. A pilot fitted with biomod2 (`mod`, e.g. 5 pseudo-absence sets x 5</span></span>
+<span><span class="co">#    runs, as in the biomod2 article). Use the projections of the</span></span>
+<span><span class="co">#    individual models, not the output of BIOMOD_EnsembleForecasting():</span></span>
+<span><span class="co">#    one layer per model, named species_PA1_RUN1_GLM, ..., from which</span></span>
+<span><span class="co">#    preENM reads the set, run and algorithm, so no `design` is needed</span></span>
+<span><span class="va">proj</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_Projection.html" class="external-link">BIOMOD_Projection</a></span><span class="op">(</span>bm.mod <span class="op">=</span> <span class="va">mod</span>, proj.name <span class="op">=</span> <span class="st">"pilot"</span>, new.env <span class="op">=</span> <span class="va">env</span>,</span>
+<span>                           models.chosen <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
+<span><span class="va">pilot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_predictions</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span>
+<span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">pilot</span>, threshold <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># B. A pilot fitted with any other software: one prediction raster per</span></span>
+<span><span class="co">#    model, and a table saying which background set, run and algorithm</span></span>
+<span><span class="co">#    each layer comes from (or a matrix of predictions at sample points,</span></span>
+<span><span class="co">#    one column per model, with the same table)</span></span>
+<span><span class="va">pilot2</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rf_set1_run1.tif"</span>, <span class="st">"rf_set1_run2.tif"</span>,</span>
+<span>                        <span class="st">"rf_set2_run1.tif"</span>, <span class="st">"rf_set2_run2.tif"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>set <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, run <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                     algorithm <span class="op">=</span> <span class="st">"RF"</span><span class="op">)</span></span>
+<span><span class="va">rs2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">pilot2</span>, <span class="va">design</span>, threshold <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">rs</span>                                     <span class="co"># how many sets and runs are enough?</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, algorithms <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># error against sets</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, <span class="st">"components"</span><span class="op">)</span>        <span class="co"># sets or runs?</span></span>
+<span><span class="fu"><a href="../reference/plot_replicate_sufficiency.html">plot_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, <span class="st">"map"</span><span class="op">)</span>               <span class="co"># where the error is</span></span>
+<span><span class="fu"><a href="../reference/write_replicate_sufficiency.html">write_replicate_sufficiency</a></span><span class="op">(</span><span class="va">rs</span>, <span class="st">"replicates"</span><span class="op">)</span>       <span class="co"># the tables as CSV</span></span>
+<span></span>
+<span><span class="co"># a set costs 20 runs more (its projections); also judge the SD map</span></span>
+<span><span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">pilot</span>, cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>set <span class="op">=</span> <span class="fl">20</span>, run <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, sd_map <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Maxent (java) run with replicates writes one grid per replicate; all
+of them share one background, so the variation between background sets
+cannot be judged from them. For several sets, run Maxent once per
+background file (<code><a href="../reference/sdm_software.html">to_maxent()</a></code> writes them) and give the set
+of each grid in <code>design</code>. The biomod2 article shows a whole
+pilot, including evaluation scores and variable importance (<a href="biomod2.html#how-many-pseudo-absence-sets-and-runs">preENM with
+biomod2</a>).</p>
+<div class="float">
+<img src="../reference/figures/replicate_designs.png" alt="Monte Carlo error of the ensemble mean and of each algorithm against the number of background sets, for 1 to 10 runs per set, in a simulated pilot of 5 sets x 5 runs"><div class="figcaption">Monte Carlo error of the ensemble mean and of
+each algorithm against the number of background sets, for 1 to 10 runs
+per set, in a simulated pilot of 5 sets x 5 runs</div>
+</div>
+<p>The printout leads with the answer, for example:</p>
+<pre><code>- With 5 sets x 5 runs, the Monte Carlo error of the ensemble mean map is
+  at most 0.016 in 90% of the cells, above the tolerance of 0.01. The
+  cheapest design that reaches it is 18 sets x 1 run (18 models per
+  algorithm).
+- Background sets cause 85% of this error and runs within a set 15%. More
+  runs cannot reduce the part due to the sets: add sets rather than runs.
+- Resampling the 5 sets, the number of sets needed at 1 run per set ranges
+  from 14 to 21 (90% of 200 bootstrap resamples) ...
+- The algorithms differ: on its own, GBM 66 sets x 1 run, GLM 18 sets x 1
+  run and Maxent_LQ 21 sets x 1 run would reach the tolerance ...</code></pre>
+<div class="float">
+<img src="../reference/figures/replicate_components.png" alt="Standard deviation between background sets and between runs within a set, per algorithm and for the ensemble"><div class="figcaption">Standard deviation between background sets and
+between runs within a set, per algorithm and for the ensemble</div>
+</div>
+<p>What it reports, and how to read it:</p>
+<ul>
+<li>
+<strong>The ensemble and each algorithm.</strong> The ensemble is
+formed per set and run as the (weighted, <code>weights</code>) mean of
+the algorithms, so a background set shared by all algorithms is handled
+correctly. Each algorithm is also judged alone: a random forest or
+boosted trees may need many more replicates than a GLM. Its noise enters
+the ensemble scaled by its weight, so the ensemble may be precise while
+a map of that algorithm alone is not; if you report single-algorithm
+maps, read their rows.</li>
+<li>
+<strong>Targets other than the mean map.</strong> With
+<code>threshold</code>, the share of cells expected on the other side of
+the threshold than with infinitely many replicates (cells close to the
+threshold change class most easily). With <code>sd_map = TRUE</code>,
+the error of the map of the standard deviation between models, the usual
+uncertainty map (estimated by resampling the pilot; approximate).</li>
+<li>
+<strong>Variable importance</strong>
+(<code>what = "importance"</code>, a long table as from biomod2’s
+<code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance()</a></code>): the error of each variable’s
+mean share, and whether neighbours in the ranking are resolved (their
+difference larger than twice its error, from the paired
+differences).</li>
+<li>
+<strong>Evaluation scores</strong>
+(<code>what = "evaluation"</code>, e.g. <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code>):
+the error of each algorithm’s mean score, and whether the order of the
+algorithms is resolved. Comparing algorithms may need more runs than
+making the maps, or fewer.</li>
+<li>
+<strong>How firm the advice is.</strong> The variance between sets
+rests on the number of sets minus one. The per-cell variances are
+moderated by empirical Bayes (Smyth 2004, <em>Statistical Applications
+in Genetics and Molecular Biology</em> 3, 3): without it the 90th
+percentile of noisy estimates from 3-5 sets overstates the need by a
+third or more. A bootstrap of the sets gives an interval for the number
+of sets needed. With one set the variation between sets is unknown, and
+with one run per set the two sources cannot be told apart; the printout
+says so.</li>
+<li>
+<strong>What it does not measure.</strong> The error is the noise of
+replication, not the bias of the models: a precise ensemble can be
+precisely wrong. The defaults (an error of 0.01 on the 0-1 scale in 90%
+of the cells, 1% of cells changing class, twice the error for a resolved
+order) are preENM defaults, not from the literature; choose them for the
+use of the map.</li>
+</ul>
+<p><strong>Before the pilot.</strong> Background sets differ partly
+because they sample different environments.
+<code><a href="../reference/background_sufficiency.html">background_sufficiency()</a></code> now also reports how different two
+sets of the same size are: the share of covered environmental bins they
+have in common and the share of points that would have to move to make
+them alike (<a href="sampling-bias.html#background-strategies-and-recording-effort">9</a>).
+Small differences make large differences between models less likely, but
+some algorithms amplify them, so the number of sets is settled on the
+pilot models.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="preparing-data-for-integrated-models">16. Preparing data for integrated models<a class="anchor" aria-label="anchor" href="#preparing-data-for-integrated-models"></a>
@@ -875,7 +1079,7 @@ one dataset per data type (or per source, <code>split = "source"</code>)
 in the structure the modelling package expects, with no dependency on
 it.</li>
 </ol>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_occurrences.html">merge_occurrences</a></span><span class="op">(</span>GBIF <span class="op">=</span> <span class="va">gbif</span>, herbarium <span class="op">=</span> <span class="va">specimens</span>, survey <span class="op">=</span> <span class="va">plots</span>,</span>
 <span>                         counts <span class="op">=</span> <span class="va">transects</span>,</span>
 <span>                         data_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>survey <span class="op">=</span> <span class="st">"presence_absence"</span>,</span>

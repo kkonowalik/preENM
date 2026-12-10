@@ -739,6 +739,195 @@ assess_enm_data(sample_size = ss, m = m, l_stability = st,
                 target_group = tg, aggregation = sa)
 ```
 
+### 15.1 How many runs and background sets? A pilot before the full run
+
+An ensemble of replicates (background or pseudo-absence sets, and runs
+within each set: cross-validation splits, bootstraps or seeds) is an
+average, and an average of a few noisy replicates is itself noisy: draw
+the sets and runs again and the map changes a little. Habit decides the
+number of replicates more often than the data (“we always use 5”), but
+the answer depends on how noisy the models are, and it can differ
+between algorithms and between the mean map, the binary map, the
+uncertainty map, variable importance and evaluation scores. The number
+has to be chosen before the full run, yet it can only be measured on
+models: so fit a small pilot first.
+[`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+measures the noise of the pilot and works out how many sets and runs the
+full run needs, at the least cost. preENM fits nothing; the pilot is
+fitted with your modelling software.
+
+**What is the pilot?** A small version of the full run: the same
+records, predictors, background strategy, folds and algorithms, but with
+more sets and runs than you think you need (e.g. 5 sets x 5 runs),
+predicted to the study area or to a sample of its cells. What goes into
+[`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+are the predictions of the **individual models**, one per set, run and
+algorithm, never an ensemble: an ensemble has already averaged the
+replicates whose noise is to be measured. A raster is read only at
+`n_cells` random cells (5000 by default), so a pilot projected to part
+of the area, or only to a sample of its cells, is enough.
+
+**What more replicates buy.** More replicates do not make a single model
+better. They make the average over replicates, and the spread around it,
+less noisy. “How many are enough” is therefore a question about the
+Monte Carlo error of the ensemble: the standard error of the mean of the
+replicates (Koehler et al. 2009, *The American Statistician* 63,
+155-162), which shrinks as one over the square root of their number.
+
+**Sets and runs are nested, and they are not interchangeable.** A new
+run within a set re-uses that set’s background points; a new set draws
+new ones. In every cell, a nested analysis of variance of the pilot
+splits the variance of the predictions into a part between sets and a
+part between runs within a set. The error of the mean of `B` sets with
+`R` runs each is
+
+`error = sqrt(var_set / B + var_run / (B * R))`
+
+More runs shrink only the second term. When most of the noise comes from
+the background sets, 100 runs of 3 sets are worse than 3 runs of 10
+sets:
+
+| Design (sets x runs) | Models | Error of the mean, for sd_set = 0.04 and sd_run = 0.06 |
+|----|----|----|
+| 3 x 3 | 9 | 0.031 |
+| 5 x 5 | 25 | 0.021 |
+| 10 x 3 | 30 | 0.017 |
+| 3 x 100 | 300 | 0.023 |
+
+**The cost of a set and of a run.** If every model costs the same, the
+cheapest design usually has more sets and few runs. A set may cost more
+than a run, e.g. when only the full model of each set is projected to
+every period while the runs are only evaluated. The best number of runs
+per set is then about `sqrt(cost_set / cost_run * var_run / var_set)`
+(the optimal allocation of two-stage sampling; Cochran 1977, *Sampling
+Techniques*, chapter 10). `cost = c(set = 20, run = 1)` says that a set
+costs 20 runs more than its runs, and the function searches every whole
+number of sets and runs for the cheapest design that reaches the
+tolerance.
+
+``` r
+
+# A. A pilot fitted with biomod2 (`mod`, e.g. 5 pseudo-absence sets x 5
+#    runs, as in the biomod2 article). Use the projections of the
+#    individual models, not the output of BIOMOD_EnsembleForecasting():
+#    one layer per model, named species_PA1_RUN1_GLM, ..., from which
+#    preENM reads the set, run and algorithm, so no `design` is needed
+proj  <- BIOMOD_Projection(bm.mod = mod, proj.name = "pilot", new.env = env,
+                           models.chosen = "all")
+pilot <- get_predictions(proj)
+rs <- replicate_sufficiency(pilot, threshold = 0.5)
+
+# B. A pilot fitted with any other software: one prediction raster per
+#    model, and a table saying which background set, run and algorithm
+#    each layer comes from (or a matrix of predictions at sample points,
+#    one column per model, with the same table)
+pilot2 <- terra::rast(c("rf_set1_run1.tif", "rf_set1_run2.tif",
+                        "rf_set2_run1.tif", "rf_set2_run2.tif"))
+design <- data.frame(set = c(1, 1, 2, 2), run = c(1, 2, 1, 2),
+                     algorithm = "RF")
+rs2 <- replicate_sufficiency(pilot2, design, threshold = 0.5)
+
+rs                                     # how many sets and runs are enough?
+plot_replicate_sufficiency(rs, algorithms = TRUE)   # error against sets
+plot_replicate_sufficiency(rs, "components")        # sets or runs?
+plot_replicate_sufficiency(rs, "map")               # where the error is
+write_replicate_sufficiency(rs, "replicates")       # the tables as CSV
+
+# a set costs 20 runs more (its projections); also judge the SD map
+replicate_sufficiency(pilot, cost = c(set = 20, run = 1), sd_map = TRUE)
+```
+
+Maxent (java) run with replicates writes one grid per replicate; all of
+them share one background, so the variation between background sets
+cannot be judged from them. For several sets, run Maxent once per
+background file
+([`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+writes them) and give the set of each grid in `design`. The biomod2
+article shows a whole pilot, including evaluation scores and variable
+importance ([preENM with
+biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#how-many-pseudo-absence-sets-and-runs)).
+
+![Monte Carlo error of the ensemble mean and of each algorithm against
+the number of background sets, for 1 to 10 runs per set, in a simulated
+pilot of 5 sets x 5 runs](../reference/figures/replicate_designs.png)
+
+Monte Carlo error of the ensemble mean and of each algorithm against the
+number of background sets, for 1 to 10 runs per set, in a simulated
+pilot of 5 sets x 5 runs
+
+The printout leads with the answer, for example:
+
+    - With 5 sets x 5 runs, the Monte Carlo error of the ensemble mean map is
+      at most 0.016 in 90% of the cells, above the tolerance of 0.01. The
+      cheapest design that reaches it is 18 sets x 1 run (18 models per
+      algorithm).
+    - Background sets cause 85% of this error and runs within a set 15%. More
+      runs cannot reduce the part due to the sets: add sets rather than runs.
+    - Resampling the 5 sets, the number of sets needed at 1 run per set ranges
+      from 14 to 21 (90% of 200 bootstrap resamples) ...
+    - The algorithms differ: on its own, GBM 66 sets x 1 run, GLM 18 sets x 1
+      run and Maxent_LQ 21 sets x 1 run would reach the tolerance ...
+
+![Standard deviation between background sets and between runs within a
+set, per algorithm and for the
+ensemble](../reference/figures/replicate_components.png)
+
+Standard deviation between background sets and between runs within a
+set, per algorithm and for the ensemble
+
+What it reports, and how to read it:
+
+- **The ensemble and each algorithm.** The ensemble is formed per set
+  and run as the (weighted, `weights`) mean of the algorithms, so a
+  background set shared by all algorithms is handled correctly. Each
+  algorithm is also judged alone: a random forest or boosted trees may
+  need many more replicates than a GLM. Its noise enters the ensemble
+  scaled by its weight, so the ensemble may be precise while a map of
+  that algorithm alone is not; if you report single-algorithm maps, read
+  their rows.
+- **Targets other than the mean map.** With `threshold`, the share of
+  cells expected on the other side of the threshold than with infinitely
+  many replicates (cells close to the threshold change class most
+  easily). With `sd_map = TRUE`, the error of the map of the standard
+  deviation between models, the usual uncertainty map (estimated by
+  resampling the pilot; approximate).
+- **Variable importance** (`what = "importance"`, a long table as from
+  biomod2’s
+  [`get_variables_importance()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)):
+  the error of each variable’s mean share, and whether neighbours in the
+  ranking are resolved (their difference larger than twice its error,
+  from the paired differences).
+- **Evaluation scores** (`what = "evaluation"`,
+  e.g. [`get_evaluations()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)):
+  the error of each algorithm’s mean score, and whether the order of the
+  algorithms is resolved. Comparing algorithms may need more runs than
+  making the maps, or fewer.
+- **How firm the advice is.** The variance between sets rests on the
+  number of sets minus one. The per-cell variances are moderated by
+  empirical Bayes (Smyth 2004, *Statistical Applications in Genetics and
+  Molecular Biology* 3, 3): without it the 90th percentile of noisy
+  estimates from 3-5 sets overstates the need by a third or more. A
+  bootstrap of the sets gives an interval for the number of sets needed.
+  With one set the variation between sets is unknown, and with one run
+  per set the two sources cannot be told apart; the printout says so.
+- **What it does not measure.** The error is the noise of replication,
+  not the bias of the models: a precise ensemble can be precisely wrong.
+  The defaults (an error of 0.01 on the 0-1 scale in 90% of the cells,
+  1% of cells changing class, twice the error for a resolved order) are
+  preENM defaults, not from the literature; choose them for the use of
+  the map.
+
+**Before the pilot.** Background sets differ partly because they sample
+different environments.
+[`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md)
+now also reports how different two sets of the same size are: the share
+of covered environmental bins they have in common and the share of
+points that would have to move to make them alike
+([9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort)).
+Small differences make large differences between models less likely, but
+some algorithms amplify them, so the number of sets is settled on the
+pilot models.
+
 ## 16. Preparing data for integrated models
 
 Integrated species distribution models combine presence-only records,

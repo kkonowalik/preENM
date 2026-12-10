@@ -527,7 +527,7 @@ difference between models fitted to different sets that comes from the
 environment sampled; how many sets the models need is measured on pilot
 models with
 [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
-([21.1](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough)).
+([15.1](https://kkonowalik.github.io/preENM/articles/design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run)).
 
 ## 10. Which bias correction? Sensitivity of the data design
 

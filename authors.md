@@ -13,13 +13,13 @@ Source:
 
 Konowalik, K. (2026). preENM: Data Preparation, Diagnostics and
 Evaluation for Ecological Niche and Species Distribution Models. R
-package version 2.89.0. Zenodo. https://doi.org/10.5281/zenodo.25007923
+package version 2.89.1. Zenodo. https://doi.org/10.5281/zenodo.25007923
 
     @Manual{,
       title = {{preENM}: Data Preparation, Diagnostics and Evaluation for Ecological Niche and Species Distribution Models},
       author = {Kamil Konowalik},
       year = {2026},
-      note = {R package version 2.89.0},
+      note = {R package version 2.89.1},
       publisher = {Zenodo},
       doi = {10.5281/zenodo.25007923},
       url = {https://kkonowalik.github.io/preENM/},

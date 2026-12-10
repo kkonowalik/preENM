@@ -17,7 +17,7 @@ al. (2019), see the manual (section 30)."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,6 +164,10 @@ training points (area of applicability, local point density, Shape),
 compared on the same projection.</p></li>
 <li><p><code><a href="check_sample_size.html">check_sample_size()</a></code>, <code><a href="match_climate_period.html">match_climate_period()</a></code>: enough records, and
 from the period of the climate data?</p></li>
+<li><p><code><a href="replicate_sufficiency.html">replicate_sufficiency()</a></code>, <code><a href="plot_replicate_sufficiency.html">plot_replicate_sufficiency()</a></code>,
+<code><a href="write_replicate_sufficiency.html">write_replicate_sufficiency()</a></code>: how many runs and background sets are
+enough for the full run, from the Monte Carlo error of a pilot, per algorithm and for
+the ensemble, with the cheapest design.</p></li>
 <li><p><code><a href="variable_relevance.html">variable_relevance()</a></code>, <code><a href="random_variables.html">random_variables()</a></code>, <code><a href="compare_to_random.html">compare_to_random()</a></code>:
 are the predictors more informative than random variables, before
 modelling and inside the models?</p></li>
@@ -238,10 +242,6 @@ calibration per fold, error against distance and by stratum.</p></li>
 ensemble of the selected models and the disagreement between them;
 <code><a href="ensemble_scenarios.html">ensemble_scenarios()</a></code>, <code><a href="plot_ensemble_scenarios.html">plot_ensemble_scenarios()</a></code>: how much it
 depends on the method of combination.</p></li>
-<li><p><code><a href="replicate_sufficiency.html">replicate_sufficiency()</a></code>, <code><a href="plot_replicate_sufficiency.html">plot_replicate_sufficiency()</a></code>,
-<code><a href="write_replicate_sufficiency.html">write_replicate_sufficiency()</a></code>: how many runs and background sets are
-enough, from the Monte Carlo error of a pilot, per algorithm and for
-the ensemble, with the cheapest design.</p></li>
 <li><p><code><a href="partition_uncertainty.html">partition_uncertainty()</a></code>, <code><a href="plot_partition.html">plot_partition()</a></code>: which source (GCM,
 scenario, algorithm, run) dominates the variance of projections, and
 where.</p></li>

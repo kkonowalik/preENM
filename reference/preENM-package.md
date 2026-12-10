@@ -157,6 +157,13 @@ Data preparation:
   [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md):
   enough records, and from the period of the climate data?
 
+- [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md),
+  [`plot_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.md),
+  [`write_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.md):
+  how many runs and background sets are enough for the full run, from
+  the Monte Carlo error of a pilot, per algorithm and for the ensemble,
+  with the cheapest design.
+
 - [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md),
   [`random_variables()`](https://kkonowalik.github.io/preENM/reference/random_variables.md),
   [`compare_to_random()`](https://kkonowalik.github.io/preENM/reference/compare_to_random.md):
@@ -303,13 +310,6 @@ Model evaluation and selection:
   [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md),
   [`plot_ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_scenarios.md):
   how much it depends on the method of combination.
-
-- [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md),
-  [`plot_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_replicate_sufficiency.md),
-  [`write_replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/write_replicate_sufficiency.md):
-  how many runs and background sets are enough, from the Monte Carlo
-  error of a pilot, per algorithm and for the ensemble, with the
-  cheapest design.
 
 - [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md),
   [`plot_partition()`](https://kkonowalik.github.io/preENM/reference/plot_partition.md):

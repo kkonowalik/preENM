@@ -1588,10 +1588,10 @@ plot_benchmark_diagnostics <- function(x, type = c("decision", "error",
     return(ggplot2::ggplot(s, ggplot2::aes(.data$error_prediction,
                                            .data$label)) +
       ggplot2::geom_vline(xintercept = 0, colour = muted, linewidth = 0.4) +
-      ggplot2::geom_errorbarh(ggplot2::aes(xmin = .data$error_prediction_lower,
-                                           xmax = .data$error_prediction_upper),
-                              height = 0.25, colour = "#d95f02",
-                              na.rm = TRUE) +
+      ggplot2::geom_errorbar(ggplot2::aes(xmin = .data$error_prediction_lower,
+                                          xmax = .data$error_prediction_upper),
+                             width = 0.25, colour = "#d95f02",
+                             orientation = "y", na.rm = TRUE) +
       ggplot2::geom_point(colour = "#1b9e77", size = 2.4) +
       ggplot2::facet_wrap(~use) +
       ggplot2::labs(x = "Spearman correlation with local error",
@@ -1605,9 +1605,10 @@ plot_benchmark_diagnostics <- function(x, type = c("decision", "error",
   cn <- cn[!grepl("_vs_full$", cn$contrast), ]
   ggplot2::ggplot(cn, ggplot2::aes(.data$difference, .data$contrast)) +
     ggplot2::geom_vline(xintercept = 0, colour = muted, linewidth = 0.4) +
-    ggplot2::geom_errorbarh(ggplot2::aes(xmin = .data$lower,
-                                         xmax = .data$upper),
-                            height = 0.25, colour = "#d95f02", na.rm = TRUE) +
+    ggplot2::geom_errorbar(ggplot2::aes(xmin = .data$lower,
+                                        xmax = .data$upper),
+                           width = 0.25, colour = "#d95f02",
+                           orientation = "y", na.rm = TRUE) +
     ggplot2::geom_point(colour = "#1b9e77", size = 2.4) +
     ggplot2::facet_wrap(~use) +
     ggplot2::labs(x = "Paired difference in model error (first - second)",

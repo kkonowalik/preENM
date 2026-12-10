@@ -647,3 +647,14 @@ save_call <- function(call, env, file, width, height) {
   call$height <- NULL
   save_figure(eval(call, env), file, width, height)
 }
+
+# Labels without a border (internal): ggplot2 4.0 replaced `label.size`
+# of geom_label() by `linewidth` (with `border.colour`); older versions
+# only know `label.size`.
+label_no_border <- function() {
+  if ("border.colour" %in% names(formals(ggplot2::geom_label))) {
+    list(linewidth = 0)
+  } else {
+    list(label.size = 0)
+  }
+}

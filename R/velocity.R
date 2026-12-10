@@ -1029,11 +1029,10 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
     if (!is.null(seg) && nrow(seg)) {
       seg$what <- factor(seg$what, lab)
       seg$weighting <- factor(seg$weighting, wn)
-      p <- p + ggplot2::geom_label(data = seg,
-                                   ggplot2::aes(label = .data$label),
-                                   size = base_size / 3.8,
-                                   label.size = 0, fill = "white",
-                                   show.legend = FALSE)
+      p <- p + do.call(ggplot2::geom_label, c(list(
+        data = seg, mapping = ggplot2::aes(label = .data$label),
+        size = base_size / 3.8, fill = "white", show.legend = FALSE),
+        label_no_border()))
     }
     p <- p + ggplot2::scale_colour_manual(values = pal, name = NULL) +
       ggplot2::scale_x_continuous(breaks = s$times,
@@ -1082,11 +1081,10 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
                          size = base_size / 3.6, hjust = -0.3)
     if (!is.null(seg) && nrow(seg)) {
       seg$weighting <- factor(seg$weighting, wn)
-      p <- p + ggplot2::geom_label(data = seg,
-                                   ggplot2::aes(label = .data$label),
-                                   size = base_size / 4, label.size = 0,
-                                   fill = "white", colour = pal[[2]],
-                                   hjust = 1.1)
+      p <- p + do.call(ggplot2::geom_label, c(list(
+        data = seg, mapping = ggplot2::aes(label = .data$label),
+        size = base_size / 4, fill = "white", colour = pal[[2]],
+        hjust = 1.1), label_no_border()))
     }
     p <- p + ggplot2::labs(
       x = if (ll) "Longitude" else "x (km)",

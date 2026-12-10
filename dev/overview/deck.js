@@ -249,7 +249,8 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4", "18.5"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
-      ["Maps, ranges and projections", "maps-and-uncertainty", ["21", "22", "23", "23.1", "23.2", "23.3", "23.4", "24"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
+      ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "21.1", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
+      ["Range shifts and projections", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4", "24"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
       ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27", "28"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
       ["Niches and reporting", "niches-and-reporting", ["29", "30", "30.1"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
     ]],
@@ -276,19 +277,30 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   s.addText("Across the workflow", { placeholder: "title" });
   s.addText("Sensitivity to the choices of the analysis, and preENM together with modelling programs.", { placeholder: "body" });
 
-  s = slide("Content", sec);
-  s.addText("How much does the result depend on your choices?", { placeholder: "title" });
   const shead = ["Choice tested", "Functions", "Section"].map((t) => ({ text: t,
     options: { bold: true, fontSize: 11, color: C.accent4, border: [NONE, NONE, RULE, NONE] } }));
-  const sbody = D.sensitivity.map((r) => [
+  const srow = (r) => [
     { text: r.choice, options: { fontSize: 13, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
     { text: fnText(r.functions), options: { fontFace: MONO, fontSize: 11.5, color: C.text2, fill: { color: HEX.lt2 }, border: [NONE, NONE, RULE, NONE] } },
     { text: r.section, options: { fontSize: 12, bold: true, color: C.text2, align: "center", border: [NONE, NONE, RULE, NONE] } },
-  ]);
-  s.addTable([shead, ...sbody], { x: 0.5, y: 1.3, w: 8.15, colW: [3.85, 3.5, 0.8], margin: [0.035, 0.08, 0.035, 0.08],
-    fontFace: THEME.bodyFontFace, valign: "middle", objectName: "sensitivity analyses" });
-  figures(s, [["m_scenarios.png", "plot_m_scenarios(): M under several methods"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]);
-  s.addNotes("?sensitivity_analyses lists all of them. Each sensitivity printout ends with the same closing line, so the results can be reported together.");
+  ];
+  // before modelling (sections up to 16) and after it, on two slides
+  const sBefore = D.sensitivity.filter((r) => parseFloat(r.section) < 17);
+  const sAfter = D.sensitivity.filter((r) => parseFloat(r.section) >= 17);
+  const sparts = [
+    ["How much does the result depend on your choices?", sBefore,
+     [["m_scenarios.png", "plot_m_scenarios(): M under several methods"], ["bias_sensitivity.png", "plot_bias_sensitivity(): designs compared"]]],
+    ["How much does the result depend on your choices? (continued)", sAfter,
+     [["replicate_designs.png", "plot_replicate_sufficiency(): how many runs and sets"], ["partition.png", "plot_partition(): sources of uncertainty"]]],
+  ];
+  for (const [title, rows, figs] of sparts) {
+    s = slide("Content", sec);
+    s.addText(title, { placeholder: "title" });
+    s.addTable([shead, ...rows.map(srow)], { x: 0.5, y: 1.3, w: 8.15, colW: [3.85, 3.5, 0.8], margin: [0.035, 0.08, 0.035, 0.08],
+      fontFace: THEME.bodyFontFace, valign: "middle", objectName: "sensitivity analyses" });
+    figures(s, figs);
+    s.addNotes("?sensitivity_analyses lists all of them. Each sensitivity printout ends with the same closing line, so the results can be reported together.");
+  }
 
   s = slide("Content", sec);
   s.addText("With biomod2: the round trip", { placeholder: "title" });

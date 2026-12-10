@@ -1,6 +1,6 @@
 {
-  "version": "2.88.0",
-  "n_functions": 246,
+  "version": "2.89.0",
+  "n_functions": 249,
   "groups": [
     {
       "title": "Overview",
@@ -847,6 +847,10 @@
           "title": "Which source of uncertainty dominates a set of projections, and where?"
         },
         {
+          "name": "replicate_sufficiency",
+          "title": "How many runs and background sets are enough?"
+        },
+        {
           "name": "plot_coordinate_spread",
           "title": "Plot the prediction spread due to coordinate error"
         },
@@ -873,6 +877,10 @@
         {
           "name": "plot_partition",
           "title": "Plot the partition of projection uncertainty"
+        },
+        {
+          "name": "plot_replicate_sufficiency",
+          "title": "Plot how the Monte Carlo error falls with more runs and background sets"
         },
         {
           "name": "plot_range_metrics",
@@ -941,6 +949,10 @@
         {
           "name": "write_benchmark_bundle",
           "title": "Write a benchmark bundle"
+        },
+        {
+          "name": "write_replicate_sufficiency",
+          "title": "Write the result of replicate_sufficiency() to CSV files"
         },
         {
           "name": "threshold_agreement",
@@ -1316,6 +1328,13 @@
     },
     {
       "stage": "Maps",
+      "section": "21.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#how-many-runs-and-background-sets-are-enough",
+      "what": "**How many runs and background sets** are enough: the Monte Carlo error of the ensemble from a pilot, per algorithm, and the cheapest design for the mean, binary or SD map, importance or scores",
+      "functions": ["`replicate_sufficiency()`", "`plot_replicate_sufficiency()`", "`write_replicate_sufficiency()`"]
+    },
+    {
+      "stage": "Maps",
       "section": "22",
       "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#thresholds-how-much-does-the-mapped-range-depend-on-the-rule",
       "what": "**Thresholds under several rules** and the cells on which they agree",
@@ -1521,6 +1540,11 @@
       "choice": "How the ensemble is built",
       "functions": "`ensemble_scenarios()`",
       "section": "21"
+    },
+    {
+      "choice": "The number of runs and background sets",
+      "functions": "`replicate_sufficiency()`",
+      "section": "21.1"
     },
     {
       "choice": "The threshold rule",

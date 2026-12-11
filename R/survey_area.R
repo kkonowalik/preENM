@@ -11,8 +11,18 @@
 #'
 #' **Method.** The records of the target group (and, with `focal`, those of
 #' the species, which are evidence of survey too) are thinned to one per
-#' `thin_km` cell, grouped into clusters of records linked at `link_km`,
-#' and buffered with the spatially adaptive buffers of Barbosa (2026):
+#' `thin_km` cell and buffered:
+#'
+#' * `"spacing"` (default): around every record, a circle as wide as the
+#'   distance to its `k`-th nearest record, so the area follows where the
+#'   group was recorded densely and reaches beyond its edge only by the
+#'   local spacing of the records. A record with fewer than `k` others
+#'   within `link_km` is isolated and keeps only a small circle
+#'   (`min_km`): it shows that its own spot was visited, not the area
+#'   around it. (A preENM method, in the spirit of Barbosa 2026.)
+#'
+#' or with the spatially adaptive buffers of Barbosa (2026), around
+#' clusters of records linked at `link_km`:
 #'
 #' * `"adaptive"` (cluster mean distance): around each cluster, a buffer
 #'   whose radius is the mean distance between its records, so extensive,
@@ -24,6 +34,12 @@
 #' * `"adaptive_invdist"` (inverse distance): a buffer around every record
 #'   whose radius grows with how close the other records are, needing no
 #'   clusters.
+#'
+#' Barbosa's radii grow with the extent of a whole cluster (or of all the
+#' records), and a target group usually forms one large cluster: its
+#' buffer then reaches hundreds of kilometres beyond the records and
+#' shows hardly any ground as unsurveyed. Use them for sparse target groups
+#' or to compare; `"spacing"` stays close to the records.
 #'
 #' With `barrier`, clusters do not reach across barriers and the area is
 #' cut at them (see [delimit_m()]). Holes are kept: an unrecorded hole
@@ -48,17 +64,23 @@
 #' L instead.
 #'
 #' **What to vary.** `method`, `link_km`, `mult` and the target group itself
-#' (e.g. stricter or looser groups of taxa).
+#' (e.g. stricter or looser groups of taxa), and `k`: a larger `k` asks
+#' for more records nearby before a record counts as part of surveyed
+#' ground, and widens the circles where it does (`k = 5` is a preENM
+#' default, not from the literature).
 #'
 #' @param target Records of the target group: a data.frame with coordinates
 #'   (lon/lat or detected column names), a CSV path, an `sf` object or a
 #'   [terra::SpatVector] of points.
 #' @param focal Optional records of the species, added as evidence of
 #'   survey (so that all of them lie inside the area).
-#' @param method `"adaptive"`, `"adaptive_width"` or `"adaptive_invdist"`.
-#' @param link_km Distance (km) within which records form one cluster;
-#'   `NULL` derives it from the records as the linking distance L of
-#'   [linking_distance()].
+#' @param method `"spacing"`, `"adaptive"`, `"adaptive_width"` or
+#'   `"adaptive_invdist"`.
+#' @param k For `"spacing"`: the neighbour whose distance sets the radius.
+#' @param link_km Distance (km) within which records form one cluster (for
+#'   `"spacing"`: within which a record needs `k` others not to count as
+#'   isolated); `NULL` derives it from the records as the linking distance
+#'   L of [linking_distance()].
 #' @param thin_km Thinning cell size (km).
 #' @param mult Multiplier of the radii.
 #' @param min_km Smallest radius (km), that of isolated records.
@@ -101,9 +123,10 @@
 #'                buffer_km = 200, survey = sv)
 #' m
 survey_area <- function(target, focal = NULL,
-                        method = c("adaptive", "adaptive_width",
+                        method = c("spacing", "adaptive", "adaptive_width",
                                    "adaptive_invdist"),
-                        link_km = 100, thin_km = 10, mult = 1, min_km = 1,
+                        k = 5, link_km = 100, thin_km = 10, mult = 1,
+                        min_km = 1,
                         weight = FALSE, barrier = NULL, barrier_km = 1,
                         extent = NULL, crs = "auto", coords = NULL,
                         points_crs = "EPSG:4326") {
@@ -127,7 +150,8 @@ survey_area <- function(target, focal = NULL,
                                    link2_max_km = 1000,
                                    link_fallback = "upper"))
   m <- m_build(prep, lk, method = method,
-               adaptive = list(mult = mult, weight = weight, min_km = min_km),
+               adaptive = list(mult = mult, weight = weight, min_km = min_km,
+                               k = k),
                closing_km = 0, fill_holes = FALSE, barrier = barrier,
                barrier_km = barrier_km)
   cl <- m$points$cluster
@@ -138,8 +162,14 @@ survey_area <- function(target, focal = NULL,
                singletons = sum(sz == 1),
                area_km2 = geom_area(m$m) / 1e6, L = lk$L,
                L_source = lk$L_source)
+  if (method == "spacing") {
+    rad <- spacing_radii(m$points$x, m$points$y, k = k, max_km = lk$L)
+    summ$singletons <- sum(rad == 0)
+    summ$median_radius_km <- if (any(rad > 0)) stats::median(rad[rad > 0]) /
+      1000 else 0
+  }
   structure(list(area = m$m, m = m, summary = summ,
-                 settings = list(method = method, link_km = link_km,
+                 settings = list(method = method, k = k, link_km = link_km,
                                  thin_km = thin_km, mult = mult,
                                  min_km = min_km, weight = weight,
                                  barrier = !is.null(barrier),
@@ -204,15 +234,31 @@ print.survey_area <- function(x, ...) {
                                     digits = if (v < 0.01) 1 else 0), "%")
   cat("Survey area of a target group (", st$method, ")\n\nIN SHORT\n",
       sep = "")
-  say(paste0("The target group shows survey over ", f(s$area_km2), " km2: ",
-             f(s$n_target), " records", if (s$n_focal) paste0(
-               " and ", f(s$n_focal), " of the species"), ", ",
-             f(s$n_thinned), " after thinning to ", st$thin_km, " km, in ",
-             s$n_clusters, " cluster", if (s$n_clusters != 1) "s",
-             " of records within ", round(s$L), " km of one another. The ",
-             "largest cluster holds ", pct(s$largest_share), " of them, and ",
-             s$singletons, " isolated record", if (s$singletons != 1) "s",
-             " keep only a circle of ", st$min_km, " km."))
+  rec_txt <- paste0(f(s$n_target), " records", if (s$n_focal) paste0(
+    " and ", f(s$n_focal), " of the species"), ", ", f(s$n_thinned),
+    " after thinning to ", st$thin_km, " km")
+  if (st$method == "spacing") {
+    say(paste0("The target group shows survey over ", f(s$area_km2),
+               " km2: ", rec_txt, ". Each record covers the distance to ",
+               "its ", st$k, "th nearest record (median ",
+               round(s$median_radius_km), " km); ", s$singletons,
+               " isolated record", if (s$singletons != 1) "s", ", with ",
+               "fewer than ", st$k, " others within ", round(s$L), " km, ",
+               "keep only a circle of ", st$min_km, " km."))
+  } else {
+    say(paste0("The target group shows survey over ", f(s$area_km2),
+               " km2: ", rec_txt, ", in ", s$n_clusters, " cluster",
+               if (s$n_clusters != 1) "s", " of records within ",
+               round(s$L), " km of one another. The largest cluster holds ",
+               pct(s$largest_share), " of them, and ", s$singletons,
+               " isolated record", if (s$singletons != 1) "s",
+               " keep only a circle of ", st$min_km, " km."))
+    if (s$largest_share > 0.8) {
+      say(paste0("Most records form one cluster, whose radius grows with its ",
+                 "whole extent: the area may reach far beyond the records. ",
+                 "method = \"spacing\" stays close to them."))
+    }
+  }
   if (s$n_focal) {
     say("The species' own records were added as evidence of survey, so all of them lie inside the area.")
   }
@@ -228,17 +274,19 @@ print.survey_area <- function(x, ...) {
              "(target_group_check())."))
   cat("\n")
   cat("", strwrap(paste0(
-    "Clusters: records linked at ", round(s$L), " km",
+    if (st$method == "spacing") "Isolated: fewer than k records within " else
+      "Clusters: records linked at ", round(s$L), " km",
     if (identical(s$L_source, "user") && isTRUE(st$link_km == 100))
       " (the default clustering distance of fuzzySim::getRegion(), not an estimate from the data)"
     else "", ". Radii: ",
     switch(st$method,
+           spacing = paste0("the distance to the ", st$k, "th nearest record (k = ", st$k, ", a preENM default, not from the literature)"),
            adaptive = "the mean distance between the records of a cluster",
            adaptive_width = "half the width of a cluster (the narrowest band holding its records)",
            adaptive_invdist = "each record's proximity to the others times the mean distance between records"),
     if (st$mult != 1) paste0(", times ", st$mult) else "",
-    "; spatially adaptive buffers after Barbosa (2026), applied to a target ",
-    "group. Holes are kept: they were not shown to be surveyed."),
+    if (st$method == "spacing") "; a preENM method in the spirit of the adaptive buffers of Barbosa (2026)" else "; spatially adaptive buffers after Barbosa (2026), applied to a target group",
+    ". Holes are kept: they were not shown to be surveyed."),
     width = 76), sep = "\n")
   invisible(x)
 }
@@ -306,10 +354,13 @@ plot_survey_area <- function(x, m = NULL, base_size = 11, file = NULL,
       c("#7570b3", "#d95f02"), lv), name = NULL, drop = FALSE) +
     ggplot2::labs(title = "Area shown to be surveyed by a target group",
                   subtitle = paste0(
-                    x$summary$n_clusters, " clusters of records within ",
-                    round(x$summary$L), " km; ", x$settings$method,
-                    " buffers",
-                    if (!is.null(m)) "; dashed: accessible area M" else "")) +
+                    if (x$settings$method == "spacing") paste0(
+                      "Circles to the ", x$settings$k, "th nearest record; ",
+                      x$summary$singletons, " isolated records") else
+                      paste0(x$summary$n_clusters, " clusters of records ",
+                             "within ", round(x$summary$L), " km; ",
+                             x$settings$method, " buffers"),
+                    if (!is.null(m)) "\ndashed: accessible area M" else "")) +
     theme_enm(base_size, ink, muted) +
     ggplot2::theme(legend.position = "bottom", legend.box = "vertical")
 }

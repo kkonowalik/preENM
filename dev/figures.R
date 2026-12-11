@@ -26,6 +26,17 @@ av <- m_availability(skewed, sim$presence)
 plot_m_availability(av, file = out("m_availability.png"), width = 2400,
                     height = 1500)
 
+# 2. Survey area: a target group recorded densely in the west only; the
+# species is recorded across the whole range, sparsely in the east
+set.seed(21)
+target_sv <- rbind(data.frame(lon = runif(600, 8, 14), lat = runif(600, 47, 53)),
+                   data.frame(lon = runif(12, 14, 19), lat = runif(12, 47, 53)))
+focal_sv <- rbind(data.frame(lon = runif(60, 9, 13.5), lat = runif(60, 48, 52)),
+                  data.frame(lon = runif(10, 14, 18), lat = runif(10, 48, 52)))
+sv2 <- survey_area(target_sv, focal = focal_sv, link_km = 100, thin_km = 5)
+m_sv <- delimit_m(focal_sv, link_km = 150, thin_km = 5)
+plot_survey_area(sv2, m = m_sv, file = out("survey_area.png"), width = 2100, height = 1800)
+
 # 4.2 Composite bioclim: bio8 switches quarters, temp_wet_weighted does not.
 # Two rainy seasons, a cold early spring and a warm late summer, whose
 # sizes change gradually from west to east: the wettest quarter switches

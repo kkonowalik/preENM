@@ -131,7 +131,7 @@
 #' shows where the species is absent. `survey` takes the evidence of survey
 #' from a target group instead (records of related taxa recorded in the same
 #' way, which include the species): the area they show to be surveyed
-#' ([survey_area()], with `survey_method`, clustered at the species' L) is
+#' ([survey_area()], with `survey_method` and the species' L as its distance) is
 #' intersected with the automatic M, so M is both accessible and
 #' demonstrably surveyed. `survey` can also be a `survey_area` object or
 #' polygons. (A preENM method, adapted from Barbosa 2026.)
@@ -219,7 +219,8 @@
 #'   table, `sf` or [terra::SpatVector] of points), a `survey_area` object
 #'   or polygons. M is cut to the surveyed area. See Details.
 #' @param survey_method Method of [survey_area()] when `survey` holds
-#'   records: `"adaptive"`, `"adaptive_width"` or `"adaptive_invdist"`.
+#'   records: `"spacing"` (default), `"adaptive"`, `"adaptive_width"` or
+#'   `"adaptive_invdist"`.
 #' @param hull_ratio For `"cluster_hull"`: 1 = convex, smaller = more concave
 #'   (needs GEOS >= 3.11).
 #' @param corridors Join clusters lying within L2 of each other by corridors.
@@ -341,7 +342,8 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                       points_crs = "EPSG:4326", effort = NULL,
                       effort_alpha = 0.05, effort_min_km = NULL,
                       barrier = NULL, barrier_km = 1, survey = NULL,
-                      survey_method = c("adaptive", "adaptive_width",
+                      survey_method = c("spacing", "adaptive",
+                                        "adaptive_width",
                                         "adaptive_invdist")) {
   method <- match.arg(method)
   survey_method <- match.arg(survey_method)
@@ -993,17 +995,17 @@ print.m_linking <- function(x, ...) {
 m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
                     regions = NULL, region_min = 1, region_buffer_km = NULL,
                     buffer_km = NULL, adaptive = list(mult = 1, weight = FALSE,
-                                                      min_km = 1),
+                                                      min_km = 1, k = 5),
                     hull_ratio = 1, corridors = FALSE,
                     closing_km = NULL, close_km = 25, fill_holes = TRUE,
                     add = NULL, add_sites = NULL, seal_km = 5, land = NULL,
                     closing_mode = "generous", barrier = NULL,
                     barrier_km = 1, survey = NULL,
-                    survey_method = "adaptive") {
+                    survey_method = "spacing") {
   closing_mode <- match.arg(closing_mode, c("generous", "strict"))
   method <- match.arg(method, c("delaunay", "buffer", "cluster_hull",
                                 "convex_hull", "adaptive", "adaptive_width",
-                                "adaptive_invdist", "simulation",
+                                "adaptive_invdist", "spacing", "simulation",
                                 "regions"))
   crs <- prep$crs
   th <- lk$points
@@ -1155,8 +1157,12 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
         buffer_points(which(cl == ids[k]), rad[k])
       })))
     },
-    adaptive_invdist = {
-      rad <- invdist_radii(th$x, th$y) * adaptive$mult
+    adaptive_invdist = ,
+    spacing = {
+      rad <- if (method == "spacing") {
+        spacing_radii(th$x, th$y, k = adaptive$k, max_km = L)
+      } else invdist_radii(th$x, th$y)
+      rad <- rad * adaptive$mult
       rad <- pmax(rad, adaptive$min_km * 1000)
       # records grouped by similar radius, each group buffered as a union
       grp <- if (length(unique(rad)) > 1) {
@@ -1362,6 +1368,16 @@ min_width <- function(x, y) {
     max(abs(dx * (hy - hy[i]) - dy * (hx - hx[i])) / len)
   }, numeric(1))
   min(w)
+}
+
+# Radii of the local-spacing buffers (internal; metres): the distance to
+# the k-th nearest record, or 0 for records with fewer than k others
+# within `max_km` (isolated records)
+spacing_radii <- function(x, y, k = 5, max_km) {
+  n <- length(x)
+  if (n <= k) return(rep(0, n))
+  d <- dbscan::kNNdist(cbind(x, y), k = k)
+  ifelse(d <= max_km * 1000, d, 0)
 }
 
 # Radii of the inverse-distance buffers (internal; metres): each record's

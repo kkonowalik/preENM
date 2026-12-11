@@ -7,7 +7,8 @@
 survey_area(
   target,
   focal = NULL,
-  method = c("adaptive", "adaptive_width", "adaptive_invdist"),
+  method = c("spacing", "adaptive", "adaptive_width", "adaptive_invdist"),
+  k = 5,
   link_km = 100,
   thin_km = 10,
   mult = 1,
@@ -29,11 +30,15 @@ survey_area(
 \item{focal}{Optional records of the species, added as evidence of
 survey (so that all of them lie inside the area).}
 
-\item{method}{\code{"adaptive"}, \code{"adaptive_width"} or \code{"adaptive_invdist"}.}
+\item{method}{\code{"spacing"}, \code{"adaptive"}, \code{"adaptive_width"} or
+\code{"adaptive_invdist"}.}
 
-\item{link_km}{Distance (km) within which records form one cluster;
-\code{NULL} derives it from the records as the linking distance L of
-\code{\link[=linking_distance]{linking_distance()}}.}
+\item{k}{For \code{"spacing"}: the neighbour whose distance sets the radius.}
+
+\item{link_km}{Distance (km) within which records form one cluster (for
+\code{"spacing"}: within which a record needs \code{k} others not to count as
+isolated); \code{NULL} derives it from the records as the linking distance
+L of \code{\link[=linking_distance]{linking_distance()}}.}
 
 \item{thin_km}{Thinning cell size (km).}
 
@@ -72,8 +77,19 @@ drawn in it, can be kept to ground that was demonstrably surveyed.
 \details{
 \strong{Method.} The records of the target group (and, with \code{focal}, those of
 the species, which are evidence of survey too) are thinned to one per
-\code{thin_km} cell, grouped into clusters of records linked at \code{link_km},
-and buffered with the spatially adaptive buffers of Barbosa (2026):
+\code{thin_km} cell and buffered:
+\itemize{
+\item \code{"spacing"} (default): around every record, a circle as wide as the
+distance to its \code{k}-th nearest record, so the area follows where the
+group was recorded densely and reaches beyond its edge only by the
+local spacing of the records. A record with fewer than \code{k} others
+within \code{link_km} is isolated and keeps only a small circle
+(\code{min_km}): it shows that its own spot was visited, not the area
+around it. (A preENM method, in the spirit of Barbosa 2026.)
+}
+
+or with the spatially adaptive buffers of Barbosa (2026), around
+clusters of records linked at \code{link_km}:
 \itemize{
 \item \code{"adaptive"} (cluster mean distance): around each cluster, a buffer
 whose radius is the mean distance between its records, so extensive,
@@ -86,6 +102,12 @@ clusters along coasts, rivers or mountain ranges.
 whose radius grows with how close the other records are, needing no
 clusters.
 }
+
+Barbosa's radii grow with the extent of a whole cluster (or of all the
+records), and a target group usually forms one large cluster: its
+buffer then reaches hundreds of kilometres beyond the records and
+shows hardly any ground as unsurveyed. Use them for sparse target groups
+or to compare; \code{"spacing"} stays close to the records.
 
 With \code{barrier}, clusters do not reach across barriers and the area is
 cut at them (see \code{\link[=delimit_m]{delimit_m()}}). Holes are kept: an unrecorded hole
@@ -110,7 +132,10 @@ estimate from the data; \code{\link[=delimit_m]{delimit_m()}} uses the species' 
 L instead.
 
 \strong{What to vary.} \code{method}, \code{link_km}, \code{mult} and the target group itself
-(e.g. stricter or looser groups of taxa).
+(e.g. stricter or looser groups of taxa), and \code{k}: a larger \code{k} asks
+for more records nearby before a record counts as part of surveyed
+ground, and widens the circles where it does (\code{k = 5} is a preENM
+default, not from the literature).
 }
 \examples{
 # a target group recorded well in the west, a few records in the east

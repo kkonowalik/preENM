@@ -47,7 +47,7 @@ delimit_m(
   barrier = NULL,
   barrier_km = 1,
   survey = NULL,
-  survey_method = c("adaptive", "adaptive_width", "adaptive_invdist")
+  survey_method = c("spacing", "adaptive", "adaptive_width", "adaptive_invdist")
 )
 }
 \arguments{
@@ -173,7 +173,8 @@ table, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector} of points),
 or polygons. M is cut to the surveyed area. See Details.}
 
 \item{survey_method}{Method of \code{\link[=survey_area]{survey_area()}} when \code{survey} holds
-records: \code{"adaptive"}, \code{"adaptive_width"} or \code{"adaptive_invdist"}.}
+records: \code{"spacing"} (default), \code{"adaptive"}, \code{"adaptive_width"} or
+\code{"adaptive_invdist"}.}
 }
 \value{
 An object of class \code{m_area}: a list with \code{m} (the final M, \code{sfc}
@@ -315,7 +316,7 @@ was not found is left out, although it is exactly the background that
 shows where the species is absent. \code{survey} takes the evidence of survey
 from a target group instead (records of related taxa recorded in the same
 way, which include the species): the area they show to be surveyed
-(\code{\link[=survey_area]{survey_area()}}, with \code{survey_method}, clustered at the species' L) is
+(\code{\link[=survey_area]{survey_area()}}, with \code{survey_method} and the species' L as its distance) is
 intersected with the automatic M, so M is both accessible and
 demonstrably surveyed. \code{survey} can also be a \code{survey_area} object or
 polygons. (A preENM method, adapted from Barbosa 2026.)

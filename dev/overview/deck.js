@@ -337,6 +337,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ["voluModel (3D)", "to_volumodel()", "maxent_df, occs and folds in three dimensions", "slices sampled with xyzSample()"],
     ["Hmsc (joint)", "community_matrix(), to_hmsc()", "site x species matrix of complete cells; Y, XData, spatial level, folds", "hmsc_maps(): one raster per species"],
     ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps"],
+    ["proniche (presence-only)", "terra::extract()", "predictor values at the records; no background", "predict(), rescaled to 0-1 first"],
   ].map((r) => [
     { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },
     { text: fnText(r[1]), options: { fontFace: MONO, fontSize: 11, color: C.text2, fill: { color: HEX.lt2 }, border: [NONE, NONE, RULE, NONE] } },
@@ -345,7 +346,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   ]);
   s.addTable([ohead, ...orows], { x: 0.5, y: 1.3, w: 12.33, colW: [1.9, 3.1, 4.53, 2.8], margin: [0.04, 0.08, 0.04, 0.08],
     fontFace: THEME.bodyFontFace, valign: "middle", objectName: "other programs" });
-  s.addText("Each takes the records, background, predictors and folds prepared with preENM; the folds cover presences and background alike.",
+  s.addText("Each takes the records and predictors prepared with preENM, and the background and folds where the program uses them; the folds cover presences and background alike.",
     { x: 0.5, y: 6.35, w: 12.33, h: 0.5, fontSize: 13, italic: true, color: C.accent4, margin: 0, isTextBox: true });
   s.addNotes("Article: https://kkonowalik.github.io/preENM/articles/other-software.html");
 

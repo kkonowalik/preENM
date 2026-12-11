@@ -36,7 +36,8 @@ should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}})
 \item{scenarios}{Named list; each element is a list of arguments of
 \code{\link[=delimit_m]{delimit_m()}} (method, link_mult, corridors, buffer_km, ...). The default
 compares the Delaunay M at 0.5, 1 and 2 times L, with corridors, the
-cluster and overall convex hulls, and fixed 100 km buffers.}
+cluster and overall convex hulls, fixed 100 km buffers and the three
+spatially adaptive buffers of Barbosa (2026).}
 
 \item{reference}{Name of the reference scenario (default: the first).}
 

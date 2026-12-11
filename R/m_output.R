@@ -19,7 +19,30 @@ print.m_area <- function(x, ...) {
       "; corridors: ", s$corridors,
       if (length(s$expert)) paste0("; expert additions: ",
                                   paste(s$expert, collapse = ", ")),
-      "\n\n", sep = "")
+      "\n", sep = "")
+  km2 <- function(v) formatC(round(v), format = "d", big.mark = " ")
+  if (!is.null(x$barrier)) {
+    b <- x$barrier
+    cat(strwrap(paste0(
+      "Barriers: ", b$links_cut, " link(s) up to L across a barrier were ",
+      "cut, leaving ", b$n_clusters, " cluster(s) at L; ",
+      km2(b$area_removed_km2), " km2 cut off beyond the barriers",
+      if (b$records_inside) paste0("; ", b$records_inside,
+                                   " record(s) lie on a barrier") else ""),
+      width = 76), sep = "\n")
+  }
+  if (!is.null(x$survey)) {
+    v <- x$survey
+    sh <- if (v$m_before_km2 > 0) v$area_removed_km2 / v$m_before_km2 else 0
+    cat(strwrap(paste0(
+      "Survey area (", v$source, "): ", km2(v$area_km2), " km2; it removed ",
+      km2(v$area_removed_km2), " km2 (", round(100 * sh, 1), "%) of the ",
+      "automatic M as not shown to be surveyed",
+      if (v$records_outside) paste0("; ", v$records_outside, " record(s) ",
+                                    "of the species lie outside it") else ""),
+      width = 76), sep = "\n")
+  }
+  cat("\n")
   print(x$report, row.names = FALSE)
   invisible(x)
 }

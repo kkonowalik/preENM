@@ -175,7 +175,7 @@ test_that("scenarios are compared with the reference", {
   expect_output(print(sc), "reference: delaunay")
   expect_error(m_scenarios(u, link_km = 150, reference = "zzz"), "reference")
   full <- m_scenarios(u, link_km = 150)
-  expect_equal(nrow(full$comparison), 7)
+  expect_equal(nrow(full$comparison), 10)
 })
 
 test_that("reports, class shares, clipping, plots and files", {
@@ -524,4 +524,108 @@ test_that("M from regions keeps the regions that hold records", {
   expect_error(delimit_m(pts, method = "regions", link_km = 50,
                          coords = c("x", "y"), points_crs = "EPSG:3035"),
                "needs `regions`")
+})
+
+test_that("the width and inverse-distance radii have known values", {
+  # a 100 x 10 km rectangle: width 10 km
+  expect_equal(preENM:::min_width(c(0, 1e5, 1e5, 0, 5e4),
+                                  c(0, 0, 1e4, 1e4, 5e3)), 1e4)
+  # points on one line: width 0
+  expect_equal(preENM:::min_width(c(0, 1, 2, 3) * 1e4, c(0, 1, 2, 3) * 1e4), 0)
+  # three equidistant records: equal proximity, radius = mean distance
+  h <- sqrt(3) / 2 * 1e4
+  r3 <- preENM:::invdist_radii(c(0, 1e4, 5e3), c(0, 0, h))
+  expect_equal(r3, rep(1e4, 3), tolerance = 1e-6)
+  # an isolated record gets radius 0, the best connected the largest
+  r5 <- preENM:::invdist_radii(c(0, 1e3, 2e3, 1e3, 1e6),
+                               c(0, 0, 0, 1e3, 0))
+  expect_equal(r5[5], 0)
+  expect_equal(which.max(r5), 2)
+})
+
+test_that("the adaptive variants follow the shape of the records", {
+  set.seed(3)
+  # an elongated band of records: 4 x 0.3 degrees
+  band <- data.frame(lon = runif(150, 10, 14), lat = runif(150, 50, 50.3))
+  a <- delimit_m(band, link_km = 100, thin_km = 5, method = "adaptive")
+  w <- delimit_m(band, link_km = 100, thin_km = 5, method = "adaptive_width")
+  i <- delimit_m(band, link_km = 100, thin_km = 5,
+                 method = "adaptive_invdist")
+  # the width (about 33 km) gives a far narrower M than the mean distance
+  expect_lt(geom_area(w$m), geom_area(a$m) / 2)
+  expect_gt(geom_area(i$m), 0)
+  for (m in list(a, w, i)) {
+    expect_equal(m$report$records_inside_pct[3], 100)
+  }
+  # an isolated record keeps only the small circle
+  iso <- rbind(band, data.frame(lon = 20, lat = 55))
+  i2 <- delimit_m(iso, link_km = 100, thin_km = 5,
+                  method = "adaptive_invdist", adaptive_min_km = 2)
+  far <- sf::st_transform(sf::st_buffer(sf::st_sfc(sf::st_point(c(20, 55)),
+                                                   crs = 4326), 50000),
+                          i2$settings$crs)
+  expect_lt(geom_area(safe_intersection(i2$m, far)) / 1e6,
+            pi * 2^2 * 1.05)
+})
+
+test_that("barriers split clusters and stop M spilling over", {
+  set.seed(2)
+  w <- data.frame(lon = runif(60, 10, 11), lat = runif(60, 49, 51))
+  e <- data.frame(lon = runif(60, 11.6, 12.6), lat = runif(60, 49, 51))
+  line <- sf::st_sfc(sf::st_linestring(rbind(c(11.3, 45), c(11.3, 55))),
+                     crs = 4326)
+  a <- delimit_m(rbind(w, e), link_km = 100, thin_km = 5,
+                 method = "cluster_hull")
+  b <- delimit_m(rbind(w, e), link_km = 100, thin_km = 5,
+                 method = "cluster_hull", barrier = line, barrier_km = 2)
+  expect_equal(a$linking$n_clusters, 1)
+  expect_equal(b$barrier$n_clusters, 2)
+  expect_gt(b$barrier$links_cut, 0)
+  bl <- preENM:::barrier_geom(line, b$settings$crs, 2)
+  expect_equal(geom_area(safe_intersection(b$m, bl)), 0)
+  expect_gt(geom_area(safe_intersection(a$m, bl)), 0)
+  expect_output(print(b), "Barriers")
+  # records on one side only: nothing beyond the barrier
+  c1 <- delimit_m(w, link_km = 100, thin_km = 5, method = "buffer",
+                  buffer_km = 80)
+  c2 <- delimit_m(w, link_km = 100, thin_km = 5, method = "buffer",
+                  buffer_km = 80, barrier = line)
+  east <- sf::st_transform(sf::st_sfc(sf::st_polygon(list(rbind(
+    c(11.32, 40), c(20, 40), c(20, 60), c(11.32, 60), c(11.32, 40)))),
+    crs = 4326), c2$settings$crs)
+  expect_gt(geom_area(safe_intersection(c1$m, east)), 0)
+  expect_equal(geom_area(safe_intersection(c2$m, east)), 0)
+  # the default Delaunay M and corridors respect the barrier too
+  d <- delimit_m(rbind(w, e), link_km = 100, thin_km = 5, barrier = line,
+                 barrier_km = 2, corridors = TRUE)
+  expect_equal(geom_area(safe_intersection(d$m, bl)), 0)
+  # a record on a barrier polygon is reported
+  lake <- sf::st_sfc(sf::st_polygon(list(rbind(c(10.4, 49.9), c(10.6, 49.9),
+    c(10.6, 50.1), c(10.4, 50.1), c(10.4, 49.9)))), crs = 4326)
+  wl <- rbind(w, data.frame(lon = 10.5, lat = 50))
+  expect_warning(delimit_m(wl, link_km = 100, thin_km = 1, barrier = lake),
+                 "on a barrier")
+})
+
+test_that("the survey area cuts M to ground shown to be surveyed", {
+  set.seed(4)
+  focal <- data.frame(lon = runif(50, 10, 14), lat = runif(50, 49, 51))
+  # polygons: only the western half surveyed
+  west <- sf::st_sfc(sf::st_polygon(list(rbind(c(8, 45), c(12, 45),
+    c(12, 55), c(8, 55), c(8, 45)))), crs = 4326)
+  m0 <- delimit_m(focal, link_km = 150, thin_km = 5)
+  expect_warning(m1 <- delimit_m(focal, link_km = 150, thin_km = 5,
+                                 survey = west), "outside the survey")
+  wp <- sf::st_transform(west, m1$settings$crs)
+  expect_equal(geom_area(safe_difference(m1$m, wp)), 0, tolerance = 1)
+  expect_equal(m1$survey$area_removed_km2,
+               geom_area(safe_difference(m0$m, wp)) / 1e6, tolerance = 1e-3)
+  expect_equal(m1$survey$records_outside, sum(focal$lon > 12))
+  expect_output(print(m1), "Survey area")
+  # records of a target group: the species' records are evidence of survey
+  target <- data.frame(lon = runif(300, 9, 12), lat = runif(300, 48.5, 51.5))
+  m2 <- delimit_m(focal, link_km = 150, thin_km = 5, survey = target)
+  expect_equal(m2$survey$records_outside, 0)
+  expect_s3_class(m2$survey$object, "survey_area")
+  expect_lte(geom_area(m2$m), geom_area(m0$m) + 1)
 })

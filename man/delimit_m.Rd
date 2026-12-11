@@ -7,7 +7,7 @@
 delimit_m(
   points,
   method = c("delaunay", "buffer", "cluster_hull", "convex_hull", "adaptive",
-    "simulation", "regions"),
+    "adaptive_width", "adaptive_invdist", "simulation", "regions"),
   link_km = NULL,
   link_search = c(100, 600),
   link_fallback = c("stop", "upper"),
@@ -43,7 +43,11 @@ delimit_m(
   points_crs = "EPSG:4326",
   effort = NULL,
   effort_alpha = 0.05,
-  effort_min_km = NULL
+  effort_min_km = NULL,
+  barrier = NULL,
+  barrier_km = 1,
+  survey = NULL,
+  survey_method = c("adaptive", "adaptive_width", "adaptive_invdist")
 )
 }
 \arguments{
@@ -53,7 +57,8 @@ detected column names), a CSV path, an \code{sf} object or a
 should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}).}
 
 \item{method}{\code{"delaunay"}, \code{"buffer"}, \code{"cluster_hull"},
-\code{"convex_hull"}, \code{"adaptive"}, \code{"simulation"} or \code{"regions"}.}
+\code{"convex_hull"}, \code{"adaptive"}, \code{"adaptive_width"},
+\code{"adaptive_invdist"}, \code{"simulation"} or \code{"regions"}.}
 
 \item{link_km}{Linking distance L in km; \code{NULL} (default) = derived from the
 data.}
@@ -74,9 +79,10 @@ printout: it is not an estimate from the records.}
 
 \item{buffer_km}{Buffer radius for \code{method = "buffer"} (default L/2).}
 
-\item{adaptive_mult, adaptive_weight, adaptive_min_km}{For \code{"adaptive"}:
-multiplier of the cluster radii, scaling by cluster size, and the
-radius (km) of single-record clusters.}
+\item{adaptive_mult, adaptive_weight, adaptive_min_km}{For the adaptive
+methods: multiplier of the radii, scaling by cluster size (not for
+\code{"adaptive_invdist"}), and the smallest radius (km), that of
+single-record clusters and isolated records.}
 
 \item{env, simulation}{For \code{"simulation"}: the predictor layers and a
 list of further arguments for \code{\link[=m_simulate]{m_simulate()}}.}
@@ -156,10 +162,23 @@ this value (default 0.05, i.e. about three records expected).}
 \item{effort_min_km}{Shortest link tested (default: the lower end of
 \code{link_search}). Links shorter than a known dispersal distance can be
 left untested by setting it to that distance.}
+
+\item{barrier}{Optional barriers to accessibility: polygons or lines
+(\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a path, any CRS). See Details.}
+
+\item{barrier_km}{Width (km) given to barrier lines and points.}
+
+\item{survey}{Optional evidence of survey: records of a target group (a
+table, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector} of points), a \code{survey_area} object
+or polygons. M is cut to the surveyed area. See Details.}
+
+\item{survey_method}{Method of \code{\link[=survey_area]{survey_area()}} when \code{survey} holds
+records: \code{"adaptive"}, \code{"adaptive_width"} or \code{"adaptive_invdist"}.}
 }
 \value{
 An object of class \code{m_area}: a list with \code{m} (the final M, \code{sfc}
-in \code{crs}), \code{automatic} (before expert additions), \code{corridors}, \code{points}
+in \code{crs}), \code{automatic} (before expert additions), \code{corridors},
+\code{barrier} and \code{survey} (what they removed, or \code{NULL}), \code{points}
 (thinned records with their cluster), \code{all_points} (all records used),
 \code{linking} (see \code{\link[=linking_distance]{linking_distance()}}), \code{report} and \code{settings}. Use
 \code{\link[=plot_m_area]{plot_m_area()}}, \code{\link[=m_report]{m_report()}}, \code{\link[=write_m_area]{write_m_area()}} and \code{\link[=crop_to_m]{crop_to_m()}}.
@@ -263,7 +282,43 @@ the cluster's number of records relative to the largest cluster.
 One large, extensive cluster gets a wide buffer (its mean distance can
 be several times L), so this method is generous for well-surveyed
 ranges and conservative for scattered records.
+\item \code{"adaptive_width"}: as \code{"adaptive"}, but the radius of each cluster is
+half its width, the narrowest band that holds its records (times
+\code{adaptive_mult}; Barbosa 2026, "cluster width"). It suits elongated
+clusters, along coasts, rivers or mountain ranges, for which the mean
+distance would give buffers much wider than the band recorded. Records
+on one line have width 0 and keep only the small circle.
+\item \code{"adaptive_invdist"}: a buffer around every record whose radius grows
+with how close the other records are (Barbosa 2026, "inverse
+distance"): each record's proximity to all others is the sum of
+\verb{exp(-d / median d)}, scaled to 0-1, and its radius is that proximity
+times the mean distance between all records (times \code{adaptive_mult}).
+It needs no clusters and no L, and suits ranges whose records thin
+out towards the edges; the most isolated record keeps only the small
+circle (\code{adaptive_min_km}).
 }
+
+\strong{Barriers.} With \code{barrier} (polygons of mountain chains, large lakes,
+cities or, for aquatic species, land; lines such as rivers, motorways or
+dams, widened to \code{barrier_km}), records on two sides of a barrier are not
+joined: Delaunay links that cross it do not link clusters or carry
+corridors, and Delaunay triangles that touch it are dropped. The barrier
+is then cut out of the automatic M and only the parts holding records
+are kept, so a buffer cannot spill over a barrier onto ground with no
+records. Where records lie on both sides, each side keeps its own M up to
+the barrier. L is still derived from all the records. (A preENM method,
+answering the "future developments" of Barbosa 2026.)
+
+\strong{Survey area.} The adaptive methods infer where people looked from the
+species' own records, so ground that was surveyed but where the species
+was not found is left out, although it is exactly the background that
+shows where the species is absent. \code{survey} takes the evidence of survey
+from a target group instead (records of related taxa recorded in the same
+way, which include the species): the area they show to be surveyed
+(\code{\link[=survey_area]{survey_area()}}, with \code{survey_method}, clustered at the species' L) is
+intersected with the automatic M, so M is both accessible and
+demonstrably surveyed. \code{survey} can also be a \code{survey_area} object or
+polygons. (A preENM method, adapted from Barbosa 2026.)
 
 \strong{Which arguments matter.} Every call uses the records and their
 preparation (\code{points}, \code{coords}, \code{points_crs}, \code{thin_km}, \code{group},
@@ -277,10 +332,11 @@ belong to one method:\tabular{ll}{
    \code{"buffer"} \tab \code{buffer_km} \cr
    \code{"cluster_hull"} \tab \code{hull_ratio} \cr
    \code{"convex_hull"} \tab (none beyond L) \cr
-   \code{"adaptive"} \tab \code{adaptive_mult}, \code{adaptive_weight}, \code{adaptive_min_km} \cr
+   \code{"adaptive"}, \code{"adaptive_width"} \tab \code{adaptive_mult}, \code{adaptive_weight}, \code{adaptive_min_km} \cr
+   \code{"adaptive_invdist"} \tab \code{adaptive_mult}, \code{adaptive_min_km} \cr
    \code{"simulation"} \tab \code{env}, \code{simulation} \cr
    \code{"regions"} \tab \code{regions}, \code{region_min}, \code{region_buffer_km} \cr
-   finishing (all) \tab \code{corridors}, \code{closing_km}, \code{closing_mode}, \code{close_km}, \code{fill_holes}, \code{add}, \code{add_sites}, \code{seal_km}, \code{land} \cr
+   finishing (all) \tab \code{corridors}, \code{closing_km}, \code{closing_mode}, \code{close_km}, \code{fill_holes}, \code{barrier}, \code{barrier_km}, \code{survey}, \code{survey_method}, \code{add}, \code{add_sites}, \code{seal_km}, \code{land} \cr
 }
 
 
@@ -288,10 +344,12 @@ belong to one method:\tabular{ll}{
 (\code{corridors = TRUE}: the spanning-tree links between L and L2, buffered by
 r), a closing (buffer out and back in by \code{closing_km}; fills bays and gaps
 narrower than twice that, also between clusters unless
-\code{closing_mode = "strict"}), filling of interior holes, the expert additions
+\code{closing_mode = "strict"}), filling of interior holes, cutting out the
+barriers (keeping the parts with records), the intersection with the
+survey area, the expert additions
 (\code{add} polygons and \code{add_sites}), sealing slivers between them
 (\code{seal_km}), filling holes again, and finally clipping to \code{extent}, removing
-\code{exclude} and trimming to \code{land}.
+\code{exclude}, removing the barriers and trimming to \code{land}.
 
 \strong{Expert intervention.} Everything automatic can be overridden: set
 \code{link_km} by hand, add polygons drawn in a GIS (e.g. a valley or migration
@@ -305,7 +363,8 @@ for \emph{Dryas octopetala} in Europe, where L was 340 km.
 
 \strong{Status.} The linking-distance M is a preENM method; the adaptive
 buffers follow Barbosa (2026) and the simulation Machado-Stredel et al.
-(2021).
+(2021); the barriers and the survey area from a target group are preENM
+methods.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 150)

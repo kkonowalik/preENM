@@ -99,6 +99,42 @@
 #'   One large, extensive cluster gets a wide buffer (its mean distance can
 #'   be several times L), so this method is generous for well-surveyed
 #'   ranges and conservative for scattered records.
+#' * `"adaptive_width"`: as `"adaptive"`, but the radius of each cluster is
+#'   half its width, the narrowest band that holds its records (times
+#'   `adaptive_mult`; Barbosa 2026, "cluster width"). It suits elongated
+#'   clusters, along coasts, rivers or mountain ranges, for which the mean
+#'   distance would give buffers much wider than the band recorded. Records
+#'   on one line have width 0 and keep only the small circle.
+#' * `"adaptive_invdist"`: a buffer around every record whose radius grows
+#'   with how close the other records are (Barbosa 2026, "inverse
+#'   distance"): each record's proximity to all others is the sum of
+#'   `exp(-d / median d)`, scaled to 0-1, and its radius is that proximity
+#'   times the mean distance between all records (times `adaptive_mult`).
+#'   It needs no clusters and no L, and suits ranges whose records thin
+#'   out towards the edges; the most isolated record keeps only the small
+#'   circle (`adaptive_min_km`).
+#'
+#' **Barriers.** With `barrier` (polygons of mountain chains, large lakes,
+#' cities or, for aquatic species, land; lines such as rivers, motorways or
+#' dams, widened to `barrier_km`), records on two sides of a barrier are not
+#' joined: Delaunay links that cross it do not link clusters or carry
+#' corridors, and Delaunay triangles that touch it are dropped. The barrier
+#' is then cut out of the automatic M and only the parts holding records
+#' are kept, so a buffer cannot spill over a barrier onto ground with no
+#' records. Where records lie on both sides, each side keeps its own M up to
+#' the barrier. L is still derived from all the records. (A preENM method,
+#' answering the "future developments" of Barbosa 2026.)
+#'
+#' **Survey area.** The adaptive methods infer where people looked from the
+#' species' own records, so ground that was surveyed but where the species
+#' was not found is left out, although it is exactly the background that
+#' shows where the species is absent. `survey` takes the evidence of survey
+#' from a target group instead (records of related taxa recorded in the same
+#' way, which include the species): the area they show to be surveyed
+#' ([survey_area()], with `survey_method`, clustered at the species' L) is
+#' intersected with the automatic M, so M is both accessible and
+#' demonstrably surveyed. `survey` can also be a `survey_area` object or
+#' polygons. (A preENM method, adapted from Barbosa 2026.)
 #'
 #' **Which arguments matter.** Every call uses the records and their
 #' preparation (`points`, `coords`, `points_crs`, `thin_km`, `group`,
@@ -114,19 +150,22 @@
 #' | `"buffer"` | `buffer_km` |
 #' | `"cluster_hull"` | `hull_ratio` |
 #' | `"convex_hull"` | (none beyond L) |
-#' | `"adaptive"` | `adaptive_mult`, `adaptive_weight`, `adaptive_min_km` |
+#' | `"adaptive"`, `"adaptive_width"` | `adaptive_mult`, `adaptive_weight`, `adaptive_min_km` |
+#' | `"adaptive_invdist"` | `adaptive_mult`, `adaptive_min_km` |
 #' | `"simulation"` | `env`, `simulation` |
 #' | `"regions"` | `regions`, `region_min`, `region_buffer_km` |
-#' | finishing (all) | `corridors`, `closing_km`, `closing_mode`, `close_km`, `fill_holes`, `add`, `add_sites`, `seal_km`, `land` |
+#' | finishing (all) | `corridors`, `closing_km`, `closing_mode`, `close_km`, `fill_holes`, `barrier`, `barrier_km`, `survey`, `survey_method`, `add`, `add_sites`, `seal_km`, `land` |
 #'
 #' **Steps after the method**, in order: corridors between clusters
 #' (`corridors = TRUE`: the spanning-tree links between L and L2, buffered by
 #' r), a closing (buffer out and back in by `closing_km`; fills bays and gaps
 #' narrower than twice that, also between clusters unless
-#' `closing_mode = "strict"`), filling of interior holes, the expert additions
+#' `closing_mode = "strict"`), filling of interior holes, cutting out the
+#' barriers (keeping the parts with records), the intersection with the
+#' survey area, the expert additions
 #' (`add` polygons and `add_sites`), sealing slivers between them
 #' (`seal_km`), filling holes again, and finally clipping to `extent`, removing
-#' `exclude` and trimming to `land`.
+#' `exclude`, removing the barriers and trimming to `land`.
 #'
 #' **Expert intervention.** Everything automatic can be overridden: set
 #' `link_km` by hand, add polygons drawn in a GIS (e.g. a valley or migration
@@ -140,14 +179,16 @@
 #'
 #' **Status.** The linking-distance M is a preENM method; the adaptive
 #' buffers follow Barbosa (2026) and the simulation Machado-Stredel et al.
-#' (2021).
+#' (2021); the barriers and the survey area from a target group are preENM
+#' methods.
 #'
 #' @param points Occurrence records: a data.frame with coordinates (lon/lat or
 #'   detected column names), a CSV path, an `sf` object or a
 #'   [terra::SpatVector]. Combine modern and fossil records beforehand if both
 #'   should shape M (e.g. with [merge_occurrences()]).
 #' @param method `"delaunay"`, `"buffer"`, `"cluster_hull"`,
-#'   `"convex_hull"`, `"adaptive"`, `"simulation"` or `"regions"`.
+#'   `"convex_hull"`, `"adaptive"`, `"adaptive_width"`,
+#'   `"adaptive_invdist"`, `"simulation"` or `"regions"`.
 #' @param env,simulation For `"simulation"`: the predictor layers and a
 #'   list of further arguments for [m_simulate()].
 #' @param regions,region_min,region_buffer_km For `"regions"`: polygons
@@ -167,9 +208,18 @@
 #' @param link_mult Multiplier of L for the method (sensitivity analyses, e.g.
 #'   0.5 or 2).
 #' @param buffer_km Buffer radius for `method = "buffer"` (default L/2).
-#' @param adaptive_mult,adaptive_weight,adaptive_min_km For `"adaptive"`:
-#'   multiplier of the cluster radii, scaling by cluster size, and the
-#'   radius (km) of single-record clusters.
+#' @param adaptive_mult,adaptive_weight,adaptive_min_km For the adaptive
+#'   methods: multiplier of the radii, scaling by cluster size (not for
+#'   `"adaptive_invdist"`), and the smallest radius (km), that of
+#'   single-record clusters and isolated records.
+#' @param barrier Optional barriers to accessibility: polygons or lines
+#'   (`sf`, [terra::SpatVector] or a path, any CRS). See Details.
+#' @param barrier_km Width (km) given to barrier lines and points.
+#' @param survey Optional evidence of survey: records of a target group (a
+#'   table, `sf` or [terra::SpatVector] of points), a `survey_area` object
+#'   or polygons. M is cut to the surveyed area. See Details.
+#' @param survey_method Method of [survey_area()] when `survey` holds
+#'   records: `"adaptive"`, `"adaptive_width"` or `"adaptive_invdist"`.
 #' @param hull_ratio For `"cluster_hull"`: 1 = convex, smaller = more concave
 #'   (needs GEOS >= 3.11).
 #' @param corridors Join clusters lying within L2 of each other by corridors.
@@ -222,7 +272,8 @@
 #'   `link_search`). Links shorter than a known dispersal distance can be
 #'   left untested by setting it to that distance.
 #' @return An object of class `m_area`: a list with `m` (the final M, `sfc`
-#'   in `crs`), `automatic` (before expert additions), `corridors`, `points`
+#'   in `crs`), `automatic` (before expert additions), `corridors`,
+#'   `barrier` and `survey` (what they removed, or `NULL`), `points`
 #'   (thinned records with their cluster), `all_points` (all records used),
 #'   `linking` (see [linking_distance()]), `report` and `settings`. Use
 #'   [plot_m_area()], [m_report()], [write_m_area()] and [crop_to_m()].
@@ -271,6 +322,7 @@
 #' m_report(m2)
 delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                                          "convex_hull", "adaptive",
+                                         "adaptive_width", "adaptive_invdist",
                                          "simulation", "regions"),
                       link_km = NULL, link_search = c(100, 600),
                       link_fallback = c("stop", "upper"),
@@ -287,8 +339,12 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                       priority = NULL, priority_col = "source",
                       crs = "auto", coords = NULL,
                       points_crs = "EPSG:4326", effort = NULL,
-                      effort_alpha = 0.05, effort_min_km = NULL) {
+                      effort_alpha = 0.05, effort_min_km = NULL,
+                      barrier = NULL, barrier_km = 1, survey = NULL,
+                      survey_method = c("adaptive", "adaptive_width",
+                                        "adaptive_invdist")) {
   method <- match.arg(method)
+  survey_method <- match.arg(survey_method)
   prep <- m_prepare(points, extent = extent, exclude = exclude,
                     thin_km = thin_km, group = group, priority = priority,
                     priority_col = priority_col, crs = crs, coords = coords,
@@ -319,7 +375,9 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
           corridors = corridors, closing_km = closing_km,
           closing_mode = match.arg(closing_mode),
           close_km = close_km, fill_holes = fill_holes, add = add,
-          add_sites = add_sites, seal_km = seal_km, land = land)
+          add_sites = add_sites, seal_km = seal_km, land = land,
+          barrier = barrier, barrier_km = barrier_km, survey = survey,
+          survey_method = survey_method)
   if (!is.null(sim)) out$simulation <- sim
   out
 }
@@ -405,7 +463,8 @@ linking_distance <- function(points, link_km = NULL,
 #' @param scenarios Named list; each element is a list of arguments of
 #'   [delimit_m()] (method, link_mult, corridors, buffer_km, ...). The default
 #'   compares the Delaunay M at 0.5, 1 and 2 times L, with corridors, the
-#'   cluster and overall convex hulls, and fixed 100 km buffers.
+#'   cluster and overall convex hulls, fixed 100 km buffers and the three
+#'   spatially adaptive buffers of Barbosa (2026).
 #' @param reference Name of the reference scenario (default: the first).
 #' @param ... Arguments passed to [delimit_m()] for every scenario (e.g.
 #'   `add`, `exclude`, `extent`, `link_km`). A scenario with
@@ -445,7 +504,10 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
       cluster_hull = list(method = "cluster_hull"),
       convex_hull = list(method = "convex_hull"),
       buffer_100km = list(method = "buffer", buffer_km = 100,
-                          fill_holes = FALSE))
+                          fill_holes = FALSE),
+      adaptive = list(method = "adaptive"),
+      adaptive_width = list(method = "adaptive_width"),
+      adaptive_invdist = list(method = "adaptive_invdist"))
   }
   if (is.null(names(scenarios)) || any(names(scenarios) == "")) {
     stop("`scenarios` must be a named list.", call. = FALSE)
@@ -935,15 +997,49 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
                     hull_ratio = 1, corridors = FALSE,
                     closing_km = NULL, close_km = 25, fill_holes = TRUE,
                     add = NULL, add_sites = NULL, seal_km = 5, land = NULL,
-                    closing_mode = "generous") {
+                    closing_mode = "generous", barrier = NULL,
+                    barrier_km = 1, survey = NULL,
+                    survey_method = "adaptive") {
   closing_mode <- match.arg(closing_mode, c("generous", "strict"))
   method <- match.arg(method, c("delaunay", "buffer", "cluster_hull",
-                                "convex_hull", "adaptive", "simulation",
+                                "convex_hull", "adaptive", "adaptive_width",
+                                "adaptive_invdist", "simulation",
                                 "regions"))
   crs <- prep$crs
   th <- lk$points
   L <- lk$L * link_mult
   r <- L / 2 * 1000
+  # barriers: links across them do not join records
+  bar <- NULL
+  bar_info <- NULL
+  edges <- NULL
+  if (!is.null(barrier)) {
+    bar <- barrier_geom(barrier, crs, barrier_km)
+    edges <- barrier_edges(th, crs, bar)
+    th$cluster <- link_components(nrow(th),
+                                  edges[!edges$cross, , drop = FALSE], lk$L)
+    inside <- lengths(sf::st_intersects(
+      sf::st_as_sf(th[c("x", "y")], coords = c("x", "y"), crs = crs),
+      bar)) > 0
+    bar_info <- list(links_cut = sum(edges$cross & edges$km <= L),
+                     records_inside = sum(inside),
+                     barrier_km = barrier_km,
+                     n_clusters = max(th$cluster))
+    if (any(inside)) {
+      warning(sum(inside), " thinned record(s) lie on a barrier and lose ",
+              "their area of M; check the barrier or the records.",
+              call. = FALSE)
+    }
+  }
+  # clusters of records linked at a distance (respecting barriers)
+  clusters_at <- function(km) {
+    if (!is.null(edges)) {
+      return(link_components(nrow(th), edges[!edges$cross, , drop = FALSE],
+                             km))
+    }
+    if (isTRUE(all.equal(km, lk$L))) th$cluster else
+      link_components(nrow(th), lk$links, km)
+  }
   pts_of <- function(i) {
     sf::st_sfc(lapply(i, function(j) sf::st_point(c(th$x[j], th$y[j]))),
                crs = crs)
@@ -980,9 +1076,16 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
             id <- k[i, c(1, 2, 3, 1)]
             sf::st_polygon(list(cbind(th$x[id], th$y[id])))
           }), crs = crs)
+          if (!is.null(bar)) {
+            ok <- lengths(sf::st_intersects(tri, bar)) == 0
+            tri <- tri[ok]
+            k <- k[ok, , drop = FALSE]
+          }
           # the buffer of the triangles also covers r around their corners
-          parts[[1]] <- buffer_geom(union_geom(tri), r)
-          used <- unique(as.vector(k))
+          if (length(tri)) {
+            parts[[1]] <- buffer_geom(union_geom(tri), r)
+            used <- unique(as.vector(k))
+          }
         }
       }
       parts[[length(parts) + 1]] <- buffer_points(setdiff(all_i, used), r)
@@ -993,8 +1096,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
       close_up(buffer_points(all_i, rb), close_km)
     },
     cluster_hull = {
-      cl <- if (link_mult == 1) th$cluster else
-        link_components(nrow(th), lk$links, L)
+      cl <- clusters_at(L)
       hulls <- lapply(sort(unique(cl)), function(i) {
         idx <- which(cl == i)
         if (hull_ratio >= 1) {
@@ -1031,14 +1133,17 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
       }
       g
     },
-    adaptive = {
-      cl <- if (link_mult == 1) th$cluster else
-        link_components(nrow(th), lk$links, L)
+    adaptive = ,
+    adaptive_width = {
+      cl <- clusters_at(L)
       ids <- sort(unique(cl))
       size <- vapply(ids, function(i) sum(cl == i), numeric(1))
       rad <- vapply(ids, function(i) {
         idx <- which(cl == i)
         if (length(idx) < 2) return(0)
+        if (method == "adaptive_width") {
+          return(min_width(th$x[idx], th$y[idx]) / 2)
+        }
         # mean pairwise distance (a sample of 2000 records for large ones)
         if (length(idx) > 2000) idx <- idx[seq(1, length(idx),
                                                length.out = 2000)]
@@ -1049,6 +1154,21 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
       union_geom(do.call(c, lapply(seq_along(ids), function(k) {
         buffer_points(which(cl == ids[k]), rad[k])
       })))
+    },
+    adaptive_invdist = {
+      rad <- invdist_radii(th$x, th$y) * adaptive$mult
+      rad <- pmax(rad, adaptive$min_km * 1000)
+      # records grouped by similar radius, each group buffered as a union
+      grp <- if (length(unique(rad)) > 1) {
+        cut(rad, unique(stats::quantile(rad, seq(0, 1, 0.1))),
+            include.lowest = TRUE, labels = FALSE)
+      } else rep(1L, length(rad))
+      union_geom(do.call(c, lapply(split(all_i, grp), function(i) {
+        union_geom(sf::st_sfc(lapply(i, function(j) {
+          sf::st_buffer(sf::st_point(c(th$x[j], th$y[j])), rad[j],
+                        nQuadSegs = 16)
+        }), crs = crs))
+      })))
     })
   base <- union_geom(base)
 
@@ -1057,6 +1177,12 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
   if (corridors) {
     ce <- lk$links[lk$links$km > L & lk$links$km <= L2 &
                      !(lk$links$surveyed_gap %in% TRUE), , drop = FALSE]
+    if (!is.null(edges) && nrow(ce)) {
+      cut_key <- paste(pmin(edges$from, edges$to),
+                       pmax(edges$from, edges$to))[edges$cross]
+      ce <- ce[!paste(pmin(ce$from, ce$to), pmax(ce$from, ce$to)) %in%
+                 cut_key, , drop = FALSE]
+    }
     if (nrow(ce)) {
       corr <- sf::st_sfc(lapply(seq_len(nrow(ce)), function(i) {
         sf::st_linestring(rbind(c(th$x[ce$from[i]], th$y[ce$from[i]]),
@@ -1078,6 +1204,30 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
   } else close_up(base, closing_km)
   if (fill_holes) auto_m <- drop_holes(auto_m)
   auto_m <- clip_m(auto_m, prep)
+  if (!is.null(bar)) {
+    before <- geom_area(auto_m)
+    auto_m <- barrier_cut(auto_m, bar, th, crs)
+    bar_info$area_removed_km2 <- (before - geom_area(auto_m)) / 1e6
+  }
+  sv_info <- NULL
+  if (!is.null(survey)) {
+    sv <- survey_input(survey, prep, lk, survey_method, crs, barrier,
+                       barrier_km)
+    before <- geom_area(auto_m)
+    auto_m <- union_geom(safe_intersection(auto_m, sv$area))
+    out_rec <- sum(lengths(sf::st_intersects(
+      sf::st_as_sf(prep$all[c("x", "y")], coords = c("x", "y"), crs = crs),
+      sv$area)) == 0)
+    sv_info <- list(source = sv$source, area = sv$area,
+                    area_km2 = geom_area(sv$area) / 1e6,
+                    m_before_km2 = before / 1e6,
+                    area_removed_km2 = (before - geom_area(auto_m)) / 1e6,
+                    records_outside = out_rec, object = sv$object)
+    if (out_rec > 0) {
+      warning(out_rec, " record(s) of the species lie outside the survey ",
+              "area and outside M.", call. = FALSE)
+    }
+  }
 
   # expert additions
   extra <- list()
@@ -1101,6 +1251,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
     if (fill_holes) final <- drop_holes(final)
   }
   final <- clip_m(final, prep)
+  if (!is.null(bar)) final <- safe_difference(final, bar)
   if (!is.null(land)) {
     lp <- union_geom(sf::st_transform(as_sfc(land, "land"), crs))
     final <- union_geom(safe_intersection(final, lp))
@@ -1110,10 +1261,11 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
 
   if (method != "regions") region_info <- NULL
   m <- list(m = final, automatic = auto_m, added = added, corridors = corr,
-            regions = region_info,
+            regions = region_info, barrier = bar_info, survey = sv_info,
             points = th, all_points = prep$all, linking = lk,
             settings = list(method = method, L = L, L2 = L2,
                             link_mult = link_mult, buffer_km = buffer_km,
+                            adaptive = adaptive,
                             hull_ratio = hull_ratio, corridors = corridors,
                             closing_km = closing_km, close_km = close_km,
                             closing_mode = closing_mode,
@@ -1145,6 +1297,96 @@ hull_of <- function(g, ratio) {
 }
 
 # --- geometry helpers ---------------------------------------------------------------
+
+# Barriers as one geometry in `crs` (internal): polygons as given, lines
+# and points widened to `barrier_km`
+barrier_geom <- function(barrier, crs, barrier_km = 1) {
+  b <- sf::st_transform(as_sfc(barrier, "barrier"), crs)
+  tp <- as.character(sf::st_geometry_type(b))
+  poly <- tp %in% c("POLYGON", "MULTIPOLYGON")
+  parts <- list()
+  if (any(poly)) parts[[1]] <- b[poly]
+  if (any(!poly)) {
+    parts[[length(parts) + 1]] <- buffer_geom(b[!poly], barrier_km * 500)
+  }
+  union_geom(do.call(c, parts))
+}
+
+# Delaunay edges between thinned records, their length (km) and whether
+# they cross a barrier (internal)
+barrier_edges <- function(th, crs, bar) {
+  e <- delaunay_graph(th$x, th$y)$edges
+  if (!length(e)) {
+    return(data.frame(from = integer(0), to = integer(0), km = numeric(0),
+                      cross = logical(0)))
+  }
+  km <- sqrt((th$x[e[, 1]] - th$x[e[, 2]])^2 +
+               (th$y[e[, 1]] - th$y[e[, 2]])^2) / 1000
+  seg <- sf::st_sfc(lapply(seq_len(nrow(e)), function(i) {
+    sf::st_linestring(rbind(c(th$x[e[i, 1]], th$y[e[i, 1]]),
+                            c(th$x[e[i, 2]], th$y[e[i, 2]])))
+  }), crs = crs)
+  data.frame(from = e[, 1], to = e[, 2], km = km,
+             cross = lengths(sf::st_intersects(seg, bar)) > 0)
+}
+
+# Cut the barriers out of M and keep only the parts holding records
+# (internal)
+barrier_cut <- function(g, bar, th, crs) {
+  if (is.null(bar) || !length(g)) return(g)
+  d <- as_polygons(safe_difference(g, bar))
+  if (!length(d)) return(sf::st_sfc(crs = crs))
+  p <- sf::st_as_sf(th[c("x", "y")], coords = c("x", "y"), crs = crs)
+  hit <- lengths(sf::st_intersects(d, p)) > 0
+  if (!any(hit)) return(sf::st_sfc(crs = crs))
+  union_geom(d[hit])
+}
+
+# Minimum width of a set of points (internal): the narrowest band that
+# holds them, from the edges of their convex hull (rotating calipers)
+min_width <- function(x, y) {
+  if (length(x) < 3) return(0)
+  hull <- sf::st_convex_hull(sf::st_multipoint(cbind(x, y)))
+  if (!inherits(hull, "POLYGON")) return(0)
+  cc <- sf::st_coordinates(hull)
+  hx <- cc[-nrow(cc), "X"]
+  hy <- cc[-nrow(cc), "Y"]
+  n <- length(hx)
+  if (n < 3) return(0)
+  w <- vapply(seq_len(n), function(i) {
+    j <- if (i == n) 1 else i + 1
+    dx <- hx[j] - hx[i]
+    dy <- hy[j] - hy[i]
+    len <- sqrt(dx^2 + dy^2)
+    if (len == 0) return(Inf)
+    max(abs(dx * (hy - hy[i]) - dy * (hx - hx[i])) / len)
+  }, numeric(1))
+  min(w)
+}
+
+# Radii of the inverse-distance buffers (internal; metres): each record's
+# proximity to the others, sum of exp(-d / median d), scaled to 0-1, times
+# the mean distance between records. Distances in blocks, so memory stays
+# small; the median and mean from a sample of 2000 records.
+invdist_radii <- function(x, y) {
+  n <- length(x)
+  if (n < 2) return(rep(0, n))
+  s <- if (n > 2000) round(seq(1, n, length.out = 2000)) else seq_len(n)
+  ds <- as.vector(stats::dist(cbind(x[s], y[s])))
+  med <- stats::median(ds)
+  if (!is.finite(med) || med <= 0) med <- mean(ds)
+  if (!is.finite(med) || med <= 0) return(rep(0, n))
+  prox <- numeric(n)
+  for (b in split(seq_len(n), ceiling(seq_len(n) / 500))) {
+    d <- sqrt(outer(x[b], x, "-")^2 + outer(y[b], y, "-")^2)
+    k <- exp(-d / med)
+    k[cbind(seq_along(b), b)] <- 0
+    prox[b] <- rowSums(k)
+  }
+  rg <- range(prox)
+  p01 <- if (diff(rg) > 0) (prox - rg[1]) / diff(rg) else rep(1, n)
+  p01 * mean(ds)
+}
 
 union_geom <- function(g) {
   if (!length(g)) return(g)

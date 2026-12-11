@@ -17,7 +17,7 @@ al. (2019), see the manual (section 30)."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,7 +105,10 @@ biogeographic regions that hold records, downloaded with
 <code><a href="download_regions.html">download_regions()</a></code> (ecoregions, biomes, realms, TDWG botanical
 countries, HydroBASINS). With <code>effort</code>, gaps
 between records that were recorded without finding the species are
-not bridged.</p></li>
+not bridged.
+With <code>barrier</code>, records on two sides of a barrier are kept apart;
+with <code>survey</code>, M is cut to the area a target group shows to be
+surveyed (<code><a href="survey_area.html">survey_area()</a></code>, <code><a href="plot_survey_area.html">plot_survey_area()</a></code>).</p></li>
 <li><p><code><a href="linking_stability.html">linking_stability()</a></code>, <code><a href="plot_linking_stability.html">plot_linking_stability()</a></code>: how stable the
 linking distance L is across thinning grains, search ranges and
 subsamples of the records.</p></li>

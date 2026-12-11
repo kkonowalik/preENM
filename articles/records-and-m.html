@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -446,12 +446,96 @@ buffered by the mean distance between its records, isolated records by a
 small circle (<code>adaptive_min_km</code>), so unsurveyed land is not
 pulled into M; generous for one large, well-surveyed cluster</td>
 </tr>
+<tr class="even">
+<td><code>"adaptive_width"</code></td>
+<td>as <code>"adaptive"</code>, but each cluster buffered by half its
+width, the narrowest band that holds its records (Barbosa’s “cluster
+width”): for elongated clusters along coasts, rivers or mountain ranges,
+where the mean distance would reach far beyond the band recorded</td>
+</tr>
+<tr class="odd">
+<td><code>"adaptive_invdist"</code></td>
+<td>a buffer around every record whose radius grows with how close the
+other records are, scaled by the mean distance between all records
+(Barbosa’s “inverse distance”): no clusters and no L, for ranges whose
+records thin out towards the edges</td>
+</tr>
 </tbody>
 </table>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_regions.html">download_regions</a></span><span class="op">(</span><span class="st">"ecoregions"</span>, path <span class="op">=</span> <span class="st">"data"</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">35</span>, <span class="fl">72</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m_eco</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">pres</span>, method <span class="op">=</span> <span class="st">"regions"</span>, regions <span class="op">=</span> <span class="va">eco</span>, region_min <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">bc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_regions.html">download_regions</a></span><span class="op">(</span><span class="st">"wgsrpd3"</span>, path <span class="op">=</span> <span class="st">"data"</span><span class="op">)</span>     <span class="co"># botanical countries</span></span></code></pre></div>
+<p><strong>Barriers.</strong> Two groups of records a few tens of
+kilometres apart are joined by L even when a mountain chain, a large
+lake, a sea strait, a city or a motorway lies between them. Give such
+barriers as polygons or lines (<code>barrier</code>; lines are widened
+to <code>barrier_km</code>, 1 km by default) and
+<code><a href="../reference/delimit_m.html">delimit_m()</a></code> does not join records across them: Delaunay
+links that cross a barrier neither link clusters nor carry corridors,
+and Delaunay triangles that touch it are dropped. The barrier is then
+cut out of M and only the parts holding records are kept, so a buffer
+cannot spill over a barrier onto ground without records. For aquatic
+species, give the land as the barrier. Where records lie on both sides,
+each side keeps its own M up to the barrier; L is still derived from all
+the records. This answers the “future developments” of Barbosa (2026),
+who proposed barriers for the adaptive buffers; here they work with
+every method.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mountains</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="st">"mountain_ranges.gpkg"</span><span class="op">)</span></span>
+<span><span class="va">rivers</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="st">"large_rivers.gpkg"</span><span class="op">)</span></span>
+<span><span class="va">m_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">pres</span>, barrier <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">mountains</span>, <span class="va">rivers</span><span class="op">)</span>, barrier_km <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">m_b</span>                      <span class="co"># links cut, clusters left, area cut off</span></span></code></pre></div>
+<p><strong>Only where the species was looked for: the survey
+area.</strong> Background points mean “the species could have been
+recorded here and was not”, which is true only where someone looked. The
+adaptive methods infer where people looked from the species’ own
+records, which leaves out ground that was surveyed without finding the
+species: exactly the background that shows where it is absent. The
+records of a target group (related taxa recorded in the same way) show
+survey whether or not the species was found. <code><a href="../reference/survey_area.html">survey_area()</a></code>
+draws the area they cover, and <code>delimit_m(survey = )</code> cuts M
+to it, so M is both accessible and demonstrably surveyed:</p>
+<ul>
+<li>
+<code>"spacing"</code> (default): every record covers a circle as
+wide as the distance to its 5th nearest record, so the area follows
+where the group was recorded densely; a record with fewer than 5 others
+within the clustering distance is isolated and keeps only a small
+circle. (A preENM method, in the spirit of Barbosa 2026.)</li>
+<li>
+<code>"adaptive"</code>, <code>"adaptive_width"</code>,
+<code>"adaptive_invdist"</code>: Barbosa’s buffers applied to the target
+group. A target group usually forms one large cluster, whose
+mean-distance radius reaches hundreds of kilometres beyond the records,
+so these show hardly any ground as unsurveyed; the printout warns when
+most records form one cluster.</li>
+</ul>
+<p>The species’ own records are added as evidence of survey, so none of
+them falls outside. Inside <code><a href="../reference/delimit_m.html">delimit_m()</a></code> the clustering
+distance is the species’ L; on its own, <code><a href="../reference/survey_area.html">survey_area()</a></code> uses
+100 km (the default of <code>fuzzySim::getRegion()</code>, not an
+estimate from the data). Check first that the target group was recorded
+where, when and how the species would have been
+(<code><a href="../reference/target_group_check.html">target_group_check()</a></code>, <a href="sampling-bias.html#background-strategies-and-recording-effort">9</a>).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/survey_area.html">survey_area</a></span><span class="op">(</span><span class="va">target_records</span>, focal <span class="op">=</span> <span class="va">pres</span><span class="op">)</span>  <span class="co"># area shown to be surveyed</span></span>
+<span><span class="va">sv</span></span>
+<span><span class="fu"><a href="../reference/plot_survey_area.html">plot_survey_area</a></span><span class="op">(</span><span class="va">sv</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span>                      <span class="co"># with M as a dashed outline</span></span>
+<span><span class="va">m_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">pres</span>, survey <span class="op">=</span> <span class="va">sv</span><span class="op">)</span>              <span class="co"># M cut to the survey area</span></span>
+<span><span class="va">m_s</span>                                              <span class="co"># how much of M it removed</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/survey_area.png" alt="The area shown to be surveyed by a target group recorded densely in the west, with the species’ records and its M (dashed): the sparsely recorded east of M is not shown to be surveyed"><div class="figcaption">The area shown to be surveyed by a target group
+recorded densely in the west, with the species’ records and its M
+(dashed): the sparsely recorded east of M is not shown to be
+surveyed</div>
+</div>
+<p>This is a way of delimiting M, not a second background step: in
+preENM the background is drawn inside M (section <a href="sampling-bias.html#background-strategies-and-recording-effort">9</a>),
+so drawing the background again within the same kind of polygon adds
+nothing. Within the surveyed M, recording effort can still differ (a
+well-recorded city and a once-visited valley both count as surveyed),
+and an effort or target-group background corrects for that.</p>
 <p>For several species, lineages or cytotypes, build one M per group
 (call <code><a href="../reference/delimit_m.html">delimit_m()</a></code> on each subset): individual accessible
 areas improved stacked models (Cooper &amp; Soberon 2018, <em>Global
@@ -469,12 +553,13 @@ mountain chains. You can then:</p>
 second linking distance L2 (<code>corridors = TRUE</code>);</li>
 <li>choose a hull method that fills hollows;</li>
 <li>set L by hand (<code>link_km</code>), remove areas
-(<code>exclude</code>), clip to a study <code>extent</code>, or trim the
-sea (<code>land</code>).</li>
+(<code>exclude</code>), clip to a study <code>extent</code>, trim the
+sea (<code>land</code>), or keep records on two sides of a barrier apart
+(<code>barrier</code>).</li>
 </ul>
 <p>The report states how much area the expert additions contribute, so
 it can be reported as expert-based.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">env</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"layers"</span>, <span class="st">"\\.tif$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">occ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_occurrences.html">merge_occurrences</a></span><span class="op">(</span>GBIF <span class="op">=</span> <span class="va">clean</span>, Neotoma <span class="op">=</span> <span class="va">fossils</span><span class="op">)</span>  <span class="co"># e.g. modern + fossil</span></span>
 <span><span class="va">occ</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">occ</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"Neotoma"</span>, <span class="st">"fossil"</span>, <span class="st">"modern"</span><span class="op">)</span></span>
@@ -546,7 +631,7 @@ unsuitable; cells that had values only in the past (shelves exposed at
 low sea level) can carry dispersal while the glacial climate dominates,
 so land bridges are crossed. M is the accessed cells with values
 today.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ms</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_simulate.html">m_simulate</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">env_region</span>, barrier <span class="op">=</span> <span class="st">"mountain_ranges.gpkg"</span>,</span>
 <span>                 kernel_sd <span class="op">=</span> <span class="fl">2</span>, n_events <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">ms_lgm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_simulate.html">m_simulate</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">env_region</span>, past <span class="op">=</span> <span class="va">env_lgm</span>,   <span class="co"># glacial cycle</span></span>
@@ -577,7 +662,7 @@ range into bins, compares the share of M’s cells in each with an even
 spread, and flags variables with a large thinly represented part, gaps,
 or low evenness. Read their response curves with care, or consider a
 background stratified in environmental space.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">av</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/m_availability.html">m_availability</a></span><span class="op">(</span><span class="va">env</span>, <span class="va">occ</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">av</span>                                   <span class="co"># flagged predictors, in plain words</span></span>
 <span><span class="fu"><a href="../reference/plot_m_availability.html">plot_m_availability</a></span><span class="op">(</span><span class="va">av</span><span class="op">)</span></span></code></pre></div>
@@ -594,7 +679,7 @@ layers of every period or scenario) to M or any polygon and writes them
 to a new folder. GDAL does the work file to file, so memory use stays
 low. Finished files are skipped when the run is repeated, and a failing
 file does not stop the others.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/crop_rasters.html">crop_rasters</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"climate/bio"</span>, <span class="st">"climate/orog"</span><span class="op">)</span>,      <span class="co"># folders of rasters</span></span>
 <span>                    <span class="va">m</span>,                                  <span class="co"># or "species_M.gpkg"</span></span>
 <span>                    out_dir <span class="op">=</span> <span class="st">"climate/M_area"</span>,</span>

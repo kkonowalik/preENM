@@ -46,5 +46,5 @@ now <- terra::init(r0, "y") / 1e5
 names(now) <- "temp"
 cv <- climate_velocity(now, now + 0.5, interval = 50, width = 0.1)
 write_climate_velocity(cv, tempdir())
-#> Saved: /tmp/RtmppPPKqc/climate_velocity.png
+#> Saved: /tmp/Rtmp8vA2cE/climate_velocity.png
 ```

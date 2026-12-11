@@ -1,6 +1,6 @@
 # Function overview
 
-Every function of preENM on 37 slides, in the order of the workflow:
+Every function of preENM on 38 slides, in the order of the workflow:
 what the package does and does not do, the sections of the manual with
 their functions and figures, the sensitivity analyses, preENM together
 with biomod2 and other modelling programs, and an appendix with all

@@ -6,9 +6,10 @@ article ([preENM with
 biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.md)). This
 one shows the same hand-over for the other widely used programs: the
 Maxent Java program, ENMeval, predicts and dismo, sdm, flexsdm, tidysdm,
-ENMTools, voluModel and Wallace. Joint species distribution models
-(Hmsc) have an article of their own ([Joint species distribution models
-with Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.md)).
+ENMTools, voluModel and Wallace, and the presence-only models of
+proniche. Joint species distribution models (Hmsc) have an article of
+their own ([Joint species distribution models with
+Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.md)).
 
 Each `to_*()` function takes the records, background points, predictors
 and folds chosen with preENM and returns them in the form the program
@@ -28,6 +29,7 @@ The predictions come back into preENM as rasters or values
 | ENMTools | [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | an `enmtools.species` with presences, background and M as the range | `m$suitability` |
 | voluModel (3D) | [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | `maxent_df`, `occs` and the folds as `wanted_partition`, in three dimensions | predictions per depth slice, sampled with [`xyzSample()`](https://hannahlowens.github.io/voluModel/reference/xyzSample.html) |
 | Wallace | [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) | the records as CSV, M as a polygon, the layers as GeoTIFF | the maps Wallace writes |
+| proniche | (none needed) | the predictor values at the records, [`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html) | [`predict()`](https://rspatial.github.io/terra/reference/predict.html), rescaled to 0-1 first |
 
 The design is prepared once, as in the rest of the manual:
 
@@ -384,6 +386,94 @@ it with preENM’s cleaned records, accessible area and selected
 predictors. Its prediction maps can be downloaded and evaluated in
 preENM like any other.
 
+## proniche: presence-only models
+
+proniche (Barbosa & Tarroso 2026, *Biodiversity Informatics* 20,
+314-324; on GitHub, `ptarroso/proniche`) fits true presence-only models:
+models that use only the predictor values at the records, with no
+background or pseudo-absences. Its six methods are envelopes (Bioclim, a
+convex hull), distances (Domain, Mahalanobis) and densities (a kernel
+density, a multivariate normal). They suit species with very few or
+heavily biased records, where a background cannot be trusted, and they
+show plainly what a niche model does, which makes them good for
+teaching.
+
+**Before.** No converter is needed: proniche takes a table of predictor
+values at the records, which
+[`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html)
+gives from the cleaned, thinned records and selected predictors of
+preENM. These models depend on the extremes of the records even more
+than others do, so two earlier steps matter more: removing outliers and
+doubtful records (section
+[1](https://kkonowalik.github.io/preENM/articles/records-and-m.html#point-filtering)),
+and checking whether M truncates the niche (section
+[11](https://kkonowalik.github.io/preENM/articles/design-checks.html#checking-that-the-niche-is-not-truncated-by-m)):
+an envelope drawn round incompletely sampled records cuts the niche
+short.
+
+``` r
+
+vals <- terra::extract(env, pres[c("lon", "lat")], ID = FALSE)
+bc <- proniche::promodel(vals, method = "bioclim")
+dm <- proniche::promodel(vals, method = "domain")
+mh <- proniche::promodel(vals, method = "mahalanobis")
+```
+
+**After: put the predictions on one scale first.** The methods return
+different quantities:
+
+| Method | Prediction |
+|----|----|
+| Bioclim, convex hull | the number of envelopes (or hulls) that hold the cell: 0 to their number |
+| Domain | Gower similarity to the nearest record, 0-1 |
+| Mahalanobis | 1 minus the chi-squared p-value of the distance, 0-1 |
+| kernel, multivariate normal | a density, not bounded |
+
+preENM’s automatic rescaling (`rescale = TRUE`) recognises 0-1, 0-100
+and 0-1000 from the largest value, so it would wrongly divide a Bioclim
+map of 0-10 envelopes by 100 and leave densities unscaled. Rank-based
+measures (AUC, the Boyce index) do not depend on the scale, but MAE,
+calibration, thresholds and ensembles do. Bring every map to 0-1
+yourself, by its range or by quantiles (proniche’s `quantReclass()`),
+and turn rescaling off:
+
+``` r
+
+p <- c(predict(bc, env), predict(dm, env), predict(mh, env))
+names(p) <- c("bioclim", "domain", "mahalanobis")
+mm <- terra::minmax(p)
+p01 <- (p - mm[1, ]) / (mm[2, ] - mm[1, ])       # each map to 0-1
+```
+
+**Evaluation without absences.** The models used no background, but
+evaluating them needs points without records to compare with: draw them
+in M for the evaluation only. The continuous Boyce index (Hirzel et
+al. 2006, *Ecological Modelling* 199, 142-152) asks whether the records
+fall where the prediction is high more often than the background does,
+and needs no absences; with few records give its bootstrap interval,
+which will be wide. As Barbosa & Tarroso (2026) note, few presence-only
+records often cannot show how accurate a model is.
+
+``` r
+
+bg_eval <- sample_background(env, n = 10000, seed = 1)   # evaluation only
+ev <- evaluate_models(p01, pres, bg_eval, rescale = FALSE)
+ev                                       # AUC, Boyce and the others
+boyce_index(terra::extract(p01[["domain"]], pres[c("lon", "lat")],
+                           ID = FALSE)[[1]],
+            terra::extract(p01[["domain"]], bg_eval[c("lon", "lat")],
+                           ID = FALSE)[[1]], n_boot = 999)
+```
+
+When
+[`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md)
+(section
+[15](https://kkonowalik.github.io/preENM/articles/design-checks.html#final-checks-sample-size-and-climate-period))
+finds too few records for a background model, these methods are a
+transparent alternative; with enough records, background and
+presence-absence models usually predict better (Elith et al. 2006,
+*Ecography* 29, 129-151).
+
 ## Predictions back into preENM
 
 Whatever the program, its predictions are rasters (or values at points),
@@ -413,11 +503,12 @@ as a long table.
 
 - The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
   1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1, voluModel 0.2
-  and Wallace 2.2. The converters for ENMeval, flexsdm, sdm, tidysdm,
-  ENMTools and voluModel were run with those programs in preENM’s tests
-  (for voluModel up to the model, which needs Java). The Maxent files
-  follow the program’s documented formats but were not run with the
-  program itself.
+  and Wallace 2.2; proniche as described by Barbosa & Tarroso (2026),
+  not run in preENM’s tests (it is not on CRAN). The converters for
+  ENMeval, flexsdm, sdm, tidysdm, ENMTools and voluModel were run with
+  those programs in preENM’s tests (for voluModel up to the model, which
+  needs Java). The Maxent files follow the program’s documented formats
+  but were not run with the program itself.
 - Each program has its own way of making folds and background. With
   preENM’s, they can be audited before modelling
   ([`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),

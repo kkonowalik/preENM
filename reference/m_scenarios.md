@@ -49,7 +49,8 @@ m_scenarios(
   [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
   (method, link_mult, corridors, buffer_km, ...). The default compares
   the Delaunay M at 0.5, 1 and 2 times L, with corridors, the cluster
-  and overall convex hulls, and fixed 100 km buffers.
+  and overall convex hulls, fixed 100 km buffers and the three spatially
+  adaptive buffers of Barbosa (2026).
 
 - reference:
 

@@ -252,6 +252,8 @@ on the range, and alternative M then deserve as much weight.
 | `"regions"` | the biogeographic units that hold records (Barve et al. 2011): ecoregions, biomes or, for freshwater taxa, river basins (e.g. HydroBASINS) given as `regions`, those with at least `region_min` records, optionally cut to buffers of `region_buffer_km` around the records. [`download_regions()`](https://kkonowalik.github.io/preENM/reference/download_regions.md) fetches RESOLVE ecoregions (the update of the WWF ecoregions), biomes and realms, the botanical countries and other levels of the TDWG scheme for plants, and HydroBASINS |
 | `"simulation"` | dispersal simulated from the records over the landscape (`env`), with a niche ellipsoid, a dispersal kernel and optional barriers (Machado-Stredel et al. 2021, *Frontiers of Biogeography* 13, e48814; [`m_simulate()`](https://kkonowalik.github.io/preENM/reference/m_simulate.md)): it models accessibility explicitly, but its result depends on the niche, kernel and barrier assumptions |
 | `"adaptive"` | spatially adaptive buffers for unevenly surveyed areas (Barbosa 2026, *Biodiversity Informatics* 20): each cluster linked at L buffered by the mean distance between its records, isolated records by a small circle (`adaptive_min_km`), so unsurveyed land is not pulled into M; generous for one large, well-surveyed cluster |
+| `"adaptive_width"` | as `"adaptive"`, but each cluster buffered by half its width, the narrowest band that holds its records (Barbosa’s “cluster width”): for elongated clusters along coasts, rivers or mountain ranges, where the mean distance would reach far beyond the band recorded |
+| `"adaptive_invdist"` | a buffer around every record whose radius grows with how close the other records are, scaled by the mean distance between all records (Barbosa’s “inverse distance”): no clusters and no L, for ranges whose records thin out towards the edges |
 
 ``` r
 
@@ -259,6 +261,90 @@ eco <- download_regions("ecoregions", path = "data", extent = c(-10, 40, 35, 72)
 m_eco <- delimit_m(pres, method = "regions", regions = eco, region_min = 3)
 bc <- download_regions("wgsrpd3", path = "data")     # botanical countries
 ```
+
+**Barriers.** Two groups of records a few tens of kilometres apart are
+joined by L even when a mountain chain, a large lake, a sea strait, a
+city or a motorway lies between them. Give such barriers as polygons or
+lines (`barrier`; lines are widened to `barrier_km`, 1 km by default)
+and
+[`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+does not join records across them: Delaunay links that cross a barrier
+neither link clusters nor carry corridors, and Delaunay triangles that
+touch it are dropped. The barrier is then cut out of M and only the
+parts holding records are kept, so a buffer cannot spill over a barrier
+onto ground without records. For aquatic species, give the land as the
+barrier. Where records lie on both sides, each side keeps its own M up
+to the barrier; L is still derived from all the records. This answers
+the “future developments” of Barbosa (2026), who proposed barriers for
+the adaptive buffers; here they work with every method.
+
+``` r
+
+mountains <- sf::st_read("mountain_ranges.gpkg")
+rivers <- sf::st_read("large_rivers.gpkg")
+m_b <- delimit_m(pres, barrier = rbind(mountains, rivers), barrier_km = 2)
+m_b                      # links cut, clusters left, area cut off
+```
+
+**Only where the species was looked for: the survey area.** Background
+points mean “the species could have been recorded here and was not”,
+which is true only where someone looked. The adaptive methods infer
+where people looked from the species’ own records, which leaves out
+ground that was surveyed without finding the species: exactly the
+background that shows where it is absent. The records of a target group
+(related taxa recorded in the same way) show survey whether or not the
+species was found.
+[`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md)
+draws the area they cover, and `delimit_m(survey = )` cuts M to it, so M
+is both accessible and demonstrably surveyed:
+
+- `"spacing"` (default): every record covers a circle as wide as the
+  distance to its 5th nearest record, so the area follows where the
+  group was recorded densely; a record with fewer than 5 others within
+  the clustering distance is isolated and keeps only a small circle. (A
+  preENM method, in the spirit of Barbosa 2026.)
+- `"adaptive"`, `"adaptive_width"`, `"adaptive_invdist"`: Barbosa’s
+  buffers applied to the target group. A target group usually forms one
+  large cluster, whose mean-distance radius reaches hundreds of
+  kilometres beyond the records, so these show hardly any ground as
+  unsurveyed; the printout warns when most records form one cluster.
+
+The species’ own records are added as evidence of survey, so none of
+them falls outside. Inside
+[`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+the clustering distance is the species’ L; on its own,
+[`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md)
+uses 100 km (the default of `fuzzySim::getRegion()`, not an estimate
+from the data). Check first that the target group was recorded where,
+when and how the species would have been
+([`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md),
+[9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort)).
+
+``` r
+
+sv <- survey_area(target_records, focal = pres)  # area shown to be surveyed
+sv
+plot_survey_area(sv, m = m)                      # with M as a dashed outline
+m_s <- delimit_m(pres, survey = sv)              # M cut to the survey area
+m_s                                              # how much of M it removed
+```
+
+![The area shown to be surveyed by a target group recorded densely in
+the west, with the species’ records and its M (dashed): the sparsely
+recorded east of M is not shown to be
+surveyed](../reference/figures/survey_area.png)
+
+The area shown to be surveyed by a target group recorded densely in the
+west, with the species’ records and its M (dashed): the sparsely
+recorded east of M is not shown to be surveyed
+
+This is a way of delimiting M, not a second background step: in preENM
+the background is drawn inside M (section
+[9](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#background-strategies-and-recording-effort)),
+so drawing the background again within the same kind of polygon adds
+nothing. Within the surveyed M, recording effort can still differ (a
+well-recorded city and a once-visited valley both count as surveyed),
+and an effort or target-group background corrects for that.
 
 For several species, lineages or cytotypes, build one M per group (call
 [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
@@ -278,7 +364,8 @@ You can then:
   second linking distance L2 (`corridors = TRUE`);
 - choose a hull method that fills hollows;
 - set L by hand (`link_km`), remove areas (`exclude`), clip to a study
-  `extent`, or trim the sea (`land`).
+  `extent`, trim the sea (`land`), or keep records on two sides of a
+  barrier apart (`barrier`).
 
 The report states how much area the expert additions contribute, so it
 can be reported as expert-based.

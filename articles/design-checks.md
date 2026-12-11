@@ -720,7 +720,11 @@ occ <- match_climate_period(occ, c(1981, 2010))  # records from the period of th
 [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md)
 counts occupied cells and compares them with the minimum numbers of van
 Proosdij et al. (2016; 14 for narrow-ranged, 25 for widespread species),
-with 10 records per predictor and with 5 per fold.
+with 10 records per predictor and with 5 per fold. Below these numbers,
+true presence-only models (envelopes, distances and densities in
+environmental space, e.g. in the proniche package) need no background
+and make fewer assumptions; see [preENM with other modelling
+software](https://kkonowalik.github.io/preENM/articles/other-software.html#proniche-presence-only-models).
 [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md)
 adds `period_match` (`within`, `before`, `after`, `unknown`) and
 `years_outside`, and prints the counts.

@@ -48,7 +48,11 @@ Data preparation:
   [`download_regions()`](https://kkonowalik.github.io/preENM/reference/download_regions.md)
   (ecoregions, biomes, realms, TDWG botanical countries, HydroBASINS).
   With `effort`, gaps between records that were recorded without finding
-  the species are not bridged.
+  the species are not bridged. With `barrier`, records on two sides of a
+  barrier are kept apart; with `survey`, M is cut to the area a target
+  group shows to be surveyed
+  ([`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  [`plot_survey_area()`](https://kkonowalik.github.io/preENM/reference/plot_survey_area.md)).
 
 - [`linking_stability()`](https://kkonowalik.github.io/preENM/reference/linking_stability.md),
   [`plot_linking_stability()`](https://kkonowalik.github.io/preENM/reference/plot_linking_stability.md):

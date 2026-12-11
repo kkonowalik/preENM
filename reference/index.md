@@ -120,6 +120,10 @@ Delimiting M and cutting rasters to it
   : Preview of an accessible area (M) or of M scenarios
 - [`plot_m_availability()`](https://kkonowalik.github.io/preENM/reference/plot_m_availability.md)
   : Plot the availability of the records' conditions in M
+- [`plot_survey_area()`](https://kkonowalik.github.io/preENM/reference/plot_survey_area.md)
+  : Plot the survey area of a target group
+- [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md)
+  : Where was the species looked for? The survey area of a target group
 - [`write_m_area()`](https://kkonowalik.github.io/preENM/reference/write_m_area.md)
   : Write an accessible area (M) and its reports to files
 

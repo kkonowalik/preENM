@@ -48,5 +48,5 @@ a <- terra::init(r0, 0); a[15:20, 5:15] <- 1
 b <- terra::init(r0, 0); b[10:15, 5:15] <- 1
 v <- biotic_velocity(c(a, b), times = c(2000, 2050))
 write_biotic_velocity(v, tempdir())
-#> Saved: /tmp/RtmppPPKqc/biotic_velocity_shift.png
+#> Saved: /tmp/Rtmp8vA2cE/biotic_velocity_shift.png
 ```

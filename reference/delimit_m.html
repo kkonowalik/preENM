@@ -13,7 +13,7 @@ number is derived from the data: the linking distance L."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@ number is derived from the data: the <strong>linking distance L</strong>.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">delimit_m</span><span class="op">(</span></span>
 <span>  <span class="va">points</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"delaunay"</span>, <span class="st">"buffer"</span>, <span class="st">"cluster_hull"</span>, <span class="st">"convex_hull"</span>, <span class="st">"adaptive"</span>,</span>
-<span>    <span class="st">"simulation"</span>, <span class="st">"regions"</span><span class="op">)</span>,</span>
+<span>    <span class="st">"adaptive_width"</span>, <span class="st">"adaptive_invdist"</span>, <span class="st">"simulation"</span>, <span class="st">"regions"</span><span class="op">)</span>,</span>
 <span>  link_km <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  link_search <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">600</span><span class="op">)</span>,</span>
 <span>  link_fallback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stop"</span>, <span class="st">"upper"</span><span class="op">)</span>,</span>
@@ -119,7 +119,11 @@ number is derived from the data: the <strong>linking distance L</strong>.</p>
 <span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span>,</span>
 <span>  effort <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  effort_alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  effort_min_km <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  effort_min_km <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  barrier <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  barrier_km <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  survey <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  survey_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spacing"</span>, <span class="st">"adaptive"</span>, <span class="st">"adaptive_width"</span>, <span class="st">"adaptive_invdist"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -136,7 +140,8 @@ should shape M (e.g. with <code><a href="merge_occurrences.html">merge_occurrenc
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p><code>"delaunay"</code>, <code>"buffer"</code>, <code>"cluster_hull"</code>,
-<code>"convex_hull"</code>, <code>"adaptive"</code>, <code>"simulation"</code> or <code>"regions"</code>.</p></dd>
+<code>"convex_hull"</code>, <code>"adaptive"</code>, <code>"adaptive_width"</code>,
+<code>"adaptive_invdist"</code>, <code>"simulation"</code> or <code>"regions"</code>.</p></dd>
 
 
 <dt id="arg-link-km">link_km<a class="anchor" aria-label="anchor" href="#arg-link-km"></a></dt>
@@ -171,9 +176,10 @@ printout: it is not an estimate from the records.</p></dd>
 
 
 <dt id="arg-adaptive-mult-adaptive-weight-adaptive-min-km">adaptive_mult, adaptive_weight, adaptive_min_km<a class="anchor" aria-label="anchor" href="#arg-adaptive-mult-adaptive-weight-adaptive-min-km"></a></dt>
-<dd><p>For <code>"adaptive"</code>:
-multiplier of the cluster radii, scaling by cluster size, and the
-radius (km) of single-record clusters.</p></dd>
+<dd><p>For the adaptive
+methods: multiplier of the radii, scaling by cluster size (not for
+<code>"adaptive_invdist"</code>), and the smallest radius (km), that of
+single-record clusters and isolated records.</p></dd>
 
 
 <dt id="arg-env-simulation">env, simulation<a class="anchor" aria-label="anchor" href="#arg-env-simulation"></a></dt>
@@ -298,11 +304,33 @@ this value (default 0.05, i.e. about three records expected).</p></dd>
 <code>link_search</code>). Links shorter than a known dispersal distance can be
 left untested by setting it to that distance.</p></dd>
 
+
+<dt id="arg-barrier">barrier<a class="anchor" aria-label="anchor" href="#arg-barrier"></a></dt>
+<dd><p>Optional barriers to accessibility: polygons or lines
+(<code>sf</code>, <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a> or a path, any CRS). See Details.</p></dd>
+
+
+<dt id="arg-barrier-km">barrier_km<a class="anchor" aria-label="anchor" href="#arg-barrier-km"></a></dt>
+<dd><p>Width (km) given to barrier lines and points.</p></dd>
+
+
+<dt id="arg-survey">survey<a class="anchor" aria-label="anchor" href="#arg-survey"></a></dt>
+<dd><p>Optional evidence of survey: records of a target group (a
+table, <code>sf</code> or <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a> of points), a <code>survey_area</code> object
+or polygons. M is cut to the surveyed area. See Details.</p></dd>
+
+
+<dt id="arg-survey-method">survey_method<a class="anchor" aria-label="anchor" href="#arg-survey-method"></a></dt>
+<dd><p>Method of <code><a href="survey_area.html">survey_area()</a></code> when <code>survey</code> holds
+records: <code>"spacing"</code> (default), <code>"adaptive"</code>, <code>"adaptive_width"</code> or
+<code>"adaptive_invdist"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>m_area</code>: a list with <code>m</code> (the final M, <code>sfc</code>
-in <code>crs</code>), <code>automatic</code> (before expert additions), <code>corridors</code>, <code>points</code>
+in <code>crs</code>), <code>automatic</code> (before expert additions), <code>corridors</code>,
+<code>barrier</code> and <code>survey</code> (what they removed, or <code>NULL</code>), <code>points</code>
 (thinned records with their cluster), <code>all_points</code> (all records used),
 <code>linking</code> (see <code><a href="linking_distance.html">linking_distance()</a></code>), <code>report</code> and <code>settings</code>. Use
 <code><a href="plot_m_area.html">plot_m_area()</a></code>, <code><a href="m_report.html">m_report()</a></code>, <code><a href="write_m_area.html">write_m_area()</a></code> and <code><a href="crop_to_m.html">crop_to_m()</a></code>.</p>
@@ -394,20 +422,56 @@ the cluster's number of records relative to the largest cluster.
 One large, extensive cluster gets a wide buffer (its mean distance can
 be several times L), so this method is generous for well-surveyed
 ranges and conservative for scattered records.</p></li>
-</ul><p><strong>Which arguments matter.</strong> Every call uses the records and their
+<li><p><code>"adaptive_width"</code>: as <code>"adaptive"</code>, but the radius of each cluster is
+half its width, the narrowest band that holds its records (times
+<code>adaptive_mult</code>; Barbosa 2026, "cluster width"). It suits elongated
+clusters, along coasts, rivers or mountain ranges, for which the mean
+distance would give buffers much wider than the band recorded. Records
+on one line have width 0 and keep only the small circle.</p></li>
+<li><p><code>"adaptive_invdist"</code>: a buffer around every record whose radius grows
+with how close the other records are (Barbosa 2026, "inverse
+distance"): each record's proximity to all others is the sum of
+<code>exp(-d / median d)</code>, scaled to 0-1, and its radius is that proximity
+times the mean distance between all records (times <code>adaptive_mult</code>).
+It needs no clusters and no L, and suits ranges whose records thin
+out towards the edges; the most isolated record keeps only the small
+circle (<code>adaptive_min_km</code>).</p></li>
+</ul><p><strong>Barriers.</strong> With <code>barrier</code> (polygons of mountain chains, large lakes,
+cities or, for aquatic species, land; lines such as rivers, motorways or
+dams, widened to <code>barrier_km</code>), records on two sides of a barrier are not
+joined: Delaunay links that cross it do not link clusters or carry
+corridors, and Delaunay triangles that touch it are dropped. The barrier
+is then cut out of the automatic M and only the parts holding records
+are kept, so a buffer cannot spill over a barrier onto ground with no
+records. Where records lie on both sides, each side keeps its own M up to
+the barrier. L is still derived from all the records. (A preENM method,
+answering the "future developments" of Barbosa 2026.)</p>
+<p><strong>Survey area.</strong> The adaptive methods infer where people looked from the
+species' own records, so ground that was surveyed but where the species
+was not found is left out, although it is exactly the background that
+shows where the species is absent. <code>survey</code> takes the evidence of survey
+from a target group instead (records of related taxa recorded in the same
+way, which include the species): the area they show to be surveyed
+(<code><a href="survey_area.html">survey_area()</a></code>, with <code>survey_method</code> and the species' L as its distance) is
+intersected with the automatic M, so M is both accessible and
+demonstrably surveyed. <code>survey</code> can also be a <code>survey_area</code> object or
+polygons. (A preENM method, adapted from Barbosa 2026.)</p>
+<p><strong>Which arguments matter.</strong> Every call uses the records and their
 preparation (<code>points</code>, <code>coords</code>, <code>points_crs</code>, <code>thin_km</code>, <code>group</code>,
 <code>priority</code>, <code>priority_col</code>, <code>extent</code>, <code>exclude</code>, <code>crs</code>), the linking
 distance (<code>link_km</code>, <code>link_search</code>, <code>link_fallback</code>, <code>link2_max_km</code>,
 <code>link_mult</code>, and <code>effort</code>, <code>effort_alpha</code>, <code>effort_min_km</code> to test gaps
 against recording effort) and the finishing steps below. The others
-belong to one method:</p><table class="table table"><tr><td>Method</td><td>Its own arguments</td></tr><tr><td><code>"delaunay"</code></td><td>(none beyond L)</td></tr><tr><td><code>"buffer"</code></td><td><code>buffer_km</code></td></tr><tr><td><code>"cluster_hull"</code></td><td><code>hull_ratio</code></td></tr><tr><td><code>"convex_hull"</code></td><td>(none beyond L)</td></tr><tr><td><code>"adaptive"</code></td><td><code>adaptive_mult</code>, <code>adaptive_weight</code>, <code>adaptive_min_km</code></td></tr><tr><td><code>"simulation"</code></td><td><code>env</code>, <code>simulation</code></td></tr><tr><td><code>"regions"</code></td><td><code>regions</code>, <code>region_min</code>, <code>region_buffer_km</code></td></tr><tr><td>finishing (all)</td><td><code>corridors</code>, <code>closing_km</code>, <code>closing_mode</code>, <code>close_km</code>, <code>fill_holes</code>, <code>add</code>, <code>add_sites</code>, <code>seal_km</code>, <code>land</code></td></tr></table><p><strong>Steps after the method</strong>, in order: corridors between clusters
+belong to one method:</p><table class="table table"><tr><td>Method</td><td>Its own arguments</td></tr><tr><td><code>"delaunay"</code></td><td>(none beyond L)</td></tr><tr><td><code>"buffer"</code></td><td><code>buffer_km</code></td></tr><tr><td><code>"cluster_hull"</code></td><td><code>hull_ratio</code></td></tr><tr><td><code>"convex_hull"</code></td><td>(none beyond L)</td></tr><tr><td><code>"adaptive"</code>, <code>"adaptive_width"</code></td><td><code>adaptive_mult</code>, <code>adaptive_weight</code>, <code>adaptive_min_km</code></td></tr><tr><td><code>"adaptive_invdist"</code></td><td><code>adaptive_mult</code>, <code>adaptive_min_km</code></td></tr><tr><td><code>"simulation"</code></td><td><code>env</code>, <code>simulation</code></td></tr><tr><td><code>"regions"</code></td><td><code>regions</code>, <code>region_min</code>, <code>region_buffer_km</code></td></tr><tr><td>finishing (all)</td><td><code>corridors</code>, <code>closing_km</code>, <code>closing_mode</code>, <code>close_km</code>, <code>fill_holes</code>, <code>barrier</code>, <code>barrier_km</code>, <code>survey</code>, <code>survey_method</code>, <code>add</code>, <code>add_sites</code>, <code>seal_km</code>, <code>land</code></td></tr></table><p><strong>Steps after the method</strong>, in order: corridors between clusters
 (<code>corridors = TRUE</code>: the spanning-tree links between L and L2, buffered by
 r), a closing (buffer out and back in by <code>closing_km</code>; fills bays and gaps
 narrower than twice that, also between clusters unless
-<code>closing_mode = "strict"</code>), filling of interior holes, the expert additions
+<code>closing_mode = "strict"</code>), filling of interior holes, cutting out the
+barriers (keeping the parts with records), the intersection with the
+survey area, the expert additions
 (<code>add</code> polygons and <code>add_sites</code>), sealing slivers between them
 (<code>seal_km</code>), filling holes again, and finally clipping to <code>extent</code>, removing
-<code>exclude</code> and trimming to <code>land</code>.</p>
+<code>exclude</code>, removing the barriers and trimming to <code>land</code>.</p>
 <p><strong>Expert intervention.</strong> Everything automatic can be overridden: set
 <code>link_km</code> by hand, add polygons drawn in a GIS (e.g. a valley or migration
 route the automatic M leaves out) with <code>add</code>, add sites known from the
@@ -418,7 +482,8 @@ expert-based in the Methods.</p>
 for <em>Dryas octopetala</em> in Europe, where L was 340 km.</p>
 <p><strong>Status.</strong> The linking-distance M is a preENM method; the adaptive
 buffers follow Barbosa (2026) and the simulation Machado-Stredel et al.
-(2021).</p>
+(2021); the barriers and the survey area from a target group are preENM
+methods.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

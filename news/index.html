@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.89.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,17 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.90.0" id="preenm-2900">preENM 2.90.0<a class="anchor" aria-label="anchor" href="#preenm-2900"></a></h2>
+<ul><li>
+<code><a href="../reference/delimit_m.html">delimit_m()</a></code> follows up Barbosa (2026, <em>Biodiversity Informatics</em> 20, 81-88), whose “cluster mean distance” it already offered as <code>method = "adaptive"</code>:
+<ul><li>New methods <code>"adaptive_width"</code> (each cluster buffered by half its width, the narrowest band holding its records; for elongated clusters along coasts, rivers or mountain ranges) and <code>"adaptive_invdist"</code> (a buffer around every record whose radius grows with how close the other records are). <code><a href="../reference/m_scenarios.html">m_scenarios()</a></code> compares all three adaptive methods by default.</li>
+<li>New <code>barrier</code> (and <code>barrier_km</code>), the “future development” Barbosa proposed: records on two sides of a mountain chain, lake, strait, city or motorway (or, for aquatic species, of land) are not joined, links across a barrier neither link clusters nor carry corridors, and the barrier is cut out of M keeping only the parts that hold records, so a buffer cannot spill over a barrier onto ground without records. It works with every method.</li>
+<li>New <code>survey</code>: M cut to the area a target group shows to be surveyed. The adaptive buffers infer survey from the species’ own records, which leaves out ground surveyed without finding the species, exactly the background that shows where it is absent; the records of a target group show survey wherever it happened.</li>
+</ul></li>
+<li>New <code><a href="../reference/survey_area.html">survey_area()</a></code> and <code><a href="../reference/plot_survey_area.html">plot_survey_area()</a></code>: the area a target group shows to be surveyed. By default (<code>"spacing"</code>) every record covers a circle as wide as the distance to its 5th nearest record and isolated records only a small circle, so the area follows where the group was recorded; Barbosa’s buffers are offered too, with a warning that one large cluster makes them reach far beyond the records.</li>
+<li>New section on proniche (Barbosa &amp; Tarroso 2026), true presence-only models, in the article “preENM with other modelling software”: no converter is needed, but its predictions (counts of envelopes, similarities, densities) must be brought to 0-1 before preENM’s evaluation, ensembles and thresholds, and evaluation without absences rests on the Boyce index. Section 15 points to it for species with too few records for a background model.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.89.1" id="preenm-2891">preENM 2.89.1<a class="anchor" aria-label="anchor" href="#preenm-2891"></a></h2>
 <ul><li>The manual section on <code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code> moves from 21.1 to 15.1, among the final checks before modelling: the number of runs and background sets is chosen before the full run, from a pilot. It now says what the pilot is (the predictions of the individual models of a small run, never an ensemble) and how to get it from biomod2, from Maxent and from any other software.</li>

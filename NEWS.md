@@ -1,3 +1,40 @@
+# preENM 2.90.0
+
+* `delimit_m()` follows up Barbosa (2026, *Biodiversity Informatics* 20,
+  81-88), whose "cluster mean distance" it already offered as
+  `method = "adaptive"`:
+  * New methods `"adaptive_width"` (each cluster buffered by half its
+    width, the narrowest band holding its records; for elongated clusters
+    along coasts, rivers or mountain ranges) and `"adaptive_invdist"` (a
+    buffer around every record whose radius grows with how close the other
+    records are). `m_scenarios()` compares all three adaptive methods by
+    default.
+  * New `barrier` (and `barrier_km`), the "future development" Barbosa
+    proposed: records on two sides of a mountain chain, lake, strait, city
+    or motorway (or, for aquatic species, of land) are not joined, links
+    across a barrier neither link clusters nor carry corridors, and the
+    barrier is cut out of M keeping only the parts that hold records, so a
+    buffer cannot spill over a barrier onto ground without records. It
+    works with every method.
+  * New `survey`: M cut to the area a target group shows to be surveyed.
+    The adaptive buffers infer survey from the species' own records, which
+    leaves out ground surveyed without finding the species, exactly the
+    background that shows where it is absent; the records of a target group
+    show survey wherever it happened.
+* New `survey_area()` and `plot_survey_area()`: the area a target group
+  shows to be surveyed. By default (`"spacing"`) every record covers a
+  circle as wide as the distance to its 5th nearest record and isolated
+  records only a small circle, so the area follows where the group was
+  recorded; Barbosa's buffers are offered too, with a warning that one
+  large cluster makes them reach far beyond the records.
+* New section on proniche (Barbosa & Tarroso 2026), true presence-only
+  models, in the article "preENM with other modelling software": no
+  converter is needed, but its predictions (counts of envelopes,
+  similarities, densities) must be brought to 0-1 before preENM's
+  evaluation, ensembles and thresholds, and evaluation without absences
+  rests on the Boyce index. Section 15 points to it for species with too
+  few records for a background model.
+
 # preENM 2.89.1
 
 * The manual section on `replicate_sufficiency()` moves from 21.1 to 15.1,

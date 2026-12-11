@@ -36,6 +36,9 @@ biogeographic regions that hold records, downloaded with
 countries, HydroBASINS). With \code{effort}, gaps
 between records that were recorded without finding the species are
 not bridged.
+With \code{barrier}, records on two sides of a barrier are kept apart;
+with \code{survey}, M is cut to the area a target group shows to be
+surveyed (\code{\link[=survey_area]{survey_area()}}, \code{\link[=plot_survey_area]{plot_survey_area()}}).
 \item \code{\link[=linking_stability]{linking_stability()}}, \code{\link[=plot_linking_stability]{plot_linking_stability()}}: how stable the
 linking distance L is across thinning grains, search ranges and
 subsamples of the records.

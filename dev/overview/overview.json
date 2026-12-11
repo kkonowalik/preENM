@@ -1,6 +1,6 @@
 {
-  "version": "2.89.1",
-  "n_functions": 249,
+  "version": "2.90.0",
+  "n_functions": 251,
   "groups": [
     {
       "title": "Overview",
@@ -225,6 +225,14 @@
         {
           "name": "plot_m_availability",
           "title": "Plot the availability of the records' conditions in M"
+        },
+        {
+          "name": "plot_survey_area",
+          "title": "Plot the survey area of a target group"
+        },
+        {
+          "name": "survey_area",
+          "title": "Where was the species looked for? The survey area of a target group"
         },
         {
           "name": "write_m_area",
@@ -1078,8 +1086,8 @@
       "stage": "Area",
       "section": "2",
       "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#accessible-area-m",
-      "what": "**Accessible area (M)**: data-derived, adaptive, simulated or from biogeographic regions; several compared as a matter of course",
-      "functions": ["`linking_distance()`", "`linking_stability()`", "`delimit_m()`", "`download_regions()`", "`m_scenarios()`", "`m_simulate()`", "`m_minimal()`", "`m_availability()`", "`plot_m_area()`", "`m_report()`", "`write_m_area()`"]
+      "what": "**Accessible area (M)**: data-derived, adaptive, simulated or from biogeographic regions, kept apart by barriers and cut to the area a target group shows to be surveyed; several compared as a matter of course",
+      "functions": ["`linking_distance()`", "`linking_stability()`", "`delimit_m()`", "`survey_area()`", "`plot_survey_area()`", "`download_regions()`", "`m_scenarios()`", "`m_simulate()`", "`m_minimal()`", "`m_availability()`", "`plot_m_area()`", "`m_report()`", "`write_m_area()`"]
     },
     {
       "stage": "Area",

@@ -148,6 +148,8 @@ reference:
   - 'plot_linking_stability'
   - 'plot_m_area'
   - 'plot_m_availability'
+  - 'plot_survey_area'
+  - 'survey_area'
   - 'write_m_area'
 - title: "Predictors"
   desc: >

@@ -28,6 +28,9 @@
 #'   countries, HydroBASINS). With `effort`, gaps
 #'   between records that were recorded without finding the species are
 #'   not bridged.
+#'   With `barrier`, records on two sides of a barrier are kept apart;
+#'   with `survey`, M is cut to the area a target group shows to be
+#'   surveyed ([survey_area()], [plot_survey_area()]).
 #' * [linking_stability()], [plot_linking_stability()]: how stable the
 #'   linking distance L is across thinning grains, search ranges and
 #'   subsamples of the records.

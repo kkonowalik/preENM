@@ -33,7 +33,8 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 1.1 | `cite_occurrences()` | Datasets of the retained records, citations | utility | GBIF citation guidelines; Feng et al. (2019) | yes | yes | yes | - |
 | 1.1 | `write_provenance()` | Writes the provenance tables | utility | - | yes | - | yes | - |
 | 2 | `class_polygons()` | Class polygons | utility | - | **no** | - | - | - |
-| 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers, simulated dispersal, regions | adapted | linking-distance M is preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
+| 2 | `delimit_m()` | M from L (Delaunay, hulls, buffers), adaptive buffers (mean distance, width, inverse distance), simulated dispersal, regions; barriers; cut to a survey area | adapted | linking-distance M, barriers and survey area are preENM; adaptive after Barbosa (2026); simulation after Machado-Stredel et al. (2021) | yes | yes | yes | - |
+| 2 | `survey_area()` | Area shown to be surveyed by a target group | adapted | local spacing is preENM; adaptive buffers after Barbosa (2026), here on a target group | yes | yes | yes | - |
 | 2 | `download_regions()` | Ecoregions, biomes, realms, TDWG plant regions, HydroBASINS | utility | Dinerstein et al. (2017), Brummitt (2001), Lehner & Grill (2013) | yes | - | - | - |
 | 2 | `koppen_geiger_labels()` | Labels | utility | - | **no** | - | - | - |
 | 2 | `linking_distance()` | Linking distance L from the spanning tree of records; gaps tested against recording effort | new | preENM | yes | yes | yes | - |

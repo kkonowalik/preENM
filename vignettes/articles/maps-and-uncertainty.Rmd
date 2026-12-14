@@ -94,8 +94,9 @@ A binary map needs a threshold, and the rules for choosing it disagree
 enough to change the mapped range considerably, so report several together
 (Hellegers et al. 2025, *Diversity and Distributions* 31, e70019) or choose
 the rule by the goal of the study: rules that minimise underprediction
-(maxTSS, DSS) suit e.g. finding where invasive species may establish, rules
-that penalise overprediction (MCC, F) suit extinction-risk assessments. `thresholds()` takes the
+(maxTSS, which is the same as maxSSS, and minDSS) suit e.g. finding where
+invasive species may establish, rules that penalise overprediction (maxMCC,
+maxF) suit extinction-risk assessments. `thresholds()` takes the
 predictions at presence and at absence/background points (two vectors, or
 the table of `extract_predictions()` for several models at once) and gives,
 for each rule, the threshold, sensitivity, specificity, TSS and the
@@ -115,15 +116,23 @@ terra::writeRaster(ag$count, "GLM_rules_suitable.tif")
 
 ![Share of the background mapped as suitable under each rule](../reference/figures/thresholds.png)
 
-| Rule | Threshold |
-|---|---|
-| `maxSSS`, `maxTSS` | maximum of sensitivity + specificity (the same criterion under two names; Liu et al. 2013 recommend it for presence-background data; almost unaffected by the ratio of presences to random points, Liu et al. 2016, *Ecology and Evolution* 6, 337-348) |
-| `equal_ss` | sensitivity equal to specificity (DSS) |
-| `maxMCC`, `maxF` | maximum of Matthews' correlation coefficient or of the F-measure; they penalise overprediction and give smaller ranges (in 1671 European plants the median range under maxTSS was 3.6 and 9.2 times that under MCC and F; Hellegers et al. 2025); need true or pseudo-absences |
-| `prevalence` | predicted prevalence equal to the observed one, or to a `prevalence` you give; prevalence estimated from a threshold was almost always biased (Liu et al. 2016), so the share mapped as suitable is not the share occupied |
-| `fixed_sens` | keeps at least `sensitivity` of the presences (default 0.95) |
-| `p10` | 10th percentile of the presence predictions (about a fixed sensitivity of 0.90) |
-| `mutation_point` | the break of Boyce's predicted-to-expected curve (100 classes) found by threshold regression (BTQR, Yu et al. 2024); needs no absences, usually strict; evaluated so far only by its developers |
+| Rule | Threshold | Also called |
+|---|---|---|
+| `maxSSS`, `maxTSS` | maximum of the Sum of Sensitivity and Specificity, the same as the maximum of TSS = sensitivity + specificity - 1 (one criterion under two names); Liu et al. 2013 recommend it for presence-background data, and it is almost unaffected by the ratio of presences to random points (Liu et al. 2016, *Ecology and Evolution* 6, 337-348) | max SSS (Liu et al. 2013); MaxSens+Spec (Liu et al. 2005; PresenceAbsence); maximum training sensitivity plus specificity (Maxent); TSS (Hellegers et al. 2025) |
+| `minDSS` | the smallest Difference between Sensitivity and Specificity, i.e. sensitivity equal to specificity | min DSS (Liu et al. 2013); DSS (Hellegers et al. 2025); Sens=Spec (Liu et al. 2005; PresenceAbsence); equal training sensitivity and specificity (Maxent); `equal_ss` in preENM before 2.90.1 |
+| `maxMCC`, `maxF` | maximum of Matthews' correlation coefficient or of the F-measure; they penalise overprediction and give smaller ranges (in 1671 European plants the median range under maxTSS was 3.6 and 9.2 times that under maxMCC and maxF; Hellegers et al. 2025); need true or pseudo-absences | MCC, F (Hellegers et al. 2025); max F (Liu et al. 2013); F1 score |
+| `equalPrev` | predicted prevalence equal to the observed one, or to a `prevalence` you give; prevalence estimated from a threshold was almost always biased (Liu et al. 2016), so the share mapped as suitable is not the share occupied | equalPrev (Liu et al. 2013); PredPrev=Obs (Liu et al. 2005; PresenceAbsence); `prevalence` in preENM before 2.90.1 |
+| `fixed_sens` | keeps at least `sensitivity` of the presences (default 0.95) | ReqSens (PresenceAbsence) |
+| `p10` | 10th percentile of the presence predictions (about a fixed sensitivity of 0.90) | 10 percentile training presence (Maxent) |
+| `mutation_point` | the break of Boyce's predicted-to-expected curve (100 classes) found by threshold regression (Yu et al. 2024); needs no absences, usually strict; evaluated so far only by its developers | BTQR (Yu et al. 2024) |
+
+The rules carry their usual abbreviations, as in Liu et al. (2013,
+*Journal of Biogeography* 40, 778-789); the last column gives the names
+used by Liu et al. (2005, *Ecography* 28, 385-393), the PresenceAbsence
+package (Freeman & Moisen 2008, *Journal of Statistical Software* 23(11)),
+the Maxent program and Hellegers et al. (2025), so that a rule can be
+matched to the literature. The former names `equal_ss` and `prevalence`
+are still accepted.
 
 The printout says how many times larger the area of the most inclusive rule
 is than that of the least inclusive one. `threshold_agreement()` counts, for

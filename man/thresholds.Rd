@@ -25,7 +25,7 @@ model): then \code{background} is not needed and every model gets its rows.}
 
 \item{sensitivity}{Sensitivity kept by the \code{fixed_sens} rule.}
 
-\item{prevalence}{Optional prevalence for the \code{prevalence} rule.}
+\item{prevalence}{Optional prevalence for the \code{equalPrev} rule.}
 
 \item{n_classes}{Number of classes of the P/E curve for the
 \code{mutation_point} rule.}
@@ -53,30 +53,42 @@ with background points that represent the study area, the share of the
 area mapped as suitable).
 }
 \details{
-Rules (\code{rules}):
+Rules (\code{rules}), named by their usual abbreviations (other names in
+use are given in brackets):
 \itemize{
-\item \code{maxSSS}: maximum of sensitivity + specificity (Liu et al. 2013,
-recommended for presence-background data). Its threshold is almost
+\item \code{maxSSS}: maximum of the Sum of Sensitivity and Specificity (Liu et al.
+2013, 2016, recommended for presence-background data; "max SSS" in Liu
+et al. 2013, "MaxSens+Spec" in Liu et al. 2005 and the PresenceAbsence
+package, "maximum training sensitivity plus specificity" in Maxent). Its threshold is almost
 unaffected by the ratio of presences to random points (Liu et al.
 2016).
-\item \code{maxTSS}: maximum of TSS = sensitivity + specificity - 1. It is the
-same criterion as \code{maxSSS} and gives the same threshold; both are
-reported because both names are in use.
-\item \code{equal_ss}: sensitivity equal to specificity, i.e. the smallest
-difference between them (DSS in Hellegers et al. 2025; Liu et al.
-2005).
-\item \code{maxMCC}: maximum of Matthews' correlation coefficient,
+\item \code{maxTSS}: maximum of TSS = sensitivity + specificity - 1 ("TSS" in
+Hellegers et al. 2025). It is the same criterion as \code{maxSSS} and gives
+the same threshold; both are reported because both names are in use.
+\item \code{minDSS}: the smallest Difference between Sensitivity and
+Specificity, i.e. sensitivity equal to specificity ("min DSS" in Liu et
+al. 2013, "DSS" in Hellegers et al. 2025, "Sens=Spec" in Liu et al.
+2005 and PresenceAbsence, "equal training sensitivity and specificity"
+in Maxent). Called \code{equal_ss} before preENM 2.90.1; that name and
+\code{DSS} are still accepted.
+\item \code{maxMCC}: maximum of Matthews' Correlation Coefficient ("MCC" in
+Hellegers et al. 2025),
 \verb{(TP TN - FP FN) / sqrt((TP + FP)(TP + FN)(TN + FP)(TN + FN))}.
-\item \code{maxF}: maximum of the F-measure, \verb{2 TP / (FN + 2 TP + FP)}.
+\item \code{maxF}: maximum of the F-measure, \verb{2 TP / (FN + 2 TP + FP)} ("F" in
+Hellegers et al. 2025, "max F" in Liu et al. 2013, "maxF" in Liu et al.
+2016).
 
 MCC and F penalise overprediction (false positives relative to the
-predicted presences), so they give smaller ranges than TSS or DSS: in
+predicted presences), so they give smaller ranges than maxTSS or minDSS: in
 1671 European plants the median range under maxTSS was 1.3, 3.6 and
-9.2 times that under DSS, MCC and F (Hellegers et al. 2025). Both
+9.2 times that under minDSS, maxMCC and maxF (Hellegers et al. 2025). Both
 depend on the prevalence of the evaluation data, so with background
 points instead of absences they depend on how many background points
 there are; use them with true or pseudo-absences.
-\item \code{prevalence}: the predicted prevalence equals the prevalence. With
+\item \code{equalPrev}: the predicted prevalence equals the prevalence
+("equalPrev" in Liu et al. 2013, "PredPrev=Obs" in Liu et al. 2005 and
+PresenceAbsence; called \code{prevalence} before preENM 2.90.1, still
+accepted). With
 \code{prevalence = NULL}, the observed prevalence of the evaluation data
 (presences / all points) and the predicted prevalence over all points
 (Liu et al. 2005); meaningful with true absences. With a given
@@ -89,12 +101,13 @@ rule, as an estimate of the share of the area the species occupies,
 and do not feed it back as \code{prevalence}.
 \item \code{fixed_sens}: the highest threshold that keeps the sensitivity at
 least at \code{sensitivity} (default 0.95): the presence prediction at that
-rank. The default differs from 0.90 because that is \code{p10}.
+rank. The default differs from 0.90 because that is \code{p10}. ("ReqSens"
+in PresenceAbsence.)
 \item \code{p10}: the 10th percentile of the presence predictions
 (\code{\link[=threshold_p10]{threshold_p10()}}, an interpolated quantile, so the sensitivity can
 be slightly below 0.90), i.e. about a fixed sensitivity of 0.90.
 Usually computed on the training presences; here on the presences
-given.
+given. ("10 percentile training presence" in Maxent.)
 \item \code{mutation_point}: the "mutation point" of Boyce's predicted-to-expected
 (P/E) curve, found by threshold regression (BTQR, Yu et al. 2024). The
 range of the predictions is cut into \code{n_classes} classes of equal width
@@ -119,7 +132,7 @@ lowest threshold reaching the optimum.
 \strong{Limits.} With background points, specificity and TSS count unrecorded
 presences as errors, and the predicted-suitable share equals the mapped
 area only when the background represents the area evenly. It is the
-share mapped as suitable, not the share occupied (see the \code{prevalence}
+share mapped as suitable, not the share occupied (see the \code{equalPrev}
 rule).
 
 \strong{Which rule.} Threshold criteria differ in the prevalence they predict
@@ -165,6 +178,10 @@ Biogeography} 40, 778-789.
 Liu, C., Newell, G., White, M. (2016) On the selection of thresholds
 for predicting species occurrence with presence-only data. \emph{Ecology and
 Evolution} 6, 337-348. \doi{10.1002/ece3.1878}
+
+Freeman, E.A., Moisen, G.G. (2008) PresenceAbsence: an R package
+for presence absence analysis. \emph{Journal of Statistical Software} 23(11).
+\doi{10.18637/jss.v023.i11}
 
 Freeman, E.A., Moisen, G.G. (2008) A comparison of the performance of
 threshold criteria for binary classification in terms of predicted

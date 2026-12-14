@@ -1,3 +1,14 @@
+# preENM 2.90.1
+
+* `thresholds()`: the rules now carry their usual abbreviations, as in Liu
+  et al. (2013): `equal_ss` is `minDSS` (the smallest difference between
+  sensitivity and specificity, "DSS" in Hellegers et al. 2025) and
+  `prevalence` is `equalPrev`. The former names, and `DSS`, are still
+  accepted, with a message. The manual (section 22) and the help say which
+  name each rule has in Liu et al. (2005, 2013), the PresenceAbsence
+  package, Maxent and Hellegers et al. (2025); the manual had called
+  `equal_ss` "DSS", which did not match the name on the figure.
+
 # preENM 2.90.0
 
 * `delimit_m()` follows up Barbosa (2026, *Biodiversity Informatics* 20,

@@ -637,8 +637,11 @@ metric_row <- function(obs, pred, extra = list()) {
 
 # Threshold rules ----------------------------------------------------------------
 
-threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
-                          "prevalence", "fixed_sens", "p10", "mutation_point")
+threshold_rule_names <- c("maxSSS", "maxTSS", "minDSS", "maxMCC", "maxF",
+                          "equalPrev", "fixed_sens", "p10", "mutation_point")
+# former names of rules, still accepted
+threshold_rule_aliases <- c(equal_ss = "minDSS", DSS = "minDSS",
+                            prevalence = "equalPrev")
 
 #' Thresholds of a continuous prediction under several rules
 #'
@@ -653,30 +656,42 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #' with background points that represent the study area, the share of the
 #' area mapped as suitable).
 #'
-#' Rules (`rules`):
+#' Rules (`rules`), named by their usual abbreviations (other names in
+#' use are given in brackets):
 #'
-#' * `maxSSS`: maximum of sensitivity + specificity (Liu et al. 2013,
-#'   recommended for presence-background data). Its threshold is almost
+#' * `maxSSS`: maximum of the Sum of Sensitivity and Specificity (Liu et al.
+#'   2013, 2016, recommended for presence-background data; "max SSS" in Liu
+#'   et al. 2013, "MaxSens+Spec" in Liu et al. 2005 and the PresenceAbsence
+#'   package, "maximum training sensitivity plus specificity" in Maxent). Its threshold is almost
 #'   unaffected by the ratio of presences to random points (Liu et al.
 #'   2016).
-#' * `maxTSS`: maximum of TSS = sensitivity + specificity - 1. It is the
-#'   same criterion as `maxSSS` and gives the same threshold; both are
-#'   reported because both names are in use.
-#' * `equal_ss`: sensitivity equal to specificity, i.e. the smallest
-#'   difference between them (DSS in Hellegers et al. 2025; Liu et al.
-#'   2005).
-#' * `maxMCC`: maximum of Matthews' correlation coefficient,
+#' * `maxTSS`: maximum of TSS = sensitivity + specificity - 1 ("TSS" in
+#'   Hellegers et al. 2025). It is the same criterion as `maxSSS` and gives
+#'   the same threshold; both are reported because both names are in use.
+#' * `minDSS`: the smallest Difference between Sensitivity and
+#'   Specificity, i.e. sensitivity equal to specificity ("min DSS" in Liu et
+#'   al. 2013, "DSS" in Hellegers et al. 2025, "Sens=Spec" in Liu et al.
+#'   2005 and PresenceAbsence, "equal training sensitivity and specificity"
+#'   in Maxent). Called `equal_ss` before preENM 2.90.1; that name and
+#'   `DSS` are still accepted.
+#' * `maxMCC`: maximum of Matthews' Correlation Coefficient ("MCC" in
+#'   Hellegers et al. 2025),
 #'   `(TP TN - FP FN) / sqrt((TP + FP)(TP + FN)(TN + FP)(TN + FN))`.
-#' * `maxF`: maximum of the F-measure, `2 TP / (FN + 2 TP + FP)`.
+#' * `maxF`: maximum of the F-measure, `2 TP / (FN + 2 TP + FP)` ("F" in
+#'   Hellegers et al. 2025, "max F" in Liu et al. 2013, "maxF" in Liu et al.
+#'   2016).
 #'
 #'   MCC and F penalise overprediction (false positives relative to the
-#'   predicted presences), so they give smaller ranges than TSS or DSS: in
+#'   predicted presences), so they give smaller ranges than maxTSS or minDSS: in
 #'   1671 European plants the median range under maxTSS was 1.3, 3.6 and
-#'   9.2 times that under DSS, MCC and F (Hellegers et al. 2025). Both
+#'   9.2 times that under minDSS, maxMCC and maxF (Hellegers et al. 2025). Both
 #'   depend on the prevalence of the evaluation data, so with background
 #'   points instead of absences they depend on how many background points
 #'   there are; use them with true or pseudo-absences.
-#' * `prevalence`: the predicted prevalence equals the prevalence. With
+#' * `equalPrev`: the predicted prevalence equals the prevalence
+#'   ("equalPrev" in Liu et al. 2013, "PredPrev=Obs" in Liu et al. 2005 and
+#'   PresenceAbsence; called `prevalence` before preENM 2.90.1, still
+#'   accepted). With
 #'   `prevalence = NULL`, the observed prevalence of the evaluation data
 #'   (presences / all points) and the predicted prevalence over all points
 #'   (Liu et al. 2005); meaningful with true absences. With a given
@@ -689,12 +704,13 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #'   and do not feed it back as `prevalence`.
 #' * `fixed_sens`: the highest threshold that keeps the sensitivity at
 #'   least at `sensitivity` (default 0.95): the presence prediction at that
-#'   rank. The default differs from 0.90 because that is `p10`.
+#'   rank. The default differs from 0.90 because that is `p10`. ("ReqSens"
+#'   in PresenceAbsence.)
 #' * `p10`: the 10th percentile of the presence predictions
 #'   ([threshold_p10()], an interpolated quantile, so the sensitivity can
 #'   be slightly below 0.90), i.e. about a fixed sensitivity of 0.90.
 #'   Usually computed on the training presences; here on the presences
-#'   given.
+#'   given. ("10 percentile training presence" in Maxent.)
 #' * `mutation_point`: the "mutation point" of Boyce's predicted-to-expected
 #'   (P/E) curve, found by threshold regression (BTQR, Yu et al. 2024). The
 #'   range of the predictions is cut into `n_classes` classes of equal width
@@ -718,7 +734,7 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #' **Limits.** With background points, specificity and TSS count unrecorded
 #' presences as errors, and the predicted-suitable share equals the mapped
 #' area only when the background represents the area evenly. It is the
-#' share mapped as suitable, not the share occupied (see the `prevalence`
+#' share mapped as suitable, not the share occupied (see the `equalPrev`
 #' rule).
 #'
 #' **Which rule.** Threshold criteria differ in the prevalence they predict
@@ -734,7 +750,7 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #' @param background Predictions at absence or background points.
 #' @param rules Rules to compute (default all, see Details).
 #' @param sensitivity Sensitivity kept by the `fixed_sens` rule.
-#' @param prevalence Optional prevalence for the `prevalence` rule.
+#' @param prevalence Optional prevalence for the `equalPrev` rule.
 #' @param n_classes Number of classes of the P/E curve for the
 #'   `mutation_point` rule.
 #' @param rescale Bring predictions to the 0-1 scale: the scale of each
@@ -767,6 +783,10 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 #'   for predicting species occurrence with presence-only data. *Ecology and
 #'   Evolution* 6, 337-348. \doi{10.1002/ece3.1878}
 #'
+#'   Freeman, E.A., Moisen, G.G. (2008) PresenceAbsence: an R package
+#'   for presence absence analysis. *Journal of Statistical Software* 23(11).
+#'   \doi{10.18637/jss.v023.i11}
+#'
 #'   Freeman, E.A., Moisen, G.G. (2008) A comparison of the performance of
 #'   threshold criteria for binary classification in terms of predicted
 #'   prevalence and kappa. *Ecological Modelling* 217, 48-58.
@@ -797,6 +817,14 @@ threshold_rule_names <- c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
 thresholds <- function(presence, background = NULL,
                        rules = threshold_rule_names, sensitivity = 0.95,
                        prevalence = NULL, n_classes = 100, rescale = TRUE) {
+  old <- intersect(rules, names(threshold_rule_aliases))
+  if (length(old)) {
+    message("Rule(s) renamed to their usual abbreviations: ",
+            paste0("`", old, "` is now `", threshold_rule_aliases[old], "`",
+                   collapse = ", "), ".")
+    rules[rules %in% old] <- threshold_rule_aliases[rules[rules %in% old]]
+    rules <- unique(rules)
+  }
   bad <- setdiff(rules, threshold_rule_names)
   if (length(bad)) {
     stop("Unknown rule(s): ", paste(bad, collapse = ", "), ". Available: ",
@@ -873,10 +901,10 @@ threshold_table <- function(pres, bg, rules, sensitivity, prevalence,
     switch(r,
       maxSSS = first_max(round(se + sp, 12)),
       maxTSS = first_max(round(se + sp - 1, 12)),
-      equal_ss = first_max(-round(abs(se - sp), 12)),
+      minDSS = first_max(-round(abs(se - sp), 12)),
       maxMCC = first_max(round(cm$MCC, 12)),
       maxF = first_max(round(cm$F, 12)),
-      prevalence = {
+      equalPrev = {
         if (is.null(prevalence)) {
           prev <- length(pres) / (length(pres) + length(bg))
           allv <- sort(c(pres, bg))

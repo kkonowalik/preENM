@@ -112,8 +112,8 @@ test_that("thresholds: every rule inside the range of the predictions", {
   bg <- stats::rbeta(1500, 2, 4)
   th <- thresholds(pres, bg)
   expect_s3_class(th, "enm_thresholds")
-  expect_equal(th$rule, c("maxSSS", "maxTSS", "equal_ss", "maxMCC", "maxF",
-                          "prevalence", "fixed_sens", "p10",
+  expect_equal(th$rule, c("maxSSS", "maxTSS", "minDSS", "maxMCC", "maxF",
+                          "equalPrev", "fixed_sens", "p10",
                           "mutation_point"))
   rg <- range(c(pres, bg))
   expect_true(all(th$threshold >= rg[1] & th$threshold <= rg[2]))
@@ -124,10 +124,10 @@ test_that("thresholds: every rule inside the range of the predictions", {
   expect_equal(r("maxSSS")$threshold, r("maxTSS")$threshold)
   expect_equal(r("maxTSS")$TSS, max(vapply(sort(unique(c(pres, bg))),
     function(t) mean(pres >= t) + mean(bg < t) - 1, numeric(1))))
-  expect_lt(abs(r("equal_ss")$sensitivity - r("equal_ss")$specificity), 0.02)
+  expect_lt(abs(r("minDSS")$sensitivity - r("minDSS")$specificity), 0.02)
   expect_equal(th$suitable_share, 1 - th$specificity)
   # a given prevalence: that share of the background is predicted suitable
-  tp <- thresholds(pres, bg, rules = "prevalence", prevalence = 0.2)
+  tp <- thresholds(pres, bg, rules = "equalPrev", prevalence = 0.2)
   expect_equal(tp$suitable_share, 0.2, tolerance = 0.002)
   # MCC and F from the confusion matrix, checked by hand
   mcc <- function(t) {
@@ -155,12 +155,21 @@ test_that("thresholds: every rule inside the range of the predictions", {
 test_that("maxSSS and maxTSS agree on separable data", {
   pres <- c(0.7, 0.8, 0.9, 0.95)
   bg <- c(0.05, 0.1, 0.2, 0.3, 0.4)
-  th <- thresholds(pres, bg, rules = c("maxSSS", "maxTSS", "equal_ss",
+  th <- thresholds(pres, bg, rules = c("maxSSS", "maxTSS", "minDSS",
                                        "maxMCC", "maxF"))
   expect_equal(th$threshold, rep(0.7, 5))      # lowest perfect threshold
   expect_equal(th$TSS, rep(1, 5))
   expect_equal(th$MCC, rep(1, 5))
   expect_equal(th$F, rep(1, 5))
+  # former names are still accepted
+  expect_message(old <- thresholds(pres, bg, rules = c("equal_ss", "DSS",
+                                                       "minDSS")),
+                 "`equal_ss` is now `minDSS`")
+  expect_equal(old$rule, "minDSS")
+  expect_equal(old$threshold, th$threshold[3])
+  expect_message(op <- thresholds(pres, bg, rules = "prevalence",
+                                  prevalence = 0.2), "`prevalence` is now")
+  expect_equal(op$rule, "equalPrev")
 })
 
 test_that("the mutation point finds the break of the P/E curve", {

@@ -344,6 +344,12 @@ recc <- do.call(rbind, lapply(which(visc > 0), function(k) {
 cmc <- community_matrix(recc, rc, threshold = 0.75)
 plot_community_matrix(cmc, file = out("community_matrix.png"))
 
+# 22. Thresholds: the mapped range under every rule (the example of
+# ?thresholds)
+set.seed(1)
+th22 <- thresholds(rbeta(200, 5, 2), rbeta(2000, 2, 4))
+plot_thresholds(th22, file = out("thresholds.png"))
+
 # 23.4 Trend of suitability over ten time slices
 rt <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 20, ymin = 0,
                   ymax = 20)

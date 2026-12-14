@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -203,16 +203,16 @@ rule?<a class="anchor" aria-label="anchor" href="#thresholds-how-much-does-the-m
 disagree enough to change the mapped range considerably, so report
 several together (Hellegers et al. 2025, <em>Diversity and
 Distributions</em> 31, e70019) or choose the rule by the goal of the
-study: rules that minimise underprediction (maxTSS, DSS) suit
-e.g. finding where invasive species may establish, rules that penalise
-overprediction (MCC, F) suit extinction-risk assessments.
-<code><a href="../reference/thresholds.html">thresholds()</a></code> takes the predictions at presence and at
-absence/background points (two vectors, or the table of
-<code><a href="../reference/extract_predictions.html">extract_predictions()</a></code> for several models at once) and
-gives, for each rule, the threshold, sensitivity, specificity, TSS and
-the predicted-suitable share (the share of absence/background points at
-or above the threshold; with background that represents the study area,
-the share of the area mapped as suitable):</p>
+study: rules that minimise underprediction (maxTSS, which is the same as
+maxSSS, and minDSS) suit e.g. finding where invasive species may
+establish, rules that penalise overprediction (maxMCC, maxF) suit
+extinction-risk assessments. <code><a href="../reference/thresholds.html">thresholds()</a></code> takes the
+predictions at presence and at absence/background points (two vectors,
+or the table of <code><a href="../reference/extract_predictions.html">extract_predictions()</a></code> for several models at
+once) and gives, for each rule, the threshold, sensitivity, specificity,
+TSS and the predicted-suitable share (the share of absence/background
+points at or above the threshold; with background that represents the
+study area, the share of the area mapped as suitable):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">presence</span>, <span class="va">background</span><span class="op">)</span></span>
 <span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span>                          <span class="co"># all rules, every model</span></span>
@@ -227,26 +227,36 @@ each rule</div>
 </div>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="50%">
+<col width="33%">
+<col width="33%">
+<col width="33%">
 </colgroup>
 <thead><tr class="header">
 <th>Rule</th>
 <th>Threshold</th>
+<th>Also called</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>
 <code>maxSSS</code>, <code>maxTSS</code>
 </td>
-<td>maximum of sensitivity + specificity (the same criterion under two
-names; Liu et al. 2013 recommend it for presence-background data; almost
-unaffected by the ratio of presences to random points, Liu et al. 2016,
-<em>Ecology and Evolution</em> 6, 337-348)</td>
+<td>maximum of the Sum of Sensitivity and Specificity, the same as the
+maximum of TSS = sensitivity + specificity - 1 (one criterion under two
+names); Liu et al. 2013 recommend it for presence-background data, and
+it is almost unaffected by the ratio of presences to random points (Liu
+et al. 2016, <em>Ecology and Evolution</em> 6, 337-348)</td>
+<td>max SSS (Liu et al. 2013); MaxSens+Spec (Liu et al. 2005;
+PresenceAbsence); maximum training sensitivity plus specificity
+(Maxent); TSS (Hellegers et al. 2025)</td>
 </tr>
 <tr class="even">
-<td><code>equal_ss</code></td>
-<td>sensitivity equal to specificity (DSS)</td>
+<td><code>minDSS</code></td>
+<td>the smallest Difference between Sensitivity and Specificity,
+i.e. sensitivity equal to specificity</td>
+<td>min DSS (Liu et al. 2013); DSS (Hellegers et al. 2025); Sens=Spec
+(Liu et al. 2005; PresenceAbsence); equal training sensitivity and
+specificity (Maxent); <code>equal_ss</code> in preENM before 2.90.1</td>
 </tr>
 <tr class="odd">
 <td>
@@ -255,33 +265,49 @@ unaffected by the ratio of presences to random points, Liu et al. 2016,
 <td>maximum of Matthews’ correlation coefficient or of the F-measure;
 they penalise overprediction and give smaller ranges (in 1671 European
 plants the median range under maxTSS was 3.6 and 9.2 times that under
-MCC and F; Hellegers et al. 2025); need true or pseudo-absences</td>
+maxMCC and maxF; Hellegers et al. 2025); need true or
+pseudo-absences</td>
+<td>MCC, F (Hellegers et al. 2025); max F (Liu et al. 2013); F1
+score</td>
 </tr>
 <tr class="even">
-<td><code>prevalence</code></td>
+<td><code>equalPrev</code></td>
 <td>predicted prevalence equal to the observed one, or to a
 <code>prevalence</code> you give; prevalence estimated from a threshold
 was almost always biased (Liu et al. 2016), so the share mapped as
 suitable is not the share occupied</td>
+<td>equalPrev (Liu et al. 2013); PredPrev=Obs (Liu et al. 2005;
+PresenceAbsence); <code>prevalence</code> in preENM before 2.90.1</td>
 </tr>
 <tr class="odd">
 <td><code>fixed_sens</code></td>
 <td>keeps at least <code>sensitivity</code> of the presences (default
 0.95)</td>
+<td>ReqSens (PresenceAbsence)</td>
 </tr>
 <tr class="even">
 <td><code>p10</code></td>
 <td>10th percentile of the presence predictions (about a fixed
 sensitivity of 0.90)</td>
+<td>10 percentile training presence (Maxent)</td>
 </tr>
 <tr class="odd">
 <td><code>mutation_point</code></td>
 <td>the break of Boyce’s predicted-to-expected curve (100 classes) found
-by threshold regression (BTQR, Yu et al. 2024); needs no absences,
-usually strict; evaluated so far only by its developers</td>
+by threshold regression (Yu et al. 2024); needs no absences, usually
+strict; evaluated so far only by its developers</td>
+<td>BTQR (Yu et al. 2024)</td>
 </tr>
 </tbody>
 </table>
+<p>The rules carry their usual abbreviations, as in Liu et al. (2013,
+<em>Journal of Biogeography</em> 40, 778-789); the last column gives the
+names used by Liu et al. (2005, <em>Ecography</em> 28, 385-393), the
+PresenceAbsence package (Freeman &amp; Moisen 2008, <em>Journal of
+Statistical Software</em> 23(11)), the Maxent program and Hellegers et
+al. (2025), so that a rule can be matched to the literature. The former
+names <code>equal_ss</code> and <code>prevalence</code> are still
+accepted.</p>
 <p>The printout says how many times larger the area of the most
 inclusive rule is than that of the least inclusive one.
 <code><a href="../reference/threshold_agreement.html">threshold_agreement()</a></code> counts, for every cell of a

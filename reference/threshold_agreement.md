@@ -73,7 +73,7 @@ tab <- extract_predictions(sim$models, sim$presence, sim$absence)
 th <- thresholds(tab)
 ag <- threshold_agreement(sim$models[["GLM"]], th, model = "GLM")
 ag
-#> Agreement of 7 threshold rules (maxSSS, equal_ss, maxMCC, prevalence, fixed_sens, p10, mutation_point)
+#> Agreement of 7 threshold rules (maxSSS, minDSS, maxMCC, equalPrev, fixed_sens, p10, mutation_point)
 #> 
 #>     suitable_under cells area_km2 share
 #>          all rules  2650   254711   56%

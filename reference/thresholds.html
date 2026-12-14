@@ -25,7 +25,7 @@ area mapped as suitable)."><meta property="og:image" content="https://kkonowalik
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,7 @@ model): then <code>background</code> is not needed and every model gets its rows
 
 
 <dt id="arg-prevalence">prevalence<a class="anchor" aria-label="anchor" href="#arg-prevalence"></a></dt>
-<dd><p>Optional prevalence for the <code>prevalence</code> rule.</p></dd>
+<dd><p>Optional prevalence for the <code>equalPrev</code> rule.</p></dd>
 
 
 <dt id="arg-n-classes">n_classes<a class="anchor" aria-label="anchor" href="#arg-n-classes"></a></dt>
@@ -155,27 +155,39 @@ and <code>suitable_share</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Rules (<code>rules</code>):</p><ul><li><p><code>maxSSS</code>: maximum of sensitivity + specificity (Liu et al. 2013,
-recommended for presence-background data). Its threshold is almost
+    <p>Rules (<code>rules</code>), named by their usual abbreviations (other names in
+use are given in brackets):</p><ul><li><p><code>maxSSS</code>: maximum of the Sum of Sensitivity and Specificity (Liu et al.
+2013, 2016, recommended for presence-background data; "max SSS" in Liu
+et al. 2013, "MaxSens+Spec" in Liu et al. 2005 and the PresenceAbsence
+package, "maximum training sensitivity plus specificity" in Maxent). Its threshold is almost
 unaffected by the ratio of presences to random points (Liu et al.
 2016).</p></li>
-<li><p><code>maxTSS</code>: maximum of TSS = sensitivity + specificity - 1. It is the
-same criterion as <code>maxSSS</code> and gives the same threshold; both are
-reported because both names are in use.</p></li>
-<li><p><code>equal_ss</code>: sensitivity equal to specificity, i.e. the smallest
-difference between them (DSS in Hellegers et al. 2025; Liu et al.
-2005).</p></li>
-<li><p><code>maxMCC</code>: maximum of Matthews' correlation coefficient,
+<li><p><code>maxTSS</code>: maximum of TSS = sensitivity + specificity - 1 ("TSS" in
+Hellegers et al. 2025). It is the same criterion as <code>maxSSS</code> and gives
+the same threshold; both are reported because both names are in use.</p></li>
+<li><p><code>minDSS</code>: the smallest Difference between Sensitivity and
+Specificity, i.e. sensitivity equal to specificity ("min DSS" in Liu et
+al. 2013, "DSS" in Hellegers et al. 2025, "Sens=Spec" in Liu et al.
+2005 and PresenceAbsence, "equal training sensitivity and specificity"
+in Maxent). Called <code>equal_ss</code> before preENM 2.90.1; that name and
+<code>DSS</code> are still accepted.</p></li>
+<li><p><code>maxMCC</code>: maximum of Matthews' Correlation Coefficient ("MCC" in
+Hellegers et al. 2025),
 <code>(TP TN - FP FN) / sqrt((TP + FP)(TP + FN)(TN + FP)(TN + FN))</code>.</p></li>
-<li><p><code>maxF</code>: maximum of the F-measure, <code>2 TP / (FN + 2 TP + FP)</code>.</p>
+<li><p><code>maxF</code>: maximum of the F-measure, <code>2 TP / (FN + 2 TP + FP)</code> ("F" in
+Hellegers et al. 2025, "max F" in Liu et al. 2013, "maxF" in Liu et al.
+2016).</p>
 <p>MCC and F penalise overprediction (false positives relative to the
-predicted presences), so they give smaller ranges than TSS or DSS: in
+predicted presences), so they give smaller ranges than maxTSS or minDSS: in
 1671 European plants the median range under maxTSS was 1.3, 3.6 and
-9.2 times that under DSS, MCC and F (Hellegers et al. 2025). Both
+9.2 times that under minDSS, maxMCC and maxF (Hellegers et al. 2025). Both
 depend on the prevalence of the evaluation data, so with background
 points instead of absences they depend on how many background points
 there are; use them with true or pseudo-absences.</p></li>
-<li><p><code>prevalence</code>: the predicted prevalence equals the prevalence. With
+<li><p><code>equalPrev</code>: the predicted prevalence equals the prevalence
+("equalPrev" in Liu et al. 2013, "PredPrev=Obs" in Liu et al. 2005 and
+PresenceAbsence; called <code>prevalence</code> before preENM 2.90.1, still
+accepted). With
 <code>prevalence = NULL</code>, the observed prevalence of the evaluation data
 (presences / all points) and the predicted prevalence over all points
 (Liu et al. 2005); meaningful with true absences. With a given
@@ -188,12 +200,13 @@ rule, as an estimate of the share of the area the species occupies,
 and do not feed it back as <code>prevalence</code>.</p></li>
 <li><p><code>fixed_sens</code>: the highest threshold that keeps the sensitivity at
 least at <code>sensitivity</code> (default 0.95): the presence prediction at that
-rank. The default differs from 0.90 because that is <code>p10</code>.</p></li>
+rank. The default differs from 0.90 because that is <code>p10</code>. ("ReqSens"
+in PresenceAbsence.)</p></li>
 <li><p><code>p10</code>: the 10th percentile of the presence predictions
 (<code><a href="threshold_p10.html">threshold_p10()</a></code>, an interpolated quantile, so the sensitivity can
 be slightly below 0.90), i.e. about a fixed sensitivity of 0.90.
 Usually computed on the training presences; here on the presences
-given.</p></li>
+given. ("10 percentile training presence" in Maxent.)</p></li>
 <li><p><code>mutation_point</code>: the "mutation point" of Boyce's predicted-to-expected
 (P/E) curve, found by threshold regression (BTQR, Yu et al. 2024). The
 range of the predictions is cut into <code>n_classes</code> classes of equal width
@@ -215,7 +228,7 @@ lowest threshold reaching the optimum.</p>
 <p><strong>Limits.</strong> With background points, specificity and TSS count unrecorded
 presences as errors, and the predicted-suitable share equals the mapped
 area only when the background represents the area evenly. It is the
-share mapped as suitable, not the share occupied (see the <code>prevalence</code>
+share mapped as suitable, not the share occupied (see the <code>equalPrev</code>
 rule).</p>
 <p><strong>Which rule.</strong> Threshold criteria differ in the prevalence they predict
 (Freeman &amp; Moisen 2008), and the rule alone changed projected range shifts
@@ -244,6 +257,9 @@ Biogeography</em> 40, 778-789.</p>
 <p>Liu, C., Newell, G., White, M. (2016) On the selection of thresholds
 for predicting species occurrence with presence-only data. <em>Ecology and
 Evolution</em> 6, 337-348. <a href="https://doi.org/10.1002/ece3.1878" class="external-link">doi:10.1002/ece3.1878</a></p>
+<p>Freeman, E.A., Moisen, G.G. (2008) PresenceAbsence: an R package
+for presence absence analysis. <em>Journal of Statistical Software</em> 23(11).
+<a href="https://doi.org/10.18637/jss.v023.i11" class="external-link">doi:10.18637/jss.v023.i11</a></p>
 <p>Freeman, E.A., Moisen, G.G. (2008) A comparison of the performance of
 threshold criteria for binary classification in terms of predicted
 prevalence and kappa. <em>Ecological Modelling</em> 217, 48-58.
@@ -273,10 +289,10 @@ projections in climate change research. <em>Diversity and Distributions</em>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            rule threshold sensitivity specificity   TSS   MCC     F</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          maxSSS     0.552       0.860       0.860 0.720 0.512 0.528</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          maxTSS     0.552       0.860       0.860 0.720 0.512 0.528</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        equal_ss     0.552       0.860       0.860 0.720 0.512 0.528</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          minDSS     0.552       0.860       0.860 0.720 0.512 0.528</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          maxMCC     0.711       0.605       0.974 0.579 0.618 0.649</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            maxF     0.706       0.615       0.972 0.587 0.617 0.649</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      prevalence     0.690       0.635       0.964 0.599 0.599 0.635</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       equalPrev     0.690       0.635       0.964 0.599 0.599 0.635</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      fixed_sens     0.425       0.950       0.711 0.660 0.398 0.392</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             p10     0.501       0.900       0.800 0.700 0.457 0.462</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mutation_point     0.706       0.615       0.972 0.587 0.617 0.649</span>

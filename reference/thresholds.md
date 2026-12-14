@@ -48,7 +48,7 @@ thresholds(
 
 - prevalence:
 
-  Optional prevalence for the `prevalence` rule.
+  Optional prevalence for the `equalPrev` rule.
 
 - n_classes:
 
@@ -69,55 +69,68 @@ A data.frame of class `enm_thresholds` with `model` (if several),
 
 ## Details
 
-Rules (`rules`):
+Rules (`rules`), named by their usual abbreviations (other names in use
+are given in brackets):
 
-- `maxSSS`: maximum of sensitivity + specificity (Liu et al. 2013,
-  recommended for presence-background data). Its threshold is almost
-  unaffected by the ratio of presences to random points (Liu et al.
-  2016).
+- `maxSSS`: maximum of the Sum of Sensitivity and Specificity (Liu et
+  al. 2013, 2016, recommended for presence-background data; "max SSS" in
+  Liu et al. 2013, "MaxSens+Spec" in Liu et al. 2005 and the
+  PresenceAbsence package, "maximum training sensitivity plus
+  specificity" in Maxent). Its threshold is almost unaffected by the
+  ratio of presences to random points (Liu et al. 2016).
 
-- `maxTSS`: maximum of TSS = sensitivity + specificity - 1. It is the
-  same criterion as `maxSSS` and gives the same threshold; both are
-  reported because both names are in use.
+- `maxTSS`: maximum of TSS = sensitivity + specificity - 1 ("TSS" in
+  Hellegers et al. 2025). It is the same criterion as `maxSSS` and gives
+  the same threshold; both are reported because both names are in use.
 
-- `equal_ss`: sensitivity equal to specificity, i.e. the smallest
-  difference between them (DSS in Hellegers et al. 2025; Liu et al.
-  2005).
+- `minDSS`: the smallest Difference between Sensitivity and Specificity,
+  i.e. sensitivity equal to specificity ("min DSS" in Liu et al. 2013,
+  "DSS" in Hellegers et al. 2025, "Sens=Spec" in Liu et al. 2005 and
+  PresenceAbsence, "equal training sensitivity and specificity" in
+  Maxent). Called `equal_ss` before preENM 2.90.1; that name and `DSS`
+  are still accepted.
 
-- `maxMCC`: maximum of Matthews' correlation coefficient,
+- `maxMCC`: maximum of Matthews' Correlation Coefficient ("MCC" in
+  Hellegers et al. 2025),
   `(TP TN - FP FN) / sqrt((TP + FP)(TP + FN)(TN + FP)(TN + FN))`.
 
-- `maxF`: maximum of the F-measure, `2 TP / (FN + 2 TP + FP)`.
+- `maxF`: maximum of the F-measure, `2 TP / (FN + 2 TP + FP)` ("F" in
+  Hellegers et al. 2025, "max F" in Liu et al. 2013, "maxF" in Liu et
+  al. 2016).
 
   MCC and F penalise overprediction (false positives relative to the
-  predicted presences), so they give smaller ranges than TSS or DSS: in
-  1671 European plants the median range under maxTSS was 1.3, 3.6 and
-  9.2 times that under DSS, MCC and F (Hellegers et al. 2025). Both
-  depend on the prevalence of the evaluation data, so with background
-  points instead of absences they depend on how many background points
-  there are; use them with true or pseudo-absences.
+  predicted presences), so they give smaller ranges than maxTSS or
+  minDSS: in 1671 European plants the median range under maxTSS was 1.3,
+  3.6 and 9.2 times that under minDSS, maxMCC and maxF (Hellegers et al.
+  2025). Both depend on the prevalence of the evaluation data, so with
+  background points instead of absences they depend on how many
+  background points there are; use them with true or pseudo-absences.
 
-- `prevalence`: the predicted prevalence equals the prevalence. With
-  `prevalence = NULL`, the observed prevalence of the evaluation data
-  (presences / all points) and the predicted prevalence over all points
-  (Liu et al. 2005); meaningful with true absences. With a given
-  `prevalence` (e.g. an estimate of the share of the area the species
-  occupies), the threshold at which that share of the absence/background
-  points is predicted suitable. Prevalence estimated from a threshold
-  was almost always biased, and the bias was very large for some
-  algorithms (Liu et al. 2016): do not read `suitable_share`, under any
-  rule, as an estimate of the share of the area the species occupies,
-  and do not feed it back as `prevalence`.
+- `equalPrev`: the predicted prevalence equals the prevalence
+  ("equalPrev" in Liu et al. 2013, "PredPrev=Obs" in Liu et al. 2005 and
+  PresenceAbsence; called `prevalence` before preENM 2.90.1, still
+  accepted). With `prevalence = NULL`, the observed prevalence of the
+  evaluation data (presences / all points) and the predicted prevalence
+  over all points (Liu et al. 2005); meaningful with true absences. With
+  a given `prevalence` (e.g. an estimate of the share of the area the
+  species occupies), the threshold at which that share of the
+  absence/background points is predicted suitable. Prevalence estimated
+  from a threshold was almost always biased, and the bias was very large
+  for some algorithms (Liu et al. 2016): do not read `suitable_share`,
+  under any rule, as an estimate of the share of the area the species
+  occupies, and do not feed it back as `prevalence`.
 
 - `fixed_sens`: the highest threshold that keeps the sensitivity at
   least at `sensitivity` (default 0.95): the presence prediction at that
-  rank. The default differs from 0.90 because that is `p10`.
+  rank. The default differs from 0.90 because that is `p10`. ("ReqSens"
+  in PresenceAbsence.)
 
 - `p10`: the 10th percentile of the presence predictions
   ([`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md),
   an interpolated quantile, so the sensitivity can be slightly below
   0.90), i.e. about a fixed sensitivity of 0.90. Usually computed on the
-  training presences; here on the presences given.
+  training presences; here on the presences given. ("10 percentile
+  training presence" in Maxent.)
 
 - `mutation_point`: the "mutation point" of Boyce's
   predicted-to-expected (P/E) curve, found by threshold regression
@@ -143,7 +156,7 @@ lowest threshold reaching the optimum.
 **Limits.** With background points, specificity and TSS count unrecorded
 presences as errors, and the predicted-suitable share equals the mapped
 area only when the background represents the area evenly. It is the
-share mapped as suitable, not the share occupied (see the `prevalence`
+share mapped as suitable, not the share occupied (see the `equalPrev`
 rule).
 
 **Which rule.** Threshold criteria differ in the prevalence they predict
@@ -180,6 +193,10 @@ predicting species occurrence with presence-only data. *Ecology and
 Evolution* 6, 337-348.
 [doi:10.1002/ece3.1878](https://doi.org/10.1002/ece3.1878)
 
+Freeman, E.A., Moisen, G.G. (2008) PresenceAbsence: an R package for
+presence absence analysis. *Journal of Statistical Software* 23(11).
+[doi:10.18637/jss.v023.i11](https://doi.org/10.18637/jss.v023.i11)
+
 Freeman, E.A., Moisen, G.G. (2008) A comparison of the performance of
 threshold criteria for binary classification in terms of predicted
 prevalence and kappa. *Ecological Modelling* 217, 48-58.
@@ -215,10 +232,10 @@ th
 #>            rule threshold sensitivity specificity   TSS   MCC     F
 #>          maxSSS     0.552       0.860       0.860 0.720 0.512 0.528
 #>          maxTSS     0.552       0.860       0.860 0.720 0.512 0.528
-#>        equal_ss     0.552       0.860       0.860 0.720 0.512 0.528
+#>          minDSS     0.552       0.860       0.860 0.720 0.512 0.528
 #>          maxMCC     0.711       0.605       0.974 0.579 0.618 0.649
 #>            maxF     0.706       0.615       0.972 0.587 0.617 0.649
-#>      prevalence     0.690       0.635       0.964 0.599 0.599 0.635
+#>       equalPrev     0.690       0.635       0.964 0.599 0.599 0.635
 #>      fixed_sens     0.425       0.950       0.711 0.660 0.398 0.392
 #>             p10     0.501       0.900       0.800 0.700 0.457 0.462
 #>  mutation_point     0.706       0.615       0.972 0.587 0.617 0.649

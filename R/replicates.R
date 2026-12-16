@@ -155,7 +155,9 @@
 #' @param n_boot Bootstrap resamples of the sets for the interval of the
 #'   number of sets needed (0 to skip).
 #' @param n_resample Resamples per subset size for the SD map.
-#' @param rescale Bring map predictions on 0-100 or 0-1000 to 0-1.
+#' @param rescale Bring map predictions to the 0-1 scale, with one scale for
+#'   all models (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see
+#'   *Prediction scales* in [extract_predictions()].
 #' @param seed Random seed.
 #' @return An object of class `replicate_sufficiency`: `pilot` (sets, runs,
 #'   algorithms, models, units), `units` (per cell, variable or metric: the
@@ -267,13 +269,12 @@ replicate_sufficiency <- function(x, design = NULL,
     inp$U <- inp$U[!bad, , drop = FALSE]
   }
   divisor <- 1
-  if (what == "map" && rescale && max(Y) > 1.5) {
-    divisor <- scale_divisor(Y)
-    if (divisor != 1) {
-      message("Predictions on 0-", divisor, " were divided by ", divisor,
-              " to the 0-1 scale (rescale = FALSE keeps them).")
-      Y <- Y / divisor
-    }
+  if (what == "map" && (is.numeric(rescale) || max(Y) > scale_tolerance)) {
+    # one scale for all replicates
+    h <- harmonise_scales(stats::setNames(as.data.frame(Y), colnames(Y)),
+                          rescale, "predictions", group = "all")
+    divisor <- unique(unname(h$divisor))
+    if (any(divisor != 1)) Y <- sweep(Y, 2, unname(h$divisor), "/")
   }
   if (what == "importance" && normalise) {
     Y <- pmax(Y, 0)

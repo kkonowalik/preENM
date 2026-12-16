@@ -119,10 +119,11 @@
 #' difference you would consider meaningful) before looking at the results.
 #' The replicates are in `attr(x, "bootstrap")`.
 #'
-#' @param rescale Bring the predictions of each model to the 0-1 scale
-#'   (0-100 or 0-1000 are divided by 100 or 1000, with a message; see
-#'   [extract_predictions()]); `thresholds` given on the model's scale are
-#'   divided by the same factor.
+#' @param rescale Bring the predictions of each model to the 0-1 scale, with
+#'   one scale for its sites, background and slices (`TRUE`, `FALSE` or the
+#'   scale as a number, e.g. 1000); `thresholds` given on the model's scale
+#'   are divided by the same factor. See *Prediction scales* in
+#'   [extract_predictions()].
 #' @param types Optional mapping of taxa to the types the records resolve
 #'   (e.g. pollen types): a named character vector (names = taxa, values =
 #'   types) or a data.frame with columns `taxon` and `type`. See *Records
@@ -473,6 +474,7 @@ tv_by_type <- function(e) {
   }
   args <- a[setdiff(names(a), c("sites", "background", "types", "taxon",
                                 "record_type", "combine_taxa"))]
+  if (is.numeric(args$rescale)) args$rescale <- 1        # already divided
   outs <- lapply(tps, function(tp) {
     s1 <- cs[cs$type == tp, setdiff(names(cs), "type"), drop = FALSE]
     b1 <- cb[cb$type == tp, setdiff(names(cb), "type"), drop = FALSE]

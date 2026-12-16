@@ -60,9 +60,12 @@
 #'   not 0), as in [transfer_bias_test()].
 #' @param filename Optional GeoTIFF for the result.
 #' @param overwrite Overwrite `filename`.
-#' @param rescale Bring every projection to the 0-1 scale (layers on 0-100
-#'   or 0-1000 are divided by 100 or 1000, with a message); see
-#'   [extract_predictions()].
+#' @param rescale Bring the projections to the 0-1 scale (`TRUE`, `FALSE`,
+#'   or the scale as a number, e.g. 1000, or one number per layer). All
+#'   projections of one algorithm get one scale: the algorithm is read from
+#'   a column of `design` named `algorithm`, `algo`, `alg`, `model`,
+#'   `method`, `sdm` or `enm`; without one, all layers share one scale.
+#'   See *Prediction scales* in [extract_predictions()].
 #' @param pattern,recursive File search in folders.
 #' @param seed Seed for the cell sample used to recognise the scales.
 #' @return A list of class `uncertainty_partition`: `raster` (a
@@ -165,7 +168,9 @@ partition_uncertainty <- function(projections, design, region = NULL,
 
   # scales
   smp <- with_seed(seed, sample_complete(x, 5000))
-  h <- harmonise_scales(as.data.frame(smp), rescale, "projections")
+  h <- harmonise_scales(as.data.frame(smp), rescale, "projections",
+                        group = projection_models(design),
+                        ranges = layer_ranges(x))
   div <- unname(h$divisor[names(x)])
 
   shares_of <- function(v) {
@@ -253,6 +258,16 @@ partition_uncertainty <- function(projections, design, region = NULL,
                  balanced = balanced, design = design, scales = h$table,
                  n = n),
             class = "uncertainty_partition")
+}
+
+# The model each projection comes from (internal), for its prediction scale:
+# the levels of the design columns that name the modelling method, or one
+# model when there is none
+projection_models <- function(design) {
+  k <- grepl("^(alg|algo|algorithm|algorithms|model|models|method|sdm|enm)$",
+             names(design), ignore.case = TRUE)
+  if (!any(k)) return("all")
+  do.call(paste, c(lapply(design[k], as.character), sep = " / "))
 }
 
 # A region (polygons or raster) as a mask on the grid of r (internal):

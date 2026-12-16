@@ -79,8 +79,12 @@
 #' @param bins,binning Bins of [calibration_curve()] for the metrics.
 #' @param filename Optional GeoTIFF for a recalibrated raster.
 #' @param overwrite Overwrite `filename`.
-#' @param rescale Bring predictions on 0-100 or 0-1000 to 0-1 (see
-#'   [extract_predictions()]).
+#' @param rescale Bring the predictions to the 0-1 scale (`TRUE`, `FALSE`
+#'   or the scale as a number, e.g. 1000), with one scale for `pred` and
+#'   `newdata`, which come from the same model. When `pred` is already on
+#'   0-1 and `newdata` is not (a raw map), only `newdata` is divided.
+#'   `predict()` reads new data on the scale the mapping was fitted on. See
+#'   *Prediction scales* in [extract_predictions()].
 #' @return An object of class `recalibration`: `predictions` (the
 #'   recalibrated `newdata`), `mapping` (the fitted mapping: for isotonic the
 #'   knots `x` and `y` of the step function, for Platt the coefficients),
@@ -141,11 +145,17 @@ recalibrate <- function(obs, pred, newdata = NULL,
   ok <- !is.na(obs) & !is.na(pred)
   if (!all(obs[ok] %in% c(0, 1))) stop("`obs` must be 0 or 1.",
                                        call. = FALSE)
-  div <- if (rescale) scale_divisor(pred[ok]) else 1
-  if (div != 1) {
-    message("The predictions were divided by ", div, " to the 0-1 scale.")
+  if (is.character(newdata) && length(newdata) == 1) {
+    newdata <- terra::rast(newdata)
   }
-  p <- pred[ok] / div
+  if (!is.null(newdata) && !is.numeric(newdata) &&
+      !inherits(newdata, "SpatRaster")) {
+    stop("`newdata` must be a SpatRaster, a raster path or numbers.",
+         call. = FALSE)
+  }
+  # one model, so one scale for the fitting records and the new data
+  div <- paired_divisors(pred[ok], recal_range(newdata), rescale)
+  p <- pred[ok] / div[["ref"]]
   y <- obs[ok]
   fo <- if (is.null(folds)) NULL else {
     if (length(folds) != length(obs)) {
@@ -193,25 +203,17 @@ recalibrate <- function(obs, pred, newdata = NULL,
   auc <- c(before = auc_score(y, p), after = auc_score(y, r_in))
   out_pred <- NULL
   if (!is.null(newdata)) {
-    if (is.character(newdata) && length(newdata) == 1) {
-      newdata <- terra::rast(newdata)
-    }
+    d2 <- div[["new"]]
     if (inherits(newdata, "SpatRaster")) {
       nd <- newdata[[1]]
-      d2 <- if (rescale) scale_divisor(terra::spatSample(
-        nd, min(1e5, terra::ncell(nd)), na.rm = TRUE)[[1]]) else 1
       out_pred <- terra::app(nd, function(v) recal_apply(fit, v / d2))
       names(out_pred) <- paste0(names(nd), "_recalibrated")
       if (nzchar(filename)) {
         out_pred <- terra::writeRaster(out_pred, filename,
                                        overwrite = overwrite)
       }
-    } else if (is.numeric(newdata)) {
-      d2 <- if (rescale) scale_divisor(newdata[!is.na(newdata)]) else 1
-      out_pred <- recal_apply(fit, newdata / d2)
     } else {
-      stop("`newdata` must be a SpatRaster, a raster path or numbers.",
-           call. = FALSE)
+      out_pred <- recal_apply(fit, newdata / d2)
     }
   }
   structure(list(predictions = out_pred, mapping = fit, before = before,
@@ -220,7 +222,8 @@ recalibrate <- function(obs, pred, newdata = NULL,
                  settings = list(method = method, cv = !is.null(fo),
                                  n = length(y), n_folds = if (is.null(fo))
                                    NA_integer_ else length(unique(fo)),
-                                 divisor = div)),
+                                 divisor = div[["ref"]],
+                                 divisor_new = div[["new"]])),
             class = "recalibration")
 }
 
@@ -275,6 +278,15 @@ recal_fit <- function(y, p, method) {
   list(method = "isotonic", x = ux, y = yy)
 }
 
+# Smallest and largest value of the new data (internal): every value of a
+# vector; for a raster the stored range, or that of all its cells
+recal_range <- function(newdata) {
+  if (inherits(newdata, "SpatRaster")) {
+    return(layer_ranges(newdata[[1]], compute = TRUE)[1, ])
+  }
+  finite_range(newdata)
+}
+
 # Apply a recalibration mapping (internal)
 recal_apply <- function(fit, v) {
   out <- rep(NA_real_, length(v))
@@ -294,14 +306,48 @@ recal_apply <- function(fit, v) {
   out
 }
 
+#' @rdname recalibrate
+#' @param object A `recalibration` object.
+#' @param ... Not used.
 #' @export
-predict.recalibration <- function(object, newdata, ...) {
+predict.recalibration <- function(object, newdata, rescale = TRUE, ...) {
+  if (is.character(newdata) && length(newdata) == 1) {
+    newdata <- terra::rast(newdata)
+  }
+  d <- recal_divisor(object$settings, recal_range(newdata), rescale)
   if (inherits(newdata, "SpatRaster")) {
-    r <- terra::app(newdata[[1]], function(v) recal_apply(object$mapping, v))
+    r <- terra::app(newdata[[1]],
+                    function(v) recal_apply(object$mapping, v / d))
     names(r) <- paste0(names(newdata)[1], "_recalibrated")
     return(r)
   }
-  recal_apply(object$mapping, as.numeric(newdata))
+  recal_apply(object$mapping, as.numeric(newdata) / d)
+}
+
+# Divisor for the new data of a fitted recalibration (internal): the scale of
+# the records it was fitted on; when these were on 0-1 and the new data are
+# not, that of the new data given to recalibrate(), or judged from them
+recal_divisor <- function(settings, new, rescale) {
+  if (!isTRUE(rescale)) {
+    return(paired_divisors(c(0, 1), new, rescale, before = 1)[["new"]])
+  }
+  d <- settings$divisor
+  if (d == 1) {
+    b <- settings$divisor_new
+    return(paired_divisors(c(0, 1), new, TRUE,
+                           before = if (isTRUE(b > 1)) b)[["new"]])
+  }
+  if (!is.na(new[2]) && new[2] <= scale_tolerance) {
+    warning("The new data (max ", signif(new[2], 3), ") have no value above ",
+            scale_tolerance, ", while the mapping was fitted on predictions ",
+            "on 0-", d, "; they were read on the same scale and divided by ",
+            d, ". Use rescale = 1 if they are on 0-1.", call. = FALSE)
+  } else if (!is.na(new[2]) && new[2] > scale_tolerance * d) {
+    warning("The new data (max ", signif(new[2], 3), ") exceed the 0-", d,
+            " scale of the predictions the mapping was fitted on. State the ",
+            "scale with `rescale`.", call. = FALSE)
+  }
+  d
 }
 
 #' @export
@@ -385,7 +431,7 @@ plot_recalibrate <- function(x, base_size = 11, file = NULL, width = 2100,
                                           "lower", "upper")],
                            curve = lab_a))
   grid <- seq(0, 1, length.out = 201)
-  mp <- data.frame(mean_pred = grid, observed = stats::predict(x, grid),
+  mp <- data.frame(mean_pred = grid, observed = recal_apply(x$mapping, grid),
                    curve = "mapping")
   lv <- c(lab_b, lab_a, "mapping")
   bins$curve <- factor(bins$curve, lv)

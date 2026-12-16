@@ -753,9 +753,8 @@ threshold_rule_aliases <- c(equal_ss = "minDSS", DSS = "minDSS",
 #' @param prevalence Optional prevalence for the `equalPrev` rule.
 #' @param n_classes Number of classes of the P/E curve for the
 #'   `mutation_point` rule.
-#' @param rescale Bring predictions to the 0-1 scale: the scale of each
-#'   model (0-1, 0-100 or 0-1000) is recognised from its largest value and
-#'   0-100 or 0-1000 are divided by 100 or 1000, with a message; see
+#' @param rescale Bring the predictions of each model to the 0-1 scale
+#'   (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see *Prediction scales* in
 #'   [extract_predictions()].
 #' @return A data.frame of class `enm_thresholds` with `model` (if several),
 #'   `rule`, `threshold`, `sensitivity`, `specificity`, `TSS`, `MCC`, `F`
@@ -1345,8 +1344,8 @@ calibration_bins <- function(pred, bins, binning) {
 #'   predictions) or `"count"` (equal numbers of points).
 #' @param conf Confidence level of the intervals.
 #' @param rescale For a table of several models: bring each to the 0-1
-#'   scale (models on 0-100 or 0-1000 are divided by 100 or 1000, with a
-#'   message); see [extract_predictions()].
+#'   scale (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see
+#'   *Prediction scales* in [extract_predictions()].
 #' @return A list of class `calibration_curve` with `bins` (one row per
 #'   model and bin: `n`, `mean_pred`, `observed`, `lower`, `upper`) and
 #'   `summary` (one row per model: `n`, `slope`, `slope_lo`, `slope_hi`,

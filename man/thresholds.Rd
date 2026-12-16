@@ -30,9 +30,8 @@ model): then \code{background} is not needed and every model gets its rows.}
 \item{n_classes}{Number of classes of the P/E curve for the
 \code{mutation_point} rule.}
 
-\item{rescale}{Bring predictions to the 0-1 scale: the scale of each
-model (0-1, 0-100 or 0-1000) is recognised from its largest value and
-0-100 or 0-1000 are divided by 100 or 1000, with a message; see
+\item{rescale}{Bring the predictions of each model to the 0-1 scale
+(\code{TRUE}, \code{FALSE} or the scale as a number, e.g. 1000); see \emph{Prediction scales} in
 \code{\link[=extract_predictions]{extract_predictions()}}.}
 }
 \value{

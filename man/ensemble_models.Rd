@@ -59,10 +59,12 @@ the 0-1 scale; preENM defaults, not from the literature).}
 intermediate layer in temporary files (terra option \code{todisk}), so
 memory use stays bounded.}
 
-\item{rescale}{Bring every model to the 0-1 scale before combining:
-algorithms write 0-1, 0-100 or 0-1000, recognised from the largest
-value of each layer; layers on 0-100 or 0-1000 are divided by 100 or
-1000, with a message. \code{FALSE} keeps them and warns.}
+\item{rescale}{Bring every model to the 0-1 scale before combining.
+\code{TRUE} recognises the scale of each model from its largest value;
+\code{FALSE} keeps the values and warns; a number, or one per model, states
+the scale, e.g. \code{rescale = 1000} for biomod2. State it for maps of a
+projection in which some models predict little; see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{pc_warn}{For \code{"pcam"}: the printout warns when the first
 principal component explains less than this share of the variance

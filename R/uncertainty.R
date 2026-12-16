@@ -807,8 +807,9 @@ write_jitter <- function(x, dir, prefix = "jittered") {
 #' @param levels Levels of `sd` for the area summary (for predictions on
 #'   the 0-1 scale).
 #' @param n_sample Cells sampled for the summaries.
-#' @param rescale Bring all predictions to the 0-1 scale first (see
-#'   [ensemble_models()]).
+#' @param rescale Bring the predictions to the 0-1 scale, with one scale for
+#'   all replicates (`TRUE`, `FALSE` or the scale as a number, e.g. 1000);
+#'   see *Prediction scales* in [extract_predictions()].
 #' @param filename Optional file for the raster (layers `mean`, `sd`,
 #'   `cv`).
 #' @param overwrite Overwrite `filename`.
@@ -846,9 +847,18 @@ coordinate_spread <- function(predictions, ensemble = NULL,
   if (terra::nlyr(x) < 2) {
     stop("At least two replicate predictions are needed.", call. = FALSE)
   }
+  # replicates of one model: one scale for all
+  smp <- with_seed(seed, sample_complete(x, n_sample))
+  h <- harmonise_scales(as.data.frame(smp), rescale, group = "all",
+                        ranges = layer_ranges(x))
+  nm <- names(x)
+  if (any(h$divisor != 1)) {
+    x <- x / unname(h$divisor)
+    names(x) <- nm
+  }
   e <- suppressWarnings(suppressMessages(ensemble_models(
     x, method = "mean", n_sample = n_sample, levels = levels, seed = seed,
-    rescale = rescale)))
+    rescale = FALSE)))
   out <- e$raster
   names(out) <- c("mean", "sd", "cv")
   if (!is.null(filename)) {
@@ -872,7 +882,7 @@ coordinate_spread <- function(predictions, ensemble = NULL,
                                           NA), na.rm = TRUE))
   }
   structure(list(raster = out, summary = e$summary, area = e$area,
-                 comparison = comp, scales = e$scales,
+                 comparison = comp, scales = h$table,
                  n_replicates = terra::nlyr(x), n_sample = e$n_sample,
                  scale01 = e$scale01),
             class = "coordinate_spread")

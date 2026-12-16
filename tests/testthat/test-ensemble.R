@@ -120,8 +120,9 @@ test_that("PCAm is the default; models on other scales are rescaled", {
   s2 <- s
   s2[["B"]] <- s[["B"]] * 100
   s2[["C"]] <- s[["C"]] * 1000
-  expect_message(e2 <- ensemble_models(s2, method = "mean"),
-                 "divided by 100 or 1000")
+  expect_warning(expect_message(e2 <- ensemble_models(s2, method = "mean"),
+                                "divided by 100 or 1000"),
+                 "B were taken for 0-100")
   e1 <- ensemble_models(s, method = "mean")
   expect_equal(terra::values(e2$raster), terra::values(e1$raster))
   expect_equal(e2$scales$divided_by, c(1, 100, 1000, 1))

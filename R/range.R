@@ -145,8 +145,9 @@
 #'   (default: a Lambert azimuthal equal-area projection centred on the
 #'   raster).
 #' @param rescale For continuous input, bring the predictions to the 0-1
-#'   scale of the thresholds (0-100 or 0-1000 are divided; see
-#'   [extract_predictions()]).
+#'   scale of the thresholds, with one scale for all projections (`TRUE`,
+#'   `FALSE` or the scale as a number, e.g. 1000); see *Prediction scales* in
+#'   [extract_predictions()].
 #' @inheritParams extract_predictions
 #' @return A list of class `range_metrics`: `metrics` (one row per
 #'   projection and rule), `change` (with several projections: absolute and
@@ -276,7 +277,8 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
   if (cont) {
     rules <- threshold_rules(thresholds, model)
     smp <- with_seed(1, sample_complete(r, 20000))
-    h <- harmonise_scales(as.data.frame(smp), rescale, "predictions")
+    h <- harmonise_scales(as.data.frame(smp), rescale, "predictions",
+                          group = "all", ranges = layer_ranges(r))
     if (any(h$divisor != 1)) {
       r <- r / unname(h$divisor[proj])
       names(r) <- proj

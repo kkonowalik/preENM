@@ -56,10 +56,12 @@ the summaries.}
 
 \item{seed}{Seed for the cell sample.}
 
-\item{rescale}{Bring every model to the 0-1 scale before combining:
-algorithms write 0-1, 0-100 or 0-1000, recognised from the largest
-value of each layer; layers on 0-100 or 0-1000 are divided by 100 or
-1000, with a message. \code{FALSE} keeps them and warns.}
+\item{rescale}{Bring every model to the 0-1 scale before combining.
+\code{TRUE} recognises the scale of each model from its largest value;
+\code{FALSE} keeps the values and warns; a number, or one per model, states
+the scale, e.g. \code{rescale = 1000} for biomod2. State it for maps of a
+projection in which some models predict little; see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
 with a warning.}

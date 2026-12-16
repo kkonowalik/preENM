@@ -46,11 +46,10 @@ named in
 
 \item{seed}{Seed.}
 
-\item{rescale}{Bring predictions to the 0-1 scale: the scale of each
-model (0-1, 0-100 or 0-1000) is recognised from its largest value and
-0-100 or 0-1000 are divided by 100 or 1000, with a message; see
-\code{\link[=extract_predictions]{extract_predictions()}}. The pool is divided by the same
-factor as the evaluation data of each model.}
+\item{rescale}{Bring the predictions to the 0-1 scale (\code{TRUE}, \code{FALSE}
+or the scale as a number, e.g. 1000), one scale per model for \code{data} and
+\code{pool} together; see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 }
 \value{
 A data.frame with one row per model and metric: \code{observed},

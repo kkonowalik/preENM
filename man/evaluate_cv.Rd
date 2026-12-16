@@ -72,8 +72,9 @@ record, for the time check of the audit.}
 \item{audit}{Alternatively, a ready \code{\link[=fold_report]{fold_report()}}.}
 
 \item{rescale}{Bring the predictions of each model to the 0-1 scale
-(models on 0-100 or 0-1000 are divided by 100 or 1000, with a
-message); see \code{\link[=extract_predictions]{extract_predictions()}}.}
+(\code{TRUE}, \code{FALSE} or the scale as a number, e.g. 1000); see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}. Values of \code{threshold} above 1.5 are taken
+to be on the scale of the model and divided by the same number.}
 
 \item{data_type}{What the zeros are: \code{"background"} (default),
 \code{"absence"} or \code{"pseudo_absence"}; see \code{\link[=evaluate_models]{evaluate_models()}}. It does

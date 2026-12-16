@@ -33,9 +33,12 @@ not 0), as in \code{\link[=transfer_bias_test]{transfer_bias_test()}}.}
 
 \item{overwrite}{Overwrite \code{filename}.}
 
-\item{rescale}{Bring every projection to the 0-1 scale (layers on 0-100
-or 0-1000 are divided by 100 or 1000, with a message); see
-\code{\link[=extract_predictions]{extract_predictions()}}.}
+\item{rescale}{Bring the projections to the 0-1 scale (\code{TRUE}, \code{FALSE},
+or the scale as a number, e.g. 1000, or one number per layer). All
+projections of one algorithm get one scale: the algorithm is read from
+a column of \code{design} named \code{algorithm}, \code{algo}, \code{alg}, \code{model},
+\code{method}, \code{sdm} or \code{enm}; without one, all layers share one scale.
+See \emph{Prediction scales} in \code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{pattern, recursive}{File search in folders.}
 

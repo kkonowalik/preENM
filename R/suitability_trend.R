@@ -59,7 +59,9 @@
 #' @param per Time units per slope unit, e.g. 1000 for a slope per 1000
 #'   years.
 #' @param time_unit Name of the time unit, for the printout and the plot.
-#' @param rescale Bring predictions on 0-100 or 0-1000 to 0-1.
+#' @param rescale Bring the predictions to the 0-1 scale, with one scale for
+#'   all periods (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see
+#'   *Prediction scales* in [extract_predictions()].
 #' @param filename Optional file to write the result raster to.
 #' @param overwrite Overwrite `filename`.
 #' @return An object of class `suitability_trend`: `raster` (layers
@@ -105,9 +107,11 @@ suitability_trend <- function(x, times, threshold = NULL, stable = 0.05,
   # the scale of the predictions, from a regular sample of cells
   cells <- as.vector(regular_cells(r, 1e5))
   V <- as.matrix(terra::extract(r, cells))
-  h <- harmonise_scales(list(pred = as.vector(V)), rescale, "predictions")
-  div <- unname(h$divisor[1])
-  if (div != 1) r <- r / div
+  h <- harmonise_scales(stats::setNames(as.data.frame(V), names(r)), rescale,
+                        "predictions", group = "all",
+                        ranges = layer_ranges(r))
+  div <- unique(unname(h$divisor))
+  if (any(div != 1)) r <- r / unname(h$divisor)
   tc <- times - mean(times)
   sxx <- sum(tc^2)
   slope <- sum(r * (tc / sxx))

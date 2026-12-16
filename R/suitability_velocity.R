@@ -100,8 +100,9 @@
 #' @param max_levels For `levels = "auto"`: the largest number of levels.
 #' @param n_sample Maximum number of cells read (a regular grid).
 #' @param time_unit Name of the unit of `times`, for the printout.
-#' @param rescale Bring predictions on 0-100 or 0-1000 to 0-1 (see
-#'   [extract_predictions()]).
+#' @param rescale Bring the predictions to the 0-1 scale, with one scale for
+#'   all periods (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see
+#'   *Prediction scales* in [extract_predictions()].
 #' @param filename Optional GeoTIFF for the maps.
 #' @param overwrite Overwrite `filename`.
 #' @return A list of class `suitability_velocity`: `maps` (a
@@ -195,7 +196,9 @@ suitability_velocity <- function(x, times, method = c("levels", "gradient"),
          call. = FALSE)
   }
   colnames(V) <- per
-  h <- harmonise_scales(as.data.frame(V), rescale, "predictions")
+  h <- harmonise_scales(stats::setNames(as.data.frame(V), per), rescale,
+                        "predictions", group = "all",
+                        ranges = layer_ranges(r))
   divisor <- unname(h$divisor[per])
   V <- sweep(V, 2, divisor, "/")
   xy <- terra::xyFromCell(r, cells)

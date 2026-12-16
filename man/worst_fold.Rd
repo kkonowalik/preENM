@@ -66,8 +66,9 @@ AUC) for a fold, class or stratum to be scored.}
 
 \item{points_crs}{CRS of the coordinates.}
 
-\item{rescale}{Bring the predictions to the 0-1 scale (see
-\code{\link[=extract_predictions]{extract_predictions()}}).}
+\item{rescale}{Bring the predictions to the 0-1 scale (\code{TRUE}, \code{FALSE}
+or the scale as a number, e.g. 1000); see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 }
 \value{
 An object of class \code{worst_fold}: \code{folds} (one row per fold: size,

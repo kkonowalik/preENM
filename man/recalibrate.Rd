@@ -2,6 +2,7 @@
 % Please edit documentation in R/recalibrate.R
 \name{recalibrate}
 \alias{recalibrate}
+\alias{predict.recalibration}
 \title{Recalibrate predictions to the observed frequency of occurrence}
 \usage{
 recalibrate(
@@ -16,6 +17,8 @@ recalibrate(
   overwrite = FALSE,
   rescale = TRUE
 )
+
+\method{predict}{recalibration}(object, newdata, rescale = TRUE, ...)
 }
 \arguments{
 \item{obs}{Observations of the withheld records (1 presence, 0 absence or
@@ -38,8 +41,16 @@ recalibration.}
 
 \item{overwrite}{Overwrite \code{filename}.}
 
-\item{rescale}{Bring predictions on 0-100 or 0-1000 to 0-1 (see
-\code{\link[=extract_predictions]{extract_predictions()}}).}
+\item{rescale}{Bring the predictions to the 0-1 scale (\code{TRUE}, \code{FALSE}
+or the scale as a number, e.g. 1000), with one scale for \code{pred} and
+\code{newdata}, which come from the same model. When \code{pred} is already on
+0-1 and \code{newdata} is not (a raw map), only \code{newdata} is divided.
+\code{predict()} reads new data on the scale the mapping was fitted on. See
+\emph{Prediction scales} in \code{\link[=extract_predictions]{extract_predictions()}}.}
+
+\item{object}{A \code{recalibration} object.}
+
+\item{...}{Not used.}
 }
 \value{
 An object of class \code{recalibration}: \code{predictions} (the

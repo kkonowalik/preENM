@@ -389,9 +389,12 @@ change_metrics <- function(V, sel, thr) {
 #' @param maps Also return the maps.
 #' @param coords,points_crs Coordinate columns and CRS of `points`.
 #' @param verbose Show progress when `fit` is run.
-#' @param rescale Bring every set of predictions (observed and null) to the
-#'   0-1 scale: predictions on 0-100 or 0-1000 are divided by 100 or 1000,
-#'   with a message; see [extract_predictions()].
+#' @param rescale Bring the predictions to the 0-1 scale (`TRUE`, `FALSE`
+#'   or the scale as one number, e.g. 1000). The observed and null models
+#'   come from the same algorithm and get one scale, judged from all of
+#'   them; with `fit`, from the model of the real records, with a warning
+#'   if a null model goes beyond it. A numeric `threshold` is divided by
+#'   the same number. See *Prediction scales* in [extract_predictions()].
 #' @return A list of class `transfer_bias` with `summary` (one row per
 #'   projection, scope and metric: `observed`, `null_mean`, `null_sd`,
 #'   `null_lo` and `null_hi` (95% interval), `null_agreement` (share of
@@ -507,33 +510,40 @@ transfer_bias_test <- function(observed = NULL, null = NULL, fit = NULL,
     colnames(V) <- lyr[ord]
     rescale_v(V)
   }
-  # one scale for every set of predictions (0-1, 0-100, 0-1000)
-  rescaled <- 0
-  rescale_v <- function(V) {
-    if (!rescale) return(V)
-    d <- scale_divisor(V)
-    if (d != 1) {
-      rescaled <<- rescaled + 1
-      V <- V / d
-    }
-    V
-  }
   Vobs <- terra::values(obs)[, ord, drop = FALSE]
   colnames(Vobs) <- lyr[ord]
-  sc_obs <- prediction_scales(list(observed = as.vector(Vobs)))
-  if (is.na(sc_obs$scale)) {
-    warning("The scale of the predictions cannot be recognised (negative ",
-            "values or larger than 1000); they were left as they are.",
-            call. = FALSE)
-  } else if (!rescale && sc_obs$scale > 1) {
-    warning("The predictions are not on the 0-1 scale (max ",
-            signif(sc_obs$max, 3), "); thresholds and changes are in their ",
-            "units. Use rescale = TRUE to bring them to 0-1.", call. = FALSE)
+  # one scale for every set of predictions (0-1, 0-100, 0-1000): they come
+  # from the same algorithm. Judged from the largest value of all sets, or,
+  # with `fit`, of the real records (the null sets are then checked one by one)
+  rg <- list(observed = finite_range(Vobs))
+  if (is.null(fit)) {
+    set_range <- function(x) {
+      finite_range(layer_ranges(as_grid(x), compute = TRUE))
+    }
+    more <- if (is.null(obs_list)) list() else lapply(obs_list[-1], set_range)
+    names(more) <- sprintf("observed_%d", seq_along(more) + 1)
+    nulls <- lapply(null, set_range)
+    names(nulls) <- sprintf("null_%d", seq_along(nulls))
+    rg <- c(rg, more, nulls)
+  }
+  if (is.numeric(rescale) && length(rescale) > 1) {
+    stop("Every set of predictions has one scale: `rescale` must be TRUE, ",
+         "FALSE or one number.", call. = FALSE)
+  }
+  divisor <- harmonise_scales(rg, unname(rescale), group = "all")$divisor[[1]]
+  beyond <- 0
+  rescale_v <- function(V) {
+    if (isFALSE(rescale)) return(V)
+    if (!is.null(fit)) {
+      m <- finite_range(V)[2]
+      if (!is.na(m) && guess_scale(0, m) %in% c(1, 100, 1000) &&
+          m > scale_tolerance * divisor) beyond <<- max(beyond, m)
+    }
+    V / divisor
   }
   Vobs <- rescale_v(Vobs)
-  if (rescale && is.numeric(threshold) && !is.na(sc_obs$scale) &&
-      sc_obs$scale > 1) {
-    threshold <- threshold / sc_obs$scale     # given on the model's scale
+  if (is.numeric(threshold) && divisor > 1) {
+    threshold <- threshold / divisor          # given on the model's scale
   }
   sel <- list(area = rep(TRUE, nrow(Vobs)))
   if (!is.null(region)) {
@@ -589,10 +599,10 @@ transfer_bias_test <- function(observed = NULL, null = NULL, fit = NULL,
       N <- N + ok
     }
   }
-  if (rescaled > 0) {
-    message(rescaled, " set(s) of predictions were not on the 0-1 scale ",
-            "(0-100 or 0-1000) and were divided by 100 or 1000 (rescale = ",
-            "FALSE keeps them).")
+  if (beyond > 0) {
+    warning("Null models reach ", signif(beyond, 3), ", beyond the 0-",
+            divisor, " scale recognised from the model of the real records. ",
+            "State the scale, e.g. rescale = 1000.", call. = FALSE)
   }
   q <- function(p) apply(nm, 1, stats::quantile, probs = p, na.rm = TRUE,
                          names = FALSE)

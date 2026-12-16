@@ -37,13 +37,11 @@ model, so every model is evaluated on exactly the same points (a fair
 comparison). \code{"per_model"} keeps points independently for each model
 (this reproduces the original 2021 script).}
 
-\item{rescale}{Bring predictions to the 0-1 scale. Algorithms write
-their output on different scales (0-1, 0-100, 0-1000); the scale of
-each model is recognised from its largest value, and models on 0-100
-or 0-1000 are divided by 100 or 1000, with a message. \code{FALSE} keeps
-the values and warns when they are not on the 0-1 scale. Models whose
-scale cannot be recognised (negative values or above 1000, e.g. raw
-Maxent output) are left as they are, with a warning.}
+\item{rescale}{Bring predictions to the 0-1 scale. \code{TRUE} (default)
+recognises the scale of each model (0-1, 0-100 or 0-1000) from its
+largest value and divides by 100 or 1000, with a message. A number
+states the scale instead: the value that means 1, e.g. \code{rescale = 1000} for biomod2, or one number per model, e.g. \code{c(GLM = 1, RF = 1000)}. \code{FALSE} keeps the values and warns when they are not on 0-1.
+See \emph{Prediction scales}.}
 
 \item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
 with a warning.}
@@ -58,6 +56,33 @@ the recognised scale of each model and what it was divided by.
 Builds the observation/prediction table that all evaluation metrics are
 computed from. Points are re-projected to each raster's CRS when needed.
 }
+\section{Prediction scales}{
+
+Algorithms write their output on different scales (0-1, 0-100, 0-1000).
+Every function of preENM with a \code{rescale} argument treats them alike:
+\itemize{
+\item \strong{Different models} (the columns of an evaluation table, the members
+of an ensemble) may be on different scales, so each is judged on its
+own.
+\item \strong{Predictions of one model} (its periods, scenarios, replicates, null
+models and new data) are on one scale, so they are judged together,
+from the largest value of all of them, and divided by one number. A
+poor future whose values stay below 100 on the 0-1000 scale is thus not
+mistaken for one on 0-100.
+\item The largest value is that of the values used and, for rasters, of the
+range stored with the file, where there is one.
+\item Up to 1.5 is read as the 0-1 scale, because some models predict
+slightly above 1; above 1.5 up to 100 is read as 0-100, and up to 1000
+as 0-1000. The limit of 1.5 is a preENM default, not from the
+literature. Negative values or values above 1000 (e.g. raw Maxent
+output) cannot be recognised and are left as they are, with a warning.
+}
+
+The guess can be wrong: a model on 0-1000 whose values all stay below 100
+looks like one on 0-100. Doubtful cases give a warning, the message says
+which scale was used, and \code{rescale = 1000} (or 100, or 1) settles it.
+}
+
 \examples{
 sim <- simulate_enm_data(seed = 1)
 tab <- extract_predictions(sim$models, sim$presence, sim$absence)

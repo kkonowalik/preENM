@@ -187,8 +187,9 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
 #'   record, for the time check of the audit.
 #' @param audit Alternatively, a ready [fold_report()].
 #' @param rescale Bring the predictions of each model to the 0-1 scale
-#'   (models on 0-100 or 0-1000 are divided by 100 or 1000, with a
-#'   message); see [extract_predictions()].
+#'   (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see *Prediction scales* in
+#'   [extract_predictions()]. Values of `threshold` above 1.5 are taken
+#'   to be on the scale of the model and divided by the same number.
 #' @param data_type What the zeros are: `"background"` (default),
 #'   `"absence"` or `"pseudo_absence"`; see [evaluate_models()]. It does
 #'   not change the numbers, only what the printout says they mean.
@@ -242,6 +243,13 @@ evaluate_cv <- function(data, model = "model", fold = "fold", set = NULL,
                         rescale)
   div <- h$divisor[as.character(data[[model]])]
   if (any(div != 1)) data[[pred]] <- data[[pred]] / div
+  if (!is.null(threshold)) {
+    # thresholds on the scale of the model are divided like its predictions
+    top <- tapply(data[[threshold]], as.character(data[[model]]),
+                  function(v) finite_range(v)[2])
+    raw <- top[as.character(data[[model]])] > scale_tolerance
+    data[[threshold]] <- data[[threshold]] / ifelse(raw %in% TRUE, div, 1)
+  }
   set_v <- if (is.null(set)) rep(1L, nrow(data)) else data[[set]]
   key <- interaction(data[[model]], set_v, data[[fold]], drop = TRUE,
                      lex.order = TRUE, sep = "\r")

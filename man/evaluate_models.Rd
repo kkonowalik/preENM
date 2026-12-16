@@ -88,10 +88,10 @@ predicted by the model that did not see it), this bootstraps the pooled
 hold-out predictions.}
 
 \item{rescale}{Bring the predictions of every model to the 0-1 scale
-(models on 0-100 or 0-1000 are divided by 100 or 1000, with a
-message); see \code{\link[=extract_predictions]{extract_predictions()}}. Algorithms differ in their
-output scale, and MAE, bias, calibration and ensembles are only
-comparable on one scale.}
+(\code{TRUE}, \code{FALSE} or the scale as a number, e.g. 1000); see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}. Algorithms differ in their output scale,
+and MAE, bias, calibration and ensembles are only comparable on one
+scale.}
 
 \item{data_type}{What the zeros are: \code{"background"} (default; background
 points), \code{"absence"} (recorded absences) or \code{"pseudo_absence"}. It does

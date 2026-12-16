@@ -66,8 +66,10 @@ suitable cell".}
 
 \item{time_unit}{Name of the unit of \code{times}, for the printout.}
 
-\item{rescale}{For continuous input, bring predictions on 0-100 or
-0-1000 to 0-1 (see \code{\link[=extract_predictions]{extract_predictions()}}).}
+\item{rescale}{For continuous input, bring the predictions to the 0-1
+scale, with one scale for all periods (\code{TRUE}, \code{FALSE} or the scale as a
+number, e.g. 1000); see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{filename}{Optional GeoTIFF for the maps.}
 

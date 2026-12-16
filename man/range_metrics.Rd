@@ -54,8 +54,9 @@ computed from.}
 raster).}
 
 \item{rescale}{For continuous input, bring the predictions to the 0-1
-scale of the thresholds (0-100 or 0-1000 are divided; see
-\code{\link[=extract_predictions]{extract_predictions()}}).}
+scale of the thresholds, with one scale for all projections (\code{TRUE},
+\code{FALSE} or the scale as a number, e.g. 1000); see \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{coords}{Optional names of the x/longitude and y/latitude columns
 when points are tabular. Detected automatically if \code{NULL}.}

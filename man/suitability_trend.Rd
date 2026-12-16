@@ -35,7 +35,9 @@ years.}
 
 \item{time_unit}{Name of the time unit, for the printout and the plot.}
 
-\item{rescale}{Bring predictions on 0-100 or 0-1000 to 0-1.}
+\item{rescale}{Bring the predictions to the 0-1 scale, with one scale for
+all periods (\code{TRUE}, \code{FALSE} or the scale as a number, e.g. 1000); see
+\emph{Prediction scales} in \code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{filename}{Optional file to write the result raster to.}
 

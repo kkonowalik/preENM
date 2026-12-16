@@ -73,11 +73,18 @@ test_that("region, scales, unbalanced designs and plot", {
   expect_gt(rg$share[rg$source == "gcm"], 0.99)
   ar <- pu$shares[pu$shares$scope == "area", ]
   expect_equal(ar$share[ar$source == "gcm"], 0.5, tolerance = 0.02)
-  # a layer written on 0-100 is rescaled
+  # an algorithm written on 0-100 is rescaled
   p2 <- proj
-  p2[[1]] <- p2[[1]] * 100
+  for (i in 1:2) p2[[i]] <- p2[[i]] * 100
   expect_message(pu2 <- partition_uncertainty(p2, design), "divided by 100")
   expect_equal(terra::values(pu2$raster), terra::values(pu$raster))
+  # one layer only, beside another of the same algorithm on 0-1: reported,
+  # and right when the scales are stated
+  p2[[2]] <- proj[[2]]
+  expect_warning(suppressMessages(partition_uncertainty(p2, design)),
+                 "All were taken for one scale")
+  pu3 <- partition_uncertainty(p2, design, rescale = c(100, 1, 1, 1))
+  expect_equal(terra::values(pu3$raster), terra::values(pu$raster))
   # unbalanced
   expect_warning(partition_uncertainty(proj[[c(1:4, 1)]],
                                        design[c(1:4, 1), ]),

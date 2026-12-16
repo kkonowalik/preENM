@@ -85,10 +85,11 @@ paired interval. Set it before looking at the results.}
 \item{prefix}{Prefix of the output columns, e.g. \code{"fossil"} gives
 \code{fossil_AUC}.}
 
-\item{rescale}{Bring the predictions of each model to the 0-1 scale
-(0-100 or 0-1000 are divided by 100 or 1000, with a message; see
-\code{\link[=extract_predictions]{extract_predictions()}}); \code{thresholds} given on the model's scale are
-divided by the same factor.}
+\item{rescale}{Bring the predictions of each model to the 0-1 scale, with
+one scale for its sites, background and slices (\code{TRUE}, \code{FALSE} or the
+scale as a number, e.g. 1000); \code{thresholds} given on the model's scale
+are divided by the same factor. See \emph{Prediction scales} in
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{weight}{Optional column of \code{sites} with the weight of each
 record-slice row, e.g. the probability of the slice from the dating of

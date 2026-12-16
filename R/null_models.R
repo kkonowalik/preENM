@@ -54,11 +54,10 @@
 #' @param n_null Number of null replicates.
 #' @param n_pool Number of cells sampled when `pool` is a raster.
 #' @param seed Seed.
-#' @param rescale Bring predictions to the 0-1 scale: the scale of each
-#'   model (0-1, 0-100 or 0-1000) is recognised from its largest value and
-#'   0-100 or 0-1000 are divided by 100 or 1000, with a message; see
-#'   [extract_predictions()]. The pool is divided by the same
-#'   factor as the evaluation data of each model.
+#' @param rescale Bring the predictions to the 0-1 scale (`TRUE`, `FALSE`
+#'   or the scale as a number, e.g. 1000), one scale per model for `data` and
+#'   `pool` together; see *Prediction scales* in
+#'   [extract_predictions()].
 #' @return A data.frame with one row per model and metric: `observed`,
 #'   `null_mean`, `null_95` (the value reached or bettered by 5% of the
 #'   null replicates; for `"zero"` and `"one"` criteria, the distance from
@@ -88,6 +87,8 @@ null_model_test <- function(data, pool, weight = NULL,
   criteria <- check_criteria(criteria, names(funs))
   funs <- funs[names(criteria)]
 
+  pool_range <- matrix(NA_real_, length(models), 2,
+                       dimnames = list(models, NULL))
   if (inherits(pool, "SpatRaster")) {
     miss <- setdiff(models, names(pool))
     if (length(miss)) {
@@ -95,6 +96,7 @@ null_model_test <- function(data, pool, weight = NULL,
            call. = FALSE)
     }
     r <- pool[[models]]
+    pool_range[] <- layer_ranges(r)
     if (inherits(weight, "SpatRaster")) {
       w <- weight[[1]]
       if (!isTRUE(terra::compareGeom(w, r, stopOnError = FALSE))) {
@@ -117,13 +119,15 @@ null_model_test <- function(data, pool, weight = NULL,
          call. = FALSE)
   }
   # one scale per model, the same for the data and the pool
-  h <- harmonise_scales(data[models], rescale)
+  rescale <- check_rescale(rescale, models)
+  before <- scaled_before(data, models)
   for (m in models) {
-    d <- h$divisor[[m]]
-    if (d != 1) {
-      data[[m]] <- data[[m]] / d
-      pool[[m]] <- pool[[m]] / d
-    }
+    d <- paired_divisors(data[[m]], c(pool[[m]], pool_range[m, ]),
+                         if (is.numeric(rescale)) rescale[m] else rescale,
+                         before = if (m %in% names(before)) before[[m]],
+                         what_new = "values of the pool", model = m)
+    data[[m]] <- data[[m]] / d[["ref"]]
+    pool[[m]] <- pool[[m]] / d[["new"]]
   }
   w <- if (is.null(weight)) {
     rep(1, nrow(pool))

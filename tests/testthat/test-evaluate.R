@@ -93,7 +93,9 @@ test_that("predictions on 0-100 and 0-1000 are rescaled per model", {
   big <- tab
   big$GLM <- big$GLM * 100
   big$GBM <- big$GBM * 1000
-  expect_message(ev <- evaluate_models(data = big), "divided by 100 or 1000")
+  expect_warning(expect_message(ev <- evaluate_models(data = big),
+                                "divided by 100 or 1000"),
+                 "GLM were taken for 0-100")
   ref <- evaluate_models(data = tab)
   expect_equal(ev$MAE[match(ref$model, ev$model)], ref$MAE)
   sc <- prediction_scales(big[-1])

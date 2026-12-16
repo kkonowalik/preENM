@@ -110,10 +110,12 @@
 #'   [evaluate_models()] (or [evaluate_cv()] passed through
 #'   [select_models()]); its `model` names must match the rasters.
 #' @param method `"pcam"` (default), `"median"`, `"mean"` or `"weighted"`.
-#' @param rescale Bring every model to the 0-1 scale before combining:
-#'   algorithms write 0-1, 0-100 or 0-1000, recognised from the largest
-#'   value of each layer; layers on 0-100 or 0-1000 are divided by 100 or
-#'   1000, with a message. `FALSE` keeps them and warns.
+#' @param rescale Bring every model to the 0-1 scale before combining.
+#'   `TRUE` recognises the scale of each model from its largest value;
+#'   `FALSE` keeps the values and warns; a number, or one per model, states
+#'   the scale, e.g. `rescale = 1000` for biomod2. State it for maps of a
+#'   projection in which some models predict little; see *Prediction scales* in
+#'   [extract_predictions()].
 #' @param use `"selected"` (default; the Pareto front for an
 #'   [evaluate_models()] result) or `"all"` models of the evaluation.
 #' @param weights Optional named weights for `method = "weighted"` (names =
@@ -211,7 +213,8 @@ ensemble_models <- function(models, evaluation = NULL,
   if (!nrow(smp)) stop("No cell has predictions of all models.",
                        call. = FALSE)
   # one scale for all models (0-1, 0-100 and 0-1000 outputs)
-  h <- harmonise_scales(as.data.frame(smp), rescale, "prediction rasters")
+  h <- harmonise_scales(as.data.frame(smp), rescale, "prediction rasters",
+                        ranges = layer_ranges(x))
   div <- h$divisor[chosen]
   if (any(div != 1)) {
     x <- x / unname(div)
@@ -268,7 +271,7 @@ ensemble_models <- function(models, evaluation = NULL,
   sd_s <- if (n > 1) apply(smp, 1, stats::sd) else rep(0, nrow(smp))
   mn_s <- rowMeans(smp)
   cv_s <- ifelse(mn_s == 0, NA_real_, sd_s / mn_s)
-  scale01 <- all(smp >= 0 & smp <= 1)
+  scale01 <- all(smp >= 0 & smp <= scale_tolerance)
   probs <- c(0.5, 0.9, 0.99, 1)
   summ <- data.frame(statistic = c("sd", "cv"),
                      rbind(stats::quantile(sd_s, probs, names = FALSE),
@@ -276,7 +279,7 @@ ensemble_models <- function(models, evaluation = NULL,
                                            names = FALSE)))
   names(summ)[-1] <- c("median", "q90", "q99", "max")
   rg <- range(e_s)
-  br <- if (scale01) seq(0, 1, by = 0.2) else
+  br <- if (scale01) c(seq(0, 0.8, by = 0.2), max(1, rg[2])) else
     seq(rg[1], rg[2], length.out = 6)
   cls <- cut(e_s, br, include.lowest = TRUE,
              labels = paste(signif(br[-length(br)], 2), signif(br[-1], 2),
@@ -792,7 +795,8 @@ ensemble_scenarios <- function(models, evaluation = NULL,
   smp <- with_seed(seed, sample_complete(x, n_sample))
   if (!nrow(smp)) stop("No cell has predictions of all models.",
                        call. = FALSE)
-  h <- harmonise_scales(as.data.frame(smp), rescale, "prediction rasters")
+  h <- harmonise_scales(as.data.frame(smp), rescale, "prediction rasters",
+                        ranges = layer_ranges(x))
   div <- h$divisor[ch$chosen]
   smp <- sweep(smp, 2, div, "/")
   if ("pcam" %in% methods && ncol(smp) < 3) {
@@ -828,9 +832,9 @@ ensemble_scenarios <- function(models, evaluation = NULL,
                      colMeans(E >= threshold),
                    AUC = NA_real_)
   if (!is.null(presence) && !is.null(absence)) {
-    tab <- extract_predictions(x, presence, absence, coords = coords,
-                               points_crs = points_crs, rescale = rescale)
-    P <- as.matrix(tab[ch$chosen])
+    tab <- predictions_at(as_model_list(x), presence, absence, coords,
+                          points_crs)
+    P <- sweep(as.matrix(tab[ch$chosen]), 2, div, "/")
     mt$AUC <- vapply(methods, function(m) {
       auc_score(tab$obs, ens_combine(P, m, members, w))
     }, numeric(1))
@@ -839,7 +843,8 @@ ensemble_scenarios <- function(models, evaluation = NULL,
                  settings = list(models = ch$chosen, members = members,
                                  threshold = threshold,
                                  n_sample = nrow(smp),
-                                 scale01 = all(smp >= 0 & smp <= 1))),
+                                 scale01 = all(smp >= 0 &
+                                                 smp <= scale_tolerance))),
             class = "ensemble_scenarios")
 }
 

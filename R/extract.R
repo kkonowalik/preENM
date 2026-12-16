@@ -139,6 +139,30 @@ guess_coords <- function(nms) {
 #' Builds the observation/prediction table that all evaluation metrics are
 #' computed from. Points are re-projected to each raster's CRS when needed.
 #'
+#' @section Prediction scales:
+#' Algorithms write their output on different scales (0-1, 0-100, 0-1000).
+#' Every function of preENM with a `rescale` argument treats them alike:
+#'
+#' * **Different models** (the columns of an evaluation table, the members
+#'   of an ensemble) may be on different scales, so each is judged on its
+#'   own.
+#' * **Predictions of one model** (its periods, scenarios, replicates, null
+#'   models and new data) are on one scale, so they are judged together,
+#'   from the largest value of all of them, and divided by one number. A
+#'   poor future whose values stay below 100 on the 0-1000 scale is thus not
+#'   mistaken for one on 0-100.
+#' * The largest value is that of the values used and, for rasters, of the
+#'   range stored with the file, where there is one.
+#' * Up to 1.5 is read as the 0-1 scale, because some models predict
+#'   slightly above 1; above 1.5 up to 100 is read as 0-100, and up to 1000
+#'   as 0-1000. The limit of 1.5 is a preENM default, not from the
+#'   literature. Negative values or values above 1000 (e.g. raw Maxent
+#'   output) cannot be recognised and are left as they are, with a warning.
+#'
+#' The guess can be wrong: a model on 0-1000 whose values all stay below 100
+#' looks like one on 0-100. Doubtful cases give a warning, the message says
+#' which scale was used, and `rescale = 1000` (or 100, or 1) settles it.
+#'
 #' @param models Model predictions: a [terra::SpatRaster] (one layer per
 #'   model), file path(s) to rasters, or a named list of these.
 #' @param presence Presence points (data.frame, CSV path, `sf` or
@@ -156,14 +180,13 @@ guess_coords <- function(nms) {
 #'   model, so every model is evaluated on exactly the same points (a fair
 #'   comparison). `"per_model"` keeps points independently for each model
 #'   (this reproduces the original 2021 script).
-#' @param rescale Bring predictions to the 0-1 scale. Algorithms write
-#'   their output on different scales (0-1, 0-100, 0-1000); the scale of
-#'   each model is recognised from its largest value, and models on 0-100
-#'   or 0-1000 are divided by 100 or 1000, with a message. `FALSE` keeps
-#'   the values and warns when they are not on the 0-1 scale. Models whose
-#'   scale cannot be recognised (negative values or above 1000, e.g. raw
-#'   Maxent output) are left as they are, with a warning.
-#'
+#' @param rescale Bring predictions to the 0-1 scale. `TRUE` (default)
+#'   recognises the scale of each model (0-1, 0-100 or 0-1000) from its
+#'   largest value and divides by 100 or 1000, with a message. A number
+#'   states the scale instead: the value that means 1, e.g. `rescale =
+#'   1000` for biomod2, or one number per model, e.g. `c(GLM = 1, RF =
+#'   1000)`. `FALSE` keeps the values and warns when they are not on 0-1.
+#'   See *Prediction scales*.
 #' @return A data.frame with columns `obs` (1 = presence, 0 = absence) and one
 #'   column of predicted values per model. Attribute `"n_dropped"` holds the
 #'   number of points removed because of `NA` predictions, and `"scales"`
@@ -180,6 +203,16 @@ extract_predictions <- function(models, presence, absence, coords = NULL,
   points_crs <- crs_alias(crs, points_crs)
   na_action <- match.arg(na_action)
   mods <- as_model_list(models)
+  tab <- predictions_at(mods, presence, absence, coords, points_crs, na_action)
+  # the scale is judged from the points and the stored range of each raster
+  rescale_table(tab, rescale, ranges = do.call(rbind, lapply(
+    mods, function(r) layer_ranges(r)[1, ])))
+}
+
+# The table of extract_predictions() with the values as they are in the
+# rasters (internal); `mods` from as_model_list()
+predictions_at <- function(mods, presence, absence, coords, points_crs,
+                           na_action = "common") {
   empty <- function(p) {
     (is.data.frame(p) || inherits(p, "SpatVector")) && nrow(p) == 0
   }
@@ -219,7 +252,6 @@ extract_predictions <- function(models, presence, absence, coords = NULL,
             "and were removed.")
   }
   rownames(tab) <- NULL
-  tab <- rescale_table(tab, rescale)
   attr(tab, "n_dropped") <- dropped
   attr(tab, "xy") <- xy
   attr(tab, "lonlat") <- lonlat
@@ -235,74 +267,4 @@ check_prediction_scale <- function(preds) {
             "(e.g. Maxent 'cloglog'/'logistic' output).", call. = FALSE)
   }
   invisible(NULL)
-}
-
-# Scale of each model's predictions (internal): 1 (0-1), 100 (0-100) or
-# 1000 (0-1000), judged from the largest value; NA when it cannot be told
-# (negative values, or larger than 1000, e.g. raw Maxent output).
-prediction_scales <- function(preds) {
-  do.call(rbind, lapply(names(preds), function(m) {
-    v <- preds[[m]]
-    v <- v[is.finite(v)]
-    lo <- if (length(v)) min(v) else NA_real_
-    hi <- if (length(v)) max(v) else NA_real_
-    sc <- if (!length(v) || lo < 0) NA_real_ else if (hi <= 1) 1 else
-      if (hi <= 100) 100 else if (hi <= 1000) 1000 else NA_real_
-    data.frame(model = m, min = lo, max = hi, scale = sc,
-               stringsAsFactors = FALSE)
-  }))
-}
-
-# Check, and with rescale = TRUE harmonise, the scales of several models
-# (internal). `preds` is a named list (or data.frame) of numeric vectors, or
-# of values sampled from rasters. Returns the divisor per model (1 = keep)
-# and the scale table; messages and warnings explain what was found.
-harmonise_scales <- function(preds, rescale = TRUE, what = "predictions") {
-  sc <- prediction_scales(preds)
-  div <- stats::setNames(rep(1, nrow(sc)), sc$model)
-  unknown <- sc$model[is.na(sc$scale)]
-  wide <- sc[!is.na(sc$scale) & sc$scale > 1, , drop = FALSE]
-  if (nrow(wide)) {
-    lab <- paste0(wide$model, " (0-", wide$scale, ", max ",
-                  signif(wide$max, 3), ")")
-    if (rescale) {
-      div[wide$model] <- wide$scale
-      message("The ", what, " of ", paste(lab, collapse = ", "),
-              " are not on the 0-1 scale; they were divided by ",
-              paste(unique(wide$scale), collapse = " or "),
-              " to the 0-1 scale of the other models. Check that this is ",
-              "right (rescale = FALSE keeps the original values).")
-    } else {
-      warning("The ", what, " of ", paste(lab, collapse = ", "),
-              " are not on the 0-1 scale", if (any(sc$scale %in% 1))
-                ", unlike those of the other models", ". Metrics such as ",
-              "MAE, and ensembles, are then not comparable; use ",
-              "rescale = TRUE or rescale them yourself.", call. = FALSE)
-    }
-  }
-  if (length(unknown)) {
-    warning("The scale of the ", what, " of ", paste(unknown, collapse = ", "),
-            " cannot be recognised (negative values or larger than 1000, ",
-            "e.g. raw Maxent output); they were left as they are. Use ",
-            "probability-like output (e.g. Maxent cloglog) on the 0-1 scale.",
-            call. = FALSE)
-  }
-  sc$divided_by <- unname(div[sc$model])
-  list(divisor = div, table = sc)
-}
-
-# Divisor bringing one set of predictions to 0-1 (internal, no message):
-# 1, 100 or 1000; 1 also when the scale cannot be recognised
-scale_divisor <- function(v) {
-  sc <- prediction_scales(list(x = as.vector(v)))$scale
-  if (is.na(sc)) 1 else sc
-}
-
-# Apply harmonise_scales() to the prediction columns of a table (internal)
-rescale_table <- function(tab, rescale = TRUE, what = "predictions") {
-  mods <- setdiff(names(tab), "obs")
-  h <- harmonise_scales(tab[mods], rescale, what)
-  for (m in mods) if (h$divisor[[m]] != 1) tab[[m]] <- tab[[m]] / h$divisor[[m]]
-  attr(tab, "scales") <- h$table
-  tab
 }

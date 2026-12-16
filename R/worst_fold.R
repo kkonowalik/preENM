@@ -110,8 +110,9 @@
 #' @param min_records Fewest records (with both presences and zeros for
 #'   AUC) for a fold, class or stratum to be scored.
 #' @param points_crs CRS of the coordinates.
-#' @param rescale Bring the predictions to the 0-1 scale (see
-#'   [extract_predictions()]).
+#' @param rescale Bring the predictions to the 0-1 scale (`TRUE`, `FALSE`
+#'   or the scale as a number, e.g. 1000); see *Prediction scales* in
+#'   [extract_predictions()].
 #' @return An object of class `worst_fold`: `folds` (one row per fold: size,
 #'   extent, distance to training, metrics, `max_d`, rank), `worst` (the
 #'   worst fold, its value, gaps, the z-score and the pattern), `by_metric`

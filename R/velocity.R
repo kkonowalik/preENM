@@ -157,8 +157,10 @@
 #' @param overwrite Overwrite `filename`.
 #' @param n_sample Maximum number of cells read (a regular grid).
 #' @param time_unit Name of the unit of `times`, for the printout.
-#' @param rescale For continuous input, bring predictions on 0-100 or
-#'   0-1000 to 0-1 (see [extract_predictions()]).
+#' @param rescale For continuous input, bring the predictions to the 0-1
+#'   scale, with one scale for all periods (`TRUE`, `FALSE` or the scale as a
+#'   number, e.g. 1000); see *Prediction scales* in
+#'   [extract_predictions()].
 #' @return A list of class `biotic_velocity`:
 #'   * `velocity`: one row per pair of periods and weighting: `from`, `to`,
 #'     `interval`, `pair` (`"consecutive"` or `"overall"`), `weighting`,
@@ -293,7 +295,9 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
       stop("`x` has negative values; give probability-like predictions ",
            "(e.g. cloglog) or binary maps.", call. = FALSE)
     }
-    h <- harmonise_scales(as.data.frame(V), rescale, "predictions")
+    h <- harmonise_scales(stats::setNames(as.data.frame(V), per), rescale,
+                          "predictions", group = "all",
+                          ranges = layer_ranges(r))
     divisor <- unname(h$divisor[per])
     V <- sweep(V, 2, divisor, "/")
     if (!is.null(thresholds)) {

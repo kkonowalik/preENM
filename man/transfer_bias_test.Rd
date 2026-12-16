@@ -63,9 +63,12 @@ null interval is called "design-dominated" instead of "data-driven"
 
 \item{verbose}{Show progress when \code{fit} is run.}
 
-\item{rescale}{Bring every set of predictions (observed and null) to the
-0-1 scale: predictions on 0-100 or 0-1000 are divided by 100 or 1000,
-with a message; see \code{\link[=extract_predictions]{extract_predictions()}}.}
+\item{rescale}{Bring the predictions to the 0-1 scale (\code{TRUE}, \code{FALSE}
+or the scale as one number, e.g. 1000). The observed and null models
+come from the same algorithm and get one scale, judged from all of
+them; with \code{fit}, from the model of the real records, with a warning
+if a null model goes beyond it. A numeric \code{threshold} is divided by
+the same number. See \emph{Prediction scales} in \code{\link[=extract_predictions]{extract_predictions()}}.}
 }
 \value{
 A list of class \code{transfer_bias} with \code{summary} (one row per

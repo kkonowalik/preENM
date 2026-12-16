@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -215,16 +215,19 @@ without values in all predictors are left out, as biomod2 would.</p>
 <h2 id="after-biomod2-predictions-into-preenm">After biomod2: predictions into preENM<a class="anchor" aria-label="anchor" href="#after-biomod2-predictions-into-preenm"></a>
 </h2>
 <p>biomod2’s projections are rasters on a 0-1000 scale; preENM reads
-them directly and rescales them. Evaluate them on independent data where
-you have it (here true absences of a survey), and select models by the
-Pareto front of AUC and MAE as in the article on evaluation:</p>
+them directly and rescales them. Since the scale is known, state it with
+<code>rescale = 1000</code>, so that a map of low suitability is not
+taken for one on 0-100 (see <a href="evaluation.html#prediction-scales-0-1-0-100-0-1000">Prediction
+scales</a>). Evaluate them on independent data where you have it (here
+true absences of a survey), and select models by the Pareto front of AUC
+and MAE as in the article on evaluation:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">proj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_Projection.html" class="external-link">BIOMOD_Projection</a></span><span class="op">(</span>bm.mod <span class="op">=</span> <span class="va">mod</span>, proj.name <span class="op">=</span> <span class="st">"current"</span>,</span>
 <span>                          new.env <span class="op">=</span> <span class="va">env</span>, models.chosen <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
 <span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_predictions</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span>                    <span class="co"># one layer per model run</span></span>
 <span></span>
 <span><span class="va">ev</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">pred</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span>,</span>
-<span>                       data_type <span class="op">=</span> <span class="st">"absence"</span><span class="op">)</span></span>
+<span>                       data_type <span class="op">=</span> <span class="st">"absence"</span>, rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_models.html">select_models</a></span><span class="op">(</span><span class="va">ev</span>, rule <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_pareto.html">plot_pareto</a></span><span class="op">(</span><span class="va">ev</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
@@ -240,8 +243,9 @@ thresholds and range metrics (<code><a href="../reference/thresholds.html">thres
 to the study design (<code><a href="../reference/transfer_bias_test.html">transfer_bias_test()</a></code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">best</span> <span class="op">&lt;-</span> <span class="va">pred</span><span class="op">[[</span><span class="va">sel</span><span class="op">$</span><span class="va">model</span><span class="op">[</span><span class="va">sel</span><span class="op">$</span><span class="va">selected</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">ens</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ensemble_models.html">ensemble_models</a></span><span class="op">(</span><span class="va">best</span><span class="op">)</span></span>
-<span><span class="va">tab</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">best</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span><span class="op">)</span></span>
+<span><span class="va">ens</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ensemble_models.html">ensemble_models</a></span><span class="op">(</span><span class="va">best</span>, rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">tab</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">best</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span>,</span>
+<span>                            rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="va">thr</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -56,9 +56,8 @@ thresholds(
 
 - rescale:
 
-  Bring predictions to the 0-1 scale: the scale of each model (0-1,
-  0-100 or 0-1000) is recognised from its largest value and 0-100 or
-  0-1000 are divided by 100 or 1000, with a message; see
+  Bring the predictions of each model to the 0-1 scale (`TRUE`, `FALSE`
+  or the scale as a number, e.g. 1000); see *Prediction scales* in
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 ## Value

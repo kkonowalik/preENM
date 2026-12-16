@@ -49,7 +49,8 @@ Median of the selected models and the standard deviation between them
   `"median"`, `"mean"` or `"weighted"` (weights `1 - distance`, the
   compromise score of the evaluation, or your own `weights`). Models on
   0-100 or 0-1000 are brought to 0-1 first (see [Prediction
-  scales](https://kkonowalik.github.io/preENM/articles/evaluation.html#prediction-scales-0-1-0-100-0-1000)).
+  scales](https://kkonowalik.github.io/preENM/articles/evaluation.html#prediction-scales-0-1-0-100-0-1000);
+  `rescale = 1000` states the scale).
 - **Why weighting is not the default:** weights based on the evaluation
   reward predicting the data the models were evaluated on, which is not
   the same as predicting new areas or periods. In transfers across
@@ -693,7 +694,7 @@ Dominant source of variance and the pooled shares
   scenarios are included and is not directly comparable with the share
   of climate models (Wilson et al. 2024).
 - Large stacks are processed block by block on disk; projections on
-  0-100 or 0-1000 are rescaled to 0-1.
+  0-100 or 0-1000 are rescaled to 0-1, with one scale per algorithm.
 
 ### 25.1 Spread due to coordinate error
 

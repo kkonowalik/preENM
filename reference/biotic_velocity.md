@@ -107,8 +107,10 @@ biotic_velocity(
 
 - rescale:
 
-  For continuous input, bring predictions on 0-100 or 0-1000 to 0-1 (see
-  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)).
+  For continuous input, bring the predictions to the 0-1 scale, with one
+  scale for all periods (`TRUE`, `FALSE` or the scale as a number, e.g.
+  1000); see *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - filename:
 

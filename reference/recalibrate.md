@@ -24,6 +24,9 @@ recalibrate(
   overwrite = FALSE,
   rescale = TRUE
 )
+
+# S3 method for class 'recalibration'
+predict(object, newdata, rescale = TRUE, ...)
 ```
 
 ## Arguments
@@ -69,8 +72,21 @@ recalibrate(
 
 - rescale:
 
-  Bring predictions on 0-100 or 0-1000 to 0-1 (see
-  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)).
+  Bring the predictions to the 0-1 scale (`TRUE`, `FALSE` or the scale
+  as a number, e.g. 1000), with one scale for `pred` and `newdata`,
+  which come from the same model. When `pred` is already on 0-1 and
+  `newdata` is not (a raw map), only `newdata` is divided.
+  [`predict()`](https://rdrr.io/r/stats/predict.html) reads new data on
+  the scale the mapping was fitted on. See *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
+
+- object:
+
+  A `recalibration` object.
+
+- ...:
+
+  Not used.
 
 ## Value
 

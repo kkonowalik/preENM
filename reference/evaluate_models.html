@@ -15,7 +15,7 @@ the combination recommended by Konowalik &amp;amp; Nosol (2021)."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -202,10 +202,10 @@ hold-out predictions.</p></dd>
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
 <dd><p>Bring the predictions of every model to the 0-1 scale
-(models on 0-100 or 0-1000 are divided by 100 or 1000, with a
-message); see <code><a href="extract_predictions.html">extract_predictions()</a></code>. Algorithms differ in their
-output scale, and MAE, bias, calibration and ensembles are only
-comparable on one scale.</p></dd>
+(<code>TRUE</code>, <code>FALSE</code> or the scale as a number, e.g. 1000); see <em>Prediction scales</em> in
+<code><a href="extract_predictions.html">extract_predictions()</a></code>. Algorithms differ in their output scale,
+and MAE, bias, calibration and ensembles are only comparable on one
+scale.</p></dd>
 
 
 <dt id="arg-data-type">data_type<a class="anchor" aria-label="anchor" href="#arg-data-type"></a></dt>

@@ -86,8 +86,9 @@ range_metrics(
 - rescale:
 
   For continuous input, bring the predictions to the 0-1 scale of the
-  thresholds (0-100 or 0-1000 are divided; see
-  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)).
+  thresholds, with one scale for all projections (`TRUE`, `FALSE` or the
+  scale as a number, e.g. 1000); see *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - coords:
 

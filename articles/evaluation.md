@@ -132,21 +132,67 @@ evaluate_models(data = tab, n_boot = 1000)
 Algorithms write their predictions on different scales: 0-1
 (probability, Maxent cloglog), 0-100 or 0-1000 (biomod2 stores integers
 to save space). AUC does not care, but MAE, bias, calibration,
-thresholds and ensembles are only comparable on one scale. Every
-function that takes several models
-([`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md),
-[`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
-[`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
-[`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md),
-[`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
-[`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md))
-therefore **checks the scale of each model** from its largest value and,
-with `rescale = TRUE` (the default), divides models on 0-100 or 0-1000
-by 100 or 1000, with a message naming them. `rescale = FALSE` keeps the
-values and warns. Models whose scale cannot be recognised (negative
-values, or values above 1000 such as raw Maxent output) are left as they
-are, with a warning: use probability-like output instead. A model on
-0-100 that never exceeds 1 cannot be recognised, so check the message.
+thresholds and ensembles are only comparable on one scale. The functions
+that compare, combine or cut predictions therefore have the argument
+`rescale`:
+
+- `rescale = TRUE` (the default) **recognises the scale** from the
+  largest value and divides by 100 or 1000, with a message that says
+  what was done.
+- `rescale = 1000` (or 100, or 1) **states the scale**, and nothing is
+  guessed. This is the safest choice when you know it, e.g. for biomod2.
+  One number per model is also accepted, e.g.
+  `rescale = c(GLM = 1, RF = 1000)`.
+- `rescale = FALSE` keeps the values and warns when they are not on 0-1.
+
+What is judged together depends on what the maps are:
+
+- **Different models**
+  ([`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md),
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
+  [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md),
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md))
+  may be on different scales, so each is judged on its own.
+- **Maps of one model** (periods in
+  [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md),
+  [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md)
+  and
+  [`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md),
+  projections in
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+  replicates in
+  [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md)
+  and
+  [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md),
+  null models in
+  [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md),
+  new data in
+  [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md))
+  are on one scale, so they are judged together and divided by one
+  number.
+  [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)
+  uses one scale per algorithm, read from the column `algorithm` (or
+  `model`) of the design.
+
+The second rule matters for a future in which little is suitable. On the
+0-1000 scale its largest value may be 90; judged alone, it would pass
+for 0-100 and look ten times too suitable.
+
+``` r
+
+now_future <- c(current, future)                  # biomod2 maps, 0-1000
+range_metrics(now_future, thresholds = 0.5)                  # one scale
+range_metrics(now_future, thresholds = 0.5, rescale = 1000)  # stated
+```
+
+Values up to 1.5 are read as the 0-1 scale, because some models predict
+slightly above 1 (a preENM default, not from the literature).
+Predictions whose scale cannot be recognised (negative values, or values
+above 1000 such as raw Maxent output) are left as they are, with a
+warning: use probability-like output instead. A single map on 0-1000
+that never exceeds 100 cannot be told from one on 0-100, so read the
+message, and state the scale when you know it.
 
 ### 17.4 Choosing which metrics to compare
 

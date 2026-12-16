@@ -381,6 +381,7 @@ Metrics, Pareto selection, calibration, Boyce, responses, importance
 - [`plot_recalibrate()`](https://kkonowalik.github.io/preENM/reference/plot_recalibrate.md)
   : Plot a recalibration
 - [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
+  [`predict(`*`<recalibration>`*`)`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
   : Recalibrate predictions to the observed frequency of occurrence
 - [`plot_importance_stability()`](https://kkonowalik.github.io/preENM/reference/plot_importance_stability.md)
   : Plot the stability of variable importance

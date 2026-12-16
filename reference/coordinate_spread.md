@@ -57,8 +57,10 @@ coordinate_spread(
 
 - rescale:
 
-  Bring all predictions to the 0-1 scale first (see
-  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)).
+  Bring the predictions to the 0-1 scale, with one scale for all
+  replicates (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see
+  *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - filename:
 

@@ -55,13 +55,12 @@ extract_predictions(
 
 - rescale:
 
-  Bring predictions to the 0-1 scale. Algorithms write their output on
-  different scales (0-1, 0-100, 0-1000); the scale of each model is
-  recognised from its largest value, and models on 0-100 or 0-1000 are
-  divided by 100 or 1000, with a message. `FALSE` keeps the values and
-  warns when they are not on the 0-1 scale. Models whose scale cannot be
-  recognised (negative values or above 1000, e.g. raw Maxent output) are
-  left as they are, with a warning.
+  Bring predictions to the 0-1 scale. `TRUE` (default) recognises the
+  scale of each model (0-1, 0-100 or 0-1000) from its largest value and
+  divides by 100 or 1000, with a message. A number states the scale
+  instead: the value that means 1, e.g. `rescale = 1000` for biomod2, or
+  one number per model, e.g. `c(GLM = 1, RF = 1000)`. `FALSE` keeps the
+  values and warns when they are not on 0-1. See *Prediction scales*.
 
 - crs:
 
@@ -74,6 +73,35 @@ A data.frame with columns `obs` (1 = presence, 0 = absence) and one
 column of predicted values per model. Attribute `"n_dropped"` holds the
 number of points removed because of `NA` predictions, and `"scales"` the
 recognised scale of each model and what it was divided by.
+
+## Prediction scales
+
+Algorithms write their output on different scales (0-1, 0-100, 0-1000).
+Every function of preENM with a `rescale` argument treats them alike:
+
+- **Different models** (the columns of an evaluation table, the members
+  of an ensemble) may be on different scales, so each is judged on its
+  own.
+
+- **Predictions of one model** (its periods, scenarios, replicates, null
+  models and new data) are on one scale, so they are judged together,
+  from the largest value of all of them, and divided by one number. A
+  poor future whose values stay below 100 on the 0-1000 scale is thus
+  not mistaken for one on 0-100.
+
+- The largest value is that of the values used and, for rasters, of the
+  range stored with the file, where there is one.
+
+- Up to 1.5 is read as the 0-1 scale, because some models predict
+  slightly above 1; above 1.5 up to 100 is read as 0-100, and up to 1000
+  as 0-1000. The limit of 1.5 is a preENM default, not from the
+  literature. Negative values or values above 1000 (e.g. raw Maxent
+  output) cannot be recognised and are left as they are, with a warning.
+
+The guess can be wrong: a model on 0-1000 whose values all stay below
+100 looks like one on 0-100. Doubtful cases give a warning, the message
+says which scale was used, and `rescale = 1000` (or 100, or 1) settles
+it.
 
 ## Examples
 

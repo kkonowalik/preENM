@@ -61,9 +61,13 @@ predictors are left out, as biomod2 would.
 ## After biomod2: predictions into preENM
 
 biomod2’s projections are rasters on a 0-1000 scale; preENM reads them
-directly and rescales them. Evaluate them on independent data where you
-have it (here true absences of a survey), and select models by the
-Pareto front of AUC and MAE as in the article on evaluation:
+directly and rescales them. Since the scale is known, state it with
+`rescale = 1000`, so that a map of low suitability is not taken for one
+on 0-100 (see [Prediction
+scales](https://kkonowalik.github.io/preENM/articles/evaluation.html#prediction-scales-0-1-0-100-0-1000)).
+Evaluate them on independent data where you have it (here true absences
+of a survey), and select models by the Pareto front of AUC and MAE as in
+the article on evaluation:
 
 ``` r
 
@@ -72,7 +76,7 @@ proj <- BIOMOD_Projection(bm.mod = mod, proj.name = "current",
 pred <- get_predictions(proj)                    # one layer per model run
 
 ev  <- evaluate_models(pred, survey_presences, survey_absences,
-                       data_type = "absence")
+                       data_type = "absence", rescale = 1000)
 sel <- select_models(ev, rule = "both")
 plot_pareto(ev)
 ```
@@ -99,8 +103,9 @@ and how much a projected change owes to the study design
 ``` r
 
 best <- pred[[sel$model[sel$selected]]]
-ens  <- ensemble_models(best)
-tab  <- extract_predictions(best, survey_presences, survey_absences)
+ens  <- ensemble_models(best, rescale = 1000)
+tab  <- extract_predictions(best, survey_presences, survey_absences,
+                            rescale = 1000)
 thr  <- thresholds(tab)
 ```
 

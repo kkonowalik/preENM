@@ -116,11 +116,11 @@ temporal_validation(
 
 - rescale:
 
-  Bring the predictions of each model to the 0-1 scale (0-100 or 0-1000
-  are divided by 100 or 1000, with a message; see
-  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md));
-  `thresholds` given on the model's scale are divided by the same
-  factor.
+  Bring the predictions of each model to the 0-1 scale, with one scale
+  for its sites, background and slices (`TRUE`, `FALSE` or the scale as
+  a number, e.g. 1000); `thresholds` given on the model's scale are
+  divided by the same factor. See *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - weight:
 

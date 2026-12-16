@@ -15,7 +15,7 @@ same time slice:"><meta property="og:image" content="https://kkonowalik.github.i
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -193,10 +193,11 @@ paired interval. Set it before looking at the results.</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
-<dd><p>Bring the predictions of each model to the 0-1 scale
-(0-100 or 0-1000 are divided by 100 or 1000, with a message; see
-<code><a href="extract_predictions.html">extract_predictions()</a></code>); <code>thresholds</code> given on the model's scale are
-divided by the same factor.</p></dd>
+<dd><p>Bring the predictions of each model to the 0-1 scale, with
+one scale for its sites, background and slices (<code>TRUE</code>, <code>FALSE</code> or the
+scale as a number, e.g. 1000); <code>thresholds</code> given on the model's scale
+are divided by the same factor. See <em>Prediction scales</em> in
+<code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
 
 
 <dt id="arg-weight">weight<a class="anchor" aria-label="anchor" href="#arg-weight"></a></dt>

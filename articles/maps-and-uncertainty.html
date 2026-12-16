@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,7 +145,7 @@ Biogeography</em> 14, 529-538), <code>"median"</code>,
 <code>1 - distance</code>, the compromise score of the evaluation, or
 your own <code>weights</code>). Models on 0-100 or 0-1000 are brought to
 0-1 first (see <a href="evaluation.html#prediction-scales-0-1-0-100-0-1000">Prediction
-scales</a>).</li>
+scales</a>; <code>rescale = 1000</code> states the scale).</li>
 <li>
 <strong>Why weighting is not the default:</strong> weights based on
 the evaluation reward predicting the data the models were evaluated on,
@@ -893,7 +893,7 @@ warning says that they do (sequential sums of squares).</li>
 depends on which scenarios are included and is not directly comparable
 with the share of climate models (Wilson et al. 2024).</li>
 <li>Large stacks are processed block by block on disk; projections on
-0-100 or 0-1000 are rescaled to 0-1.</li>
+0-100 or 0-1000 are rescaled to 0-1, with one scale per algorithm.</li>
 </ul>
 <div class="section level3">
 <h3 id="spread-due-to-coordinate-error">25.1 Spread due to coordinate error<a class="anchor" aria-label="anchor" href="#spread-due-to-coordinate-error"></a>

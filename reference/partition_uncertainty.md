@@ -57,8 +57,12 @@ partition_uncertainty(
 
 - rescale:
 
-  Bring every projection to the 0-1 scale (layers on 0-100 or 0-1000 are
-  divided by 100 or 1000, with a message); see
+  Bring the projections to the 0-1 scale (`TRUE`, `FALSE`, or the scale
+  as a number, e.g. 1000, or one number per layer). All projections of
+  one algorithm get one scale: the algorithm is read from a column of
+  `design` named `algorithm`, `algo`, `alg`, `model`, `method`, `sdm` or
+  `enm`; without one, all layers share one scale. See *Prediction
+  scales* in
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - pattern, recursive:

@@ -156,7 +156,10 @@ replicate_sufficiency(
 
 - rescale:
 
-  Bring map predictions on 0-100 or 0-1000 to 0-1.
+  Bring map predictions to the 0-1 scale, with one scale for all models
+  (`TRUE`, `FALSE` or the scale as a number, e.g. 1000); see *Prediction
+  scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - seed:
 

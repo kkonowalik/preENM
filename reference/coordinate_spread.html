@@ -25,7 +25,7 @@ coordinate error moves the predictions more than the choice of model."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -136,8 +136,9 @@ the 0-1 scale).</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
-<dd><p>Bring all predictions to the 0-1 scale first (see
-<code><a href="ensemble_models.html">ensemble_models()</a></code>).</p></dd>
+<dd><p>Bring the predictions to the 0-1 scale, with one scale for
+all replicates (<code>TRUE</code>, <code>FALSE</code> or the scale as a number, e.g. 1000);
+see <em>Prediction scales</em> in <code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
 
 
 <dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>

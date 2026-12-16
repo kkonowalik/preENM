@@ -109,8 +109,9 @@ worst_fold(
 
 - rescale:
 
-  Bring the predictions to the 0-1 scale (see
-  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)).
+  Bring the predictions to the 0-1 scale (`TRUE`, `FALSE` or the scale
+  as a number, e.g. 1000); see *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 ## Value
 

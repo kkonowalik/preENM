@@ -19,7 +19,7 @@ only pairs of observation and prediction, as in ENMTools through CalibratR
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,7 +100,10 @@ only pairs of observation and prediction, as in ENMTools through CalibratR
 <span>  filename <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  rescale <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'recalibration'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span>, rescale <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -144,8 +147,20 @@ recalibration.</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
-<dd><p>Bring predictions on 0-100 or 0-1000 to 0-1 (see
-<code><a href="extract_predictions.html">extract_predictions()</a></code>).</p></dd>
+<dd><p>Bring the predictions to the 0-1 scale (<code>TRUE</code>, <code>FALSE</code>
+or the scale as a number, e.g. 1000), with one scale for <code>pred</code> and
+<code>newdata</code>, which come from the same model. When <code>pred</code> is already on
+0-1 and <code>newdata</code> is not (a raw map), only <code>newdata</code> is divided.
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> reads new data on the scale the mapping was fitted on. See
+<em>Prediction scales</em> in <code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
+
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>A <code>recalibration</code> object.</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Not used.</p></dd>
 
 </dl></div>
     <div class="section level2">

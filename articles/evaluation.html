@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,19 +238,58 @@ rasters:</p>
 <p>Algorithms write their predictions on different scales: 0-1
 (probability, Maxent cloglog), 0-100 or 0-1000 (biomod2 stores integers
 to save space). AUC does not care, but MAE, bias, calibration,
-thresholds and ensembles are only comparable on one scale. Every
-function that takes several models (<code><a href="../reference/extract_predictions.html">extract_predictions()</a></code>,
-<code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>, <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code>,
-<code><a href="../reference/calibration_curve.html">calibration_curve()</a></code>, <code><a href="../reference/ensemble_models.html">ensemble_models()</a></code>,
-<code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>) therefore <strong>checks the scale
-of each model</strong> from its largest value and, with
-<code>rescale = TRUE</code> (the default), divides models on 0-100 or
-0-1000 by 100 or 1000, with a message naming them.
-<code>rescale = FALSE</code> keeps the values and warns. Models whose
-scale cannot be recognised (negative values, or values above 1000 such
-as raw Maxent output) are left as they are, with a warning: use
-probability-like output instead. A model on 0-100 that never exceeds 1
-cannot be recognised, so check the message.</p>
+thresholds and ensembles are only comparable on one scale. The functions
+that compare, combine or cut predictions therefore have the argument
+<code>rescale</code>:</p>
+<ul>
+<li>
+<code>rescale = TRUE</code> (the default) <strong>recognises the
+scale</strong> from the largest value and divides by 100 or 1000, with a
+message that says what was done.</li>
+<li>
+<code>rescale = 1000</code> (or 100, or 1) <strong>states the
+scale</strong>, and nothing is guessed. This is the safest choice when
+you know it, e.g. for biomod2. One number per model is also accepted,
+e.g. <code>rescale = c(GLM = 1, RF = 1000)</code>.</li>
+<li>
+<code>rescale = FALSE</code> keeps the values and warns when they
+are not on 0-1.</li>
+</ul>
+<p>What is judged together depends on what the maps are:</p>
+<ul>
+<li>
+<strong>Different models</strong>
+(<code><a href="../reference/extract_predictions.html">extract_predictions()</a></code>, <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>,
+<code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code>, <code><a href="../reference/calibration_curve.html">calibration_curve()</a></code>,
+<code><a href="../reference/ensemble_models.html">ensemble_models()</a></code>) may be on different scales, so each is
+judged on its own.</li>
+<li>
+<strong>Maps of one model</strong> (periods in
+<code><a href="../reference/biotic_velocity.html">biotic_velocity()</a></code>, <code><a href="../reference/suitability_velocity.html">suitability_velocity()</a></code> and
+<code><a href="../reference/suitability_trend.html">suitability_trend()</a></code>, projections in
+<code><a href="../reference/range_metrics.html">range_metrics()</a></code>, replicates in
+<code><a href="../reference/coordinate_spread.html">coordinate_spread()</a></code> and
+<code><a href="../reference/replicate_sufficiency.html">replicate_sufficiency()</a></code>, null models in
+<code><a href="../reference/transfer_bias_test.html">transfer_bias_test()</a></code>, new data in
+<code><a href="../reference/recalibrate.html">recalibrate()</a></code>) are on one scale, so they are judged
+together and divided by one number. <code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>
+uses one scale per algorithm, read from the column
+<code>algorithm</code> (or <code>model</code>) of the design.</li>
+</ul>
+<p>The second rule matters for a future in which little is suitable. On
+the 0-1000 scale its largest value may be 90; judged alone, it would
+pass for 0-100 and look ten times too suitable.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">now_future</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">current</span>, <span class="va">future</span><span class="op">)</span>                  <span class="co"># biomod2 maps, 0-1000</span></span>
+<span><span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="va">now_future</span>, thresholds <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>                  <span class="co"># one scale</span></span>
+<span><span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="va">now_future</span>, thresholds <span class="op">=</span> <span class="fl">0.5</span>, rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span>  <span class="co"># stated</span></span></code></pre></div>
+<p>Values up to 1.5 are read as the 0-1 scale, because some models
+predict slightly above 1 (a preENM default, not from the literature).
+Predictions whose scale cannot be recognised (negative values, or values
+above 1000 such as raw Maxent output) are left as they are, with a
+warning: use probability-like output instead. A single map on 0-1000
+that never exceeds 100 cannot be told from one on 0-100, so read the
+message, and state the scale when you know it.</p>
 </div>
 <div class="section level3">
 <h3 id="choosing-which-metrics-to-compare">17.4 Choosing which metrics to compare<a class="anchor" aria-label="anchor" href="#choosing-which-metrics-to-compare"></a>
@@ -259,7 +298,7 @@ cannot be recognised, so check the message.</p>
 metrics, can be compared. Give each criterion a direction:
 <code>"max"</code> (higher is better), <code>"min"</code> (lower is
 better) or <code>"zero"</code> (closer to 0 is better):</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># TSS and the Boyce index instead of AUC and MAE</span></span>
 <span><span class="va">res2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span>, <span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">absence</span>,</span>
 <span>                        criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>TSS <span class="op">=</span> <span class="st">"max"</span>, Boyce <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span>,</span>
@@ -358,7 +397,7 @@ The setting changes no number, only what the printout says.</p>
 <p><code><a href="../reference/pareto_rank.html">pareto_rank()</a></code> works on any table with any number of
 criteria, e.g. metrics computed elsewhere such as AICc or omission
 rates:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pareto_rank.html">pareto_rank</a></span><span class="op">(</span><span class="va">my_table</span>, maximize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AUC"</span>, <span class="st">"TSS"</span><span class="op">)</span>, minimize <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MAE"</span>, <span class="st">"AICc"</span><span class="op">)</span>,</span>
 <span>            zero <span class="op">=</span> <span class="st">"bias"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -388,7 +427,7 @@ every metric, not only the criteria.</p>
 <code><a href="../reference/select_models.html">select_models()</a></code>, <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> or
 <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code> output (or any table with a
 <code>model</code> column):</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">sel</span>, x <span class="op">=</span> <span class="st">"bias"</span>, y <span class="op">=</span> <span class="st">"AUC"</span><span class="op">)</span>                  <span class="co"># any pair</span></span>
 <span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">sel</span>, x <span class="op">=</span> <span class="st">"MAEbal"</span>, y <span class="op">=</span> <span class="st">"AUC"</span>, zoom <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># zoom only</span></span>
 <span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">sel</span>, x <span class="op">=</span> <span class="st">"MAEbal"</span>, y <span class="op">=</span> <span class="st">"AUC"</span>, zoom <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.19</span>, <span class="fl">0.24</span><span class="op">)</span>,</span>
@@ -424,7 +463,7 @@ one answer; the machine-learning literature has since formalised the
 question into a standard toolkit (Silva Filho et al. 2023, <em>Machine
 Learning</em> 112, 3211-3260), which <code><a href="../reference/calibration_curve.html">calibration_curve()</a></code>
 implements:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">presence</span>, <span class="va">absence</span><span class="op">)</span></span>
 <span><span class="va">cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calibration_curve.html">calibration_curve</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span>                 <span class="co"># every model; bins = 10</span></span>
 <span><span class="va">cc</span>                                           <span class="co"># over- or under-confident?</span></span>
@@ -461,7 +500,7 @@ uncertainty is the same for every model.</li>
 <p>The three can be <strong>Pareto criteria</strong> next to AUC and
 MAE, which gives the evaluation all three sides, discrimination,
 calibration and ranking:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tab</span>, criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AUC <span class="op">=</span> <span class="st">"max"</span>,</span>
 <span>                                         calibration_slope <span class="op">=</span> <span class="st">"one"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tab</span>, metrics <span class="op">=</span> <span class="st">"brier"</span><span class="op">)</span>   <span class="co"># only add the column</span></span></code></pre></div>
@@ -504,7 +543,7 @@ is stable with fewer. Fit on records not used to fit the model: fitting
 and applying on the same records is refused. With <code>folds</code>,
 each fold is recalibrated by the mapping of the others, so the
 improvement reported is out-of-fold, not optimistic.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recalibrate.html">recalibrate</a></span><span class="op">(</span><span class="va">holdout</span><span class="op">$</span><span class="va">obs</span>, <span class="va">holdout</span><span class="op">$</span><span class="va">pred</span>, newdata <span class="op">=</span> <span class="va">prediction_raster</span>,</span>
 <span>                  method <span class="op">=</span> <span class="st">"isotonic"</span>, folds <span class="op">=</span> <span class="va">holdout</span><span class="op">$</span><span class="va">fold</span><span class="op">)</span></span>
 <span><span class="va">rc</span>                                   <span class="co"># slope, intercept, reliability before/after</span></span>
@@ -536,7 +575,7 @@ al. 2024, <em>Ecography</em> 2025, e07218). Liu et al. instead model the
 probability that a point is a presence rather than a background point as
 a smooth function of the prediction, from all points at once; the odds
 of that curve are proportional to the P/E ratio.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pres</span> <span class="op">&lt;-</span> <span class="va">tab</span><span class="op">$</span><span class="va">GLM</span><span class="op">[</span><span class="va">tab</span><span class="op">$</span><span class="va">obs</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span></span>
 <span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="va">tab</span><span class="op">$</span><span class="va">GLM</span><span class="op">[</span><span class="va">tab</span><span class="op">$</span><span class="va">obs</span> <span class="op">==</span> <span class="fl">0</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/boyce_index.html">boyce_index</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">bg</span><span class="op">)</span>                         <span class="co"># moving window (default)</span></span>
@@ -590,7 +629,7 @@ modelling software exports (a long table of <code>variable</code>,
 <code>model</code> and <code>run</code>), or raw predictions with the
 predictor values (then the mean prediction in classes of each predictor,
 a marginal response):</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/response_check.html">response_check</a></span><span class="op">(</span><span class="va">curves</span>, occurrences <span class="op">=</span> <span class="va">env_at_presences</span>,</span>
 <span>                     background <span class="op">=</span> <span class="va">env_at_background</span>,</span>
 <span>                     projection <span class="op">=</span> <span class="va">future_env</span><span class="op">)</span>       <span class="co"># data.frame or rasters</span></span>
@@ -679,7 +718,7 @@ importance, its mean rank and rank spread, how often it ranks first, and
 Kendall’s W, the agreement of the rankings over runs. With
 <code>group</code> it says whether the most important variable differs
 between regions or scenarios.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importance_stability.html">importance_stability</a></span><span class="op">(</span><span class="va">importance</span>, algorithm <span class="op">=</span> <span class="st">"algorithm"</span>, run <span class="op">=</span> <span class="st">"fold"</span>,</span>
 <span>                           group <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span>
 <span><span class="va">st</span></span>
@@ -702,7 +741,7 @@ groups (regions, periods, cross-validation folds),
 18.3 a long table per group (or fitted values, from which curves are
 derived by a smoother, and the output says so), with the predictor
 values of each group:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/response_stability.html">response_stability</a></span><span class="op">(</span><span class="va">curves</span>, data <span class="op">=</span> <span class="va">group_data</span>,</span>
 <span>                         transfer <span class="op">=</span> <span class="va">reciprocal_predictions</span><span class="op">)</span></span>
 <span><span class="va">rs</span>                               <span class="co"># which predictor is unstable, and where</span></span>

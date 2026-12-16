@@ -98,9 +98,12 @@ transfer_bias_test(
 
 - rescale:
 
-  Bring every set of predictions (observed and null) to the 0-1 scale:
-  predictions on 0-100 or 0-1000 are divided by 100 or 1000, with a
-  message; see
+  Bring the predictions to the 0-1 scale (`TRUE`, `FALSE` or the scale
+  as one number, e.g. 1000). The observed and null models come from the
+  same algorithm and get one scale, judged from all of them; with `fit`,
+  from the model of the real records, with a warning if a null model
+  goes beyond it. A numeric `threshold` is divided by the same number.
+  See *Prediction scales* in
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 ## Value

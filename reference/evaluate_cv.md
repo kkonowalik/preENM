@@ -106,9 +106,11 @@ evaluate_cv(
 
 - rescale:
 
-  Bring the predictions of each model to the 0-1 scale (models on 0-100
-  or 0-1000 are divided by 100 or 1000, with a message); see
+  Bring the predictions of each model to the 0-1 scale (`TRUE`, `FALSE`
+  or the scale as a number, e.g. 1000); see *Prediction scales* in
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
+  Values of `threshold` above 1.5 are taken to be on the scale of the
+  model and divided by the same number.
 
 - data_type:
 

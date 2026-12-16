@@ -129,8 +129,8 @@ evaluate_models(
 
 - rescale:
 
-  Bring the predictions of every model to the 0-1 scale (models on 0-100
-  or 0-1000 are divided by 100 or 1000, with a message); see
+  Bring the predictions of every model to the 0-1 scale (`TRUE`, `FALSE`
+  or the scale as a number, e.g. 1000); see *Prediction scales* in
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
   Algorithms differ in their output scale, and MAE, bias, calibration
   and ensembles are only comparable on one scale.

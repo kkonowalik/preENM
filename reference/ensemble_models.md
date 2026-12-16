@@ -100,10 +100,12 @@ ensemble_models(
 
 - rescale:
 
-  Bring every model to the 0-1 scale before combining: algorithms write
-  0-1, 0-100 or 0-1000, recognised from the largest value of each layer;
-  layers on 0-100 or 0-1000 are divided by 100 or 1000, with a message.
-  `FALSE` keeps them and warns.
+  Bring every model to the 0-1 scale before combining. `TRUE` recognises
+  the scale of each model from its largest value; `FALSE` keeps the
+  values and warns; a number, or one per model, states the scale, e.g.
+  `rescale = 1000` for biomod2. State it for maps of a projection in
+  which some models predict little; see *Prediction scales* in
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - pc_warn:
 

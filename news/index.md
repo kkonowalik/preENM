@@ -1,6 +1,68 @@
 # Changelog
 
-## preENM 2.90.1
+## preENM 2.91.0
+
+- **One prediction scale per model.** Maps on 0-100 or 0-1000 (e.g. from
+  biomod2) are brought to 0-1 by their largest value. That value was
+  judged for every layer on its own, so a future with little suitable
+  area, whose values stayed below 100 on the 0-1000 scale, was divided
+  by 100 instead of 1000 and came out ten times too suitable. All maps
+  of one model are now judged together and divided by one number.
+  **Results computed from maps on 0-100 or 0-1000 with earlier versions
+  may change** in
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+  [`biotic_velocity()`](https://kkonowalik.github.io/preENM/reference/biotic_velocity.md),
+  [`suitability_velocity()`](https://kkonowalik.github.io/preENM/reference/suitability_velocity.md),
+  [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md),
+  [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md),
+  [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md)
+  and
+  [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md):
+  run them again if the largest value of one map was below a tenth of
+  another’s. Results from maps on 0-1 do not change, unless a map had
+  values above 1 (see below).
+
+- [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)
+  uses one scale per algorithm, read from the column `algorithm` (or
+  `model`) of `design`, and one for all layers when there is none.
+
+- [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md)
+  puts the null models on the scale of the observed model; each had been
+  judged alone, which could inflate the share of the change due to the
+  sampling design.
+
+- [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
+  reads `newdata` on the scale of the withheld predictions, and
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  now divides new data by the scale the mapping was fitted on (it had
+  used them undivided).
+  [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
+  is documented and takes `rescale`.
+
+- `rescale` also accepts the scale itself, in every function that has
+  it: `rescale = 1000` for biomod2, or one number per model or layer.
+
+- Predictions slightly above 1 are kept: a model with a maximum of 1.02
+  had been taken for 0-100 and divided by 100. Up to 1.5 is now read as
+  the 0-1 scale (preENM default, not from the literature), with a
+  message.
+
+- The scale is judged from the range stored with a raster as well as
+  from the cells or points read. Doubtful cases give a warning: maps of
+  one model that would be judged differently on their own, and models on
+  0-100 beside models on 0-1000.
+
+- [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
+  divides fixed thresholds on 0-100 or 0-1000 like the predictions (they
+  had been compared with rescaled predictions as they were),
+  [`ensemble_scenarios()`](https://kkonowalik.github.io/preENM/reference/ensemble_scenarios.md)
+  scores the points on the scale of the maps, and
+  [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md)
+  no longer mixes a rescaled table with raw maps.
+
+- The manual (section 17.3) and the help of
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  describe the rules. \# preENM 2.90.1
 
 - [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md):
   the rules now carry their usual abbreviations, as in Liu et

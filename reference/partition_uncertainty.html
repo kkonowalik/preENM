@@ -19,7 +19,7 @@ dominates where."><meta property="og:image" content="https://kkonowalik.github.i
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -133,9 +133,12 @@ not 0), as in <code><a href="transfer_bias_test.html">transfer_bias_test()</a></
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
-<dd><p>Bring every projection to the 0-1 scale (layers on 0-100
-or 0-1000 are divided by 100 or 1000, with a message); see
-<code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
+<dd><p>Bring the projections to the 0-1 scale (<code>TRUE</code>, <code>FALSE</code>,
+or the scale as a number, e.g. 1000, or one number per layer). All
+projections of one algorithm get one scale: the algorithm is read from
+a column of <code>design</code> named <code>algorithm</code>, <code>algo</code>, <code>alg</code>, <code>model</code>,
+<code>method</code>, <code>sdm</code> or <code>enm</code>; without one, all layers share one scale.
+See <em>Prediction scales</em> in <code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
 
 
 <dt id="arg-pattern-recursive">pattern, recursive<a class="anchor" aria-label="anchor" href="#arg-pattern-recursive"></a></dt>

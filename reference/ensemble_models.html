@@ -15,7 +15,7 @@ an average of different answers, not a confident prediction."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.90.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -167,10 +167,12 @@ memory use stays bounded.</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
-<dd><p>Bring every model to the 0-1 scale before combining:
-algorithms write 0-1, 0-100 or 0-1000, recognised from the largest
-value of each layer; layers on 0-100 or 0-1000 are divided by 100 or
-1000, with a message. <code>FALSE</code> keeps them and warns.</p></dd>
+<dd><p>Bring every model to the 0-1 scale before combining.
+<code>TRUE</code> recognises the scale of each model from its largest value;
+<code>FALSE</code> keeps the values and warns; a number, or one per model, states
+the scale, e.g. <code>rescale = 1000</code> for biomod2. State it for maps of a
+projection in which some models predict little; see <em>Prediction scales</em> in
+<code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
 
 
 <dt id="arg-pc-warn">pc_warn<a class="anchor" aria-label="anchor" href="#arg-pc-warn"></a></dt>

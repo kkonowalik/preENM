@@ -267,3 +267,21 @@ test_that("observer weights ignore presences without coordinates", {
   q$lon[1:25] <- NA
   expect_equal(dens(q), dens(p))
 })
+
+test_that("a missing species column is reported", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  d <- rbind(cbind(sim$presence, Species = "a"),
+             cbind(sim$presence, Species = "b"))
+  q <- function(...) suppressMessages(thin_by_cell(...))
+  expect_warning(x <- q(d, sim$env), "use by = \"Species\"")
+  one <- suppressMessages(thin_by_cell(sim$presence, sim$env))
+  expect_equal(nrow(x), nrow(one))
+  expect_equal(nrow(q(d, sim$env, by = "Species")), 2 * nrow(one))
+  expect_error(q(d, sim$env, by = "taxon"), "`taxon` \\(`by`\\) not found")
+  expect_no_warning(q(d, sim$env, by = NULL))
+  expect_message(thin_by_cell(sim$presence, sim$env), "as one species")
+  # sf input gives the same records
+  s <- sf::st_as_sf(d, coords = c("lon", "lat"), crs = 4326)
+  expect_equal(q(s, sim$env, by = "Species")$cell,
+               q(d, sim$env, by = "Species")$cell)
+})

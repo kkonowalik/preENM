@@ -12,7 +12,7 @@ print.m_area <- function(x, ...) {
       " cluster(s) at L\n", sep = "")
   cat("Records: ", s$n_input, " read, ", s$n_dropped,
       " outside the extent or excluded, ", nrow(x$points),
-      " after thinning to ", s$thin_km, " km\n", sep = "")
+      " ", thin_label(s$thin_km), "\n", sep = "")
   cat("Closing ", round(s$closing_km), " km",
       if (identical(s$closing_mode, "strict")) " (each cluster on its own)",
       "; holes filled: ", s$fill_holes,

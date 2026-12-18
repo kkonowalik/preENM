@@ -629,3 +629,19 @@ test_that("the survey area cuts M to ground shown to be surveyed", {
   expect_s3_class(m2$survey$object, "survey_area")
   expect_lte(geom_area(m2$m), geom_area(m0$m) + 1)
 })
+
+test_that("thin_km = 0 means no thinning", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60)
+  p <- rbind(sim$presence, sim$presence[1:5, ])        # 5 exact duplicates
+  m <- function(km) delimit_m(p, method = "buffer", buffer_km = 50,
+                              link_km = 200, thin_km = km)
+  a <- m(0)
+  b <- m(0.001)
+  expect_equal(nrow(a$points), 60)
+  area <- function(x) x$report$area_km2[x$report$part == "M"]
+  expect_equal(area(a), area(b), tolerance = 1e-3)
+  expect_output(print(a), "60 without thinning")
+  for (bad in list(-1, NA_real_, c(1, 2), "a")) {
+    expect_error(m(bad), "`thin_km` must be one number of 0")
+  }
+})

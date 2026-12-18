@@ -37,7 +37,7 @@
 #' if unrecorded parts of the range were recorded.
 #'
 #' @inheritParams delimit_m
-#' @param thin_km Thinning grains (km) compared.
+#' @param thin_km Thinning grains (km) compared; 0 = no thinning.
 #' @param link_search List of search ranges (km) compared.
 #' @param base Reference setting: `list(thin_km = , link_search = )`; by
 #'   default the middle grain and the middle search range.

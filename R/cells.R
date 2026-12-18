@@ -22,7 +22,9 @@
 #'   allowed) or file paths. They define the grid; all layers must share
 #'   extent, resolution and CRS.
 #' @param by Column with species names: one record per cell *and species*.
-#'   Ignored if absent.
+#'   Without a column `species` all records are treated as one species, with
+#'   a message (a warning when another column looks like species names). A
+#'   column named here must exist; `NULL` = one species.
 #' @param priority Optional character vector of values of `priority_col`,
 #'   from most to least preferred, e.g. `c("sNMF", "GBIF")`.
 #' @param priority_col Column holding the source (default `"source"`, as
@@ -54,7 +56,7 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
                          points_crs = "EPSG:4326") {
   r <- as_grid(raster)
   if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
-  if (is.data.frame(x)) {
+  if (is.data.frame(x) && !inherits(x, "sf")) {
     df <- as.data.frame(x, stringsAsFactors = FALSE)
     xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
     lon_in <- as_number(df[[xy_cols[1]]])
@@ -65,6 +67,16 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
     p <- as_points(x, coords, points_crs)
     df <- as.data.frame(p)
     has_xy <- rep(TRUE, nrow(df))
+  }
+  if (!is.null(by) && !all(by %in% names(df))) {
+    if (!missing(by)) {
+      stop("Column `", paste(setdiff(by, names(df)), collapse = "`, `"),
+           "` (`by`) not found.", call. = FALSE)
+    }
+    if (!warn_no_species(names(df), "by")) {
+      message("No column `species`: all records are treated as one species.")
+    }
+    by <- NULL
   }
   # every vector below has one element per row of df
   n <- nrow(df)
@@ -101,7 +113,7 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
     ord <- order(pr_rank, ord)
   }
   d <- d[ord, , drop = FALSE]
-  grp <- if (!is.null(by) && by %in% names(d)) d[[by]] else ""
+  grp <- if (is.null(by)) "" else do.call(paste, c(d[by], sep = "\r"))
   keep <- !duplicated(paste(grp, d$cell))
   message("Records in a cell already taken (dropped): ", sum(!keep))
   d <- d[keep, , drop = FALSE]
@@ -127,6 +139,20 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
   rownames(d) <- NULL
   message("Thinned records: ", nrow(d))
   d
+}
+
+# Warn when the table has no column `species` but one that looks like it, e.g.
+# `Species` or `scientificName` (internal); TRUE if warned
+warn_no_species <- function(nms, arg) {
+  like <- nms[tolower(gsub("[^A-Za-z]", "", nms)) %in%
+                c("species", "speciesname", "scientificname",
+                  "acceptedscientificname", "taxon", "taxonname")]
+  if ("species" %in% nms || !length(like)) return(FALSE)
+  warning("No column `species`: all records are treated as one species. If `",
+          like[1], "` holds the species, use ", arg, " = \"", like[1], "\"",
+          if (grepl("(", arg, fixed = TRUE)) ")", ".",
+          call. = FALSE)
+  TRUE
 }
 
 #' Background (pseudo-absence) points: uniform, environmental, effort-based

@@ -37,7 +37,10 @@
 #' 3. **Clusters.** Within a surname and first initial, the strings whose
 #'    initials and names agree form one cluster. A string that fits several
 #'    clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
-#'    occur) is not merged with any of them: it keeps its candidates.
+#'    occur) is not merged with any of them: it keeps its candidates, and
+#'    counts as `low`. Two different first names are never joined, not even
+#'    through a string that fits both ("James Smith", "J.A. Smith" and
+#'    "John Smith" are two people and one ambiguous string).
 #' 4. **Qualification**, the four identity levels of Arino et al. (2025,
 #'    their Table S3), as far as the strings allow: `very low` (a single
 #'    surname or first name, or initials alone: unresolvable, never
@@ -273,42 +276,34 @@ cluster_agents <- function(p) {
     nm <- is.na(p$first[i]) || is.na(p$first[j]) || p$first[i] == p$first[j]
     pre && nm
   }
-  more_specific <- function(i, j) {
-    # j is strictly more specific than i
-    (nchar(p$initials[j]) > nchar(p$initials[i]) && is.na(p$first[i])) ||
-      (!is.na(p$first[j]) && is.na(p$first[i]) &&
-         nchar(p$initials[j]) >= nchar(p$initials[i]))
-  }
   for (k in unique(p$key[!is.na(p$key)])) {
     idx <- which(p$key == k)
+    # one representative per distinct combination of initials and first name
     sig <- paste(p$initials[idx], p$first[idx])
-    # anchors: strings no other compatible string makes more specific
-    anchor <- vapply(idx, function(i) {
-      !any(vapply(idx, function(j) j != i && compatible(i, j) &&
-                    more_specific(i, j), logical(1)))
-    }, logical(1))
-    a_idx <- idx[anchor]
-    # anchors with the same signature, or compatible, form one cluster
-    grp <- seq_along(a_idx)
-    for (u in seq_along(a_idx)) for (v in seq_along(a_idx)) {
-      if (u < v && compatible(a_idx[u], a_idx[v])) {
-        grp[grp == grp[v]] <- grp[u]
-      }
-    }
-    cl_name <- vapply(seq_along(a_idx), function(u) {
-      g <- a_idx[grp == grp[u]]
-      nm <- p$first[g][!is.na(p$first[g])]
-      paste(p$surname[g[1]], if (length(nm)) nm[1] else
-        p$initials[g][which.max(nchar(p$initials[g]))])
+    u <- idx[!duplicated(sig)]
+    ok <- vapply(u, function(i) vapply(u, function(j) compatible(i, j),
+                                       logical(1)), logical(length(u)))
+    # a person = a largest set of names that all agree with each other, so
+    # two different first names are never joined through "J.A. Smith"
+    sets <- agreeing_sets(matrix(ok, length(u)))
+    n_in <- tabulate(unlist(sets), length(u))
+    cl_name <- vapply(sets, function(g) {
+      own <- if (any(n_in[g] == 1)) g[n_in[g] == 1] else g
+      nm <- p$first[u[own]][!is.na(p$first[u[own]])]
+      ini <- p$initials[u[own]]
+      paste(p$surname[u[1]], if (length(nm)) nm[1] else
+        ini[which.max(nchar(ini))])
     }, character(1))
-    for (u in seq_along(a_idx)) {
-      i <- a_idx[u]
-      p$cluster[i] <- cl_name[u]
-      p$level[i] <- name_level(p$first[i], p$surname[i])
-    }
-    for (i in setdiff(idx, a_idx)) {
-      fits <- unique(cl_name[vapply(a_idx, function(j) compatible(i, j),
-                                    logical(1))])
+    # "John A. Smith" and "John B. Smith": add the initials
+    twice <- cl_name %in% cl_name[duplicated(cl_name)]
+    cl_name[twice] <- paste0(cl_name[twice], " (", vapply(
+      sets[twice], function(g) {
+        ini <- p$initials[u[g]]
+        ini[which.max(nchar(ini))]
+      }, character(1)), ")")
+    for (i in idx) {
+      s <- match(sig[idx == i], sig[!duplicated(sig)])
+      fits <- cl_name[vapply(sets, function(g) s %in% g, logical(1))]
       if (length(fits) == 1) {
         p$cluster[i] <- fits
         p$level[i] <- name_level(p$first[i], p$surname[i])
@@ -318,9 +313,7 @@ cluster_agents <- function(p) {
         p$candidates[i] <- paste(sort(fits), collapse = " | ")
       }
     }
-    # a full name sharing its cluster with another full name is ambiguous
-  }
-  # a surname alone: candidates are the clusters of that surname
+  }  # a surname alone: candidates are the clusters of that surname
   so <- which(p$kind == "surname only")
   for (i in so) {
     cand <- unique(p$cluster[!is.na(p$cluster) & p$surname == p$surname[i]])
@@ -331,6 +324,30 @@ cluster_agents <- function(p) {
   }
   p[c("string", "surname", "initials", "first", "key", "cluster", "level",
       "ambiguous", "candidates", "kind")]
+}
+
+# The largest sets of items that all agree with each other (internal): the
+# maximal cliques of a logical matrix (Bron & Kerbosch 1973), each a vector
+# of positions, in the order of their first item
+agreeing_sets <- function(ok) {
+  diag(ok) <- FALSE
+  out <- list()
+  grow <- function(r, p, x) {
+    if (!length(p) && !length(x)) {
+      out[[length(out) + 1]] <<- sort(r)
+      return(invisible())
+    }
+    # only items that do not agree with the best connected one need a branch
+    px <- c(p, x)
+    pivot <- px[which.max(vapply(px, function(i) sum(ok[i, p]), numeric(1)))]
+    for (i in p[!ok[pivot, p]]) {
+      grow(c(r, i), p[ok[i, p]], x[ok[i, x]])
+      p <- setdiff(p, i)
+      x <- c(x, i)
+    }
+  }
+  grow(integer(0), seq_len(nrow(ok)), integer(0))
+  out[order(vapply(out, min, numeric(1)))]
 }
 
 # Level of a name with a surname, after Arino et al. (2025, Table S3)

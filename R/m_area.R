@@ -250,7 +250,8 @@
 #' @param land Optional land polygons to trim the sea from M. Not needed for
 #'   clipping rasters, whose sea cells are usually `NA` anyway.
 #' @param thin_km Thinning cell size (km) before linking; one record per cell
-#'   (and per `group`).
+#'   (and per `group`). `0` = no thinning (records at identical coordinates
+#'   still count once).
 #' @param group Optional column (e.g. modern / fossil) thinned separately and
 #'   reported separately.
 #' @param priority,priority_col Sources preferred when thinning (see
@@ -580,6 +581,11 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
 
 m_prepare <- function(points, extent, exclude, thin_km, group, priority,
                       priority_col, crs, coords, points_crs) {
+  if (!is.numeric(thin_km) || length(thin_km) != 1 || !is.finite(thin_km) ||
+      thin_km < 0) {
+    stop("`thin_km` must be one number of 0 (no thinning) or more.",
+         call. = FALSE)
+  }
   if (is.character(points) && length(points) == 1) {
     points <- read_any_csv(points)
   }
@@ -633,7 +639,8 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
   xy <- sf::st_coordinates(pts)
   df$x <- xy[, 1]
   df$y <- xy[, 2]
-  # thinning: one record per thin_km cell (and group), preferred sources first
+  # thinning: one record per thin_km cell (and group), preferred sources
+  # first; with thin_km = 0 only identical coordinates are reduced to one
   ord <- seq_len(nrow(df))
   if (!is.null(priority)) {
     if (!priority_col %in% names(df)) {
@@ -645,7 +652,8 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
     ord <- order(pr, ord)
   }
   res <- thin_km * 1000
-  cell <- paste(df$.group, floor(df$x / res), floor(df$y / res))[ord]
+  cell <- if (thin_km == 0) paste(df$.group, df$x, df$y)[ord] else
+    paste(df$.group, floor(df$x / res), floor(df$y / res))[ord]
   th <- df[ord, , drop = FALSE][!duplicated(cell), , drop = FALSE]
   # identical coordinates in different groups: keep one for the geometry
   th <- th[!duplicated(paste(th$x, th$y)), , drop = FALSE]
@@ -657,6 +665,12 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
   list(all = df, thin = th, crs = crs, n_input = n_input,
        n_dropped = dropped, exclude = ex, extent = ext_geom,
        extent_ll = extent, thin_km = thin_km, group = group)
+}
+
+# "after thinning to 10 km", or that there was none (internal)
+thin_label <- function(thin_km) {
+  if (isTRUE(thin_km == 0)) "without thinning" else
+    paste0("after thinning to ", thin_km, " km")
 }
 
 # Lambert azimuthal equal-area centred on the data (polar if circumpolar)

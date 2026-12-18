@@ -313,3 +313,30 @@ test_that("score card: sizes, all sets and saving", {
                                               "variables_sets.png",
                                               "variables_tree.pdf")))))
 })
+
+test_that("regions are assigned in the CRS of each data set", {
+  sim <- simulate_enm_data(seed = 1)
+  e <- as.vector(terra::ext(sim$env))
+  mid <- mean(e[1:2])
+  bx <- function(a, z) sf::st_as_sfc(sf::st_bbox(
+    c(xmin = a, xmax = z, ymin = e[[3]], ymax = e[[4]]), crs = 4326))[[1]]
+  rg <- sf::st_sf(name = c("W", "E"), geometry = sf::st_sfc(
+    bx(e[[1]], mid), bx(mid, e[[2]]), crs = 4326))
+  both <- list(a = sim$env, b = terra::project(sim$env, "EPSG:3035"))
+  s <- sample_environment(both, n = 400, regions = rg, seed = 1,
+                          verbose = FALSE)
+  for (k in names(both)) {
+    d <- s$sets[[k]]
+    lon <- terra::crds(terra::project(
+      terra::vect(as.matrix(d[c(".x", ".y")]), crs = terra::crs(both[[k]])),
+      "EPSG:4326"))[, 1]
+    inside <- !is.na(d$.region)
+    expect_gt(mean(inside), 0.95)
+    expect_equal(d$.region[inside], ifelse(lon < mid, "W", "E")[inside])
+  }
+  # tiles given by breaks are in the CRS of the reference data set
+  tl <- sample_environment(both, n = 400, seed = 1, verbose = FALSE,
+                           regions = list(x = c(e[[1]], mid, e[[2]]),
+                                          y = e[3:4]))
+  expect_lt(mean(is.na(tl$sets$b$.region)), 0.05)
+})

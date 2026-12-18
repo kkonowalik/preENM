@@ -108,3 +108,15 @@ test_that("plot and write work", {
   expect_true(all(file.exists(out)))
   expect_equal(nrow(utils::read.csv(out[1])), 2)
 })
+
+test_that("grain_sensitivity warns about a species column of another name", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60)
+  env <- c(sim$env, sim$env[[1]] * sim$env[[2]])
+  names(env) <- c("t", "p", "txp")
+  d <- cbind(sim$presence, Species = rep(c("a", "b"), 30))
+  g <- function(...) suppressMessages(grain_sensitivity(
+    d, env, factors = 1:2, sizes = 2, n_sample = 500, env_thin = FALSE,
+    uncertainty = NA, seed = 1, verbose = FALSE, ...))
+  expect_warning(g(), "thin_args = list(by = \"Species\")", fixed = TRUE)
+  expect_no_warning(g(thin_args = list(by = "Species")))
+})

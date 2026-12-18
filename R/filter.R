@@ -458,7 +458,7 @@ filter_occurrences <- function(x, settings = filter_settings(),
   ras_pct <- function(r, what) {
     v <- rep(NA_real_, n)
     v[valid] <- extract_at(r, lon[valid], lat[valid])
-    as_percent(v, what, say)
+    as_percent(v, what, say, r, st$layer_units)
   }
   if (!is.null(layers$built)) out$built_pct <- ras_pct(layers$built, "built")
   if (!is.null(layers$cropland)) {
@@ -776,15 +776,38 @@ country_names <- function() {
   unique(nm[!is.na(nm) & nzchar(nm)])
 }
 
-# Convert 0-1 fractions to percent (internal)
-as_percent <- function(v, label, say = message) {
-  mx <- suppressWarnings(max(v, na.rm = TRUE))
-  if (!is.finite(mx)) {
+# Convert 0-1 fractions to percent (internal): `v` are the values of the
+# layer `r` at the records
+as_percent <- function(v, label, say = message, r = NULL, units = "auto") {
+  if (!any(is.finite(v))) {
     warning(label, ": every extracted value is NA; that test cannot work.",
             call. = FALSE)
-  } else if (mx <= 1) {
-    say("  ", label, ": values look like 0-1 fractions, converted to percent")
-    v <- v * 100
+    return(v)
   }
-  v
+  f <- percent_factor(v, r, units)
+  if (f == 100) {
+    say("  ", label, if (identical(units, "fraction")) ": fractions" else
+      ": values look like 0-1 fractions",
+      ", converted to percent")
+  }
+  v * f
+}
+
+# What a fraction or percentage layer is multiplied by to give percent
+# (internal): 100 for fractions, 1 for percentages. Records of plants on
+# natural ground can all have 1% built-up land or less, so the values at the
+# records do not tell the unit: the largest value of the whole layer does.
+# It is read from the file, or from a sample of cells, and computed over all
+# cells only when neither settles it.
+percent_factor <- function(v, r = NULL, units = "auto") {
+  if (identical(units, "fraction")) return(100)
+  if (identical(units, "percent")) return(1)
+  above <- function(x) any(is.finite(x)) && max(x[is.finite(x)]) > 1 + 1e-6
+  if (above(v)) return(1)
+  if (is.null(r)) return(100)
+  if (terra::hasMinMax(r)[1]) {
+    return(if (above(layer_ranges(r)[1, "max"])) 1 else 100)
+  }
+  s <- terra::spatSample(r, 1e5, method = "regular", as.df = FALSE)
+  if (above(s) || above(layer_ranges(r, compute = TRUE)[1, "max"])) 1 else 100
 }

@@ -403,3 +403,41 @@ test_that("a decimal comma in the coordinates is read as a point", {
   expect_identical(b$data$reason, a$data$reason)
   expect_identical(b$data$lon_decimals, a$data$lon_decimals)
 })
+
+test_that("the unit of a layer does not depend on the records", {
+  r <- terra::rast(nrows = 10, ncols = 10, xmin = 10, xmax = 11, ymin = 47,
+                   ymax = 48, crs = "EPSG:4326")
+  pct <- terra::setValues(r, c(rep(0.6, 50), rep(40, 50)))
+  frac <- pct / 100
+  v <- c(0.6, 0.6)                       # both records at 0.6 percent
+  quiet <- function(...) NULL
+  expect_equal(as_percent(v, "built", quiet, pct), v)
+  expect_equal(as_percent(v / 100, "built", quiet, frac), v)
+  # a layer with at most 1% everywhere needs the unit stated
+  low <- terra::setValues(r, 0.6)
+  expect_equal(as_percent(v, "built", quiet, low), v * 100)
+  expect_equal(as_percent(v, "built", quiet, low, "percent"), v)
+  expect_equal(filter_settings(layer_units = "percent")$layer_units,
+               "percent")
+  expect_error(filter_settings(layer_units = "permille"))
+  # range not stored in the file: found in the cells
+  f <- tempfile(fileext = ".tif")
+  terra::writeRaster(pct, f)
+  unlink(paste0(f, ".aux.xml"))
+  expect_equal(percent_factor(v, terra::rast(f)), 1)
+})
+
+test_that("records near little built-up land or water keep their values", {
+  r <- terra::rast(nrows = 10, ncols = 10, xmin = 10, xmax = 11, ymin = 47,
+                   ymax = 48, crs = "EPSG:4326")
+  low <- terra::setValues(r, c(rep(0.9, 50), rep(95, 50)))
+  d <- data.frame(decimalLongitude = c("10.12345", "10.54321"),
+                  decimalLatitude = c("47.81234", "47.91234"),
+                  species = "Aus bus", year = 2001)
+  res <- suppressWarnings(filter_occurrences(
+    d, filter_settings(cc_tests = "zeros"), verbose = FALSE,
+    layers = filter_layers(built = low, water = low)))
+  expect_equal(res$data$built_pct, c(0.9, 0.9))
+  expect_false(any(res$data$reason %in% c("built_up", "at_sea", "on_water")))
+  expect_equal(res$data$water_near_max[2], 0.9)
+})

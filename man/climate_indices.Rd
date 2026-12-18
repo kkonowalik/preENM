@@ -248,12 +248,11 @@ tmax <- terra::rast(lapply(1:12, function(m) 45 - lat + 10 * season[m]))
 tmin <- tmax - 12
 prec <- terra::rast(lapply(1:12, function(m) 40 + (40 - lat) * 8 *
                                pmax(season[m], 0)))
-ci <- climate_indices(tmax, tmin, prec)
+# some indices by name and by group; all of them without `indices`
+ci <- climate_indices(tmax, tmin, prec, gdd_base = 10,
+                      indices = c("vpd", "cmd", "gdd", "cold"))
 ci
 terra::plot(ci)
-# only some: by group and by name, with another base temperature
-names(climate_indices(tmax, tmin, prec, indices = c("cold", "gdd"),
-                      gdd_base = 10))
 }
 \references{
 Allen, R.G., Pereira, L.S., Raes, D., Smith, M. (1998) Crop

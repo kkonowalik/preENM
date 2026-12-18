@@ -49,7 +49,10 @@ GBIF backbone), and turns them into a reliability weight for
 (by exact name, or with \code{WorldFlora::WFO.match()} when the WorldFlora
 package is installed and \code{fuzzy = TRUE}; a matched synonym is followed
 to its accepted name). \code{n_synonyms} is the number of names whose
-\code{acceptedNameUsageID} is that taxon and whose status is synonym;
+\code{acceptedNameUsageID} is that taxon and whose status is any kind of
+synonym (e.g. GBIF's homotypic, heterotypic and pro parte synonyms and
+the ambiguous synonyms of the Catalogue of Life; misapplied names are
+followed to the taxon meant, but not counted);
 \code{n_infraspecific} the number of accepted subspecies, varieties and forms
 whose \code{parentNameUsageID} is that taxon.
 

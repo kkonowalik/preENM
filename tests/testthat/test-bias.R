@@ -54,6 +54,7 @@ test_that("environmental thinning keeps more environment than random removal", {
 })
 
 test_that("backgrounds, combinations, effects, print and plot", {
+  skip_on_cran()
   f <- bias_fixture()
   ef <- terra::init(f$env[[1]], "x")
   ef <- ef - terra::global(ef, "min")[[1]]
@@ -135,6 +136,7 @@ test_that("matched random controls: same n, equal when nothing is removed", {
 })
 
 test_that("a design that removes records at random equals its control", {
+  skip_on_cran()
   f <- bias_fixture()
   n <- nrow(f$pts)
   set.seed(11)

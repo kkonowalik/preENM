@@ -1,4 +1,5 @@
 test_that("extrapolation_risk matches the definitions", {
+  skip_on_cran()
   set.seed(1)
   ref <- cbind(a = runif(300), b = runif(300))
   r <- terra::rast(nrows = 6, ncols = 6, xmin = 0, xmax = 6, ymin = 0,

@@ -222,8 +222,8 @@
 #' sim <- simulate_enm_data(seed = 1)
 #' tab <- extract_predictions(sim$models[["GLM"]], sim$presence,
 #'                            sim$absence)
-#' th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-#' rm <- range_metrics(sim$models[["GLM"]], th, threat_km = 50)
+#' th <- thresholds(tab, rules = c("maxSSS", "p10"))
+#' rm <- range_metrics(sim$models[["GLM"]], th, aoo_km = 5, threat_km = 50)
 #' rm
 range_metrics <- function(x, thresholds = NULL, model = NULL,
                           occurrences = NULL, occupied = FALSE,
@@ -714,8 +714,8 @@ share_signed <- function(v) {
 #' sim <- simulate_enm_data(seed = 1)
 #' tab <- extract_predictions(sim$models[["GLM"]], sim$presence,
 #'                            sim$absence)
-#' th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-#' plot_range_metrics(range_metrics(sim$models[["GLM"]], th))
+#' th <- thresholds(tab, rules = c("maxSSS", "p10"))
+#' plot_range_metrics(range_metrics(sim$models[["GLM"]], th, aoo_km = 5))
 plot_range_metrics <- function(x, metric = "AOO_km2", base_size = 11,
                                file = NULL, width = 2100, height = 1350) {
   if (!is.null(file)) {

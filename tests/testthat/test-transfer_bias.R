@@ -74,6 +74,7 @@ test_that("null occurrences are drawn uniformly, by effort and as a pattern", {
 })
 
 test_that("a change that every model predicts is called design-driven", {
+  skip_on_cran()
   f <- bias_fixture()
   sets <- null_occurrences(f$present, f$sim$presence, n_sets = 29)
   # records spread over the whole area: the envelope of the real records is
@@ -106,6 +107,7 @@ test_that("a change that every model predicts is called design-driven", {
 })
 
 test_that("records with a narrow niche differ from random points", {
+  skip_on_cran()
   f <- bias_fixture()
   sets <- null_occurrences(f$present, f$sim$presence, n_sets = 29)
   tb <- transfer_bias_test(fit = f$fit, points = f$sim$presence,
@@ -134,6 +136,7 @@ test_that("records with a narrow niche differ from random points", {
 })
 
 test_that("predictions made elsewhere give the same result as `fit`", {
+  skip_on_cran()
   f <- bias_fixture()
   sets <- null_occurrences(f$present, f$sim$presence, n_sets = 6)
   pts <- f$sim$presence
@@ -204,6 +207,7 @@ test_that("environment_shift reports disappearing and novel conditions", {
 
 
 test_that("effect size, design share and probability of exceeding", {
+  skip_on_cran()
   r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 20, ymin = 0,
                    ymax = 20, crs = "EPSG:3035")
   base <- terra::init(r, 0.5)
@@ -256,6 +260,7 @@ test_that("effect size, design share and probability of exceeding", {
 })
 
 test_that("transfer_bias_test() rescales predictions on 0-100", {
+  skip_on_cran()
   f <- bias_fixture()
   sets <- null_occurrences(f$present, f$sim$presence, n_sets = 9)
   ref <- transfer_bias_test(fit = f$fit, points = f$sim$presence,

@@ -141,7 +141,10 @@ Every download function of preENM also adds a row per file to
 `preENM_sources.csv` in its folder (source, version, address, extent read,
 date and preENM version), so that the data can be cited exactly.
 
-**2. Compute the indices.**
+**2. Compute the indices.** `monthly_files()` finds the 12 files of a
+variable, named as by CHELSA or WorldClim
+(`monthly_files("worldclim", "tmax")` finds `wc2.1_30s_tmax_01.tif` to
+`_12.tif`).
 
 ```r
 f <- function(v, ...) monthly_files("chelsa_monthly", v, must_contain = c(...))

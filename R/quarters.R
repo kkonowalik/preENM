@@ -162,7 +162,7 @@
 #' prec <- terra::rast(lapply(1:12, function(m) {
 #'   20 + 90 * (1 - x) * spring[m] + 90 * x * summer[m]
 #' }))
-#' bq <- bioclim_quarters(tmean, prec)
+#' bq <- bioclim_quarters(tmean, prec, indices = "bio8")
 #' bq
 #' plot_bioclim_quarters(bq, "bio8")
 bioclim_quarters <- function(tmean, prec, indices = NULL, pet = NULL,

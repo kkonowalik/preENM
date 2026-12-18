@@ -87,7 +87,12 @@ random locations from \code{pool}, drawn in proportion to \code{weight}. With
 recording effort as \code{weight}, the null keeps the sampling bias of the
 records, so a significant result means the model predicts more than where
 people record; without \code{weight} the random locations are uniform over the
-pool, a weaker null for biased records. Significance does not show that
+pool, a weaker null for biased records. \strong{The presences in \code{data} should
+be records the models were not fitted to} (an independent set, or the
+held-out folds of a cross-validation): a model predicts its own training
+records better than new ones, while the random locations were never used
+for fitting, so training presences make the test too optimistic.
+Significance does not show that
 the predictors are the causes of the distribution.
 }
 \examples{

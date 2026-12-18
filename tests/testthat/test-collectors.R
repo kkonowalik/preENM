@@ -78,6 +78,7 @@ cs_fixture <- function(who_p, who_t, seed = 1) {
 }
 
 test_that("without ambiguity one replicate is sample_background() itself", {
+  skip_on_cran()
   who <- c("A. Smith", "B. Jones", "C. Brown")
   f <- cs_fixture(who, who)
   cs <- collector_sensitivity(f$pres, f$tg, f$r, n_rep = 1, n = 300,
@@ -97,6 +98,7 @@ test_that("without ambiguity one replicate is sample_background() itself", {
 })
 
 test_that("ambiguous names spread the background; confident-only effort", {
+  skip_on_cran()
   who <- c("Alan Smith", "Anne Smith", "A. Smith", "B. Jones", "Smith")
   f <- cs_fixture(who, who)
   cs <- collector_sensitivity(f$pres, f$tg, f$r, n_rep = 8, n = 300)

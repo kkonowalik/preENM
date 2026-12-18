@@ -16,7 +16,8 @@ niche_truncation(
   effort = NULL,
   coords = NULL,
   points_crs = "EPSG:4326",
-  seed = 1
+  seed = 1,
+  conf = 0.95
 )
 }
 \arguments{
@@ -31,7 +32,8 @@ periods, scenarios or regions) with the same layer names.}
 
 \item{edge}{Share of M's conditions that counts as its margin.}
 
-\item{edge_ratio}{\verb{edge_*} at or above which an end is called truncated.}
+\item{edge_ratio}{\verb{edge_*} at or above which an end is called truncated
+(1 = the margin is used as often as M offers it).}
 
 \item{min_share}{Share of a projection's cells beyond M above which a
 truncated end is a risk.}
@@ -56,6 +58,10 @@ defaults, not from the literature).}
 \item{points_crs}{CRS of the coordinates.}
 
 \item{seed}{Seed for the cell samples.}
+
+\item{conf}{Confidence (one-sided) of the verdicts \code{"truncated"} and
+\code{"inside M"}. The default of 0.95 is a preENM default, not from the
+literature.}
 }
 \value{
 A \code{niche_truncation} object: a list with \code{variables} (one row
@@ -86,7 +92,37 @@ are in M. About 0 means that the species avoids the margin, so its
 limit lies inside M; 1 means that it uses the margin as often as M
 offers it; above 1, that it prefers it.
 \item \code{truncated_low}, \code{truncated_high}: \verb{edge_*} at or above \code{edge_ratio}.
+\item \code{verdict_low}, \code{verdict_high}: how sure that is with this number of
+records, from the confidence interval of \verb{edge_*} (exact binomial,
+\code{conf}): \code{"truncated"} or \code{"inside M"} when the whole interval lies on
+one side of \code{edge_ratio}, \code{"possibly truncated"} or
+\code{"probably inside M"} when it does not.
 }
+
+\strong{How to read the verdicts.} Records scattered over M at random have
+\verb{edge_*} close to 1, above it as often as below, so \verb{truncated_*} alone is
+TRUE for 44-57\% of the ends of a species that is indifferent to a variable
+(simulations with 30-500 independent records and a margin of 5\%); the
+verdict is \code{"truncated"} for 2-5\% of them. The stricter verdict also
+misses real truncation: for a simulated species whose optimum lies inside
+M but whose upper limit lies outside, the margin is used about as often as
+M offers it, and only about 10\% (30 or 60 records) to 23\% (150 records) of
+the samples gave \code{"truncated"} (\verb{truncated_*} was TRUE for 50, 63 and 82\%
+with 30, 60 and 150 records). So \code{"truncated"} can be relied on, but
+\code{"possibly truncated"} is not a reason to dismiss it: the limit of the
+niche was not seen there. In a validation with 2000 species whose limits
+were known (5\% of the highest density; \verb{validation/}), the limit lay
+beyond M at 94\% of the ends called \code{"truncated"}, 97\% of
+\code{"possibly truncated"}, 71\% of \code{"probably inside M"} and 33\% of
+\code{"inside M"}; at the last the species was already rare, and models
+projected beyond the end were wrong by 0.01 of the highest density on
+average, against 0.09, 0.15 and 0.22 for \code{"probably inside M"},
+\code{"truncated"} and \code{"possibly truncated"}. The default flag
+(\code{edge_ratio = 1}) found 41\% of the truncated ends and flagged 3\% of the
+others; \code{edge_ratio = 0.5} found 67\% and flagged 6\%, but also flagged 84\%
+of the ends of a variable the species does not respond to (49\% with the
+default). Clustered records are not independent, and make the interval
+too narrow: thin them first.
 
 With \code{projections} it also gives the share of cells of each projection
 that lie outside the conditions of M and outside those of the records,

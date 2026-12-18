@@ -45,6 +45,7 @@ test_that("wider bins lower the velocity, as in Hamann et al.", {
 })
 
 test_that("several variables are matched together", {
+  skip_on_cran()
   r0 <- make_velocity_grid()
   now <- c(gradient(r0), terra::init(r0, "x") / 1e5)
   names(now) <- c("temp", "prec")
@@ -73,6 +74,7 @@ test_that("on the sphere a shift of one degree is 111 km", {
 })
 
 test_that("a sampled grid, files and plots", {
+  skip_on_cran()
   r0 <- make_velocity_grid()
   now <- gradient(r0)
   cv <- climate_velocity(now, now + 1, interval = 50, width = 0.1,

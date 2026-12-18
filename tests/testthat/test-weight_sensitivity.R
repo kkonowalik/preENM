@@ -15,6 +15,7 @@ ws_climate <- function(nr = 10, nc = 12) {
 }
 
 test_that("the linear weights reproduce climate_indices()", {
+  skip_on_cran()
   g <- ws_climate()
   ix <- c("temp_wet_weighted", "temp_dry_departure", "prec_warm_weighted",
           "prec_cold_departure", "pet_wet_weighted", "pet_cold_weighted")
@@ -28,6 +29,7 @@ test_that("the linear weights reproduce climate_indices()", {
 })
 
 test_that("rank, inverse and threshold weights match hand computations", {
+  skip_on_cran()
   g <- ws_climate(4, 4)
   ws <- weight_sensitivity(g$tmax, g$tmin, g$prec,
                            indices = c("temp_wet_weighted",
@@ -94,6 +96,7 @@ test_that("rain with the heat gives positive departures under every scheme", {
 })
 
 test_that("regions, samples, printout, plot and errors", {
+  skip_on_cran()
   g <- ws_climate(20, 24)
   ws <- weight_sensitivity(g$tmax, g$tmin, g$prec, n_sample = 100, seed = 2,
                            regions = list(x = c(0, 6, 12), y = c(36, 48)))

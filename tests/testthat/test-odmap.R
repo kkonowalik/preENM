@@ -1,4 +1,5 @@
 test_that("odmap_table fills the elements from the workflow objects", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1, n_presence = 150)
   occ <- data.frame(decimalLongitude = c(sim$presence$lon, 0, 15),
                     decimalLatitude = c(sim$presence$lat, 0, 51))

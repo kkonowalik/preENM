@@ -36,6 +36,7 @@ test_that("aggregation on disk matches terra::aggregate()", {
 })
 
 test_that("one row per grain; coarser grains keep fewer records", {
+  skip_on_cran()
   g <- grain_sensitivity(grain_records(), grain_env(), factors = c(1, 2, 4),
                          sizes = 2, n_sample = 1000, env_thin = FALSE,
                          uncertainty = NA, seed = 1, verbose = FALSE)

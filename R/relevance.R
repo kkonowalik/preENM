@@ -118,7 +118,7 @@
 #'                 prob = terra::values(env$temperature)[, 1]^6)
 #' records <- as.data.frame(terra::xyFromCell(env, cells))
 #' names(records) <- c("lon", "lat")
-#' variable_relevance(records, env, n_null = 199)
+#' variable_relevance(records, env, n_null = 99)
 variable_relevance <- function(points, env,
                                null = c("field", "shift", "noise"),
                                n_null = 499, alpha = 0.05, n_bg = 10000,

@@ -75,6 +75,7 @@ test_that("re-runs skip finished files; overwrite, all_touched, mask = FALSE", {
 })
 
 test_that("M objects, GeoPackages and other CRSs work", {
+  skip_on_cran()
   src <- make_layers(tempfile("src"))
   set.seed(1)
   pts <- data.frame(lon = runif(200, 4, 10), lat = runif(200, 44, 52))

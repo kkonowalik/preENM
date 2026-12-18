@@ -26,6 +26,7 @@ test_that("MESS of one variable follows Elith et al. (2010)", {
 })
 
 test_that("sampling: own and common cells, anomalies, regions, weighting", {
+  skip_on_cran()
   es <- sample_environment(
     list(CHELSA = cl$present, TraCE = cl$trace, LGM = cl$lgm), n = 1500,
     regions = cl$regions, seed = 2, verbose = FALSE,
@@ -84,6 +85,7 @@ test_that("scale check warns and fixes a variable stored x 10", {
 })
 
 test_that("the screen keeps exactly the sets a brute-force check keeps", {
+  skip_on_cran()
   es <- sample_environment(list(CHELSA = cl$present, LGM = cl$lgm), n = 1500,
                            regions = cl$regions, seed = 4, verbose = FALSE)
   grp <- list(t = c("bio01", "bio05", "bio06", "bio10", "bio11", "scd"),
@@ -204,6 +206,7 @@ test_that("works with one data set, different grids and impossible screens", {
 })
 
 test_that("plots and files", {
+  skip_on_cran()
   es <- sample_environment(list(CHELSA = cl$present, LGM = cl$lgm), n = 1000,
                            seed = 7, verbose = FALSE)
   vs <- select_variables(es, sizes = 2:3)
@@ -222,6 +225,7 @@ test_that("plots and files", {
 })
 
 test_that("regions are reported one by one", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   e1 <- sim$env[["env1"]]
   e2 <- sim$env[["env2"]]
@@ -285,6 +289,7 @@ test_that("regions are reported one by one", {
 })
 
 test_that("score card: sizes, all sets and saving", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   e1 <- sim$env[["env1"]]
   e2 <- sim$env[["env2"]]

@@ -46,6 +46,7 @@ test_that("a rise and fall has no slope; never-suitable cells are left out", {
 })
 
 test_that("rescaling, plots, files and errors", {
+  skip_on_cran()
   r <- st_grid()
   times <- c(0, 1, 2)
   s <- terra::rast(lapply(times, function(t) terra::init(r, 200 + 300 * t)))

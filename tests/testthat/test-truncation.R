@@ -32,6 +32,7 @@ test_that("truncation is found at the end where the records pile up", {
 })
 
 test_that("projections beyond a truncated end are flagged", {
+  skip_on_cran()
   env <- make_m()
   set.seed(1)
   occ <- data.frame(x = runif(300, 80, 100), y = runif(300, 15, 35))
@@ -92,6 +93,7 @@ box <- function(x0, x1) {
 }
 
 test_that("a truncated niche is extended towards the missing conditions", {
+  skip_on_cran()
   f <- remedy_fixture()
   m <- box(2, 10)                         # M cuts the range at lon 10
   p <- f$pres[f$pres$lon < 10, ]
@@ -121,6 +123,7 @@ test_that("a truncated niche is extended towards the missing conditions", {
 })
 
 test_that("distant conditions point to donor regions; absent ones to accept", {
+  skip_on_cran()
   f <- remedy_fixture()
   m <- box(2, 10)
   p <- f$pres[f$pres$lon < 10, ]
@@ -222,6 +225,7 @@ test_that("a constant layer is left out", {
 })
 
 test_that("verdicts say how sure a truncated end is", {
+  skip_on_cran()
   # M holds 1-1000 evenly; the margin is the outer 5%
   r <- terra::rast(nrows = 10, ncols = 100, xmin = 0, xmax = 1e5, ymin = 0,
                    ymax = 1e4, crs = "EPSG:3035", vals = 1:1000)

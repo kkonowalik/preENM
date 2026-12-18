@@ -122,6 +122,7 @@ test_that("errors by stratum, inside and outside the applicability domain", {
 })
 
 test_that("plots, the highlighted fold and input checks", {
+  skip_on_cran()
   d <- wf_data(shift = 2, poor = 4)
   wf <- worst_fold(d, vars = c("temp", "prec"))
   expect_s3_class(plot_worst_fold(wf, "effects"), "ggplot")

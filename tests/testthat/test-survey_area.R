@@ -1,6 +1,7 @@
 # The survey area of a target group
 
 test_that("the survey area covers the clusters of the target group", {
+  skip_on_cran()
   set.seed(1)
   west <- data.frame(lon = runif(300, 10, 14), lat = runif(300, 48, 52))
   east <- data.frame(lon = c(20, 21), lat = c(50, 50.5))
@@ -36,6 +37,7 @@ test_that("the survey area covers the clusters of the target group", {
 })
 
 test_that("local spacing: radii to the k-th record, isolated records small", {
+  skip_on_cran()
   # a square lattice of 20 km: the 5th nearest record of an inner record is
   # at sqrt(2) * 20 km; a record 500 km away is isolated
   g <- expand.grid(x = (0:9) * 2e4, y = (0:9) * 2e4)
@@ -66,6 +68,7 @@ test_that("local spacing: radii to the k-th record, isolated records small", {
 })
 
 test_that("methods, few records, plots and use as M", {
+  skip_on_cran()
   set.seed(2)
   band <- data.frame(lon = runif(200, 10, 16), lat = runif(200, 50, 50.4))
   a <- survey_area(band, method = "adaptive", link_km = 100, thin_km = 5)

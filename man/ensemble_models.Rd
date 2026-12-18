@@ -203,7 +203,7 @@ individual ecological niche models in ensemble forecasting. \emph{Ecological
 Modelling} 448, 109502. \doi{10.1016/j.ecolmodel.2021.109502}
 
 Thuiller, W. (2004) Patterns and uncertainties of species' range shifts
-under climate change. \emph{Global Change Biology} 10, 2220-2227.
+under climate change. \emph{Global Change Biology} 10, 2020-2027.
 \doi{10.1111/j.1365-2486.2004.00859.x}
 
 Araujo, M.B., Whittaker, R.J., Ladle, R.J., Erhard, M. (2005) Reducing

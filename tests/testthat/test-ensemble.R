@@ -93,6 +93,7 @@ test_that("PCAm keeps the models on the consensus axis", {
 })
 
 test_that("files on disk, filename and plot", {
+  skip_on_cran()
   s <- make_stack()
   dir <- file.path(tempdir(), "ens_in")
   dir.create(dir, showWarnings = FALSE)

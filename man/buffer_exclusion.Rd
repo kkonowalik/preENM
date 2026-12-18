@@ -30,8 +30,9 @@ with a warning.}
 A logical matrix with one row per point and one column per fold:
 \code{TRUE} = drop the point from training when that fold is the test fold.
 Points of the test fold itself are \code{FALSE} (they are not training
-points). Attribute \code{share_dropped}: the share of training points
-dropped for each fold.
+points), points without coordinates are \code{TRUE} for every fold.
+Attribute \code{share_dropped}: the share of training points dropped for
+each fold.
 }
 \description{
 Spatial blocks keep test points away from most training points, but

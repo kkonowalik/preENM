@@ -1,4 +1,5 @@
 test_that("coverage increases with n and saturates; n stable across seeds", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   ns <- c(100, 250, 500, 1000, 2500, 4000)
   recs <- vapply(1:3, function(s) {

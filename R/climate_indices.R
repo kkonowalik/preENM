@@ -590,12 +590,11 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #' tmin <- tmax - 12
 #' prec <- terra::rast(lapply(1:12, function(m) 40 + (40 - lat) * 8 *
 #'                                pmax(season[m], 0)))
-#' ci <- climate_indices(tmax, tmin, prec)
+#' # some indices by name and by group; all of them without `indices`
+#' ci <- climate_indices(tmax, tmin, prec, gdd_base = 10,
+#'                       indices = c("vpd", "cmd", "gdd", "cold"))
 #' ci
 #' terra::plot(ci)
-#' # only some: by group and by name, with another base temperature
-#' names(climate_indices(tmax, tmin, prec, indices = c("cold", "gdd"),
-#'                       gdd_base = 10))
 climate_indices <- function(tmax, tmin, prec, tmean = NULL,
                             indices = "all",
                             heat_threshold = 30, gdd_base = 5,

@@ -30,7 +30,9 @@ variable_relevance(
 
 \item{alpha}{Largest \code{p_value} of a relevant layer.}
 
-\item{n_bg}{Number of cells sampled to describe the calibration area.}
+\item{n_bg}{Number of cells sampled to describe the calibration area, on
+longitude/latitude rasters in proportion to their area (every cell once
+when there are no more).}
 
 \item{min_shift}{With \code{null = "shift"}: smallest shift, as a share of
 the raster's rows and columns.}
@@ -130,7 +132,7 @@ cells <- sample(terra::ncell(env), 150,
                 prob = terra::values(env$temperature)[, 1]^6)
 records <- as.data.frame(terra::xyFromCell(env, cells))
 names(records) <- c("lon", "lat")
-variable_relevance(records, env, n_null = 199)
+variable_relevance(records, env, n_null = 99)
 }
 \references{
 Stock, A., Gregr, E.J., Chan, K.M.A. (2023) Data leakage

@@ -220,6 +220,7 @@ test_that("aggregation background follows the presences in both spaces", {
 })
 
 test_that("background thickening draws in proportion to presences nearby", {
+  skip_on_cran()
   r <- terra::rast(nrows = 300, ncols = 300, xmin = 0, xmax = 3e5, ymin = 0,
                    ymax = 3e5, crs = "EPSG:3035")
   r <- c(terra::init(r, "x"), terra::init(r, "y"))

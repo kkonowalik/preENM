@@ -26,6 +26,7 @@ test_that("the shared design keeps points, values and folds aligned", {
 })
 
 test_that("to_enmeval gives occs, bg and user groups", {
+  skip_on_cran()
   d <- sw_design()
   en <- to_enmeval(d$sim$presence, d$sim$env, background = d$bg,
                    folds = sw_folds)
@@ -205,6 +206,7 @@ test_that("read_maxent reads results, importance and grids", {
 })
 
 test_that("to_wallace writes the files Wallace reads", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1, n_presence = 40)
   m <- suppressMessages(delimit_m(sim$presence, link_km = 120, thin_km = 5))
   dir <- file.path(tempdir(), "to_wallace_test")
@@ -225,6 +227,7 @@ test_that("to_wallace writes the files Wallace reads", {
 })
 
 test_that("to_enmtools builds an enmtools.species with M as the range", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1, n_presence = 60)
   bg <- suppressMessages(sample_background(sim$env, n = 200, seed = 1))
   m <- suppressMessages(delimit_m(sim$presence, link_km = 120, thin_km = 5))

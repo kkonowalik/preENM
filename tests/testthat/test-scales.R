@@ -41,6 +41,7 @@ test_that("guess_scale() reads the scale from the largest value", {
 })
 
 test_that("range_metrics() gives one range whatever the scale", {
+  skip_on_cran()
   same_on_all_scales(function(r, k) {
     range_metrics(r, thresholds = c(a = 0.5, b = 0.05))$metrics
   })
@@ -51,6 +52,7 @@ test_that("range_metrics() gives one range whatever the scale", {
 })
 
 test_that("velocities and trends do not depend on the scale", {
+  skip_on_cran()
   same_on_all_scales(function(r, k) {
     v <- biotic_velocity(r, times = c(0, 50), thresholds = 0.05)
     list(v$velocity, v$positions)
@@ -65,6 +67,7 @@ test_that("velocities and trends do not depend on the scale", {
 })
 
 test_that("partition_uncertainty(): one scale per algorithm", {
+  skip_on_cran()
   s <- simulate_enm_data(seed = 1)$models
   base <- s[[1:2]] / terra::minmax(s[[1:2]])[2, ]
   d <- expand.grid(algorithm = c("A", "B"), scenario = c("s1", "s2"))
@@ -96,6 +99,7 @@ test_that("partition_uncertainty(): one scale per algorithm", {
 })
 
 test_that("coordinate_spread() and replicate_sufficiency() use one scale", {
+  skip_on_cran()
   b <- two_maps()[[1]]
   reps <- function(f) {
     r <- c(b, b * 0.9, b * f)
@@ -125,6 +129,7 @@ test_that("coordinate_spread() and replicate_sufficiency() use one scale", {
 })
 
 test_that("transfer_bias_test(): null models on the scale of the observed", {
+  skip_on_cran()
   nul <- function(r) lapply(1:5, function(i) {
     z <- c(r[[1]] * 0.09, r[[2]] * (0.03 + 0.01 * i))
     names(z) <- names(r)
@@ -163,6 +168,7 @@ test_that("transfer_bias_test(): null models on the scale of the observed", {
 })
 
 test_that("recalibrate() and predict() use the scale of the fit", {
+  skip_on_cran()
   set.seed(1)
   p <- c(stats::runif(1998), 0, 1)
   y <- stats::rbinom(2000, 1, p)
@@ -242,6 +248,7 @@ test_that("the stored range of a raster counts, not only the values read", {
 })
 
 test_that("the scale can be stated", {
+  skip_on_cran()
   r <- two_maps()
   ref <- range_metrics(r, thresholds = 0.05)$metrics
   for (how in list(1000, c(1000, 1000), c(future = 1000, now = 1000))) {
@@ -339,6 +346,7 @@ test_that("temporal_validation() by types accepts a stated scale", {
 })
 
 test_that("rescale = FALSE keeps the values and warns", {
+  skip_on_cran()
   r <- two_maps() * 1000
   expect_warning(x <- range_metrics(r, thresholds = 500, rescale = FALSE),
                  "not on the 0-1 scale")

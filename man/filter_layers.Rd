@@ -34,7 +34,8 @@ in the units your thresholds use.}
 
 \item{built, cropland}{Rasters of built-up and cropland fraction or
 percentage (e.g. from \code{\link[=download_landcover]{download_landcover()}}). Fractions (0-1) are
-converted to percent automatically.}
+recognised from the largest value of the whole layer and converted to
+percent; \code{layer_units} in \code{\link[=filter_settings]{filter_settings()}} states the unit instead.}
 
 \item{ghs_mean, ghs_max}{GHS-BUILT-S derived rasters: mean and maximum
 built-up m2 per 100 m cell within ~1 km cells (see \code{\link[=aggregate_ghs]{aggregate_ghs()}}).}

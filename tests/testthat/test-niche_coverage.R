@@ -50,6 +50,7 @@ test_that("a region with part of the range misses part of the niche", {
 })
 
 test_that("records outside the layers are reported; separate regional data", {
+  skip_on_cran()
   f <- cov_fixture()
   region <- f$box(45, 55)
   env_m <- terra::mask(f$env, region)          # layers of the region only
@@ -76,6 +77,7 @@ test_that("records outside the layers are reported; separate regional data", {
 })
 
 test_that("every plotting function can save its plot", {
+  skip_on_cran()
   f <- cov_fixture()
   nc <- niche_coverage(f$pts, f$env, f$box(45, 55))
   d <- tempfile()

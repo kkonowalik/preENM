@@ -93,6 +93,7 @@ test_that("strict thresholds give smaller ranges; change; occupied", {
 })
 
 test_that("Red List thresholds and their sensitivity to the rule", {
+  skip_on_cran()
   expect_equal(iucn_class(c(5, 50, 1000, 3000, NA), c(10, 500, 2000)),
                c("CR", "EN", "VU", "none", NA))
   r <- terra::rast(nrows = 60, ncols = 60, xmin = 0, xmax = 60000, ymin = 0,
@@ -180,6 +181,7 @@ test_that("change within each rule is proportional, and the rule spread is not a
 })
 
 test_that("a rule without suitable area at the baseline is named", {
+  skip_on_cran()
   r0 <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 1e5, ymin = 0,
                     ymax = 1e5, crs = "EPSG:3035")
   r <- c(terra::setValues(r0, rep(c(0.5, 0.1), each = 50)),
@@ -197,6 +199,7 @@ test_that("a rule without suitable area at the baseline is named", {
 })
 
 test_that("a raster in metres without CRS is measured in its own metres", {
+  skip_on_cran()
   # 60 x 80 cells of 10 km, half of them suitable: 2400 x 100 km2
   r <- terra::rast(nrows = 60, ncols = 80, xmin = 3e6, xmax = 3.8e6,
                    ymin = 3e6, ymax = 3.6e6, crs = "")

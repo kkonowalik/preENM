@@ -9,7 +9,8 @@ simulate_enm_data(n_presence = 100, n_absence = 300, seed = NULL)
 \arguments{
 \item{n_presence, n_absence}{Number of points to sample.}
 
-\item{seed}{Optional random seed.}
+\item{seed}{Optional random seed; with a seed, your own random numbers are
+left as they were.}
 }
 \value{
 A list with \code{models} (a multi-layer \code{SpatRaster}, values 0-1),

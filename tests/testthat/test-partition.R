@@ -53,6 +53,7 @@ test_that("shares sum to 1 per cell and match an ANOVA by hand", {
 })
 
 test_that("region, scales, unbalanced designs and plot", {
+  skip_on_cran()
   r <- grid_r()
   set.seed(3)
   design <- expand.grid(gcm = c("g1", "g2"), algorithm = c("a", "b"),

@@ -47,8 +47,9 @@ block boundaries fall (\code{\link[=cv_sensitivity]{cv_sensitivity()}}).}
 with a warning.}
 }
 \value{
-An integer vector of fold numbers (1 to \code{k}), one per point, with
-attributes \code{block} (block id of each point) and \code{block_size_km}.
+An integer vector of fold numbers (1 to \code{k}), one per point (\code{NA}
+for points without coordinates), with attributes \code{block} (block id of
+each point) and \code{block_size_km}.
 }
 \description{
 Random cross-validation of species distribution models is over-optimistic

@@ -37,9 +37,19 @@
 #' the samples gave `"truncated"` (`truncated_*` was TRUE for 50, 63 and 82%
 #' with 30, 60 and 150 records). So `"truncated"` can be relied on, but
 #' `"possibly truncated"` is not a reason to dismiss it: the limit of the
-#' niche was not seen there. Only `"inside M"` shows that it was. Clustered
-#' records are not independent, and make the interval too narrow: thin them
-#' first.
+#' niche was not seen there. In a validation with 2000 species whose limits
+#' were known (5% of the highest density; `validation/`), the limit lay
+#' beyond M at 94% of the ends called `"truncated"`, 97% of
+#' `"possibly truncated"`, 71% of `"probably inside M"` and 33% of
+#' `"inside M"`; at the last the species was already rare, and models
+#' projected beyond the end were wrong by 0.01 of the highest density on
+#' average, against 0.09, 0.15 and 0.22 for `"probably inside M"`,
+#' `"truncated"` and `"possibly truncated"`. The default flag
+#' (`edge_ratio = 1`) found 41% of the truncated ends and flagged 3% of the
+#' others; `edge_ratio = 0.5` found 67% and flagged 6%, but also flagged 84%
+#' of the ends of a variable the species does not respond to (49% with the
+#' default). Clustered records are not independent, and make the interval
+#' too narrow: thin them first.
 #'
 #' With `projections` it also gives the share of cells of each projection
 #' that lie outside the conditions of M and outside those of the records,

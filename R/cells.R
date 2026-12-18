@@ -256,14 +256,21 @@ warn_no_species <- function(nms, arg) {
 #' **Cells and area.** The cells of a longitude/latitude raster shrink
 #' towards the poles: at 60 degrees a cell has half the area of one at the
 #' equator. If every cell were equally likely, a global background would put
-#' a quarter of its points above 60 degrees, where an eighth of the area
-#' lies. The `"uniform"` background is therefore drawn in proportion to the
+#' a third of its points beyond 60 degrees north and south, where 13% of the
+#' area lies. The `"uniform"` background is therefore drawn in proportion to the
 #' area of the cells. This works while `n` is well below the number of
 #' cells: as `n` approaches it, every cell is used once whatever its area,
 #' and only an equal-area raster gives an even background. Cells of projected
 #' rasters are taken as equal in area. The other methods weight cells by
 #' their own criterion (effort, target records, environmental bins) and not
-#' by area.
+#' by area. In a validation with virtual species of known density
+#' (`validation/`), models with the area-weighted background were closer to
+#' the truth on wide and global rasters when records arise per unit of area
+#' (error of the temperature optimum 0.6 instead of 1.5 degrees on a raster
+#' from 30 to 75 degrees north), and no different on a raster of 6 degrees
+#' of latitude. Equal cells were better only when the records had been drawn
+#' per cell whatever its area, as some simulations do: use
+#' `area_weighted = FALSE` for those.
 #'
 #' @param raster The predictor layers ([terra::SpatRaster] or file paths),
 #'   clipped to the accessible area. For the environmental methods use the

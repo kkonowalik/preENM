@@ -37,6 +37,7 @@ test_that("the truncation set crosses the treatments on one evaluation set", {
 })
 
 test_that("contrasts have known answers with an envelope model", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   x <- terra::init(sim$truth, "x")
   units <- truncation_scenario_set(sim$truth, sim$env, full = x > 0,

@@ -16,6 +16,7 @@ bench_units <- function(n = 8, control = FALSE, env = FALSE) {
 }
 
 test_that("a diagnostic equal to the true error wins on both endpoints", {
+  skip_on_cran()
   b <- benchmark_diagnostics(bench_units(), split = NULL, n_boot = 300)
   s <- b$summary
   o <- s[s$diagnostic == "oracle", ]
@@ -34,6 +35,7 @@ test_that("a diagnostic equal to the true error wins on both endpoints", {
 })
 
 test_that("a diagnostic that is pure noise shows no paired improvement", {
+  skip_on_cran()
   b <- benchmark_diagnostics(bench_units(), split = NULL, n_boot = 300)
   n <- b$summary[b$summary$diagnostic == "noise", ]
   expect_lte(n$error_prediction_lower, 0)
@@ -127,6 +129,7 @@ test_that("pairing is enforced", {
 })
 
 test_that("the combined layer is tested against the best component on development data", {
+  skip_on_cran()
   u <- bench_units(10)
   # a combination that is mostly noise loses to the oracle
   u <- lapply(u, function(x) {
@@ -249,6 +252,7 @@ test_that("truth from virtualspecies and from simulated data", {
 })
 
 test_that("plots", {
+  skip_on_cran()
   b <- benchmark_diagnostics(bench_units(4), split = NULL, n_boot = 100)
   expect_s3_class(plot_benchmark_diagnostics(b), "ggplot")
   expect_s3_class(plot_benchmark_diagnostics(b, "error"), "ggplot")
@@ -260,6 +264,7 @@ test_that("plots", {
 })
 
 test_that("prediction stability across replicates has known answers", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   p <- sim$models[["GLM"]]
   # scenario k: two replicates that differ by 2 * a_k in every cell, and

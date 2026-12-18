@@ -13,8 +13,9 @@ record_weights(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame with coordinates, an \code{sf} object or
-a \link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Records: a data.frame with coordinates, a CSV path, an
+\code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}. Records without coordinates are
+left out, with a message.}
 
 \item{dist_km}{Distance (km) within which records count as neighbours
 (uniform kernel) or the bandwidth (Gaussian kernel).}

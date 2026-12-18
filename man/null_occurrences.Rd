@@ -13,7 +13,8 @@ null_occurrences(
   n_sets = 99,
   coords = NULL,
   points_crs = "EPSG:4326",
-  seed = 1
+  seed = 1,
+  area_weighted = TRUE
 )
 }
 \arguments{
@@ -36,6 +37,10 @@ cells of the area) and, for \code{"pattern"}, the pattern.}
 \item{coords, points_crs}{Coordinate columns and CRS of \code{points}.}
 
 \item{seed}{Seed.}
+
+\item{area_weighted}{On a longitude/latitude raster: draw uniform points,
+and the places of moved patterns, in proportion to the area of the cells
+(default) instead of with every cell equally likely.}
 }
 \value{
 A list of \code{n_sets} data.frames with \code{x} and \code{y} (cell centres,
@@ -56,7 +61,7 @@ This function draws the point sets, for any modelling software:
 }
 \details{
 \itemize{
-\item \code{"uniform"}: every cell of the area is equally likely (the original
+\item \code{"uniform"}: every place of the area is equally likely (the original
 test).
 \item \code{"bias"}: cells are drawn in proportion to \code{weight}, an estimate of
 recording effort, e.g. from \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}} (Warren et al.

@@ -101,8 +101,8 @@ with it in \code{\link[=bias_sensitivity]{bias_sensitivity()}}.
 sim <- simulate_enm_data(seed = 1)
 road <- terra::vect("LINESTRING (15 50, 23 54)", crs = "EPSG:4326")
 town <- terra::vect("POINT (18 52)", crs = "EPSG:4326")
-acc <- accessibility_effort(sim$env, roads = road, settlements = town,
-                            scale_km = 20)
+acc <- accessibility_effort(terra::aggregate(sim$env, 2), roads = road,
+                            settlements = town, scale_km = 20)
 acc
 \donttest{
 # OpenStreetMap main roads and places of a country (internet)

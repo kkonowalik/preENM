@@ -199,6 +199,7 @@ test_that("binary map: cells at the threshold change class half the time", {
 })
 
 test_that("rasters, the SD map, plots and files", {
+  skip_on_cran()
   s <- sim_nested(4, 3, n = 400)
   layers <- lapply(seq_len(ncol(s$Y)), function(j) {
     terra::rast(matrix(s$Y[, j], 20, 20), extent = terra::ext(0, 20, 0, 20),

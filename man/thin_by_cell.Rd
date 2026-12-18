@@ -26,7 +26,9 @@ allowed) or file paths. They define the grid; all layers must share
 extent, resolution and CRS.}
 
 \item{by}{Column with species names: one record per cell \emph{and species}.
-Ignored if absent.}
+Without a column \code{species} all records are treated as one species, with
+a message (a warning when another column looks like species names). A
+column named here must exist; \code{NULL} = one species.}
 
 \item{priority}{Optional character vector of values of \code{priority_col},
 from most to least preferred, e.g. \code{c("sNMF", "GBIF")}.}

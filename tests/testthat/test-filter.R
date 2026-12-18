@@ -393,6 +393,7 @@ test_that("absences are exempt from the presence-plausibility tests", {
 })
 
 test_that("a decimal comma in the coordinates is read as a point", {
+  skip_on_cran()
   x <- make_fake_gbif()
   y <- x
   for (k in c("decimalLongitude", "decimalLatitude")) {

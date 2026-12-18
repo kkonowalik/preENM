@@ -247,15 +247,26 @@ cv_sensitivity <- function(..., metric = "AUC", higher_better = TRUE) {
       stop("Design '", d, "' lacks columns model and ", metric, ".",
            call. = FALSE)
     }
-    v <- x[[metric]]
-    data.frame(design = d, model = x$model, value = v,
-               rank = rank(if (higher_better) -v else v, ties.method = "min"))
+    data.frame(design = d, model = x$model, value = x[[metric]])
   }))
   models <- Reduce(intersect, lapply(split(tab$model, tab$design), unique))
   if (length(models) < 1) stop("No model is common to all designs.",
                                call. = FALSE)
+  left <- setdiff(unique(tab$model), models)
+  if (length(left)) {
+    message("Left out, as not all designs have them: ",
+            paste(left, collapse = ", "))
+  }
   tab <- tab[tab$model %in% models, , drop = FALSE]
   designs <- names(res)
+  # ranks among the models that all designs share (missing values last)
+  tab$rank <- NA_real_
+  for (d in designs) {
+    i <- which(tab$design == d)
+    v <- tab$value[i]
+    tab$rank[i] <- rank(if (higher_better) -v else v, ties.method = "min",
+                        na.last = "keep")
+  }
   tab$design <- factor(tab$design, levels = designs)
   by_model <- do.call(rbind, lapply(models, function(m) {
     v <- tab$value[tab$model == m]
@@ -271,12 +282,13 @@ cv_sensitivity <- function(..., metric = "AUC", higher_better = TRUE) {
                                         FUN = function(pr) {
       data.frame(design_1 = pr[1], design_2 = pr[2],
                  spearman = suppressWarnings(stats::cor(
-                   R[, pr[1]], R[, pr[2]], method = "spearman")))
+                   R[, pr[1]], R[, pr[2]], method = "spearman",
+                   use = "na.or.complete")))
     }))
   }
   best <- vapply(designs, function(d) {
     t <- tab[tab$design == d, ]
-    paste(t$model[t$rank == 1], collapse = ", ")
+    paste(t$model[t$rank %in% 1], collapse = ", ")
   }, character(1))
   structure(list(table = tab, by_model = by_model, rank_agreement = agr,
                  best = best,
@@ -311,7 +323,10 @@ print.cv_sensitivity <- function(x, digits = 3, ...) {
                ". Choose the design that matches how the model will be ",
                "used (interpolation, transfer in space or time)."))
   }
-  if (!is.null(x$rank_agreement)) {
+  if (!is.null(x$rank_agreement) && all(is.na(x$rank_agreement$spearman))) {
+    say(paste0("Whether the rankings agree cannot be judged: the models tie, ",
+               "or have no value, in at least one design of every pair."))
+  } else if (!is.null(x$rank_agreement)) {
     lo <- min(x$rank_agreement$spearman, na.rm = TRUE)
     say(paste0("Rankings ", if (lo >= 0.8) "agree" else "differ",
                " between designs (lowest rank correlation ",

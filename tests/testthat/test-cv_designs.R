@@ -87,3 +87,16 @@ test_that("points without coordinates are never used for training", {
   expect_true(all(b[2, ]))
   expect_equal(attr(b, "share_dropped"), attr(a, "share_dropped"))
 })
+
+test_that("cv_sensitivity ranks the shared models only, and reports ties", {
+  a <- data.frame(model = c("a", "b", "c"), AUC = c(0.9, 0.8, 0.7))
+  b <- data.frame(model = c("b", "c"), AUC = c(0.85, 0.8))
+  expect_message(x <- cv_sensitivity(A = a, B = b), "Left out.*: a")
+  expect_equal(unname(x$best), c("b", "b"))
+  expect_equal(x$table$rank, c(1, 2, 1, 2))
+  tie <- data.frame(model = c("a", "b", "c"), AUC = 0.8)
+  y <- cv_sensitivity(A = tie, B = a)
+  out <- paste(utils::capture.output(print(y)), collapse = " ")
+  expect_match(out, "cannot be judged")
+  expect_false(grepl("Inf", out))
+})

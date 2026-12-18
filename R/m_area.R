@@ -2046,6 +2046,11 @@ m_minimal <- function(points, env, steps = 10, beyond = c(1.25, 1.5, 2),
   pe <- terra::crds(terra::project(terra::vect(ll, crs = "EPSG:4326"), crs))
   dist <- sqrt(rowSums(pe^2)) / 1000
   far <- max(dist)
+  if (far < 1e-3) {
+    stop("All records lie at one place: circles around them cannot be ",
+         "compared. m_minimal() needs records at several places.",
+         call. = FALSE)
+  }
   radii <- c(stats::quantile(dist, seq_len(steps) / steps, names = FALSE),
              far * beyond)
   radii <- sort(unique(pmax(radii, 1e-3)))

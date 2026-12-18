@@ -80,8 +80,8 @@
 #' @return An object of class `background_sufficiency`: `draws` (one row
 #'   per `n` and replicate), `summary` (per `n`: mean and SD of the
 #'   measures, and the differences between draws, `set_overlap` and
-#'   `set_difference`), `recommended_n`, `saturated`, `reference` (bins, PCs) and
-#'   `settings`. See [plot_background_sufficiency()].
+#'   `set_difference`), `recommended_n`, `saturated` (`NA` when the raster
+#'   leaves only one size to test), `reference` (bins, PCs) and `settings`. See [plot_background_sufficiency()].
 #' @references Whitford, A.M., Shipley, B.R., McGuire, J.L. (2024) The
 #'   influence of the number and distribution of background points in
 #'   presence-background species distribution models. *Ecological
@@ -191,7 +191,9 @@ background_sufficiency <- function(raster,
   plateau <- summ$coverage[m]
   every_cell <- max(ns) >= avail
   rec <- ns[which(summ$coverage >= plateau - tol)[1]]
-  saturated <- (summ$coverage[m] - summ$coverage[m - 1]) <= tol
+  # one size left (a small raster): saturation cannot be judged
+  saturated <- if (m > 1) (summ$coverage[m] - summ$coverage[m - 1]) <= tol else
+    NA
   method <- list(...)$method
   structure(list(draws = draws, summary = summ, recommended_n = rec,
                  saturated = saturated, every_cell = every_cell,
@@ -220,7 +222,12 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
   cat("Background sufficiency (", st$method, " background): n from ",
       f(min(s$n)), " to ", f(max(s$n)), ", ", st$n_rep,
       " draws each\n\nIN SHORT\n", sep = "")
-  if (x$saturated) {
+  if (is.na(x$saturated)) {
+    say(paste0("Whether coverage saturates cannot be judged: the raster has ",
+               "only ", f(max(s$n)), " cells with values, fewer than nearly ",
+               "every n asked for. Give smaller values in `ns`, or use every ",
+               "cell as background."))
+  } else if (x$saturated) {
     say(paste0("Coverage of the environmental space of M saturates at about ",
                "n = ", f(rec), ": ", pct(s$coverage[i]), " of its ",
                rf$bins, " environmental bins (", pct(s$coverage_area[i]),

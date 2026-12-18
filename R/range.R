@@ -244,6 +244,16 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
       warning("The raster has no CRS; coordinates are taken as metres in ",
               "an equal-area projection. Set the CRS to be sure.",
               call. = FALSE)
+      if (!is.null(occurrences) && is.null(equal_area)) {
+        stop("Without a CRS the raster cannot be compared with the ",
+             "occurrences: set it with terra::crs(x) <- ...", call. = FALSE)
+      }
+      # the projection stated by the user, else a stand-in centred on the
+      # raster, in which areas and distances are those of the coordinates
+      terra::crs(r) <- if (!is.null(equal_area)) equal_area else sprintf(
+        paste0("+proj=laea +lat_0=0 +lon_0=0 +x_0=%.0f +y_0=%.0f ",
+               "+datum=WGS84 +units=m +no_defs"), mean(e[1:2]), mean(e[3:4]))
+      if (is.null(equal_area)) equal_area <- terra::crs(r)
     }
   }
   lonlat <- isTRUE(terra::is.lonlat(r))
@@ -259,11 +269,7 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
                                  "+x_0=0 +y_0=0 +datum=WGS84 +units=m ",
                                  "+no_defs"), mean(e[3:4]), mean(e[1:2]))
   }
-  if (!lonlat && !(is.na(terra::crs(r)) || terra::crs(r) == "") &&
-      !is.null(equal_area)) {
-    # projected input: used as it is for areas; the equal-area CRS only
-    # for EOO/AOO/locations
-  }
+
   proj <- names(r)
   if (anyDuplicated(proj)) proj <- make.unique(proj)
   names(r) <- proj
@@ -614,11 +620,22 @@ print.range_metrics <- function(x, digits = 1, ...) {
     ch <- x$change[x$change$metric %in% c("area_km2", "AOO_km2"), ]
     for (pj in unique(ch$projection)) {
       a <- ch[ch$projection == pj & ch$metric == "area_km2", ]
-      say(paste0("From ", s$baseline, " to ", pj, ", the suitable area ",
-                 "changes by ", if (nrow(a) == 1 || diff(range(a$relative)) == 0)
-                   share_signed(a$relative[1]) else paste0(
-                     share_signed(min(a$relative)), " to ",
-                     share_signed(max(a$relative)), " over the rules"), "."))
+      # no percentage where nothing was suitable at the baseline
+      none <- a$rule[is.na(a$relative)]
+      ok <- a$relative[!is.na(a$relative)]
+      if (length(ok)) {
+        say(paste0("From ", s$baseline, " to ", pj, ", the suitable area ",
+                   "changes by ", if (diff(range(ok)) == 0)
+                     share_signed(ok[1]) else paste0(
+                       share_signed(min(ok)), " to ",
+                       share_signed(max(ok)), " over the rules"), "."))
+      }
+      if (length(none)) {
+        say(paste0("From ", s$baseline, " to ", pj, ", no percentage ",
+                   "change can be given", if (nr > 1) paste0(
+                     " under ", paste(none, collapse = ", ")),
+                   ": no area is suitable in ", s$baseline, "."))
+      }
     }
     if (nr > 1) {
       say(paste0("Each change is computed within one rule. Read the ",

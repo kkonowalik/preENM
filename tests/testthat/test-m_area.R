@@ -645,3 +645,9 @@ test_that("thin_km = 0 means no thinning", {
     expect_error(m(bad), "`thin_km` must be one number of 0")
   }
 })
+
+test_that("m_minimal explains that one place is not enough", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 20)
+  expect_error(m_minimal(sim$presence[rep(1, 20), ], sim$env, n = 100),
+               "All records lie at one place")
+})

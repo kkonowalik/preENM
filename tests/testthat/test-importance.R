@@ -43,3 +43,26 @@ test_that("Kendall's W matches its formula; groups and algorithms", {
   expect_s3_class(plot_importance_stability(sg), "ggplot")
   expect_error(importance_stability(g, group = "zone"), "not found")
 })
+
+test_that("one run or missing values give a plain statement", {
+  one <- data.frame(variable = c("a", "b", "c"), importance = c(5, 3, 2))
+  st <- importance_stability(one)
+  said <- function(x) gsub(" +", " ", paste(
+    utils::capture.output(print(x)), collapse = " "))
+  out <- said(st)
+  expect_match(out, "cannot be judged from one run")
+  expect_false(grepl("computed|W = NA", out))
+  expect_match(out, "a is the most important on average (50% of", fixed = TRUE)
+  expect_no_match(ggplot2::ggplot_build(
+    plot_importance_stability(st))$plot$labels$subtitle, "NA")
+  one$importance <- NA_real_
+  expect_output(print(importance_stability(one)), "nothing to rank")
+  # one algorithm and one group without any value
+  two <- expand.grid(variable = c("a", "b"), algorithm = c("G", "R"),
+                     stringsAsFactors = FALSE)
+  two$importance <- c(2, 1, NA, NA)
+  two$region <- two$algorithm
+  x <- importance_stability(two, group = "region")
+  expect_equal(x$groups$top_variable, c("a", NA))
+  expect_match(said(x), "only one run has a value for every variable")
+})

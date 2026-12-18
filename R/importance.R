@@ -8,13 +8,6 @@
 #' regions or scenarios. `importance_stability()` takes importance from any
 #' software as a long table and reports, for every variable:
 #'
-#' Even a stable importance need not be right: in simulations, models failed
-#' to tell an influential variable from an uninfluential one with fewer than
-#' 8-64 training occurrences, prevalence above 0.5, a small extent, coarse
-#' environmental data or predictors correlated at |r| > 0.7 (Smith & Santos
-#' 2020). Stability across runs is necessary for interpretation, not
-#' sufficient.
-#'
 #' * its mean share of importance (importance normalised to sum to 1 in
 #'   each run, so that measures on different scales can be combined);
 #' * its mean rank and the standard deviation of its rank over runs;
@@ -27,6 +20,13 @@
 #' (regions, scenarios, periods) it says whether the most important
 #' variable differs between groups: a sign of genuine differences in the
 #' species' response, or of a model that will transfer poorly.
+#'
+#' Even a stable importance need not be right: in simulations, models failed
+#' to tell an influential variable from an uninfluential one with fewer than
+#' 8-64 training occurrences, prevalence above 0.5, a small extent, coarse
+#' environmental data or predictors correlated at |r| > 0.7 (Smith & Santos
+#' 2020). Stability across runs is necessary for interpretation, not
+#' sufficient.
 #'
 #' **Status and limits.** Kendall's W is established; this summary of
 #' importance is preENM's. It consumes importance computed elsewhere and
@@ -142,7 +142,7 @@ importance_stability <- function(importance, variable = "variable",
       data.frame(algorithm_1 = pr[1], algorithm_2 = pr[2],
                  spearman = suppressWarnings(stats::cor(
                    mr[, pr[1]], mr[, pr[2]], method = "spearman",
-                   use = "complete.obs")))
+                   use = "na.or.complete")))
     }))
   }
   groups <- NULL
@@ -150,8 +150,10 @@ importance_stability <- function(importance, variable = "variable",
     groups <- do.call(rbind, lapply(unique(grp), function(g) {
       r <- R[R$group == g, ]
       mr <- tapply(r$rank, r$variable, mean, na.rm = TRUE)
-      data.frame(group = g, top_variable = names(mr)[which.min(mr)],
-                 top_mean_rank = min(mr))
+      first <- which.min(mr)
+      data.frame(group = g, top_variable = if (length(first))
+        names(mr)[first] else NA_character_,
+        top_mean_rank = if (length(first)) mr[[first]] else NA_real_)
     }))
   }
   structure(list(variables = vt, agreement = agr, algorithms = algs,
@@ -179,9 +181,25 @@ print.importance_stability <- function(x, digits = 2, ...) {
       "\n\nIN SHORT\n", sep = "")
   v <- x$variables
   W <- x$agreement$W[1]
-  say(paste0("The ranking of the variables agrees ", w_grade(W),
-             "ly over runs (Kendall's W = ", formatC(W, format = "f",
-                                                     digits = 2), ")."))
+  if (all(is.na(v$mean_rank))) {
+    say(paste0("The importance of every variable is missing in every run: ",
+               "there is nothing to rank."))
+    return(invisible(x))
+  }
+  full <- x$agreement$runs[1]
+  if (!is.na(W)) {
+    say(paste0("The ranking of the variables agrees ", w_grade(W),
+               "ly over runs (Kendall's W = ", formatC(W, format = "f",
+                                                       digits = 2), ")."))
+  } else if (s$n_runs == 1) {
+    say(paste0("Whether the ranking of the variables is stable cannot be ",
+               "judged from one run: repeat the model with other folds, ",
+               "replicates or algorithms."))
+  } else {
+    say(paste0("Whether the ranking of the variables is stable cannot be ",
+               "judged: ", if (full == 1) "only one run has" else
+                 "no run has", " a value for every variable."))
+  }
   top <- v[1, ]
   say(paste0(top$variable, " is the most important on average (",
              round(100 * top$mean_share), "% of importance) and first in ",
@@ -270,8 +288,11 @@ plot_importance_stability <- function(x, base_size = 11, file = NULL,
     ggplot2::scale_x_continuous(breaks = seq_len(x$settings$n_variables)) +
     ggplot2::labs(x = "Rank (1 = most important)", y = NULL,
                   title = "Rank of each variable over runs",
-                  subtitle = sprintf("Kendall's W = %.2f over %d runs",
-                                     x$agreement$W[1], x$settings$n_runs)) +
+                  subtitle = if (is.na(x$agreement$W[1]))
+                    sprintf("%d run%s", x$settings$n_runs,
+                            if (x$settings$n_runs == 1) "" else "s") else
+                    sprintf("Kendall's W = %.2f over %d runs",
+                            x$agreement$W[1], x$settings$n_runs)) +
     theme_enm(base_size, "#2b2b2b", "#6b6b6b") +
     ggplot2::theme(legend.position = "bottom")
 }

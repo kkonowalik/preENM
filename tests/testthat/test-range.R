@@ -178,3 +178,39 @@ test_that("change within each rule is proportional, and the rule spread is not a
   expect_false(grepl("within one rule", out1))
   expect_false(grepl("true range", out1))
 })
+
+test_that("a rule without suitable area at the baseline is named", {
+  r0 <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 1e5, ymin = 0,
+                    ymax = 1e5, crs = "EPSG:3035")
+  r <- c(terra::setValues(r0, rep(c(0.5, 0.1), each = 50)),
+         terra::setValues(r0, rep(c(0.9, 0.1), c(75, 25))))
+  names(r) <- c("now", "future")
+  x <- suppressMessages(range_metrics(r, c(low = 0.3, high = 0.7)))
+  ch <- x$change[x$change$metric == "area_km2", ]
+  expect_equal(ch$relative, c(0.5, NA), tolerance = 1e-3)
+  out <- paste(utils::capture.output(print(x)), collapse = " ")
+  out <- gsub(" +", " ", out)
+  expect_match(out, "suitable area changes by +50%", fixed = TRUE)
+  expect_match(out, "no percentage change can be given under high")
+  y <- suppressMessages(range_metrics(r, c(high = 0.7)))
+  expect_output(print(y), "no percentage change can be given: no area")
+})
+
+test_that("a raster in metres without CRS is measured in its own metres", {
+  # 60 x 80 cells of 10 km, half of them suitable: 2400 x 100 km2
+  r <- terra::rast(nrows = 60, ncols = 80, xmin = 3e6, xmax = 3.8e6,
+                   ymin = 3e6, ymax = 3.6e6, crs = "")
+  terra::values(r) <- rep(0:1, each = 40, times = 60)
+  expect_warning(x <- range_metrics(r), "no CRS")
+  m <- x$metrics
+  expect_equal(m$area_km2, 240000, tolerance = 1e-3)
+  expect_equal(m$EOO_km2, 240000, tolerance = 1e-2)
+  expect_equal(m$n_patches, 1)
+  expect_equal(m$largest_patch_index, 50, tolerance = 1e-3)
+  p <- data.frame(lon = 10, lat = 50)
+  expect_error(suppressWarnings(range_metrics(r, occurrences = p)),
+               "Without a CRS")
+  # the projection stated by the user is taken as that of the raster
+  z <- suppressWarnings(range_metrics(r, equal_area = "EPSG:3035"))
+  expect_equal(z$metrics$area_km2, 240000, tolerance = 1e-3)
+})

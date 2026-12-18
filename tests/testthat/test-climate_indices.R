@@ -630,3 +630,19 @@ test_that("select_variables names the departure when a weighted index meets bio1
   expect_silent(weighted_collinear_note(p[3, ]))
   expect_silent(weighted_collinear_note(p[0, ]))
 })
+
+test_that("monthly_files finds WorldClim names", {
+  d <- tempfile()
+  dir.create(d)
+  for (v in c("tmax", "tmin", "tavg")) for (m in 1:12) {
+    file.create(file.path(d, sprintf("wc2.1_30s_%s_%02d.tif", v, m)))
+  }
+  f <- monthly_files(d, "tmax")
+  expect_equal(basename(f), sprintf("wc2.1_30s_tmax_%02d.tif", 1:12))
+  # month 1 is not month 10, 11 or 12
+  d2 <- tempfile()
+  dir.create(d2)
+  file.create(file.path(d2, sprintf("x_tas_%d.tif", 1:12)))
+  expect_equal(basename(monthly_files(d2, "tas")),
+               sprintf("x_tas_%d.tif", 1:12))
+})

@@ -285,3 +285,25 @@ test_that("a missing species column is reported", {
   expect_equal(q(s, sim$env, by = "Species")$cell,
                q(d, sim$env, by = "Species")$cell)
 })
+
+test_that("a uniform background follows the area of the cells", {
+  r <- terra::rast(nrows = 160, ncols = 360, xmin = -180, xmax = 180,
+                   ymin = -80, ymax = 80, crs = "EPSG:4326", vals = 1)
+  # area above 60 degrees, on a sphere cut at 80 degrees
+  truth <- 1 - sin(pi / 3) / sin(80 * pi / 180)
+  high <- function(...) mean(abs(suppressMessages(
+    sample_background(r, seed = 1, ...))$lat) > 60)
+  expect_equal(high(n = 4000), truth, tolerance = 0.15)    # by rejection
+  expect_equal(high(n = 8000), truth, tolerance = 0.15)    # by weights
+  expect_equal(high(n = 4000, area_weighted = FALSE), 0.25, tolerance = 0.1)
+  b <- suppressMessages(sample_background(r, n = 4000, seed = 1))
+  expect_equal(anyDuplicated(b$cell), 0)
+  expect_equal(nrow(b), 4000)
+  # a projected raster: the points are those of equal cells
+  p <- terra::rast(nrows = 50, ncols = 50, xmin = 0, xmax = 5e5, ymin = 0,
+                   ymax = 5e5, crs = "EPSG:3035", vals = 1)
+  expect_identical(
+    suppressMessages(sample_background(p, 100, seed = 1))$cell,
+    suppressMessages(sample_background(p, 100, seed = 1,
+                                       area_weighted = FALSE))$cell)
+})

@@ -5,7 +5,8 @@
 #' you test the workflow without any of your own data.
 #'
 #' @param n_presence,n_absence Number of points to sample.
-#' @param seed Optional random seed.
+#' @param seed Optional random seed; with a seed, your own random numbers are
+#'   left as they were.
 #' @return A list with `models` (a multi-layer `SpatRaster`, values 0-1),
 #'   `presence` and `absence` (data.frames with `lon` and `lat` columns) and
 #'   `truth` (the true suitability raster) and `env` (two environmental
@@ -16,7 +17,10 @@
 #' sim <- simulate_enm_data(seed = 42)
 #' terra::plot(sim$models)
 simulate_enm_data <- function(n_presence = 100, n_absence = 300, seed = NULL) {
-  if (!is.null(seed)) set.seed(seed)
+  if (!is.null(seed)) {
+    keep_random_state()
+    set.seed(seed)
+  }
   r <- terra::rast(nrows = 60, ncols = 80, xmin = 14, xmax = 24, ymin = 49,
                    ymax = 55, crs = "EPSG:4326")
   xy <- terra::crds(r)

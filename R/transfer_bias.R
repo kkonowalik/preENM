@@ -44,7 +44,7 @@ weight_values <- function(weight, r) {
 #' and about the nominal 5% when the null points followed the same bias.
 #' This function draws the point sets, for any modelling software:
 #'
-#' * `"uniform"`: every cell of the area is equally likely (the original
+#' * `"uniform"`: every place of the area is equally likely (the original
 #'   test).
 #' * `"bias"`: cells are drawn in proportion to `weight`, an estimate of
 #'   recording effort, e.g. from [gbif_effort_rasters()] (Warren et al.
@@ -83,6 +83,9 @@ weight_values <- function(weight, r) {
 #' @param n_sets Number of point sets.
 #' @param coords,points_crs Coordinate columns and CRS of `points`.
 #' @param seed Seed.
+#' @param area_weighted On a longitude/latitude raster: draw uniform points,
+#'   and the places of moved patterns, in proportion to the area of the cells
+#'   (default) instead of with every cell equally likely.
 #' @return A list of `n_sets` data.frames with `x` and `y` (cell centres,
 #'   in the CRS of `area`; for `"pattern"` the moved coordinates), with
 #'   class `null_occurrences` and the attributes `method` and, for
@@ -115,7 +118,8 @@ weight_values <- function(weight, r) {
 null_occurrences <- function(area, points = NULL, n = NULL,
                              method = c("uniform", "bias", "pattern"),
                              weight = NULL, n_sets = 99, coords = NULL,
-                             points_crs = "EPSG:4326", seed = 1) {
+                             points_crs = "EPSG:4326", seed = 1,
+                             area_weighted = TRUE) {
   method <- match.arg(method)
   r <- as_grid(area)[[1]]
   valid <- which(!is.na(terra::values(r)[, 1]))
@@ -143,7 +147,9 @@ null_occurrences <- function(area, points = NULL, n = NULL,
     stop("`area` has fewer cells (", length(valid), ") than points are ",
          "needed (", n, ").", call. = FALSE)
   }
-  w <- rep(1, length(valid))
+  area_w <- if (isTRUE(area_weighted)) cell_weights(r, valid) else
+    rep(1, length(valid))
+  w <- area_w
   if (!is.null(weight)) {
     w <- weight_values(weight, r)[valid]
     w[is.na(w)] <- 0
@@ -158,7 +164,7 @@ null_occurrences <- function(area, points = NULL, n = NULL,
   draw <- function(k, not = integer()) {
     ww <- w
     ww[valid %in% not] <- 0
-    if (method == "uniform" && is.null(weight)) ww[ww > 0] <- 1
+
     pos <- which(ww > 0)
     valid[pos[weighted_draw(ww[pos], k)]]
   }
@@ -169,7 +175,7 @@ null_occurrences <- function(area, points = NULL, n = NULL,
   redrawn <- NULL
   sets <- with_seed(seed, {
     if (method != "pattern") {
-      if (method == "uniform") w[] <- 1
+      if (method == "uniform") w <- area_w
       lapply(seq_len(n_sets), function(i) cells_df(draw(n)))
     } else {
       if (is.null(xy) || nrow(xy) < 3) {
@@ -192,7 +198,8 @@ null_occurrences <- function(area, points = NULL, n = NULL,
         best <- NULL
         for (try in 1:30) {
           a <- stats::runif(1, 0, 2 * pi)
-          c1 <- terra::xyFromCell(r, valid[sample.int(length(valid), 1)])
+          c1 <- terra::xyFromCell(r, valid[sample.int(length(valid), 1,
+                                                   prob = area_w)])
           k1 <- if (lonlat) max(cos(c1[2] * pi / 180), 0.05) else 1
           nx <- c1[1] + (dx * cos(a) - dy * sin(a)) / k1
           ny <- c1[2] + dx * sin(a) + dy * cos(a)
@@ -241,19 +248,19 @@ print.null_occurrences <- function(x, ...) {
 
 # Summaries of change for one set of predictions (internal).
 # V: cells x layers matrix (baseline first), sel: list of logical vectors
-# (scopes), thr: threshold or NULL
-change_metrics <- function(V, sel, thr) {
+# (scopes), thr: threshold or NULL, a: relative area of the cells
+change_metrics <- function(V, sel, thr, a = rep(1, nrow(V))) {
   base <- V[, 1]
   out <- list()
   for (j in seq_len(ncol(V))[-1]) {
     d <- V[, j] - base
     for (s in names(sel)) {
       k <- sel[[s]] & !is.na(d)
-      m <- c(mean_change = mean(d[k]),
-             share_declining = mean(d[k] < 0))
+      m <- c(mean_change = sum(a[k] * d[k]) / sum(a[k]),
+             share_declining = sum(a[k] * (d[k] < 0)) / sum(a[k]))
       if (!is.null(thr)) {
-        a0 <- sum(base[k] >= thr)
-        a1 <- sum(V[k, j] >= thr)
+        a0 <- sum(a[k] * (base[k] >= thr))
+        a1 <- sum(a[k] * (V[k, j] >= thr))
         m <- c(m, area_change = if (a0 > 0) (a1 - a0) / a0 else NA_real_)
       }
       out[[length(out) + 1]] <- data.frame(
@@ -340,9 +347,10 @@ change_metrics <- function(V, sel, thr) {
 #' The measures of change, for the whole predicted area and, with `region`,
 #' for a part of it (e.g. the present range):
 #' `mean_change` (mean of projected minus present suitability),
-#' `share_declining` (share of cells where suitability falls) and, with a
+#' `share_declining` (share of the area where suitability falls) and, with a
 #' `threshold`, `area_change` (proportional change of the area at or above
-#' the threshold: -0.5 = half is lost, 1 = doubled).
+#' the threshold: -0.5 = half is lost, 1 = doubled). On longitude/latitude
+#' rasters every cell counts by its area.
 #'
 #' With `maps = TRUE` the result also has maps per projection: the mean and
 #' the standard deviation of the change across the null models, and the
@@ -545,6 +553,7 @@ transfer_bias_test <- function(observed = NULL, null = NULL, fit = NULL,
   if (is.numeric(threshold) && divisor > 1) {
     threshold <- threshold / divisor          # given on the model's scale
   }
+  cell_a <- cell_weights(obs, seq_len(nrow(Vobs)))
   sel <- list(area = rep(TRUE, nrow(Vobs)))
   if (!is.null(region)) {
     sel$region <- in_mask(obs, seq_len(nrow(Vobs)), region)
@@ -567,11 +576,12 @@ transfer_bias_test <- function(observed = NULL, null = NULL, fit = NULL,
   }
   # one column per model of the real records
   if (is.null(obs_list)) {
-    om <- change_metrics(Vobs, sel, thr_of(Vobs, pts))
+    om <- change_metrics(Vobs, sel, thr_of(Vobs, pts), cell_a)
     om_reps <- matrix(om$value, ncol = 1)
   } else {
     Vs <- lapply(obs_list, read)
-    reps <- lapply(Vs, function(V) change_metrics(V, sel, thr_of(V, pts)))
+    reps <- lapply(Vs, function(V) change_metrics(V, sel, thr_of(V, pts),
+                                                  cell_a))
     om <- reps[[1]]
     om_reps <- vapply(reps, function(m) m$value, numeric(nrow(om)))
     om_reps <- matrix(om_reps, nrow = nrow(om))
@@ -589,7 +599,7 @@ transfer_bias_test <- function(observed = NULL, null = NULL, fit = NULL,
     V <- if (is.null(fit)) read(null[[i]]) else
       read(fit(as.data.frame(null_points[[i]])))
     p <- if (p10) null_points[[i]] else NULL
-    nm[, i] <- change_metrics(V, sel, thr_of(V, p))$value
+    nm[, i] <- change_metrics(V, sel, thr_of(V, p), cell_a)$value
     if (maps) {
       d <- V[, -1, drop = FALSE] - V[, 1]
       ok <- !is.na(d)
@@ -838,7 +848,7 @@ plot_transfer_bias <- function(x, metric = "mean_change", scope = "area",
   muted <- "#6b7280"
   zero <- if (metric == "share_declining") 0.5 else 0
   lab <- c(mean_change = "Mean change of suitability",
-           share_declining = "Share of cells with falling suitability",
+           share_declining = "Share of the area with falling suitability",
            area_change = "Proportional change of suitable area")[[metric]]
   ggplot2::ggplot(long, ggplot2::aes(x = .data$value, y = .data$projection)) +
     ggplot2::geom_vline(xintercept = zero, linetype = "dashed",

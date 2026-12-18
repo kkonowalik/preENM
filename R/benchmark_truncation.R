@@ -180,6 +180,7 @@ truncation_scenario_set <- function(truth, env, full, truncated, wide,
   eval_cells <- which(!is.na(tv) & stats::complete.cases(ev))
   regions <- list(within = R_trunc, transfer = R_proj, omitted = R_omit)
   units <- list()
+  keep_random_state()
   for (r in seq_len(replicates)) {
     set.seed(seed + r)
     occ <- stats::rbinom(n, 1, ifelse(is.na(tv), 0, tv))

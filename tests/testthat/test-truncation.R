@@ -210,3 +210,42 @@ test_that("recording effort qualifies the diagnosis at each end", {
   expect_equal(v$evidence_low[v$layer == "a"], "effort does not explain it")
   expect_output(print(tr), "margin recorded intensely")
 })
+
+test_that("a constant layer is left out", {
+  sim <- simulate_enm_data(seed = 1)
+  e <- c(sim$env, sim$env[[1]] * 0 + 5)
+  names(e)[3] <- "const"
+  expect_message(x <- niche_truncation(sim$presence, e), "const")
+  expect_equal(x$variables$layer, c("env1", "env2"))
+  expect_output(print(x), "Left out, as constant in M: const")
+  expect_error(niche_truncation(sim$presence, e[[3]]), "constant")
+})
+
+test_that("verdicts say how sure a truncated end is", {
+  # M holds 1-1000 evenly; the margin is the outer 5%
+  r <- terra::rast(nrows = 10, ncols = 100, xmin = 0, xmax = 1e5, ymin = 0,
+                   ymax = 1e4, crs = "EPSG:3035", vals = 1:1000)
+  names(r) <- "a"
+  at <- function(cells) {
+    xy <- terra::xyFromCell(r, cells)
+    v <- terra::vect(xy, crs = "EPSG:3035")
+    niche_truncation(v, r)$variables
+  }
+  # 30 of 100 records in the upper margin, none in the lower
+  v <- at(c(961:990, 301:370))
+  expect_equal(v$verdict_high, "truncated")
+  expect_equal(v$verdict_low, "inside M")
+  # 6 of 100 in the upper margin (5 expected), 4 in the lower
+  v <- at(c(961:966, 11:14, 301:390))
+  expect_true(v$truncated_high)
+  expect_equal(v$verdict_high, "possibly truncated")
+  expect_equal(v$verdict_low, "probably inside M")
+  expect_error(niche_truncation(data.frame(lon = 1, lat = 1), r, conf = 2),
+               "conf")
+  # a species that uses M at random is seldom called truncated for sure
+  sure <- with_seed(1, vapply(1:60, function(i) {
+    v <- at(sample.int(1000, 100))
+    mean(c(v$verdict_low, v$verdict_high) == "truncated")
+  }, numeric(1)))
+  expect_lt(mean(sure), 0.1)
+})

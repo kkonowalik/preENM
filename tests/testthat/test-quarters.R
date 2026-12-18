@@ -143,6 +143,12 @@ test_that("samples, regions, files and errors", {
                    prefix = "x_")
   expect_true(all(file.exists(file.path(d, c("x_quarter_bio9.tif",
                                              "x_margin_bio9.tif")))))
+  # files that exist are read, and named
+  expect_message(bioclim_quarters(g$tmean, g$prec, indices = "bio9", path = d,
+                                  prefix = "x_"), "x_quarter_bio9.tif")
+  expect_no_message(bioclim_quarters(g$tmean, g$prec, indices = "bio9",
+                                     path = d, prefix = "x_",
+                                     overwrite = TRUE))
   expect_error(bioclim_quarters(g$tmean, g$prec,
                                 indices = "pet_driest_quarter"), "PET")
   expect_error(bioclim_quarters(g$tmean, g$prec, indices = "bio1"),

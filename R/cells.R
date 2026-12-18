@@ -164,7 +164,8 @@ warn_no_species <- function(nms, arg) {
 #' Restrict the rasters to the accessible area (M) beforehand.
 #'
 #' **Methods**
-#' * `"uniform"` (default): random cells; every cell equally likely.
+#' * `"uniform"` (default): random cells, in proportion to their area on
+#'   longitude/latitude rasters (see *Cells and area*).
 #' * `"envstrat"`: uniform in environmental space. A PCA of the layers
 #'   (precipitation amounts log-transformed) is cut into bins: all PCs up to
 #'   `env_cumvar` of the variance, about `env_total_bins` bins in total
@@ -252,6 +253,18 @@ warn_no_species <- function(nms, arg) {
 #' (the same recorders, methods and periods); a group of herbarium specimens
 #' is a poor target for citizen-science records.
 #'
+#' **Cells and area.** The cells of a longitude/latitude raster shrink
+#' towards the poles: at 60 degrees a cell has half the area of one at the
+#' equator. If every cell were equally likely, a global background would put
+#' a quarter of its points above 60 degrees, where an eighth of the area
+#' lies. The `"uniform"` background is therefore drawn in proportion to the
+#' area of the cells. This works while `n` is well below the number of
+#' cells: as `n` approaches it, every cell is used once whatever its area,
+#' and only an equal-area raster gives an even background. Cells of projected
+#' rasters are taken as equal in area. The other methods weight cells by
+#' their own criterion (effort, target records, environmental bins) and not
+#' by area.
+#'
 #' @param raster The predictor layers ([terra::SpatRaster] or file paths),
 #'   clipped to the accessible area. For the environmental methods use the
 #'   variables of your model.
@@ -301,6 +314,10 @@ warn_no_species <- function(nms, arg) {
 #' @param env_min_bin Bins with fewer pool cells are down-weighted.
 #' @param log_vars Layers log-transformed for the PCA (default: bioclim
 #'   precipitation amounts recognised by name).
+#' @param area_weighted For `"uniform"` on a longitude/latitude raster: draw
+#'   cells in proportion to their area (default), so that the points are
+#'   spread evenly over the land; `FALSE` makes every cell equally likely, as
+#'   before version 2.92.0. See *Cells and area*.
 #' @return A data.frame with `set`, `cell`, `lon`, `lat` (cell centres) and,
 #'   for the environmental methods, `bin`. Attribute `"background"` holds the
 #'   method and, for the environmental methods, the PCA and bin settings.
@@ -355,7 +372,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
                               env_pool = 1e6,
                               env_cumvar = 0.95, env_axes = NULL,
                               env_total_bins = 3000, env_min_bin = 5,
-                              log_vars = NULL) {
+                              log_vars = NULL, area_weighted = TRUE) {
   method <- match.arg(method)
   if (!is.numeric(n) || length(n) != 1 || !(n >= 1)) {
     stop("`n` must be a positive number of background points.",
@@ -401,6 +418,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
   if (method == "uniform") {
     pool <- valid
     w <- NULL
+    info$area_weighted <- isTRUE(area_weighted) && terra::is.lonlat(r)
     bin <- NULL
   } else {
     pool <- with_seed(seed, sort(valid[sample.int(length(valid),
@@ -467,7 +485,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
   }
   sets <- lapply(seq_len(n_sets), function(k) {
     s <- with_seed(if (is.null(seed)) NULL else seed + k, {
-      if (is.null(w)) sample.int(length(pool), n_take) else
+      if (is.null(w)) sample_by_area(r, pool, n_take, area_weighted) else
         weighted_draw(w, n_take)
     })
     cl <- pool[s]
@@ -741,6 +759,35 @@ kernel_at <- function(Q, X, w, h, geo) {
 # Weighted sampling without replacement (Efraimidis-Spirakis; fast for
 # millions of cells) (internal)
 weighted_draw <- function(w, n) order(stats::rexp(length(w)) / w)[seq_len(n)]
+
+# Relative area of cells: the cosine of the latitude on longitude/latitude
+# rasters, 1 on projected ones (taken as equal-area) (internal)
+cell_weights <- function(r, cells) {
+  if (!isTRUE(terra::is.lonlat(r))) return(rep(1, length(cells)))
+  pmax(cos(terra::yFromCell(r, cells) * pi / 180), 1e-6)
+}
+
+# Positions of `n` of the `cells`, drawn without replacement in proportion to
+# their area (internal). For a small share of many cells, candidates are drawn
+# and kept with a probability proportional to their area, so that no vector as
+# long as a global raster is needed.
+sample_by_area <- function(r, cells, n, by_area = TRUE) {
+  N <- length(cells)
+  n <- min(n, N)
+  if (!isTRUE(by_area) || !isTRUE(terra::is.lonlat(r))) {
+    return(sample.int(N, n))
+  }
+  if (n > N / 10) return(weighted_draw(cell_weights(r, cells), n))
+  e <- as.vector(terra::ext(r))[3:4]
+  top <- if (prod(e) <= 0) 1 else cos(min(abs(e)) * pi / 180)
+  got <- integer(0)
+  while (length(got) < n) {
+    i <- sample.int(N, 4 * (n - length(got)) + 20, replace = TRUE)
+    i <- i[stats::runif(length(i)) < cell_weights(r, cells[i]) / top]
+    got <- unique(c(got, i))
+  }
+  got[seq_len(n)]
+}
 
 # Environmental bins of pool cells (internal)
 env_bins <- function(r, cells, cumvar, n_axes, total_bins, log_vars) {

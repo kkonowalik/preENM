@@ -399,6 +399,21 @@ with_seed <- function(seed, expr) {
   invisible(force(expr))
 }
 
+# Put the user's random state back when the calling function ends: for
+# functions that set the seed more than once (internal)
+keep_random_state <- function(frame = parent.frame()) {
+  env <- globalenv()
+  had <- exists(".Random.seed", envir = env, inherits = FALSE)
+  old <- if (had) get(".Random.seed", envir = env)
+  back <- function() {
+    if (had) assign(".Random.seed", old, envir = env) else
+      if (exists(".Random.seed", envir = env, inherits = FALSE)) {
+        rm(".Random.seed", envir = env)
+      }
+  }
+  do.call("on.exit", list(as.call(list(back)), add = TRUE), envir = frame)
+}
+
 # Print a (subsetted) result as a plain rounded data.frame (internal)
 print_plain <- function(x, digits = 3, ...) {
   df <- as.data.frame(unclass(x), check.names = FALSE)

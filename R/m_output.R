@@ -560,7 +560,7 @@ write_m_area <- function(x, dir, prefix = "M", raster = NULL, land = NULL) {
 #' niche (Jimenez & Soberon 2022). `m_availability()` is the continuous
 #' analogue of [m_class_shares()]: for each predictor, it divides the
 #' range of the records' values into `bins` equal bins and compares the
-#' share of M's cells in each bin with the share an even spread over M's
+#' share of M's area in each bin with the share an even spread over M's
 #' range would give.
 #'
 #' * `ratio` (per bin, in `bins`): observed / even share; 1 = as available
@@ -570,7 +570,7 @@ write_m_area <- function(x, dir, prefix = "M", raster = NULL, land = NULL) {
 #'   represented.
 #' * `complete`: the share of the records' range in which M has any cell
 #'   (records outside M's range, or gaps).
-#' * `evenness`: Pielou's evenness of M's cells over the bins of the
+#' * `evenness`: Pielou's evenness of M's area over the bins of the
 #'   records' range (1 = even).
 #' * `distorted`: `well_represented` below `min_well` (default 0.8),
 #'   `complete` below 1, or `evenness` below `min_even` (default 0.7); M
@@ -624,8 +624,8 @@ m_availability <- function(env, records, m = NULL, bins = 20,
   r <- as_grid(env)
   vars <- names(r)
   # cells of M
-  cells <- suppressWarnings(suppressMessages(sample_background(r, n = n,
-                                                              seed = seed)))
+  cells <- suppressWarnings(suppressMessages(sample_background(
+    r, n = n, seed = seed, area_weighted = FALSE)))
   if (!is.null(m)) {
     g <- if (inherits(m, "m_area")) m$m else as_sfc(m, "m")
     pts <- sf::st_as_sf(data.frame(x = cells$lon, y = cells$lat),
@@ -636,7 +636,10 @@ m_availability <- function(env, records, m = NULL, bins = 20,
                            call. = FALSE)
   }
   M <- env_at_cells(r, cells$cell)
-  M <- M[stats::complete.cases(M), , drop = FALSE]
+  full <- stats::complete.cases(M)
+  # every cell counts by its area
+  a <- cell_weights(r, cells$cell)[full]
+  M <- M[full, , drop = FALSE]
   # records
   if (is.character(records) && length(records) == 1) {
     records <- read_any_csv(records)
@@ -672,13 +675,16 @@ m_availability <- function(env, records, m = NULL, bins = 20,
     br <- seq(lo, hi, length.out = bins + 1)
     w <- diff(br)
     mrange <- diff(range(mv))
-    cnt <- tabulate(findInterval(mv[mv >= lo & mv <= hi], br,
-                                 rightmost.closed = TRUE), bins)
-    share <- cnt / length(mv)
+    cnt <- numeric(bins)
+    inr <- mv >= lo & mv <= hi
+    by_bin <- rowsum(a[inr], findInterval(mv[inr], br,
+                                          rightmost.closed = TRUE))
+    cnt[as.integer(rownames(by_bin))] <- by_bin[, 1]
+    share <- cnt / sum(a)
     even <- if (mrange > 0) w / mrange else rep(1 / bins, bins)
     ratio <- share / even
     rcnt <- tabulate(findInterval(e, br, rightmost.closed = TRUE), bins)
-    pin <- cnt / max(sum(cnt), 1)
+    pin <- if (sum(cnt) > 0) cnt / sum(cnt) else cnt
     ev <- if (sum(cnt) > 0) {
       pp <- pin[pin > 0]
       -sum(pp * log(pp)) / log(bins)
@@ -753,10 +759,10 @@ print.m_availability <- function(x, digits = 2, ...) {
   print(show, row.names = FALSE)
   cat("", strwrap(paste0(
     "The records' range of each predictor is cut into ", s$bins, " equal ",
-    "bins; ratio = share of M's cells in a bin / the share an even spread ",
+    "bins; ratio = share of M's area in a bin / the share an even spread ",
     "over M's range would give. well_represented = share of the range in ",
     "bins with ratio of at least ", s$thin_ratio, "; complete = share with ",
-    "any cell of M; evenness = Pielou's evenness of M's cells over the ",
+    "any cell of M; evenness = Pielou's evenness of M's area over the ",
     "bins. Flagged when well_represented < ", s$min_well, ", complete < 1 ",
     "or evenness < ", s$min_even, ": preENM defaults, not from the ",
     "literature."), width = 76), sep = "\n")
@@ -766,7 +772,7 @@ print.m_availability <- function(x, digits = 2, ...) {
 #' Plot the availability of the records' conditions in M
 #'
 #' For each predictor, the availability ratio of every bin of the records'
-#' range (share of M's cells relative to an even spread), with the limit of
+#' range (share of M's area relative to an even spread), with the limit of
 #' thin representation, and the number of records per bin.
 #'
 #' @param x An `m_availability` from [m_availability()].

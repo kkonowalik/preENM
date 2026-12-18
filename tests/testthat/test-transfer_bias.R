@@ -99,7 +99,9 @@ test_that("a change that every model predicts is called design-driven", {
                c("observed_change", "null_mean", "null_sd", "signal"))
   v <- terra::values(tb$maps$future)
   expect_equal(v[, "signal"], v[, "observed_change"] - v[, "null_mean"])
-  expect_equal(mean(v[, "null_mean"]), m$null_mean)
+  # cells count by their area
+  expect_equal(stats::weighted.mean(v[, "null_mean"], cell_weights(
+    tb$maps$future, seq_len(nrow(v)))), m$null_mean)
   expect_equal(dim(tb$null), c(2L, 3L + 29L))
 })
 
@@ -266,4 +268,24 @@ test_that("transfer_bias_test() rescales predictions on 0-100", {
                                           verbose = FALSE), "divided by 100")
   expect_equal(tb$summary$observed, ref$summary$observed)
   expect_equal(tb$summary$null_mean, ref$summary$null_mean)
+})
+
+test_that("random points and changes of area follow the area of the cells", {
+  r <- terra::rast(nrows = 80, ncols = 60, xmin = 0, xmax = 60, ymin = 0,
+                   ymax = 80, crs = "EPSG:4326", vals = 1)
+  truth <- 1 - sin(pi / 3) / sin(80 * pi / 180)
+  share <- function(...) mean(do.call(rbind, null_occurrences(
+    r, n = 100, n_sets = 30, ...))$y > 60)
+  expect_equal(share(), truth, tolerance = 0.2)
+  expect_equal(share(area_weighted = FALSE), 0.25, tolerance = 0.1)
+  # suitable everywhere now, only north of 60 degrees later
+  V <- cbind(now = rep(1, 80), later = rep(c(1, 0), c(20, 60)))
+  r1 <- terra::rast(nrows = 80, ncols = 1, xmin = 0, xmax = 60, ymin = 0,
+                    ymax = 80, crs = "EPSG:4326")
+  m <- change_metrics(V, list(area = rep(TRUE, 80)), 0.5,
+                      cell_weights(r1, 1:80))
+  expect_equal(m$value[m$metric == "area_change"], truth - 1,
+               tolerance = 1e-3)
+  expect_equal(m$value[m$metric == "share_declining"], 1 - truth,
+               tolerance = 1e-3)
 })

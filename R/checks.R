@@ -107,6 +107,30 @@ check_sample_size <- function(points, env = NULL, n_predictors = NULL,
   out
 }
 
+# Years as numbers, also from dates ("1985-05-03", "03.05.1985", Date); a
+# text with two different years at its ends stays NA (internal)
+year_of <- function(v) {
+  if (inherits(v, c("Date", "POSIXt"))) {
+    return(structure(as.numeric(format(v, "%Y")), from_dates = sum(!is.na(v))))
+  }
+  y <- as_number(v)
+  txt <- trimws(as.character(v))
+  i <- which(is.na(y) & !is.na(txt))
+  pick <- function(pattern) {
+    hit <- grepl(pattern, txt[i])
+    out <- rep(NA_real_, length(i))
+    out[hit] <- as.numeric(sub(pattern, "\\1", txt[i][hit]))
+    out
+  }
+  first <- pick("^([0-9]{4})[-/.][0-9].*$")
+  last <- pick("^.*[0-9][-/.]([0-9]{4})$")
+  both <- !is.na(first) & !is.na(last) & first != last
+  got <- ifelse(is.na(first), last, first)
+  got[both] <- NA
+  y[i] <- got
+  structure(y, from_dates = sum(!is.na(got)))
+}
+
 #' Do the records come from the period of the climate data?
 #'
 #' Climate layers describe a period (e.g. 1981-2010 for CHELSA V2.1,
@@ -119,7 +143,8 @@ check_sample_size <- function(points, env = NULL, n_predictors = NULL,
 #'
 #' @param points Records (data.frame or CSV path).
 #' @param period First and last year of the climate data.
-#' @param year Column with the year of collection (default: `year`).
+#' @param year Column with the year of collection (default: `year`). Full
+#'   dates (`"1985-05-03"`, `"03.05.1985"` or a date column) give their year.
 #' @param tolerance Years before and after the period that still count as
 #'   inside.
 #' @param verbose Print the summary.
@@ -147,7 +172,12 @@ match_climate_period <- function(points, period = c(1981, 2010), year = NULL,
   if (is.na(year) || !year %in% names(df)) {
     stop("No year column found: name it in `year`.", call. = FALSE)
   }
-  y <- as_number(df[[year]])
+  y <- year_of(df[[year]])
+  if (attr(y, "from_dates") > 0) {
+    message(attr(y, "from_dates"), " year(s) read from full dates in `", year,
+            "`.")
+  }
+  attr(y, "from_dates") <- NULL
   lo <- period[1] - tolerance
   hi <- period[2] + tolerance
   off <- ifelse(y < lo, y - lo, ifelse(y > hi, y - hi, 0))
@@ -383,7 +413,7 @@ clustering_range <- function(pxy, r, valid, n_bins, max_km, n_null) {
   }
   obs <- share(pxy)
   null <- vapply(seq_len(n_null), function(i) {
-    cells <- valid[sample.int(length(valid), n)]
+    cells <- valid[sample_by_area(r, valid, n)]
     share(to_km(terra::xyFromCell(r, cells), terra::is.lonlat(r)))
   }, numeric(length(breaks)))
   above <- obs > apply(null, 1, max)

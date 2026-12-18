@@ -651,3 +651,36 @@ test_that("m_minimal explains that one place is not enough", {
   expect_error(m_minimal(sim$presence[rep(1, 20), ], sim$env, n = 100),
                "All records lie at one place")
 })
+
+test_that("very wide ranges are buffered along the great circle", {
+  p <- data.frame(lon = c(-70, 20, 120, 20), lat = c(0, 25, -25, 60))
+  expect_message(a <- delimit_m(p, method = "buffer", buffer_km = 100,
+                                link_km = 1000, thin_km = 0),
+                 "along the great circle")
+  # each circle has the area of a cap of 100 km, and its radius
+  g <- as_polygons(a$m)
+  expect_length(g, 4)
+  expect_equal(as.numeric(sf::st_area(g)) / 1e6, rep(pi * 100^2, 4),
+               tolerance = 0.01)
+  cc <- sf::st_coordinates(sf::st_transform(g[1], 4326))
+  i <- which.min(arc_km(cc[1, 1], cc[1, 2], p$lon, p$lat))
+  d <- arc_km(cc[, 1], cc[, 2], p$lon[i], p$lat[i])
+  expect_equal(range(d), c(100, 100), tolerance = 0.01)
+  # links between records are great-circle distances
+  far <- arc_km(20, 25, 20, 60)
+  expect_true(any(abs(a$linking$links$km - far) < 1))
+  expect_equal(far, 35 * pi / 180 * 6371.0088, tolerance = 1e-6)
+  # an ordinary range is measured on the map, without the message
+  q <- data.frame(lon = c(10, 12, 14), lat = c(50, 51, 50))
+  expect_no_message(delimit_m(q, method = "buffer", buffer_km = 100,
+                              link_km = 1000), message = "great circle")
+})
+
+test_that("records on both sides of the 180th meridian share one map", {
+  crs <- equal_area_crs(c(175, -175, 178), c(10, 20, 15))
+  expect_match(crs, "lat_0=15 +lon_0=-180", fixed = TRUE)
+  xy <- sf::st_coordinates(sf::st_transform(sf::st_sfc(
+    sf::st_point(c(175, 15)), sf::st_point(c(-175, 15)), crs = 4326), crs))
+  expect_equal(sqrt(sum((xy[1, 1:2] - xy[2, 1:2])^2)) / 1000,
+               arc_km(175, 15, -175, 15), tolerance = 5e-3)
+})

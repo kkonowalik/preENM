@@ -132,3 +132,15 @@ test_that("suggest_block_size keeps `value` at its record", {
     sim$env, points = d, value = "z", n = 300))$distances$km[2]
   expect_equal(b(rbind(q, p)), b(p))
 })
+
+test_that("years are read from full dates", {
+  d <- data.frame(lon = 1:6, lat = 50, year = c("1985-05-03", "03.05.1950",
+                                                "1999", "2012/01/01", "x",
+                                                "1990-2005"))
+  expect_message(m <- match_climate_period(d, c(1981, 2010)), "3 year")
+  expect_equal(m$period_match, c("within", "before", "within", "after",
+                                 "unknown", "unknown"))
+  d$year <- as.Date("1985-05-03")
+  expect_equal(unique(suppressMessages(
+    match_climate_period(d, c(1981, 2010)))$period_match), "within")
+})

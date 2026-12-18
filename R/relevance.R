@@ -80,7 +80,9 @@
 #' @param null The null model: `"field"`, `"shift"` or `"noise"`.
 #' @param n_null Number of random layers per predictor.
 #' @param alpha Largest `p_value` of a relevant layer.
-#' @param n_bg Number of cells sampled to describe the calibration area.
+#' @param n_bg Number of cells sampled to describe the calibration area, on
+#'   longitude/latitude rasters in proportion to their area (every cell once
+#'   when there are no more).
 #' @param min_shift With `null = "shift"`: smallest shift, as a share of
 #'   the raster's rows and columns.
 #' @param coords,points_crs Coordinate columns and their CRS.
@@ -148,8 +150,7 @@ variable_relevance <- function(points, env,
          call. = FALSE)
   }
   valid <- valid_cells(r)
-  bg <- with_seed(seed, sort(valid[sample.int(length(valid),
-                                              min(length(valid), n_bg))]))
+  bg <- with_seed(seed, sort(valid[sample_by_area(r, valid, n_bg)]))
   M <- read_cells(r, bg)
   colnames(M) <- vars
 

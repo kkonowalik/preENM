@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -618,7 +618,10 @@ function of preENM also adds a row per file to
 <code>preENM_sources.csv</code> in its folder (source, version, address,
 extent read, date and preENM version), so that the data can be cited
 exactly.</p>
-<p><strong>2. Compute the indices.</strong></p>
+<p><strong>2. Compute the indices.</strong> <code><a href="../reference/monthly_files.html">monthly_files()</a></code>
+finds the 12 files of a variable, named as by CHELSA or WorldClim
+(<code>monthly_files("worldclim", "tmax")</code> finds
+<code>wc2.1_30s_tmax_01.tif</code> to <code>_12.tif</code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">v</span>, <span class="va">...</span><span class="op">)</span> <span class="fu"><a href="../reference/monthly_files.html">monthly_files</a></span><span class="op">(</span><span class="st">"chelsa_monthly"</span>, <span class="va">v</span>, must_contain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span>tmax <span class="op">=</span> <span class="fu">f</span><span class="op">(</span><span class="st">"tasmax"</span>, <span class="st">"1981-2010"</span><span class="op">)</span>, tmin <span class="op">=</span> <span class="fu">f</span><span class="op">(</span><span class="st">"tasmin"</span>, <span class="st">"1981-2010"</span><span class="op">)</span>,</span>

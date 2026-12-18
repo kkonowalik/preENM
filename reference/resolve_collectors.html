@@ -21,7 +21,7 @@ know who the people are, which needs biographical sources."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,7 +149,10 @@ surname, initials and, where written, a first name.</p></li>
 <li><p><strong>Clusters.</strong> Within a surname and first initial, the strings whose
 initials and names agree form one cluster. A string that fits several
 clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
-occur) is not merged with any of them: it keeps its candidates.</p></li>
+occur) is not merged with any of them: it keeps its candidates, and
+counts as <code>low</code>. Two different first names are never joined, not even
+through a string that fits both ("James Smith", "J.A. Smith" and
+"John Smith" are two people and one ambiguous string).</p></li>
 <li><p><strong>Qualification</strong>, the four identity levels of Arino et al. (2025,
 their Table S3), as far as the strings allow: <code>very low</code> (a single
 surname or first name, or initials alone: unresolvable, never

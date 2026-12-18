@@ -25,7 +25,7 @@ years ago to today to compare joint and single-species models."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -162,8 +162,9 @@ all periods (<code>TRUE</code>, <code>FALSE</code> or the scale as a number, e.g
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>suitability_trend</code>: <code>raster</code> (layers
-<code>slope</code>, <code>change</code>, <code>difference</code>, <code>r2</code>, <code>class</code>), <code>summary</code> (cells and
-shares of loss, little change and gain, and the median change),
+<code>slope</code>, <code>change</code>, <code>difference</code>, <code>r2</code>, <code>class</code>), <code>summary</code> (cells, area
+and share of the area of loss, little change and gain), <code>median_change</code>
+(over the cells),
 <code>suitable</code> (cells above <code>threshold</code> at every time) and <code>settings</code>.
 See <code><a href="plot_suitability_trend.html">plot_suitability_trend()</a></code> and <code><a href="write_suitability_trend.html">write_suitability_trend()</a></code>.</p>
     </div>
@@ -225,9 +226,9 @@ improves projections of species dynamics from the LGM into the future.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Suitability trend: 10 times from -9000 to 0 (year)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Of the 240 cells suitable at some time (above 0.6) suitability rose in</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   50%, fell in 50% and changed little in 0% (change over the whole period</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   beyond +/-0.05).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Of the area of the 240 cells suitable at some time (above 0.6)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   suitability rose in 50%, fell in 50% and changed little in 0% (change</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   over the whole period beyond +/-0.05).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Median change over the period: -0.00 on the 0-1 scale of suitability.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Cells above the threshold: 120 at -9000, 120 at 0 (most: 120 at -9000).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

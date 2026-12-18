@@ -339,42 +339,42 @@ rs
 #> IN SHORT
 #> - With 4 sets x 3 runs, the Monte Carlo error of the ensemble mean map is
 #>   at most 0.022 in 90% of the cells, above the tolerance of 0.01. The
-#>   cheapest design that reaches it is 29 sets x 1 run (29 models per
+#>   cheapest design that reaches it is 28 sets x 1 run (28 models per
 #>   algorithm).
-#> - Background sets cause 71% of this error and runs within a set 29%. More
+#> - Background sets cause 72% of this error and runs within a set 28%. More
 #>   runs cannot reduce the part due to the sets: add sets rather than runs.
 #> - Resampling the 4 sets, the number of sets needed at 1 run per set ranges
-#>   from 22 to 35 (90% of 198 bootstrap resamples): with 4 sets the variation
+#>   from 22 to 34 (90% of 198 bootstrap resamples): with 4 sets the variation
 #>   between sets is known only roughly.
-#> - The algorithms differ: on its own, RF 70 sets x 1 run and GLM 21 sets x 1
+#> - The algorithms differ: on its own, RF 68 sets x 1 run and GLM 20 sets x 1
 #>   run would reach the tolerance at the least cost. All are above it with
 #>   the pilot design. In the ensemble each algorithm's noise is scaled by its
 #>   weight, so the ensemble needs fewer replicates than its noisiest member;
 #>   a map of one algorithm needs its own row.
-#> - Binary map at 0.5: with the pilot, 0.6% of the cells are expected on the
+#> - Binary map at 0.5: with the pilot, 0.8% of the cells are expected on the
 #>   other side of the threshold than with infinitely many replicates
 #>   (tolerance 1%); enough. Cells close to the threshold change class most
 #>   easily: 3% lie within two errors of it.
 #> 
 #> Designs that reach the tolerance (sets needed for each number of runs per set):
 #>  runs sets models cost  error
-#>     1   29     29   29 0.0099
+#>     1   28     28   28 0.0099
 #>     2   22     44   44 0.0098
-#>     3   20     60   60 0.0099
-#>     5   18     90   90 0.0099
-#>    10   17    170  170 0.0098
+#>     3   20     60   60 0.0098
+#>     5   18     90   90 0.0098
+#>    10   17    170  170 0.0097
 #>    20   16    320  320 0.0099
 #>    50   16    800  800 0.0098
 #> 
 #> Per algorithm and the ensemble:
 #>  algorithm weight sets runs sd_set sd_run error_now share_set sets_needed
-#>        GLM    0.5    4    3 0.0284 0.0161    0.0217    0.9138          19
-#>         RF    0.5    4    3 0.0272 0.0609    0.0278    0.3776          31
-#>   ensemble     NA    4    3 0.0278 0.0315    0.0220    0.7149          20
+#>        GLM    0.5    4    3 0.0279 0.0165    0.0210    0.9059          18
+#>         RF    0.5    4    3 0.0283 0.0606    0.0276    0.3984          31
+#>   ensemble     NA    4    3 0.0275 0.0315    0.0218    0.7159          20
 #>  best_sets best_runs best_cost
-#>         21         1        21
-#>         70         1        70
-#>         29         1        29
+#>         20         1        20
+#>         68         1        68
+#>         28         1        28
 #> 
 #> Monte Carlo error = one standard error of the mean of the replicates,
 #> sqrt(var_set / B + var_run / (B R)) per cell, with var_set and var_run from
@@ -402,37 +402,37 @@ replicate_sufficiency(imp, what = "importance", value = "importance")
 #> IN SHORT
 #> - With 4 sets x 3 runs, the Monte Carlo error of the mean variable
 #>   importance (GLM) is at most 0.015 in every variable, above the tolerance
-#>   of 0.01. The cheapest design that reaches it is 9 sets x 3 runs (27
+#>   of 0.01. The cheapest design that reaches it is 24 sets x 1 run (24
 #>   models).
-#> - Background sets cause 15% of this error and runs within a set 85%. More
+#> - Background sets cause 9% of this error and runs within a set 91%. More
 #>   runs per set reduce it almost as well as more sets, and are cheaper when
 #>   a set is costly.
-#> - Resampling the 4 sets, the number of sets needed at 3 runs per set ranges
-#>   from 6 to 14 (90% of 198 bootstrap resamples): with 4 sets the variation
+#> - Resampling the 4 sets, the number of sets needed at 1 run per set ranges
+#>   from 18 to 29 (90% of 198 bootstrap resamples): with 4 sets the variation
 #>   between sets is known only roughly.
 #> - The order of the variables is resolved: every neighbour in the ranking
 #>   differs by more than twice the error of the difference.
 #> 
 #> Designs that reach the tolerance (sets needed for each number of runs per set):
 #>  runs sets models cost  error
-#>     1   27     27   27 0.0098
-#>     2   14     28   28 0.0097
-#>     3    9     27   27 0.0098
+#>     1   24     24   24 0.0098
+#>     2   13     26   26 0.0097
+#>     3    9     27   27 0.0099
 #>     5    7     35   35 0.0093
-#>    10    5     50   50 0.0098
-#>    20    5    100  100 0.0092
-#>    50    4    200  200 0.0098
+#>    10    5     50   50 0.0090
+#>    20    4     80   80 0.0088
+#>    50    3    150  150 0.0091
 #> 
 #> Per algorithm:
 #>  algorithm weight sets runs sd_set sd_run error_now share_set sets_needed
-#>        GLM      1    4    3      0 0.0465    0.0148    0.1518           9
+#>        GLM      1    4    3      0 0.0449    0.0148    0.0933           9
 #>  best_sets best_runs best_cost
-#>          9         3        27
+#>         24         1        24
 #> 
 #> Ranking of the variables:
-#>  rank variable next_variable share difference  error resolved sets_needed
-#>     1     temp          prec 0.493     0.1700 0.0194     TRUE           1
-#>     2     prec          soil 0.323     0.1391 0.0226     TRUE           1
+#>  rank variable next_variable  share difference  error resolved sets_needed
+#>     1     temp          prec 0.5004     0.1902 0.0225     TRUE           1
+#>     2     prec          soil 0.3102     0.1208 0.0265     TRUE           1
 #> 
 #> Monte Carlo error = one standard error of the mean of the replicates,
 #> sqrt(var_set / B + var_run / (B R)) per variable, with var_set and var_run

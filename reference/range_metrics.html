@@ -19,7 +19,7 @@ reports how much they depend on the rule."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -365,17 +365,16 @@ direction the range moves between projections</p></div>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_enm_data.html">simulate_enm_data</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span><span class="op">[[</span><span class="st">"GLM"</span><span class="op">]</span><span class="op">]</span>, <span class="va">sim</span><span class="op">$</span><span class="va">presence</span>,</span></span>
 <span class="r-in"><span>                           <span class="va">sim</span><span class="op">$</span><span class="va">absence</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"maxSSS"</span>, <span class="st">"p10"</span>, <span class="st">"maxMCC"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu">range_metrics</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span><span class="op">[[</span><span class="st">"GLM"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span>, threat_km <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"maxSSS"</span>, <span class="st">"p10"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu">range_metrics</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span><span class="op">[[</span><span class="st">"GLM"</span><span class="op">]</span><span class="op">]</span>, <span class="va">th</span>, aoo_km <span class="op">=</span> <span class="fl">5</span>, threat_km <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> The raster is in longitude/latitude: EOO, AOO and locations are computed in a Lambert azimuthal equal-area projection centred on it.</span>
 <span class="r-in"><span><span class="va">rm</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Range metrics: 1 projection(s) x 3 threshold rule(s)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Range metrics: 1 projection(s) x 2 threshold rule(s)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - GLM: suitable area 254 711 km2 (maxMCC) to 302 503 km2 (maxSSS); EOO 293</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   755 km2 (p10) to 325 076 km2 (maxSSS); AOO 253 688 km2 (maxMCC) to 298</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   040 km2 (maxSSS); 133 locations (p10) to 145 locations (maxSSS); 3 to 12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   patches.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - GLM: suitable area 255 571 km2 (p10) to 302 503 km2 (maxSSS); EOO 293 755</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   km2 (p10) to 325 076 km2 (maxSSS); AOO 266 125 km2 (p10) to 308 150 km2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (maxSSS); 133 locations (p10) to 143 locations (maxSSS); 3 to 11 patches.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - The spread over the rules shows how much the metrics depend on the rule,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   not how close they are to the true range: with presence-only models the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   AOO can be far from the truth under every rule (McCabe et al. 2026).</span>
@@ -384,15 +383,13 @@ direction the range moves between projections</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   records, closer to IUCN practice.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    rule threshold area_km2  EOO_km2 AOO_km2 locations n_patches</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  maxSSS       0.8 302503.2 325076.3  298040       145         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     p10       0.9 255571.1 293755.5  254456       133        11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  maxMCC       0.9 254710.8 293755.5  253688       133        12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  maxSSS       0.8 302503.2 325076.3  308150       143         3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     p10       0.9 255571.1 293755.5  266125       133        11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  largest_patch_index edge_density mean_nn_km</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 66.0          0.1       13.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 55.5          0.2        8.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                 55.3          0.2        8.8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> EOO = minimum convex polygon of the suitable cells; AOO = 2 x 2 km grid cells</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> EOO = minimum convex polygon of the suitable cells; AOO = 5 x 5 km grid cells</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> with suitable area; locations = 50 km grid cells (the extent of one threat);</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> both grids are placed to give the fewest cells, in an equal-area projection.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> largest_patch_index = largest patch, % of the landscape; edge_density = m of</span>

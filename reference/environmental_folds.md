@@ -88,8 +88,9 @@ environmental_folds(
 ## Value
 
 An integer vector of fold numbers (1 to `k`; `NA` for points without
-predictor values), with attributes `centers` (cluster centres on the PCA
-axes), `size` and `env_space` (axes and variance explained).
+coordinates or predictor values), with attributes `centers` (cluster
+centres on the PCA axes), `size` and `env_space` (axes and variance
+explained).
 
 ## Details
 

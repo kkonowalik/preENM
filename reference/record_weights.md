@@ -28,8 +28,10 @@ record_weights(
 
 - points:
 
-  Records: a data.frame with coordinates, an `sf` object or a
+  Records: a data.frame with coordinates, a CSV path, an `sf` object or
+  a
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
+  Records without coordinates are left out, with a message.
 
 - dist_km:
 

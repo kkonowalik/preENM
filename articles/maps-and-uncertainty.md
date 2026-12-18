@@ -557,9 +557,9 @@ for (i in seq_along(sets)) {
 
 `method = "bias"` draws cells in proportion to recording effort (see
 [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md)),
-`"uniform"` draws them evenly, and `"pattern"` moves and turns the real
-point pattern, which keeps its clustering when there is no estimate of
-effort.
+`"uniform"` draws them evenly over the area, and `"pattern"` moves and
+turns the real point pattern, which keeps its clustering when there is
+no estimate of effort.
 
 **2. Fit and project the models** for each set exactly as for the real
 records (same background, variables and settings), in your software.

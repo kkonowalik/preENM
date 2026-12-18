@@ -24,7 +24,8 @@ niche_truncation(
   effort = NULL,
   coords = NULL,
   points_crs = "EPSG:4326",
-  seed = 1
+  seed = 1,
+  conf = 0.95
 )
 ```
 
@@ -53,7 +54,8 @@ niche_truncation(
 
 - edge_ratio:
 
-  `edge_*` at or above which an end is called truncated.
+  `edge_*` at or above which an end is called truncated (1 = the margin
+  is used as often as M offers it).
 
 - min_share:
 
@@ -94,6 +96,11 @@ niche_truncation(
 
   Seed for the cell samples.
 
+- conf:
+
+  Confidence (one-sided) of the verdicts `"truncated"` and `"inside M"`.
+  The default of 0.95 is a preENM default, not from the literature.
+
 ## Value
 
 A `niche_truncation` object: a list with `variables` (one row per
@@ -117,6 +124,37 @@ edges, some edges or no edge) and `settings`.
   as M offers it; above 1, that it prefers it.
 
 - `truncated_low`, `truncated_high`: `edge_*` at or above `edge_ratio`.
+
+- `verdict_low`, `verdict_high`: how sure that is with this number of
+  records, from the confidence interval of `edge_*` (exact binomial,
+  `conf`): `"truncated"` or `"inside M"` when the whole interval lies on
+  one side of `edge_ratio`, `"possibly truncated"` or
+  `"probably inside M"` when it does not.
+
+**How to read the verdicts.** Records scattered over M at random have
+`edge_*` close to 1, above it as often as below, so `truncated_*` alone
+is TRUE for 44-57% of the ends of a species that is indifferent to a
+variable (simulations with 30-500 independent records and a margin of
+5%); the verdict is `"truncated"` for 2-5% of them. The stricter verdict
+also misses real truncation: for a simulated species whose optimum lies
+inside M but whose upper limit lies outside, the margin is used about as
+often as M offers it, and only about 10% (30 or 60 records) to 23% (150
+records) of the samples gave `"truncated"` (`truncated_*` was TRUE for
+50, 63 and 82% with 30, 60 and 150 records). So `"truncated"` can be
+relied on, but `"possibly truncated"` is not a reason to dismiss it: the
+limit of the niche was not seen there. In a validation with 2000 species
+whose limits were known (5% of the highest density; `validation/`), the
+limit lay beyond M at 94% of the ends called `"truncated"`, 97% of
+`"possibly truncated"`, 71% of `"probably inside M"` and 33% of
+`"inside M"`; at the last the species was already rare, and models
+projected beyond the end were wrong by 0.01 of the highest density on
+average, against 0.09, 0.15 and 0.22 for `"probably inside M"`,
+`"truncated"` and `"possibly truncated"`. The default flag
+(`edge_ratio = 1`) found 41% of the truncated ends and flagged 3% of the
+others; `edge_ratio = 0.5` found 67% and flagged 6%, but also flagged
+84% of the ends of a variable the species does not respond to (49% with
+the default). Clustered records are not independent, and make the
+interval too narrow: thin them first.
 
 With `projections` it also gives the share of cells of each projection
 that lie outside the conditions of M and outside those of the records,
@@ -219,7 +257,10 @@ tr <- niche_truncation(sim$presence, m,
                        projections = list(whole_area = sim$env))
 tr
 #> Niche truncation: 110 records, 3360 cells of M; margin = outer 5% of M's conditions
-#>   Truncated: env1 (high end)
+#>   Truncated: none
+#>   Possibly truncated: env1 (high end)
+#>     (records use the margin about as often as M offers it: the limit of the niche
+#>     was not seen there, but chance could explain it)
 #>   Other margins (1%, 2.5%, 5%, 10%): the diagnosis depends on the margin for env2 (low end; truncated at 0.01); read these with care
 #>   Truncated at every margin: env1 (high end)
 #> 

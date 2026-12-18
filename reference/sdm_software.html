@@ -21,7 +21,7 @@ software&quot;); biomod2 has its own function, to_biomod2()."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -478,12 +478,12 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
 <span class="r-in"><span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu">to_flexsdm</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>, folds <span class="op">=</span> <span class="va">blocks</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fx</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   pr_ab        x        y    env1      env2 .part</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 23.98384 50.96446 0.99375 0.3250000     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1 17.82989 50.50659 0.38125 0.2583333     3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 23.98384 50.96446 0.99375 0.3250000     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1 17.82989 50.50659 0.38125 0.2583333     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3     1 15.64720 52.92472 0.16875 0.6583333     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1 17.90590 51.16244 0.39375 0.3583333     2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1 17.90590 51.16244 0.39375 0.3583333     3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5     1 16.56407 50.46428 0.25625 0.2416667     3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     1 18.53947 53.88081 0.45625 0.8083333     2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     1 18.53947 53.88081 0.45625 0.8083333     3</span>
 <span class="r-in"><span><span class="co"># layers = FALSE: the simulated cells are not square, as ASCII grids need</span></span></span>
 <span class="r-in"><span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="fu">to_maxent</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>, folds <span class="op">=</span> <span class="va">blocks</span>,</span></span>
 <span class="r-in"><span>                dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"maxent_in"</span><span class="op">)</span>, layers <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
@@ -496,7 +496,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 3 folds from preENM, for presences and background alike.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Use:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/RtmpHsVgZY/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/RtmpXIg5jB/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ENMeval"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"maxnet"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -518,7 +518,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
   |                                                                            
   |======================================================================| 100%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Making model prediction rasters...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ENMevaluate completed in 0 minutes 0.9 seconds.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ENMevaluate completed in 0 minutes 1 seconds.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -317,7 +317,7 @@ background points (each with <code>n_sets</code> reproducible sets):</p>
 <tr class="odd">
 <td>
 <code>"uniform"</code> (default)</td>
-<td>random cells</td>
+<td>random cells, in proportion to their area</td>
 <td>the classic choice</td>
 </tr>
 <tr class="even">
@@ -358,6 +358,17 @@ species’ niche lies in the study area. Treat the method as one more
 choice to test: fit models with two or more backgrounds and compare them
 on the same hold-out folds and, where available, on independent
 (e.g. fossil) records; <code>"uniform"</code> is a sound reference.</p>
+<p>On a longitude/latitude raster the cells shrink towards the poles, so
+if every cell were equally likely, high latitudes would get too many
+points: a third of a global background beyond 60 degrees north and
+south, where 13% of the area lies. <code>"uniform"</code> therefore
+draws cells in proportion to their area
+(<code>area_weighted = FALSE</code> makes every cell equally likely).
+With virtual species of known density this brought models closer to the
+truth on wide and global rasters and made no difference on a regional
+one (<code>validation/</code>). When <code>n</code> comes close to the
+number of cells, every cell is used whatever its area, and only an
+equal-area raster gives an even background.</p>
 <p>The methods also answer different questions. Uniform sampling
 represents how conditions are available in the area; effort weighting
 represents where people record, the bias the presences share;
@@ -455,10 +466,12 @@ with initials, without ancillary data), medium (a surname with a full
 first name, or two surnames) and full (a name known in listings or to
 curators: only the names you confirm with <code>known</code>). A string
 that fits several clusters is flagged <code>ambiguous</code> and never
-merged. It reports the reduction from strings to clusters, to compare
-with their 41.5% (5939 strings of 58 000 specimens reduced to 3473, with
-manual checks against outside sources; string clustering alone reaches
-less) and the share of records whose collector cannot be resolved.</p>
+merged: “Smith, J.” beside “John Smith” and “James Smith” joins neither
+of them, nor them with each other. It reports the reduction from strings
+to clusters, to compare with their 41.5% (5939 strings of 58 000
+specimens reduced to 3473, with manual checks against outside sources;
+string clustering alone reaches less) and the share of records whose
+collector cannot be resolved.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/resolve_collectors.html">resolve_collectors</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">pres</span><span class="op">$</span><span class="va">recordedBy</span>, <span class="va">tg</span><span class="op">$</span><span class="va">recordedBy</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">rc</span>                                   <span class="co"># reduction, levels, unresolvable share</span></span>

@@ -196,14 +196,14 @@ cs
 #> IN SHORT
 #> - The products agree well at the records for every variable (CCC at least
 #>   0.95): the choice of product should matter little for these variables.
-#> - Part of M differs by more than 0.5 SD: env1 in B (8% of cells). Where
+#> - Part of M differs by more than 0.5 SD: env1 in B (7% of cells). Where
 #>   these cells lie is shown by plot_climate_sources(x, "map").
 #> - The disagreement follows a geographic gradient for env2 in B: see
 #>   plot_climate_sources(x, "map").
 #> 
 #>  variable worst_source  ccc    r offset_sd       grade unit_mismatch
-#>      env1            B 0.97 0.98      0.05 substantial         FALSE
-#>      env2            B 0.97 1.00      0.15 substantial         FALSE
+#>      env1            B 0.97 0.98      0.06 substantial         FALSE
+#>      env2            B 0.97 1.00      0.16 substantial         FALSE
 #> 
 #> CCC = Lin's concordance correlation of the product with A at the records (1
 #> = identical values; it falls with scatter, offset and change of scale);

@@ -49,9 +49,9 @@ buffer_exclusion(
 
 A logical matrix with one row per point and one column per fold: `TRUE`
 = drop the point from training when that fold is the test fold. Points
-of the test fold itself are `FALSE` (they are not training points).
-Attribute `share_dropped`: the share of training points dropped for each
-fold.
+of the test fold itself are `FALSE` (they are not training points),
+points without coordinates are `TRUE` for every fold. Attribute
+`share_dropped`: the share of training points dropped for each fold.
 
 ## Details
 

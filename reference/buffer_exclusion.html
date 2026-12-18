@@ -19,7 +19,7 @@ without them."><meta property="og:image" content="https://kkonowalik.github.io/p
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,8 +130,9 @@ with a warning.</p></dd>
     <p>A logical matrix with one row per point and one column per fold:
 <code>TRUE</code> = drop the point from training when that fold is the test fold.
 Points of the test fold itself are <code>FALSE</code> (they are not training
-points). Attribute <code>share_dropped</code>: the share of training points
-dropped for each fold.</p>
+points), points without coordinates are <code>TRUE</code> for every fold.
+Attribute <code>share_dropped</code>: the share of training points dropped for
+each fold.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

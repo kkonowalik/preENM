@@ -74,7 +74,10 @@ Wikidata or ORCID), as the European botanical collections began to do
     initials and names agree form one cluster. A string that fits
     several clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne
     Smith" occur) is not merged with any of them: it keeps its
-    candidates.
+    candidates, and counts as `low`. Two different first names are never
+    joined, not even through a string that fits both ("James Smith",
+    "J.A. Smith" and "John Smith" are two people and one ambiguous
+    string).
 
 4.  **Qualification**, the four identity levels of Arino et al. (2025,
     their Table S3), as far as the strings allow: `very low` (a single

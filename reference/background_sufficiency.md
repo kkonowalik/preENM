@@ -89,8 +89,8 @@ background_sufficiency(
 An object of class `background_sufficiency`: `draws` (one row per `n`
 and replicate), `summary` (per `n`: mean and SD of the measures, and the
 differences between draws, `set_overlap` and `set_difference`),
-`recommended_n`, `saturated`, `reference` (bins, PCs) and `settings`.
-See
+`recommended_n`, `saturated` (`NA` when the raster leaves only one size
+to test), `reference` (bins, PCs) and `settings`. See
 [`plot_background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.md).
 
 ## Details
@@ -175,14 +175,14 @@ bs
 #> 
 #> IN SHORT
 #> - Coverage has not saturated within the range tested: it still rises from
-#>   93.4% to 100.0% between n = 1 000 and 2 500. Test larger n, or accept
+#>   93.3% to 100.0% between n = 1 000 and 2 500. Test larger n, or accept
 #>   that the rarest environments (0 bins with at most 2 of the reference
 #>   cells) stay partly uncovered.
-#> - The marginal distributions differ from those of M by at most 0.009
-#>   (Kolmogorov-Smirnov distance, worst layer) at that n, 0.009 at the
+#> - The marginal distributions differ from those of M by at most 0.024
+#>   (Kolmogorov-Smirnov distance, worst layer) at that n, 0.024 at the
 #>   largest.
 #> - Two background sets of n = 2 500 drawn the same way share 100.0% of their
-#>   covered environmental bins, and 15.6% of the points of one would have to
+#>   covered environmental bins, and 15.2% of the points of one would have to
 #>   move to other bins to match the other. This is how much the environment
 #>   sampled differs between sets: the smaller it is, the less reason models
 #>   fitted to different sets have to differ, though some algorithms amplify
@@ -196,17 +196,17 @@ bs
 #>   algorithm.
 #> 
 #>     n coverage coverage_sd coverage_area ks_max ks_sd set_overlap
-#>   100    0.224       0.008         0.224  0.128 0.062       0.135
-#>   250    0.486       0.014         0.486  0.060 0.025       0.308
-#>   500    0.741       0.003         0.741  0.044 0.016       0.591
-#>  1000    0.934       0.009         0.934  0.028 0.005       0.879
-#>  2500    1.000       0.000         1.000  0.009 0.003       1.000
+#>   100    0.223       0.004         0.223  0.115 0.048       0.134
+#>   250    0.482       0.010         0.482  0.068 0.036       0.300
+#>   500    0.734       0.019         0.734  0.051 0.005       0.593
+#>  1000    0.933       0.006         0.933  0.048 0.007       0.879
+#>  2500    1.000       0.000         1.000  0.024 0.003       1.000
 #>  set_difference
-#>           0.783
-#>           0.616
-#>           0.445
-#>           0.324
-#>           0.156
+#>           0.787
+#>           0.624
+#>           0.441
+#>           0.309
+#>           0.152
 #> 
 #> coverage = share of the environmental bins of M (PC1-PC2, 100% of the
 #> variance, 20 bins per axis, from 4 800 reference cells) holding at least

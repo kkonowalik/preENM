@@ -15,7 +15,7 @@ software as a long table and reports, for every variable:"><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,12 +123,8 @@ algorithms, or <code>NULL</code>), <code>groups</code> (top variable per group, 
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Even a stable importance need not be right: in simulations, models failed
-to tell an influential variable from an uninfluential one with fewer than
-8-64 training occurrences, prevalence above 0.5, a small extent, coarse
-environmental data or predictors correlated at |r| &gt; 0.7 (Smith &amp; Santos
-2020). Stability across runs is necessary for interpretation, not
-sufficient.</p><ul><li><p>its mean share of importance (importance normalised to sum to 1 in
+
+<ul><li><p>its mean share of importance (importance normalised to sum to 1 in
 each run, so that measures on different scales can be combined);</p></li>
 <li><p>its mean rank and the standard deviation of its rank over runs;</p></li>
 <li><p>the share of runs in which it is the most important variable;</p></li>
@@ -139,6 +135,12 @@ rank correlation of the mean ranks between algorithms. With <code>group</code>
 (regions, scenarios, periods) it says whether the most important
 variable differs between groups: a sign of genuine differences in the
 species' response, or of a model that will transfer poorly.</p>
+<p>Even a stable importance need not be right: in simulations, models failed
+to tell an influential variable from an uninfluential one with fewer than
+8-64 training occurrences, prevalence above 0.5, a small extent, coarse
+environmental data or predictors correlated at |r| &gt; 0.7 (Smith &amp; Santos
+2020). Stability across runs is necessary for interpretation, not
+sufficient.</p>
 <p><strong>Status and limits.</strong> Kendall's W is established; this summary of
 importance is preENM's. It consumes importance computed elsewhere and
 fits nothing. Importance is shared among correlated predictors, so an

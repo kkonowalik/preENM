@@ -11,7 +11,7 @@ argument accepts a file path or an object already in memory."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,8 @@ in the units your thresholds use.</p></dd>
 <dt id="arg-built-cropland">built, cropland<a class="anchor" aria-label="anchor" href="#arg-built-cropland"></a></dt>
 <dd><p>Rasters of built-up and cropland fraction or
 percentage (e.g. from <code><a href="download_landcover.html">download_landcover()</a></code>). Fractions (0-1) are
-converted to percent automatically.</p></dd>
+recognised from the largest value of the whole layer and converted to
+percent; <code>layer_units</code> in <code><a href="filter_settings.html">filter_settings()</a></code> states the unit instead.</p></dd>
 
 
 <dt id="arg-ghs-mean-ghs-max">ghs_mean, ghs_max<a class="anchor" aria-label="anchor" href="#arg-ghs-mean-ghs-max"></a></dt>

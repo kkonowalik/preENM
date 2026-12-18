@@ -32,7 +32,8 @@ match_climate_period(
 
 - year:
 
-  Column with the year of collection (default: `year`).
+  Column with the year of collection (default: `year`). Full dates
+  (`"1985-05-03"`, `"03.05.1985"` or a date column) give their year.
 
 - tolerance:
 

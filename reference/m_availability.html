@@ -19,7 +19,7 @@ can see which parts of the response rest on few cells."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -166,7 +166,7 @@ climates inside the calibration area therefore biases the estimated
 niche (Jimenez &amp; Soberon 2022). <code>m_availability()</code> is the continuous
 analogue of <code><a href="m_class_shares.html">m_class_shares()</a></code>: for each predictor, it divides the
 range of the records' values into <code>bins</code> equal bins and compares the
-share of M's cells in each bin with the share an even spread over M's
+share of M's area in each bin with the share an even spread over M's
 range would give.</p><ul><li><p><code>ratio</code> (per bin, in <code>bins</code>): observed / even share; 1 = as available
 as an even spread, 0.1 = a tenth of it.</p></li>
 <li><p><code>well_represented</code>: the share of the records' range in bins with
@@ -174,7 +174,7 @@ as an even spread, 0.1 = a tenth of it.</p></li>
 represented.</p></li>
 <li><p><code>complete</code>: the share of the records' range in which M has any cell
 (records outside M's range, or gaps).</p></li>
-<li><p><code>evenness</code>: Pielou's evenness of M's cells over the bins of the
+<li><p><code>evenness</code>: Pielou's evenness of M's area over the bins of the
 records' range (1 = even).</p></li>
 <li><p><code>distorted</code>: <code>well_represented</code> below <code>min_well</code> (default 0.8),
 <code>complete</code> below 1, or <code>evenness</code> below <code>min_even</code> (default 0.7); M
@@ -218,10 +218,10 @@ the calibration area. <em>Ecological Modelling</em> 464, 109823.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   env2 0.00833   0.892                1        1    0.995     FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The records' range of each predictor is cut into 20 equal bins; ratio =</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> share of M's cells in a bin / the share an even spread over M's range would</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> share of M's area in a bin / the share an even spread over M's range would</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> give. well_represented = share of the range in bins with ratio of at least</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 0.25; complete = share with any cell of M; evenness = Pielou's evenness of</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> M's cells over the bins. Flagged when well_represented &lt; 0.8, complete &lt; 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> M's area over the bins. Flagged when well_represented &lt; 0.8, complete &lt; 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> or evenness &lt; 0.7: preENM defaults, not from the literature.</span>
 <span class="r-in"><span><span class="fu"><a href="plot_m_availability.html">plot_m_availability</a></span><span class="op">(</span><span class="va">av</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="m_availability-1.png" alt="" width="700" height="433"></span>

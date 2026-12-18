@@ -76,9 +76,10 @@ suitability_trend(
 ## Value
 
 An object of class `suitability_trend`: `raster` (layers `slope`,
-`change`, `difference`, `r2`, `class`), `summary` (cells and shares of
-loss, little change and gain, and the median change), `suitable` (cells
-above `threshold` at every time) and `settings`. See
+`change`, `difference`, `r2`, `class`), `summary` (cells, area and share
+of the area of loss, little change and gain), `median_change` (over the
+cells), `suitable` (cells above `threshold` at every time) and
+`settings`. See
 [`plot_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/plot_suitability_trend.md)
 and
 [`write_suitability_trend()`](https://kkonowalik.github.io/preENM/reference/write_suitability_trend.md).
@@ -154,9 +155,9 @@ tr
 #> Suitability trend: 10 times from -9000 to 0 (year)
 #> 
 #> IN SHORT
-#> - Of the 240 cells suitable at some time (above 0.6) suitability rose in
-#>   50%, fell in 50% and changed little in 0% (change over the whole period
-#>   beyond +/-0.05).
+#> - Of the area of the 240 cells suitable at some time (above 0.6)
+#>   suitability rose in 50%, fell in 50% and changed little in 0% (change
+#>   over the whole period beyond +/-0.05).
 #> - Median change over the period: -0.00 on the 0-1 scale of suitability.
 #> - Cells above the threshold: 120 at -9000, 120 at 0 (most: 120 at -9000).
 #> 

@@ -455,12 +455,12 @@ en
 fx <- to_flexsdm(sim$presence, sim$env, background = bg, folds = blocks)
 head(fx$data)
 #>   pr_ab        x        y    env1      env2 .part
-#> 1     1 23.98384 50.96446 0.99375 0.3250000     2
-#> 2     1 17.82989 50.50659 0.38125 0.2583333     3
+#> 1     1 23.98384 50.96446 0.99375 0.3250000     1
+#> 2     1 17.82989 50.50659 0.38125 0.2583333     1
 #> 3     1 15.64720 52.92472 0.16875 0.6583333     3
-#> 4     1 17.90590 51.16244 0.39375 0.3583333     2
+#> 4     1 17.90590 51.16244 0.39375 0.3583333     3
 #> 5     1 16.56407 50.46428 0.25625 0.2416667     3
-#> 6     1 18.53947 53.88081 0.45625 0.8083333     2
+#> 6     1 18.53947 53.88081 0.45625 0.8083333     3
 # layers = FALSE: the simulated cells are not square, as ASCII grids need
 mx <- to_maxent(sim$presence, sim$env, background = bg, folds = blocks,
                 dir = file.path(tempdir(), "maxent_in"), layers = FALSE,
@@ -473,7 +473,7 @@ mx
 #> - 3 folds from preENM, for presences and background alike.
 #> 
 #> Use:
-#>   Files in /tmp/RtmpHsVgZY/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+#>   Files in /tmp/RtmpXIg5jB/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
 # \donttest{
 if (requireNamespace("ENMeval", quietly = TRUE) &&
     requireNamespace("maxnet", quietly = TRUE)) {
@@ -495,6 +495,6 @@ if (requireNamespace("ENMeval", quietly = TRUE) &&
   |                                                                            
   |======================================================================| 100%
 #> Making model prediction rasters...
-#> ENMevaluate completed in 0 minutes 0.9 seconds.
+#> ENMevaluate completed in 0 minutes 1 seconds.
 # }
 ```

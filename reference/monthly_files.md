@@ -4,8 +4,12 @@ Finds and orders the monthly files of one variable in a folder, e.g. the
 files written by
 [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md)
 or downloaded by hand. A file belongs to variable `var` and month `MM`
-when its name contains `_<var>_<MM>_` (so `tas` does not match
-`tasmax`); the month may be written `01` or `1`, as in CHELSA-TraCE21k.
+when its name contains `_<var>_<MM>` followed by an underscore or the
+end of the name (so `tas` does not match `tasmax`), as in
+`CHELSA_tas_01_1981-2010_V.2.1.tif` and in WorldClim's
+`wc2.1_30s_tavg_01.tif`; the month may be written `01` or `1`, as in
+CHELSA-TraCE21k. WorldClim calls the variables `tmin`, `tmax`, `tavg`
+and `prec`.
 
 ## Usage
 

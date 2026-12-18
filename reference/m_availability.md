@@ -91,7 +91,7 @@ niche (Jimenez & Soberon 2022). `m_availability()` is the continuous
 analogue of
 [`m_class_shares()`](https://kkonowalik.github.io/preENM/reference/m_class_shares.md):
 for each predictor, it divides the range of the records' values into
-`bins` equal bins and compares the share of M's cells in each bin with
+`bins` equal bins and compares the share of M's area in each bin with
 the share an even spread over M's range would give.
 
 - `ratio` (per bin, in `bins`): observed / even share; 1 = as available
@@ -104,7 +104,7 @@ the share an even spread over M's range would give.
 - `complete`: the share of the records' range in which M has any cell
   (records outside M's range, or gaps).
 
-- `evenness`: Pielou's evenness of M's cells over the bins of the
+- `evenness`: Pielou's evenness of M's area over the bins of the
   records' range (1 = even).
 
 - `distorted`: `well_represented` below `min_well` (default 0.8),
@@ -154,10 +154,10 @@ av
 #>   env2 0.00833   0.892                1        1    0.995     FALSE
 #> 
 #> The records' range of each predictor is cut into 20 equal bins; ratio =
-#> share of M's cells in a bin / the share an even spread over M's range would
+#> share of M's area in a bin / the share an even spread over M's range would
 #> give. well_represented = share of the range in bins with ratio of at least
 #> 0.25; complete = share with any cell of M; evenness = Pielou's evenness of
-#> M's cells over the bins. Flagged when well_represented < 0.8, complete < 1
+#> M's area over the bins. Flagged when well_represented < 0.8, complete < 1
 #> or evenness < 0.7: preENM defaults, not from the literature.
 plot_m_availability(av)
 ```

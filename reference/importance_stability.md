@@ -47,13 +47,6 @@ algorithms, or `NULL`), `groups` (top variable per group, or `NULL`),
 
 ## Details
 
-Even a stable importance need not be right: in simulations, models
-failed to tell an influential variable from an uninfluential one with
-fewer than 8-64 training occurrences, prevalence above 0.5, a small
-extent, coarse environmental data or predictors correlated at \|r\| \>
-0.7 (Smith & Santos 2020). Stability across runs is necessary for
-interpretation, not sufficient.
-
 - its mean share of importance (importance normalised to sum to 1 in
   each run, so that measures on different scales can be combined);
 
@@ -68,6 +61,13 @@ rank correlation of the mean ranks between algorithms. With `group`
 (regions, scenarios, periods) it says whether the most important
 variable differs between groups: a sign of genuine differences in the
 species' response, or of a model that will transfer poorly.
+
+Even a stable importance need not be right: in simulations, models
+failed to tell an influential variable from an uninfluential one with
+fewer than 8-64 training occurrences, prevalence above 0.5, a small
+extent, coarse environmental data or predictors correlated at \|r\| \>
+0.7 (Smith & Santos 2020). Stability across runs is necessary for
+interpretation, not sufficient.
 
 **Status and limits.** Kendall's W is established; this summary of
 importance is preENM's. It consumes importance computed elsewhere and

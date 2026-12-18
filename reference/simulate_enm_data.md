@@ -18,7 +18,8 @@ simulate_enm_data(n_presence = 100, n_absence = 300, seed = NULL)
 
 - seed:
 
-  Optional random seed.
+  Optional random seed; with a seed, your own random numbers are left as
+  they were.
 
 ## Value
 

@@ -23,7 +23,8 @@ null_occurrences(
   n_sets = 99,
   coords = NULL,
   points_crs = "EPSG:4326",
-  seed = 1
+  seed = 1,
+  area_weighted = TRUE
 )
 ```
 
@@ -65,6 +66,12 @@ null_occurrences(
 
   Seed.
 
+- area_weighted:
+
+  On a longitude/latitude raster: draw uniform points, and the places of
+  moved patterns, in proportion to the area of the cells (default)
+  instead of with every cell equally likely.
+
 ## Value
 
 A list of `n_sets` data.frames with `x` and `y` (cell centres, in the
@@ -74,7 +81,7 @@ CRS of `area`; for `"pattern"` the moved coordinates), with class
 
 ## Details
 
-- `"uniform"`: every cell of the area is equally likely (the original
+- `"uniform"`: every place of the area is equally likely (the original
   test).
 
 - `"bias"`: cells are drawn in proportion to `weight`, an estimate of

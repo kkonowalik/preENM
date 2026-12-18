@@ -59,7 +59,7 @@ edition. IUCN, Gland and Cambridge.
 sim <- simulate_enm_data(seed = 1)
 tab <- extract_predictions(sim$models[["GLM"]], sim$presence,
                            sim$absence)
-th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-plot_range_metrics(range_metrics(sim$models[["GLM"]], th))
+th <- thresholds(tab, rules = c("maxSSS", "p10"))
+plot_range_metrics(range_metrics(sim$models[["GLM"]], th, aoo_km = 5))
 #> The raster is in longitude/latitude: EOO, AOO and locations are computed in a Lambert azimuthal equal-area projection centred on it.
 ```

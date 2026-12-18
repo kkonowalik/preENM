@@ -89,7 +89,9 @@ bioclim_quarters(
 
 - overwrite:
 
-  Overwrite existing files.
+  Overwrite existing files. With `FALSE`, existing files of these names
+  are read instead of computed, even if `tmean` or `prec` have changed
+  since; a message names them.
 
 ## Value
 
@@ -233,9 +235,9 @@ summer <- exp(-((1:12 - 8)^2) / 2)
 prec <- terra::rast(lapply(1:12, function(m) {
   20 + 90 * (1 - x) * spring[m] + 90 * x * summer[m]
 }))
-bq <- bioclim_quarters(tmean, prec)
+bq <- bioclim_quarters(tmean, prec, indices = "bio8")
 bq
-#> Quarters selected by bio8, bio9, bio18, bio19: 600 cells (all)
+#> Quarters selected by bio8: 600 cells (all)
 #> 
 #> IN SHORT
 #> - bio8: 7% of the cells lie on a boundary where the quarter changes
@@ -244,27 +246,11 @@ bq
 #>   times the step between neighbours on the same quarter. 7% of the cells
 #>   are near ties. Check the map of bio8 there, or use temp_wet_weighted,
 #>   which chooses no quarter.
-#> - bio9: 13% of the cells lie on a boundary where the quarter changes
-#>   (widespread); 3% of neighbouring pairs use different quarters, most often
-#>   1 month apart. Across a boundary the value jumps by a median of 2.5, 4.2
-#>   times the step between neighbours on the same quarter. 23% of the cells
-#>   are near ties. Check the map of bio9 there, or use temp_dry_weighted,
-#>   which chooses no quarter.
-#> - bio18: no neighbouring cells in the sample use different quarters, so the
-#>   variable does not jump here.
-#> - bio19: no neighbouring cells in the sample use different quarters, so the
-#>   variable does not jump here.
 #> 
 #>  index cells boundary switch_rook near_tie shift_median jump_median same_median
 #>   bio8   600       7%          2%       7%            5          14         0.6
-#>   bio9   600      13%          3%      23%            1         2.5         0.6
-#>  bio18   600       0%          0%       0%           NA          NA         5.2
-#>  bio19   600       0%          0%       0%           NA          NA         2.2
 #>  jump_ratio      grade
 #>          23 widespread
-#>         4.2 widespread
-#>          NA       none
-#>          NA       none
 #> 
 #> boundary = share of cells with a queen neighbour on another quarter;
 #> switch_rook = share of neighbour pairs (4 neighbours) on different quarters

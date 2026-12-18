@@ -193,6 +193,14 @@ and `isolation_climate = 14`.
 
   Largest accepted built-up and cropland percentage of the ~1 km cell.
 
+- `layer_units`:
+
+  Unit of the water, built-up and cropland layers: `"auto"` (default)
+  reads a layer whose largest value is at most 1 as fractions and any
+  other as percentages. State `"fraction"` or `"percent"` when that
+  guess would be wrong, e.g. for a percentage layer cropped to a region
+  with at most 1% everywhere.
+
 - `ghs_mean_pct`, `ghs_max_m2`:
 
   Largest accepted mean built-up % (settlement density) and built-up m2

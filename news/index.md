@@ -1,5 +1,148 @@
 # Changelog
 
+## preENM 2.92.0
+
+The remaining fixes of a review of the whole package. Most concern
+unusual input; **results that can change for ordinary input** are listed
+first.
+
+- **Uniform backgrounds follow the area.** On a longitude/latitude
+  raster the cells shrink towards the poles.
+  `sample_background("uniform")` now draws cells in proportion to their
+  area; with every cell equally likely, a global background had a third
+  of its points beyond 60 degrees north and south, where 13% of the area
+  lies. The same holds for
+  [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md),
+  and for the random points and cells behind
+  [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md),
+  [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md),
+  [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md),
+  [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+  and the functions that draw a uniform background.
+  `area_weighted = FALSE` in
+  [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+  and
+  [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md)
+  brings the earlier draw back; projected rasters are not affected.
+  [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md),
+  [`suitability_trend()`](https://kkonowalik.github.io/preENM/reference/suitability_trend.md)
+  (new column `area_km2`) and
+  [`m_availability()`](https://kkonowalik.github.io/preENM/reference/m_availability.md)
+  give shares of the area instead of shares of the cells. Tested on
+  virtual species of known density (`validation/validate_defaults.R`):
+  models came closer to the truth on wide and global rasters and did not
+  differ on a regional one, and a 5% test with
+  [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md)
+  raised 3% false alarms instead of 39-43%.
+- [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md)
+  says how sure it is. `truncated_*` is as before, but is TRUE for about
+  half of the ends of a species that uses M at random. The new
+  `verdict_low` and `verdict_high` tell `"truncated"` from
+  `"possibly truncated"`, and `"inside M"` from `"probably inside M"`,
+  with the number of records taken into account (`conf`). Making the
+  strict verdict the default was tested and rejected: it misses most
+  real truncation. Layers that are constant in M are left out with a
+  message; they had been reported as truncated at both ends.
+- [`resolve_collectors()`](https://kkonowalik.github.io/preENM/reference/resolve_collectors.md)
+  no longer joins two people through their initials: “John Smith” and
+  “James Smith” had become one cluster when a “Smith, J.” was present.
+  Such a string is now ambiguous.
+- [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md)
+  counts every kind of synonym (homotypic, heterotypic, pro parte,
+  ambiguous), not only names whose status is just “synonym”, and knows
+  “provisionally accepted” names. Earlier counts of synonyms may be too
+  low.
+- [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+  centres the map of records on both sides of the 180th meridian on them
+  instead of on the pole. For records more than 30 degrees from the
+  centre of the map it measures links and buffers along the great
+  circle: in a range of 190 degrees a 100 km buffer had reached 52 to
+  198 km from its records.
+
+Records and points:
+
+- **Rows without coordinates** are reported and no longer shift the
+  values of the rows after them.
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md)
+  and
+  [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md)
+  return one fold per row of your table, `NA` for such rows;
+  [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md)
+  drops them from training in every fold, and the indices of
+  [`spatial_sorting_bias()`](https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.md)
+  count the rows of your table.
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  and the functions for other software keep rows, observers and folds
+  together.
+- Decimal commas, factors, semicolon-separated CSV files and `sf`
+  objects are read alike by these functions and by
+  [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md),
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md),
+  [`record_weights()`](https://kkonowalik.github.io/preENM/reference/record_weights.md),
+  [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md),
+  [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+  and the niche overlap functions.
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  accepts presences and absences in different coordinate systems; the
+  absences had all been lost.
+- [`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md)
+  stops when the column named in `by` does not exist, and warns when
+  there is no `species` but a column that looks like it (all species had
+  been thinned as one).
+- `thin_km = 0` in
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+  and related functions means no thinning; it had kept at most four
+  records.
+- [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  judges whether a land-cover layer holds fractions or percentages from
+  the whole layer, not from the values at the records; `layer_units` in
+  [`filter_settings()`](https://kkonowalik.github.io/preENM/reference/filter_settings.md)
+  sets it by hand.
+- [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md)
+  reads the year of full dates; they had been “unknown”.
+- [`download_neotoma()`](https://kkonowalik.github.io/preENM/reference/download_neotoma.md)
+  fetches the datasets its cache lacks; a cache of other datasets had
+  been returned as it was.
+
+Predictors:
+
+- [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
+  assigns `regions` in the coordinate system of the reference also for
+  data sets in another one.
+- [`monthly_files()`](https://kkonowalik.github.io/preENM/reference/monthly_files.md)
+  finds WorldClim names (`wc2.1_30s_tmax_01.tif`).
+- [`bioclim_quarters()`](https://kkonowalik.github.io/preENM/reference/bioclim_quarters.md)
+  names the files it reads instead of computing.
+
+Crashes and misleading messages:
+
+- [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
+  works with a single model,
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md)
+  with a raster in metres without coordinate system and with a threshold
+  rule that leaves no suitable area at the baseline, and
+  [`background_sufficiency()`](https://kkonowalik.github.io/preENM/reference/background_sufficiency.md)
+  with a raster that leaves one size to test.
+- [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
+  and
+  [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md)
+  say that agreement cannot be judged from one run or from ties (they
+  had printed `NA` and `Inf`).
+  [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md)
+  ranks the models that all designs share.
+- [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  explains that records at one place are not enough.
+- [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md),
+  [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+  and the benchmarks leave your own random numbers as they were.
+
+Documentation: pages of Thuiller (2004) and volume of Makinen et
+al. (2026) corrected;
+[`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md)
+says that the presences should be held out from fitting; three help
+pages reworded. The download functions have tests that need no network,
+and slow tests are skipped on CRAN.
+
 ## preENM 2.91.0
 
 - **One prediction scale per model.** Maps on 0-100 or 0-1000 (e.g. from
@@ -21,16 +164,13 @@
   run them again if the largest value of one map was below a tenth of
   another’s. Results from maps on 0-1 do not change, unless a map had
   values above 1 (see below).
-
 - [`partition_uncertainty()`](https://kkonowalik.github.io/preENM/reference/partition_uncertainty.md)
   uses one scale per algorithm, read from the column `algorithm` (or
   `model`) of `design`, and one for all layers when there is none.
-
 - [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md)
   puts the null models on the scale of the observed model; each had been
   judged alone, which could inflate the share of the change due to the
   sampling design.
-
 - [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
   reads `newdata` on the scale of the withheld predictions, and
   [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
@@ -38,20 +178,16 @@
   used them undivided).
   [`predict()`](https://rspatial.github.io/terra/reference/predict.html)
   is documented and takes `rescale`.
-
 - `rescale` also accepts the scale itself, in every function that has
   it: `rescale = 1000` for biomod2, or one number per model or layer.
-
 - Predictions slightly above 1 are kept: a model with a maximum of 1.02
   had been taken for 0-100 and divided by 100. Up to 1.5 is now read as
   the 0-1 scale (preENM default, not from the literature), with a
   message.
-
 - The scale is judged from the range stored with a raster as well as
   from the cells or points read. Doubtful cases give a warning: maps of
   one model that would be judged differently on their own, and models on
   0-100 beside models on 0-1000.
-
 - [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
   divides fixed thresholds on 0-100 or 0-1000 like the predictions (they
   had been compared with rescaled predictions as they were),
@@ -59,10 +195,11 @@
   scores the points on the scale of the maps, and
   [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md)
   no longer mixes a rescaled table with raw maps.
-
 - The manual (section 17.3) and the help of
   [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
-  describe the rules. \# preENM 2.90.1
+  describe the rules.
+
+## preENM 2.90.1
 
 - [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md):
   the rules now carry their usual abbreviations, as in Liu et

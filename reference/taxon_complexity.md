@@ -64,9 +64,12 @@ exact name, or with
 [`WorldFlora::WFO.match()`](https://rdrr.io/pkg/WorldFlora/man/WFO.match.html)
 when the WorldFlora package is installed and `fuzzy = TRUE`; a matched
 synonym is followed to its accepted name). `n_synonyms` is the number of
-names whose `acceptedNameUsageID` is that taxon and whose status is
-synonym; `n_infraspecific` the number of accepted subspecies, varieties
-and forms whose `parentNameUsageID` is that taxon.
+names whose `acceptedNameUsageID` is that taxon and whose status is any
+kind of synonym (e.g. GBIF's homotypic, heterotypic and pro parte
+synonyms and the ambiguous synonyms of the Catalogue of Life; misapplied
+names are followed to the taxon meant, but not counted);
+`n_infraspecific` the number of accepted subspecies, varieties and forms
+whose `parentNameUsageID` is that taxon.
 
 **Weight.** `reliability = 1 / (1 + log(1 + n))`, with `n` the sum of
 the counts chosen in `count`: 1 for a name without synonyms or

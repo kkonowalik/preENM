@@ -189,10 +189,10 @@ see `validation/README.md`.
 ## Citation
 
 The package is still under development. You can use it but some
-functions may be upgraded or added in near future. Therefore we do not
-have a formal publication describing the package yet. If you use it,
-please cite the software, archived on Zenodo, and, especially if you use
-the model-selection method, the paper (both in `citation("preENM")`):
+functions may be upgraded or added in the near future, so there is no
+formal publication describing it yet. If you use it, please cite the
+software, archived on Zenodo, and, especially if you use the
+model-selection method, the paper (both in `citation("preENM")`):
 
 > Konowalik, K. (2026). preENM: Data Preparation, Diagnostics and
 > Evaluation for Ecological Niche and Species Distribution Models. R

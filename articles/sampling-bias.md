@@ -237,7 +237,7 @@ points (each with `n_sets` reproducible sets):
 
 | `method` | Background | Use |
 |----|----|----|
-| `"uniform"` (default) | random cells | the classic choice |
+| `"uniform"` (default) | random cells, in proportion to their area | the classic choice |
 | `"envstrat"` | even coverage of environmental bins (PCA of the layers) | common climates no longer dominate the background |
 | `"effort"` | cells weighted by recording effort | like a target-group background: corrects the sampling bias of presences |
 | `"enveffort"` | environmental bins with equal weight, effort-weighted cells within each bin | both corrections at once |
@@ -250,6 +250,17 @@ species’ niche lies in the study area. Treat the method as one more
 choice to test: fit models with two or more backgrounds and compare them
 on the same hold-out folds and, where available, on independent
 (e.g. fossil) records; `"uniform"` is a sound reference.
+
+On a longitude/latitude raster the cells shrink towards the poles, so if
+every cell were equally likely, high latitudes would get too many
+points: a third of a global background beyond 60 degrees north and
+south, where 13% of the area lies. `"uniform"` therefore draws cells in
+proportion to their area (`area_weighted = FALSE` makes every cell
+equally likely). With virtual species of known density this brought
+models closer to the truth on wide and global rasters and made no
+difference on a regional one (`validation/`). When `n` comes close to
+the number of cells, every cell is used whatever its area, and only an
+equal-area raster gives an even background.
 
 The methods also answer different questions. Uniform sampling represents
 how conditions are available in the area; effort weighting represents
@@ -361,11 +372,12 @@ initials alone: not resolved), low (a surname with initials, without
 ancillary data), medium (a surname with a full first name, or two
 surnames) and full (a name known in listings or to curators: only the
 names you confirm with `known`). A string that fits several clusters is
-flagged `ambiguous` and never merged. It reports the reduction from
-strings to clusters, to compare with their 41.5% (5939 strings of 58 000
-specimens reduced to 3473, with manual checks against outside sources;
-string clustering alone reaches less) and the share of records whose
-collector cannot be resolved.
+flagged `ambiguous` and never merged: “Smith, J.” beside “John Smith”
+and “James Smith” joins neither of them, nor them with each other. It
+reports the reduction from strings to clusters, to compare with their
+41.5% (5939 strings of 58 000 specimens reduced to 3473, with manual
+checks against outside sources; string clustering alone reaches less)
+and the share of records whose collector cannot be resolved.
 
 ``` r
 

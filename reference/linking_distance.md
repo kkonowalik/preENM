@@ -68,7 +68,8 @@ linking_distance(
 - thin_km:
 
   Thinning cell size (km) before linking; one record per cell (and per
-  `group`).
+  `group`). `0` = no thinning (records at identical coordinates still
+  count once).
 
 - group:
 
@@ -93,7 +94,11 @@ linking_distance(
 - crs:
 
   Equal-area projection used for all geometry. `"auto"`: Lambert
-  azimuthal equal-area centred on the data (polar for circumpolar data).
+  azimuthal equal-area centred on the data (polar for records all around
+  a pole, beyond 60 degrees). Such a map distorts distances away from
+  its centre: when records lie more than 30 degrees (about 3300 km) from
+  it, the distances between records and the buffers around them are
+  measured along the great circle instead, and a message says so.
 
 - coords, points_crs:
 

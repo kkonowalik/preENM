@@ -147,24 +147,24 @@ cl
 #> Points in the niche space: 200 
 #> 
 #>              category points share
-#>                filled     74   37%
-#>  elsewhere, available      4    2%
-#>     elsewhere, absent     54   27%
-#>            unoccupied      5    2%
+#>                filled     68   34%
+#>  elsewhere, available      7    4%
+#>     elsewhere, absent     59   30%
+#>            unoccupied      3    2%
 #>               outside     63   32%
 #> 
 #> Misses (points the model did not predict) per category:
 #>              category missed predicted share_of_misses miss_rate
-#>                filled     21        53             34%       28%
-#>  elsewhere, available      0         4              0%        0%
-#>     elsewhere, absent     15        39             24%       28%
-#>            unoccupied      2         3              3%       40%
-#>               outside     24        39             39%       38%
+#>                filled     13        55             28%       19%
+#>  elsewhere, available      1         6              2%       14%
+#>     elsewhere, absent     15        44             33%       25%
+#>            unoccupied      1         2              2%       33%
+#>               outside     16        47             35%       25%
 #> 
 #> IN SHORT
-#> - 34% of the misses lie in cells filled by regional records: the regional
+#> - 28% of the misses lie in cells filled by regional records: the regional
 #>     model knows these conditions, so a nested model would not help there
 #>     (look at the model, the variables or the records instead).
-#> - 24% lie in cells known only from records outside the region: a nested model
+#> - 35% lie in cells known only from records outside the region: a nested model
 #>     could help these.
 ```

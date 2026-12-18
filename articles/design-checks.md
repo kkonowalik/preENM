@@ -29,6 +29,18 @@ Records and M along each predictor
   conditions, relative to how common those conditions are in M (0 = the
   species avoids the margin, so its limit is inside M; 1 or more = it
   uses the margin at least as often as M offers it: `truncated_*`).
+- `verdict_low`, `verdict_high`: how sure that is with your number of
+  records: `"truncated"` or `"inside M"` when the 95% limits of `edge_*`
+  lie on one side of 1, `"possibly truncated"` or `"probably inside M"`
+  when they do not. A species that uses M at random has `edge_*` close
+  to 1, so about half of its ends are flagged `truncated_*`, but only
+  2-5% are called `"truncated"`. `"Possibly truncated"` is no reason to
+  dismiss an end: real truncation often looks like this, because a
+  species whose optimum lies inside M uses the margin about as often as
+  M offers it. With simulated species the limit lay beyond M at 94-97%
+  of the ends with these two verdicts, and at 71% and 33% of those
+  `"probably inside M"` and `"inside M"`; at the last, projections
+  beyond M were hardly wrong.
 - `gap_low`, `gap_high`: the distance between the most extreme record
   and the limit of M, as a share of M’s range.
 - For each projection, the share of cells beyond M and beyond the
@@ -727,7 +739,8 @@ and make fewer assumptions; see [preENM with other modelling
 software](https://kkonowalik.github.io/preENM/articles/other-software.html#proniche-presence-only-models).
 [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md)
 adds `period_match` (`within`, `before`, `after`, `unknown`) and
-`years_outside`, and prints the counts.
+`years_outside`, and prints the counts; full dates such as `1985-05-03`
+give their year.
 
 [`assess_enm_data()`](https://kkonowalik.github.io/preENM/reference/assess_enm_data.md)
 gathers the diagnostics you ran into one table: for each, the area of
@@ -941,7 +954,7 @@ observation process (Zulian et al. 2021, *Diversity and Distributions*
 data-deficient, narrow-ranged species, integration improved models
 compared with presence-absence data alone, though only slightly, and
 more clearly compared with presence-only data (Makinen et al. 2026,
-*Diversity and Distributions* e70157). preENM does not fit them; it
+*Diversity and Distributions* 32, e70157). preENM does not fit them; it
 prepares their input, keeping track of the kind of data each record is
 from merging to export.
 

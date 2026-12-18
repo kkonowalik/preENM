@@ -60,7 +60,7 @@ survey_area(
 
 - thin_km:
 
-  Thinning cell size (km).
+  Thinning cell size (km); 0 = no thinning.
 
 - mult:
 

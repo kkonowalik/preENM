@@ -188,10 +188,11 @@ any data needs other lines of evidence (Warren et al. 2021).
 
 The measures of change, for the whole predicted area and, with `region`,
 for a part of it (e.g. the present range): `mean_change` (mean of
-projected minus present suitability), `share_declining` (share of cells
-where suitability falls) and, with a `threshold`, `area_change`
+projected minus present suitability), `share_declining` (share of the
+area where suitability falls) and, with a `threshold`, `area_change`
 (proportional change of the area at or above the threshold: -0.5 = half
-is lost, 1 = doubled).
+is lost, 1 = doubled). On longitude/latitude rasters every cell counts
+by its area.
 
 With `maps = TRUE` the result also has maps per projection: the mean and
 the standard deviation of the change across the null models, and the
@@ -263,15 +264,15 @@ tb
 #> Design bias of projected change (19 null models, present = present)
 #> 
 #>  projection          metric observed null_mean null_lo null_hi   ses
-#>      future     mean_change   -0.198    -0.276  -0.288  -0.256  8.22
-#>      future share_declining    0.262     0.282   0.274   0.295 -2.82
+#>      future     mean_change   -0.192    -0.269  -0.281  -0.251  8.84
+#>      future share_declining    0.258     0.276   0.267   0.288 -2.64
 #>  design_share p_value          verdict
-#>         1.390    0.05 design-dominated
-#>         0.915    0.05 design-dominated
+#>         1.400    0.05 design-dominated
+#>         0.925    0.05 design-dominated
 #> 
 #> IN SHORT (mean change of suitability)
-#> - future: random points alone predict a decline of -0.276, larger than that
-#>     of the real model (-0.198; SES = 8.2). The records weaken the change; the
+#> - future: random points alone predict a decline of -0.269, larger than that
+#>     of the real model (-0.192; SES = 8.8). The records weaken the change; the
 #>     predicted decline itself comes from the design, not from this species.
 #> 
 #> SES: distance from the random-point models in their SDs. design share: part of

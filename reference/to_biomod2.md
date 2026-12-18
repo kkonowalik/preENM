@@ -167,11 +167,11 @@ names(b2$formating)
 head(b2$modeling$CV.user.table)
 #>   _PA1_RUN1 _PA1_RUN2 _PA1_RUN3 _PA2_RUN1 _PA2_RUN2 _PA2_RUN3
 #> 1     FALSE      TRUE      TRUE     FALSE      TRUE      TRUE
-#> 2      TRUE      TRUE     FALSE      TRUE      TRUE     FALSE
-#> 3     FALSE      TRUE      TRUE     FALSE      TRUE      TRUE
-#> 4      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE
-#> 5      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE
-#> 6      TRUE     FALSE      TRUE      TRUE     FALSE      TRUE
+#> 2     FALSE      TRUE      TRUE     FALSE      TRUE      TRUE
+#> 3      TRUE      TRUE     FALSE      TRUE      TRUE     FALSE
+#> 4      TRUE      TRUE     FALSE      TRUE      TRUE     FALSE
+#> 5      TRUE      TRUE     FALSE      TRUE      TRUE     FALSE
+#> 6      TRUE      TRUE     FALSE      TRUE      TRUE     FALSE
 # \donttest{
 # biomod2 also needs R.utils to format the data
 if (requireNamespace("biomod2", quietly = TRUE) &&

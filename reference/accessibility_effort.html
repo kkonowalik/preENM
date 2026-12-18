@@ -25,7 +25,7 @@ their mean (or maximum)."><meta property="og:image" content="https://kkonowalik.
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -221,16 +221,16 @@ Modelling</em> 299, 147-155. <a href="https://doi.org/10.1016/j.ecolmodel.2014.1
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_enm_data.html">simulate_enm_data</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">road</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="st">"LINESTRING (15 50, 23 54)"</span>, crs <span class="op">=</span> <span class="st">"EPSG:4326"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">town</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="st">"POINT (18 52)"</span>, crs <span class="op">=</span> <span class="st">"EPSG:4326"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">acc</span> <span class="op">&lt;-</span> <span class="fu">accessibility_effort</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, roads <span class="op">=</span> <span class="va">road</span>, settlements <span class="op">=</span> <span class="va">town</span>,</span></span>
-<span class="r-in"><span>                            scale_km <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">acc</span> <span class="op">&lt;-</span> <span class="fu">accessibility_effort</span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, <span class="fl">4</span><span class="op">)</span>, roads <span class="op">=</span> <span class="va">road</span>,</span></span>
+<span class="r-in"><span>                            settlements <span class="op">=</span> <span class="va">town</span>, scale_km <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">acc</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Recording effort from accessibility (mean of the proximities)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Accessibility from roads, settlements: 1 on a source, falling to 0.37 at</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   20 km (roads), 20 km (settlements).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - roads: median distance 135.3 km; 7% of the cells within 20 km.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - settlements: median distance 269.7 km; 0.2% of the cells within 20 km.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - roads: median distance 123.2 km; 9% of the cells within 20 km.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - settlements: median distance 271.7 km; 0.3% of the cells within 20 km.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Use `x$layer` (or `x` itself) as the effort raster in sample_background(),</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> effort_layers() and delimit_m(). Distances are straight lines, not travel time;</span>

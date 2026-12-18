@@ -1,7 +1,9 @@
 # Extract model predictions at presence and absence/background points
 
 Builds the observation/prediction table that all evaluation metrics are
-computed from. Points are re-projected to each raster's CRS when needed.
+computed from. Points are re-projected to each raster's CRS when needed,
+and presences and absences may be in different CRSs. Coordinates may be
+written with a decimal point or a decimal comma.
 
 ## Usage
 
@@ -71,7 +73,8 @@ extract_predictions(
 
 A data.frame with columns `obs` (1 = presence, 0 = absence) and one
 column of predicted values per model. Attribute `"n_dropped"` holds the
-number of points removed because of `NA` predictions, and `"scales"` the
+number of points removed because of `NA` predictions, `"n_no_coords"`
+the number left out because they have no coordinates, and `"scales"` the
 recognised scale of each model and what it was divided by.
 
 ## Prediction scales

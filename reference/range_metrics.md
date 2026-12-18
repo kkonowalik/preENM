@@ -321,17 +321,16 @@ for how fast and in which direction the range moves between projections
 sim <- simulate_enm_data(seed = 1)
 tab <- extract_predictions(sim$models[["GLM"]], sim$presence,
                            sim$absence)
-th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-rm <- range_metrics(sim$models[["GLM"]], th, threat_km = 50)
+th <- thresholds(tab, rules = c("maxSSS", "p10"))
+rm <- range_metrics(sim$models[["GLM"]], th, aoo_km = 5, threat_km = 50)
 #> The raster is in longitude/latitude: EOO, AOO and locations are computed in a Lambert azimuthal equal-area projection centred on it.
 rm
-#> Range metrics: 1 projection(s) x 3 threshold rule(s)
+#> Range metrics: 1 projection(s) x 2 threshold rule(s)
 #> 
 #> IN SHORT
-#> - GLM: suitable area 254 711 km2 (maxMCC) to 302 503 km2 (maxSSS); EOO 293
-#>   755 km2 (p10) to 325 076 km2 (maxSSS); AOO 253 688 km2 (maxMCC) to 298
-#>   040 km2 (maxSSS); 133 locations (p10) to 145 locations (maxSSS); 3 to 12
-#>   patches.
+#> - GLM: suitable area 255 571 km2 (p10) to 302 503 km2 (maxSSS); EOO 293 755
+#>   km2 (p10) to 325 076 km2 (maxSSS); AOO 266 125 km2 (p10) to 308 150 km2
+#>   (maxSSS); 133 locations (p10) to 143 locations (maxSSS); 3 to 11 patches.
 #> - The spread over the rules shows how much the metrics depend on the rule,
 #>   not how close they are to the true range: with presence-only models the
 #>   AOO can be far from the truth under every rule (McCabe et al. 2026).
@@ -340,15 +339,13 @@ rm
 #>   records, closer to IUCN practice.
 #> 
 #>    rule threshold area_km2  EOO_km2 AOO_km2 locations n_patches
-#>  maxSSS       0.8 302503.2 325076.3  298040       145         3
-#>     p10       0.9 255571.1 293755.5  254456       133        11
-#>  maxMCC       0.9 254710.8 293755.5  253688       133        12
+#>  maxSSS       0.8 302503.2 325076.3  308150       143         3
+#>     p10       0.9 255571.1 293755.5  266125       133        11
 #>  largest_patch_index edge_density mean_nn_km
 #>                 66.0          0.1       13.0
 #>                 55.5          0.2        8.9
-#>                 55.3          0.2        8.8
 #> 
-#> EOO = minimum convex polygon of the suitable cells; AOO = 2 x 2 km grid cells
+#> EOO = minimum convex polygon of the suitable cells; AOO = 5 x 5 km grid cells
 #> with suitable area; locations = 50 km grid cells (the extent of one threat);
 #> both grids are placed to give the fewest cells, in an equal-area projection.
 #> largest_patch_index = largest patch, % of the landscape; edge_density = m of

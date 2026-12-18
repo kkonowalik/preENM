@@ -52,7 +52,10 @@ filter_layers(
 
   Rasters of built-up and cropland fraction or percentage (e.g. from
   [`download_landcover()`](https://kkonowalik.github.io/preENM/reference/download_landcover.md)).
-  Fractions (0-1) are converted to percent automatically.
+  Fractions (0-1) are recognised from the largest value of the whole
+  layer and converted to percent; `layer_units` in
+  [`filter_settings()`](https://kkonowalik.github.io/preENM/reference/filter_settings.md)
+  states the unit instead.
 
 - ghs_mean, ghs_max:
 

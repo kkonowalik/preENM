@@ -76,8 +76,9 @@ spatial_folds(
 
 ## Value
 
-An integer vector of fold numbers (1 to `k`), one per point, with
-attributes `block` (block id of each point) and `block_size_km`.
+An integer vector of fold numbers (1 to `k`), one per point (`NA` for
+points without coordinates), with attributes `block` (block id of each
+point) and `block_size_km`.
 
 ## Details
 

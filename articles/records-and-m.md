@@ -26,7 +26,10 @@ checked.
 **You choose the tests and thresholds.** Two presets give sensible
 defaults: `"strict"` for presence records used in modelling, and
 `"lenient"` for delimiting the accessible area (M). Climate thresholds
-depend on the species, so they are off until you set them.
+depend on the species, so they are off until you set them. Whether a
+land-cover layer holds fractions (0-1) or percentages is judged from its
+largest value; if a region has hardly any of it, say so with
+`layer_units = "percent"` or `"fraction"`.
 
 ``` r
 
@@ -197,8 +200,8 @@ a barrier to dispersal (nor every barrier the largest gap). The default
 search range of 100 to 600 km suits continental ranges; for narrow
 endemics, island species or very mobile animals set `link_search` to the
 scale of the range, and check that L is stable under other `thin_km` and
-`link_search` values. If too few links fall within `link_search` to find
-a jump,
+`link_search` values (`thin_km = 0` uses every distinct place, without
+thinning). If too few links fall within `link_search` to find a jump,
 [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
 stops and lists the longest links instead of choosing a value; with
 `link_fallback = "upper"` it takes the upper end of the range, marked as
@@ -363,6 +366,10 @@ You can then:
 - join isolated parts by corridors along the spanning tree, up to a
   second linking distance L2 (`corridors = TRUE`);
 - choose a hull method that fills hollows;
+- use a range of any width: when records lie more than 30 degrees (about
+  3300 km) from the centre of the map, links between records and the
+  buffers around them are measured along the great circle instead of on
+  the map, and a message says what is still measured on it;
 - set L by hand (`link_km`), remove areas (`exclude`), clip to a study
   `extent`, trim the sea (`land`), or keep records on two sides of a
   barrier apart (`barrier`).

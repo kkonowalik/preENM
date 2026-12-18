@@ -42,8 +42,10 @@ thin_by_cell(
 
 - by:
 
-  Column with species names: one record per cell *and species*. Ignored
-  if absent.
+  Column with species names: one record per cell *and species*. Without
+  a column `species` all records are treated as one species, with a
+  message (a warning when another column looks like species names). A
+  column named here must exist; `NULL` = one species.
 
 - priority:
 
@@ -103,6 +105,7 @@ r <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 10, ymin = 40,
 pts <- data.frame(lon = c(0.2, 0.7, 5.5, 20), lat = c(40.2, 40.6, 45.5, 45),
                   source = c("GBIF", "own", "GBIF", "GBIF"))
 thin_by_cell(pts, r, priority = c("own", "GBIF"))
+#> No column `species`: all records are treated as one species.
 #> Outside the raster: 1; inside but without values in all layers: 0; remaining: 3
 #> Records in a cell already taken (dropped): 1
 #> Largest shift to a cell centre: ~20.24 km

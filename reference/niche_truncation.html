@@ -21,7 +21,7 @@ for both ends of its range:"><meta property="og:image" content="https://kkonowal
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,8 @@ for both ends of its range:</p>
 <span>  effort <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span></span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -132,7 +133,8 @@ periods, scenarios or regions) with the same layer names.</p></dd>
 
 
 <dt id="arg-edge-ratio">edge_ratio<a class="anchor" aria-label="anchor" href="#arg-edge-ratio"></a></dt>
-<dd><p><code>edge_*</code> at or above which an end is called truncated.</p></dd>
+<dd><p><code>edge_*</code> at or above which an end is called truncated
+(1 = the margin is used as often as M offers it).</p></dd>
 
 
 <dt id="arg-min-share">min_share<a class="anchor" aria-label="anchor" href="#arg-min-share"></a></dt>
@@ -172,6 +174,12 @@ defaults, not from the literature).</p></dd>
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Seed for the cell samples.</p></dd>
 
+
+<dt id="arg-conf">conf<a class="anchor" aria-label="anchor" href="#arg-conf"></a></dt>
+<dd><p>Confidence (one-sided) of the verdicts <code>"truncated"</code> and
+<code>"inside M"</code>. The default of 0.95 is a preENM default, not from the
+literature.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -194,7 +202,36 @@ are in M. About 0 means that the species avoids the margin, so its
 limit lies inside M; 1 means that it uses the margin as often as M
 offers it; above 1, that it prefers it.</p></li>
 <li><p><code>truncated_low</code>, <code>truncated_high</code>: <code>edge_*</code> at or above <code>edge_ratio</code>.</p></li>
-</ul><p>With <code>projections</code> it also gives the share of cells of each projection
+<li><p><code>verdict_low</code>, <code>verdict_high</code>: how sure that is with this number of
+records, from the confidence interval of <code>edge_*</code> (exact binomial,
+<code>conf</code>): <code>"truncated"</code> or <code>"inside M"</code> when the whole interval lies on
+one side of <code>edge_ratio</code>, <code>"possibly truncated"</code> or
+<code>"probably inside M"</code> when it does not.</p></li>
+</ul><p><strong>How to read the verdicts.</strong> Records scattered over M at random have
+<code>edge_*</code> close to 1, above it as often as below, so <code>truncated_*</code> alone is
+TRUE for 44-57% of the ends of a species that is indifferent to a variable
+(simulations with 30-500 independent records and a margin of 5%); the
+verdict is <code>"truncated"</code> for 2-5% of them. The stricter verdict also
+misses real truncation: for a simulated species whose optimum lies inside
+M but whose upper limit lies outside, the margin is used about as often as
+M offers it, and only about 10% (30 or 60 records) to 23% (150 records) of
+the samples gave <code>"truncated"</code> (<code>truncated_*</code> was TRUE for 50, 63 and 82%
+with 30, 60 and 150 records). So <code>"truncated"</code> can be relied on, but
+<code>"possibly truncated"</code> is not a reason to dismiss it: the limit of the
+niche was not seen there. In a validation with 2000 species whose limits
+were known (5% of the highest density; <code>validation/</code>), the limit lay
+beyond M at 94% of the ends called <code>"truncated"</code>, 97% of
+<code>"possibly truncated"</code>, 71% of <code>"probably inside M"</code> and 33% of
+<code>"inside M"</code>; at the last the species was already rare, and models
+projected beyond the end were wrong by 0.01 of the highest density on
+average, against 0.09, 0.15 and 0.22 for <code>"probably inside M"</code>,
+<code>"truncated"</code> and <code>"possibly truncated"</code>. The default flag
+(<code>edge_ratio = 1</code>) found 41% of the truncated ends and flagged 3% of the
+others; <code>edge_ratio = 0.5</code> found 67% and flagged 6%, but also flagged 84%
+of the ends of a variable the species does not respond to (49% with the
+default). Clustered records are not independent, and make the interval
+too narrow: thin them first.</p>
+<p>With <code>projections</code> it also gives the share of cells of each projection
 that lie outside the conditions of M and outside those of the records,
 and marks as <code>risk_low</code> / <code>risk_high</code> the layers that are truncated at an
 end beyond which the projection has more than <code>min_share</code> of its cells.
@@ -279,7 +316,10 @@ challenge bulk ensemble modelling. <em>Global Ecology and Biogeography</em> 25,
 <span class="r-in"><span>                       projections <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>whole_area <span class="op">=</span> <span class="va">sim</span><span class="op">$</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tr</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Niche truncation: 110 records, 3360 cells of M; margin = outer 5% of M's conditions</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Truncated: env1 (high end)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Truncated: none</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Possibly truncated: env1 (high end)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     (records use the margin about as often as M offers it: the limit of the niche</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     was not seen there, but chance could explain it)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Other margins (1%, 2.5%, 5%, 10%): the diagnosis depends on the margin for env2 (low end; truncated at 0.01); read these with care</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Truncated at every margin: env1 (high end)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

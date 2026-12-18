@@ -19,7 +19,7 @@ are useful for any water- or heat-limited species."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -414,23 +414,21 @@ University Press.</p>
 <span class="r-in"><span><span class="va">tmin</span> <span class="op">&lt;-</span> <span class="va">tmax</span> <span class="op">-</span> <span class="fl">12</span></span></span>
 <span class="r-in"><span><span class="va">prec</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fl">40</span> <span class="op">+</span> <span class="op">(</span><span class="fl">40</span> <span class="op">-</span> <span class="va">lat</span><span class="op">)</span> <span class="op">*</span> <span class="fl">8</span> <span class="op">*</span></span></span>
 <span class="r-in"><span>                               <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">season</span><span class="op">[</span><span class="va">m</span><span class="op">]</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu">climate_indices</span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># some indices by name and by group; all of them without `indices`</span></span></span>
+<span class="r-in"><span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu">climate_indices</span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, gdd_base <span class="op">=</span> <span class="fl">10</span>,</span></span>
+<span class="r-in"><span>                      indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"vpd"</span>, <span class="st">"cmd"</span>, <span class="st">"gdd"</span>, <span class="st">"cold"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ci</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> class       : SpatRaster</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> size        : 10, 10, 52  (nrow, ncol, nlyr)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> size        : 10, 10, 6  (nrow, ncol, nlyr)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> resolution  : 1, 1  (x, y)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> extent      : 0, 10, 30, 40  (xmin, xmax, ymin, ymax)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> coord. ref. : lon/lat WGS 84 (CRS84) (OGC:CRS84)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> source(s)   : memory</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> names       :      vpd,         pet,        cmd,  aridity, heat_stress,         gdd, ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> min values  :  0.28751,  661.111396, 268.620607, 0.734771,           0,  332.275496, ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> max values  : 0.494875, 1039.284618,  286.96291, 0.748892,           0, 1892.275496, ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> names       :      vpd,        cmd,        gdd, cold_stress, frost_months, kira_~dness</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> min values  :  0.28751, 268.620607,          0,   24.820508,            5,  -76.820508</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> max values  : 0.494875,  286.96291, 913.775496,   85.820508,            9,  -19.820508</span>
 <span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ci</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="climate_indices-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co"># only some: by group and by name, with another base temperature</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">climate_indices</span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cold"</span>, <span class="st">"gdd"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      gdd_base <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "gdd"           "cold_stress"   "frost_months"  "kira_coldness"</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

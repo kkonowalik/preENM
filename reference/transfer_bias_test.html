@@ -21,7 +21,7 @@ models that knew nothing about it."><meta property="og:image" content="https://k
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -260,9 +260,10 @@ any data needs other lines of evidence (Warren et al. 2021).</p>
 <p>The measures of change, for the whole predicted area and, with <code>region</code>,
 for a part of it (e.g. the present range):
 <code>mean_change</code> (mean of projected minus present suitability),
-<code>share_declining</code> (share of cells where suitability falls) and, with a
+<code>share_declining</code> (share of the area where suitability falls) and, with a
 <code>threshold</code>, <code>area_change</code> (proportional change of the area at or above
-the threshold: -0.5 = half is lost, 1 = doubled).</p>
+the threshold: -0.5 = half is lost, 1 = doubled). On longitude/latitude
+rasters every cell counts by its area.</p>
 <p>With <code>maps = TRUE</code> the result also has maps per projection: the mean and
 the standard deviation of the change across the null models, and the
 observed change minus the null mean. Where the null mean is far from
@@ -325,15 +326,15 @@ tests: new methods and a case study on neotropical ants. <em>Ecography</em>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Design bias of projected change (19 null models, present = present)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  projection          metric observed null_mean null_lo null_hi   ses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      future     mean_change   -0.198    -0.276  -0.288  -0.256  8.22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      future share_declining    0.262     0.282   0.274   0.295 -2.82</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      future     mean_change   -0.192    -0.269  -0.281  -0.251  8.84</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      future share_declining    0.258     0.276   0.267   0.288 -2.64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  design_share p_value          verdict</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         1.390    0.05 design-dominated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         0.915    0.05 design-dominated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         1.400    0.05 design-dominated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         0.925    0.05 design-dominated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT (mean change of suitability)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - future: random points alone predict a decline of -0.276, larger than that</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     of the real model (-0.198; SES = 8.2). The records weaken the change; the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - future: random points alone predict a decline of -0.269, larger than that</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     of the real model (-0.192; SES = 8.8). The records weaken the change; the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     predicted decline itself comes from the design, not from this species.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> SES: distance from the random-point models in their SDs. design share: part of</span>

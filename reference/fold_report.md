@@ -234,23 +234,23 @@ fold_report(pts2, f2, occ = pts2$occ)
 #> - The folds are not separated: test records are about as close to training
 #>   records as neighbouring records are to each other, as in random
 #>   cross-validation, so spatial autocorrelation makes the metrics
-#>   optimistic. Test records lie a median 15.7 km from the nearest training
+#>   optimistic. Test records lie a median 15.5 km from the nearest training
 #>   record (closest pair 0 km).
 #> - Spatial sorting bias is strong: test presences lie closer to training
-#>   presences than test background does (median SSB 0.33). AUC is inflated;
+#>   presences than test background does (median SSB 0.35). AUC is inflated;
 #>   use spatial_sorting_bias() for a distance-matched background.
 #> 
 #> Per fold:
 #>  fold n_test n_train presences_test duplicates shared_cells median_dist_km
-#>     1    102     299             32          1           NA          15.61
-#>     2    107     294             26          0           NA          15.79
-#>     3     99     302             24          1           NA          15.66
-#>     4     93     308             19          0           NA          18.25
+#>     1     98     303             29          1           NA          16.04
+#>     2    101     300             22          0           NA          15.56
+#>     3     97     304             21          1           NA          15.21
+#>     4    105     296             29          0           NA          15.39
 #>  within_block separation  ssb
-#>            NA       1.09 0.29
-#>            NA       1.10 0.34
-#>            NA       1.10 0.32
-#>            NA       1.28 0.44
+#>            NA       1.12 0.36
+#>            NA       1.09 0.32
+#>            NA       1.06 0.35
+#>            NA       1.08 0.40
 #> 
 #> Leakage = the same coordinates or raster cell in training and testing.
 #> separation = median distance from test to nearest training record / median

@@ -148,16 +148,16 @@ based on presence-only data and accessibility. *Ecological Modelling*
 sim <- simulate_enm_data(seed = 1)
 road <- terra::vect("LINESTRING (15 50, 23 54)", crs = "EPSG:4326")
 town <- terra::vect("POINT (18 52)", crs = "EPSG:4326")
-acc <- accessibility_effort(sim$env, roads = road, settlements = town,
-                            scale_km = 20)
+acc <- accessibility_effort(terra::aggregate(sim$env, 4), roads = road,
+                            settlements = town, scale_km = 20)
 acc
 #> Recording effort from accessibility (mean of the proximities)
 #> 
 #> IN SHORT
 #> - Accessibility from roads, settlements: 1 on a source, falling to 0.37 at
 #>   20 km (roads), 20 km (settlements).
-#> - roads: median distance 135.3 km; 7% of the cells within 20 km.
-#> - settlements: median distance 269.7 km; 0.2% of the cells within 20 km.
+#> - roads: median distance 123.2 km; 9% of the cells within 20 km.
+#> - settlements: median distance 271.7 km; 0.3% of the cells within 20 km.
 #> 
 #> Use `x$layer` (or `x` itself) as the effort raster in sample_background(),
 #> effort_layers() and delimit_m(). Distances are straight lines, not travel time;

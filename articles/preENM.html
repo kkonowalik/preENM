@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,7 +151,7 @@ compared side by side: one of preENM’s sensitivity analyses.</p>
 <span><span class="co">#&gt;    scenario area_km2 jaccard_with_reference</span></span>
 <span><span class="co">#&gt; 1  delaunay   390427                  1.000</span></span>
 <span><span class="co">#&gt; 2      hull   409762                  0.953</span></span>
-<span><span class="co">#&gt; 3 buffer_50   350657                  0.898</span></span>
+<span><span class="co">#&gt; 3 buffer_50   350658                  0.898</span></span>
 <span><span class="fu"><a href="../reference/plot_m_area.html">plot_m_area</a></span><span class="op">(</span><span class="va">sc</span><span class="op">)</span></span></code></pre></div>
 <p><img src="preENM_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
 <p><strong>Thinning.</strong> Records are thinned in environmental
@@ -191,12 +191,12 @@ for sampling bias).</p>
 <code class="sourceCode R"><span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/headtail.html" class="external-link">head</a></span><span class="op">(</span><span class="va">bg</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   set cell     lon   lat</span></span>
-<span><span class="co">#&gt; 1   1 3925 14.5625 50.05</span></span>
-<span><span class="co">#&gt; 2   1 2822 16.6875 51.45</span></span>
-<span><span class="co">#&gt; 3   1 4512 17.9375 49.35</span></span>
-<span><span class="co">#&gt; 4   1 4488 14.9375 49.35</span></span>
-<span><span class="co">#&gt; 5   1  273 18.0625 54.65</span></span>
-<span><span class="co">#&gt; 6   1 3276 23.4375 50.95</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   1 1337 21.0625 53.35</span></span>
+<span><span class="co">#&gt; 2   1 2622 21.6875 51.75</span></span>
+<span><span class="co">#&gt; 3   1 4286 19.6875 49.65</span></span>
+<span><span class="co">#&gt; 4   1 3464 16.9375 50.65</span></span>
+<span><span class="co">#&gt; 5   1 3402 19.1875 50.75</span></span>
+<span><span class="co">#&gt; 6   1 2859 21.3125 51.45</span></span></code></pre></div>
 <p><strong>Is the niche truncated by the study area?</strong></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_truncation.html">niche_truncation</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span><span class="op">)</span></span>

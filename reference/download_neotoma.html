@@ -13,7 +13,7 @@ datasetid). Process the result with neotoma_records()."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,13 +96,14 @@ Find the dataset IDs in the Neotoma Explorer (export, column
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
-<dd><p>Optional <code>.rds</code> file: re-used if it exists, written
-otherwise (delete it to download again).</p></dd>
+<dd><p>Optional <code>.rds</code> file that keeps the downloads: datasets it
+holds are read from it, missing ones are downloaded and added (delete
+it to download everything again).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data.frame of samples.</p>
+    <p>A data.frame of the samples of <code>dataset_ids</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

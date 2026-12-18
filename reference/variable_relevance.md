@@ -55,7 +55,9 @@ variable_relevance(
 
 - n_bg:
 
-  Number of cells sampled to describe the calibration area.
+  Number of cells sampled to describe the calibration area, on
+  longitude/latitude rasters in proportion to their area (every cell
+  once when there are no more).
 
 - min_shift:
 
@@ -181,12 +183,12 @@ cells <- sample(terra::ncell(env), 150,
                 prob = terra::values(env$temperature)[, 1]^6)
 records <- as.data.frame(terra::xyFromCell(env, cells))
 names(records) <- c("lon", "lat")
-variable_relevance(records, env, n_null = 199)
-#> Relevance of the predictors: 150 occupied cells, 199 random layers each (null: field)
+variable_relevance(records, env, n_null = 99)
+#> Relevance of the predictors: 150 occupied cells, 99 random layers each (null: field)
 #>   Not distinguishable from random (p > 0.05): rainfall, soil
 #> 
 #>        layer     D null_mean null_95 p_value relevant shift_sd breadth_ratio
-#>  temperature 0.638     0.148   0.263   0.005     TRUE    1.290         0.366
-#>     rainfall 0.177     0.146   0.258   0.250    FALSE   -0.346         0.960
-#>         soil 0.170     0.146   0.265   0.310    FALSE   -0.210         0.883
+#>  temperature 0.638     0.151   0.275    0.01     TRUE    1.290         0.366
+#>     rainfall 0.177     0.145   0.235    0.21    FALSE   -0.346         0.960
+#>         soil 0.170     0.146   0.237    0.32    FALSE   -0.210         0.883
 ```

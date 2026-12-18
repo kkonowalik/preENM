@@ -23,7 +23,7 @@ is useful when a sample is too small to thin (Vollering et al. 2019)."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,8 +109,9 @@ is useful when a sample is too small to thin (Vollering et al. 2019).</p>
 
 
 <dl><dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
-<dd><p>Records: a data.frame with coordinates, an <code>sf</code> object or
-a <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>.</p></dd>
+<dd><p>Records: a data.frame with coordinates, a CSV path, an
+<code>sf</code> object or a <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>. Records without coordinates are
+left out, with a message.</p></dd>
 
 
 <dt id="arg-dist-km">dist_km<a class="anchor" aria-label="anchor" href="#arg-dist-km"></a></dt>

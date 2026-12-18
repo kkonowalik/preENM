@@ -147,7 +147,7 @@ ig
 #> Biogeographical ignorance (half-ignorance, O = 10)
 #> 
 #> IN SHORT
-#> - 51% of the cells have an ignorance above 0.5: there, the records of the
+#> - 50% of the cells have an ignorance above 0.5: there, the records of the
 #>   reference group are few, so missing records of the species say little.
 #> 
 #> Ignorance 0 = well recorded, 1 = nothing recorded (Ruete 2015). The threshold

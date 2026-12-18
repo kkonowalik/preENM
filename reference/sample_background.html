@@ -15,7 +15,7 @@ Restrict the rasters to the accessible area (M) beforehand."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,8 @@ Restrict the rasters to the accessible area (M) beforehand.</p>
 <span>  env_axes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  env_total_bins <span class="op">=</span> <span class="fl">3000</span>,</span>
 <span>  env_min_bin <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>  log_vars <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  log_vars <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  area_weighted <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -234,6 +235,13 @@ layers.</p></dd>
 <dd><p>Layers log-transformed for the PCA (default: bioclim
 precipitation amounts recognised by name).</p></dd>
 
+
+<dt id="arg-area-weighted">area_weighted<a class="anchor" aria-label="anchor" href="#arg-area-weighted"></a></dt>
+<dd><p>For <code>"uniform"</code> on a longitude/latitude raster: draw
+cells in proportion to their area (default), so that the points are
+spread evenly over the land; <code>FALSE</code> makes every cell equally likely, as
+before version 2.92.0. See <em>Cells and area</em>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -243,7 +251,8 @@ method and, for the environmental methods, the PCA and bin settings.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Methods</strong></p><ul><li><p><code>"uniform"</code> (default): random cells; every cell equally likely.</p></li>
+    <p><strong>Methods</strong></p><ul><li><p><code>"uniform"</code> (default): random cells, in proportion to their area on
+longitude/latitude rasters (see <em>Cells and area</em>).</p></li>
 <li><p><code>"envstrat"</code>: uniform in environmental space. A PCA of the layers
 (precipitation amounts log-transformed) is cut into bins: all PCs up to
 <code>env_cumvar</code> of the variance, about <code>env_total_bins</code> bins in total
@@ -324,6 +333,24 @@ rather than representing availability better. A target-group background
 assumes the target group shares the focal species' observation process
 (the same recorders, methods and periods); a group of herbarium specimens
 is a poor target for citizen-science records.</p>
+<p><strong>Cells and area.</strong> The cells of a longitude/latitude raster shrink
+towards the poles: at 60 degrees a cell has half the area of one at the
+equator. If every cell were equally likely, a global background would put
+a third of its points beyond 60 degrees north and south, where 13% of the
+area lies. The <code>"uniform"</code> background is therefore drawn in proportion to the
+area of the cells. This works while <code>n</code> is well below the number of
+cells: as <code>n</code> approaches it, every cell is used once whatever its area,
+and only an equal-area raster gives an even background. Cells of projected
+rasters are taken as equal in area. The other methods weight cells by
+their own criterion (effort, target records, environmental bins) and not
+by area. In a validation with virtual species of known density
+(<code>validation/</code>), models with the area-weighted background were closer to
+the truth on wide and global rasters when records arise per unit of area
+(error of the temperature optimum 0.6 instead of 1.5 degrees on a raster
+from 30 to 75 degrees north), and no different on a raster of 6 degrees
+of latitude. Equal cells were better only when the records had been drawn
+per cell whatever its area, as some simulations do: use
+<code>area_weighted = FALSE</code> for those.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

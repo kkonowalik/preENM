@@ -150,6 +150,10 @@ extent read, date and preENM version), so that the data can be cited
 exactly.
 
 **2. Compute the indices.**
+[`monthly_files()`](https://kkonowalik.github.io/preENM/reference/monthly_files.md)
+finds the 12 files of a variable, named as by CHELSA or WorldClim
+(`monthly_files("worldclim", "tmax")` finds `wc2.1_30s_tmax_01.tif` to
+`_12.tif`).
 
 ``` r
 

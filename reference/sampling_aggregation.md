@@ -112,15 +112,15 @@ sa
 #> Spatial aggregation of 200 records at 3 grains
 #> 
 #> IN SHORT
-#> - The records are aggregated at 50 km (Morisita's index up to 1.1 times
+#> - The records are aggregated at 50 km (Morisita's index up to 1.2 times
 #>   that of random points).
 #> - Without a target group this cannot be told apart from uneven recording;
 #>   give `target` (records of a group recorded in the same way).
 #> 
 #>  grain_km cells index null_median null_max ratio aggregated
-#>        10  4142 0.282       0.845     1.69 0.333      FALSE
-#>        25   770 1.200       1.120     1.32 1.070      FALSE
-#>        50   205 1.240       1.090     1.17 1.130       TRUE
+#>        10  4142 0.282        1.13     1.69  0.25      FALSE
+#>        25   770 1.200        1.20     1.32  1.00      FALSE
+#>        50   205 1.240        1.03     1.12  1.20       TRUE
 #> 
 #> index = Morisita's I (1 = random); ratio = index / median of 9 random sets
 #> in the area; aggregated = above all of them. focal_vs_target = ratio of the

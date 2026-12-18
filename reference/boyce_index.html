@@ -21,7 +21,7 @@ values mean a wrong model."><meta property="og:image" content="https://kkonowali
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -198,16 +198,17 @@ Liu et al. (2024). <code>"loess"</code> is a local regression of the 0/1 outcome
 (<code>span</code>), not evaluated by Liu et al.; it is less variable for flat
 curves but biased towards 0.</p></li>
 </ul><p>The smoothed index is much less variable with few presences and agrees
-with the moving window for models whose P/E ratio rises steadily. Two
-cautions, which is why the moving window stays the default: for a model
-no better than random the fitted curve is almost a straight line, and the
+with the moving window for models whose P/E ratio rises steadily. Three
+cautions, which is why the moving window stays the default. First, for a
+model no better than random the fitted curve is almost a straight line, and the
 Spearman correlation of any straight line is +1 or -1, so the smoothed
 index of a random model swings across the whole range (in 200 simulated
 random models with 50 presences it was 0.9 or more in a third, the
 moving window never; check the bootstrap interval and the test of a flat
-curve reported with <code>details = TRUE</code>); good models often score exactly 1
-and tie, which makes it a weaker Pareto criterion; and for curves that rise and then fall the two
-estimators can differ, so compare models with the same estimator.</p>
+curve reported with <code>details = TRUE</code>). Second, good models often score
+exactly 1 and tie, which makes it a weaker Pareto criterion. Third, for
+curves that rise and then fall the two estimators can differ, so compare
+models with the same estimator.</p>
 <p>Use background points that represent the whole study area (or all cells);
 absences sampled away from presences make the index unreliable.</p>
     </div>

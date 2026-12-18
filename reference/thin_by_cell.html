@@ -15,7 +15,7 @@ rasters, or in cells where any layer has no value, are dropped."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,9 @@ extent, resolution and CRS.</p></dd>
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
 <dd><p>Column with species names: one record per cell <em>and species</em>.
-Ignored if absent.</p></dd>
+Without a column <code>species</code> all records are treated as one species, with
+a message (a warning when another column looks like species names). A
+column named here must exist; <code>NULL</code> = one species.</p></dd>
 
 
 <dt id="arg-priority">priority<a class="anchor" aria-label="anchor" href="#arg-priority"></a></dt>
@@ -175,6 +177,7 @@ performance of ecological niche models. <em>Ecological Modelling</em> 275,
 <span class="r-in"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.7</span>, <span class="fl">5.5</span>, <span class="fl">20</span><span class="op">)</span>, lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40.2</span>, <span class="fl">40.6</span>, <span class="fl">45.5</span>, <span class="fl">45</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GBIF"</span>, <span class="st">"own"</span>, <span class="st">"GBIF"</span>, <span class="st">"GBIF"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">thin_by_cell</span><span class="op">(</span><span class="va">pts</span>, <span class="va">r</span>, priority <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"own"</span>, <span class="st">"GBIF"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> No column `species`: all records are treated as one species.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Outside the raster: 1; inside but without values in all layers: 0; remaining: 3</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Records in a cell already taken (dropped): 1</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Largest shift to a cell centre: ~20.24 km</span>

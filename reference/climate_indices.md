@@ -422,21 +422,18 @@ tmax <- terra::rast(lapply(1:12, function(m) 45 - lat + 10 * season[m]))
 tmin <- tmax - 12
 prec <- terra::rast(lapply(1:12, function(m) 40 + (40 - lat) * 8 *
                                pmax(season[m], 0)))
-ci <- climate_indices(tmax, tmin, prec)
+# some indices by name and by group; all of them without `indices`
+ci <- climate_indices(tmax, tmin, prec, gdd_base = 10,
+                      indices = c("vpd", "cmd", "gdd", "cold"))
 ci
 #> class       : SpatRaster
-#> size        : 10, 10, 52  (nrow, ncol, nlyr)
+#> size        : 10, 10, 6  (nrow, ncol, nlyr)
 #> resolution  : 1, 1  (x, y)
 #> extent      : 0, 10, 30, 40  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat WGS 84 (CRS84) (OGC:CRS84)
 #> source(s)   : memory
-#> names       :      vpd,         pet,        cmd,  aridity, heat_stress,         gdd, ...
-#> min values  :  0.28751,  661.111396, 268.620607, 0.734771,           0,  332.275496, ...
-#> max values  : 0.494875, 1039.284618,  286.96291, 0.748892,           0, 1892.275496, ...
+#> names       :      vpd,        cmd,        gdd, cold_stress, frost_months, kira_~dness
+#> min values  :  0.28751, 268.620607,          0,   24.820508,            5,  -76.820508
+#> max values  : 0.494875,  286.96291, 913.775496,   85.820508,            9,  -19.820508
 terra::plot(ci)
-
-# only some: by group and by name, with another base temperature
-names(climate_indices(tmax, tmin, prec, indices = c("cold", "gdd"),
-                      gdd_base = 10))
-#> [1] "gdd"           "cold_stress"   "frost_months"  "kira_coldness"
 ```

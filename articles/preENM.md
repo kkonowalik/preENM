@@ -63,7 +63,7 @@ sc$comparison[c("scenario", "area_km2", "jaccard_with_reference")]
 #>    scenario area_km2 jaccard_with_reference
 #> 1  delaunay   390427                  1.000
 #> 2      hull   409762                  0.953
-#> 3 buffer_50   350657                  0.898
+#> 3 buffer_50   350658                  0.898
 plot_m_area(sc)
 ```
 
@@ -115,12 +115,12 @@ correct for sampling bias).
 bg <- sample_background(sim$env, n = 2000, seed = 1)
 head(bg)
 #>   set cell     lon   lat
-#> 1   1 3925 14.5625 50.05
-#> 2   1 2822 16.6875 51.45
-#> 3   1 4512 17.9375 49.35
-#> 4   1 4488 14.9375 49.35
-#> 5   1  273 18.0625 54.65
-#> 6   1 3276 23.4375 50.95
+#> 1   1 1337 21.0625 53.35
+#> 2   1 2622 21.6875 51.75
+#> 3   1 4286 19.6875 49.65
+#> 4   1 3464 16.9375 50.65
+#> 5   1 3402 19.1875 50.75
+#> 6   1 2859 21.3125 51.45
 ```
 
 **Is the niche truncated by the study area?**

@@ -286,7 +286,7 @@ bs
 #>   (Clark-Evans ratio 0.95, near random).
 #> - The choice that changes the design most is the thinning radius / width;
 #>   the one that matters least, the thinning method (mean relative change
-#>   over the measures: thinning radius / width 0.92, thinning method 0.54).
+#>   over the measures: thinning radius / width 0.93, thinning method 0.54).
 #> - Leave the niche intact (range and occupied bins kept at least 95%): cell,
 #>   distance_10km, environment_x1. Cut the niche: distance_30km (range 98%,
 #>   bins 72%).
@@ -329,7 +329,7 @@ bs
 #> 
 #> Backgrounds:
 #>     background bg_method bg_n bg_drawn bg_coverage bg_shift
-#>  uniform_n1000   uniform 1000     1000        0.92        0
+#>  uniform_n1000   uniform 1000     1000        0.94        0
 #> 
 #> env_coverage = share of the 400 environmental bins of M holding a record;
 #> niche_kept = share of the bins of all records still occupied; coverage_gain

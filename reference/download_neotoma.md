@@ -24,12 +24,13 @@ download_neotoma(dataset_ids, chunk = 25, cache = NULL)
 
 - cache:
 
-  Optional `.rds` file: re-used if it exists, written otherwise (delete
-  it to download again).
+  Optional `.rds` file that keeps the downloads: datasets it holds are
+  read from it, missing ones are downloaded and added (delete it to
+  download everything again).
 
 ## Value
 
-A data.frame of samples.
+A data.frame of the samples of `dataset_ids`.
 
 ## References
 

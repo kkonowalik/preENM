@@ -15,7 +15,7 @@ the linking distance before choosing or accepting L."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,8 @@ printout: it is not an estimate from the records.</p></dd>
 
 <dt id="arg-thin-km">thin_km<a class="anchor" aria-label="anchor" href="#arg-thin-km"></a></dt>
 <dd><p>Thinning cell size (km) before linking; one record per cell
-(and per <code>group</code>).</p></dd>
+(and per <code>group</code>). <code>0</code> = no thinning (records at identical coordinates
+still count once).</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
@@ -164,7 +165,11 @@ Records inside them are dropped before M is built.</p></dd>
 
 <dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
 <dd><p>Equal-area projection used for all geometry. <code>"auto"</code>: Lambert
-azimuthal equal-area centred on the data (polar for circumpolar data).</p></dd>
+azimuthal equal-area centred on the data (polar for records all around
+a pole, beyond 60 degrees). Such a map distorts distances away from its
+centre: when records lie more than 30 degrees (about 3300 km) from it,
+the distances between records and the buffers around them are measured
+along the great circle instead, and a message says so.</p></dd>
 
 
 <dt id="arg-coords-points-crs">coords, points_crs<a class="anchor" aria-label="anchor" href="#arg-coords-points-crs"></a></dt>

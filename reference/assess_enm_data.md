@@ -168,19 +168,12 @@ assess_enm_data(sample_size = ss, truncation = tr, aggregation = sa)
 #> Assessment of the data before modelling: 3 result(s)
 #> 
 #> IN SHORT
-#> - 0 issue(s), 1 to review, 2 ok.
-#> - REVIEW aggregation: records aggregated at 50 km; no target group to tell
-#>   recording from the species. Consider thinning or a bias-corrected
-#>   background.
+#> - 0 issue(s), 0 to review, 3 ok.
 #> 
-#>         name             area status
-#>  aggregation    sampling bias review
-#>  sample_size      sample size     ok
-#>   truncation niche truncation     ok
-#>                                                                          finding
-#>  records aggregated at 50 km; no target group to tell recording from the species
-#>                                                      all minimum numbers reached
-#>                                                      no predictor truncated by M
+#>         name             area status                                 finding
+#>  sample_size      sample size     ok             all minimum numbers reached
+#>   truncation niche truncation     ok             no predictor truncated by M
+#>  aggregation    sampling bias     ok records not more aggregated than random
 #> 
 #> Each status is the verdict of the function that made the result. There is
 #> no overall score, and a diagnostic not run is absent, not ok.

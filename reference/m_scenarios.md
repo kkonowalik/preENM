@@ -80,7 +80,8 @@ m_scenarios(
 - thin_km:
 
   Thinning cell size (km) before linking; one record per cell (and per
-  `group`).
+  `group`). `0` = no thinning (records at identical coordinates still
+  count once).
 
 - group:
 
@@ -105,7 +106,11 @@ m_scenarios(
 - crs:
 
   Equal-area projection used for all geometry. `"auto"`: Lambert
-  azimuthal equal-area centred on the data (polar for circumpolar data).
+  azimuthal equal-area centred on the data (polar for records all around
+  a pole, beyond 60 degrees). Such a map distorts distances away from
+  its centre: when records lie more than 30 degrees (about 3300 km) from
+  it, the distances between records and the buffers around them are
+  measured along the great circle instead, and a message says so.
 
 - coords, points_crs:
 
@@ -184,7 +189,7 @@ sc$comparison
 #>    scenario       method area_km2 records_inside_pct share_in_reference_pct
 #> 1  delaunay     delaunay   390427                100                  100.0
 #> 2      hull cluster_hull   409762                100                   95.3
-#> 3 buffer_50       buffer   350657                100                  100.0
+#> 3 buffer_50       buffer   350658                100                  100.0
 #>   jaccard_with_reference
 #> 1                  1.000
 #> 2                  0.953

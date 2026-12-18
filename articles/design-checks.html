@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.91.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,6 +128,21 @@ fall in the outer 5% of M’s conditions, relative to how common those
 conditions are in M (0 = the species avoids the margin, so its limit is
 inside M; 1 or more = it uses the margin at least as often as M offers
 it: <code>truncated_*</code>).</li>
+<li>
+<code>verdict_low</code>, <code>verdict_high</code>: how sure that
+is with your number of records: <code>"truncated"</code> or
+<code>"inside M"</code> when the 95% limits of <code>edge_*</code> lie
+on one side of 1, <code>"possibly truncated"</code> or
+<code>"probably inside M"</code> when they do not. A species that uses M
+at random has <code>edge_*</code> close to 1, so about half of its ends
+are flagged <code>truncated_*</code>, but only 2-5% are called
+<code>"truncated"</code>. <code>"Possibly truncated"</code> is no reason
+to dismiss an end: real truncation often looks like this, because a
+species whose optimum lies inside M uses the margin about as often as M
+offers it. With simulated species the limit lay beyond M at 94-97% of
+the ends with these two verdicts, and at 71% and 33% of those
+<code>"probably inside M"</code> and <code>"inside M"</code>; at the
+last, projections beyond M were hardly wrong.</li>
 <li>
 <code>gap_low</code>, <code>gap_high</code>: the distance between
 the most extreme record and the limit of M, as a share of M’s
@@ -828,7 +843,8 @@ proniche package) need no background and make fewer assumptions; see <a href="ot
 other modelling software</a>. <code><a href="../reference/match_climate_period.html">match_climate_period()</a></code> adds
 <code>period_match</code> (<code>within</code>, <code>before</code>,
 <code>after</code>, <code>unknown</code>) and
-<code>years_outside</code>, and prints the counts.</p>
+<code>years_outside</code>, and prints the counts; full dates such as
+<code>1985-05-03</code> give their year.</p>
 <p><code><a href="../reference/assess_enm_data.html">assess_enm_data()</a></code> gathers the diagnostics you ran into
 one table: for each, the area of the data, a status (ok, review, issue
 or info), the finding and what to do. Each status is the verdict of the
@@ -1053,7 +1069,7 @@ Distributions</em> 27, 2498-2509; Morera-Pujol et al. 2023,
 <em>Ecography</em> e06451). For data-deficient, narrow-ranged species,
 integration improved models compared with presence-absence data alone,
 though only slightly, and more clearly compared with presence-only data
-(Makinen et al. 2026, <em>Diversity and Distributions</em> e70157).
+(Makinen et al. 2026, <em>Diversity and Distributions</em> 32, e70157).
 preENM does not fit them; it prepares their input, keeping track of the
 kind of data each record is from merging to export.</p>
 <ol style="list-style-type: decimal">

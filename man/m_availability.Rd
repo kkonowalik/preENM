@@ -66,7 +66,7 @@ climates inside the calibration area therefore biases the estimated
 niche (Jimenez & Soberon 2022). \code{m_availability()} is the continuous
 analogue of \code{\link[=m_class_shares]{m_class_shares()}}: for each predictor, it divides the
 range of the records' values into \code{bins} equal bins and compares the
-share of M's cells in each bin with the share an even spread over M's
+share of M's area in each bin with the share an even spread over M's
 range would give.
 \itemize{
 \item \code{ratio} (per bin, in \code{bins}): observed / even share; 1 = as available
@@ -76,7 +76,7 @@ as an even spread, 0.1 = a tenth of it.
 represented.
 \item \code{complete}: the share of the records' range in which M has any cell
 (records outside M's range, or gaps).
-\item \code{evenness}: Pielou's evenness of M's cells over the bins of the
+\item \code{evenness}: Pielou's evenness of M's area over the bins of the
 records' range (1 = even).
 \item \code{distorted}: \code{well_represented} below \code{min_well} (default 0.8),
 \code{complete} below 1, or \code{evenness} below \code{min_even} (default 0.7); M

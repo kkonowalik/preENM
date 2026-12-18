@@ -49,6 +49,7 @@ test_that("two exactly equal seasons give a tie and a detected boundary", {
 })
 
 test_that("a single rainy season gives no boundary", {
+  skip_on_cran()
   g <- two_seasons()
   summer <- exp(-((1:12 - 7)^2) / 4)
   y <- terra::init(g$prec[[1]], "y")
@@ -65,6 +66,7 @@ test_that("a single rainy season gives no boundary", {
 })
 
 test_that("the gradient of two seasons switches once, by five months", {
+  skip_on_cran()
   g <- two_seasons()
   bq <- bioclim_quarters(g$tmean, g$prec, indices = c("bio8", "bio18"))
   s <- bq$summary
@@ -89,6 +91,7 @@ test_that("the gradient of two seasons switches once, by five months", {
 })
 
 test_that("values match the bioclimatic variables and PET by hand", {
+  skip_on_cran()
   g <- two_seasons(6, 8)
   pet <- terra::rast(lapply(1:12, function(m) 50 + 3 * g$tmean[[m]]))
   bq <- bioclim_quarters(g$tmean, g$prec, pet = pet)
@@ -126,6 +129,7 @@ test_that("values match the bioclimatic variables and PET by hand", {
 })
 
 test_that("samples, regions, files and errors", {
+  skip_on_cran()
   g <- two_seasons(20, 30)
   bq <- bioclim_quarters(g$tmean, g$prec, indices = "bio8", n_sample = 50,
                          seed = 3,
@@ -143,6 +147,12 @@ test_that("samples, regions, files and errors", {
                    prefix = "x_")
   expect_true(all(file.exists(file.path(d, c("x_quarter_bio9.tif",
                                              "x_margin_bio9.tif")))))
+  # files that exist are read, and named
+  expect_message(bioclim_quarters(g$tmean, g$prec, indices = "bio9", path = d,
+                                  prefix = "x_"), "x_quarter_bio9.tif")
+  expect_no_message(bioclim_quarters(g$tmean, g$prec, indices = "bio9",
+                                     path = d, prefix = "x_",
+                                     overwrite = TRUE))
   expect_error(bioclim_quarters(g$tmean, g$prec,
                                 indices = "pet_driest_quarter"), "PET")
   expect_error(bioclim_quarters(g$tmean, g$prec, indices = "bio1"),
@@ -151,6 +161,7 @@ test_that("samples, regions, files and errors", {
 })
 
 test_that("plot_bioclim_quarters draws and saves the maps", {
+  skip_on_cran()
   g <- two_seasons()
   bq <- bioclim_quarters(g$tmean, g$prec, indices = c("bio8", "bio9"))
   p <- plot_bioclim_quarters(bq, "bio9", type = "quarter")

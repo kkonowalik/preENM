@@ -17,7 +17,8 @@ match_climate_period(
 
 \item{period}{First and last year of the climate data.}
 
-\item{year}{Column with the year of collection (default: \code{year}).}
+\item{year}{Column with the year of collection (default: \code{year}). Full
+dates (\code{"1985-05-03"}, \code{"03.05.1985"} or a date column) give their year.}
 
 \item{tolerance}{Years before and after the period that still count as
 inside.}

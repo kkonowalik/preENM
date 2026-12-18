@@ -50,8 +50,9 @@ with a warning.}
 }
 \value{
 An integer vector of fold numbers (1 to \code{k}; \code{NA} for points
-without predictor values), with attributes \code{centers} (cluster centres
-on the PCA axes), \code{size} and \code{env_space} (axes and variance explained).
+without coordinates or predictor values), with attributes \code{centers}
+(cluster centres on the PCA axes), \code{size} and \code{env_space} (axes and
+variance explained).
 }
 \description{
 Spatial blocks keep nearby records apart, but folds can still share the

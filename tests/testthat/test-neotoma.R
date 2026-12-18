@@ -62,11 +62,38 @@ test_that("site bins and their slices", {
   expect_error(fossil_site_bins(r[r$FLAG != "ok", ]), "No usable")
 })
 
-test_that("download_neotoma re-uses its cache", {
+test_that("download_neotoma re-uses its cache only for what it holds", {
   f <- tempfile(fileext = ".rds")
   saveRDS(smp, f)
-  expect_equal(download_neotoma(1, cache = f), smp)
-  if (!requireNamespace("neotoma2", quietly = TRUE)) {
-    expect_error(download_neotoma(1), "Install neotoma2")
-  }
+  expect_equal(download_neotoma(9, cache = f), smp)
+  asked <- list()
+  fail <- integer(0)
+  local_mocked_bindings(neotoma_fetch = function(ids) {
+    asked[[length(asked) + 1]] <<- ids
+    if (any(ids %in% fail)) stop("server down")
+    ids <- ids[ids != 5]                      # dataset 5 has no samples
+    data.frame(datasetid = as.character(ids), value = rep("1", length(ids)))
+  })
+  # 9 is in the cache, 3 and 5 are not
+  x <- suppressMessages(download_neotoma(c(9, 3, 5), chunk = 1, cache = f))
+  expect_equal(sort(unique(x$datasetid)), c("3", "9"))
+  expect_setequal(unlist(asked), c(3, 5))
+  # now all are held, the one without samples included
+  asked <- list()
+  expect_equal(download_neotoma(c(3, 5), cache = f)$datasetid, "3")
+  expect_length(asked, 0)
+  # a failed chunk is not taken for downloaded
+  fail <- 8
+  expect_warning(suppressMessages(
+    download_neotoma(c(7, 8), chunk = 1, cache = f)), "1 dataset\\(s\\) are")
+  fail <- integer(0)
+  asked <- list()
+  y <- suppressMessages(download_neotoma(c(7, 8), cache = f))
+  expect_equal(unlist(asked), 8)
+  expect_equal(y$datasetid, c("7", "8"))
+})
+
+test_that("download_neotoma needs neotoma2 only to download", {
+  skip_if(requireNamespace("neotoma2", quietly = TRUE))
+  expect_error(download_neotoma(1), "Install neotoma2")
 })

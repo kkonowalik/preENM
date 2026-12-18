@@ -79,10 +79,9 @@ target_group_check <- function(focal, target, year = "year",
       xy <- terra::crds(terra::project(v, "EPSG:4326"))
     } else {
       d <- as.data.frame(x)
-      v <- as_points(d, coords, points_crs)
-      cc <- if (is.null(coords)) guess_coords(names(d)) else coords
-      ok <- !is.na(as_number(d[[cc[1]]])) & !is.na(as_number(d[[cc[2]]]))
-      d <- d[ok, , drop = FALSE]
+      rp <- read_points(d, coords, points_crs)
+      v <- rp$points
+      d <- rp$data
       xy <- terra::crds(terra::project(v, "EPSG:4326"))
     }
     list(d = d, xy = xy)

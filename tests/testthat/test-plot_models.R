@@ -27,6 +27,7 @@ test_that("rule 'both' and the plot argument of select_models", {
 })
 
 test_that("zoom shows the region of the best models", {
+  skip_on_cran()
   sel <- select_models(tab, criteria = crit, plot = FALSE)
   h <- zoom_hidden(sel, "MAEbal", "AUC")
   expect_setequal(h, c("MAXNET", "SRE"))
@@ -51,6 +52,7 @@ test_that("zoom shows the region of the best models", {
 })
 
 test_that("plot_models: any metrics, plain tables, 2-D and 3-D", {
+  skip_on_cran()
   sel <- select_models(tab, criteria = crit, plot = FALSE)
   p <- plot_models(sel, x = "bias", y = "AUC")
   expect_s3_class(p, "ggplot")

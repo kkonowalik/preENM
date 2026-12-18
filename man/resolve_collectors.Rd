@@ -62,7 +62,10 @@ surname, initials and, where written, a first name.
 \item \strong{Clusters.} Within a surname and first initial, the strings whose
 initials and names agree form one cluster. A string that fits several
 clusters (e.g. "A. Smith" where both "Alan Smith" and "Anne Smith"
-occur) is not merged with any of them: it keeps its candidates.
+occur) is not merged with any of them: it keeps its candidates, and
+counts as \code{low}. Two different first names are never joined, not even
+through a string that fits both ("James Smith", "J.A. Smith" and
+"John Smith" are two people and one ambiguous string).
 \item \strong{Qualification}, the four identity levels of Arino et al. (2025,
 their Table S3), as far as the strings allow: \verb{very low} (a single
 surname or first name, or initials alone: unresolvable, never

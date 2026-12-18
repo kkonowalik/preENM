@@ -231,6 +231,10 @@ worst_fold <- function(data, metric = "AUC", model = "model",
   if (!all(d[[obs]] %in% c(0, 1))) {
     stop("`", obs, "` must contain only 0 and 1.", call. = FALSE)
   }
+  # records without coordinates cannot be placed in geographic space
+  xy_cols <- if (is.null(coords)) guess_coords(names(d)) else coords
+  rp <- read_points(d, xy_cols, points_crs)
+  d <- rp$data
   h <- harmonise_scales(list(model = d[[pred]]), rescale)
   y <- d[[obs]]
   p <- d[[pred]] / h$divisor[1]
@@ -239,9 +243,7 @@ worst_fold <- function(data, metric = "AUC", model = "model",
   if (length(lv) < 2) stop("At least two folds are needed.", call. = FALSE)
 
   # coordinates and geographic distances
-  xy_cols <- if (is.null(coords)) guess_coords(names(d)) else coords
-  pts <- terra::vect(cbind(as.numeric(d[[xy_cols[1]]]),
-                           as.numeric(d[[xy_cols[2]]])), crs = points_crs)
+  pts <- rp$points
   ds <- dist_space(pts)
   # predictor values
   E <- NULL

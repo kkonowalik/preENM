@@ -30,7 +30,8 @@ sample_background(
   env_axes = NULL,
   env_total_bins = 3000,
   env_min_bin = 5,
-  log_vars = NULL
+  log_vars = NULL,
+  area_weighted = TRUE
 )
 }
 \arguments{
@@ -105,6 +106,11 @@ layers.}
 
 \item{log_vars}{Layers log-transformed for the PCA (default: bioclim
 precipitation amounts recognised by name).}
+
+\item{area_weighted}{For \code{"uniform"} on a longitude/latitude raster: draw
+cells in proportion to their area (default), so that the points are
+spread evenly over the land; \code{FALSE} makes every cell equally likely, as
+before version 2.92.0. See \emph{Cells and area}.}
 }
 \value{
 A data.frame with \code{set}, \code{cell}, \code{lon}, \code{lat} (cell centres) and,
@@ -121,7 +127,8 @@ Restrict the rasters to the accessible area (M) beforehand.
 \details{
 \strong{Methods}
 \itemize{
-\item \code{"uniform"} (default): random cells; every cell equally likely.
+\item \code{"uniform"} (default): random cells, in proportion to their area on
+longitude/latitude rasters (see \emph{Cells and area}).
 \item \code{"envstrat"}: uniform in environmental space. A PCA of the layers
 (precipitation amounts log-transformed) is cut into bins: all PCs up to
 \code{env_cumvar} of the variance, about \code{env_total_bins} bins in total
@@ -210,6 +217,25 @@ rather than representing availability better. A target-group background
 assumes the target group shares the focal species' observation process
 (the same recorders, methods and periods); a group of herbarium specimens
 is a poor target for citizen-science records.
+
+\strong{Cells and area.} The cells of a longitude/latitude raster shrink
+towards the poles: at 60 degrees a cell has half the area of one at the
+equator. If every cell were equally likely, a global background would put
+a third of its points beyond 60 degrees north and south, where 13\% of the
+area lies. The \code{"uniform"} background is therefore drawn in proportion to the
+area of the cells. This works while \code{n} is well below the number of
+cells: as \code{n} approaches it, every cell is used once whatever its area,
+and only an equal-area raster gives an even background. Cells of projected
+rasters are taken as equal in area. The other methods weight cells by
+their own criterion (effort, target records, environmental bins) and not
+by area. In a validation with virtual species of known density
+(\verb{validation/}), models with the area-weighted background were closer to
+the truth on wide and global rasters when records arise per unit of area
+(error of the temperature optimum 0.6 instead of 1.5 degrees on a raster
+from 30 to 75 degrees north), and no different on a raster of 6 degrees
+of latitude. Equal cells were better only when the records had been drawn
+per cell whatever its area, as some simulations do: use
+\code{area_weighted = FALSE} for those.
 }
 \examples{
 r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 10, ymin = 40,

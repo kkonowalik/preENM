@@ -74,13 +74,35 @@ as_model_list <- function(models) {
 #' @keywords internal
 #' @noRd
 as_points <- function(x, coords = NULL, crs = "EPSG:4326") {
-  if (inherits(x, "SpatVector")) return(x)
-  if (inherits(x, "sf")) return(terra::vect(x))
-  if (inherits(x, "SpatialPointsDataFrame") || inherits(x, "SpatialPoints")) {
-    return(terra::vect(x))
+  read_points(x, coords, crs)$points
+}
+
+# Points together with their table (internal). Rows without coordinates are
+# left out, with a message. Returns `points` (SpatVector), `data` (the other
+# columns, one row per point kept), `kept` (the rows of `x` that were kept)
+# and `n` (the rows of `x`). Whoever uses anything else that belongs to the
+# rows of `x` (a column, folds, weights) must take it from `data`, or through
+# `per_point()`, so that values and points stay together.
+read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
+  if (inherits(x, c("sf", "SpatialPointsDataFrame", "SpatialPoints"))) {
+    x <- terra::vect(x)
+  }
+  if (inherits(x, "SpatVector")) {
+    n <- nrow(x)
+    kept <- seq_len(n)
+    if (n && terra::geomtype(x) == "points" &&
+        any(!is.finite(terra::crds(x)))) {
+      g <- terra::geom(x)
+      kept <- sort(unique(g[is.finite(g[, "x"]) & is.finite(g[, "y"]),
+                            "geom"]))
+      report_no_coords(n, length(kept))
+      x <- x[kept]
+    }
+    return(list(points = x, data = as.data.frame(x), kept = kept, n = n))
   }
   if (is.character(x) && length(x) == 1) {
-    x <- utils::read.csv(x, check.names = FALSE)
+    x <- utils::type.convert(read_any_csv(x), as.is = TRUE,
+                             numerals = "no.loss")
   }
   if (is.matrix(x)) x <- as.data.frame(x)
   if (!is.data.frame(x)) {
@@ -92,14 +114,46 @@ as_points <- function(x, coords = NULL, crs = "EPSG:4326") {
     stop("Coordinate columns not found: ",
          paste(setdiff(coords, names(x)), collapse = ", "), call. = FALSE)
   }
-  xy <- data.frame(x = as.numeric(x[[coords[1]]]),
-                   y = as.numeric(x[[coords[2]]]))
-  xy <- xy[stats::complete.cases(xy), , drop = FALSE]
-  if (!nrow(xy)) {
-    stop("No points with coordinates (", nrow(x), " row(s) given, none with ",
+  xy <- data.frame(x = as_number(x[[coords[1]]]),
+                   y = as_number(x[[coords[2]]]))
+  kept <- which(is.finite(xy$x) & is.finite(xy$y))
+  report_no_coords(nrow(x), length(kept))
+  list(points = terra::vect(xy[kept, , drop = FALSE], geom = c("x", "y"),
+                            crs = crs),
+       data = as.data.frame(x)[kept, , drop = FALSE], kept = kept,
+       n = nrow(x))
+}
+
+# Say how many points have no coordinates; stop when none has (internal)
+report_no_coords <- function(n, n_kept) {
+  if (!n_kept) {
+    stop("No points with coordinates (", n, " row(s) given, none with ",
          "both coordinates).", call. = FALSE)
   }
-  terra::vect(xy, geom = c("x", "y"), crs = crs)
+  if (n_kept < n) {
+    message(n - n_kept, " of ", n, " points have no coordinates and were ",
+            "left out.")
+  }
+  invisible(NULL)
+}
+
+# A vector that belongs to the rows of the points given, for the points kept
+# by read_points() (internal): one value per row given, or one per point with
+# coordinates
+per_point <- function(v, rp, name) {
+  if (is.null(v)) return(NULL)
+  if (length(v) == rp$n) return(v[rp$kept])
+  if (length(v) == length(rp$kept)) return(v)
+  stop("`", name, "` must have one value per point (", rp$n, ").",
+       call. = FALSE)
+}
+
+# The reverse (internal): one value per row given, NA without coordinates
+per_row <- function(v, rp) {
+  if (length(rp$kept) == rp$n) return(v)
+  out <- rep(v[NA_integer_], rp$n)
+  out[rp$kept] <- v
+  out
 }
 
 # The old name `crs` for the CRS of input coordinates (internal): still
@@ -137,7 +191,9 @@ guess_coords <- function(nms) {
 #' Extract model predictions at presence and absence/background points
 #'
 #' Builds the observation/prediction table that all evaluation metrics are
-#' computed from. Points are re-projected to each raster's CRS when needed.
+#' computed from. Points are re-projected to each raster's CRS when needed,
+#' and presences and absences may be in different CRSs. Coordinates may be
+#' written with a decimal point or a decimal comma.
 #'
 #' @section Prediction scales:
 #' Algorithms write their output on different scales (0-1, 0-100, 0-1000).
@@ -189,7 +245,8 @@ guess_coords <- function(nms) {
 #'   See *Prediction scales*.
 #' @return A data.frame with columns `obs` (1 = presence, 0 = absence) and one
 #'   column of predicted values per model. Attribute `"n_dropped"` holds the
-#'   number of points removed because of `NA` predictions, and `"scales"`
+#'   number of points removed because of `NA` predictions, `"n_no_coords"`
+#'   the number left out because they have no coordinates, and `"scales"`
 #'   the recognised scale of each model and what it was divided by.
 #' @export
 #' @examples
@@ -221,8 +278,14 @@ predictions_at <- function(mods, presence, absence, coords, points_crs,
     stop("No absence or background points given: discrimination and ",
          "error metrics need both classes.", call. = FALSE)
   }
-  pres <- as_points(presence, coords, points_crs)
-  abs <- as_points(absence, coords, points_crs)
+  rp <- read_points(presence, coords, points_crs)
+  ra <- read_points(absence, coords, points_crs)
+  pres <- rp$points
+  abs <- ra$points
+  known <- function(v) !is.na(terra::crs(v)) && terra::crs(v) != ""
+  if (known(pres) && known(abs) && !terra::same.crs(pres, abs)) {
+    abs <- terra::project(abs, pres)
+  }
   pts <- rbind(pres, abs)
   obs <- c(rep(1L, nrow(pres)), rep(0L, nrow(abs)))
 
@@ -253,6 +316,7 @@ predictions_at <- function(mods, presence, absence, coords, points_crs,
   }
   rownames(tab) <- NULL
   attr(tab, "n_dropped") <- dropped
+  attr(tab, "n_no_coords") <- rp$n - nrow(pres) + ra$n - nrow(abs)
   attr(tab, "xy") <- xy
   attr(tab, "lonlat") <- lonlat
   tab

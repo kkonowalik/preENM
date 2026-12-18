@@ -57,3 +57,17 @@ test_that("record_ignorance takes taxon_complexity weights", {
   v <- terra::values(ig$raster)[, 1]
   expect_lt(v[2], v[1])
 })
+
+test_that("every kind of synonym is counted and followed", {
+  st <- c("accepted", "Synonym", "heterotypic synonym",
+          "HOMOTYPIC_SYNONYM", "proparte synonym", "ambiguous synonym",
+          "misapplied", "doubtful", "provisionally accepted")
+  nm <- paste(LETTERS[1:9], "bus")
+  bb <- data.frame(taxonID = paste0("t", 1:9), scientificName = nm,
+                   taxonRank = "species", taxonomicStatus = st,
+                   acceptedNameUsageID = c("", rep("t1", 6), "", ""),
+                   parentNameUsageID = "")
+  x <- taxon_complexity(nm, bb)
+  expect_equal(x$n_synonyms, c(rep(5, 7), 0, 0))
+  expect_equal(x$matched, c(rep(nm[1], 7), nm[8:9]))
+})

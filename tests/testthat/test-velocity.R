@@ -178,6 +178,7 @@ test_that("bad input is refused", {
 })
 
 test_that("plots and files", {
+  skip_on_cran()
   r0 <- make_velocity_grid()
   v <- biotic_velocity(c(band(r0, 60), band(r0, 55, 15), band(r0, 40, 20)),
                        times = c(2000, 2025, 2050))
@@ -198,6 +199,7 @@ test_that("plots and files", {
 })
 
 test_that("maps of forward and backward velocity have known values", {
+  skip_on_cran()
   r0 <- make_velocity_grid()
   v <- biotic_velocity(c(band(r0, 60), band(r0, 55)), times = c(2000, 2025),
                        maps = TRUE)

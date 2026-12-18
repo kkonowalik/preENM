@@ -9,9 +9,10 @@
 #'
 #' @param dataset_ids Neotoma dataset IDs.
 #' @param chunk Datasets per request.
-#' @param cache Optional `.rds` file: re-used if it exists, written
-#'   otherwise (delete it to download again).
-#' @return A data.frame of samples.
+#' @param cache Optional `.rds` file that keeps the downloads: datasets it
+#'   holds are read from it, missing ones are downloaded and added (delete
+#'   it to download everything again).
+#' @return A data.frame of the samples of `dataset_ids`.
 #' @references Williams, J.W., Grimm, E.C., Blois, J.L., et al. (2018) The
 #'   Neotoma Paleoecology Database, a multiproxy, international, community-
 #'   curated data resource. *Quaternary Research* 89, 156-177.
@@ -23,50 +24,78 @@
 #' rec <- neotoma_records(smp, taxon_regex = "^Dryas")
 #' }
 download_neotoma <- function(dataset_ids, chunk = 25, cache = NULL) {
+  ids <- sort(unique(as.integer(dataset_ids)))
+  if (!length(ids)) stop("No dataset IDs given.", call. = FALSE)
+  d <- NULL
+  held <- integer(0)
   if (!is.null(cache) && file.exists(cache)) {
     d <- readRDS(cache)
-    if (nrow(d)) return(d)
+    if (!"datasetid" %in% names(d)) {
+      stop("The cache ", cache, " has no column `datasetid`, so the datasets ",
+           "it holds are unknown: delete it to download again.",
+           call. = FALSE)
+    }
+    # datasets without samples leave no row, so the IDs are kept as well
+    held <- unique(c(attr(d, "dataset_ids"), as.integer(d$datasetid)))
   }
-  if (!requireNamespace("neotoma2", quietly = TRUE)) {
-    stop("Install neotoma2: install.packages(\"neotoma2\")", call. = FALSE)
+  need <- setdiff(ids, held)
+  if (length(need)) {
+    if (length(held)) {
+      message(length(ids) - length(need), " dataset(s) in the cache, ",
+              length(need), " to download")
+    }
+    # first dataset without error catching, so a real problem stops here
+    new <- list(neotoma_fetch(need[1]))
+    got <- need[1]
+    parts <- split(need[-1], ceiling(seq_along(need[-1]) / chunk))
+    errs <- character(0)
+    for (k in seq_along(parts)) {
+      message("Downloading chunk ", k, "/", length(parts))
+      s <- tryCatch(neotoma_fetch(parts[[k]]), error = function(e) {
+        errs <<- c(errs, conditionMessage(e))
+        NULL
+      })
+      if (is.null(s)) next
+      new <- c(new, list(s))
+      got <- c(got, parts[[k]])
+    }
+    all <- Filter(Negate(is.null), c(list(d), new))
+    cols <- unique(unlist(lapply(all, names)))
+    d <- do.call(rbind, lapply(all, function(x) {
+      for (m in setdiff(cols, names(x))) x[[m]] <- rep(NA_character_, nrow(x))
+      x[cols]
+    }))
+    if (length(errs)) {
+      warning(length(errs), " chunk(s) failed (first error: ", errs[1],
+              "); ", length(setdiff(need, got)), " dataset(s) are missing. ",
+              "Re-run to fetch them",
+              if (is.null(cache)) " (with `cache` only these)", ".",
+              call. = FALSE)
+    }
+    if (!is.null(cache)) {
+      attr(d, "dataset_ids") <- sort(c(held, got))
+      saveRDS(d, cache)
+      log_source(cache, "Neotoma Paleoecology Database (neotoma2)",
+                 NA_character_, "https://api.neotomadb.org",
+                 paste(length(held) + length(got), "dataset(s)"))
+    }
   }
-  ids <- sort(unique(as.integer(dataset_ids)))
-  fetch <- function(p) {
-    dl <- neotoma2::get_downloads(as.numeric(p))
-    s <- as.data.frame(neotoma2::samples(dl))
-    s[] <- lapply(s, as.character)
-    s
-  }
-  # first dataset without error catching, so a real problem stops here
-  first <- fetch(ids[1])
-  parts <- split(ids[-1], ceiling(seq_along(ids[-1]) / chunk))
-  errs <- character(0)
-  rest <- lapply(seq_along(parts), function(k) {
-    message("Downloading chunk ", k, "/", length(parts))
-    tryCatch(fetch(parts[[k]]), error = function(e) {
-      errs <<- c(errs, conditionMessage(e))
-      NULL
-    })
-  })
-  all <- c(list(first), Filter(Negate(is.null), rest))
-  cols <- unique(unlist(lapply(all, names)))
-  d <- do.call(rbind, lapply(all, function(x) {
-    x[setdiff(cols, names(x))] <- NA_character_
-    x[cols]
-  }))
-  if (length(errs)) {
-    warning(length(errs), " chunk(s) failed (first error: ", errs[1],
-            "); re-run to retry.", call. = FALSE)
-  }
-  if (!is.null(cache) && nrow(d)) {
-    saveRDS(d, cache)
-    log_source(cache, "Neotoma Paleoecology Database (neotoma2)",
-               NA_character_, "https://api.neotomadb.org",
-               paste(length(ids), "dataset(s)"))
-  }
+  attr(d, "dataset_ids") <- NULL
+  d <- d[as.integer(d$datasetid) %in% ids, , drop = FALSE]
+  rownames(d) <- NULL
   d
 }
 
+# The samples of some datasets, all columns as text (internal)
+neotoma_fetch <- function(ids) {
+  if (!requireNamespace("neotoma2", quietly = TRUE)) {
+    stop("Install neotoma2: install.packages(\"neotoma2\")", call. = FALSE)
+  }
+  s <- as.data.frame(neotoma2::samples(
+    neotoma2::get_downloads(as.numeric(ids))))
+  s[] <- lapply(s, as.character)
+  s
+}
 #' Prepare fossil samples from Neotoma for temporal validation
 #'
 #' Turns Neotoma samples (from [download_neotoma()] or any table with the

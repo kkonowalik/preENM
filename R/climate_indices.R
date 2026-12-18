@@ -191,8 +191,11 @@ lonlat_window <- function(extent) {
 #' Finds and orders the monthly files of one variable in a folder, e.g. the
 #' files written by [download_chelsa_monthly()] or downloaded by hand. A file
 #' belongs to variable `var` and month `MM` when its name contains
-#' `_<var>_<MM>_` (so `tas` does not match `tasmax`); the month may be
-#' written `01` or `1`, as in CHELSA-TraCE21k.
+#' `_<var>_<MM>` followed by an underscore or the end of the name (so `tas`
+#' does not match `tasmax`), as in `CHELSA_tas_01_1981-2010_V.2.1.tif` and
+#' in WorldClim's `wc2.1_30s_tavg_01.tif`; the month may be written `01` or
+#' `1`, as in CHELSA-TraCE21k. WorldClim calls the variables `tmin`, `tmax`,
+#' `tavg` and `prec`.
 #'
 #' @param dir Folder with the files.
 #' @param var Variable, e.g. `"tasmax"`.
@@ -219,9 +222,11 @@ monthly_files <- function(dir, var, must_contain = NULL) {
     b <- b[keep]
   }
   out <- vapply(sprintf("%02d", 1:12), function(m) {
-    hit <- f[grepl(paste0("_", tolower(var), "_", m, "_"), b, fixed = TRUE) |
-               grepl(paste0("_", tolower(var), "_", as.integer(m), "_"), b,
-                     fixed = TRUE)]
+    key <- paste0("_", tolower(var), "_", unique(c(m, as.integer(m))))
+    hit <- f[Reduce(`|`, lapply(key, function(k) {
+      grepl(paste0(k, "_"), b, fixed = TRUE) |
+        endsWith(sub("\\.tiff?$", "", b), k)
+    }))]
     if (length(hit) > 1) {
       stop("Several files for ", var, " month ", m, " in ", dir,
            ": use `must_contain` to choose, e.g. the GCM and scenario.",
@@ -585,12 +590,11 @@ monthly_files <- function(dir, var, must_contain = NULL) {
 #' tmin <- tmax - 12
 #' prec <- terra::rast(lapply(1:12, function(m) 40 + (40 - lat) * 8 *
 #'                                pmax(season[m], 0)))
-#' ci <- climate_indices(tmax, tmin, prec)
+#' # some indices by name and by group; all of them without `indices`
+#' ci <- climate_indices(tmax, tmin, prec, gdd_base = 10,
+#'                       indices = c("vpd", "cmd", "gdd", "cold"))
 #' ci
 #' terra::plot(ci)
-#' # only some: by group and by name, with another base temperature
-#' names(climate_indices(tmax, tmin, prec, indices = c("cold", "gdd"),
-#'                       gdd_base = 10))
 climate_indices <- function(tmax, tmin, prec, tmean = NULL,
                             indices = "all",
                             heat_threshold = 30, gdd_base = 5,

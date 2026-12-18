@@ -55,7 +55,9 @@ margins are written there as \verb{<prefix>quarter_<index>.tif} and
 
 \item{prefix}{File name prefix.}
 
-\item{overwrite}{Overwrite existing files.}
+\item{overwrite}{Overwrite existing files. With \code{FALSE}, existing files
+of these names are read instead of computed, even if \code{tmean} or \code{prec}
+have changed since; a message names them.}
 }
 \value{
 An object of class \code{bioclim_quarters}: a list with \code{quarter} (a
@@ -166,7 +168,7 @@ summer <- exp(-((1:12 - 8)^2) / 2)
 prec <- terra::rast(lapply(1:12, function(m) {
   20 + 90 * (1 - x) * spring[m] + 90 * x * summer[m]
 }))
-bq <- bioclim_quarters(tmean, prec)
+bq <- bioclim_quarters(tmean, prec, indices = "bio8")
 bq
 plot_bioclim_quarters(bq, "bio8")
 }

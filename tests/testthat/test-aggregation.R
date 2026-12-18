@@ -6,6 +6,7 @@ area <- function() {
 }
 
 test_that("random points are not aggregated; clusters are", {
+  skip_on_cran()
   r <- area()
   set.seed(1)
   rnd <- data.frame(x = stats::runif(300, 0, 5e5), y = stats::runif(300, 0, 5e5))

@@ -220,6 +220,7 @@ test_that("aggregation background follows the presences in both spaces", {
 })
 
 test_that("background thickening draws in proportion to presences nearby", {
+  skip_on_cran()
   r <- terra::rast(nrows = 300, ncols = 300, xmin = 0, xmax = 3e5, ymin = 0,
                    ymax = 3e5, crs = "EPSG:3035")
   r <- c(terra::init(r, "x"), terra::init(r, "y"))
@@ -253,4 +254,57 @@ test_that("background thickening draws in proportion to presences nearby", {
 test_that("sample_background asks for a positive number of points", {
   sim <- simulate_enm_data(seed = 1)
   expect_error(sample_background(sim$env, n = 0), "positive number")
+})
+
+test_that("observer weights ignore presences without coordinates", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  p <- cbind(sim$presence, recordedBy = rep(c("a", "b"), c(10, 30)))
+  tg <- cbind(sim$absence, recordedBy = rep(c("a", "b"), length.out =
+                                              nrow(sim$absence)))
+  r <- sim$env[[1]]
+  dens <- function(d) target_density(r, valid_cells(r), tg, 0, "recordedBy",
+                                     d)$density
+  q <- rbind(p[rep(1, 25), ], p)
+  q$lon[1:25] <- NA
+  expect_equal(dens(q), dens(p))
+})
+
+test_that("a missing species column is reported", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  d <- rbind(cbind(sim$presence, Species = "a"),
+             cbind(sim$presence, Species = "b"))
+  q <- function(...) suppressMessages(thin_by_cell(...))
+  expect_warning(x <- q(d, sim$env), "use by = \"Species\"")
+  one <- suppressMessages(thin_by_cell(sim$presence, sim$env))
+  expect_equal(nrow(x), nrow(one))
+  expect_equal(nrow(q(d, sim$env, by = "Species")), 2 * nrow(one))
+  expect_error(q(d, sim$env, by = "taxon"), "`taxon` \\(`by`\\) not found")
+  expect_no_warning(q(d, sim$env, by = NULL))
+  expect_message(thin_by_cell(sim$presence, sim$env), "as one species")
+  # sf input gives the same records
+  s <- sf::st_as_sf(d, coords = c("lon", "lat"), crs = 4326)
+  expect_equal(q(s, sim$env, by = "Species")$cell,
+               q(d, sim$env, by = "Species")$cell)
+})
+
+test_that("a uniform background follows the area of the cells", {
+  r <- terra::rast(nrows = 160, ncols = 360, xmin = -180, xmax = 180,
+                   ymin = -80, ymax = 80, crs = "EPSG:4326", vals = 1)
+  # area above 60 degrees, on a sphere cut at 80 degrees
+  truth <- 1 - sin(pi / 3) / sin(80 * pi / 180)
+  high <- function(...) mean(abs(suppressMessages(
+    sample_background(r, seed = 1, ...))$lat) > 60)
+  expect_equal(high(n = 4000), truth, tolerance = 0.15)    # by rejection
+  expect_equal(high(n = 8000), truth, tolerance = 0.15)    # by weights
+  expect_equal(high(n = 4000, area_weighted = FALSE), 0.25, tolerance = 0.1)
+  b <- suppressMessages(sample_background(r, n = 4000, seed = 1))
+  expect_equal(anyDuplicated(b$cell), 0)
+  expect_equal(nrow(b), 4000)
+  # a projected raster: the points are those of equal cells
+  p <- terra::rast(nrows = 50, ncols = 50, xmin = 0, xmax = 5e5, ymin = 0,
+                   ymax = 5e5, crs = "EPSG:3035", vals = 1)
+  expect_identical(
+    suppressMessages(sample_background(p, 100, seed = 1))$cell,
+    suppressMessages(sample_background(p, 100, seed = 1,
+                                       area_weighted = FALSE))$cell)
 })

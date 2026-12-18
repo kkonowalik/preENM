@@ -133,7 +133,8 @@ records outside are dropped and M is clipped to it.}
 clipping rasters, whose sea cells are usually \code{NA} anyway.}
 
 \item{thin_km}{Thinning cell size (km) before linking; one record per cell
-(and per \code{group}).}
+(and per \code{group}). \code{0} = no thinning (records at identical coordinates
+still count once).}
 
 \item{group}{Optional column (e.g. modern / fossil) thinned separately and
 reported separately.}
@@ -142,7 +143,11 @@ reported separately.}
 \code{\link[=thin_by_cell]{thin_by_cell()}}).}
 
 \item{crs}{Equal-area projection used for all geometry. \code{"auto"}: Lambert
-azimuthal equal-area centred on the data (polar for circumpolar data).}
+azimuthal equal-area centred on the data (polar for records all around
+a pole, beyond 60 degrees). Such a map distorts distances away from its
+centre: when records lie more than 30 degrees (about 3300 km) from it,
+the distances between records and the buffers around them are measured
+along the great circle instead, and a message says so.}
 
 \item{coords, points_crs}{Coordinate columns and their CRS when \code{points} is
 a table.}

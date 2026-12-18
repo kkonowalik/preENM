@@ -130,6 +130,11 @@ filter_tests <- function() {
 #'     `sea_land_pct` % land.}
 #'   \item{`max_built_pct`, `max_crop_pct`}{Largest accepted built-up and
 #'     cropland percentage of the ~1 km cell.}
+#'   \item{`layer_units`}{Unit of the water, built-up and cropland layers:
+#'     `"auto"` (default) reads a layer whose largest value is at most 1 as
+#'     fractions and any other as percentages. State `"fraction"` or
+#'     `"percent"` when that guess would be wrong, e.g. for a percentage
+#'     layer cropped to a region with at most 1% everywhere.}
 #'   \item{`ghs_mean_pct`, `ghs_max_m2`}{Largest accepted mean built-up %
 #'     (settlement density) and built-up m2 of the most built 100 m cell
 #'     within ~1 km (a building nearby), from GHS-BUILT-S.}
@@ -189,6 +194,7 @@ filter_settings <- function(preset = c("strict", "lenient"), ...,
     range_crs = "auto",
     protect_in_range = TRUE,
     sea_ring_unc_m = c(1000, 3000),
+    layer_units = "auto",
     climate_direction = "above",
     climate_limit = NA, climate_soft_limit = NA, refuge_limit = NA,
     isolation_climate = NA,
@@ -234,6 +240,7 @@ filter_settings <- function(preset = c("strict", "lenient"), ...,
   s$tests <- filter_tests()[filter_tests() %in%
                               setdiff(union(s$tests, add_tests), drop_tests)]
   s$climate_direction <- match.arg(s$climate_direction, c("above", "below"))
+  s$layer_units <- match.arg(s$layer_units, c("auto", "fraction", "percent"))
   s$preset <- preset
   class(s) <- "filter_settings"
   s
@@ -272,7 +279,8 @@ print.filter_settings <- function(x, ...) {
 #'   in the units your thresholds use.
 #' @param built,cropland Rasters of built-up and cropland fraction or
 #'   percentage (e.g. from [download_landcover()]). Fractions (0-1) are
-#'   converted to percent automatically.
+#'   recognised from the largest value of the whole layer and converted to
+#'   percent; `layer_units` in [filter_settings()] states the unit instead.
 #' @param ghs_mean,ghs_max GHS-BUILT-S derived rasters: mean and maximum
 #'   built-up m2 per 100 m cell within ~1 km cells (see [aggregate_ghs()]).
 #' @param urban Urban-area polygons for the CoordinateCleaner `urban` test.

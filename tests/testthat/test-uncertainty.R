@@ -152,6 +152,7 @@ test_that("jittered points stay inside M and in cells with values", {
 })
 
 test_that("environmental spread: none on a constant layer, known on a ramp", {
+  skip_on_cran()
   r <- terra::rast(nrows = 100, ncols = 100, xmin = 9, xmax = 13,
                    ymin = 43, ymax = 47, crs = "EPSG:4326")
   terra::values(r) <- 1
@@ -191,6 +192,7 @@ test_that("uncertainty_environment() says keep, propagate or drop", {
 })
 
 test_that("coordinate_spread(): zero for identical replicates, matches sd", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   p <- sim$models[[1]]
   same <- coordinate_spread(c(p, p, p))

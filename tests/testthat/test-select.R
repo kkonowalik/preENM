@@ -86,3 +86,14 @@ test_that("compatible sets are exactly the subsets that pass the pair check", {
   none <- diag(4) == 1
   expect_equal(ncol(compatible_sets(none, 2, 10)), 0)
 })
+
+test_that("a single model can be selected", {
+  d <- data.frame(model = c("A", "B"), AUC = c(0.9, 0.7), TSS = c(0.7, 0.3),
+                  MAE = c(0.2, 0.4))
+  x <- select_models(d[1, ], plot = FALSE)
+  expect_equal(x$rank_mean, 1)
+  expect_true(x$selected && x$pareto && x$pass)
+  expect_output(print(x), "SELECTED: A")
+  expect_warning(y <- select_models(d[2, ], plot = FALSE), "Pareto front")
+  expect_true(y$selected)
+})

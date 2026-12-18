@@ -27,6 +27,7 @@ test_that("ks_distance equals the two-sample Kolmogorov-Smirnov statistic", {
 })
 
 test_that("random_variables keeps the values and the empty cells", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   env <- sim$env
   env[1:50] <- NA
@@ -69,6 +70,7 @@ test_that("field layers are spatially structured, shuffled ones are not", {
 })
 
 test_that("variable_relevance finds the driver and not the other layers", {
+  skip_on_cran()
   d <- relevance_data()
   for (null in c("field", "shift")) {
     res <- variable_relevance(d$points, d$env, null = null, n_null = 99)
@@ -91,6 +93,7 @@ test_that("variable_relevance finds the driver and not the other layers", {
 })
 
 test_that("variable_relevance does not flag layers unrelated to the records", {
+  skip_on_cran()
   d <- relevance_data()
   set.seed(9)
   p <- vapply(1:12, function(s) {
@@ -114,6 +117,7 @@ test_that("a smooth random layer beats white noise, hence the null", {
 })
 
 test_that("the noise null is easier to pass than the structured ones", {
+  skip_on_cran()
   d <- relevance_data()
   res <- variable_relevance(d$points, d$env, null = "noise", n_null = 99)
   expect_equal(attr(res, "settings")$null, "noise")
@@ -132,6 +136,7 @@ test_that("the noise null is easier to pass than the structured ones", {
 })
 
 test_that("variable_relevance checks its input", {
+  skip_on_cran()
   d <- relevance_data()
   expect_error(variable_relevance(d$points[1:5, ], d$env), "Fewer than 10")
   # an area that is a small part of the raster: shifts leave it

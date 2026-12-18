@@ -822,6 +822,7 @@ benchmark_diagnostics <- function(units, split = "auto", dev_share = 0.5,
   ep <- addu(ep)
   dec <- addu(dec)
 
+  keep_random_state()
   set.seed(seed)
   ord <- !utab$control
   dsum <- if (!is.null(dec)) {

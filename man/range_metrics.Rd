@@ -208,8 +208,8 @@ large rasters at fine resolution aggregate first, e.g. to 1 km.
 sim <- simulate_enm_data(seed = 1)
 tab <- extract_predictions(sim$models[["GLM"]], sim$presence,
                            sim$absence)
-th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-rm <- range_metrics(sim$models[["GLM"]], th, threat_km = 50)
+th <- thresholds(tab, rules = c("maxSSS", "p10"))
+rm <- range_metrics(sim$models[["GLM"]], th, aoo_km = 5, threat_km = 50)
 rm
 }
 \references{

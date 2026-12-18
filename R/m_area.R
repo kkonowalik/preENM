@@ -250,13 +250,18 @@
 #' @param land Optional land polygons to trim the sea from M. Not needed for
 #'   clipping rasters, whose sea cells are usually `NA` anyway.
 #' @param thin_km Thinning cell size (km) before linking; one record per cell
-#'   (and per `group`).
+#'   (and per `group`). `0` = no thinning (records at identical coordinates
+#'   still count once).
 #' @param group Optional column (e.g. modern / fossil) thinned separately and
 #'   reported separately.
 #' @param priority,priority_col Sources preferred when thinning (see
 #'   [thin_by_cell()]).
 #' @param crs Equal-area projection used for all geometry. `"auto"`: Lambert
-#'   azimuthal equal-area centred on the data (polar for circumpolar data).
+#'   azimuthal equal-area centred on the data (polar for records all around
+#'   a pole, beyond 60 degrees). Such a map distorts distances away from its
+#'   centre: when records lie more than 30 degrees (about 3300 km) from it,
+#'   the distances between records and the buffers around them are measured
+#'   along the great circle instead, and a message says so.
 #' @param coords,points_crs Coordinate columns and their CRS when `points` is
 #'   a table.
 #' @param effort Optional recording effort: a [terra::SpatRaster] (or a
@@ -580,6 +585,11 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
 
 m_prepare <- function(points, extent, exclude, thin_km, group, priority,
                       priority_col, crs, coords, points_crs) {
+  if (!is.numeric(thin_km) || length(thin_km) != 1 || !is.finite(thin_km) ||
+      thin_km < 0) {
+    stop("`thin_km` must be one number of 0 (no thinning) or more.",
+         call. = FALSE)
+  }
   if (is.character(points) && length(points) == 1) {
     points <- read_any_csv(points)
   }
@@ -615,8 +625,27 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
   if (nrow(df) == 0 || !any(keep)) {
     stop("No records left (check coordinates and `extent`).", call. = FALSE)
   }
-  if (identical(crs, "auto")) crs <- equal_area_crs(df$lon[keep],
-                                                    df$lat[keep])
+  geodesic <- FALSE
+  if (identical(crs, "auto")) {
+    crs <- equal_area_crs(df$lon[keep], df$lat[keep])
+    # more than 30 degrees (3300 km) from the centre of the map, distances on
+    # it are wrong by more than 3.5%
+    at <- as.numeric(sub(".*lat_0=(\\S+) \\+lon_0=(\\S+) .*", "\\1", crs))
+    on <- as.numeric(sub(".*lat_0=(\\S+) \\+lon_0=(\\S+) .*", "\\2", crs))
+    far <- max(arc_km(on, at, df$lon[keep], df$lat[keep])) /
+      earth_radius_km() * 180 / pi
+    if (far > 30) {
+      geodesic <- TRUE
+      message("The records reach ", round(far), " degrees from the centre of ",
+              "the map: distances between records and buffers around them are ",
+              "measured along the great circle. Hulls, corridors, closing and ",
+              "adaptive radii are measured on the map, where distances are ",
+              "distorted by up to ", round(100 * (1 / cos(far * pi / 360) - 1)),
+              "% near its edge",
+              if (far > 60) "; consider separate areas for separate regions",
+              ".")
+    }
+  }
   ex <- NULL
   if (!is.null(exclude)) {
     ex <- union_geom(sf::st_transform(as_sfc(exclude, "exclude"), crs))
@@ -633,7 +662,8 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
   xy <- sf::st_coordinates(pts)
   df$x <- xy[, 1]
   df$y <- xy[, 2]
-  # thinning: one record per thin_km cell (and group), preferred sources first
+  # thinning: one record per thin_km cell (and group), preferred sources
+  # first; with thin_km = 0 only identical coordinates are reduced to one
   ord <- seq_len(nrow(df))
   if (!is.null(priority)) {
     if (!priority_col %in% names(df)) {
@@ -645,7 +675,8 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
     ord <- order(pr, ord)
   }
   res <- thin_km * 1000
-  cell <- paste(df$.group, floor(df$x / res), floor(df$y / res))[ord]
+  cell <- if (thin_km == 0) paste(df$.group, df$x, df$y)[ord] else
+    paste(df$.group, floor(df$x / res), floor(df$y / res))[ord]
   th <- df[ord, , drop = FALSE][!duplicated(cell), , drop = FALSE]
   # identical coordinates in different groups: keep one for the geometry
   th <- th[!duplicated(paste(th$x, th$y)), , drop = FALSE]
@@ -656,20 +687,78 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
   }
   list(all = df, thin = th, crs = crs, n_input = n_input,
        n_dropped = dropped, exclude = ex, extent = ext_geom,
-       extent_ll = extent, thin_km = thin_km, group = group)
+       extent_ll = extent, thin_km = thin_km, group = group,
+       geodesic = geodesic)
 }
 
-# Lambert azimuthal equal-area centred on the data (polar if circumpolar)
+# "after thinning to 10 km", or that there was none (internal)
+thin_label <- function(thin_km) {
+  if (isTRUE(thin_km == 0)) "without thinning" else
+    paste0("after thinning to ", thin_km, " km")
+}
+
+# Lambert azimuthal equal-area centred on the data (polar for records around
+# a pole). Records on both sides of the 180th meridian are centred on the
+# shortest stretch of longitude that holds them.
 equal_area_crs <- function(lon, lat) {
+  lat0 <- round(mean(range(lat)), 1)
+  lon0 <- round(mean(range(lon)), 1)
   if (diff(range(lon)) > 180) {
-    lat0 <- if (mean(lat) >= 0) 90 else -90
-    lon0 <- 0
-  } else {
-    lat0 <- round(mean(range(lat)), 1)
-    lon0 <- round(mean(range(lon)), 1)
+    if (min(lat) >= 60 || max(lat) <= -60) {
+      lat0 <- if (mean(lat) >= 0) 90 else -90
+      lon0 <- 0
+    } else {
+      l <- sort(unique(lon))
+      gap <- c(diff(l), l[1] + 360 - l[length(l)])
+      k <- which.max(gap)
+      # the stretch starts after the widest gap
+      from <- l[if (k == length(l)) 1 else k + 1]
+      lon0 <- round((from + (360 - gap[k]) / 2 + 180) %% 360 - 180, 1)
+    }
   }
   sprintf(paste0("+proj=laea +lat_0=%s +lon_0=%s +x_0=0 +y_0=0 ",
                  "+datum=WGS84 +units=m +no_defs"), lat0, lon0)
+}
+
+# Great-circle distance in km between points (internal)
+arc_km <- function(lon1, lat1, lon2, lat2) {
+  k <- pi / 180
+  h <- sin((lat2 - lat1) * k / 2)^2 +
+    cos(lat1 * k) * cos(lat2 * k) * sin((lon2 - lon1) * k / 2)^2
+  2 * earth_radius_km() * asin(pmin(1, sqrt(h)))
+}
+
+# Distance (km) between records i and j of a table with x, y (m), lon and
+# lat: on the map, or along the great circle for very wide ranges, where the
+# map distorts distances (internal)
+link_km_of <- function(th, i, j, geodesic) {
+  if (isTRUE(geodesic)) {
+    return(arc_km(th$lon[i], th$lat[i], th$lon[j], th$lat[j]))
+  }
+  sqrt((th$x[i] - th$x[j])^2 + (th$y[i] - th$y[j])^2) / 1000
+}
+
+# Circles of `rad` metres around points, measured on the sphere and drawn in
+# `crs` (internal)
+geo_circles <- function(lon, lat, rad, crs, n = 64) {
+  k <- pi / 180
+  rad <- rep_len(rad, length(lon))
+  az <- seq(0, 2 * pi, length.out = n + 1)[-(n + 1)]
+  rings <- lapply(seq_along(lon), function(i) {
+    d <- rad[i] / 1000 / earth_radius_km()
+    la <- lat[i] * k
+    la2 <- asin(pmin(1, pmax(-1, sin(la) * cos(d) + cos(la) * sin(d) *
+                               cos(az))))
+    lo2 <- lon[i] * k + atan2(sin(az) * sin(d) * cos(la),
+                              cos(d) - sin(la) * sin(la2))
+    cbind(lo2 / k, la2 / k)
+  })
+  xy <- terra::crds(terra::project(terra::vect(do.call(rbind, rings),
+                                               crs = "EPSG:4326"), crs))
+  sf::st_make_valid(sf::st_sfc(lapply(seq_along(lon), function(i) {
+    ring <- xy[(i - 1) * n + seq_len(n), , drop = FALSE]
+    sf::st_polygon(list(rbind(ring, ring[1, ])))
+  }), crs = crs))
 }
 
 # Densified lon/lat box as an sfc polygon
@@ -727,13 +816,14 @@ delaunay_graph <- function(x, y) {
 }
 
 # Kruskal on the Delaunay edges
-mst_edges <- function(x, y) {
+mst_edges <- function(x, y, lon = NULL, lat = NULL, geodesic = FALSE) {
   n <- length(x)
   empty <- data.frame(from = integer(0), to = integer(0), km = numeric(0))
   if (n < 2) return(list(mst = empty, tri = matrix(integer(0), 0, 3)))
   g <- delaunay_graph(x, y)
   e <- g$edges
-  len <- sqrt((x[e[, 1]] - x[e[, 2]])^2 + (y[e[, 1]] - y[e[, 2]])^2) / 1000
+  len <- link_km_of(list(x = x, y = y, lon = lon, lat = lat), e[, 1], e[, 2],
+                    geodesic)
   o <- order(len)
   parent <- seq_len(n)
   find <- function(i) {
@@ -887,7 +977,7 @@ m_linking <- function(prep, link_km, link_search, link2_max_km,
                       link_fallback = "stop", effort = NULL,
                       effort_alpha = 0.05, effort_min_km = NULL) {
   th <- prep$thin
-  ms <- mst_edges(th$x, th$y)
+  ms <- mst_edges(th$x, th$y, th$lon, th$lat, prep$geodesic)
   h <- ms$mst$km
   gaps <- NULL
   if (!is.null(effort)) {
@@ -1017,7 +1107,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
   edges <- NULL
   if (!is.null(barrier)) {
     bar <- barrier_geom(barrier, crs, barrier_km)
-    edges <- barrier_edges(th, crs, bar)
+    edges <- barrier_edges(th, crs, bar, prep$geodesic)
     th$cluster <- link_components(nrow(th),
                                   edges[!edges$cross, , drop = FALSE], lk$L)
     inside <- lengths(sf::st_intersects(
@@ -1046,6 +1136,12 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
     sf::st_sfc(lapply(i, function(j) sf::st_point(c(th$x[j], th$y[j]))),
                crs = crs)
   }
+  circles <- function(i, rad) {
+    if (isTRUE(prep$geodesic)) {
+      return(geo_circles(th$lon[i], th$lat[i], rad, crs))
+    }
+    sf::st_buffer(pts_of(i), rad, nQuadSegs = 16)
+  }
   # union of buffers around many points: each point is buffered on its own
   # and the circles are merged tile by tile (exact; buffering one multipoint
   # makes GEOS intersect all circles at once and can need many GB of memory)
@@ -1054,7 +1150,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
     tile <- 5 * rad
     key <- paste(floor(th$x[i] / tile), floor(th$y[i] / tile))
     parts <- lapply(split(i, key), function(j) {
-      sf::st_union(sf::st_buffer(pts_of(j), rad, nQuadSegs = 16))
+      sf::st_union(circles(j, rad))
     })
     union_geom(do.call(c, unname(parts)))
   }
@@ -1068,8 +1164,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
       parts <- list()
       used <- integer(0)
       if (nrow(t3)) {
-        el <- function(a, b) sqrt((th$x[a] - th$x[b])^2 +
-                                    (th$y[a] - th$y[b])^2)
+        el <- function(a, b) 1000 * link_km_of(th, a, b, prep$geodesic)
         mx <- pmax(el(t3[, 1], t3[, 2]), el(t3[, 2], t3[, 3]),
                    el(t3[, 3], t3[, 1]))
         k <- t3[mx <= L * 1000, , drop = FALSE]
@@ -1170,10 +1265,7 @@ m_build <- function(prep, lk, method = "delaunay", link_mult = 1, sim = NULL,
             include.lowest = TRUE, labels = FALSE)
       } else rep(1L, length(rad))
       union_geom(do.call(c, lapply(split(all_i, grp), function(i) {
-        union_geom(sf::st_sfc(lapply(i, function(j) {
-          sf::st_buffer(sf::st_point(c(th$x[j], th$y[j])), rad[j],
-                        nQuadSegs = 16)
-        }), crs = crs))
+        union_geom(circles(i, rad[i]))
       })))
     })
   base <- union_geom(base)
@@ -1320,14 +1412,13 @@ barrier_geom <- function(barrier, crs, barrier_km = 1) {
 
 # Delaunay edges between thinned records, their length (km) and whether
 # they cross a barrier (internal)
-barrier_edges <- function(th, crs, bar) {
+barrier_edges <- function(th, crs, bar, geodesic = FALSE) {
   e <- delaunay_graph(th$x, th$y)$edges
   if (!length(e)) {
     return(data.frame(from = integer(0), to = integer(0), km = numeric(0),
                       cross = logical(0)))
   }
-  km <- sqrt((th$x[e[, 1]] - th$x[e[, 2]])^2 +
-               (th$y[e[, 1]] - th$y[e[, 2]])^2) / 1000
+  km <- link_km_of(th, e[, 1], e[, 2], geodesic)
   seg <- sf::st_sfc(lapply(seq_len(nrow(e)), function(i) {
     sf::st_linestring(rbind(c(th$x[e[i, 1]], th$y[e[i, 1]]),
                             c(th$x[e[i, 2]], th$y[e[i, 2]])))
@@ -2032,6 +2123,11 @@ m_minimal <- function(points, env, steps = 10, beyond = c(1.25, 1.5, 2),
   pe <- terra::crds(terra::project(terra::vect(ll, crs = "EPSG:4326"), crs))
   dist <- sqrt(rowSums(pe^2)) / 1000
   far <- max(dist)
+  if (far < 1e-3) {
+    stop("All records lie at one place: circles around them cannot be ",
+         "compared. m_minimal() needs records at several places.",
+         call. = FALSE)
+  }
   radii <- c(stats::quantile(dist, seq_len(steps) / steps, names = FALSE),
              far * beyond)
   radii <- sort(unique(pmax(radii, 1e-3)))

@@ -77,3 +77,26 @@ test_that("the geographic-distance null rewards closeness to records", {
   expect_equal(g3$models$above_null, c(FALSE, TRUE))
   expect_output(print(g3), "Not above the null: m1")
 })
+
+test_that("points without coordinates are never used for training", {
+  p <- data.frame(lon = c(10, NA, 10.05, 10.5, 11, 12), lat = 50)
+  f <- c(1, 1, 2, 2, 1, 2)
+  a <- buffer_exclusion(p[-2, ], f[-2], buffer_km = 10)
+  b <- suppressMessages(buffer_exclusion(p, f, buffer_km = 10))
+  expect_equal(b[-2, ], a[, ])
+  expect_true(all(b[2, ]))
+  expect_equal(attr(b, "share_dropped"), attr(a, "share_dropped"))
+})
+
+test_that("cv_sensitivity ranks the shared models only, and reports ties", {
+  a <- data.frame(model = c("a", "b", "c"), AUC = c(0.9, 0.8, 0.7))
+  b <- data.frame(model = c("b", "c"), AUC = c(0.85, 0.8))
+  expect_message(x <- cv_sensitivity(A = a, B = b), "Left out.*: a")
+  expect_equal(unname(x$best), c("b", "b"))
+  expect_equal(x$table$rank, c(1, 2, 1, 2))
+  tie <- data.frame(model = c("a", "b", "c"), AUC = 0.8)
+  y <- cv_sensitivity(A = tie, B = a)
+  out <- paste(utils::capture.output(print(y)), collapse = " ")
+  expect_match(out, "cannot be judged")
+  expect_false(grepl("Inf", out))
+})

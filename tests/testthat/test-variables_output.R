@@ -119,6 +119,7 @@ test_that("skip_regions leaves regions out of the screen", {
 })
 
 test_that("masks leave cells out of single data sets", {
+  skip_on_cran()
   ice <- terra::as.polygons(terra::ext(14, 24, 52, 55), crs = "EPSG:4326")
   es <- sample_environment(fx, n = 2000, regions = tiles, seed = 1,
                            verbose = FALSE, exclude = list(cold = ice))
@@ -211,6 +212,7 @@ test_that("misplaced arguments are reported", {
 })
 
 test_that("the figures of the selection can be drawn", {
+  skip_on_cran()
   p <- plot_variable_sets(vs_fx)
   expect_s3_class(p, "ggplot")
   expect_true(all(table(p$data$row) > 0))

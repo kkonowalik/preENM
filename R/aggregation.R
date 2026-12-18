@@ -67,6 +67,8 @@ sampling_aggregation <- function(points, area, target = NULL,
   cells <- with_seed(seed, valid[sample.int(length(valid),
                                             min(length(valid), n_area))])
   axy <- terra::xyFromCell(r, cells)
+  # random points fall in proportion to the area of the cells
+  aw <- if (terra::is.lonlat(r)) cell_weights(r, cells)
   getp <- function(x) {
     p <- as_points(x, coords, points_crs)
     if (!terra::same.crs(p, r)) p <- terra::project(p, r)
@@ -96,7 +98,8 @@ sampling_aggregation <- function(points, area, target = NULL,
     inside <- key[ifc] %in% ka
     idx <- morisita(key[ifc][inside], ka)
     null <- with_seed(seed, vapply(seq_len(n_null), function(i) {
-      morisita(ka[sample.int(length(ka), sum(inside), replace = TRUE)], ka)
+      morisita(ka[sample.int(length(ka), sum(inside), replace = TRUE,
+                             prob = aw)], ka)
     }, numeric(1)))
     row <- data.frame(grain_km = g, cells = length(unique(ka)),
                       index = idx, null_median = stats::median(null),
@@ -107,7 +110,8 @@ sampling_aggregation <- function(points, area, target = NULL,
       tin <- key[it] %in% ka
       ti <- morisita(key[it][tin], ka)
       tnull <- with_seed(seed + 1, vapply(seq_len(n_null), function(i) {
-        morisita(ka[sample.int(length(ka), sum(tin), replace = TRUE)], ka)
+        morisita(ka[sample.int(length(ka), sum(tin), replace = TRUE,
+                               prob = aw)], ka)
       }, numeric(1)))
       row$target_index <- ti
       row$target_ratio <- ti / stats::median(tnull)

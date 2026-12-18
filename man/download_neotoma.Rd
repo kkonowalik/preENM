@@ -11,11 +11,12 @@ download_neotoma(dataset_ids, chunk = 25, cache = NULL)
 
 \item{chunk}{Datasets per request.}
 
-\item{cache}{Optional \code{.rds} file: re-used if it exists, written
-otherwise (delete it to download again).}
+\item{cache}{Optional \code{.rds} file that keeps the downloads: datasets it
+holds are read from it, missing ones are downloaded and added (delete
+it to download everything again).}
 }
 \value{
-A data.frame of samples.
+A data.frame of the samples of \code{dataset_ids}.
 }
 \description{
 Fetches the full downloads of Neotoma datasets (package \code{neotoma2}) and

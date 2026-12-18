@@ -17,7 +17,10 @@
 #' (by exact name, or with `WorldFlora::WFO.match()` when the WorldFlora
 #' package is installed and `fuzzy = TRUE`; a matched synonym is followed
 #' to its accepted name). `n_synonyms` is the number of names whose
-#' `acceptedNameUsageID` is that taxon and whose status is synonym;
+#' `acceptedNameUsageID` is that taxon and whose status is any kind of
+#' synonym (e.g. GBIF's homotypic, heterotypic and pro parte synonyms and
+#' the ambiguous synonyms of the Catalogue of Life; misapplied names are
+#' followed to the taxon meant, but not counted);
 #' `n_infraspecific` the number of accepted subspecies, varieties and forms
 #' whose `parentNameUsageID` is that taxon.
 #'
@@ -91,9 +94,12 @@ taxon_complexity <- function(names, backbone,
     v[is.na(v)] <- ""
     v
   })
-  status <- tolower(bb$taxonomicStatus)
+  # the same status is written in several ways, e.g. "heterotypic synonym",
+  # HETEROTYPIC_SYNONYM (GBIF) or "ambiguous synonym" (Catalogue of Life)
+  status <- gsub("[^a-z]", "", tolower(bb$taxonomicStatus))
   rank <- tolower(bb$taxonRank)
-  accepted <- status == "accepted"
+  accepted <- status %in% c("accepted", "provisionallyaccepted", "valid")
+  is_syn <- grepl("synonym$", status)
   nm <- unique(as.character(names))
 
   # match names to taxa of the backbone
@@ -113,14 +119,13 @@ taxon_complexity <- function(names, backbone,
                   bb$taxonID[hit])
     stats::setNames(out, nm)
   }
-  # follow synonyms to their accepted taxon
+  # follow synonyms (and misapplied names) to their accepted taxon
   row <- match(id, bb$taxonID)
-  syn <- !is.na(row) & status[row] == "synonym" &
+  syn <- !is.na(row) & (is_syn[row] | status[row] == "misapplied") &
     nzchar(bb$acceptedNameUsageID[row])
   id[syn] <- bb$acceptedNameUsageID[row[syn]]
   row <- match(id, bb$taxonID)
 
-  is_syn <- status == "synonym"
   is_infra <- accepted & rank %in% c("subspecies", "variety", "form",
                                      "subvariety", "subform", "infraspecies")
   n_syn <- vapply(id, function(t) {

@@ -49,12 +49,15 @@ with a warning.}
 \value{
 A data.frame with columns \code{obs} (1 = presence, 0 = absence) and one
 column of predicted values per model. Attribute \code{"n_dropped"} holds the
-number of points removed because of \code{NA} predictions, and \code{"scales"}
+number of points removed because of \code{NA} predictions, \code{"n_no_coords"}
+the number left out because they have no coordinates, and \code{"scales"}
 the recognised scale of each model and what it was divided by.
 }
 \description{
 Builds the observation/prediction table that all evaluation metrics are
-computed from. Points are re-projected to each raster's CRS when needed.
+computed from. Points are re-projected to each raster's CRS when needed,
+and presences and absences may be in different CRSs. Coordinates may be
+written with a decimal point or a decimal comma.
 }
 \section{Prediction scales}{
 

@@ -6,6 +6,7 @@ prov_filtered <- function() {
 }
 
 test_that("counts add up to the records submitted at every stage", {
+  skip_on_cran()
   res <- prov_filtered()
   pv <- record_provenance(res)
   st <- pv$stages
@@ -34,6 +35,7 @@ test_that("counts add up to the records submitted at every stage", {
 })
 
 test_that("a provider that lost every record: retention 0, not cited", {
+  skip_on_cran()
   res <- prov_filtered()
   pv <- record_provenance(res)
   a <- pv$providers[pv$providers$provider == "ds-atlas", ]
@@ -53,6 +55,7 @@ test_that("a provider that lost every record: retention 0, not cited", {
 })
 
 test_that("both work without rgbif, and say so", {
+  skip_on_cran()
   res <- prov_filtered()
   local_mocked_bindings(has_rgbif = function() FALSE)
   expect_message(ct <- cite_occurrences(res), "rgbif is not installed")
@@ -96,6 +99,7 @@ test_that("proportional removal keeps the composition; turnover is found", {
 })
 
 test_that("institutions as providers, and the files written", {
+  skip_on_cran()
   res <- prov_filtered()
   pi <- record_provenance(res, provider = "institution")
   expect_setequal(pi$providers$provider, c("HERB", "ATLAS"))

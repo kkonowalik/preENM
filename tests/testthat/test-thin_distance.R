@@ -54,3 +54,14 @@ test_that("record_weights gives a cluster the weight of one record", {
   expect_lt(g$data$weight[1], g$data$weight[5])
   expect_error(record_weights(pts, 0, coords = c("x", "y")), "positive")
 })
+
+test_that("a CSV path gives the same result as its table", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 80)
+  d <- cbind(id = seq_len(80), sim$presence)
+  f <- tempfile(fileext = ".csv")
+  utils::write.csv(d, f, row.names = FALSE)
+  a <- thin_distance(d, 30, n_rep = 2)
+  b <- thin_distance(f, 30, n_rep = 2)
+  expect_equal(b$data, a$data)
+  expect_equal(record_weights(f, 30)$data, record_weights(d, 30)$data)
+})

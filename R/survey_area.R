@@ -81,7 +81,7 @@
 #'   `"spacing"`: within which a record needs `k` others not to count as
 #'   isolated); `NULL` derives it from the records as the linking distance
 #'   L of [linking_distance()].
-#' @param thin_km Thinning cell size (km).
+#' @param thin_km Thinning cell size (km); 0 = no thinning.
 #' @param mult Multiplier of the radii.
 #' @param min_km Smallest radius (km), that of isolated records.
 #' @param weight Scale each cluster's radius by its number of records
@@ -236,7 +236,7 @@ print.survey_area <- function(x, ...) {
       sep = "")
   rec_txt <- paste0(f(s$n_target), " records", if (s$n_focal) paste0(
     " and ", f(s$n_focal), " of the species"), ", ", f(s$n_thinned),
-    " after thinning to ", st$thin_km, " km")
+    " ", thin_label(st$thin_km))
   if (st$method == "spacing") {
     say(paste0("The target group shows survey over ", f(s$area_km2),
                " km2: ", rec_txt, ". Each record covers the distance to ",

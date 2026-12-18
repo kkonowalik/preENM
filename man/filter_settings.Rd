@@ -125,6 +125,11 @@ above \code{sea_ring_unc_m[1]}; 5x5 above \code{sea_ring_unc_m[2]}) has at least
 \code{sea_land_pct} \% land.}
 \item{\code{max_built_pct}, \code{max_crop_pct}}{Largest accepted built-up and
 cropland percentage of the ~1 km cell.}
+\item{\code{layer_units}}{Unit of the water, built-up and cropland layers:
+\code{"auto"} (default) reads a layer whose largest value is at most 1 as
+fractions and any other as percentages. State \code{"fraction"} or
+\code{"percent"} when that guess would be wrong, e.g. for a percentage
+layer cropped to a region with at most 1\% everywhere.}
 \item{\code{ghs_mean_pct}, \code{ghs_max_m2}}{Largest accepted mean built-up \%
 (settlement density) and built-up m2 of the most built 100 m cell
 within ~1 km (a building nearby), from GHS-BUILT-S.}

@@ -164,6 +164,7 @@ test_that("out-of-fold records are pooled across runs", {
 })
 
 test_that("record bootstrap is paired across models", {
+  skip_on_cran()
   set.seed(5)
   n_rec <- 150
   bg <- expand.grid(cell = 1:500, slice = 1:3, model = c("A", "B", "C"))

@@ -40,8 +40,8 @@ whether the rule moves the range across a Red List threshold.
 sim <- simulate_enm_data(seed = 1)
 tab <- extract_predictions(sim$models[["GLM"]], sim$presence,
                            sim$absence)
-th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-plot_range_metrics(range_metrics(sim$models[["GLM"]], th))
+th <- thresholds(tab, rules = c("maxSSS", "p10"))
+plot_range_metrics(range_metrics(sim$models[["GLM"]], th, aoo_km = 5))
 }
 \references{
 IUCN (2012) \emph{IUCN Red List Categories and Criteria: Version

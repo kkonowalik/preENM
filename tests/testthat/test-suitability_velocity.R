@@ -83,6 +83,7 @@ test_that("auto levels converge towards the exact answer", {
 })
 
 test_that("series, files, plots and bad input", {
+  skip_on_cran()
   r0 <- make_velocity_grid()
   x <- c(blob(r0, 60), blob(r0, 56), blob(r0, 50))
   f <- tempfile(fileext = ".tif")

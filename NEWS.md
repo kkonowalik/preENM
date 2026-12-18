@@ -1,3 +1,97 @@
+# preENM 2.92.0
+
+The remaining fixes of a review of the whole package. Most concern unusual
+input; **results that can change for ordinary input** are listed first.
+
+* **Uniform backgrounds follow the area.** On a longitude/latitude raster
+  the cells shrink towards the poles. `sample_background("uniform")` now
+  draws cells in proportion to their area; with every cell equally likely, a
+  global background had a third of its points beyond 60 degrees north and
+  south, where 13% of the area lies. The same holds for
+  `null_occurrences()`, and for the random points and cells behind
+  `sampling_aggregation()`, `suggest_block_size()`, `variable_relevance()`,
+  `niche_truncation()` and the functions that draw a uniform background.
+  `area_weighted = FALSE` in `sample_background()` and
+  `null_occurrences()` brings the earlier draw back; projected rasters are
+  not affected. `transfer_bias_test()`, `suitability_trend()` (new column
+  `area_km2`) and `m_availability()` give shares of the area instead of
+  shares of the cells. Tested on virtual species of known density
+  (`validation/validate_defaults.R`): models came closer to the truth on
+  wide and global rasters and did not differ on a regional one, and a 5%
+  test with `null_occurrences()` raised 3% false alarms instead of 39-43%.
+* `niche_truncation()` says how sure it is. `truncated_*` is as before, but
+  is TRUE for about half of the ends of a species that uses M at random. The
+  new `verdict_low` and `verdict_high` tell `"truncated"` from `"possibly
+  truncated"`, and `"inside M"` from `"probably inside M"`, with the number
+  of records taken into account (`conf`). Making the strict verdict the
+  default was tested and rejected: it misses most real truncation. Layers that are constant in M are
+  left out with a message; they had been reported as truncated at both ends.
+* `resolve_collectors()` no longer joins two people through their initials:
+  "John Smith" and "James Smith" had become one cluster when a "Smith, J."
+  was present. Such a string is now ambiguous.
+* `taxon_complexity()` counts every kind of synonym (homotypic, heterotypic,
+  pro parte, ambiguous), not only names whose status is just "synonym", and
+  knows "provisionally accepted" names. Earlier counts of synonyms may be too
+  low.
+* `delimit_m()` centres the map of records on both sides of the 180th
+  meridian on them instead of on the pole. For records more than 30 degrees
+  from the centre of the map it measures links and buffers along the great
+  circle: in a range of 190 degrees a 100 km buffer had reached 52 to
+  198 km from its records.
+
+Records and points:
+
+* **Rows without coordinates** are reported and no longer shift the values
+  of the rows after them. `spatial_folds()` and `environmental_folds()`
+  return one fold per row of your table, `NA` for such rows;
+  `buffer_exclusion()` drops them from training in every fold, and the
+  indices of `spatial_sorting_bias()` count the rows of your table.
+  `extract_predictions()` and the functions for other software keep rows,
+  observers and folds together.
+* Decimal commas, factors, semicolon-separated CSV files and `sf` objects
+  are read alike by these functions and by `suggest_block_size()`,
+  `thin_distance()`, `record_weights()`, `target_group_check()`,
+  `worst_fold()` and the niche overlap functions. `extract_predictions()`
+  accepts presences and absences in different coordinate systems; the
+  absences had all been lost.
+* `thin_by_cell()` stops when the column named in `by` does not exist, and
+  warns when there is no `species` but a column that looks like it (all
+  species had been thinned as one).
+* `thin_km = 0` in `delimit_m()` and related functions means no thinning; it
+  had kept at most four records.
+* `filter_occurrences()` judges whether a land-cover layer holds fractions
+  or percentages from the whole layer, not from the values at the records;
+  `layer_units` in `filter_settings()` sets it by hand.
+* `match_climate_period()` reads the year of full dates; they had been
+  "unknown".
+* `download_neotoma()` fetches the datasets its cache lacks; a cache of
+  other datasets had been returned as it was.
+
+Predictors:
+
+* `sample_environment()` assigns `regions` in the coordinate system of the
+  reference also for data sets in another one.
+* `monthly_files()` finds WorldClim names (`wc2.1_30s_tmax_01.tif`).
+* `bioclim_quarters()` names the files it reads instead of computing.
+
+Crashes and misleading messages:
+
+* `select_models()` works with a single model, `range_metrics()` with a
+  raster in metres without coordinate system and with a threshold rule that
+  leaves no suitable area at the baseline, and `background_sufficiency()`
+  with a raster that leaves one size to test.
+* `importance_stability()` and `cv_sensitivity()` say that agreement cannot
+  be judged from one run or from ties (they had printed `NA` and `Inf`).
+  `cv_sensitivity()` ranks the models that all designs share.
+* `m_minimal()` explains that records at one place are not enough.
+* `simulate_enm_data()`, `replicate_sufficiency()` and the benchmarks leave
+  your own random numbers as they were.
+
+Documentation: pages of Thuiller (2004) and volume of Makinen et al. (2026)
+corrected; `null_model_test()` says that the presences should be held out
+from fitting; three help pages reworded. The download functions have tests
+that need no network, and slow tests are skipped on CRAN.
+
 # preENM 2.91.0
 
 * **One prediction scale per model.** Maps on 0-100 or 0-1000 (e.g. from
@@ -37,6 +131,7 @@
   and `null_model_test()` no longer mixes a rescaled table with raw maps.
 * The manual (section 17.3) and the help of `extract_predictions()` describe
   the rules.
+
 # preENM 2.90.1
 
 * `thresholds()`: the rules now carry their usual abbreviations, as in Liu

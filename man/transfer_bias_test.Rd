@@ -159,9 +159,10 @@ any data needs other lines of evidence (Warren et al. 2021).
 The measures of change, for the whole predicted area and, with \code{region},
 for a part of it (e.g. the present range):
 \code{mean_change} (mean of projected minus present suitability),
-\code{share_declining} (share of cells where suitability falls) and, with a
+\code{share_declining} (share of the area where suitability falls) and, with a
 \code{threshold}, \code{area_change} (proportional change of the area at or above
-the threshold: -0.5 = half is lost, 1 = doubled).
+the threshold: -0.5 = half is lost, 1 = doubled). On longitude/latitude
+rasters every cell counts by its area.
 
 With \code{maps = TRUE} the result also has maps per projection: the mean and
 the standard deviation of the change across the null models, and the

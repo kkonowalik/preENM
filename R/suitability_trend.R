@@ -65,8 +65,9 @@
 #' @param filename Optional file to write the result raster to.
 #' @param overwrite Overwrite `filename`.
 #' @return An object of class `suitability_trend`: `raster` (layers
-#'   `slope`, `change`, `difference`, `r2`, `class`), `summary` (cells and
-#'   shares of loss, little change and gain, and the median change),
+#'   `slope`, `change`, `difference`, `r2`, `class`), `summary` (cells, area
+#'   and share of the area of loss, little change and gain), `median_change`
+#'   (over the cells),
 #'   `suitable` (cells above `threshold` at every time) and `settings`.
 #'   See [plot_suitability_trend()] and [write_suitability_trend()].
 #' @references Romera-Romera, D., Alba-Sanchez, F., Abel-Schaad, D.,
@@ -136,11 +137,19 @@ suitability_trend <- function(x, times, threshold = NULL, stable = 0.05,
   ct <- terra::freq(out[["class"]])
   cnt <- stats::setNames(rep(0, 3), c("loss", "little change", "gain"))
   if (!is.null(ct) && nrow(ct)) cnt[ct$value] <- ct$count
-  tot <- sum(cnt)
+  # shares of the area, not of the cells, which differ in size on
+  # longitude/latitude rasters
+  km2 <- stats::setNames(rep(0, 3), names(cnt))
+  if (sum(cnt)) {
+    ex <- terra::expanse(out[["class"]], unit = "km", byValue = TRUE)
+    km2[ex$value] <- ex$area
+  }
+  tot <- sum(km2)
   med <- terra::global(terra::mask(out[["change"]], out[["class"]]),
                        stats::median, na.rm = TRUE)[1, 1]
   summ <- data.frame(class = names(cnt), cells = as.numeric(cnt),
-                     share = if (tot) as.numeric(cnt) / tot else NA_real_)
+                     area_km2 = as.numeric(km2),
+                     share = if (tot) as.numeric(km2) / tot else NA_real_)
   suit <- NULL
   if (!is.null(threshold)) {
     sv <- terra::global(r >= threshold, "sum", na.rm = TRUE)[, 1]
@@ -176,7 +185,7 @@ print.suitability_trend <- function(x, digits = 2, ...) {
                                                  s$threshold, ")"),
                ": the trend cannot be judged."))
   } else {
-    say(paste0("Of the ", format(tot, big.mark = ","), " cells ",
+    say(paste0("Of the area of the ", format(tot, big.mark = ","), " cells ",
                if (!is.null(s$threshold)) paste0("suitable at some time ",
                                                  "(above ", s$threshold,
                                                  ") ") else "",
@@ -274,7 +283,7 @@ plot_suitability_trend <- function(x, layer = c("change", "slope",
   if (layer == "class") {
     lv <- c("loss", "little change", "gain")
     lab <- paste0(c("Loss", "Little change", "Gain"), " (", sm$cells,
-                  " cells, ", pct(sm$share), "%)")
+                  " cells, ", pct(sm$share), "% of the area)")
     dd$k <- factor(lv[dd$class], lv, lab)
     p <- p + ggplot2::geom_raster(data = dd, ggplot2::aes(fill = .data$k)) +
       ggplot2::scale_fill_manual(values = stats::setNames(

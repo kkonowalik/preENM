@@ -78,6 +78,7 @@ cs_fixture <- function(who_p, who_t, seed = 1) {
 }
 
 test_that("without ambiguity one replicate is sample_background() itself", {
+  skip_on_cran()
   who <- c("A. Smith", "B. Jones", "C. Brown")
   f <- cs_fixture(who, who)
   cs <- collector_sensitivity(f$pres, f$tg, f$r, n_rep = 1, n = 300,
@@ -97,6 +98,7 @@ test_that("without ambiguity one replicate is sample_background() itself", {
 })
 
 test_that("ambiguous names spread the background; confident-only effort", {
+  skip_on_cran()
   who <- c("Alan Smith", "Anne Smith", "A. Smith", "B. Jones", "Smith")
   f <- cs_fixture(who, who)
   cs <- collector_sensitivity(f$pres, f$tg, f$r, n_rep = 8, n = 300)
@@ -123,4 +125,49 @@ test_that("ambiguous names spread the background; confident-only effort", {
   expect_error(collector_sensitivity(f$pres, f$tg, f$r,
                                      resolution = resolve_collectors("X Y")),
                "lacks")
+})
+
+test_that("up-weighted records stay with their collector", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  r <- sim$env[[1]]
+  p <- cbind(sim$presence, .collector = rep(c("a", "b"), c(5, 35)))
+  tt <- cbind(sim$absence[1:100, ], .collector = rep(c("a", "b"), 50))
+  up <- record_weights_pwooa(p, tt, r)
+  expect_equal(up, tt$.collector == "b")
+  na <- function(d, n) {
+    x <- d[rep(1, n), ]
+    x$lon <- NA
+    rbind(x, d)
+  }
+  expect_no_warning(x <- record_weights_pwooa(na(p, 30), na(tt, 7), r))
+  expect_equal(x, c(rep(FALSE, 7), up))
+})
+
+test_that("different first names are never joined through initials", {
+  cl <- function(x) {
+    m <- resolve_collectors(x)$mapping
+    stats::setNames(ifelse(m$ambiguous, paste0("? ", m$candidates),
+                           m$cluster), m$string)[x]
+  }
+  expect_equal(unname(cl(c("James Smith", "J.A. Smith", "John Smith"))),
+               c("smith james", "? smith james | smith john", "smith john"))
+  # the order of the strings does not matter
+  expect_equal(unname(cl(c("J.A. Smith", "John Smith", "James Smith"))),
+               c("? smith james | smith john", "smith john", "smith james"))
+  # second initials that differ are two people; what fits both is ambiguous
+  expect_equal(unname(cl(c("John A. Smith", "John Smith", "John B. Smith"))),
+               c("smith john (ja)", "? smith john (ja) | smith john (jb)",
+                 "smith john (jb)"))
+  expect_equal(unname(cl(c("J. Smith", "J.A. Smith", "J.B. Smith"))),
+               c("? smith ja | smith jb", "smith ja", "smith jb"))
+  # names that all agree are still one person
+  expect_equal(unique(unname(cl(c("J. Smith", "J.A. Smith", "Smith, John")))),
+               "smith john")
+})
+
+test_that("agreeing_sets finds every largest set", {
+  m <- diag(4) == 1
+  m[cbind(c(1, 2, 1, 3, 2, 3, 3, 4), c(2, 1, 3, 1, 3, 2, 4, 3))] <- TRUE
+  expect_equal(agreeing_sets(m), list(1:3, 3:4))
+  expect_equal(agreeing_sets(matrix(TRUE, 1, 1)), list(1))
 })

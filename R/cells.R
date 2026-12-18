@@ -22,7 +22,9 @@
 #'   allowed) or file paths. They define the grid; all layers must share
 #'   extent, resolution and CRS.
 #' @param by Column with species names: one record per cell *and species*.
-#'   Ignored if absent.
+#'   Without a column `species` all records are treated as one species, with
+#'   a message (a warning when another column looks like species names). A
+#'   column named here must exist; `NULL` = one species.
 #' @param priority Optional character vector of values of `priority_col`,
 #'   from most to least preferred, e.g. `c("sNMF", "GBIF")`.
 #' @param priority_col Column holding the source (default `"source"`, as
@@ -54,7 +56,7 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
                          points_crs = "EPSG:4326") {
   r <- as_grid(raster)
   if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
-  if (is.data.frame(x)) {
+  if (is.data.frame(x) && !inherits(x, "sf")) {
     df <- as.data.frame(x, stringsAsFactors = FALSE)
     xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
     lon_in <- as_number(df[[xy_cols[1]]])
@@ -65,6 +67,16 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
     p <- as_points(x, coords, points_crs)
     df <- as.data.frame(p)
     has_xy <- rep(TRUE, nrow(df))
+  }
+  if (!is.null(by) && !all(by %in% names(df))) {
+    if (!missing(by)) {
+      stop("Column `", paste(setdiff(by, names(df)), collapse = "`, `"),
+           "` (`by`) not found.", call. = FALSE)
+    }
+    if (!warn_no_species(names(df), "by")) {
+      message("No column `species`: all records are treated as one species.")
+    }
+    by <- NULL
   }
   # every vector below has one element per row of df
   n <- nrow(df)
@@ -101,7 +113,7 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
     ord <- order(pr_rank, ord)
   }
   d <- d[ord, , drop = FALSE]
-  grp <- if (!is.null(by) && by %in% names(d)) d[[by]] else ""
+  grp <- if (is.null(by)) "" else do.call(paste, c(d[by], sep = "\r"))
   keep <- !duplicated(paste(grp, d$cell))
   message("Records in a cell already taken (dropped): ", sum(!keep))
   d <- d[keep, , drop = FALSE]
@@ -129,6 +141,20 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
   d
 }
 
+# Warn when the table has no column `species` but one that looks like it, e.g.
+# `Species` or `scientificName` (internal); TRUE if warned
+warn_no_species <- function(nms, arg) {
+  like <- nms[tolower(gsub("[^A-Za-z]", "", nms)) %in%
+                c("species", "speciesname", "scientificname",
+                  "acceptedscientificname", "taxon", "taxonname")]
+  if ("species" %in% nms || !length(like)) return(FALSE)
+  warning("No column `species`: all records are treated as one species. If `",
+          like[1], "` holds the species, use ", arg, " = \"", like[1], "\"",
+          if (grepl("(", arg, fixed = TRUE)) ")", ".",
+          call. = FALSE)
+  TRUE
+}
+
 #' Background (pseudo-absence) points: uniform, environmental, effort-based
 #'
 #' Draws background points from cells of the predictor rasters, one point per
@@ -138,7 +164,8 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #' Restrict the rasters to the accessible area (M) beforehand.
 #'
 #' **Methods**
-#' * `"uniform"` (default): random cells; every cell equally likely.
+#' * `"uniform"` (default): random cells, in proportion to their area on
+#'   longitude/latitude rasters (see *Cells and area*).
 #' * `"envstrat"`: uniform in environmental space. A PCA of the layers
 #'   (precipitation amounts log-transformed) is cut into bins: all PCs up to
 #'   `env_cumvar` of the variance, about `env_total_bins` bins in total
@@ -226,6 +253,25 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #' (the same recorders, methods and periods); a group of herbarium specimens
 #' is a poor target for citizen-science records.
 #'
+#' **Cells and area.** The cells of a longitude/latitude raster shrink
+#' towards the poles: at 60 degrees a cell has half the area of one at the
+#' equator. If every cell were equally likely, a global background would put
+#' a third of its points beyond 60 degrees north and south, where 13% of the
+#' area lies. The `"uniform"` background is therefore drawn in proportion to the
+#' area of the cells. This works while `n` is well below the number of
+#' cells: as `n` approaches it, every cell is used once whatever its area,
+#' and only an equal-area raster gives an even background. Cells of projected
+#' rasters are taken as equal in area. The other methods weight cells by
+#' their own criterion (effort, target records, environmental bins) and not
+#' by area. In a validation with virtual species of known density
+#' (`validation/`), models with the area-weighted background were closer to
+#' the truth on wide and global rasters when records arise per unit of area
+#' (error of the temperature optimum 0.6 instead of 1.5 degrees on a raster
+#' from 30 to 75 degrees north), and no different on a raster of 6 degrees
+#' of latitude. Equal cells were better only when the records had been drawn
+#' per cell whatever its area, as some simulations do: use
+#' `area_weighted = FALSE` for those.
+#'
 #' @param raster The predictor layers ([terra::SpatRaster] or file paths),
 #'   clipped to the accessible area. For the environmental methods use the
 #'   variables of your model.
@@ -275,6 +321,10 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
 #' @param env_min_bin Bins with fewer pool cells are down-weighted.
 #' @param log_vars Layers log-transformed for the PCA (default: bioclim
 #'   precipitation amounts recognised by name).
+#' @param area_weighted For `"uniform"` on a longitude/latitude raster: draw
+#'   cells in proportion to their area (default), so that the points are
+#'   spread evenly over the land; `FALSE` makes every cell equally likely, as
+#'   before version 2.92.0. See *Cells and area*.
 #' @return A data.frame with `set`, `cell`, `lon`, `lat` (cell centres) and,
 #'   for the environmental methods, `bin`. Attribute `"background"` holds the
 #'   method and, for the environmental methods, the PCA and bin settings.
@@ -329,7 +379,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
                               env_pool = 1e6,
                               env_cumvar = 0.95, env_axes = NULL,
                               env_total_bins = 3000, env_min_bin = 5,
-                              log_vars = NULL) {
+                              log_vars = NULL, area_weighted = TRUE) {
   method <- match.arg(method)
   if (!is.numeric(n) || length(n) != 1 || !(n >= 1)) {
     stop("`n` must be a positive number of background points.",
@@ -375,6 +425,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
   if (method == "uniform") {
     pool <- valid
     w <- NULL
+    info$area_weighted <- isTRUE(area_weighted) && terra::is.lonlat(r)
     bin <- NULL
   } else {
     pool <- with_seed(seed, sort(valid[sample.int(length(valid),
@@ -441,7 +492,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
   }
   sets <- lapply(seq_len(n_sets), function(k) {
     s <- with_seed(if (is.null(seed)) NULL else seed + k, {
-      if (is.null(w)) sample.int(length(pool), n_take) else
+      if (is.null(w)) sample_by_area(r, pool, n_take, area_weighted) else
         weighted_draw(w, n_take)
     })
     cl <- pool[s]
@@ -477,13 +528,14 @@ target_density <- function(r, pool, target, bw_km, observer, presences) {
       stop("Observer weighting needs `presences` (records of your ",
            "species with the observer column).", call. = FALSE)
     }
-    pr <- as.data.frame(presences, stringsAsFactors = FALSE)
+    rp <- suppressMessages(read_points(presences))
+    pr <- rp$data
     obs_p <- find_column(names(pr), observer)
     if (is.na(obs_p)) {
       stop("Observer column `", observer, "` not found in `presences`.",
            call. = FALSE)
     }
-    pp <- as_points(pr)
+    pp <- rp$points
     if (!terra::same.crs(pp, r)) pp <- terra::project(pp, r)
     pc <- terra::cellFromXY(r, terra::crds(pp))
     # an observer's records in one cell count once (Balej et al. 2025)
@@ -714,6 +766,35 @@ kernel_at <- function(Q, X, w, h, geo) {
 # Weighted sampling without replacement (Efraimidis-Spirakis; fast for
 # millions of cells) (internal)
 weighted_draw <- function(w, n) order(stats::rexp(length(w)) / w)[seq_len(n)]
+
+# Relative area of cells: the cosine of the latitude on longitude/latitude
+# rasters, 1 on projected ones (taken as equal-area) (internal)
+cell_weights <- function(r, cells) {
+  if (!isTRUE(terra::is.lonlat(r))) return(rep(1, length(cells)))
+  pmax(cos(terra::yFromCell(r, cells) * pi / 180), 1e-6)
+}
+
+# Positions of `n` of the `cells`, drawn without replacement in proportion to
+# their area (internal). For a small share of many cells, candidates are drawn
+# and kept with a probability proportional to their area, so that no vector as
+# long as a global raster is needed.
+sample_by_area <- function(r, cells, n, by_area = TRUE) {
+  N <- length(cells)
+  n <- min(n, N)
+  if (!isTRUE(by_area) || !isTRUE(terra::is.lonlat(r))) {
+    return(sample.int(N, n))
+  }
+  if (n > N / 10) return(weighted_draw(cell_weights(r, cells), n))
+  e <- as.vector(terra::ext(r))[3:4]
+  top <- if (prod(e) <= 0) 1 else cos(min(abs(e)) * pi / 180)
+  got <- integer(0)
+  while (length(got) < n) {
+    i <- sample.int(N, 4 * (n - length(got)) + 20, replace = TRUE)
+    i <- i[stats::runif(length(i)) < cell_weights(r, cells[i]) / top]
+    got <- unique(c(got, i))
+  }
+  got[seq_len(n)]
+}
 
 # Environmental bins of pool cells (internal)
 env_bins <- function(r, cells, cumvar, n_axes, total_bins, log_vars) {

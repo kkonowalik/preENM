@@ -20,6 +20,36 @@
 #'   limit lies inside M; 1 means that it uses the margin as often as M
 #'   offers it; above 1, that it prefers it.
 #' * `truncated_low`, `truncated_high`: `edge_*` at or above `edge_ratio`.
+#' * `verdict_low`, `verdict_high`: how sure that is with this number of
+#'   records, from the confidence interval of `edge_*` (exact binomial,
+#'   `conf`): `"truncated"` or `"inside M"` when the whole interval lies on
+#'   one side of `edge_ratio`, `"possibly truncated"` or
+#'   `"probably inside M"` when it does not.
+#'
+#' **How to read the verdicts.** Records scattered over M at random have
+#' `edge_*` close to 1, above it as often as below, so `truncated_*` alone is
+#' TRUE for 44-57% of the ends of a species that is indifferent to a variable
+#' (simulations with 30-500 independent records and a margin of 5%); the
+#' verdict is `"truncated"` for 2-5% of them. The stricter verdict also
+#' misses real truncation: for a simulated species whose optimum lies inside
+#' M but whose upper limit lies outside, the margin is used about as often as
+#' M offers it, and only about 10% (30 or 60 records) to 23% (150 records) of
+#' the samples gave `"truncated"` (`truncated_*` was TRUE for 50, 63 and 82%
+#' with 30, 60 and 150 records). So `"truncated"` can be relied on, but
+#' `"possibly truncated"` is not a reason to dismiss it: the limit of the
+#' niche was not seen there. In a validation with 2000 species whose limits
+#' were known (5% of the highest density; `validation/`), the limit lay
+#' beyond M at 94% of the ends called `"truncated"`, 97% of
+#' `"possibly truncated"`, 71% of `"probably inside M"` and 33% of
+#' `"inside M"`; at the last the species was already rare, and models
+#' projected beyond the end were wrong by 0.01 of the highest density on
+#' average, against 0.09, 0.15 and 0.22 for `"probably inside M"`,
+#' `"truncated"` and `"possibly truncated"`. The default flag
+#' (`edge_ratio = 1`) found 41% of the truncated ends and flagged 3% of the
+#' others; `edge_ratio = 0.5` found 67% and flagged 6%, but also flagged 84%
+#' of the ends of a variable the species does not respond to (49% with the
+#' default). Clustered records are not independent, and make the interval
+#' too narrow: thin them first.
 #'
 #' With `projections` it also gives the share of cells of each projection
 #' that lie outside the conditions of M and outside those of the records,
@@ -91,7 +121,11 @@
 #'   means (above 2 for a truncated end: weaker evidence; below 0.5 for an
 #'   end that is not truncated: truncation cannot be ruled out; preENM
 #'   defaults, not from the literature).
-#' @param edge_ratio `edge_*` at or above which an end is called truncated.
+#' @param edge_ratio `edge_*` at or above which an end is called truncated
+#'   (1 = the margin is used as often as M offers it).
+#' @param conf Confidence (one-sided) of the verdicts `"truncated"` and
+#'   `"inside M"`. The default of 0.95 is a preENM default, not from the
+#'   literature.
 #' @param min_share Share of a projection's cells beyond M above which a
 #'   truncated end is a risk.
 #' @param n Number of cells sampled from M and from each projection.
@@ -143,9 +177,13 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                              edge_check = c(0.01, 0.025, 0.05, 0.1),
                              effort = NULL,
                              coords = NULL, points_crs = "EPSG:4326",
-                             seed = 1) {
+                             seed = 1, conf = 0.95) {
   r <- as_grid(env)
   vars <- names(r)
+  if (!is.numeric(conf) || length(conf) != 1 || is.na(conf) || conf <= 0.5 ||
+      conf >= 1) {
+    stop("`conf` must be one number between 0.5 and 1.", call. = FALSE)
+  }
   if (edge <= 0 || edge >= 0.5) stop("`edge` must be between 0 and 0.5.",
                                      call. = FALSE)
   if (is.character(points) && length(points) == 1) {
@@ -170,14 +208,38 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
     valid <- valid_cells(x)
     if (!length(valid)) stop("A raster has no cells with values in all ",
                              "layers.", call. = FALSE)
-    s <- with_seed(seed, sort(valid[sample.int(length(valid),
-                                               min(length(valid), n))]))
+    s <- with_seed(seed, sort(valid[sample_by_area(x, valid, n)]))
     M <- read_cells(x, s)
     colnames(M) <- names(x)
     attr(M, "cells") <- s
     M
   }
   M <- cell_sample(r)
+  # a layer with one value in M has no ends
+  flat <- vars[apply(M, 2, function(v) diff(range(v)) == 0)]
+  if (length(flat)) {
+    if (length(flat) == length(vars)) {
+      stop("Every layer is constant in M: there are no ends to judge.",
+           call. = FALSE)
+    }
+    message("Left out, as constant in M: ", paste(flat, collapse = ", "))
+    vars <- setdiff(vars, flat)
+    cells_m <- attr(M, "cells")
+    M <- M[, vars, drop = FALSE]
+    attr(M, "cells") <- cells_m
+    E <- E[, vars, drop = FALSE]
+  }
+  # is the use of a margin (share of records in it / its share of M) on one
+  # side of edge_ratio with confidence `conf`? (Clopper-Pearson limits)
+  judge <- function(inside, share) {
+    x <- sum(inside)
+    k <- length(inside)
+    lower <- if (x == 0) 0 else stats::qbeta(1 - conf, x, k - x + 1)
+    upper <- if (x == k) 1 else stats::qbeta(conf, x + 1, k - x)
+    if (x / k / share >= edge_ratio) {
+      if (lower / share >= edge_ratio) "truncated" else "possibly truncated"
+    } else if (upper / share < edge_ratio) "inside M" else "probably inside M"
+  }
   # recording effort at the sampled cells of M
   eff <- NULL
   if (!is.null(effort)) {
@@ -218,7 +280,9 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                gap_high = if (span > 0) max(0, max(m) - max(e)) / span else 0,
                edge_low = low, edge_high = high,
                truncated_low = low >= edge_ratio,
-               truncated_high = high >= edge_ratio)
+               truncated_high = high >= edge_ratio,
+               verdict_low = judge(e <= q[1], mean(m <= q[1])),
+               verdict_high = judge(e >= q[2], mean(m >= q[2])))
   }))
   if (!is.null(eff)) {
     me <- mean(eff, na.rm = TRUE)
@@ -298,6 +362,7 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
   out <- list(variables = variables, projections = proj, ranges = ranges,
               edge_stability = stab,
               settings = list(edge = edge, edge_ratio = edge_ratio,
+                              conf = conf, constant = flat,
                               edge_check = edge_check,
                               min_share = min_share, n_records = nrow(E),
                               n_cells = nrow(M)))
@@ -312,12 +377,23 @@ print.niche_truncation <- function(x, digits = 3, ...) {
       " cells of M; margin = outer ", 100 * st$edge, "% of M's conditions\n",
       sep = "")
   v <- x$variables
-  ends <- c(if (any(v$truncated_low))
-    paste(v$layer[v$truncated_low], "(low end)"),
-    if (any(v$truncated_high))
-      paste(v$layer[v$truncated_high], "(high end)"))
-  cat("  Truncated: ", if (length(ends)) paste(ends, collapse = ", ") else
-    "none", "\n", sep = "")
+  said <- function(k) {
+    ends <- c(paste0(v$layer, " (low end)")[v$verdict_low %in% k],
+              paste0(v$layer, " (high end)")[v$verdict_high %in% k])
+    if (length(ends)) paste(ends, collapse = ", ") else "none"
+  }
+  cat("  Truncated: ", said("truncated"), "\n", sep = "")
+  maybe <- said("possibly truncated")
+  if (maybe != "none") {
+    cat("  Possibly truncated: ", maybe, "\n",
+        "    (records use the margin about as often as M offers it: the ",
+        "limit of the niche\n    was not seen there, but chance could ",
+        "explain it)\n", sep = "")
+  }
+  if (length(st$constant)) {
+    cat("  Left out, as constant in M: ", paste(st$constant, collapse = ", "),
+        "\n", sep = "")
+  }
   if ("evidence_low" %in% names(v)) {
     note <- c(
       paste0(v$layer, " (low end): ", v$evidence_low)[
@@ -354,6 +430,7 @@ print.niche_truncation <- function(x, digits = 3, ...) {
   cat("\n")
   num <- vapply(v, is.double, logical(1))
   v[num] <- lapply(v[num], signif, digits = digits)
+  v$verdict_low <- v$verdict_high <- NULL
   print(v, row.names = FALSE, ...)
   if (!is.null(x$projections)) {
     p <- x$projections

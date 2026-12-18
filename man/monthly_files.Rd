@@ -21,8 +21,11 @@ monthly_files(dir, var, must_contain = NULL)
 Finds and orders the monthly files of one variable in a folder, e.g. the
 files written by \code{\link[=download_chelsa_monthly]{download_chelsa_monthly()}} or downloaded by hand. A file
 belongs to variable \code{var} and month \code{MM} when its name contains
-\verb{_<var>_<MM>_} (so \code{tas} does not match \code{tasmax}); the month may be
-written \code{01} or \code{1}, as in CHELSA-TraCE21k.
+\verb{_<var>_<MM>} followed by an underscore or the end of the name (so \code{tas}
+does not match \code{tasmax}), as in \verb{CHELSA_tas_01_1981-2010_V.2.1.tif} and
+in WorldClim's \code{wc2.1_30s_tavg_01.tif}; the month may be written \code{01} or
+\code{1}, as in CHELSA-TraCE21k. WorldClim calls the variables \code{tmin}, \code{tmax},
+\code{tavg} and \code{prec}.
 }
 \examples{
 d <- tempfile()

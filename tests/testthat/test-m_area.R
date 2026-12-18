@@ -61,6 +61,7 @@ test_that("automatic L is the last link before the largest jump", {
 })
 
 test_that("default Delaunay M leaves the hollow open; hulls and experts fill it", {
+  skip_on_cran()
   u <- make_u()
   m <- delimit_m(u, link_km = 150)
   expect_s3_class(m, "m_area")
@@ -106,6 +107,7 @@ test_that("corridors join isolated parts within L2", {
 })
 
 test_that("holes are filled unless switched off", {
+  skip_on_cran()
   a <- seq(0, 2 * pi, length.out = 200)[-200]
   ring <- data.frame(lon = 15 + 5 * cos(a), lat = 50 + 3 * sin(a))
   f <- delimit_m(ring, link_km = 100, method = "buffer", buffer_km = 40,
@@ -117,6 +119,7 @@ test_that("holes are filled unless switched off", {
 })
 
 test_that("extent, exclude, land and thinning", {
+  skip_on_cran()
   u <- make_u()
   m <- delimit_m(u, link_km = 150, extent = c(4, 21, 43, 50))
   bb <- sf::st_bbox(sf::st_transform(m$m, 4326))
@@ -158,6 +161,7 @@ test_that("projection choice and input checks", {
 })
 
 test_that("scenarios are compared with the reference", {
+  skip_on_cran()
   u <- make_u()
   expect_warning(
     sc <- m_scenarios(u, link_km = 150,
@@ -179,6 +183,7 @@ test_that("scenarios are compared with the reference", {
 })
 
 test_that("reports, class shares, clipping, plots and files", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1, n_presence = 150)
   m <- delimit_m(sim$presence, link_km = 120, thin_km = 5)
   expect_output(print(m), "Accessible area")
@@ -253,6 +258,7 @@ sim_landscape <- function() {
 }
 
 test_that("m_simulate(): M holds all records and respects barriers", {
+  skip_on_cran()
   env <- sim_landscape()
   set.seed(2)
   pts <- data.frame(lon = stats::runif(30, 1, 3), lat = stats::runif(30, 46,
@@ -296,6 +302,7 @@ test_that("m_simulate(): M holds all records and respects barriers", {
 })
 
 test_that("m_minimal(): growing extents and a stabilisation point", {
+  skip_on_cran()
   # a stationary landscape: short waves, the same mix of conditions
   # everywhere at a large enough scale
   r <- terra::rast(nrows = 300, ncols = 300, xmin = 0, xmax = 30,
@@ -422,6 +429,7 @@ test_that("wrong inputs stop with a message that says what to correct", {
 })
 
 test_that("a gap recorded without the species lowers a derived L", {
+  skip_on_cran()
   # two 5 x 5 grids of records 20 km apart, 100 km between them, and a third
   # far away: the largest jump is to the far one, so L = 100 km joins the
   # two grids; recorded evenly, the 100 km gap should hold about six
@@ -475,6 +483,7 @@ test_that("a gap recorded without the species lowers a derived L", {
 })
 
 test_that("strict closing keeps clusters that L separates apart", {
+  skip_on_cran()
   # two 3 x 3 grids of records 10 km apart, 150 km between them; with
   # L = 100 km they are two clusters, but the generous closing (L/2) joins
   # buffers whose edges are 50 km apart
@@ -497,6 +506,7 @@ test_that("strict closing keeps clusters that L separates apart", {
 })
 
 test_that("M from regions keeps the regions that hold records", {
+  skip_on_cran()
   # four 100 x 100 km squares; records in two of them (one with a single
   # record)
   sq <- function(x0, y0) sf::st_polygon(list(rbind(c(x0, y0), c(x0 + 1e5, y0),
@@ -544,6 +554,7 @@ test_that("the width and inverse-distance radii have known values", {
 })
 
 test_that("the adaptive variants follow the shape of the records", {
+  skip_on_cran()
   set.seed(3)
   # an elongated band of records: 4 x 0.3 degrees
   band <- data.frame(lon = runif(150, 10, 14), lat = runif(150, 50, 50.3))
@@ -569,6 +580,7 @@ test_that("the adaptive variants follow the shape of the records", {
 })
 
 test_that("barriers split clusters and stop M spilling over", {
+  skip_on_cran()
   set.seed(2)
   w <- data.frame(lon = runif(60, 10, 11), lat = runif(60, 49, 51))
   e <- data.frame(lon = runif(60, 11.6, 12.6), lat = runif(60, 49, 51))
@@ -608,6 +620,7 @@ test_that("barriers split clusters and stop M spilling over", {
 })
 
 test_that("the survey area cuts M to ground shown to be surveyed", {
+  skip_on_cran()
   set.seed(4)
   focal <- data.frame(lon = runif(50, 10, 14), lat = runif(50, 49, 51))
   # polygons: only the western half surveyed
@@ -628,4 +641,60 @@ test_that("the survey area cuts M to ground shown to be surveyed", {
   expect_equal(m2$survey$records_outside, 0)
   expect_s3_class(m2$survey$object, "survey_area")
   expect_lte(geom_area(m2$m), geom_area(m0$m) + 1)
+})
+
+test_that("thin_km = 0 means no thinning", {
+  skip_on_cran()
+  sim <- simulate_enm_data(seed = 1, n_presence = 60)
+  p <- rbind(sim$presence, sim$presence[1:5, ])        # 5 exact duplicates
+  m <- function(km) delimit_m(p, method = "buffer", buffer_km = 50,
+                              link_km = 200, thin_km = km)
+  a <- m(0)
+  b <- m(0.001)
+  expect_equal(nrow(a$points), 60)
+  area <- function(x) x$report$area_km2[x$report$part == "M"]
+  expect_equal(area(a), area(b), tolerance = 1e-3)
+  expect_output(print(a), "60 without thinning")
+  for (bad in list(-1, NA_real_, c(1, 2), "a")) {
+    expect_error(m(bad), "`thin_km` must be one number of 0")
+  }
+})
+
+test_that("m_minimal explains that one place is not enough", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 20)
+  expect_error(m_minimal(sim$presence[rep(1, 20), ], sim$env, n = 100),
+               "All records lie at one place")
+})
+
+test_that("very wide ranges are buffered along the great circle", {
+  p <- data.frame(lon = c(-70, 20, 120, 20), lat = c(0, 25, -25, 60))
+  expect_message(a <- delimit_m(p, method = "buffer", buffer_km = 100,
+                                link_km = 1000, thin_km = 0),
+                 "along the great circle")
+  # each circle has the area of a cap of 100 km, and its radius
+  g <- as_polygons(a$m)
+  expect_length(g, 4)
+  expect_equal(as.numeric(sf::st_area(g)) / 1e6, rep(pi * 100^2, 4),
+               tolerance = 0.01)
+  cc <- sf::st_coordinates(sf::st_transform(g[1], 4326))
+  i <- which.min(arc_km(cc[1, 1], cc[1, 2], p$lon, p$lat))
+  d <- arc_km(cc[, 1], cc[, 2], p$lon[i], p$lat[i])
+  expect_equal(range(d), c(100, 100), tolerance = 0.01)
+  # links between records are great-circle distances
+  far <- arc_km(20, 25, 20, 60)
+  expect_true(any(abs(a$linking$links$km - far) < 1))
+  expect_equal(far, 35 * pi / 180 * 6371.0088, tolerance = 1e-6)
+  # an ordinary range is measured on the map, without the message
+  q <- data.frame(lon = c(10, 12, 14), lat = c(50, 51, 50))
+  expect_no_message(delimit_m(q, method = "buffer", buffer_km = 100,
+                              link_km = 1000), message = "great circle")
+})
+
+test_that("records on both sides of the 180th meridian share one map", {
+  crs <- equal_area_crs(c(175, -175, 178), c(10, 20, 15))
+  expect_match(crs, "lat_0=15 +lon_0=-180", fixed = TRUE)
+  xy <- sf::st_coordinates(sf::st_transform(sf::st_sfc(
+    sf::st_point(c(175, 15)), sf::st_point(c(-175, 15)), crs = 4326), crs))
+  expect_equal(sqrt(sum((xy[1, 1:2] - xy[2, 1:2])^2)) / 1000,
+               arc_km(175, 15, -175, 15), tolerance = 5e-3)
 })

@@ -298,6 +298,7 @@ test_that("Brier decomposition sums to the Brier score", {
 })
 
 test_that("calibration works on tables, as criteria and in plots", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   tab <- extract_predictions(sim$models, sim$presence, sim$absence)
   cc <- calibration_curve(tab)
@@ -339,6 +340,7 @@ draw_presences <- function(n, f) {
 rising <- function(v) plogis(8 * (v - 0.6))
 
 test_that("smoothed and moving-window Boyce agree on a large sample", {
+  skip_on_cran()
   set.seed(5)
   bg <- runif(5000)
   pres <- draw_presences(2000, rising)
@@ -355,6 +357,7 @@ test_that("smoothed and moving-window Boyce agree on a large sample", {
 })
 
 test_that("the smoothed index varies less with few presences", {
+  skip_on_cran()
   set.seed(6)
   bg <- runif(3000)
   r <- replicate(40, {
@@ -368,6 +371,7 @@ test_that("the smoothed index varies less with few presences", {
 })
 
 test_that("Boyce bootstrap interval covers the estimate; curve and plot", {
+  skip_on_cran()
   set.seed(7)
   bg <- runif(2000)
   pres <- draw_presences(40, rising)

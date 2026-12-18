@@ -18,6 +18,7 @@ test_that("radiation matches FAO-56", {
 })
 
 test_that("climate_indices computes every index correctly", {
+  skip_on_cran()
   d <- make_months()
   ci <- suppressMessages(climate_indices(d$tmax, d$tmin, d$prec))
   expect_equal(names(ci), suppressMessages(climate_index_names(
@@ -66,6 +67,7 @@ test_that("climate_indices computes every index correctly", {
 })
 
 test_that("temperature units are checked", {
+  skip_on_cran()
   d <- make_months()
   ref <- climate_indices(d$tmax, d$tmin, d$prec, indices = "heat_stress")
   expect_message(k <- climate_indices(d$tmax + 273.15, d$tmin + 273.15,
@@ -84,6 +86,7 @@ test_that("temperature units are checked", {
 })
 
 test_that("projected rasters give the same PET", {
+  skip_on_cran()
   d <- make_months()
   ref <- climate_indices(d$tmax, d$tmin, d$prec, indices = "pet")
   pr <- lapply(d, function(x) terra::project(x, "EPSG:3035", res = 50000))
@@ -128,6 +131,7 @@ test_that("CHELSA file lookup", {
 })
 
 test_that("the additional indices are computed correctly", {
+  skip_on_cran()
   d <- make_months()
   ci <- climate_indices(d$tmax, d$tmin, d$prec, indices = "all",
                         gdd_base = 10, frost_threshold = 12)
@@ -162,6 +166,7 @@ test_that("the additional indices are computed correctly", {
 })
 
 test_that("Kira's indices, radiation and day length are correct", {
+  skip_on_cran()
   d <- make_months()
   # colder in the north, so that some months are below the bases
   d$tmax <- d$tmax - 8
@@ -319,6 +324,7 @@ test_that("composite variables are flagged and left out by default", {
 })
 
 test_that("the former names of the seasonal indices still work", {
+  skip_on_cran()
   d <- make_months()
   old <- c("t_wet", "t_dry", "p_warm", "p_cold", "tp_correlation", "sri",
            "synchronicity")
@@ -362,6 +368,7 @@ test_that("the former names of the seasonal indices still work", {
 })
 
 test_that("bioclim and the smooth substitutes match hand computations", {
+  skip_on_cran()
   d <- make_months()
   ci <- suppressMessages(climate_indices(
     d$tmax, d$tmin, d$prec,
@@ -425,6 +432,7 @@ test_that("the smooth substitutes do not jump where bio18 does", {
 })
 
 test_that("BIO15 and Kira's indices follow their published equations", {
+  skip_on_cran()
   d <- make_months()
   ci <- climate_indices(d$tmax, d$tmin, d$prec,
                         indices = c("bio15", "kira_warmth", "kira_coldness"))
@@ -509,6 +517,7 @@ cycle_rasters <- function(tm, p) {
 }
 
 test_that("departures and the angle: in phase, in antiphase, no season", {
+  skip_on_cran()
   m <- 1:12
   tm <- 10 + 10 * cos(2 * pi * (m - 7) / 12)          # warmest in July
   inphase <- 60 + 40 * cos(2 * pi * (m - 7) / 12)     # wettest in July
@@ -548,6 +557,7 @@ test_that("departures and the angle: in phase, in antiphase, no season", {
 })
 
 test_that("the weighted indices are the annual mean plus the covariance term", {
+  skip_on_cran()
   set.seed(11)
   n <- 25
   tm <- matrix(stats::runif(n * 12, -15, 30), n)
@@ -579,6 +589,7 @@ test_that("the weighted indices are the annual mean plus the covariance term", {
 })
 
 test_that("the PET analogues weight the monthly PET of Hargreaves-Samani", {
+  skip_on_cran()
   d <- make_months()
   ix <- c("pet_wet_weighted", "pet_dry_weighted", "pet_warm_weighted",
           "pet_cold_weighted", "pet")
@@ -629,4 +640,20 @@ test_that("select_variables names the departure when a weighted index meets bio1
   expect_message(weighted_collinear_note(p2), "prec_cold_departure")
   expect_silent(weighted_collinear_note(p[3, ]))
   expect_silent(weighted_collinear_note(p[0, ]))
+})
+
+test_that("monthly_files finds WorldClim names", {
+  d <- tempfile()
+  dir.create(d)
+  for (v in c("tmax", "tmin", "tavg")) for (m in 1:12) {
+    file.create(file.path(d, sprintf("wc2.1_30s_%s_%02d.tif", v, m)))
+  }
+  f <- monthly_files(d, "tmax")
+  expect_equal(basename(f), sprintf("wc2.1_30s_tmax_%02d.tif", 1:12))
+  # month 1 is not month 10, 11 or 12
+  d2 <- tempfile()
+  dir.create(d2)
+  file.create(file.path(d2, sprintf("x_tas_%d.tif", 1:12)))
+  expect_equal(basename(monthly_files(d2, "tas")),
+               sprintf("x_tas_%d.tif", 1:12))
 })

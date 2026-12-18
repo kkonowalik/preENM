@@ -45,8 +45,9 @@ all periods (\code{TRUE}, \code{FALSE} or the scale as a number, e.g. 1000); see
 }
 \value{
 An object of class \code{suitability_trend}: \code{raster} (layers
-\code{slope}, \code{change}, \code{difference}, \code{r2}, \code{class}), \code{summary} (cells and
-shares of loss, little change and gain, and the median change),
+\code{slope}, \code{change}, \code{difference}, \code{r2}, \code{class}), \code{summary} (cells, area
+and share of the area of loss, little change and gain), \code{median_change}
+(over the cells),
 \code{suitable} (cells above \code{threshold} at every time) and \code{settings}.
 See \code{\link[=plot_suitability_trend]{plot_suitability_trend()}} and \code{\link[=write_suitability_trend]{write_suitability_trend()}}.
 }

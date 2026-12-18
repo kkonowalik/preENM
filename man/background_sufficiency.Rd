@@ -52,8 +52,8 @@ the one assessed.}
 An object of class \code{background_sufficiency}: \code{draws} (one row
 per \code{n} and replicate), \code{summary} (per \code{n}: mean and SD of the
 measures, and the differences between draws, \code{set_overlap} and
-\code{set_difference}), \code{recommended_n}, \code{saturated}, \code{reference} (bins, PCs) and
-\code{settings}. See \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}.
+\code{set_difference}), \code{recommended_n}, \code{saturated} (\code{NA} when the raster
+leaves only one size to test), \code{reference} (bins, PCs) and \code{settings}. See \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}.
 }
 \description{
 \code{\link[=sample_background]{sample_background()}} draws \code{n = 10000} points by default, yet the

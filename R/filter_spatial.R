@@ -194,8 +194,7 @@ water_window <- function(wat, lon, lat, unc, use, st) {
     out
   }
   own <- vals(cells)
-  mx <- suppressWarnings(max(own, na.rm = TRUE))
-  sc <- if (is.finite(mx) && mx <= 1) 100 else 1
+  sc <- percent_factor(own, wat, st$layer_units)
   u <- unc[idx]
   k <- ifelse(is.na(u), 1L, ifelse(u <= st$sea_ring_unc_m[1], 0L,
               ifelse(u <= st$sea_ring_unc_m[2], 1L, 2L)))

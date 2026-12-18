@@ -33,6 +33,7 @@ test_that("bootstrap adds intervals and Pareto probabilities", {
 })
 
 test_that("inputs: file paths, CSV, sf, projected CRS", {
+  skip_on_cran()
   td <- tempfile("enm"); dir.create(td)
   on.exit(unlink(td, recursive = TRUE))
   f <- file.path(td, paste0(names(sim$models), ".tif"))
@@ -119,6 +120,7 @@ test_that("predictions on 0-100 and 0-1000 are rescaled per model", {
 })
 
 test_that("the block bootstrap treats duplicated points as one", {
+  skip_on_cran()
   set.seed(3)
   n1 <- 40
   n0 <- 200

@@ -143,8 +143,9 @@ temporal_folds <- function(years, k = 5) {
 #' @return A logical matrix with one row per point and one column per fold:
 #'   `TRUE` = drop the point from training when that fold is the test fold.
 #'   Points of the test fold itself are `FALSE` (they are not training
-#'   points). Attribute `share_dropped`: the share of training points
-#'   dropped for each fold.
+#'   points), points without coordinates are `TRUE` for every fold.
+#'   Attribute `share_dropped`: the share of training points dropped for
+#'   each fold.
 #' @seealso [spatial_folds()], [evaluate_cv()]
 #' @references Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017)
 #'   Cross-validation strategies for data with temporal, spatial,
@@ -160,10 +161,9 @@ temporal_folds <- function(years, k = 5) {
 buffer_exclusion <- function(points, fold, buffer_km, coords = NULL,
                              points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  pts <- as_points(points, coords, points_crs)
-  if (length(fold) != nrow(pts)) {
-    stop("`fold` must have one value per point.", call. = FALSE)
-  }
+  rp <- read_points(points, coords, points_crs)
+  pts <- rp$points
+  fold <- per_point(fold, rp, "fold")
   km <- to_km(terra::crds(pts), terra::is.lonlat(pts))
   folds <- sort(unique(fold))
   out <- vapply(folds, function(f) {
@@ -178,8 +178,16 @@ buffer_exclusion <- function(points, fold, buffer_km, coords = NULL,
   }, logical(length(fold)))
   out <- matrix(out, ncol = length(folds))
   colnames(out) <- paste0("fold_", folds)
-  attr(out, "share_dropped") <- stats::setNames(vapply(seq_along(folds),
-    function(j) mean(out[fold != folds[j], j]), numeric(1)), colnames(out))
+  share <- stats::setNames(vapply(seq_along(folds),
+    function(j) mean(out[fold != folds[j], j], na.rm = TRUE), numeric(1)),
+    colnames(out))
+  # one row per point given; points without coordinates are never used
+  if (nrow(out) < rp$n) {
+    full <- matrix(TRUE, rp$n, ncol(out), dimnames = dimnames(out))
+    full[rp$kept, ] <- out
+    out <- full
+  }
+  attr(out, "share_dropped") <- share
   out
 }
 
@@ -239,15 +247,26 @@ cv_sensitivity <- function(..., metric = "AUC", higher_better = TRUE) {
       stop("Design '", d, "' lacks columns model and ", metric, ".",
            call. = FALSE)
     }
-    v <- x[[metric]]
-    data.frame(design = d, model = x$model, value = v,
-               rank = rank(if (higher_better) -v else v, ties.method = "min"))
+    data.frame(design = d, model = x$model, value = x[[metric]])
   }))
   models <- Reduce(intersect, lapply(split(tab$model, tab$design), unique))
   if (length(models) < 1) stop("No model is common to all designs.",
                                call. = FALSE)
+  left <- setdiff(unique(tab$model), models)
+  if (length(left)) {
+    message("Left out, as not all designs have them: ",
+            paste(left, collapse = ", "))
+  }
   tab <- tab[tab$model %in% models, , drop = FALSE]
   designs <- names(res)
+  # ranks among the models that all designs share (missing values last)
+  tab$rank <- NA_real_
+  for (d in designs) {
+    i <- which(tab$design == d)
+    v <- tab$value[i]
+    tab$rank[i] <- rank(if (higher_better) -v else v, ties.method = "min",
+                        na.last = "keep")
+  }
   tab$design <- factor(tab$design, levels = designs)
   by_model <- do.call(rbind, lapply(models, function(m) {
     v <- tab$value[tab$model == m]
@@ -263,12 +282,13 @@ cv_sensitivity <- function(..., metric = "AUC", higher_better = TRUE) {
                                         FUN = function(pr) {
       data.frame(design_1 = pr[1], design_2 = pr[2],
                  spearman = suppressWarnings(stats::cor(
-                   R[, pr[1]], R[, pr[2]], method = "spearman")))
+                   R[, pr[1]], R[, pr[2]], method = "spearman",
+                   use = "na.or.complete")))
     }))
   }
   best <- vapply(designs, function(d) {
     t <- tab[tab$design == d, ]
-    paste(t$model[t$rank == 1], collapse = ", ")
+    paste(t$model[t$rank %in% 1], collapse = ", ")
   }, character(1))
   structure(list(table = tab, by_model = by_model, rank_agreement = agr,
                  best = best,
@@ -303,7 +323,10 @@ print.cv_sensitivity <- function(x, digits = 3, ...) {
                ". Choose the design that matches how the model will be ",
                "used (interpolation, transfer in space or time)."))
   }
-  if (!is.null(x$rank_agreement)) {
+  if (!is.null(x$rank_agreement) && all(is.na(x$rank_agreement$spearman))) {
+    say(paste0("Whether the rankings agree cannot be judged: the models tie, ",
+               "or have no value, in at least one design of every pair."))
+  } else if (!is.null(x$rank_agreement)) {
     lo <- min(x$rank_agreement$spearman, na.rm = TRUE)
     say(paste0("Rankings ", if (lo >= 0.8) "agree" else "differ",
                " between designs (lowest rank correlation ",
@@ -416,10 +439,10 @@ plot_cv_sensitivity <- function(x, base_size = 11, file = NULL, width = 2100,
 geographic_null <- function(points, fold, occ, cv = NULL, coords = NULL,
                             points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  pts <- as_points(points, coords, points_crs)
-  if (length(fold) != nrow(pts) || length(occ) != nrow(pts)) {
-    stop("`fold` and `occ` must have one value per point.", call. = FALSE)
-  }
+  rp <- read_points(points, coords, points_crs)
+  pts <- rp$points
+  fold <- per_point(fold, rp, "fold")
+  occ <- per_point(occ, rp, "occ")
   km <- to_km(terra::crds(pts), terra::is.lonlat(pts))
   folds <- sort(unique(fold))
   by_fold <- do.call(rbind, lapply(folds, function(f) {

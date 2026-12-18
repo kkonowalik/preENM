@@ -28,7 +28,7 @@ A ggplot object.
 }
 \description{
 For each predictor, the availability ratio of every bin of the records'
-range (share of M's cells relative to an even spread), with the limit of
+range (share of M's area relative to an even spread), with the limit of
 thin representation, and the number of records per bin.
 }
 \examples{

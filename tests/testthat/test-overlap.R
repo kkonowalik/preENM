@@ -46,6 +46,7 @@ test_that("disjoint environments give D near 0; tests reject", {
 })
 
 test_that("a random split of one set is not rejected", {
+  skip_on_cran()
   env <- overlap_env()
   rec <- pts(160, c(0.5, 4), c(46, 50), "x", 4)
   set.seed(5)
@@ -82,6 +83,7 @@ test_that("breadth, expansion and unfilling move as expected", {
 })
 
 test_that("raw space, backgrounds per group and prediction overlap", {
+  skip_on_cran()
   env <- overlap_env()
   rec <- rbind(pts(50, c(0.5, 2.5), c(46, 48), "a", 8),
                pts(50, c(2, 4), c(47, 49), "b", 9))
@@ -116,6 +118,7 @@ test_that("raw space, backgrounds per group and prediction overlap", {
 })
 
 test_that("overlap_scenarios reports robust and fragile verdicts", {
+  skip_on_cran()
   env <- overlap_env()
   rec <- rbind(pts(60, c(0.2, 1.2), c(45.2, 46.5), "a", 10),
                pts(60, c(4.8, 5.8), c(49.5, 50.8), "b", 11))
@@ -138,6 +141,7 @@ test_that("overlap_scenarios reports robust and fragile verdicts", {
 })
 
 test_that("truncate: disjoint niches give D = 0; it lowers D of identical niches", {
+  skip_on_cran()
   set.seed(1)
   Sb <- cbind(stats::runif(4000), stats::runif(4000))
   ext <- c(0, 1, 0, 1)
@@ -173,6 +177,7 @@ test_that("truncate: disjoint niches give D = 0; it lowers D of identical niches
 })
 
 test_that("plot_niche_overlap() limits", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   pres <- sim$presence
   pres$group <- ifelse(pres$lon < 19, "west", "east")
@@ -201,4 +206,29 @@ test_that("prediction_overlap is reproducible whatever the random state", {
   set.seed(99)
   b <- prediction_overlap(sim$models[[1:3]], n_sample = 500)
   expect_equal(a, b)
+})
+
+test_that("overlap reads sf, projected and incomplete records alike", {
+  skip_on_cran()
+  sim <- simulate_enm_data(seed = 1, n_presence = 60, n_absence = 80)
+  d <- rbind(cbind(sim$presence, group = "p"), cbind(sim$absence, group = "a"))
+  s <- sf::st_as_sf(d, coords = c("lon", "lat"), crs = 4326)
+  m <- sf::st_coordinates(sf::st_transform(s, 3035))
+  no <- function(x, ...) suppressMessages(niche_overlap(
+    x, sim$env, n_rep = 2, grid = 50, seed = 1, ...))$pairs
+  right <- no(d)
+  expect_equal(no(s), right)
+  expect_equal(no(data.frame(x = m[, 1], y = m[, 2], group = d$group),
+                  points_crs = "EPSG:3035"), right, tolerance = 1e-6)
+  os <- function(x, ...) suppressMessages(overlap_scenarios(
+    x, sim$env, n_rep = 2, grids = 50, spaces = "pca", thin_km = c(0, 20),
+    seed = 1, ...))$results
+  right <- os(d)
+  expect_equal(right$D[1], no(d)$D[1])
+  expect_equal(os(s), right)
+  expect_equal(os(data.frame(x = m[, 1], y = m[, 2], group = d$group),
+                  points_crs = "EPSG:3035"), right, tolerance = 1e-6)
+  q <- d[c(1, seq_len(nrow(d))), ]
+  q$lon[1] <- NA
+  expect_equal(os(q), right)
 })

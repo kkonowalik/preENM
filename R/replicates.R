@@ -244,6 +244,7 @@ replicate_sufficiency <- function(x, design = NULL,
   if (!is.null(threshold) && what != "map") {
     stop("`threshold` applies to maps (what = \"map\").", call. = FALSE)
   }
+  keep_random_state()
   set.seed(seed)
   inp <- rs_input(x, design, what, set, run, algorithm, id, value, model,
                   n_cells)

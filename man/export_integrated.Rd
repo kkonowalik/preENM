@@ -128,7 +128,7 @@ e08588. \doi{10.1002/ecog.08588}
 
 Makinen, J., Cohen, J., Jetz, W. (2026) Model-based data integration
 improves species distribution models for data-deficient and
-narrow-ranged hummingbird species. \emph{Diversity and Distributions},
+narrow-ranged hummingbird species. \emph{Diversity and Distributions} 32,
 e70157. \doi{10.1111/ddi.70157}
 }
 \seealso{

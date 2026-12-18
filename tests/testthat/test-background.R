@@ -1,4 +1,5 @@
 test_that("coverage increases with n and saturates; n stable across seeds", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   ns <- c(100, 250, 500, 1000, 2500, 4000)
   recs <- vapply(1:3, function(s) {
@@ -61,4 +62,14 @@ test_that("background sets differ less as n grows, not at all with every cell", 
   one <- background_sufficiency(sim$env, ns = c(100, 500), n_rep = 1,
                                 total_bins = 400, seed = 1)
   expect_true(all(is.na(one$summary$set_difference)))
+})
+
+test_that("a small raster with one size left is reported as such", {
+  sim <- simulate_enm_data(seed = 1)
+  r <- terra::aggregate(sim$env, 6)
+  x <- suppressMessages(background_sufficiency(r, n_rep = 2))
+  expect_equal(nrow(x$summary), 1)
+  expect_true(is.na(x$saturated))
+  expect_output(print(x), "cannot be judged")
+  expect_s3_class(plot_background_sufficiency(x), "ggplot")
 })

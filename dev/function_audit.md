@@ -91,7 +91,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 10 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
 | 11 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
 | 11 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
-| 11 | `niche_truncation()` | Truncation of the niche by M | adapted | after Chevalier et al. (2021); contiguity with the climate of today: Chevalier et al. (2024) | yes | yes | yes | - |
+| 11 | `niche_truncation()` | Truncation of the niche by M, with graded verdicts (binomial limits) | adapted | after Chevalier et al. (2021); verdicts preENM; contiguity with the climate of today: Chevalier et al. (2024) | yes | yes | yes | - |
 | 11 | `niche_contiguity()` | Niche contiguity with the available climate in two dimensions | adapted | Chevalier et al. (2024), to records and any region; kernel as Broennimann et al. (2012) | yes | yes | yes | - |
 | 11 | `truncation_remedy()` | Remedies: extension, donors, nested design | adapted | after Chevalier et al. (2021), Goicolea et al. (2025); claims limited to improved transfer (no recovery of the omitted response shown); Feng (2023), Eduardo et al. (2022) | yes | yes | yes | - |
 | 11 | `unfilled_records()` | Accessor | utility | - | **no** | - | - | - |

@@ -173,6 +173,9 @@ grain_sensitivity <- function(records, env, factors = c(1, 2, 4, 8),
     coords <- c("lon", "lat")
   }
   if (is.null(coords)) coords <- guess_coords(names(records))
+  if (!"by" %in% names(thin_args)) {
+    warn_no_species(names(records), "thin_args = list(by")
+  }
   if (identical(uncertainty, NA)) {
     do_unc <- FALSE
   } else if (is.null(uncertainty)) {

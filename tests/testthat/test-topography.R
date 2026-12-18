@@ -74,6 +74,7 @@ test_that("TWI on an inclined plane equals ln(n * cell / tan(slope))", {
 })
 
 test_that("HLI follows McCune & Keon (2002) and folds by hemisphere", {
+  skip_on_cran()
   north <- plane(5500000)
   ti <- topo_indices(north, indices = "hli")
   ll <- terra::project(terra::xyFromCell(north, 32), from = "EPSG:32633",

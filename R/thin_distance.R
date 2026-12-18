@@ -31,8 +31,9 @@
 #' records: a thinning that does not beat it has removed records without
 #' adding information.
 #'
-#' @param points Records: a data.frame with coordinates, an `sf` object or
-#'   a [terra::SpatVector].
+#' @param points Records: a data.frame with coordinates, a CSV path, an
+#'   `sf` object or a [terra::SpatVector]. Records without coordinates are
+#'   left out, with a message.
 #' @param dist_km Minimum distance (km) between kept records.
 #' @param n_rep Number of thinning runs.
 #' @param seed Seed for the tie-breaks (`NULL` for none).
@@ -67,13 +68,9 @@ thin_distance <- function(points, dist_km, n_rep = 10, seed = 1,
     stop("`dist_km` must be one positive number (km).", call. = FALSE)
   }
   n_rep <- max(1L, as.integer(n_rep))
-  v <- as_points(points, coords, points_crs)
-  df <- if (is.data.frame(points) && !inherits(points, "sf")) {
-    xy0 <- if (is.null(coords)) guess_coords(names(points)) else coords
-    ok <- stats::complete.cases(as.numeric(points[[xy0[1]]]),
-                                as.numeric(points[[xy0[2]]]))
-    as.data.frame(points)[ok, , drop = FALSE]
-  } else as.data.frame(v)
+  rp <- read_points(points, coords, points_crs)
+  v <- rp$points
+  df <- rp$data
   xy <- terra::crds(v)
   X <- if (terra::is.lonlat(v)) km_space(xy[, 1], xy[, 2]) else xy / 1000
   runs <- with_seed(seed, lapply(seq_len(n_rep), function(i) {
@@ -207,13 +204,9 @@ record_weights <- function(points, dist_km, kernel = c("uniform", "gaussian"),
   if (!is.numeric(dist_km) || length(dist_km) != 1 || !(dist_km > 0)) {
     stop("`dist_km` must be one positive number (km).", call. = FALSE)
   }
-  v <- as_points(points, coords, points_crs)
-  df <- if (is.data.frame(points) && !inherits(points, "sf")) {
-    xy0 <- if (is.null(coords)) guess_coords(names(points)) else coords
-    ok <- stats::complete.cases(as.numeric(points[[xy0[1]]]),
-                                as.numeric(points[[xy0[2]]]))
-    as.data.frame(points)[ok, , drop = FALSE]
-  } else as.data.frame(v)
+  rp <- read_points(points, coords, points_crs)
+  v <- rp$points
+  df <- rp$data
   xy <- terra::crds(v)
   X <- if (terra::is.lonlat(v)) km_space(xy[, 1], xy[, 2]) else xy / 1000
   if (kernel == "uniform") {

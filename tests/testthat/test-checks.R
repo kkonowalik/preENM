@@ -121,3 +121,26 @@ test_that("suggest_block_size adds the scale of the records and transfer", {
   b0 <- suggest_block_size(env, n = 800)
   expect_equal(b0$block_size_km, b0$predictor_km)
 })
+
+test_that("suggest_block_size keeps `value` at its record", {
+  sim <- simulate_enm_data(seed = 1)
+  p <- rbind(sim$presence, sim$absence)
+  p$z <- sin(p$lon * 2) + cos(p$lat * 2)
+  q <- p[rep(1, 60), ]
+  q$lon <- NA
+  b <- function(d) suppressMessages(suggest_block_size(
+    sim$env, points = d, value = "z", n = 300))$distances$km[2]
+  expect_equal(b(rbind(q, p)), b(p))
+})
+
+test_that("years are read from full dates", {
+  d <- data.frame(lon = 1:6, lat = 50, year = c("1985-05-03", "03.05.1950",
+                                                "1999", "2012/01/01", "x",
+                                                "1990-2005"))
+  expect_message(m <- match_climate_period(d, c(1981, 2010)), "3 year")
+  expect_equal(m$period_match, c("within", "before", "within", "after",
+                                 "unknown", "unknown"))
+  d$year <- as.Date("1985-05-03")
+  expect_equal(unique(suppressMessages(
+    match_climate_period(d, c(1981, 2010)))$period_match), "within")
+})

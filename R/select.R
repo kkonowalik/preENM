@@ -130,7 +130,9 @@ select_models <- function(x, rule = c("threshold", "pareto", "both"),
                           call. = FALSE)
   m <- to_minimise(x, crit)
   x$pareto <- pareto_fronts(m, tol = expand_tol(tol, names(crit))) == 1
-  x$rank_mean <- rowMeans(apply(m, 2, rank, ties.method = "average"))
+  # (a matrix also for one model, where apply() returns a vector)
+  x$rank_mean <- rowMeans(matrix(apply(m, 2, rank, ties.method = "average"),
+                                 nrow = nrow(m)))
 
   sel <- if (!is.null(override)) {
     unknown <- setdiff(override, x$model)

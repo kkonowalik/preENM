@@ -122,6 +122,7 @@ test_that("errors by stratum, inside and outside the applicability domain", {
 })
 
 test_that("plots, the highlighted fold and input checks", {
+  skip_on_cran()
   d <- wf_data(shift = 2, poor = 4)
   wf <- worst_fold(d, vars = c("temp", "prec"))
   expect_s3_class(plot_worst_fold(wf, "effects"), "ggplot")
@@ -141,4 +142,16 @@ test_that("plots, the highlighted fold and input checks", {
   d2 <- rbind(cbind(d, model = "a"), cbind(d, model = "b"))
   expect_message(worst_fold(d2), "Auditing model a")
   expect_equal(worst_fold(d2, which_model = "b")$settings$model, "b")
+})
+
+test_that("worst_fold leaves out a record without coordinates", {
+  set.seed(1)
+  d <- data.frame(obs = rbinom(300, 1, 0.5), fold = rep(1:3, 100),
+                  lon = runif(300, 10, 20), lat = runif(300, 45, 55))
+  d$pred <- plogis(rnorm(300) + d$obs * 2)
+  q <- d
+  q$lon[5] <- NA
+  a <- worst_fold(d[-5, ])
+  expect_message(b <- worst_fold(q), "1 of 300 points have no coordinates")
+  expect_equal(b$folds, a$folds)
 })

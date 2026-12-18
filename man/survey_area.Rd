@@ -40,7 +40,7 @@ survey (so that all of them lie inside the area).}
 isolated); \code{NULL} derives it from the records as the linking distance
 L of \code{\link[=linking_distance]{linking_distance()}}.}
 
-\item{thin_km}{Thinning cell size (km).}
+\item{thin_km}{Thinning cell size (km); 0 = no thinning.}
 
 \item{mult}{Multiplier of the radii.}
 

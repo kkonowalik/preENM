@@ -275,10 +275,17 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
 
   # regions
   if (!is.null(regions)) {
-    for (k in names(sets)) sets[[k]]$.region <- assign_regions(sets[[k]],
-                                                              regions,
-                                                              region_col,
-                                                              ds[[reference]])
+    # each data set has its own CRS; anomalies are on the reference grid
+    for (k in names(sets)) {
+      own <- if (k %in% names(ds)) ds[[k]] else ds[[reference]]
+      d <- sets[[k]][c(".x", ".y")]
+      if (nrow(d) && !terra::same.crs(own, ds[[reference]])) {
+        d[] <- terra::crds(terra::project(
+          terra::vect(as.matrix(d), crs = terra::crs(own)), ds[[reference]]))
+      }
+      sets[[k]]$.region <- assign_regions(d, regions, region_col,
+                                          ds[[reference]])
+    }
     for (k in names(com)) com[[k]]$.region <- assign_regions(com[[k]], regions,
                                                             region_col,
                                                             ds[[reference]])

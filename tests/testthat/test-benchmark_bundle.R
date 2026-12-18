@@ -1,4 +1,5 @@
 test_that("the bundle is complete and its evaluation script reproduces the results", {
+  skip_on_cran()
   sim <- simulate_enm_data(seed = 1)
   x <- terra::init(sim$truth, "x")
   units <- lapply(1:3, function(s) {
@@ -46,6 +47,7 @@ test_that("the bundle is complete and its evaluation script reproduces the resul
 })
 
 test_that("the bundle reproduces the stability diagnostic", {
+  skip_on_cran()
   units <- unlist(lapply(1:2, function(s) {
     s2 <- simulate_enm_data(seed = s)
     lapply(1:2, function(r) {

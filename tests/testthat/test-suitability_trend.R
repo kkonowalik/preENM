@@ -46,6 +46,7 @@ test_that("a rise and fall has no slope; never-suitable cells are left out", {
 })
 
 test_that("rescaling, plots, files and errors", {
+  skip_on_cran()
   r <- st_grid()
   times <- c(0, 1, 2)
   s <- terra::rast(lapply(times, function(t) terra::init(r, 200 + 300 * t)))
@@ -60,4 +61,17 @@ test_that("rescaling, plots, files and errors", {
   expect_error(suitability_trend(s, 1:2), "a number for each")
   expect_error(suitability_trend(s, c(2, 1, 0)), "increase")
   expect_error(suitability_trend(s[[1]], 1), "at least two")
+})
+
+test_that("shares of gain and loss are shares of the area", {
+  r <- terra::rast(nrows = 80, ncols = 10, xmin = 0, xmax = 10, ymin = 0,
+                   ymax = 80, crs = "EPSG:4326")
+  north <- terra::init(r, "y") > 60
+  x <- c(north * 0, north * 1)
+  tr <- suitability_trend(x, c(0, 1))
+  s <- tr$summary
+  expect_equal(s$cells[3], 200)
+  expect_equal(s$share[3], 1 - sin(pi / 3) / sin(80 * pi / 180),
+               tolerance = 0.01)
+  expect_equal(sum(s$share), 1)
 })

@@ -103,7 +103,9 @@
 #'   margins are written there as `<prefix>quarter_<index>.tif` and
 #'   `<prefix>margin_<index>.tif` (recommended for large areas).
 #' @param prefix File name prefix.
-#' @param overwrite Overwrite existing files.
+#' @param overwrite Overwrite existing files. With `FALSE`, existing files
+#'   of these names are read instead of computed, even if `tmean` or `prec`
+#'   have changed since; a message names them.
 #' @return An object of class `bioclim_quarters`: a list with `quarter` (a
 #'   categorical [terra::SpatRaster], one layer per index, values 1-12 =
 #'   first month of the selected quarter, labelled by the months), `margin`
@@ -160,7 +162,7 @@
 #' prec <- terra::rast(lapply(1:12, function(m) {
 #'   20 + 90 * (1 - x) * spring[m] + 90 * x * summer[m]
 #' }))
-#' bq <- bioclim_quarters(tmean, prec)
+#' bq <- bioclim_quarters(tmean, prec, indices = "bio8")
 #' bq
 #' plot_bioclim_quarters(bq, "bio8")
 bioclim_quarters <- function(tmean, prec, indices = NULL, pet = NULL,
@@ -218,11 +220,15 @@ bioclim_quarters <- function(tmean, prec, indices = NULL, pet = NULL,
       terra::mean(pet[[q(m)]])))
   }
 
+  reused <- character(0)
   write_or_keep <- function(r, name) {
     names(r) <- name
     if (is.null(path)) return(r)
     f <- file.path(path, paste0(prefix, name, ".tif"))
-    if (file.exists(f) && !overwrite) return(terra::rast(f))
+    if (file.exists(f) && !overwrite) {
+      reused <<- c(reused, basename(f))
+      return(terra::rast(f))
+    }
     terra::writeRaster(r, f, overwrite = TRUE, gdal = "COMPRESS=DEFLATE")
   }
   labs <- quarter_labels()
@@ -254,6 +260,10 @@ bioclim_quarters <- function(tmean, prec, indices = NULL, pet = NULL,
     names(rm) <- names(val) <- d$index
     relm[[d$index]] <- rm
     value[[d$index]] <- val
+  }
+  if (length(reused)) {
+    message("Read from existing files instead of computed (overwrite = TRUE ",
+            "computes them again): ", paste(reused, collapse = ", "))
   }
   quarter <- terra::rast(quarter)
   margin <- terra::rast(margin)

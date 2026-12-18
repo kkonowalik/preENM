@@ -7,6 +7,7 @@ grid_pts <- function(step_km, gap_km = 400, nx = 8, ny = 8) {
 }
 
 test_that("a regular range gives the same L at every setting", {
+  skip_on_cran()
   p <- grid_pts(30)
   st <- linking_stability(p, thin_km = c(5, 10, 20),
                           link_search = list(c(20, 600), c(25, 700),
@@ -22,6 +23,7 @@ test_that("a regular range gives the same L at every setting", {
 })
 
 test_that("an L that follows the thinning grain is flagged", {
+  skip_on_cran()
   p <- grid_pts(8, gap_km = 300, nx = 12, ny = 12)
   st <- linking_stability(p, thin_km = c(5, 20, 40),
                           link_search = list(c(5, 500)), n_rep = 3,

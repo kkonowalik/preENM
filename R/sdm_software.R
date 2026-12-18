@@ -8,22 +8,25 @@
 # values; points without values in all layers are dropped.
 design_points <- function(presence, env, background = NULL, absence = NULL,
                           coords = NULL, points_crs = "EPSG:4326") {
+  given <- NULL   # of every point given: does it have coordinates?
+  b_set <- NULL
   xy_of <- function(p, what) {
     if (is.null(p)) return(NULL)
-    v <- as_points(p, coords, points_crs)
+    rp <- read_points(p, coords, points_crs)
+    v <- rp$points
     if (!terra::same.crs(v, env)) v <- terra::project(v, env)
     xy <- terra::crds(v)
     if (!nrow(xy)) stop("No ", what, " with coordinates.", call. = FALSE)
+    given <<- c(given, seq_len(rp$n) %in% rp$kept)
+    if (what == "background points") {
+      b_set <<- if ("set" %in% names(rp$data)) as.integer(rp$data$set) else
+        rep(1L, nrow(xy))
+    }
     xy
   }
   p_xy <- xy_of(presence, "presences")
   a_xy <- xy_of(absence, "absences")
   b_xy <- xy_of(background, "background points")
-  b_set <- if (is.null(background)) NULL else if (is.data.frame(background) &&
-                                                  "set" %in% names(background))
-    as.integer(background$set[stats::complete.cases(
-      background[c(if (is.null(coords)) guess_coords(names(background)) else
-        coords)])]) else rep(1L, nrow(b_xy))
   pts <- data.frame(
     x = c(p_xy[, 1], a_xy[, 1], b_xy[, 1]),
     y = c(p_xy[, 2], a_xy[, 2], b_xy[, 2]),
@@ -38,17 +41,22 @@ design_points <- function(presence, env, background = NULL, absence = NULL,
   if (!any(pts$resp %in% 1)) {
     stop("No presence has values in all layers of `env`.", call. = FALSE)
   }
-  list(points = pts, values = vals, ok = ok, dropped = sum(!ok))
+  list(points = pts, values = vals, ok = ok, given = given,
+       dropped = sum(!ok), no_coords = sum(!given))
 }
 
-# Folds of the design points (internal): a vector (one per point before or
-# after dropping) or a function of the points table
+# Folds of the design points (internal): a vector (one per point given, one
+# per point with coordinates or one per point used) or a function of the
+# points table
 design_folds <- function(folds, dp) {
   if (is.null(folds)) return(NULL)
   pts <- dp$points
   f <- if (is.function(folds)) folds(pts) else folds
   f <- as.vector(f)
-  if (!is.function(folds) && length(f) == length(dp$ok)) f <- f[dp$ok]
+  if (!is.function(folds)) {
+    if (!is.null(dp$given) && length(f) == length(dp$given)) f <- f[dp$given]
+    if (length(f) == length(dp$ok)) f <- f[dp$ok]
+  }
   if (length(f) != nrow(pts)) {
     stop("`folds` must give one fold per point (", nrow(pts), ").",
          call. = FALSE)
@@ -739,14 +747,15 @@ to_volumodel <- function(presence, env, background, folds = NULL,
       stop("`", what, "` must be a data.frame with a column `", depth,
            "`.", call. = FALSE)
     }
-    v <- as_points(p, coords, points_crs)
+    rp <- read_points(p, coords, points_crs)
+    v <- rp$points
     if (!terra::same.crs(v, env[[1]])) v <- terra::project(v, env[[1]])
     xy <- terra::crds(v)
-    ok <- stats::complete.cases(as_number(p[[coords_of(p, coords)[1]]]),
-                                as_number(p[[coords_of(p, coords)[2]]]))
+    given <<- c(given, seq_len(rp$n) %in% rp$kept)
     data.frame(longitude = xy[, 1], latitude = xy[, 2],
-               depth = as_number(p[[depth]][ok]))
+               depth = as_number(rp$data[[depth]]))
   }
+  given <- NULL
   occ <- xyz(presence, "presence")
   bg <- xyz(background, "background")
   pts <- rbind(cbind(occ, resp = 1), cbind(bg, resp = NA_real_))
@@ -760,8 +769,8 @@ to_volumodel <- function(presence, env, background, folds = NULL,
                                  y = pts$latitude[ok],
                                  depth = pts$depth[ok], resp = pts$resp[ok],
                                  set = ifelse(is.na(pts$resp[ok]), 1L, 0L)),
-             values = vals[ok, , drop = FALSE], ok = ok,
-             dropped = sum(!ok))
+             values = vals[ok, , drop = FALSE], ok = ok, given = given,
+             dropped = sum(!ok), no_coords = sum(!given))
   rownames(dp$values) <- NULL
   if (!any(dp$points$resp %in% 1)) {
     stop("No presence has values in all variables of `env`.", call. = FALSE)

@@ -254,3 +254,16 @@ test_that("sample_background asks for a positive number of points", {
   sim <- simulate_enm_data(seed = 1)
   expect_error(sample_background(sim$env, n = 0), "positive number")
 })
+
+test_that("observer weights ignore presences without coordinates", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  p <- cbind(sim$presence, recordedBy = rep(c("a", "b"), c(10, 30)))
+  tg <- cbind(sim$absence, recordedBy = rep(c("a", "b"), length.out =
+                                              nrow(sim$absence)))
+  r <- sim$env[[1]]
+  dens <- function(d) target_density(r, valid_cells(r), tg, 0, "recordedBy",
+                                     d)$density
+  q <- rbind(p[rep(1, 25), ], p)
+  q$lon[1:25] <- NA
+  expect_equal(dens(q), dens(p))
+})

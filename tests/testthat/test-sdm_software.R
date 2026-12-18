@@ -289,3 +289,14 @@ test_that("to_volumodel samples each point in its depth slice", {
   expect_error(to_volumodel(pres, list(temp = temp), background = bg),
                "depth of each slice")
 })
+
+test_that("folds given per record stay with their record", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  g <- sample_background(sim$env, 60, seed = 1)
+  f <- rep(1:4, 25)
+  p <- sim$presence
+  p$lon[3] <- NA
+  x <- suppressMessages(to_enmeval(p, sim$env, g, folds = f))
+  y <- to_enmeval(p[-3, ], sim$env, g, folds = f[-3])
+  expect_equal(x$args, y$args)
+})

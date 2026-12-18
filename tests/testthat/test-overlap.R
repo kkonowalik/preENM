@@ -202,3 +202,27 @@ test_that("prediction_overlap is reproducible whatever the random state", {
   b <- prediction_overlap(sim$models[[1:3]], n_sample = 500)
   expect_equal(a, b)
 })
+
+test_that("overlap reads sf, projected and incomplete records alike", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60, n_absence = 80)
+  d <- rbind(cbind(sim$presence, group = "p"), cbind(sim$absence, group = "a"))
+  s <- sf::st_as_sf(d, coords = c("lon", "lat"), crs = 4326)
+  m <- sf::st_coordinates(sf::st_transform(s, 3035))
+  no <- function(x, ...) suppressMessages(niche_overlap(
+    x, sim$env, n_rep = 2, grid = 50, seed = 1, ...))$pairs
+  right <- no(d)
+  expect_equal(no(s), right)
+  expect_equal(no(data.frame(x = m[, 1], y = m[, 2], group = d$group),
+                  points_crs = "EPSG:3035"), right, tolerance = 1e-6)
+  os <- function(x, ...) suppressMessages(overlap_scenarios(
+    x, sim$env, n_rep = 2, grids = 50, spaces = "pca", thin_km = c(0, 20),
+    seed = 1, ...))$results
+  right <- os(d)
+  expect_equal(right$D[1], no(d)$D[1])
+  expect_equal(os(s), right)
+  expect_equal(os(data.frame(x = m[, 1], y = m[, 2], group = d$group),
+                  points_crs = "EPSG:3035"), right, tolerance = 1e-6)
+  q <- d[c(1, seq_len(nrow(d))), ]
+  q$lon[1] <- NA
+  expect_equal(os(q), right)
+})

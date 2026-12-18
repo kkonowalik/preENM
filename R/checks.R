@@ -297,10 +297,10 @@ suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
   dist_tab <- data.frame(source = "predictors (median variogram range)",
                          km = pred_km, stringsAsFactors = FALSE)
   if (!is.null(points)) {
-    pt <- as_points(points, coords, points_crs)
+    rp <- read_points(points, coords, points_crs)
+    pt <- rp$points
     if (!is.null(value)) {
-      vals <- if (is.data.frame(points)) points[[value]] else
-        as.data.frame(pt)[[value]]
+      vals <- rp$data[[value]]
       if (is.null(vals) || !is.numeric(vals)) {
         stop("`value` must name a numeric column of `points`.", call. = FALSE)
       }

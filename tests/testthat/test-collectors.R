@@ -124,3 +124,19 @@ test_that("ambiguous names spread the background; confident-only effort", {
                                      resolution = resolve_collectors("X Y")),
                "lacks")
 })
+
+test_that("up-weighted records stay with their collector", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  r <- sim$env[[1]]
+  p <- cbind(sim$presence, .collector = rep(c("a", "b"), c(5, 35)))
+  tt <- cbind(sim$absence[1:100, ], .collector = rep(c("a", "b"), 50))
+  up <- record_weights_pwooa(p, tt, r)
+  expect_equal(up, tt$.collector == "b")
+  na <- function(d, n) {
+    x <- d[rep(1, n), ]
+    x$lon <- NA
+    rbind(x, d)
+  }
+  expect_no_warning(x <- record_weights_pwooa(na(p, 30), na(tt, 7), r))
+  expect_equal(x, c(rep(FALSE, 7), up))
+})

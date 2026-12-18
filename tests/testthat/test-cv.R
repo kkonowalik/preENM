@@ -254,3 +254,44 @@ test_that("fold_report: time order and suspect predictors (Stock et al.)", {
                c("doy", "x"))
   expect_error(fold_report(pts, f_time, time = 1:3), "one value per point")
 })
+
+test_that("folds keep one value per row when coordinates are missing", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 60, n_absence = 120)
+  p <- rbind(cbind(sim$presence, occ = 1), cbind(sim$absence, occ = 0))
+  q <- p[c(1, seq_len(nrow(p))), ]
+  q$lon[1] <- NA
+  f <- spatial_folds(p, k = 3, block_size = 100, occ = p$occ, seed = 1)
+  g <- suppressMessages(spatial_folds(q, k = 3, block_size = 100,
+                                      occ = q$occ, seed = 1))
+  expect_equal(as.vector(g), c(NA, as.vector(f)))
+  expect_equal(attr(g, "block"), c(NA, attr(f, "block")))
+  e <- environmental_folds(p, sim$env, k = 3, occ = p$occ, seed = 1)
+  h <- suppressMessages(environmental_folds(q, sim$env, k = 3, occ = q$occ,
+                                            seed = 1))
+  expect_equal(as.vector(h), c(NA, as.vector(e)))
+  # the report is the same, and names the rows of the table given
+  f[2] <- 1 + f[1] %% 3
+  p[2, ] <- p[1, ]
+  q <- p[c(1, seq_len(nrow(p))), ]
+  q$lon[1] <- NA
+  a <- fold_report(p, f, occ = p$occ, block_size = 100)
+  b <- suppressMessages(fold_report(q, c(NA, f), occ = q$occ,
+                                    block_size = 100))
+  expect_equal(b$folds, a$folds)
+  expect_equal(b$leaks$index, a$leaks$index + 1)
+})
+
+test_that("spatial_sorting_bias names rows of the tables given", {
+  set.seed(1)
+  pt <- function(n, a, b) data.frame(lon = runif(n, a, b),
+                                     lat = runif(n, 50, 52))
+  tr <- pt(60, 10, 12)
+  te <- pt(20, 10, 12)
+  bg <- pt(200, 8, 16)
+  a <- spatial_sorting_bias(te, bg, tr, seed = 1)
+  b <- suppressMessages(spatial_sorting_bias(
+    rbind(data.frame(lon = NA, lat = 50), te),
+    rbind(data.frame(lon = NA, lat = 50), bg), tr, seed = 1))
+  expect_equal(b$presence_index, a$presence_index + 1)
+  expect_equal(b$background_index, a$background_index + 1)
+})

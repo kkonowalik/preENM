@@ -310,19 +310,15 @@ overlap_records <- function(records, group, r, coords, crs) {
     p <- do.call(rbind, lapply(pts, `[[`, "p"))
     g <- unlist(lapply(pts, `[[`, "g"))
   } else {
-    if (is.character(records) && length(records) == 1) {
-      records <- read_any_csv(records)
-    }
-    df <- as.data.frame(records)
-    if (!group %in% names(df)) {
+    rp <- read_points(records, coords, crs)
+    if (!group %in% names(rp$data)) {
       stop("No `", group, "` column in the records.", call. = FALSE)
     }
-    xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
-    x <- as_number(df[[xy_cols[1]]])
-    y <- as_number(df[[xy_cols[2]]])
-    ok <- !is.na(x) & !is.na(y) & !is.na(df[[group]])
-    p <- terra::vect(cbind(x[ok], y[ok]), crs = crs)
-    g <- as.character(df[[group]][ok])
+    g <- as.character(rp$data[[group]])
+    ok <- !is.na(g)
+    if (any(!ok)) message(sum(!ok), " record(s) without a group were dropped.")
+    p <- rp$points[which(ok)]
+    g <- g[ok]
   }
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   v <- as.matrix(terra::extract(r, p, ID = FALSE))
@@ -359,14 +355,12 @@ overlap_background <- function(background, groups, r, n, coords, crs,
     w <- whole()
     out <- rep(list(w), length(groups))
   } else if (is.data.frame(background) && group %in% names(background)) {
-    xy_cols <- if (is.null(coords)) guess_coords(names(background)) else
-      coords
+    rp <- read_points(background, coords, crs)
+    p <- rp$points
+    if (!terra::same.crs(p, r)) p <- terra::project(p, r)
     out <- lapply(groups, function(g) {
-      b <- background[background[[group]] == g, , drop = FALSE]
-      p <- terra::vect(cbind(as_number(b[[xy_cols[1]]]),
-                             as_number(b[[xy_cols[2]]])), crs = crs)
-      if (!terra::same.crs(p, r)) p <- terra::project(p, r)
-      as.matrix(terra::extract(r, p, ID = FALSE))
+      as.matrix(terra::extract(r, p[which(rp$data[[group]] == g)],
+                               ID = FALSE))
     })
   } else if (is.list(background) && !inherits(background, c("sf", "sfc",
                                                              "m_area")) &&
@@ -784,7 +778,12 @@ overlap_scenarios <- function(records, env, group = "group",
          call. = FALSE)
   }
   r <- as_grid(env)
+  # records (and backgrounds given as points) as longitude/latitude tables
   rec <- overlap_record_table(records, group, coords, points_crs)
+  backgrounds <- lapply(backgrounds, function(b) {
+    if (!is.data.frame(b) || !group %in% names(b)) return(b)
+    overlap_record_table(b, group, coords, points_crs)
+  })
   sc <- expand.grid(background = names(backgrounds), space = spaces,
                     thin_km = thin_km, grid = grids,
                     stringsAsFactors = FALSE)
@@ -794,7 +793,7 @@ overlap_scenarios <- function(records, env, group = "group",
     no <- niche_overlap(d, r, group = "group",
                         background = backgrounds[[s$background]],
                         space = s$space, grid = s$grid, seed = seed,
-                        coords = c("x", "y"), points_crs = points_crs, ...)
+                        coords = c("x", "y"), points_crs = "EPSG:4326", ...)
     p <- no$pairs
     out <- cbind(s[rep(1, nrow(p)), , drop = FALSE],
                  p[c("group1", "group2", "n1", "n2", "D", "I", "expansion",
@@ -853,7 +852,7 @@ overlap_scenarios <- function(records, env, group = "group",
             class = "overlap_scenarios")
 }
 
-# Records as one table with x, y, group (internal)
+# Records as one table with x, y (longitude, latitude) and group (internal)
 overlap_record_table <- function(records, group, coords, crs) {
   if (is.list(records) && !is.data.frame(records) &&
       !inherits(records, c("sf", "SpatVector"))) {
@@ -861,19 +860,26 @@ overlap_record_table <- function(records, group, coords, crs) {
       stop("A list of record tables must be named by group.", call. = FALSE)
     }
     return(do.call(rbind, lapply(names(records), function(g) {
-      p <- as_points(records[[g]], coords, crs)
-      xy <- terra::crds(p)
+      xy <- lonlat_of(as_points(records[[g]], coords, crs))
       data.frame(x = xy[, 1], y = xy[, 2], group = g,
                  stringsAsFactors = FALSE)
     })))
   }
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
+  rp <- read_points(records, coords, crs)
+  if (!group %in% names(rp$data)) {
+    stop("No `", group, "` column in the records.", call. = FALSE)
   }
-  df <- as.data.frame(records)
-  xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
-  data.frame(x = as_number(df[[xy_cols[1]]]), y = as_number(df[[xy_cols[2]]]),
-             group = as.character(df[[group]]), stringsAsFactors = FALSE)
+  xy <- lonlat_of(rp$points)
+  data.frame(x = xy[, 1], y = xy[, 2],
+             group = as.character(rp$data[[group]]), stringsAsFactors = FALSE)
+}
+
+# Longitude and latitude of points in any CRS (internal)
+lonlat_of <- function(p) {
+  if (terra::crs(p) != "" && !terra::same.crs(p, "EPSG:4326")) {
+    p <- terra::project(p, "EPSG:4326")
+  }
+  terra::crds(p)
 }
 
 # One record per cell of a grid of `km` per group, in an equal-area

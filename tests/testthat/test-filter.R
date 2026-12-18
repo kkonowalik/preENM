@@ -391,3 +391,15 @@ test_that("absences are exempt from the presence-plausibility tests", {
                           verbose = FALSE)
   expect_equal(record_fate(r, paste0("s", 1:5))$fate, rep("KEPT", 5))
 })
+
+test_that("a decimal comma in the coordinates is read as a point", {
+  x <- make_fake_gbif()
+  y <- x
+  for (k in c("decimalLongitude", "decimalLatitude")) {
+    y[[k]] <- sub(".", ",", y[[k]], fixed = TRUE)
+  }
+  a <- filter_occurrences(x, verbose = FALSE)
+  b <- filter_occurrences(y, verbose = FALSE)
+  expect_identical(b$data$reason, a$data$reason)
+  expect_identical(b$data$lon_decimals, a$data$lon_decimals)
+})

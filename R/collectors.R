@@ -504,8 +504,17 @@ collector_sensitivity <- function(presences, target, raster,
   confident <- match.arg(confident)
   n_rep <- max(1L, as.integer(n_rep))
   r <- as_grid(raster)[[1]]
-  pr <- as.data.frame(presences, stringsAsFactors = FALSE)
-  tg <- as.data.frame(target, stringsAsFactors = FALSE)
+  table_of <- function(x) {
+    if (is.data.frame(x) && !inherits(x, "sf")) {
+      return(as.data.frame(x, stringsAsFactors = FALSE))
+    }
+    rp <- read_points(x)
+    xy <- lonlat_of(rp$points)
+    d <- rp$data[!tolower(names(rp$data)) %in% c("lon", "lat")]
+    data.frame(d, lon = xy[, 1], lat = xy[, 2], check.names = FALSE)
+  }
+  pr <- table_of(presences)
+  tg <- table_of(target)
   for (d in list(pr, tg)) {
     if (!col %in% names(d)) {
       stop("Column not found in `presences` or `target`: ", col,
@@ -646,18 +655,23 @@ collector_sensitivity <- function(presences, target, raster,
 # (internal): the collector's weight (share of presences, one per cell) is
 # spread over the collector's target records
 record_weights_pwooa <- function(pp, tt, r) {
-  ppt <- as_points(pp)
+  rp <- suppressMessages(read_points(pp))
+  ppt <- rp$points
   if (!terra::same.crs(ppt, r)) ppt <- terra::project(ppt, r)
   pc <- terra::cellFromXY(r, terra::crds(ppt))
-  u <- !duplicated(paste(pp$.collector, pc)) & !is.na(pc) &
-    !is.na(pp$.collector)
-  w <- table(pp$.collector[u])
+  from <- rp$data$.collector
+  u <- !duplicated(paste(from, pc)) & !is.na(pc) & !is.na(from)
+  w <- table(from[u])
   w <- w / sum(w)
-  who <- tt$.collector
+  # target records without coordinates are not in the background
+  rt <- suppressMessages(read_points(tt))
+  who <- rt$data$.collector
   nt <- table(who)
   share <- ifelse(is.na(who) | !who %in% names(w), 0,
                   as.numeric(w[who]) / as.numeric(nt[who]))
-  share > 1 / length(who)
+  up <- rep(FALSE, rt$n)
+  up[rt$kept] <- share > 1 / length(who)
+  up
 }
 
 #' @export

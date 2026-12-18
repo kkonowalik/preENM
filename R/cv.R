@@ -59,8 +59,9 @@ block_index <- function(xy, lonlat, block_km, offset = c(0, 0)) {
 #'   instead of starting it at the origin of the projection. Repeat with
 #'   several seeds to see how much the evaluation depends on where the
 #'   block boundaries fall ([cv_sensitivity()]).
-#' @return An integer vector of fold numbers (1 to `k`), one per point, with
-#'   attributes `block` (block id of each point) and `block_size_km`.
+#' @return An integer vector of fold numbers (1 to `k`), one per point (`NA`
+#'   for points without coordinates), with attributes `block` (block id of
+#'   each point) and `block_size_km`.
 #' @references Roberts, D.R., Bahn, V., Ciuti, S., et al. (2017) Cross-
 #'   validation strategies for data with temporal, spatial, hierarchical, or
 #'   phylogenetic structure. *Ecography* 40, 913-929.
@@ -86,12 +87,10 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
     stop("Give `block_size` in km (e.g. 100). See ?spatial_folds for how ",
          "to choose it.", call. = FALSE)
   }
-  pts <- as_points(points, coords, points_crs)
+  rp <- read_points(points, coords, points_crs)
+  pts <- rp$points
   n <- nrow(pts)
-  if (is.null(occ)) occ <- rep(1L, n)
-  if (length(occ) != n) {
-    stop("`occ` must have one value per point (", n, ").", call. = FALSE)
-  }
+  occ <- if (is.null(occ)) rep(1L, n) else per_point(occ, rp, "occ")
   off <- if (isTRUE(shift)) with_seed(seed, stats::runif(2)) else c(0, 0)
   bi <- block_index(terra::crds(pts), terra::is.lonlat(pts), block_size,
                     offset = off)
@@ -130,7 +129,8 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
             collapse = ", "), "); their metrics will be noisy.",
             call. = FALSE)
   }
-  attr(fold, "block") <- bi
+  fold <- per_row(fold, rp)
+  attr(fold, "block") <- per_row(bi, rp)
   attr(fold, "block_size_km") <- block_size
   fold
 }
@@ -553,25 +553,13 @@ fold_report <- function(points, folds, occ = NULL, block_size = NULL,
                         coords = NULL, points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
   if (is.null(block_size)) block_size <- attr(folds, "block_size_km")
-  pts <- as_points(points, coords, points_crs)
+  rp <- read_points(points, coords, points_crs)
+  pts <- rp$points
   n <- nrow(pts)
-  if (length(folds) != n) {
-    stop("`folds` must have one value per point with coordinates (", n,
-         ").", call. = FALSE)
-  }
-  folds <- as.vector(folds)
-  if (!is.null(occ) && length(occ) != n) {
-    stop("`occ` must have one value per point (", n, ").", call. = FALSE)
-  }
-  if (!is.null(time)) {
-    if (length(time) != n) {
-      stop("`time` must have one value per point (", n, ").", call. = FALSE)
-    }
-    time <- as.numeric(time)
-  }
-  if (is.null(set)) set <- rep(1L, n)
-  if (length(set) != n) stop("`set` must have one value per point.",
-                             call. = FALSE)
+  folds <- per_point(as.vector(folds), rp, "folds")
+  occ <- per_point(occ, rp, "occ")
+  if (!is.null(time)) time <- as.numeric(per_point(time, rp, "time"))
+  set <- if (is.null(set)) rep(1L, n) else per_point(set, rp, "set")
   xy <- terra::crds(pts)
   key <- paste(signif(xy[, 1], 12), signif(xy[, 2], 12))
   ds <- dist_space(pts)
@@ -613,6 +601,7 @@ fold_report <- function(points, folds, occ = NULL, block_size = NULL,
   leaks <- if (length(leaks)) do.call(rbind, leaks) else
     data.frame(index = integer(0), set = integer(0), fold = integer(0),
                type = character(0), other_folds = character(0))
+  leaks$index <- rp$kept[leaks$index]
 
   overlap <- function(a, b) {
     a <- a[!is.na(a)]
@@ -963,8 +952,9 @@ plot_folds <- function(x, highlight = NULL, base_size = 11, file = NULL,
 #'   [thin_environment()].
 #' @param n_start Number of random starts of k-means.
 #' @return An integer vector of fold numbers (1 to `k`; `NA` for points
-#'   without predictor values), with attributes `centers` (cluster centres
-#'   on the PCA axes), `size` and `env_space` (axes and variance explained).
+#'   without coordinates or predictor values), with attributes `centers`
+#'   (cluster centres on the PCA axes), `size` and `env_space` (axes and
+#'   variance explained).
 #' @references Koldasbayeva, D., Zaytsev, A. (2025) Foundation for unbiased
 #'   cross-validation of spatio-temporal models for species distribution
 #'   modeling. *Ecological Informatics* 92, 103521.
@@ -992,11 +982,10 @@ environmental_folds <- function(points, env, k = 5, occ = NULL,
                                 seed = NULL, coords = NULL,
                                 points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  pts <- as_points(points, coords, points_crs)
+  rp <- read_points(points, coords, points_crs)
+  pts <- rp$points
   n <- nrow(pts)
-  if (!is.null(occ) && length(occ) != n) {
-    stop("`occ` must have one value per point (", n, ").", call. = FALSE)
-  }
+  occ <- per_point(occ, rp, "occ")
   r <- as_grid(env)
   es <- env_pca(r, log_vars, pca_n, pc_cumvar, pc_min, "pca", seed)
   to_axes <- env_axes_fun(es$pca, names(r), es$log_vars, "pca", es$n_axes)
@@ -1029,6 +1018,7 @@ environmental_folds <- function(points, env, k = 5, occ = NULL,
   }
   centers <- km$centers[order(relabel), , drop = FALSE]
   rownames(centers) <- seq_len(k)
+  fold <- per_row(fold, rp)
   attr(fold, "centers") <- centers
   attr(fold, "size") <- tabulate(fold, k)
   attr(fold, "env_space") <- es$message
@@ -1093,8 +1083,10 @@ spatial_sorting_bias <- function(presence, background, train,
                                  coords = NULL,
                                  points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  p <- as_points(presence, coords, points_crs)
-  b <- as_points(background, coords, points_crs)
+  rp <- read_points(presence, coords, points_crs)
+  rb <- read_points(background, coords, points_crs)
+  p <- rp$points
+  b <- rb$points
   t <- as_points(train, coords, points_crs)
   if (!terra::same.crs(b, p)) b <- terra::project(b, p)
   if (!terra::same.crs(t, p)) t <- terra::project(t, p)
@@ -1123,11 +1115,12 @@ spatial_sorting_bias <- function(presence, background, train,
   o <- order(keep)
   keep <- keep[o]
   matched <- matched[o]
-  bi <- if (n == 1) unlist(matched) else matched
   ub <- unlist(matched)
+  # rows of the tables given (points without coordinates are not matched)
+  bi <- if (n == 1) rb$kept[ub] else lapply(matched, function(i) rb$kept[i])
   structure(list(
     ssb = mean(dp) / mean(db), Dp = mean(dp), Da = mean(db),
-    presence_index = keep, background_index = bi,
+    presence_index = rp$kept[keep], background_index = bi,
     ssb_matched = if (length(keep)) mean(dp[keep]) / mean(db[ub]) else
       NA_real_,
     n_presence = length(dp), n_background = length(db),

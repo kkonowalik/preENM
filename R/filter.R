@@ -227,14 +227,15 @@ filter_occurrences <- function(x, settings = filter_settings(),
   alive <- function() is.na(reason)
 
   # --- coordinates, uncertainty, decimals ------------------------------------
-  lon_txt <- trimws(get_chr("lon"))
-  lat_txt <- trimws(get_chr("lat"))
-  lon <- suppressWarnings(as.numeric(lon_txt))
-  lat <- suppressWarnings(as.numeric(lat_txt))
+  # (a decimal comma is read as a decimal point)
+  lon_txt <- sub(",", ".", trimws(get_chr("lon")), fixed = TRUE)
+  lat_txt <- sub(",", ".", trimws(get_chr("lat")), fixed = TRUE)
+  lon <- as_number(lon_txt)
+  lat <- as_number(lat_txt)
   valid <- !is.na(lon) & !is.na(lat) & abs(lon) <= 180 & abs(lat) <= 90
   unc_chr <- get_chr("uncertainty")
   unc <- if (is.null(unc_chr)) rep(NA_real_, n) else
-    suppressWarnings(as.numeric(unc_chr))
+    as_number(unc_chr)
   n_dec <- function(t) {
     t[is.na(t)] <- ""
     ifelse(grepl("\\.", t), nchar(sub("^[^.]*\\.", "", t)), 0L)

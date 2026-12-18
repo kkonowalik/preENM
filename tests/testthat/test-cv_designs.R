@@ -77,3 +77,13 @@ test_that("the geographic-distance null rewards closeness to records", {
   expect_equal(g3$models$above_null, c(FALSE, TRUE))
   expect_output(print(g3), "Not above the null: m1")
 })
+
+test_that("points without coordinates are never used for training", {
+  p <- data.frame(lon = c(10, NA, 10.05, 10.5, 11, 12), lat = 50)
+  f <- c(1, 1, 2, 2, 1, 2)
+  a <- buffer_exclusion(p[-2, ], f[-2], buffer_km = 10)
+  b <- suppressMessages(buffer_exclusion(p, f, buffer_km = 10))
+  expect_equal(b[-2, ], a[, ])
+  expect_true(all(b[2, ]))
+  expect_equal(attr(b, "share_dropped"), attr(a, "share_dropped"))
+})

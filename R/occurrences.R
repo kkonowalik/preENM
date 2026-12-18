@@ -260,8 +260,10 @@ read_any_csv <- function(f) {
 }
 
 # Numbers written with a decimal point or a decimal comma (internal)
-as_number <- function(v) suppressWarnings(as.numeric(sub(",", ".", v,
-                                                          fixed = TRUE)))
+as_number <- function(v) {
+  if (is.numeric(v)) return(as.numeric(v))
+  suppressWarnings(as.numeric(sub(",", ".", v, fixed = TRUE)))
+}
 
 # Make text valid UTF-8, re-reading invalid strings in `from` (internal)
 fix_utf8 <- function(x, from = "latin1") {

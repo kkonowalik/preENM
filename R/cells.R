@@ -477,13 +477,14 @@ target_density <- function(r, pool, target, bw_km, observer, presences) {
       stop("Observer weighting needs `presences` (records of your ",
            "species with the observer column).", call. = FALSE)
     }
-    pr <- as.data.frame(presences, stringsAsFactors = FALSE)
+    rp <- suppressMessages(read_points(presences))
+    pr <- rp$data
     obs_p <- find_column(names(pr), observer)
     if (is.na(obs_p)) {
       stop("Observer column `", observer, "` not found in `presences`.",
            call. = FALSE)
     }
-    pp <- as_points(pr)
+    pp <- rp$points
     if (!terra::same.crs(pp, r)) pp <- terra::project(pp, r)
     pc <- terra::cellFromXY(r, terra::crds(pp))
     # an observer's records in one cell count once (Balej et al. 2025)

@@ -208,16 +208,17 @@ tss_score <- function(obs, pred, threshold = NULL) {
 #'   curves but biased towards 0.
 #'
 #' The smoothed index is much less variable with few presences and agrees
-#' with the moving window for models whose P/E ratio rises steadily. Two
-#' cautions, which is why the moving window stays the default: for a model
-#' no better than random the fitted curve is almost a straight line, and the
+#' with the moving window for models whose P/E ratio rises steadily. Three
+#' cautions, which is why the moving window stays the default. First, for a
+#' model no better than random the fitted curve is almost a straight line, and the
 #' Spearman correlation of any straight line is +1 or -1, so the smoothed
 #' index of a random model swings across the whole range (in 200 simulated
 #' random models with 50 presences it was 0.9 or more in a third, the
 #' moving window never; check the bootstrap interval and the test of a flat
-#' curve reported with `details = TRUE`); good models often score exactly 1
-#' and tie, which makes it a weaker Pareto criterion; and for curves that rise and then fall the two
-#' estimators can differ, so compare models with the same estimator.
+#' curve reported with `details = TRUE`). Second, good models often score
+#' exactly 1 and tie, which makes it a weaker Pareto criterion. Third, for
+#' curves that rise and then fall the two estimators can differ, so compare
+#' models with the same estimator.
 #'
 #' Use background points that represent the whole study area (or all cells);
 #' absences sampled away from presences make the index unreliable.

@@ -817,7 +817,7 @@ observation process (Zulian et al. 2021, *Diversity and Distributions* 27,
 data-deficient, narrow-ranged species, integration improved models
 compared with presence-absence data alone, though only slightly, and more
 clearly compared with presence-only data (Makinen et al. 2026, *Diversity
-and Distributions* e70157). preENM does not fit them; it prepares their
+and Distributions* 32, e70157). preENM does not fit them; it prepares their
 input, keeping track of the kind of data each record is from merging to
 export.
 

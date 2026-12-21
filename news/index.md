@@ -1,5 +1,19 @@
 # Changelog
 
+## preENM 2.92.1
+
+- Records given as `sf` or `SpatVector` without a coordinate system work
+  again in
+  [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),
+  [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
+  [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md),
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md)
+  and `delimit_m(survey = )`; they had stopped with “input crs is not
+  valid”. An internal helper had been defined twice with different
+  behaviour, and the later definition replaced the other. Points without
+  a coordinate system are taken to be longitude and latitude, as
+  elsewhere in the package.
+
 ## preENM 2.92.0
 
 The remaining fixes of a review of the whole package. Most concern

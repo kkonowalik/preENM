@@ -140,6 +140,20 @@ test_that("overlap_scenarios reports robust and fragile verdicts", {
                "named list")
 })
 
+test_that("records as sf without a CRS give the same scenarios", {
+  skip_on_cran()
+  env <- overlap_env()
+  rec <- rbind(pts(60, c(0.2, 1.2), c(45.2, 46.5), "a", 10),
+               pts(60, c(4.8, 5.8), c(49.5, 50.8), "b", 11))
+  xy <- names(rec)[1:2]
+  rec_sf <- sf::st_as_sf(rec, coords = xy)
+  a <- overlap_scenarios(rec, env, thin_km = 0, grids = 40, spaces = "pca",
+                         n_rep = 9, seed = 1)
+  b <- overlap_scenarios(rec_sf, env, thin_km = 0, grids = 40,
+                         spaces = "pca", n_rep = 9, seed = 1)
+  expect_equal(b$results$D, a$results$D)
+})
+
 test_that("truncate: disjoint niches give D = 0; it lowers D of identical niches", {
   skip_on_cran()
   set.seed(1)

@@ -124,6 +124,19 @@ read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
        n = nrow(x))
 }
 
+# Longitude and latitude of points in any supported form: a table, a CSV
+# path, an sf object or a SpatVector (internal). Rows without coordinates are
+# left out by read_points(). Points without a CRS are taken to be in
+# longitude and latitude already and are returned as they are.
+lonlat_of <- function(x, coords = NULL, points_crs = "EPSG:4326") {
+  v <- read_points(x, coords, points_crs)$points
+  cr <- terra::crs(v)
+  if (!is.na(cr) && nzchar(cr) && !terra::same.crs(v, "EPSG:4326")) {
+    v <- terra::project(v, "EPSG:4326")
+  }
+  terra::crds(v)
+}
+
 # Say how many points have no coordinates; stop when none has (internal)
 report_no_coords <- function(n, n_kept) {
   if (!n_kept) {

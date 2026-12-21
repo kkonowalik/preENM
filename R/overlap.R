@@ -874,14 +874,6 @@ overlap_record_table <- function(records, group, coords, crs) {
              group = as.character(rp$data[[group]]), stringsAsFactors = FALSE)
 }
 
-# Longitude and latitude of points in any CRS (internal)
-lonlat_of <- function(p) {
-  if (terra::crs(p) != "" && !terra::same.crs(p, "EPSG:4326")) {
-    p <- terra::project(p, "EPSG:4326")
-  }
-  terra::crds(p)
-}
-
 # One record per cell of a grid of `km` per group, in an equal-area
 # projection (internal)
 thin_grid_km <- function(rec, km) {

@@ -89,3 +89,22 @@ test_that("methods, few records, plots and use as M", {
   expect_equal(mm$survey$source, "survey_area object")
   expect_lte(geom_area(mm$m), geom_area(w$area) + 1)
 })
+
+test_that("points in any form give longitude and latitude", {
+  d <- data.frame(lon = c(10, 11, NA), lat = c(50, 51, 52))
+  expect_message(ll <- preENM:::lonlat_of(d), "no coordinates")
+  expect_equal(unname(ll), cbind(c(10, 11), c(50, 51)))
+  # sf without a CRS: taken to be longitude and latitude already
+  s0 <- sf::st_as_sf(d[1:2, ], coords = c("lon", "lat"))
+  expect_equal(unname(preENM:::lonlat_of(s0)), cbind(c(10, 11), c(50, 51)))
+  # projected sf: back to longitude and latitude
+  s3 <- sf::st_transform(sf::st_set_crs(s0, 4326), 3035)
+  expect_equal(unname(preENM:::lonlat_of(s3)), cbind(c(10, 11), c(50, 51)),
+               tolerance = 1e-6)
+  # survey_area() and delimit_m(survey = ) take such points
+  set.seed(5)
+  tg <- data.frame(lon = runif(100, 10, 12), lat = runif(100, 49, 51))
+  sv <- survey_area(sf::st_as_sf(tg, coords = c("lon", "lat")),
+                    link_km = 100, thin_km = 5)
+  expect_s3_class(sv, "survey_area")
+})

@@ -177,20 +177,6 @@ survey_area <- function(target, focal = NULL,
             class = "survey_area")
 }
 
-# Longitude and latitude of points given in any supported form (internal)
-lonlat_of <- function(x, coords = NULL, points_crs = "EPSG:4326") {
-  if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
-  v <- if (is.data.frame(x) && !inherits(x, "sf")) {
-    xy <- if (is.null(coords)) guess_coords(names(x)) else coords
-    lon <- as_number(x[[xy[1]]])
-    lat <- as_number(x[[xy[2]]])
-    ok <- !is.na(lon) & !is.na(lat)
-    terra::vect(cbind(lon[ok], lat[ok]), crs = points_crs)
-  } else as_points(x, coords, points_crs)
-  if (!nrow(v)) stop("No records with coordinates.", call. = FALSE)
-  terra::crds(terra::project(v, "EPSG:4326"))
-}
-
 # Is `x` a set of points (records) rather than polygons? (internal)
 is_point_input <- function(x) {
   if (is.data.frame(x) && !inherits(x, "sf")) return(TRUE)

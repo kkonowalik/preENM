@@ -1,5 +1,5 @@
 {
-  "version": "2.90.0",
+  "version": "2.92.1",
   "n_functions": 251,
   "groups": [
     {
@@ -1240,8 +1240,8 @@
       "stage": "Evaluation",
       "section": "17.3",
       "url": "https://kkonowalik.github.io/preENM/articles/evaluation.html#prediction-scales-0-1-0-100-0-1000",
-      "what": "**Prediction scales** checked per model; 0-100 and 0-1000 rescaled to 0-1",
-      "functions": ["`rescale = TRUE`", "`evaluate_models()`", "`ensemble_models()`"]
+      "what": "**Prediction scales** recognised per model, one scale for all maps of a model; 0-100 and 0-1000 rescaled to 0-1",
+      "functions": ["`rescale = TRUE`", "`rescale = 1000`", "`evaluate_models()`", "`ensemble_models()`"]
     },
     {
       "stage": "Evaluation",

@@ -251,7 +251,8 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
       ["Range shifts and projections", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4", "24"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
-      ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27", "28"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
+      ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
+      ["Do the diagnostics work?", "maps-and-uncertainty", ["28"], [["benchmark_diagnostics.png", "plot_benchmark_diagnostics(): diagnostics against known truth"], ["reliability_report.png", "plot_reliability_report(): sources side by side"]]],
       ["Niches and reporting", "niches-and-reporting", ["29", "30", "30.1"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
     ]],
   ];

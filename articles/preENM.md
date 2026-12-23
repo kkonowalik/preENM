@@ -16,11 +16,12 @@ names(sim)
 
 `sim$presence` and `sim$absence` are records with coordinates, `sim$env`
 two predictor layers, and `sim$models` the predictions of seven models
-fitted elsewhere: preENM takes such predictions from any software.
+fitted elsewhere: preENM takes such predictions from any software. Two
+of them, one sensible and one drawn at random:
 
 ``` r
 
-terra::plot(sim$models[[c("Maxent_LQ", "GLM", "BIOCLIM", "Random")]])
+terra::plot(sim$models[[c("GLM", "Random")]])
 ```
 
 ![](preENM_files/figure-html/unnamed-chunk-3-1.png)

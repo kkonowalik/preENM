@@ -2,9 +2,10 @@
 
 ## preENM 2.94.1
 
-- The installed package is below 5 MB, the size above which CRAN’s
-  checks give a NOTE. The logo in the help is now stored with 256
-  colours, a fifth of its former size; it looks the same.
+- The installed package is smaller, below the 5 MB above which
+  `R CMD check` reports the size. The logo in the help is now stored
+  with 256 colours, a fifth of its former size; it looks the same. “Get
+  started” shows two of the simulated models instead of four.
 - The example of
   [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
   is faster; it was close to the 5 seconds that CRAN allows. No function

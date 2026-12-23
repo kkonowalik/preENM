@@ -703,27 +703,19 @@ target_points <- function(target, r) {
     if (!terra::same.crs(p, r)) p <- terra::project(p, r)
     return(list(xy = terra::crds(p), n = v[i], data = NULL))
   }
-  target <- plain_records(target)
-  if (is.character(target) && length(target) == 1) {
-    target <- read_any_csv(target)
-  }
-  d <- if (is.data.frame(target) && !inherits(target, "sf")) {
-    as.data.frame(target, stringsAsFactors = FALSE)
-  } else NULL
-  if (!is.null(d) && all(c("lat_bin", "lon_bin") %in% tolower(names(d)))) {
+  if (is.data.frame(target) &&
+      all(c("lat_bin", "lon_bin") %in% tolower(names(target)))) {
     stop("An aggregated GBIF table: turn it into a raster with ",
          "gbif_effort_rasters() and give its count layer as `target`.",
          call. = FALSE)
   }
-  if (!is.null(d)) {
-    xy_cols <- guess_coords(names(d))
-    d <- d[!is.na(as_number(d[[xy_cols[1]]])) &
-             !is.na(as_number(d[[xy_cols[2]]])), , drop = FALSE]
-  }
-  p <- as_points(if (is.null(d)) target else d)
+  s <- table_source(target)
+  d <- s$data
+  d <- d[!is.na(as_number(d[[s$coords[1]]])) &
+           !is.na(as_number(d[[s$coords[2]]])), , drop = FALSE]
+  p <- as_points(d, s$coords, s$crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
-  ncol_ <- if (is.null(d)) NA else find_column(names(d), c("n", "count",
-                                                          "n_target"))
+  ncol_ <- find_column(names(d), c("n", "count", "n_target"))
   n <- if (is.na(ncol_)) rep(1, nrow(terra::crds(p))) else
     pmax(as_number(d[[ncol_]]), 0)
   n[is.na(n)] <- 0

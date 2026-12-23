@@ -72,20 +72,9 @@ target_group_check <- function(focal, target, year = "year",
                                basis = "basisOfRecord", grid_km = 10,
                                coords = NULL, points_crs = "EPSG:4326") {
   read <- function(x) {
-    x <- plain_records(x)
-    if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
-    if (inherits(x, c("sf", "SpatVector"))) {
-      v <- as_points(x, coords, points_crs)
-      d <- as.data.frame(v)
-      xy <- terra::crds(terra::project(v, "EPSG:4326"))
-    } else {
-      d <- as.data.frame(x)
-      rp <- read_points(d, coords, points_crs)
-      v <- rp$points
-      d <- rp$data
-      xy <- terra::crds(terra::project(v, "EPSG:4326"))
-    }
-    list(d = d, xy = xy)
+    s <- table_source(x, coords, points_crs)
+    rp <- read_points(s$data, s$coords, s$crs)
+    list(d = rp$data, xy = lonlat_of(rp$points))
   }
   f <- read(focal)
   g <- read(target)

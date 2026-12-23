@@ -289,6 +289,14 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
   groups <- unique(occ$group)
   if (length(groups) < 2) stop("At least two groups are needed.",
                                call. = FALSE)
+  if (!is.null(predictions)) {
+    predictions <- as_grid(predictions)
+    miss <- setdiff(groups, names(predictions))
+    if (length(miss)) {
+      stop("`predictions` needs one layer per group, named as the groups; no ",
+           "layer for: ", paste(miss, collapse = ", "), ".", call. = FALSE)
+    }
+  }
   bg <- with_seed(seed, overlap_background(background, groups, r,
                                            n_background, coords, points_crs,
                                            group))

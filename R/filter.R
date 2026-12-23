@@ -112,8 +112,10 @@
 #' [jitter_uncertainty()] shows what the error does to the models. This is no
 #' licence for inaccurate data; keep the error as low as the sample allows.
 #'
-#' @param x A data.frame of occurrences (e.g. from [read_gbif()]) or a path to
-#'   a GBIF download.
+#' @param x Occurrence records: a data.frame (e.g. from [read_gbif()] or
+#'   [merge_occurrences()]), a path to a GBIF download or a CSV file, points as
+#'   `sf` or [terra::SpatVector], or the result of a thinning function (see
+#'   [step_results]).
 #' @param settings A [filter_settings()] object (default: the strict
 #'   preset), or a list of them named by data type (the `data_type` column
 #'   of [merge_occurrences()]), e.g. `list(presence_only =
@@ -189,8 +191,9 @@ filter_occurrences <- function(x, settings = filter_settings(),
   if (!inherits(layers, "filter_layers")) {
     stop("`layers` must come from filter_layers().", call. = FALSE)
   }
-  if (is.character(x) && length(x) == 1) x <- read_gbif(x)
-  x <- as.data.frame(x, stringsAsFactors = FALSE)
+  src <- filter_source(x, cols)
+  x <- src$data
+  cols <- src$cols
   st <- settings
   cn <- resolve_columns(x, cols)
   if (is.na(cn[["lon"]]) || is.na(cn[["lat"]])) {
@@ -584,8 +587,9 @@ filter_occurrences <- function(x, settings = filter_settings(),
 filter_by_type <- function(x, settings, layers, exclude_ids, keep_ids,
                            exclude_datasets, exclude_label_regex, cols,
                            verbose) {
-  if (is.character(x) && length(x) == 1) x <- read_gbif(x)
-  x <- as.data.frame(x, stringsAsFactors = FALSE)
+  src <- filter_source(x, cols)
+  x <- src$data
+  cols <- src$cols
   if (!"data_type" %in% names(x)) {
     stop("Settings per data type need a `data_type` column (see ",
          "merge_occurrences()).", call. = FALSE)
@@ -705,6 +709,44 @@ name_filter <- function(x, st, on, flag, skip) {
       flag(x$name_aggregate %in% TRUE, "aggregate_name", "rank_conflict")
     }
   }
+}
+
+# Records in any form as a table with longitude and latitude, and the roles of
+# its columns (internal). Points that are not a table in degrees get the
+# columns `lon` and `lat`, which are then the ones used.
+filter_source <- function(x, cols) {
+  if (is.character(x) && length(x) == 1) {
+    # GBIF downloads are tab-separated, also as .csv
+    x <- if (grepl("\\.zip$", x, ignore.case = TRUE) || !file.exists(x) ||
+             grepl("\t", readLines(x, n = 1, warn = FALSE), fixed = TRUE)) {
+      read_gbif(x)
+    } else read_any_csv(x)
+  }
+  s <- records_in(x)
+  own <- !is.null(s$crs) && !terra::same.crs(terra::rast(crs = s$crs),
+                                             "EPSG:4326")
+  if (inherits(s$data, c("sf", "sfc", "SpatVector"))) {
+    d <- record_table(s$data)
+    new <- TRUE
+  } else if (own) {
+    # a thinned table with coordinates in another CRS
+    d <- as.data.frame(s$data, stringsAsFactors = FALSE)
+    rp <- read_points(d, s$coords, s$crs)
+    xy <- lonlat_of(rp$points)
+    d$lon <- per_row(xy[, 1], rp)
+    d$lat <- per_row(xy[, 2], rp)
+    new <- TRUE
+  } else {
+    d <- as.data.frame(s$data, stringsAsFactors = FALSE)
+    new <- FALSE
+    if (!is.null(s$coords)) {
+      cols <- c(cols, stats::setNames(s$coords, c("lon", "lat"))[
+        setdiff(c("lon", "lat"), names(cols))])
+    }
+  }
+  if (new) cols <- c(cols[setdiff(names(cols), c("lon", "lat"))],
+                     lon = "lon", lat = "lat")
+  list(data = d, cols = cols)
 }
 
 # GBIF default column names and user overrides -> actual column names

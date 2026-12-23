@@ -114,12 +114,18 @@ test_that("biomod2 accepts the arguments", {
 
 # fits GLMs with biomod2 on a design and compares what comes back
 expect_biomod2_agrees <- function(b2, env, n_full) {
+  # BIOMOD_Modeling() finds its tables only when biomod2 is attached
+  if (!"package:biomod2" %in% search()) {
+    suppressPackageStartupMessages(library(biomod2))
+    on.exit(detach("package:biomod2"))
+  }
   id <- basename(tempfile("run"))
   utils::capture.output(suppressMessages(suppressWarnings({
     d <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
     mod <- do.call(biomod2::BIOMOD_Modeling,
                    c(list(bm.format = d, modeling.id = id, models = "GLM",
-                          CV.do.full.models = TRUE, seed.val = 1),
+                          CV.do.full.models = TRUE, seed.val = 1,
+                          metric.eval = c("TSS", "AUCroc")),
                      b2$modeling))
     prj <- biomod2::BIOMOD_Projection(bm.mod = mod, proj.name = id,
                                       new.env = env, models.chosen = "all")
@@ -136,7 +142,7 @@ expect_biomod2_agrees <- function(b2, env, n_full) {
   # and the AUC per run is that of biomod2
   runs <- attr(evaluate_cv(long, set = "set", rescale = 1000), "runs")
   be <- biomod2::get_evaluations(mod)
-  be <- be[grepl("ROC", be$metric.eval) & be$run != "allRun", ]
+  be <- be[be$metric.eval == "AUCroc" & be$run != "allRun", ]
   expect_equal(nrow(be), 3 * n_full)
   i <- match(paste(be$PA, be$run), paste0(runs$set, " RUN", runs$fold))
   expect_equal(be$validation, runs$AUC[i], tolerance = 0.01)
@@ -144,7 +150,7 @@ expect_biomod2_agrees <- function(b2, env, n_full) {
 
 test_that("models of biomod2 come back with the right points and scores", {
   skip_on_cran()
-  skip_if_not_installed("biomod2")
+  skip_if_not_installed("biomod2", "4.3.4") # its name for the AUC, "AUCroc"
   skip_if_not_installed("R.utils")
   sim <- simulate_enm_data(seed = 1, n_presence = 80)
   bg <- suppressMessages(sample_background(sim$env, n = 300, n_sets = 2,

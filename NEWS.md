@@ -47,20 +47,23 @@ first.
   columns of `sf` points, and read thinned records in the coordinates they were
   thinned in.
 * **`to_maxent()` and `read_maxent()` now work with the program itself.** In a
-  first test with Maxent 3.4.3 the written script stopped with "Output
+  first test with Maxent 3.4.4 the written script stopped with "Output
   directory does not exist", and reading the full model together with the folds,
   as the article does, stopped because Maxent reports test records only for the
   folds. `to_maxent()` now makes the output folders (its
   scripts make them again when they are missing) and checks the shape of
-  the cells before it writes any file, and `read_maxent()` joins the tables.
+  the cells before it writes any file, and `read_maxent()` joins the tables. Its
+  `evaluation` no longer counts Maxent's "(average)" row as a run.
 * **biomod2.** New `biomod2_cv()`: the predictions of the runs at their held-out
   points, with coordinates, for `evaluate_cv()`, `worst_fold()` and
   `accuracy_by_novelty()`. `to_biomod2(full_models = TRUE)` adds the full
   models, which biomod2 otherwise leaves out when it is given folds.
   `replicate_sufficiency(full_models = "only")` stops when there are none
   instead of using the runs. `to_biomod2()` stops when it gets both `absence`
-  and `background`, which biomod2 itself refuses. The article says that maxnet, loaded with
-  biomod2, hides `thresholds()`: write `preENM::thresholds()`.
+  and `background`, which biomod2 itself refuses, and `replicate_sufficiency()`
+  says what to set when biomod2 returned no scores. The article says that
+  maxnet, loaded with biomod2, hides `thresholds()`: write
+  `preENM::thresholds()`.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
   `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,
@@ -69,6 +72,9 @@ first.
   whether the folds tell two models apart.
 * **One word for one thing** in the help, the manual and the printouts:
   dataset, held-out, recording effort, sampling bias.
+* In the articles on biomod2 and on other programs, a piece of code no longer
+  overwrites an object that a later one needs (such as `m`), and the pilot asks
+  biomod2 for the scores it uses.
 * Clearer messages when an area is given where a raster is needed, when the
   layers of `predictions` are not named as the groups of `niche_overlap()`, and
   when rasters do not share a grid.

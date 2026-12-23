@@ -161,7 +161,7 @@ design_summary <- function(dp, f, tool) {
 #' spatial blocks of its own), and Wallace neither user folds nor a user
 #' background: it samples its own within the area.
 #'
-#' `to_maxent()` and [read_maxent()] were run with Maxent 3.4.3, and
+#' `to_maxent()` and [read_maxent()] were run with Maxent 3.4.4, and
 #' `to_biomod2()` with biomod2 4.3. By default Maxent adds the training
 #' presences to the background, so it reports more background points than the
 #' file holds and slightly lower AUCs than [evaluate_cv()] gives for the same
@@ -634,7 +634,7 @@ to_wallace <- function(presence, dir, species, m = NULL, env = NULL,
     poly <- sf::st_transform(sf::st_union(as_sfc(m, "m")), 4326)
     poly <- sf::st_sf(id = 1L, geometry = sf::st_sfc(poly))
     shp <- chk(file.path(dir, "m.shp"))
-    sf::st_write(poly, shp, quiet = TRUE, delete_dsn = TRUE)
+    sf::st_write(poly, shp, quiet = TRUE, delete_dsn = file.exists(shp))
     parts <- sf::st_cast(sf::st_geometry(poly), "POLYGON")
     big <- parts[[which.max(as.numeric(sf::st_area(parts)))]]
     ring <- big[[1]]
@@ -900,7 +900,7 @@ print.sdm_input <- function(x, ...) {
 #'
 #' **Status and limits.** A utility for Maxent 3.4 output
 #' (`maxentResults.csv`, one row per run; with replicates, also one
-#' `(average)` row, which is left out of the importance table). Maxent's
+#' `(average)` row, which only `results` keeps). Maxent's
 #' own AUCs use its background, not independent absences; evaluate the
 #' predictions with [evaluate_models()] on independent points where you
 #' have them.
@@ -971,7 +971,7 @@ read_maxent <- function(dir, read_predictions = TRUE, crs = NULL) {
                           training_auc = col("Training AUC"),
                           test_samples = col("#Test samples"),
                           test_auc = col("Test AUC"),
-                          stringsAsFactors = FALSE)
+                          stringsAsFactors = FALSE)[one, , drop = FALSE]
     if (read_predictions) {
       g <- list.files(d, pattern = "\\.(asc|tif)$", full.names = TRUE)
       g <- g[is_maxent_prediction(tools::file_path_sans_ext(basename(g)))]
@@ -1042,10 +1042,9 @@ print.maxent_results <- function(x, ...) {
   e <- x$evaluation
   cat("Maxent results: ", length(unique(e$folder)), " folder(s), ",
       nrow(e), " run(s)\n\nIN SHORT\n", sep = "")
-  one <- !grepl("\\(average\\)$", e$run)
-  if (any(!is.na(e$test_auc[one]))) {
+  if (any(!is.na(e$test_auc))) {
     say(paste0("Test AUC reported by Maxent: ",
-               paste(unique(fmt3(range(e$test_auc[one], na.rm = TRUE))),
+               paste(unique(fmt3(range(e$test_auc, na.rm = TRUE))),
                      collapse = " to "), " (against Maxent's background, not ",
                "independent absences)."))
   }

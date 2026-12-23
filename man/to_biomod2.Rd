@@ -83,7 +83,8 @@ every pseudo-absence set.
 }
 
 preENM fits nothing: the result is a list of arguments, passed to
-biomod2 with \code{do.call()} (see Examples). The predictions of biomod2
+biomod2 with \code{do.call()} (see Examples; \code{BIOMOD_Modeling()} needs biomod2
+attached with \code{library(biomod2)}). The predictions of biomod2
 (\code{biomod2::get_predictions()}, on a 0-1000 scale) go back into
 \code{\link[=evaluate_models]{evaluate_models()}}, \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=thresholds]{thresholds()}} and
 \code{\link[=range_metrics]{range_metrics()}}, which rescale them.
@@ -109,9 +110,11 @@ if (requireNamespace("biomod2", quietly = TRUE) &&
     requireNamespace("R.utils", quietly = TRUE)) {
   b2$formating$dir.name <- tempdir()
   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
-  # mod <- do.call(biomod2::BIOMOD_Modeling,
+  # library(biomod2)
+  # mod <- do.call(BIOMOD_Modeling,
   #                c(list(bm.format = dat, modeling.id = "preENM",
-  #                       models = c("GLM", "RF")), b2$modeling))
+  #                       models = c("GLM", "RF"),
+  #                       metric.eval = c("TSS", "AUCroc")), b2$modeling))
 }
 }
 }

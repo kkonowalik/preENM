@@ -243,6 +243,15 @@ replicate_sufficiency <- function(x, design = NULL,
     stop("`quantile` must be in (0, 1].", call. = FALSE)
   }
   cost <- rs_cost(cost)
+  if (is.null(x)) {
+    stop("`x` is NULL", switch(what,
+      evaluation = paste0(": it holds no evaluation scores. biomod2 computes ",
+                          "them only when BIOMOD_Modeling() gets ",
+                          "`metric.eval`, e.g. c(\"TSS\", \"AUCroc\")"),
+      importance = paste0(": it holds no variable importance. biomod2 ",
+                          "computes it only when BIOMOD_Modeling() gets ",
+                          "`var.import`, e.g. 3")), ".", call. = FALSE)
+  }
   if (!is.null(threshold) && what != "map") {
     stop("`threshold` applies to maps (what = \"map\").", call. = FALSE)
   }
@@ -1070,7 +1079,8 @@ print.replicate_sufficiency <- function(x, digits = 3, ...) {
     iv <- x$interval
     say(paste0("Resampling the ", p$sets, " sets, the number of sets needed ",
                "at ", iv$runs, " run", if (iv$runs != 1) "s",
-               " per set ranges from ", iv$lower, " to ", iv$upper,
+               " per set ", if (iv$lower == iv$upper) paste("is", iv$lower)
+               else paste("ranges from", iv$lower, "to", iv$upper),
                " (90% of ", iv$n, " bootstrap resamples)",
                if (p$sets < 10) paste0(": with ", p$sets, " sets the ",
                                        "variation between sets is ",

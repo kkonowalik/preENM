@@ -49,6 +49,7 @@ dat <- do.call(BIOMOD_FormatingData, b2$formating)
 mod <- do.call(BIOMOD_Modeling,
                c(list(bm.format = dat, modeling.id = "preENM",
                       models = c("GLM", "GAM", "RF", "MAXNET"),
+                      metric.eval = c("TSS", "AUCroc"),
                       var.import = 3, CV.do.full.models = FALSE),
                  b2$modeling))
 ```
@@ -66,6 +67,8 @@ left out, as biomod2 would.
   if the table has a column for them; without one it ignores
   `CV.do.full.models = TRUE` and says so. `to_biomod2(full_models = TRUE)` adds
   the columns.
+- **Scores.** biomod2 evaluates its models only when `metric.eval` is given;
+  without it `get_evaluations()` returns `NULL`.
 - **`thresholds()`.** `library(biomod2)` also attaches maxnet, whose function
   of the same name then hides that of preENM. Write `preENM::thresholds()`, as
   below.
@@ -164,6 +167,7 @@ dat <- do.call(BIOMOD_FormatingData, b2$formating)
 mod <- do.call(BIOMOD_Modeling,
                c(list(bm.format = dat, modeling.id = "pilot",
                       models = c("GLM", "GAM", "RF", "MAXNET"),
+                      metric.eval = c("TSS", "AUCroc"),
                       var.import = 3, CV.do.full.models = TRUE),
                  b2$modeling))
 

@@ -227,7 +227,7 @@ would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
 background: it samples its own within the area.
 
-\code{to_maxent()} and \code{\link[=read_maxent]{read_maxent()}} were run with Maxent 3.4.3, and
+\code{to_maxent()} and \code{\link[=read_maxent]{read_maxent()}} were run with Maxent 3.4.4, and
 \code{to_biomod2()} with biomod2 4.3. By default Maxent adds the training
 presences to the background, so it reports more background points than the
 file holds and slightly lower AUCs than \code{\link[=evaluate_cv]{evaluate_cv()}} gives for the same

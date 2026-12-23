@@ -23,7 +23,8 @@
 #'   every pseudo-absence set.
 #'
 #' preENM fits nothing: the result is a list of arguments, passed to
-#' biomod2 with `do.call()` (see Examples). The predictions of biomod2
+#' biomod2 with `do.call()` (see Examples; `BIOMOD_Modeling()` needs biomod2
+#' attached with `library(biomod2)`). The predictions of biomod2
 #' (`biomod2::get_predictions()`, on a 0-1000 scale) go back into
 #' [evaluate_models()], [ensemble_models()], [thresholds()] and
 #' [range_metrics()], which rescale them.
@@ -85,9 +86,11 @@
 #'     requireNamespace("R.utils", quietly = TRUE)) {
 #'   b2$formating$dir.name <- tempdir()
 #'   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
-#'   # mod <- do.call(biomod2::BIOMOD_Modeling,
+#'   # library(biomod2)
+#'   # mod <- do.call(BIOMOD_Modeling,
 #'   #                c(list(bm.format = dat, modeling.id = "preENM",
-#'   #                       models = c("GLM", "RF")), b2$modeling))
+#'   #                       models = c("GLM", "RF"),
+#'   #                       metric.eval = c("TSS", "AUCroc")), b2$modeling))
 #' }
 #' }
 #' @export
@@ -178,8 +181,9 @@ print.biomod2_input <- function(x, ...) {
                "were dropped."))
   }
   cat("\nUse:\n",
-      "  dat <- do.call(biomod2::BIOMOD_FormatingData, x$formating)\n",
-      "  mod <- do.call(biomod2::BIOMOD_Modeling, c(list(bm.format = dat,\n",
+      "  library(biomod2)\n",
+      "  dat <- do.call(BIOMOD_FormatingData, x$formating)\n",
+      "  mod <- do.call(BIOMOD_Modeling, c(list(bm.format = dat,\n",
       "                 modeling.id = \"preENM\", models = c(\"GLM\", \"RF\")),",
       " x$modeling))\n", sep = "")
   invisible(x)

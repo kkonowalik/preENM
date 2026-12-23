@@ -157,11 +157,12 @@ both offer simpler methods such as `envelope()` (predicts) or `bioclim()`
 
 ```r
 pd <- to_predicts(pres, env, background = bg, folds = blocks)
-m  <- predicts::MaxEnt(pd$x, pd$p, pd$a)          # or dismo::maxent()
+mp <- predicts::MaxEnt(pd$x, pd$p, pd$a)          # or dismo::maxent()
 # per fold: train on the other folds, predict, and test in preENM
 k  <- 1
 mk <- predicts::MaxEnt(pd$x, pd$p[pd$p_fold != k, ], pd$a[pd$a_fold != k, ])
 pk <- predict(pd$x, mk)
+names(pk) <- "predicts_fold1"             # its layer has no name of its own
 ```
 
 `pd$p` and `pd$a` are the coordinates of the presences and background,
@@ -179,13 +180,13 @@ with their predictor values, and an independent test set:
 library(sdm)                          # sdmData() needs sdm attached
 sd <- to_sdm(pres, env, background = bg, folds = blocks)
 d  <- do.call(sdmData, sd$sdmdata)
-m  <- sdm(species ~ ., data = d, methods = c("glm", "brt", "rf"))
+ms <- sdm(species ~ ., data = d, methods = c("glm", "brt", "rf"))
 # preENM's folds: one model per fold, tested on the held-out fold
 mf <- lapply(sd$folds, function(a) {
   sdm(species ~ ., data = do.call(sdmData, a), methods = c("glm", "rf"))
 })
 getEvaluation(mf[[1]], wtest = "test.indep", stat = c("AUC", "TSS"))
-p  <- predict(m, env)                 # one layer per model
+p_sdm <- predict(ms, env)             # one layer per model
 ```
 
 sdm's own `replication = "cv"` makes random folds. `sd$folds` gives one
@@ -237,8 +238,8 @@ ws  <- workflow_set(preproc = list(default = rec),
                     cross = TRUE) |>
   workflow_map("tune_grid", resamples = td$folds, grid = 5,
                metrics = sdm_metric_set())
-ens <- simple_ensemble() |> add_member(ws, metric = "boyce_cont")
-pr  <- predict_raster(ens, env)
+ens_tidy <- simple_ensemble() |> add_member(ws, metric = "boyce_cont")
+p_tidy <- predict_raster(ens_tidy, env)
 ```
 
 `td$folds` is an `rset` of rsample, one split per preENM fold, so it
@@ -298,13 +299,13 @@ dimensions, so the hand-over is narrower than for the other programs:
 
 ```r
 library(voluModel)
-# env: a named list, one SpatRaster per variable, layers = depth slices
+# env3d: a named list, one SpatRaster per variable, layers = depth slices
 # occs: longitude, latitude and depth of the records, thinned per slice
-bg <- mSampling3D(occs, env[[1]], mShp = terra::vect(sf::st_sfc(m$m)))
-vm <- to_volumodel(occs, env, background = bg,
+bg3d <- mSampling3D(occs, env3d[[1]], mShp = terra::vect(sf::st_sfc(m$m)))
+vm <- to_volumodel(occs, env3d, background = bg3d,
                    folds = function(p) spatial_folds(p, k = 4,
                      block_size = 200, coords = c("x", "y"), seed = 1))
-layers <- env_stack_transform(env, names(env))
+layers <- env_stack_transform(env3d, names(env3d))
 fit <- do.call(maxent_3D, c(vm$args, list(
   wanted_fc = c("L", "LQ"), wanted_rm = 1:3,
   projection_layers = layers, depth_list = vm$depth_list)))
@@ -318,11 +319,11 @@ predictions in preENM, sample each prediction stack (one layer per depth
 slice) at held-out points with `xyzSample()` and pass the values:
 
 ```r
-pred <- terra::rast(fit$predictions[[1]])  # first model, one layer per slice
-names(pred) <- vm$depth_list
+pred3d <- terra::rast(fit$predictions[[1]])  # first model, a layer per slice
+names(pred3d) <- vm$depth_list
 tab <- data.frame(obs = c(rep(1, nrow(test_occs)), rep(0, nrow(test_bg))),
-                  maxent = c(xyzSample(test_occs, pred),
-                             xyzSample(test_bg, pred)))
+                  maxent = c(xyzSample(test_occs, pred3d),
+                             xyzSample(test_bg, pred3d)))
 evaluate_models(data = tab)
 ```
 
@@ -435,7 +436,8 @@ Whatever the program, its predictions are rasters (or values at points),
 and the rest of the manual applies to them:
 
 ```r
-pred <- c(e@predictions, p, pr$glm, mr$predictions)   # any mix of programs
+# any mix of the programs above
+pred <- c(e@predictions, pk, p_sdm, pr$glm, mr$predictions)
 ev   <- evaluate_models(pred, survey_presences, survey_absences)
 sel  <- select_models(ev, rule = "both")
 plot_pareto(ev)
@@ -457,8 +459,8 @@ goes to `importance_stability()` as a long table.
   Wallace 2.2; proniche as described by Barbosa & Tarroso (2026), not run
   in preENM's tests (it is not on CRAN). The converters for ENMeval, flexsdm, sdm, tidysdm, ENMTools
   and voluModel were run with those programs in preENM's tests (for
-  voluModel up to the model, which needs Java). The Maxent files follow the program's documented formats
-  but were not run with the program itself.
+  voluModel up to the model, which needs Java). The Maxent files were run with
+  Maxent 3.4.4 on Windows, from `to_maxent()` to `read_maxent()`.
 - Each program has its own way of making folds and background. With
   preENM's, they can be audited before modelling (`fold_report()`,
   `plot_folds()`, [section 19.1](validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias))

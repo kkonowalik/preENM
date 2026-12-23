@@ -39,7 +39,7 @@ prediction grids it wrote, ready for \code{\link[=evaluate_models]{evaluate_mode
 \details{
 \strong{Status and limits.} A utility for Maxent 3.4 output
 (\code{maxentResults.csv}, one row per run; with replicates, also one
-\code{(average)} row, which is left out of the importance table). Maxent's
+\code{(average)} row, which only \code{results} keeps). Maxent's
 own AUCs use its background, not independent absences; evaluate the
 predictions with \code{\link[=evaluate_models]{evaluate_models()}} on independent points where you
 have them.

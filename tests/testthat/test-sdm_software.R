@@ -196,7 +196,9 @@ test_that("read_maxent reads results, importance and grids", {
                                             mr$importance$variable == "bio1"],
                60)
   expect_equal(mr$importance$permutation_importance[1], 65.2)
-  expect_equal(mr$evaluation$test_auc, c(0.81, 0.79, 0.80))
+  # the row "(average)" is no run
+  expect_equal(mr$evaluation$test_auc, c(0.81, 0.79))
+  expect_equal(nrow(mr$results), 3)
   expect_equal(terra::values(mr$predictions)[, 1], 1:50)
   expect_output(print(mr), "IN SHORT")
   st <- importance_stability(mr$importance, value = "contribution",
@@ -289,6 +291,20 @@ test_that("to_maxent makes the output folders, which Maxent does not", {
   o <- sub(".*outputdirectory=(\\S+).*", "\\1", mx$commands)
   expect_length(o, 3)
   expect_true(all(dir.exists(file.path(d, o))))
+})
+
+test_that("to_wallace writes a new shapefile without a GDAL message", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 10)
+  m <- sf::st_buffer(sf::st_sfc(sf::st_point(c(0, 45)), crs = 4326), 1e5)
+  d <- new_dir()
+  expect_no_warning(to_wallace(sim$presence, d, "Genus species", m = m))
+  # and replaces it on request
+  to_wallace(sim$presence, d, "Genus species", m = sf::st_buffer(m, 1e5),
+             overwrite = TRUE)
+  a <- as.numeric(sf::st_area(sf::st_read(file.path(d, "m.shp"),
+                                          quiet = TRUE)))
+  expect_equal(a, as.numeric(sf::st_area(sf::st_buffer(m, 1e5))),
+               tolerance = 0.01)
 })
 
 test_that("to_wallace writes the files Wallace reads", {

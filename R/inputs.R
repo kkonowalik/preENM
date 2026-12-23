@@ -283,7 +283,10 @@ is_map_list <- function(x) is.list(x) && !is.object(x)
 # Raster files, with the folders among them replaced by the rasters they hold;
 # names are kept for files (internal)
 raster_files <- function(x, pattern, recursive) {
-  missing <- x[!file.exists(x)]
+  # GDAL also reads names that are no files, e.g. /vsizip/a.zip/b.tif or
+  # NETCDF:a.nc:var
+  special <- grepl("^/vsi|^[A-Za-z0-9_]{2,}:", x)
+  missing <- x[!file.exists(x) & !special]
   if (length(missing)) {
     stop("Not found: ", paste(missing, collapse = ", "), call. = FALSE)
   }
@@ -299,7 +302,8 @@ raster_files <- function(x, pattern, recursive) {
   })
   out <- unlist(out)
   if (!length(out)) stop("No raster files found.", call. = FALSE)
-  out[!duplicated(out)]
+  # (a file given beside its folder counts once)
+  out[!duplicated(paste(names(out), out))]
 }
 
 # Any maps as a named list of single layers (internal). One layer is named by

@@ -115,3 +115,20 @@ test_that("a list of ensembles is a set of projections", {
                range_metrics(later, thresholds = 0.5)$metrics$area_km2)
   expect_error(replicate_sufficiency(w$ens), "already averaged")
 })
+
+test_that("a raster inside a zip file, or one file under two names, is read", {
+  w <- mr()
+  d <- new_dir()
+  terra::writeRaster(w$m[["GLM"]], file.path(d, "glm.tif"))
+  old <- setwd(d)
+  on.exit(setwd(old))
+  skip_if(utils::zip("a.zip", "glm.tif", flags = "-q") != 0, "no zip program")
+  f <- paste0("/vsizip/", file.path(d, "a.zip"), "/glm.tif")
+  tab <- extract_predictions(c(GLM = f), w$sim$presence, w$sim$absence)
+  expect_equal(tab$GLM, w$tab$GLM, tolerance = 1e-5)
+  two <- extract_predictions(c(a = "glm.tif", b = "glm.tif"),
+                             w$sim$presence, w$sim$absence)
+  expect_named(two, c("obs", "a", "b"))
+  expect_error(extract_predictions("none.tif", w$sim$presence, w$sim$absence),
+               "Not found: none.tif")
+})

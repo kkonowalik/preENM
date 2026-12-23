@@ -10,7 +10,8 @@ download_gbif_effort(sql, path, wait = TRUE)
 \item{sql}{Query from \code{\link[=gbif_effort_sql]{gbif_effort_sql()}} or \code{\link[=gbif_target_group_sql]{gbif_target_group_sql()}}.}
 
 \item{path}{Folder for the download and the table (re-used: an existing
-\code{effort_table.csv} is returned without downloading again).}
+\code{effort_table.csv} is returned without downloading again, unless the
+\code{effort_query.sql} saved beside it is another query, which stops).}
 
 \item{wait}{Wait for GBIF to finish (status checked every minute).}
 }

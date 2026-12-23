@@ -193,7 +193,8 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 #'
 #' @param sql Query from [gbif_effort_sql()] or [gbif_target_group_sql()].
 #' @param path Folder for the download and the table (re-used: an existing
-#'   `effort_table.csv` is returned without downloading again).
+#'   `effort_table.csv` is returned without downloading again, unless the
+#'   `effort_query.sql` saved beside it is another query, which stops).
 #' @param wait Wait for GBIF to finish (status checked every minute).
 #' @return The path of `effort_table.csv` (or, with `wait = FALSE`, the
 #'   download key).
@@ -206,7 +207,17 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 #' }
 download_gbif_effort <- function(sql, path, wait = TRUE) {
   f_tab <- file.path(path, "effort_table.csv")
-  if (file.exists(f_tab)) return(f_tab)
+  f_sql <- file.path(path, "effort_query.sql")
+  if (file.exists(f_tab)) {
+    if (file.exists(f_sql) &&
+        !identical(paste(readLines(f_sql, warn = FALSE), collapse = "\n"),
+                   paste(sql, collapse = "\n"))) {
+      stop(f_tab, " is the result of another query (", basename(f_sql),
+           " beside it). Give another `path`, or delete the table to ",
+           "download again.", call. = FALSE)
+    }
+    return(f_tab)
+  }
   if (!requireNamespace("rgbif", quietly = TRUE) ||
       utils::packageVersion("rgbif") < "3.8") {
     stop("Install rgbif >= 3.8: install.packages(\"rgbif\")", call. = FALSE)
@@ -233,6 +244,7 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
   tab <- as.data.frame(rgbif::occ_download_import(z))
   names(tab) <- tolower(names(tab))
   utils::write.csv(tab, f_tab, row.names = FALSE)
+  writeLines(sql, f_sql)
   doi <- tryCatch(rgbif::occ_download_meta(dl)$doi, error = function(e) NA)
   writeLines(paste0("https://doi.org/", doi),
              file.path(path, "effort_download_DOI.txt"))

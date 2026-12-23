@@ -51,3 +51,19 @@ test_that("download_chelsa_trace21k keeps existing files", {
   out <- download_chelsa_trace21k(d, "bio01", kyr_bp = 21)
   expect_equal(basename(out), u$file)
 })
+
+test_that("regional downloads are not mistaken for those of another region", {
+  d <- new_dir()
+  f <- file.path(d, trace21k_urls("bio01", kyr_bp = c(0, 21))$file)
+  file.create(f)
+  get <- function(...) download_chelsa_trace21k(d, "bio01", kyr_bp = c(0, 21),
+                                                ...)
+  for (k in f) log_source(k, "CHELSA", note = "extent 5, 17, 43, 49")
+  expect_no_message(out <- get(extent = c(5, 17, 43, 49)))
+  expect_length(out, 2)
+  expect_error(get(extent = c(19, 20, 49, 50)), "another region.*overwrite")
+  expect_error(get(), "another region")
+  # files of the whole globe serve any region
+  for (k in f) log_source(k, "CHELSA", note = "whole file")
+  expect_length(get(extent = c(19, 20, 49, 50)), 2)
+})

@@ -83,7 +83,8 @@ chelsa_list <- function(prefix) {
 #' GDAL reads the needed part of each global file over the internet and
 #' writes it locally, keeping the stored values, scale and offset exactly
 #' (no global 100+ MB files on disk). Files already present are skipped, so
-#' an interrupted download can simply be run again.
+#' an interrupted download can simply be run again; if they hold another region,
+#' the function stops (the log `preENM_sources.csv` in the folder records it).
 #'
 #' The global files are large (about 110 MB each, 48 files per period and
 #' scenario for four variables); a region needs only its share, but at
@@ -129,6 +130,14 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
                              source = NA_character_,
                              version = NA_character_) {
   win <- if (is.null(extent)) NULL else lonlat_window(extent)
+  note <- if (is.null(win)) "whole file" else
+    paste0("extent ", paste(signif(win, 6), collapse = ", "))
+  if (!overwrite) {
+    # a file kept from an earlier download must hold the region asked for
+    had <- vapply(out[file.exists(out)], source_note, "")
+    bad <- which(!is.na(had) & grepl("^extent ", had) & had != note)
+    if (length(bad)) other_region(names(had)[bad], had[bad])
+  }
   for (i in seq_along(url)) {
     if (file.exists(out[i]) && !overwrite) next
     message("Downloading ", basename(out[i]), " (", i, "/", length(url), ")")
@@ -154,9 +163,7 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
     })
     if (ok) {
       file.rename(tmp, out[i])
-      log_source(out[i], source, version, url[i],
-                 if (is.null(win)) "whole file" else
-                   paste0("extent ", paste(signif(win, 6), collapse = ", ")))
+      log_source(out[i], source, version, url[i], note)
     } else {
       unlink(tmp)
     }

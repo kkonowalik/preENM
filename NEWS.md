@@ -65,6 +65,16 @@ first.
   maxnet, loaded with biomod2, hides `thresholds()`: write
   `preENM::thresholds()`; and that biomod2 4.3-4-8 can project only when it
   writes to the working directory.
+* **`aggregate_ghs()`** returned the layers already in the folder even when
+  another region was asked for, and averaged any GHS file, also the class codes
+  of GHS-SMOD. It now stops in both cases, warns when the cells are not 100 m,
+  shows the region it uses, and takes a raster, an `sf` object or named numbers
+  as `extent`, so that their order no longer matters.
+* **Downloads of another region.** `download_chelsa_monthly()`,
+  `download_chelsa_trace21k()` and `download_soilgrids()` keep files already in
+  the folder, and did so also when these held another region than the one now
+  asked for. They now stop and say so, as does `download_gbif_effort()` when the
+  table in the folder came from another query.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
   `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,

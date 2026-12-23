@@ -233,7 +233,15 @@ soilgrids_reachable <- function(base_url) {
 # Warp one layer onto the target grid, convert units, save (internal)
 soilgrids_get <- function(src, out, win, template, resolution, remote,
                           factor, name, overwrite) {
-  if (file.exists(out) && !overwrite) return(out)
+  if (file.exists(out) && !overwrite) {
+    r <- terra::rast(out)
+    same <- if (is.null(template)) {
+      all(abs(as.vector(terra::ext(r)) - win) <= resolution) &&
+        abs(terra::res(r)[1] - resolution) <= resolution / 100
+    } else isTRUE(terra::compareGeom(r, template, stopOnError = FALSE))
+    if (!same) other_region(out)
+    return(out)
+  }
   message("Downloading ", basename(out))
   tmp <- paste0(out, ".part.tif")
   on.exit(unlink(tmp), add = TRUE)

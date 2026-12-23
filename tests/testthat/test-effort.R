@@ -35,6 +35,11 @@ test_that("download_gbif_effort asks for credentials and re-uses tables", {
                    "effort_table.csv"), row.names = FALSE)
   expect_equal(download_gbif_effort("SELECT", d),
                file.path(d, "effort_table.csv"))
+  # a table of another query is not returned for this one
+  writeLines("SELECT 1", file.path(d, "effort_query.sql"))
+  expect_equal(download_gbif_effort("SELECT 1", d),
+               file.path(d, "effort_table.csv"))
+  expect_error(download_gbif_effort("SELECT 2", d), "another query")
   skip_if_not_installed("rgbif", "3.8")
   withr_env <- Sys.getenv(c("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL"),
                           unset = NA)

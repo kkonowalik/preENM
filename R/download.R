@@ -104,10 +104,21 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' i.e. a building nearby). Use them as `ghs_mean` and `ghs_max` in
 #' [filter_layers()]. Needs the `sf` package (GDAL); takes several minutes.
 #'
+#' **Limits.** Only the built-up surface makes sense here: other products of the
+#' Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
+#' (GHS-SMOD), whose mean is not a density of buildings, and are refused. The
+#' values are per cell of the file, so take the file of 100 m cells: with
+#' another cell size the limits of [filter_settings()] do not apply, and a
+#' warning says so.
+#'
 #' @param ghs_file Path to the GHS-BUILT-S GeoTIFF.
-#' @param path Output folder.
-#' @param extent Output extent `c(xmin, ymin, xmax, ymax)` in degrees;
-#'   restrict it to your region to save time and space.
+#' @param path Output folder. Layers of the same region already there are used
+#'   again; layers of another region stop the function.
+#' @param extent Region to cover; restrict it to yours to save time and space.
+#'   A raster, `sf` object or [terra::ext()] in degrees, or four numbers in
+#'   degrees: by name (`xmin`, `xmax`, `ymin`, `ymax`) or, without names, in the
+#'   order `c(xmin, ymin, xmax, ymax)`, which differs from the other functions
+#'   of preENM. The region used is shown.
 #' @param res Output resolution in degrees (default 30 arc-seconds).
 #' @return A named character vector with the paths of the `mean` and `max`
 #'   layers.
@@ -115,7 +126,8 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' @examples
 #' \dontrun{
 #' ghs <- aggregate_ghs("GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif",
-#'                      "data", extent = c(-25, 35, 45, 72))
+#'                      "data", extent = c(xmin = -25, xmax = 45,
+#'                                         ymin = 35, ymax = 72))
 #' lay <- filter_layers(ghs_mean = ghs[["mean"]], ghs_max = ghs[["max"]])
 #' }
 aggregate_ghs <- function(ghs_file, path, extent = c(-180, -60, 180, 85),
@@ -124,12 +136,25 @@ aggregate_ghs <- function(ghs_file, path, extent = c(-180, -60, 180, 85),
     stop("Install the sf package: install.packages(\"sf\")", call. = FALSE)
   }
   if (!file.exists(ghs_file)) stop("File not found: ", ghs_file, call. = FALSE)
+  extent <- ghs_extent(extent)
+  check_ghs(ghs_file)
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   out <- c(mean = file.path(path, "ghs_built_mean_30as.tif"),
            max = file.path(path, "ghs_built_max_30as.tif"))
   for (k in names(out)) {
-    if (file.exists(out[[k]])) next
-    message("Building ", basename(out[[k]]), " (once; may take minutes) ...")
+    if (file.exists(out[[k]])) {
+      r <- terra::rast(out[[k]])
+      if (any(abs(as.vector(terra::ext(r))[c(1, 3, 2, 4)] - extent) > res) ||
+          abs(terra::res(r)[1] - res) > res / 100) {
+        stop(out[[k]], " covers another region or has other cells. Give ",
+             "another `path`, or delete the file to build it again.",
+             call. = FALSE)
+      }
+      next
+    }
+    message("Building ", basename(out[[k]]), " for longitude ", extent[1],
+            " to ", extent[3], ", latitude ", extent[2], " to ", extent[4],
+            " (once; may take minutes) ...")
     tryCatch(
       sf::gdal_utils("warp", source = ghs_file, destination = out[[k]],
         options = c("-overwrite", "-t_srs", "EPSG:4326",
@@ -145,6 +170,63 @@ aggregate_ghs <- function(ghs_file, path, extent = c(-180, -60, 180, 85),
       })
   }
   out
+}
+
+# The last note log_source() wrote for a file, NA without one (internal)
+source_note <- function(file) {
+  log <- file.path(dirname(file), "preENM_sources.csv")
+  if (!file.exists(log)) return(NA_character_)
+  d <- tryCatch(utils::read.csv(log, colClasses = "character"),
+                error = function(e) NULL)
+  d <- d$note[d$file %in% basename(file)]
+  if (length(d)) d[length(d)] else NA_character_
+}
+
+# Stop because kept files hold another region (internal)
+other_region <- function(files, note = NULL) {
+  stop(basename(files[1]), if (length(files) > 1) paste0(
+    " and ", length(files) - 1, " more"), " in ", dirname(files[1]),
+    " hold another region", if (length(note)) paste0(" (", note[1], ")"),
+    ". Give another `path`, or `overwrite = TRUE` to download them again.",
+    call. = FALSE)
+}
+
+# Region of aggregate_ghs() as c(xmin, ymin, xmax, ymax) (internal)
+ghs_extent <- function(extent) {
+  sides <- c("xmin", "ymin", "xmax", "ymax")
+  if (is.numeric(extent) && !inherits(extent, "SpatExtent")) {
+    e <- if (all(sides %in% names(extent))) extent[sides] else extent
+    if (length(e) != 4 || anyNA(e) || e[1] >= e[3] || e[2] >= e[4]) {
+      stop("`extent` must be c(xmin, ymin, xmax, ymax), in degrees.",
+           call. = FALSE)
+    }
+    return(unname(e))
+  }
+  unname(lonlat_window(extent))[c(1, 3, 2, 4)]
+}
+
+# Is the file the built-up surface, in cells of 100 m? (internal) The JRC
+# files carry the product in their name; a renamed file is not judged by it.
+check_ghs <- function(f) {
+  n <- basename(f)
+  what <- if (grepl("GHS_SMOD", n, ignore.case = TRUE)) {
+    "settlement classes (codes, which have no mean)"
+  } else if (grepl("GHS_POP", n, ignore.case = TRUE)) {
+    "people per cell"
+  }
+  if (!is.null(what)) {
+    stop(n, " holds ", what, ", not the built-up surface. Download ",
+         "GHS-BUILT-S (GHS_BUILT_S_..., 100 m) from ",
+         "https://ghsl.jrc.ec.europa.eu.", call. = FALSE)
+  }
+  r <- terra::rast(f)
+  m <- terra::res(r)[1] * if (isTRUE(terra::is.lonlat(r))) 111320 else 1
+  if (m < 50 || m > 150) {
+    warning("The cells of ", n, " are ", signif(m, 3), " m wide, not 100 m. ",
+            "The values are m2 per cell of the file, so the limits of ",
+            "filter_settings() for `ghs_mean` and `ghs_max` do not apply.",
+            call. = FALSE)
+  }
 }
 
 # Provenance of downloaded data (internal): one row per file in

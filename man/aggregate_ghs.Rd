@@ -9,10 +9,14 @@ aggregate_ghs(ghs_file, path, extent = c(-180, -60, 180, 85), res = 1/120)
 \arguments{
 \item{ghs_file}{Path to the GHS-BUILT-S GeoTIFF.}
 
-\item{path}{Output folder.}
+\item{path}{Output folder. Layers of the same region already there are used
+again; layers of another region stop the function.}
 
-\item{extent}{Output extent \code{c(xmin, ymin, xmax, ymax)} in degrees;
-restrict it to your region to save time and space.}
+\item{extent}{Region to cover; restrict it to yours to save time and space.
+A raster, \code{sf} object or \code{\link[terra:ext]{terra::ext()}} in degrees, or four numbers in
+degrees: by name (\code{xmin}, \code{xmax}, \code{ymin}, \code{ymax}) or, without names, in the
+order \code{c(xmin, ymin, xmax, ymax)}, which differs from the other functions
+of preENM. The region used is shown.}
 
 \item{res}{Output resolution in degrees (default 30 arc-seconds).}
 }
@@ -31,10 +35,19 @@ the \strong{mean} built-up m2 per 100 m cell (settlement density; divided by
 i.e. a building nearby). Use them as \code{ghs_mean} and \code{ghs_max} in
 \code{\link[=filter_layers]{filter_layers()}}. Needs the \code{sf} package (GDAL); takes several minutes.
 }
+\details{
+\strong{Limits.} Only the built-up surface makes sense here: other products of the
+Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
+(GHS-SMOD), whose mean is not a density of buildings, and are refused. The
+values are per cell of the file, so take the file of 100 m cells: with
+another cell size the limits of \code{\link[=filter_settings]{filter_settings()}} do not apply, and a
+warning says so.
+}
 \examples{
 \dontrun{
 ghs <- aggregate_ghs("GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif",
-                     "data", extent = c(-25, 35, 45, 72))
+                     "data", extent = c(xmin = -25, xmax = 45,
+                                        ymin = 35, ymax = 72))
 lay <- filter_layers(ghs_mean = ghs[["mean"]], ghs_max = ghs[["max"]])
 }
 }

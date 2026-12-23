@@ -52,6 +52,14 @@ test_that("layers are converted to conventional units and C:N is added", {
                                    vars = c("phh2o", "soc", "nitrogen"),
                                    resolution = 0.05, base_url = fk$root,
                                    bedrock_url = fk$bedrock))
+  # but not for another region or another grid
+  expect_error(download_soilgrids(d, extent = c(10.1, 10.4, 50.2, 50.8),
+                                  vars = "phh2o", resolution = 0.05,
+                                  base_url = fk$root), "another region")
+  tpl <- terra::rast(nrows = 4, ncols = 5, xmin = 10.25, xmax = 10.75,
+                     ymin = 50.2, ymax = 50.6, crs = "EPSG:4326")
+  expect_error(download_soilgrids(d, template = tpl, vars = "phh2o",
+                                  base_url = fk$root), "another region")
 })
 
 test_that("a template puts the layers on the climate grid by averaging", {

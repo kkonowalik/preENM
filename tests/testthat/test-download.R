@@ -45,6 +45,51 @@ test_that("aggregate_ghs gives the mean and the maximum of the fine cells", {
   expect_error(aggregate_ghs("nofile.tif", d), "File not found")
 })
 
+# a small raster as the GHS files are: Mollweide, 100 m cells
+fake_ghs <- function(d, name, res = 100) {
+  f <- file.path(d, name)
+  terra::writeRaster(terra::rast(xmin = 1e6, xmax = 1.02e6, ymin = 5e6,
+                                 ymax = 5.02e6, resolution = res,
+                                 crs = "ESRI:54009", vals = 50), f)
+  f
+}
+
+test_that("aggregate_ghs takes only the built-up surface", {
+  d <- new_dir()
+  smod <- fake_ghs(d, "GHS_SMOD_E2030_GLOBE_R2023A_54009_1000_V2_0.tif", 1000)
+  pop <- fake_ghs(d, "GHS_POP_E2030_GLOBE_R2023A_54009_100_V1_0.tif")
+  e <- c(12, 41, 12.1, 41.1)
+  expect_error(aggregate_ghs(smod, d, extent = e), "settlement classes")
+  expect_error(aggregate_ghs(pop, d, extent = e), "people per cell")
+  km <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_1000_V1_0.tif", 1000)
+  expect_warning(suppressMessages(aggregate_ghs(km, d, extent = e)),
+                 "1000 m")
+})
+
+test_that("aggregate_ghs does not return layers of another region", {
+  d <- new_dir()
+  f <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif")
+  e <- c(12, 41, 12.1, 41.1)
+  a <- suppressMessages(aggregate_ghs(f, d, extent = e))
+  expect_equal(aggregate_ghs(f, d, extent = e), a)          # used again
+  expect_error(aggregate_ghs(f, d, extent = c(5, 45, 5.1, 45.1)),
+               "another region")
+  # an extent object or a raster needs no order of the numbers
+  b <- suppressMessages(aggregate_ghs(f, new_dir(),
+                                      extent = terra::ext(12, 12.1, 41, 41.1)))
+  expect_equal(as.vector(terra::ext(terra::rast(b[["mean"]]))),
+               as.vector(terra::ext(terra::rast(a[["mean"]]))))
+  expect_message(aggregate_ghs(f, new_dir(), extent = e),
+                 "longitude 12 to 12.1, latitude 41 to 41.1")
+  # nor do named numbers
+  n <- suppressMessages(aggregate_ghs(f, new_dir(), extent = c(
+    xmin = 12, xmax = 12.1, ymin = 41, ymax = 41.1)))
+  expect_equal(terra::values(terra::rast(n[["mean"]])),
+               terra::values(terra::rast(a[["mean"]])))
+  expect_error(aggregate_ghs(f, new_dir(), extent = c(12, 41, 5, 45)),
+               "xmin, ymin, xmax, ymax")
+})
+
 test_that("download_shoreline reuses its file and explains a failure", {
   d <- tempfile("coast")
   shp <- file.path(d, "GSHHS_shp", "l", "GSHHS_l_L1.shp")

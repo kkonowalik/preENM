@@ -53,7 +53,10 @@
 #'   `function(p) spatial_folds(p, k = 4, block_size = 100,
 #'   coords = c("x", "y"), points_crs = terra::crs(env))`.
 #' @param resp_name Name of the species for biomod2.
-#' @param dir_name Folder where biomod2 writes its files.
+#' @param dir_name Folder where biomod2 writes its files. To project the models
+#'   with biomod2 4.3-4-8, keep `"."` and set the working directory instead:
+#'   that version makes the folder of a projection in the working directory, so
+#'   `BIOMOD_Projection()` stops with "path does not exist" elsewhere.
 #' @param coords,points_crs Coordinate columns and their CRS when the
 #'   points are tables.
 #' @param full_models Also fit one model per pseudo-absence set on all its

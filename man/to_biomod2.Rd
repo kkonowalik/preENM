@@ -41,7 +41,10 @@ absences, background), or a function that takes that table (columns
 
 \item{resp_name}{Name of the species for biomod2.}
 
-\item{dir_name}{Folder where biomod2 writes its files.}
+\item{dir_name}{Folder where biomod2 writes its files. To project the models
+with biomod2 4.3-4-8, keep \code{"."} and set the working directory instead:
+that version makes the folder of a projection in the working directory, so
+\code{BIOMOD_Projection()} stops with "path does not exist" elsewhere.}
 
 \item{coords, points_crs}{Coordinate columns and their CRS when the
 points are tables.}

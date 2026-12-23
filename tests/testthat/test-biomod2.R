@@ -156,11 +156,15 @@ test_that("models of biomod2 come back with the right points and scores", {
   bg <- suppressMessages(sample_background(sim$env, n = 300, n_sets = 2,
                                            seed = 1))
   f3 <- function(p) rep(1:3, length.out = nrow(p))
+  # biomod2 4.3-4-8 makes the folder of a projection in the working directory,
+  # whatever its `dir.name`: run there
+  old <- setwd(new_dir())
+  on.exit(setwd(old))
   expect_biomod2_agrees(
     to_biomod2(sim$presence, sim$env, background = bg, folds = f3,
-               dir_name = tempdir(), full_models = TRUE), sim$env, 2)
+               full_models = TRUE), sim$env, 2)
   # true absences instead of a background: one set, "allData"
   expect_biomod2_agrees(
     to_biomod2(sim$presence, sim$env, absence = sim$absence, folds = f3,
-               dir_name = tempdir(), full_models = TRUE), sim$env, 1)
+               full_models = TRUE), sim$env, 1)
 })

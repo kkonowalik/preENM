@@ -63,7 +63,8 @@ first.
   and `background`, which biomod2 itself refuses, and `replicate_sufficiency()`
   says what to set when biomod2 returned no scores. The article says that
   maxnet, loaded with biomod2, hides `thresholds()`: write
-  `preENM::thresholds()`.
+  `preENM::thresholds()`; and that biomod2 4.3-4-8 can project only when it
+  writes to the working directory.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
   `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,

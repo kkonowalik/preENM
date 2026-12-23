@@ -69,6 +69,9 @@ left out, as biomod2 would.
   the columns.
 - **Scores.** biomod2 evaluates its models only when `metric.eval` is given;
   without it `get_evaluations()` returns `NULL`.
+- **Another folder.** biomod2 4.3-4-8 makes the folder of a projection in the
+  working directory, whatever `dir_name` says, and then stops with "path does
+  not exist". Use `setwd()` rather than `dir_name` to write elsewhere.
 - **`thresholds()`.** `library(biomod2)` also attaches maxnet, whose function
   of the same name then hides that of preENM. Write `preENM::thresholds()`, as
   below.

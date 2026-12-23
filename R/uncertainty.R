@@ -334,14 +334,15 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
     if (nd) {
       t <- table(d)
       say("Larger source of error: the coordinates in ",
-          share_label(t[["position"]] / nd), " of ", nd, " records, the ",
+          share_label(t[["position"]] / nd), " of ", nd,
+          " records examined, the ",
           "predictor in ", share_label(t[["predictor"]] / nd), ", similar in ",
           share_label(t[["similar"]] / nd), ". ",
           if (t[["predictor"]] > nd / 2) paste0(
-            "For most records stricter limits on the coordinates would cost ",
+            "For most of these stricter limits on the coordinates would cost ",
             "data and gain little; a more accurate predictor would help more.")
           else if (t[["position"]] > nd / 2) paste0(
-            "For most records the coordinates matter more than the accuracy ",
+            "For most of these the coordinates matter more than the accuracy ",
             "of the predictors: filter or propagate them.")
           else "Neither dominates in most records: both matter.")
     }

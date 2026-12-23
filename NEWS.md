@@ -50,7 +50,8 @@ first.
   first test with Maxent 3.4.3 the written script stopped with "Output
   directory does not exist", and reading the full model together with the folds,
   as the article does, stopped because Maxent reports test records only for the
-  folds. `to_maxent()` now makes the output folders and checks the shape of
+  folds. `to_maxent()` now makes the output folders (its
+  scripts make them again when they are missing) and checks the shape of
   the cells before it writes any file, and `read_maxent()` joins the tables.
 * **biomod2.** New `biomod2_cv()`: the predictions of the runs at their held-out
   points, with coordinates, for `evaluate_cv()`, `worst_fold()` and

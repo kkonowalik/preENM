@@ -278,7 +278,10 @@ NULL
 #'   of fold k) and `folds/background_<k>.csv` (the background outside fold
 #'   k). `run_maxent.sh` and `run_maxent.bat` run the full model and one
 #'   model per fold (`samplesfile`, `testsamplesfile`,
-#'   `environmentallayers`, `projectionlayers`, `outputdirectory`). The
+#'   `environmentallayers`, `projectionlayers`, `outputdirectory`). Maxent
+#'   does not make its output folders and stops with "Output directory does
+#'   not exist"; `to_maxent()` makes them (`output_full`, `output_fold<k>`),
+#'   and so do the scripts if they are missing. The
 #'   result holds the paths (`files`) and the command lines (`commands`).
 #' @export
 to_maxent <- function(presence, env, background = NULL, folds = NULL,
@@ -362,16 +365,19 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
                                           test = nm("test"))
     }
   }
-  # Maxent stops when the folder for its results does not exist
+  # Maxent stops when the folder for its results does not exist; the scripts
+  # make it too, as empty folders are lost when `dir` is zipped or synchronised
   out <- c("output_full", if (!is.null(f)) paste0(
     "output_fold", sort(unique(f[!is.na(f)]))))
   for (o in file.path(dir, out)) dir.create(o, showWarnings = FALSE)
   sh <- file.path(dir, "run_maxent.sh")
   writeLines(c("#!/bin/sh", "# Written by preENM::to_maxent(); run from this folder.",
-               "cd \"$(dirname \"$0\")\"", commands), sh)
+               "cd \"$(dirname \"$0\")\"", paste("mkdir -p", out),
+               commands), sh)
   bat <- file.path(dir, "run_maxent.bat")
   writeLines(c("REM Written by preENM::to_maxent(); run from this folder.",
-               "cd /d %~dp0", commands), bat)
+               "cd /d %~dp0", paste("if not exist", out, "mkdir", out),
+               commands), bat)
   files <- c(files, script_sh = sh, script_bat = bat)
   p$fold <- if (is.null(f)) NA_integer_ else f
   structure(list(tool = "maxent", files = files, commands = commands,

@@ -389,3 +389,26 @@ test_that("folds given per record stay with their record", {
   y <- to_enmeval(p[-3, ], sim$env, g, folds = f[-3])
   expect_equal(x$args, y$args)
 })
+
+test_that("the Maxent scripts make a missing output folder before the run", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  d <- new_dir()
+  to_maxent(sim$presence, sim$env, background = bg, dir = d,
+            folds = rep(1:2, length.out = 140), layers = FALSE)
+  # empty folders are lost when the folder is zipped or synchronised
+  out <- file.path(d, c("output_full", "output_fold1", "output_fold2"))
+  unlink(out, recursive = TRUE)
+  bat <- readLines(file.path(d, "run_maxent.bat"))
+  for (o in basename(out)) {
+    made <- which(bat == paste0("if not exist ", o, " mkdir ", o))
+    run <- grep(paste0("outputdirectory=", o, " "), bat)
+    expect_length(made, 1)
+    expect_lt(made, run)
+  }
+  skip_on_os("windows")
+  sh <- readLines(file.path(d, "run_maxent.sh"))
+  writeLines(sub("^java .*", "true", sh), file.path(d, "dry.sh"))
+  expect_equal(system2("sh", file.path(d, "dry.sh")), 0)
+  expect_true(all(dir.exists(out)))
+})

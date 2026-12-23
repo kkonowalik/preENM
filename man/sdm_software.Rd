@@ -241,7 +241,10 @@ format) and \code{background.csv} (the same for the background, species
 of fold k) and \verb{folds/background_<k>.csv} (the background outside fold
 k). \code{run_maxent.sh} and \code{run_maxent.bat} run the full model and one
 model per fold (\code{samplesfile}, \code{testsamplesfile},
-\code{environmentallayers}, \code{projectionlayers}, \code{outputdirectory}). The
+\code{environmentallayers}, \code{projectionlayers}, \code{outputdirectory}). Maxent
+does not make its output folders and stops with "Output directory does
+not exist"; \code{to_maxent()} makes them (\code{output_full}, \verb{output_fold<k>}),
+and so do the scripts if they are missing. The
 result holds the paths (\code{files}) and the command lines (\code{commands}).
 
 \code{to_enmeval()} returns \code{args}: \code{occs} and \code{bg} (the

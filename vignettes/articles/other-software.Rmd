@@ -93,7 +93,9 @@ java -mx2g -jar maxent.jar samplesfile=folds/train_1.csv
 ```
 
 - `output_full/` and `output_fold1/`, ...: empty folders for the results, which
-  Maxent does not make itself.
+  Maxent does not make itself (it stops with "Output directory does not
+  exist"). The scripts make them again when they are missing; if you start
+  Maxent by hand with another `outputdirectory`, make that folder first.
 
 Put `maxent.jar` in the folder (or give its path in `maxent_jar`) and run
 the script. Maxent's own `replicates` and `replicatetype` options make

@@ -477,3 +477,22 @@ test_that("predictions of another pair of groups are named", {
                                               predictions = m)),
                "layer.*a, b")
 })
+
+test_that("a GBIF download is read by its path, as .csv with tabs or .zip", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 20)
+  d <- data.frame(gbifID = 1:20, species = "Aus bus",
+                  decimalLongitude = sim$presence$lon,
+                  decimalLatitude = sim$presence$lat,
+                  locality = rep(c("a, b", "it's \"x\""), 10))
+  dir <- new_dir()
+  f <- file.path(dir, "gbif.csv")
+  write.table(d, f, sep = "\t", row.names = FALSE, quote = FALSE)
+  expect_equal(nrow(read_any_csv(f)), 20)
+  expect_equal(read_any_csv(f)$locality, d$locality)
+  ref <- thin_distance(d, dist_km = 5, seed = 1)$data$kept
+  expect_equal(thin_distance(f, dist_km = 5, seed = 1)$data$kept, ref)
+  old <- setwd(dir)
+  on.exit(setwd(old))
+  skip_if(utils::zip("gbif.zip", "gbif.csv", flags = "-q") != 0, "no zip")
+  expect_equal(thin_distance("gbif.zip", dist_km = 5, seed = 1)$data$kept, ref)
+})

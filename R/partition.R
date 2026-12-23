@@ -426,7 +426,7 @@ plot_partition <- function(x, type = c("both", "map", "bar"),
   d$source <- factor(as.character(d$source), src)
   p_map <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                            fill = .data$source)) +
-    ggplot2::geom_raster() +
+    geom_cells() +
     ggplot2::scale_fill_manual(values = pal, labels = lab, drop = FALSE,
                                name = "Dominant source") +
     (if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else

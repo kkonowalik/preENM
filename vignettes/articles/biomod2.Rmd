@@ -122,7 +122,7 @@ again and returns, for every run, the predictions at the points held out from
 it, with their coordinates:
 
 ```r
-cvd <- biomod2_cv(mod, b2)                       # model, set, fold, obs, pred, x, y
+cvd <- biomod2_cv(mod, b2)                       # model, set, fold, point, obs, pred, x, y
 cv  <- evaluate_cv(cvd, set = "set", rescale = 1000)
 cv                                               # do the folds tell the models apart?
 worst_fold(cvd[cvd$set == "PA1", ], which_model = "GLM", env = env,

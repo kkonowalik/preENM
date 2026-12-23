@@ -416,3 +416,8 @@ test_that("record_reliability approximates reliability and is reported", {
   expect_false(grepl("approximated", paste(capture.output(print(ig2)),
                                            collapse = " ")))
 })
+
+test_that("an effort table without counts is refused by name", {
+  expect_error(gbif_effort_rasters(data.frame(lat_bin = 500, lon_bin = 100),
+                                   c(9, 11, 49, 51)), "n_records")
+})

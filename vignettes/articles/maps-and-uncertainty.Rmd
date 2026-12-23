@@ -154,7 +154,7 @@ computes them from the binary maps under every threshold rule:
 
 ```r
 th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-rm <- range_metrics(c(present = ens_now, future = ens_2070), th,
+rm <- range_metrics(list(present = ens_now, future = ens_2070), th,
                     threat_km = 10, occurrences = records, occupied = TRUE)
 rm                                     # does the rule change the category?
 plot_range_metrics(rm, "AOO_km2", file = "aoo.pdf")
@@ -234,7 +234,7 @@ separately, and, with a digital elevation model, the velocity of the mean
 elevation and of the lower and upper elevational margins:
 
 ```r
-bv <- biotic_velocity(c(ens_1990, ens_2050, ens_2090),
+bv <- biotic_velocity(list(ens_1990, ens_2050, ens_2090),
                       times = c(1990, 2050, 2090), thresholds = th,
                       elevation = dem)
 bv                                      # centroid, margins, acceleration
@@ -308,10 +308,10 @@ The cell-by-cell velocities of 23.1 need binary maps. `suitability_velocity()`
 maps velocity from continuous predictions, without a threshold:
 
 ```r
-sv <- suitability_velocity(c(ens_1990, ens_2090), times = c(1990, 2090))
+sv <- suitability_velocity(list(ens_1990, ens_2090), times = c(1990, 2090))
 sv                                     # weighted medians; levels chosen
 plot_suitability_velocity(sv)
-suitability_velocity(c(ens_1990, ens_2090), times = c(1990, 2090),
+suitability_velocity(list(ens_1990, ens_2090), times = c(1990, 2090),
                      method = "gradient")  # bioclimatic velocity
 ```
 

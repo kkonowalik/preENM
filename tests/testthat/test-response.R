@@ -100,3 +100,14 @@ test_that("raw predictions are binned; models and runs; plot", {
   expect_true(file.exists(f))
   expect_error(response_check(data.frame(a = 1)), "needs the columns")
 })
+
+test_that("a projection without the variables of the curves is named", {
+  v <- seq(0, 30, length.out = 30)
+  cur <- data.frame(variable = "temp", value = v,
+                    suitability = plogis((v - 10) / 3))
+  r <- terra::rast(nrows = 5, ncols = 5, vals = 1:25)
+  names(r) <- "bio1"
+  expect_error(response_check(cur, projection = r), "temp.*bio1")
+  expect_error(response_check(cur, projection = data.frame(bio1 = 1:5)),
+               "temp.*bio1")
+})

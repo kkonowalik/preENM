@@ -137,6 +137,7 @@ e  <- do.call(ENMeval::ENMevaluate,
                               tune.args = list(fc = c("L", "LQ", "LQH"),
                                                rm = c(0.5, 1, 2, 4)))))
 e@results                        # ENMeval's statistics per setting
+terra::crs(e@predictions) <- terra::crs(env)     # ENMeval drops the coordinate system
 ```
 
 `en$args` holds `occs` and `bg` (coordinates in the CRS of `env`),

@@ -281,6 +281,10 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
                                     (table$lat_bin + 0.5) / k))
   ok <- !is.na(cl)
   lays <- intersect(c("n_records", "n_species", "n_target"), names(table))
+  if (!length(lays)) {
+    stop("The table needs at least one column of counts: n_records, ",
+         "n_species or n_target.", call. = FALSE)
+  }
   out <- lapply(lays, function(v) {
     r <- r0
     vv <- terra::values(r, mat = FALSE)
@@ -751,7 +755,7 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
   pal <- c("#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3")[seq_along(lv$limiting)]
   p_l <- ggplot2::ggplot(dl, ggplot2::aes(.data$x, .data$y,
                                           fill = .data$limiting)) +
-    ggplot2::geom_raster() +
+    geom_cells() +
     ggplot2::scale_fill_manual(values = stats::setNames(pal, lv$limiting),
                                labels = lab, drop = FALSE, name = NULL) +
     crd +

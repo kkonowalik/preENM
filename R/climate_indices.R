@@ -615,12 +615,16 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
   dem <- intersect(indices, tab$index[tab$source == "dem"])
   if (length(dem)) {
     stop("Terrain indices (", paste(dem, collapse = ", "), ") come from an ",
-         "elevation raster: use topo_indices().", call. = FALSE)
+         "elevation raster: use topo_indices(). For the names of the indices ",
+         "from monthly data only, use climate_index_names(source = ",
+         "\"monthly\").", call. = FALSE)
   }
   soil <- intersect(indices, tab$index[tab$source == "soilgrids"])
   if (length(soil)) {
     stop("Soil layers (", paste(soil, collapse = ", "), ") come from ",
-         "SoilGrids: use download_soilgrids().", call. = FALSE)
+         "SoilGrids: use download_soilgrids(). For the names of the indices ",
+         "from monthly data only, use climate_index_names(source = ",
+         "\"monthly\").", call. = FALSE)
   }
   fl <- intersect(indices, tab$index[nzchar(tab$flag)])
   if (length(fl)) {

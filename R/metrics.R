@@ -1192,7 +1192,7 @@ plot_thresholds <- function(x, base_size = 11, file = NULL, width = 2100,
     return(
       ggplot2::ggplot(df, ggplot2::aes(.data$x, .data$y,
                                        fill = factor(.data$n, 0:k))) +
-        ggplot2::geom_raster() +
+        geom_cells() +
         ggplot2::scale_fill_manual(
           values = stats::setNames(c("#f0f0f0", grDevices::colorRampPalette(
             c("#c6dbef", "#08519c"))(k)), 0:k),
@@ -1274,20 +1274,21 @@ calibration_fit <- function(obs, pred, eps = 1e-6) {
   lp <- stats::qlogis(p)
   fit1 <- tryCatch(suppressWarnings(stats::glm.fit(
     cbind(1, lp), obs, family = stats::binomial())), error = function(e) NULL)
-  fit0 <- tryCatch(suppressWarnings(stats::glm.fit(
-    matrix(1, length(obs)), obs, offset = lp, family = stats::binomial())),
-    error = function(e) NULL)
+  # The intercept solves sum(plogis(a + lp)) = number of presences. It is
+  # found by bisection, because glm.fit() diverges for predictions of 0 and 1.
+  mid <- stats::qlogis(mean(obs))
+  a <- stats::uniroot(function(a) sum(stats::plogis(a + lp)) - sum(obs),
+                      mid - rev(range(lp)) + c(-1, 1), tol = 1e-10)$root
+  q <- stats::plogis(a + lp)
   se <- function(f, i) {
-    if (is.null(f)) return(NA_real_)
+    if (is.null(f) || f$rank < i) return(NA_real_)
     v <- tryCatch(chol2inv(f$qr$qr[seq_len(f$rank), seq_len(f$rank),
                                     drop = FALSE]), error = function(e) NULL)
     if (is.null(v)) NA_real_ else sqrt(v[i, i])
   }
   c(slope = if (is.null(fit1)) NA_real_ else unname(fit1$coefficients[2]),
     slope_se = se(fit1, 2),
-    intercept = if (is.null(fit0)) NA_real_ else
-      unname(fit0$coefficients[1]),
-    intercept_se = se(fit0, 1))
+    intercept = a, intercept_se = 1 / sqrt(sum(q * (1 - q))))
 }
 
 calibration_slope_score <- function(obs, pred) {

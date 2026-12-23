@@ -256,10 +256,13 @@ source_response <- function(x, dt, col, src) {
   r
 }
 
-# Read a CSV that may be comma- or semicolon-separated (internal)
+# Read a table with commas, semicolons or tabs between the columns; a GBIF
+# download has tabs, also as .csv, and may still be zipped (internal)
 read_any_csv <- function(f) {
   if (!file.exists(f)) stop("File not found: ", f, call. = FALSE)
+  if (grepl("\\.zip$", f, ignore.case = TRUE)) return(read_gbif(f))
   first <- readLines(f, n = 1, warn = FALSE)
+  if (any(grepl("\t", first, fixed = TRUE))) return(read_gbif(f))
   semi <- lengths(regmatches(first, gregexpr(";", first))) >
     lengths(regmatches(first, gregexpr(",", first)))
   if (semi) {

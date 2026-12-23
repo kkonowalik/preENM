@@ -251,7 +251,7 @@ and the predictor values (`env` or `vars`), and audits the folds:
 ```r
 cvd$fold <- folds                       # held-out predictions, as for evaluate_cv()
 wf <- worst_fold(cvd, metric = "AUC", env = env_m,
-                 strata = vegetation_map, aoa = ex)   # ex from extrapolation_risk()
+                 strata = vegetation_map, aoa = ex)   # extrapolation_risk(..., training = )
 wf                                      # IN SHORT: where it fails, and with what
 plot_worst_fold(wf, "profile")          # error against distance
 plot_worst_fold(wf, "effects")          # what distinguishes the worst fold

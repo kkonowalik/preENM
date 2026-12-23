@@ -526,8 +526,8 @@ velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
     brk <- seq(log10(lo), log10(hi))
     labs <- format(10^brk, scientific = FALSE, drop0trailing = TRUE,
                    trim = TRUE)
-    labs[1] <- paste0("\u2264", labs[1])
-    labs[length(labs)] <- paste0(labs[length(labs)], "+")
+    labs[1] <- paste0("< ", labs[1])
+    labs[length(labs)] <- paste0("> ", labs[length(labs)])
     spectral <- c("#5e4fa2", "#3288bd", "#66c2a5", "#abdda4", "#e6f598",
                   "#ffffbf", "#fee08b", "#fdae61", "#f46d43", "#d53e4f",
                   "#9e0142")

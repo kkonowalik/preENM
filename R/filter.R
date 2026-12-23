@@ -715,13 +715,7 @@ name_filter <- function(x, st, on, flag, skip) {
 # its columns (internal). Points that are not a table in degrees get the
 # columns `lon` and `lat`, which are then the ones used.
 filter_source <- function(x, cols) {
-  if (is.character(x) && length(x) == 1) {
-    # GBIF downloads are tab-separated, also as .csv
-    x <- if (grepl("\\.zip$", x, ignore.case = TRUE) || !file.exists(x) ||
-             grepl("\t", readLines(x, n = 1, warn = FALSE), fixed = TRUE)) {
-      read_gbif(x)
-    } else read_any_csv(x)
-  }
+  if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
   s <- records_in(x)
   own <- !is.null(s$crs) && !terra::same.crs(terra::rast(crs = s$crs),
                                              "EPSG:4326")

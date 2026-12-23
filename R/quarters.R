@@ -593,7 +593,7 @@ plot_bioclim_quarters <- function(x, index = NULL,
                                   "quarter (", nb, " drawn).") else ""
   p_q <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                          fill = .data$quarter)) +
-    ggplot2::geom_raster() + bnd_layer +
+    geom_cells() + bnd_layer +
     ggplot2::scale_fill_manual(values = stats::setNames(pal, lv),
                                labels = leg, name = "Quarter (cells)",
                                drop = FALSE) +
@@ -605,7 +605,7 @@ plot_bioclim_quarters <- function(x, index = NULL,
     theme_enm(base_size, ink, muted)
   p_m <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                          fill = .data$margin)) +
-    ggplot2::geom_raster() +
+    geom_cells() +
     ggplot2::scale_fill_viridis_c(limits = c(0, 1),
                                   name = "Relative\nmargin") +
     crd +

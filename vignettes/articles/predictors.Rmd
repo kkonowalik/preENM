@@ -90,7 +90,8 @@ climate_index_names(flagged = TRUE)         # with bio8, bio9, bio18, bio19, pre
 climate_index_names(table = TRUE)           # group, meaning, unit, relevance, source, flag
 climate_indices(tmax, tmin, prec, indices = climate_index_names("water"))
 climate_indices(tmax, tmin, prec, indices = c("cold", "gdd"))   # a group and a name
-climate_indices(tmax, tmin, prec, indices = climate_index_names(drop = "light"))
+climate_indices(tmax, tmin, prec,                   # all from monthly data but one group
+                indices = climate_index_names(drop = "light", source = "monthly"))
 ```
 
 The indices are computed from monthly means, so `gdd`, `lgp`,

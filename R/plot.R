@@ -641,6 +641,22 @@ fig_inches <- function(x, default, dpi) {
   x
 }
 
+# geom_raster() for the cells of a raster that have a value (internal). Where
+# whole columns or rows of a map are empty, ggplot2 warns that the pixels "will
+# be shifted", but it draws them in place, so the warning is left out.
+geom_cells <- function(...) {
+  l <- ggplot2::geom_raster(...)
+  g <- l$geom
+  l$geom <- ggplot2::ggproto(NULL, g, setup_data = function(data, params) {
+    withCallingHandlers(g$setup_data(data, params), warning = function(w) {
+      if (grepl("uneven", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    })
+  })
+  l
+}
+
 save_call <- function(call, env, file, width, height) {
   call$file <- NULL
   call$width <- NULL

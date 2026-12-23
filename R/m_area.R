@@ -2024,8 +2024,8 @@ plot.m_simulation <- function(x, base_size = 11, file = NULL, width = 2100,
   d <- d[d$access > 0, , drop = FALSE]
   lonlat <- terra::is.lonlat(a)
   ggplot2::ggplot() +
-    ggplot2::geom_raster(data = d, ggplot2::aes(.data$x, .data$y,
-                                                fill = .data$access)) +
+    geom_cells(data = d, ggplot2::aes(.data$x, .data$y,
+                                      fill = .data$access)) +
     ggplot2::scale_fill_distiller(palette = "YlGnBu", direction = 1,
                                   trans = "log10",
                                   name = "Mean accesses\nper cell") +

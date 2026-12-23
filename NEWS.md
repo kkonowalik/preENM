@@ -86,9 +86,21 @@ first.
 * In the articles on biomod2 and on other programs, a piece of code no longer
   overwrites an object that a later one needs (such as `m`), and the pilot asks
   biomod2 for the scores it uses.
+* **GBIF downloads by their path.** A GBIF table has tabs between the columns
+  although it is called `.csv`, so functions given its path, such as
+  `linking_distance("gbif.csv")` or `thin_distance()`, stopped with "Could not
+  detect coordinate columns". They now read it, also still zipped.
+* The calibration intercept was a huge number (such as -4e15) for a model that
+  predicts only 0 and 1 and is wrong at some points. It is now found for these
+  too; other values stay the same.
+* The legend of `plot_climate_velocity()` lost a sign in PDF files, and maps with
+  empty columns no longer warn that their pixels "will be shifted"; they were
+  drawn in place.
 * Clearer messages when an area is given where a raster is needed, when the
-  layers of `predictions` are not named as the groups of `niche_overlap()`, and
-  when rasters do not share a grid.
+  layers of `predictions` are not named as the groups of `niche_overlap()`, when
+  rasters do not share a grid, when `climate_indices()` is asked for terrain or
+  soil layers, when the `projection` of `response_check()` has other variables
+  than the curves, and when a table of recording effort has no counts.
 
 # preENM 2.94.1
 

@@ -56,6 +56,20 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #' 1, 2, 3 and 5 and says when the advice changes; check the records in
 #' unfilled cells with [unfilled_records()] (e.g. their taxonomy).
 #'
+#' **Do the records represent the region?** `region_D` compares, inside the
+#' region, the conditions of the cells with records with those of the whole
+#' region: Schoener's D between their densities in the space of the first two
+#' components, against `n_null` sets of as many random cells of the region
+#' (`region_D_null`, `region_D_p`; every raster cell counts once, by its area
+#' on longitude/latitude grids). A D well below that of random cells means
+#' that the records are no random sample of the conditions of the region: the
+#' species uses only part of them, or they were recorded unevenly. **With a
+#' range map as `region`** (e.g. an expert range), this is the comparison of
+#' Rahimi & Jung (2026): the species is then expected throughout the region,
+#' and a low D points to uneven recording, or to a map that is too generous.
+#' Across 1,181 species they found a median D of 0.72 between the niches of
+#' ranges and of occurrences, where random cells of the ranges gave 0.89.
+#'
 #' **Advice** (from `unfilling` and `limits`), graded: below 10% a small
 #' gap (a regional model sees nearly the whole niche); 10-25% a moderate gap
 #' (a nested model worth considering for projections); 25-50% a large gap
@@ -135,7 +149,8 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #' @return A `niche_coverage` object: a list with `summary` (records,
 #'   `niche_cells`, `unfilling` with `unfilling_lo`/`unfilling_hi`,
 #'   `unfilling_null`, `unfilling_ses`, `unfilling_p`, `not_available`,
-#'   the record-based shares and `advice`), `robustness` (unfilling for
+#'   `region_cells`, `region_D`, `region_D_null`, `region_D_p`, the
+#'   record-based shares and `advice`), `robustness` (unfilling for
 #'   several `min_records`), `variables` (one row per layer), `bins` (one
 #'   row per cell with records: centre, records, regional records, regional
 #'   density percentile, category), `records` (the whole-range records with
@@ -160,6 +175,10 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #'   Pearson, R.G., Dawson, T.P., Liu, C. (2004) Modelling species
 #'   distributions in Britain: a hierarchical integration of climate and
 #'   land-cover data. *Ecography* 27, 285-298.
+#'
+#'   Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+#'   space for biodiversity. *Scientific Data*, article in press.
+#'   \doi{10.1038/s41597-026-08979-2}
 #' @seealso [plot_niche_coverage()], [classify_points()],
 #'   [truncation_remedy()],
 #'   [unfilled_records()], [niche_truncation()]
@@ -386,6 +405,11 @@ niche_coverage <- function(points, env, region, region_points = NULL,
   advice <- if (!sep && all(inside)) "cannot be judged" else
     coverage_advice(u, limits)
 
+  # are the records a random sample of the conditions of the region?
+  rd <- with_seed(seed, region_match(
+    score(Er), if (sep) wr$cell else cell[inside], score(R),
+    cell_weights(r, attr(R, "cells")), n_null))
+
   # categories of the cells and of the records
   cat_cell <- coverage_category(seq_len(nc2), n_all, n_reg, avail,
                                 min_records)
@@ -424,6 +448,8 @@ niche_coverage <- function(points, env, region, region_points = NULL,
     unfilling_p = if (length(null)) (1 + sum(null >= u)) /
       (length(null) + 1) else NA,
     not_available = m[["not_available"]],
+    region_cells = rd[["cells"]], region_D = rd[["D"]],
+    region_D_null = rd[["null"]], region_D_p = rd[["p"]],
     unfilling_records = unfilling_records,
     not_available_records = not_available_records,
     advice = advice, stringsAsFactors = FALSE)
@@ -455,6 +481,36 @@ niche_coverage <- function(points, env, region, region_points = NULL,
     class = "niche_coverage")
   if (!is.null(file)) plot_niche_coverage(out, file = file, width = width,
                                           height = height)
+  out
+}
+
+# Schoener's D between the conditions of the cells with records and those of
+# their region, and of as many random cells of the region (internal). One
+# bandwidth for all, from the region and the number of cells.
+region_match <- function(S, cell, SR, w, n_null, grid = 60, max_n = 10000) {
+  S <- S[!duplicated(cell), , drop = FALSE]
+  n <- nrow(S)
+  out <- c(cells = n, D = NA_real_, null = NA_real_, p = NA_real_)
+  if (n < 5 || nrow(SR) < 20) return(out)
+  k <- if (nrow(SR) > max_n) sample.int(nrow(SR), max_n) else
+    seq_len(nrow(SR))
+  ext <- range_ext(list(S, SR[k, , drop = FALSE]))
+  h <- ref_bandwidth(SR[k, , drop = FALSE], ext) * (length(k) / n)^(1 / 6)
+  dens <- function(X, w = NULL) {
+    d <- kernel_grid(X, ext, grid, h, w)
+    d / sum(d)
+  }
+  Z <- dens(SR[k, , drop = FALSE], w[k])
+  D <- function(X) 1 - 0.5 * sum(abs(dens(X) - Z))
+  out[["D"]] <- D(S)
+  if (n_null > 0) {
+    N <- nrow(SR)
+    null <- vapply(seq_len(n_null), function(i) {
+      D(SR[sample.int(N, n, replace = N < n, prob = w), , drop = FALSE])
+    }, numeric(1))
+    out[["null"]] <- mean(null)
+    out[["p"]] <- (1 + sum(null <= out[["D"]])) / (n_null + 1)
+  }
   out
 }
 
@@ -550,7 +606,8 @@ inside_region <- function(xy, reg, r) {
   !is.na(v) & v != 0
 }
 
-# Values of `r` at up to `n` random cells inside the region (internal)
+# Values of `r` at up to `n` random cells inside the region (internal), with
+# the cells as attribute "cells"
 sample_region <- function(r, reg, n) {
   e <- terra::intersect(terra::ext(r), terra::ext(
     if (inherits(reg, "SpatVector")) reg else
@@ -566,6 +623,7 @@ sample_region <- function(r, reg, n) {
                 na.rm = TRUE)
   n_win <- (diff(rows) + 1) * (diff(cols) + 1)
   out <- list()
+  from <- numeric(0)
   got <- 0
   for (try in 1:6) {
     k <- min(n_win, ceiling(3 * (n - got)) + 100)
@@ -576,20 +634,28 @@ sample_region <- function(r, reg, n) {
         r, sample.int(diff(rows) + 1, k, replace = TRUE) + rows[1] - 1,
         sample.int(diff(cols) + 1, k, replace = TRUE) + cols[1] - 1))
     }
+    cell <- setdiff(cell, from)
     xy <- terra::xyFromCell(r, cell)
-    xy <- xy[inside_region(xy, reg, r), , drop = FALSE]
+    ok <- inside_region(xy, reg, r)
+    xy <- xy[ok, , drop = FALSE]
+    cell <- cell[ok]
     if (nrow(xy)) {
       v <- as.matrix(terra::extract(r, xy))
-      v <- v[stats::complete.cases(v), , drop = FALSE]
-      out[[length(out) + 1]] <- v
-      got <- got + nrow(v)
+      ok <- stats::complete.cases(v)
+      out[[length(out) + 1]] <- v[ok, , drop = FALSE]
+      from <- c(from, cell[ok])
+      got <- got + sum(ok)
     }
     if (got >= n || n_win <= 3 * n) break
   }
   v <- do.call(rbind, out)
   if (is.null(v)) return(matrix(numeric(0), 0, terra::nlyr(r)))
-  v <- unique(v)
-  if (nrow(v) > n) v <- v[sample.int(nrow(v), n), , drop = FALSE]
+  if (nrow(v) > n) {
+    k <- sample.int(nrow(v), n)
+    v <- v[k, , drop = FALSE]
+    from <- from[k]
+  }
+  attr(v, "cells") <- from
   v
 }
 
@@ -672,6 +738,18 @@ print.niche_coverage <- function(x, digits = 3, ...) {
         "The gap is about what the number of regional records alone would leave; more regional records may close it."
       })
   }
+  match_txt <- if (!is.null(s$region_D_p) && !is.na(s$region_D_p)) {
+    low <- s$region_D_p <= 0.05
+    paste0(
+      "Inside the region, the ", s$region_cells, " cells with records are ",
+      if (low) "not a random sample of its conditions" else
+        "about what a random sample of its conditions would be",
+      sprintf(" (D = %.2f; as many random cells give %.2f, p = %s)",
+              s$region_D, s$region_D_null, signif(s$region_D_p, 2)),
+      if (low) paste0(": the species uses only part of them, or they were ",
+                      "recorded unevenly. If the region is a range map, ",
+                      "suspect the recording first.") else ".")
+  }
   # how robust: the range over min_records and grid sizes
   range_txt <- NULL
   us <- c(s$unfilling, rb$unfilling, rs$unfilling)
@@ -716,6 +794,7 @@ print.niche_coverage <- function(x, digits = 3, ...) {
     null_txt,
     paste0(pct(s$not_available), " of the niche lies in conditions that do ",
            "not occur anywhere in the region (not available)."),
+    match_txt,
     paste0("Counted by records instead, ", pct(s$unfilling_records),
            " of the whole-range records lie in the unfilled part",
            if (!is.na(out_share)) paste0(
@@ -751,8 +830,9 @@ print.niche_coverage <- function(x, digits = 3, ...) {
     ", cut into ", x$settings$n_bins, " x ", x$settings$n_bins, ", that ",
     "hold at least ", x$settings$min_records, " whole-range record(s); each ",
     "counts once. Gaps: small below ", pct(lim[1]), ", moderate to ",
-    pct(lim[2]), ", large to ", pct(lim[3]), ", very large above (rules of ",
-    "thumb; only the last is from Goicolea et al. 2025). Records in ",
+    pct(lim[2]), ", large to ", pct(lim[3]), ", very large above ",
+    "(preENM defaults, not from the literature, except the last: Goicolea ",
+    "et al. 2025). Records in ",
     "unfilled cells: unfilled_records()."), prefix = "  ")
   invisible(x)
 }

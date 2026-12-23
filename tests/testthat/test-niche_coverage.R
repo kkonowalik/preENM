@@ -235,3 +235,27 @@ test_that("share labels keep small shares visible", {
   expect_equal(share_label(c(0, 0.0049, 0.07, 0.93)),
                c("0%", "0.5%", "7%", "93%"))
 })
+
+test_that("records drawn at random from a region match its conditions", {
+  f <- cov_fixture()
+  reg <- f$box(45, 55)
+  a <- niche_coverage(f$pts, f$env, reg, n_boot = 0, n_null = 99)
+  s <- a$summary
+  # the records are random cells
+  expect_gt(s$region_D_p, 0.05)
+  expect_equal(s$region_D, s$region_D_null, tolerance = 0.05)
+  expect_output(print(a), "random")
+  # only the warm half of the region was recorded
+  half <- f$pts[f$pts$lat < 50 | f$pts$lat > 55, ]
+  b <- niche_coverage(half, f$env, reg, n_boot = 0, n_null = 99)
+  expect_lt(b$summary$region_D, a$summary$region_D - 0.1)
+  expect_lte(b$summary$region_D_p, 0.01)
+  expect_output(print(b), "not a random sample")
+  # many records in one cell count once
+  many <- f$pts[c(seq_len(500), rep(which(f$pts$lat > 45 &
+                                            f$pts$lat < 55)[1], 300)), ]
+  d <- niche_coverage(many, f$env, reg, n_boot = 0, n_null = 99)
+  expect_equal(d$summary$region_D, s$region_D, tolerance = 0.03)
+  n0 <- niche_coverage(f$pts, f$env, reg, n_boot = 0, n_null = 0)
+  expect_true(is.na(n0$summary$region_D_p))
+})

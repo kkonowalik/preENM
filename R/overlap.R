@@ -17,7 +17,7 @@
 #' 2. **Densities.** The space is cut into a `grid` x `grid` lattice; the
 #'    densities of records and of available environments (the background)
 #'    of each group are estimated with a Gaussian kernel (reference
-#'    bandwidth, as in ecospat). The occupancy is the density of records
+#'    bandwidth, as in ecospat; see `bandwidth`). The occupancy is the density of records
 #'    divided by the density of the environment (`correct = TRUE`,
 #'    Broennimann et al. 2012), so that common environments do not look
 #'    preferred.
@@ -51,6 +51,50 @@
 #'   of the other (Warren et al. 2008, ENMTools). `p_higher` small = more
 #'   similar than expected from the environments available (niche
 #'   conservatism); `p_lower` small = less similar (divergence).
+#'
+#' **Comparing breadths.** The breadth of a niche depends on its number of
+#' records, whatever the smoothing. In simulations of two groups with the same
+#' true niche, one with 500 records and one with 10, 20 or 50 (75 replicates
+#' each, for an even and a bell-shaped niche;
+#' `dev/overlap_breadth_simulation.R`), the small group looked 7 to 25% too
+#' broad with the reference bandwidth of each group (`bandwidth = "group"`,
+#' wide for few records), and 9 to 35% too narrow with one bandwidth for all
+#' (`"common"`: few records cover less of the niche). The error in D was about
+#' the same. `breadth_equal` is the median breadth of random subsets of each
+#' group as large as the smallest group (a preENM addition); with it the
+#' difference was at most 4%, apart from one case with 10 records (19%).
+#' Compare breadths with it.
+#'
+#' `bandwidth = "common"` smooths every group alike, with the geometric mean
+#' of their reference bandwidths (a preENM default, not from the literature).
+#' It is the principle of Rahimi & Jung (2026), who smooth the niches of
+#' 45,547 species with one bandwidth chosen by spatially blocked
+#' cross-validation, so that a species' kernel does not depend on its number
+#' of records.
+#'
+#' **Is the niche itself known well enough?** For each group the result
+#' gives:
+#' * `cells`: the number of different raster cells with records, and a `tier`
+#'   after Rahimi & Jung (2026): A (100 or more), B (20-99), C (5-19) and D
+#'   (1-4). They recommend tier A for shape and breadth, B for position and
+#'   breadth, C for position and approximate breadth, and D for position only.
+#'   Their cells were 20 km wide: with smaller cells, neighbouring records
+#'   repeat the same conditions and the tier is too optimistic.
+#' * `stability`: the median D between the niche and those of `n_stability`
+#'   bootstrap samples of its own records, and `stability_low`, the 5th
+#'   percentile. A D between two groups that is close to these values is no
+#'   more than resampling noise. Lower values can be noise too: in the
+#'   simulations above, two samples of the same niche had a D of only about
+#'   0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
+#'   The equivalency test allows for this.
+#' * `kernel_ratio`: the area holding 95% of the density of records over that
+#'   of a single kernel. Near 1 the niche is only the kernel around one point:
+#'   its breadth and shape say nothing. A high stability is then no comfort.
+#'
+#' **Area.** On longitude/latitude rasters cells become smaller towards the
+#' poles; the available environment is weighted by the area of the cells, so
+#' that high latitudes do not count too much. Projected rasters are taken as
+#' equal-area.
 #'
 #' **Geographic overlap.** ENMTools first measured overlap between model
 #' predictions in geographic space. With `predictions` (one suitability
@@ -112,12 +156,19 @@
 #' @param predictions Optional suitability rasters, one layer per group
 #'   (named as the groups), for overlap in geographic space.
 #' @param seed Optional random seed.
+#' @param bandwidth Smoothing of the records: `"group"` (the reference
+#'   bandwidth of each group, as in ecospat), `"common"` (one for all groups)
+#'   or a number (the standard deviation of the kernel as a share of the
+#'   length of the axes, e.g. 0.05). The tests use the same choice.
+#' @param n_stability Bootstrap samples for the stability of each niche, and
+#'   random subsets for `breadth_equal` (0 = neither).
 #' @inheritParams extract_predictions
 #' @return A list of class `niche_overlap`: `pairs` (one row per pair of
 #'   groups: `D`, `I`, `expansion`, `stability`, `unfilling` and, with
 #'   tests, `p`, `ses` and verdicts, and with `predictions`, `geo_D`,
-#'   `geo_I`, `geo_rho`), `groups` (records, background points and breadth
-#'   per group), `null` (the null distributions), `densities` (the grids),
+#'   `geo_I`, `geo_rho`), `groups` (per group: records, background points,
+#'   `breadth_B2`, `breadth_equal`, `bandwidth`, `cells`, `tier`, `stability`,
+#'   `stability_low` and `kernel_ratio`), `null` (the null distributions), `densities` (the grids),
 #'   `space` (axes, variance explained, loadings) and `settings`.
 #' @references Broennimann, O., Fitzpatrick, M.C., Pearman, P.B.,
 #'   Petitpierre, B., Pellissier, L., Yoccoz, N.G., Thuiller, W., Fortin,
@@ -155,6 +206,10 @@
 #'   *Biological Journal of the Linnean Society* 133, 187-201.
 #'   \doi{10.1093/biolinnean/blab021}
 #'
+#'   Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+#'   space for biodiversity. *Scientific Data*, article in press.
+#'   \doi{10.1038/s41597-026-08979-2}
+#'
 #'   Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 #'   Grinnellian niches: advances and possible drawbacks. *Global Ecology
 #'   and Biogeography* 20, 915-927. \doi{10.1111/j.1466-8238.2011.00659.x}
@@ -169,6 +224,8 @@
 #' no <- niche_overlap(pres, sim$env, n_rep = 19, seed = 1)
 #' no
 #' plot_niche_overlap(no)
+#' # breadths at equal numbers of records, and how stable each niche is
+#' no$groups[c("group", "n_records", "breadth_equal", "tier", "stability")]
 niche_overlap <- function(records, env, group = "group", background = NULL,
                           space = c("pca", "raw"), vars = NULL,
                           log_vars = NULL, grid = 100, correct = TRUE,
@@ -176,8 +233,15 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
                           marginal_env = 0, n_rep = 100, tests = c("equivalency", "similarity"),
                           n_background = 10000, predictions = NULL,
                           seed = NULL, coords = NULL,
-                          points_crs = "EPSG:4326", crs = NULL) {
+                          points_crs = "EPSG:4326", crs = NULL,
+                          bandwidth = "group", n_stability = 50) {
   points_crs <- crs_alias(crs, points_crs)
+  if (length(bandwidth) != 1 || is.na(bandwidth) ||
+      !(if (is.numeric(bandwidth)) bandwidth > 0 else
+        bandwidth %in% c("group", "common"))) {
+    stop("`bandwidth` must be \"group\", \"common\" or a positive number.",
+         call. = FALSE)
+  }
   space <- match.arg(space)
   tests <- match.arg(tests, c("equivalency", "similarity"),
                      several.ok = TRUE)
@@ -189,6 +253,9 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
   bg <- with_seed(seed, overlap_background(background, groups, r,
                                            n_background, coords, points_crs,
                                            group))
+  # area weights of the background (NULL = all cells alike)
+  w_bg <- lapply(bg, function(b) attr(b, "area")[stats::complete.cases(b)])
+  w_bg <- lapply(w_bg, function(w) if (length(w)) w)
   # environmental space from the pooled backgrounds
   B <- do.call(rbind, bg)
   B <- B[stats::complete.cases(B), , drop = FALSE]
@@ -219,11 +286,15 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
   S_bg <- lapply(bg, function(b) {
     to_axes(b[stats::complete.cases(b), , drop = FALSE])
   })
-  names(S_occ) <- names(S_bg) <- groups
+  names(S_occ) <- names(S_bg) <- names(w_bg) <- groups
   ext <- range_ext(c(S_occ, S_bg))
+  href <- vapply(S_occ, ref_bandwidth, numeric(1), ext = ext)
+  # NULL = the reference bandwidth of each set of records
+  h <- if (is.numeric(bandwidth)) bandwidth else
+    if (bandwidth == "common") exp(mean(log(href)))
   dens <- lapply(groups, function(g) {
     group_density(S_occ[[g]], S_bg[[g]], ext, grid, marginal_records,
-                  truncate)
+                  truncate, h, w_bg[[g]])
   })
   names(dens) <- groups
 
@@ -246,7 +317,7 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
         nd <- with_seed(if (is.null(seed)) NULL else seed + 1,
                         equivalency_null(S_occ[[pr[1]]], S_occ[[pr[2]]], a, b,
                                          ext, grid, marginal_records, correct,
-                                         n_rep, truncate))
+                                         n_rep, truncate, h))
         null[[key]]$equivalency <<- nd
         row <- cbind(row, test_columns(ov[["D"]], nd[, "D"], "eq"))
       }
@@ -254,12 +325,14 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
         n12 <- with_seed(if (is.null(seed)) NULL else seed + 2,
                          similarity_null(a, S_bg[[pr[2]]], nrow(S_occ[[pr[2]]]),
                                          b, ext, grid, marginal_records,
-                                         correct, n_rep, truncate = truncate))
+                                         correct, n_rep, truncate = truncate,
+                                         h = h, w = w_bg[[pr[2]]]))
         n21 <- with_seed(if (is.null(seed)) NULL else seed + 3,
                          similarity_null(b, S_bg[[pr[1]]], nrow(S_occ[[pr[1]]]),
                                          a, ext, grid, marginal_records,
                                          correct, n_rep, swap = TRUE,
-                                         truncate = truncate))
+                                         truncate = truncate, h = h,
+                                         w = w_bg[[pr[1]]]))
         null[[key]]$similarity_12 <<- n12
         null[[key]]$similarity_21 <<- n21
         row <- cbind(row, test_columns(ov[["D"]], n12[, "D"], "sim12"),
@@ -281,7 +354,27 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
                    n_background = vapply(S_bg, nrow, integer(1)),
                    breadth_B2 = vapply(dens, function(d) {
                      levins_b2(if (correct) d$z_cor else d$z_uncor, d$Z > 0)
-                   }, numeric(1)), stringsAsFactors = FALSE)
+                   }, numeric(1)), breadth_equal = NA_real_,
+                   bandwidth = if (is.null(h)) href else h,
+                   cells = vapply(groups, function(g) {
+                     length(unique(occ$cell[occ$group == g]))
+                   }, integer(1)), stringsAsFactors = FALSE)
+  gr$tier <- niche_tier(gr$cells)
+  st <- with_seed(if (is.null(seed)) NULL else seed + 4,
+                  vapply(groups, function(g) {
+    niche_stability(S_occ[[g]], dens[[g]], ext, grid, marginal_records,
+                    correct, n_stability, truncate, h)
+  }, numeric(2)))
+  gr$breadth_equal <- with_seed(if (is.null(seed)) NULL else seed + 5,
+                                vapply(groups, function(g) {
+    equal_breadth(S_occ[[g]], dens[[g]], ext, grid, marginal_records,
+                  correct, n_stability, truncate, h, min(gr$n_records))
+  }, numeric(1)))
+  gr$stability <- st[1, ]
+  gr$stability_low <- st[2, ]
+  gr$kernel_ratio <- vapply(groups, function(g) {
+    kernel_ratio(S_occ[[g]], ext, grid, gr$bandwidth[gr$group == g])
+  }, numeric(1))
   rownames(gr) <- NULL
   structure(list(pairs = tab, groups = gr, null = null, densities = dens,
                  scores = list(records = S_occ, background = S_bg),
@@ -290,7 +383,8 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
                                  marginal_records = marginal_records,
                                  truncate = truncate,
                                  marginal_env = marginal_env, n_rep = n_rep,
-                                 tests = tests,
+                                 tests = tests, bandwidth = bandwidth,
+                                 n_stability = n_stability,
                                  background = if (is.null(background))
                                    "whole area" else "given")),
             class = "niche_overlap")
@@ -322,17 +416,26 @@ overlap_records <- function(records, group, r, coords, crs) {
   }
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   v <- as.matrix(terra::extract(r, p, ID = FALSE))
+  cell <- terra::cellFromXY(r, terra::crds(p))
   keep <- stats::complete.cases(v)
   if (any(!keep)) {
     message(sum(!keep), " record(s) without predictor values were dropped.")
   }
-  list(values = v[keep, , drop = FALSE], group = g[keep])
+  list(values = v[keep, , drop = FALSE], group = g[keep], cell = cell[keep])
 }
 
-# Background predictor values per group (internal)
+# Background predictor values per group (internal); on longitude/latitude
+# rasters with the relative area of their cells as attribute "area"
 overlap_background <- function(background, groups, r, n, coords, crs,
                                group) {
-  whole <- function() sample_complete(r, n)
+  draw <- function(x) {
+    v <- sample_complete(x, n)
+    if (isTRUE(terra::is.lonlat(x)) && nrow(v)) {
+      attr(v, "area") <- cell_weights(x, attr(v, "cells"))
+    }
+    attr(v, "cells") <- NULL
+    v
+  }
   in_area <- function(a) {
     if (inherits(a, "m_area")) a <- a$m
     if (inherits(a, c("sf", "sfc"))) a <- terra::vect(a)
@@ -346,13 +449,13 @@ overlap_background <- function(background, groups, r, n, coords, crs,
     } else {
       stop("Unknown background area.", call. = FALSE)
     }
-    v <- sample_complete(rr, n)
+    v <- draw(rr)
     if (!nrow(v)) stop("A background area holds no cell with values.",
                        call. = FALSE)
     v
   }
   if (is.null(background)) {
-    w <- whole()
+    w <- draw(r)
     out <- rep(list(w), length(groups))
   } else if (is.data.frame(background) && group %in% names(background)) {
     rp <- read_points(background, coords, crs)
@@ -385,23 +488,74 @@ range_ext <- function(lst) {
   c(range(A[, 1]), range(A[, 2]))
 }
 
-# Gaussian kernel density of points on a grid x grid lattice over `ext`,
-# reference bandwidth on axes rescaled to 0-1, as adehabitatHR's "href"
-# used by ecospat (internal). Returns a grid x grid matrix (rows = axis 1).
-kernel_grid <- function(S, ext, grid) {
-  x <- (S[, 1] - ext[1]) / max(ext[2] - ext[1], 1e-12)
-  y <- (S[, 2] - ext[3]) / max(ext[4] - ext[3], 1e-12)
-  n <- length(x)
-  if (n < 2) {
-    h <- 0.05
-  } else {
-    h <- sqrt(0.5 * (stats::var(x) + stats::var(y))) * n^(-1 / 6)
-    if (!is.finite(h) || h <= 0) h <- 0.05
-  }
+# Points on axes rescaled to 0-1 over `ext` (internal)
+unit_axes <- function(S, ext) {
+  cbind((S[, 1] - ext[1]) / max(ext[2] - ext[1], 1e-12),
+        (S[, 2] - ext[3]) / max(ext[4] - ext[3], 1e-12))
+}
+
+# Reference bandwidth on axes rescaled to 0-1, as adehabitatHR's "href" used
+# by ecospat (internal)
+ref_bandwidth <- function(S, ext) {
+  u <- unit_axes(S, ext)
+  n <- nrow(u)
+  if (n < 2) return(0.05)
+  h <- sqrt(0.5 * (stats::var(u[, 1]) + stats::var(u[, 2]))) * n^(-1 / 6)
+  if (!is.finite(h) || h <= 1e-9) 0.05 else h
+}
+
+# Gaussian kernel density of points on a grid x grid lattice over `ext`
+# (internal), with the reference bandwidth or `h`, and optional weights of the
+# points. Returns a grid x grid matrix (rows = axis 1).
+kernel_grid <- function(S, ext, grid, h = NULL, w = NULL) {
+  u <- unit_axes(S, ext)
+  if (is.null(h)) h <- ref_bandwidth(S, ext)
   g <- seq(0, 1, length.out = grid)
-  kx <- stats::dnorm(outer(x, g, "-"), sd = h)
-  ky <- stats::dnorm(outer(y, g, "-"), sd = h)
-  crossprod(kx, ky) / n
+  kx <- stats::dnorm(outer(u[, 1], g, "-"), sd = h)
+  ky <- stats::dnorm(outer(u[, 2], g, "-"), sd = h)
+  if (is.null(w)) return(crossprod(kx, ky) / nrow(u))
+  crossprod(kx * w, ky) / sum(w)
+}
+
+# Reliability tier of a niche by its number of occupied cells (Rahimi & Jung
+# 2026) (internal)
+niche_tier <- function(cells) {
+  as.character(cut(cells, c(-Inf, 4, 19, 99, Inf), c("D", "C", "B", "A")))
+}
+
+# Schoener's D between a niche and those of bootstrap samples of its records:
+# median and 5th percentile (internal)
+niche_stability <- function(S, g, ext, grid, mr, correct, n, truncate, h) {
+  if (n < 1) return(c(NA_real_, NA_real_))
+  d <- vapply(seq_len(n), function(i) {
+    k <- sample.int(nrow(S), replace = TRUE)
+    overlap_DI(redensity(S[k, , drop = FALSE], g, ext, grid, mr, truncate, h),
+               g, correct)[["D"]]
+  }, numeric(1))
+  unname(stats::quantile(d, c(0.5, 0.05), na.rm = TRUE))
+}
+
+# Median breadth of random subsets of `size` records (internal)
+equal_breadth <- function(S, g, ext, grid, mr, correct, n, truncate, h, size) {
+  if (n < 1) return(NA_real_)
+  if (size >= nrow(S)) n <- 1
+  b <- vapply(seq_len(n), function(i) {
+    k <- sample.int(nrow(S), size)
+    d <- redensity(S[k, , drop = FALSE], g, ext, grid, mr, truncate, h)
+    levins_b2(if (correct) d$z_cor else d$z_uncor, g$Z > 0)
+  }, numeric(1))
+  stats::median(b, na.rm = TRUE)
+}
+
+# Area holding 95% of the density of records over that of a single kernel
+# (internal)
+kernel_ratio <- function(S, ext, grid, h) {
+  one <- matrix(c(mean(ext[1:2]), mean(ext[3:4])), 1)
+  area <- function(z) {
+    z <- sort(as.vector(z), decreasing = TRUE)
+    sum(cumsum(z) < 0.95 * sum(z)) + 1
+  }
+  area(kernel_grid(S, ext, grid, h)) / area(kernel_grid(one, ext, grid, h))
 }
 
 # Density of records at the records (nearest grid cell) (internal)
@@ -414,11 +568,13 @@ at_points <- function(m, S, ext, grid) {
 # Densities of one group (internal): Z environment, z records (masked by
 # the environment), occupancy uncorrected and corrected, occupied cells
 group_density <- function(So, Sb, ext, grid, marginal_records,
-                          truncate = FALSE) {
-  Zd <- kernel_grid(Sb, ext, grid)
-  Zd[Zd < max(Zd) * 1e-6] <- 0
+                          truncate = FALSE, h = NULL, w = NULL) {
+  Zd <- kernel_grid(Sb, ext, grid, w = w)
+  # no environment below the lowest density at a background point (ecospat's
+  # th.env = 0): beyond it, records / environment would explode
+  Zd[Zd < max(min(at_points(Zd, Sb, ext, grid)), max(Zd) * 1e-6)] <- 0
   Z <- Zd * nrow(Sb) / sum(Zd)
-  out <- occupancy(kernel_grid(So, ext, grid), So, Z, ext, grid,
+  out <- occupancy(kernel_grid(So, ext, grid, h), So, Z, ext, grid,
                    marginal_records, truncate)
   out$Z <- Z
   out
@@ -484,15 +640,15 @@ niche_dynamics <- function(a, b, marginal_env) {
 
 # Null distribution of the equivalency test (internal)
 equivalency_null <- function(S1, S2, a, b, ext, grid, mr, correct, n_rep,
-                             truncate = FALSE) {
+                             truncate = FALSE, h = NULL) {
   pool <- rbind(S1, S2)
   n1 <- nrow(S1)
   out <- t(vapply(seq_len(n_rep), function(i) {
     k <- sample.int(nrow(pool))
     da <- redensity(pool[k[seq_len(n1)], , drop = FALSE], a, ext, grid, mr,
-                    truncate)
+                    truncate, h)
     db <- redensity(pool[k[-seq_len(n1)], , drop = FALSE], b, ext, grid, mr,
-                    truncate)
+                    truncate, h)
     overlap_DI(da, db, correct)
   }, numeric(2)))
   colnames(out) <- c("D", "I")
@@ -502,12 +658,16 @@ equivalency_null <- function(S1, S2, a, b, ext, grid, mr, correct, n_rep,
 # Null distribution of the similarity test: `fixed` against random points
 # from the background of the other group (internal)
 similarity_null <- function(fixed, Sb_other, n_other, other, ext, grid, mr,
-                            correct, n_rep, swap = FALSE, truncate = FALSE) {
+                            correct, n_rep, swap = FALSE, truncate = FALSE,
+                            h = NULL, w = NULL) {
+  N <- nrow(Sb_other)
   out <- t(vapply(seq_len(n_rep), function(i) {
-    pts <- Sb_other[sample.int(nrow(Sb_other), n_other,
-                               replace = nrow(Sb_other) < n_other), ,
-                    drop = FALSE]
-    dr <- redensity(pts, other, ext, grid, mr, truncate)
+    # in proportion to the area of the cells, when it is known
+    k <- if (is.null(w)) sample.int(N, n_other, replace = N < n_other) else
+      if (N < n_other) sample.int(N, n_other, replace = TRUE, prob = w) else
+        weighted_draw(w, n_other)
+    pts <- Sb_other[k, , drop = FALSE]
+    dr <- redensity(pts, other, ext, grid, mr, truncate, h)
     if (swap) overlap_DI(dr, fixed, correct) else
       overlap_DI(fixed, dr, correct)
   }, numeric(2)))
@@ -517,8 +677,8 @@ similarity_null <- function(fixed, Sb_other, n_other, other, ext, grid, mr,
 
 # Occupancy of new points with the environment of an existing group
 # (internal)
-redensity <- function(S, g, ext, grid, mr, truncate = FALSE) {
-  out <- occupancy(kernel_grid(S, ext, grid), S, g$Z, ext, grid, mr,
+redensity <- function(S, g, ext, grid, mr, truncate = FALSE, h = NULL) {
+  out <- occupancy(kernel_grid(S, ext, grid, h), S, g$Z, ext, grid, mr,
                    truncate)
   out$Z <- g$Z
   out
@@ -660,7 +820,37 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
                  "niches."))
     }
   }
-  small <- x$groups$group[x$groups$n_records < 30]
+  g <- x$groups
+  if (!is.null(g$tier)) {
+    for (k in c("C", "D")) {
+      i <- g$tier == k
+      if (!any(i)) next
+      say(paste0(paste0(g$group[i], " (", g$cells[i], ")", collapse = ", "),
+                 ": too few cells with records for the shape of the niche; ",
+                 if (k == "C") paste0("compare its position, and its breadth ",
+                                      "only approximately") else
+                   "compare its position only",
+                 " (tier ", k, " of Rahimi & Jung 2026)."))
+    }
+    if (any(!is.na(g$stability))) {
+      say(paste0("Resampling the records of a group changes its own niche to ",
+                 "a D of ", paste0(f(g$stability), " (", g$group, ")",
+                                   collapse = ", "),
+                 " in the median. A D between groups close to these values ",
+                 "is no more than noise; with few records lower values can ",
+                 "be too, which the equivalency test allows for."))
+    }
+    if (max(g$n_records) > 1.5 * min(g$n_records) &&
+        !anyNA(g$breadth_equal)) {
+      say(paste0("Breadth depends on the number of records (",
+                 min(g$n_records), " to ", max(g$n_records),
+                 " here). At ", min(g$n_records), " records each it is ",
+                 paste0(f(g$breadth_equal), " (", g$group, ")",
+                        collapse = ", "), "; compare these."))
+    }
+  }
+  small <- x$groups$group[x$groups$n_records < 30 &
+                            !x$groups$tier %in% c("C", "D")]
   if (length(small)) {
     say(paste0("Fewer than 30 records in ", paste(small, collapse = ", "),
                ": densities and tests are uncertain."))
@@ -685,8 +875,8 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
   num <- vapply(show, is.double, logical(1))
   show[num] <- lapply(show[num], round, digits + 1)
   print(show, row.names = FALSE)
-  g <- x$groups
-  g$breadth_B2 <- round(g$breadth_B2, digits + 1)
+  num <- vapply(g, is.double, logical(1))
+  g[num] <- lapply(g[num], round, digits + 1)
   cat("\nGroups:\n")
   print(g, row.names = FALSE)
   cat("", strwrap(paste0(
@@ -696,7 +886,13 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
       ", set to 0 outside the occupied envelope" else "", "; 0 = none, 1 = identical. Grades (below 0.2 ",
     "no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high, above 0.8 ",
     "very high) are those suggested by Rodder and Engler (2011). breadth_B2 = Levins' ",
-    "standardised breadth (0-1). Tests: equivalency p_lower small = not ",
+    "standardised breadth (0-1); breadth_equal = the same at the number of ",
+    "records of the smallest group. bandwidth = SD of the kernel as a share of ",
+    "the axes", if (identical(s$bandwidth, "common")) ", one for all groups",
+    "; cells = raster cells with records; stability, stability_low = median ",
+    "and 5th percentile of D between the niche and ", s$n_stability,
+    " bootstrap samples of its records; kernel_ratio = 95% area of the niche ",
+    "over that of one kernel (near 1 = only the kernel). Tests: equivalency p_lower small = not ",
     "equivalent; similarity p_higher small = more similar than expected ",
     "(conservatism), p_lower small = less similar. ses = (observed - null ",
     "mean) / null SD."), width = 78), sep = "\n")
@@ -719,7 +915,8 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
 #' * `thin_km`: records unthinned (0) or thinned to one per cell of a grid
 #'   of that size (km), which reduces the weight of intensively sampled
 #'   places;
-#' * `grids`: the resolution of the density estimate.
+#' * `grids`: the resolution of the density estimate;
+#' * `bandwidths`: the smoothing of the records, e.g. `c("group", "common")`.
 #'
 #' For each pair of groups and each test, the printout reports in how many
 #' scenarios the verdict is the same and, when it changes, which choice
@@ -738,6 +935,7 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
 #' @param spaces `"pca"` and/or `"raw"`.
 #' @param thin_km Thinning distances (km); 0 = no thinning.
 #' @param grids Grid sizes of the density estimate.
+#' @param bandwidths Values of `bandwidth` of [niche_overlap()] to compare.
 #' @param alpha Significance level for the verdicts.
 #' @param ... Passed to [niche_overlap()] (e.g. `n_rep`, `vars`,
 #'   `marginal_env`).
@@ -770,7 +968,8 @@ overlap_scenarios <- function(records, env, group = "group",
                               spaces = c("pca", "raw"), thin_km = c(0, 10),
                               grids = c(50, 100), alpha = 0.05, seed = NULL,
                               coords = NULL,
-                              points_crs = "EPSG:4326", ..., crs = NULL) {
+                              points_crs = "EPSG:4326", ..., crs = NULL,
+                              bandwidths = "group") {
   points_crs <- crs_alias(crs, points_crs)
   if (!is.list(backgrounds) || is.null(names(backgrounds)) ||
       any(names(backgrounds) == "")) {
@@ -786,14 +985,19 @@ overlap_scenarios <- function(records, env, group = "group",
   })
   sc <- expand.grid(background = names(backgrounds), space = spaces,
                     thin_km = thin_km, grid = grids,
+                    bandwidth = as.character(bandwidths),
                     stringsAsFactors = FALSE)
+  more <- list(...)
+  if (is.null(more$n_stability)) more$n_stability <- 0
   res <- lapply(seq_len(nrow(sc)), function(i) {
     s <- sc[i, ]
     d <- if (s$thin_km > 0) thin_grid_km(rec, s$thin_km) else rec
-    no <- niche_overlap(d, r, group = "group",
-                        background = backgrounds[[s$background]],
-                        space = s$space, grid = s$grid, seed = seed,
-                        coords = c("x", "y"), points_crs = "EPSG:4326", ...)
+    no <- do.call(niche_overlap, c(list(
+      d, r, group = "group", background = backgrounds[[s$background]],
+      space = s$space, grid = s$grid, seed = seed, coords = c("x", "y"),
+      points_crs = "EPSG:4326", bandwidth = if (s$bandwidth %in%
+        c("group", "common")) s$bandwidth else as.numeric(s$bandwidth)),
+      more))
     p <- no$pairs
     out <- cbind(s[rep(1, nrow(p)), , drop = FALSE],
                  p[c("group1", "group2", "n1", "n2", "D", "I", "expansion",
@@ -814,7 +1018,7 @@ overlap_scenarios <- function(records, env, group = "group",
   })
   res <- do.call(rbind, res)
   rownames(res) <- NULL
-  factors <- c("background", "space", "thin_km", "grid")
+  factors <- c("background", "space", "thin_km", "grid", "bandwidth")
   varying <- factors[vapply(factors, function(k) {
     length(unique(res[[k]])) > 1
   }, logical(1))]
@@ -892,7 +1096,8 @@ print.overlap_scenarios <- function(x, digits = 2, ...) {
                                    exdent = 2), sep = "\n")
   f <- function(v) formatC(v, digits = digits, format = "f")
   r <- x$results
-  ns <- nrow(unique(r[c("background", "space", "thin_km", "grid")]))
+  ns <- nrow(unique(r[intersect(c("background", "space", "thin_km", "grid",
+                                  "bandwidth"), names(r))]))
   cat("Niche overlap across ", ns, " scenarios (varying: ",
       paste(x$settings$varying, collapse = ", "), ")\n\nIN SHORT\n",
       sep = "")

@@ -17,7 +17,8 @@ overlap_scenarios(
   coords = NULL,
   points_crs = "EPSG:4326",
   ...,
-  crs = NULL
+  crs = NULL,
+  bandwidths = "group"
 )
 }
 \arguments{
@@ -54,6 +55,8 @@ when points are tabular. Detected automatically if \code{NULL}.}
 
 \item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
 with a warning.}
+
+\item{bandwidths}{Values of \code{bandwidth} of \code{\link[=niche_overlap]{niche_overlap()}} to compare.}
 }
 \value{
 A list of class \code{overlap_scenarios}: \code{results} (one row per
@@ -79,7 +82,8 @@ the accessible areas of each group against the whole raster);
 \item \code{thin_km}: records unthinned (0) or thinned to one per cell of a grid
 of that size (km), which reduces the weight of intensively sampled
 places;
-\item \code{grids}: the resolution of the density estimate.
+\item \code{grids}: the resolution of the density estimate;
+\item \code{bandwidths}: the smoothing of the records, e.g. \code{c("group", "common")}.
 }
 
 For each pair of groups and each test, the printout reports in how many

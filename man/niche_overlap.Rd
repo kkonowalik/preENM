@@ -24,7 +24,9 @@ niche_overlap(
   seed = NULL,
   coords = NULL,
   points_crs = "EPSG:4326",
-  crs = NULL
+  crs = NULL,
+  bandwidth = "group",
+  n_stability = 50
 )
 }
 \arguments{
@@ -99,13 +101,22 @@ when points are tabular. Detected automatically if \code{NULL}.}
 
 \item{crs}{Deprecated: the former name of \code{points_crs}, still accepted
 with a warning.}
+
+\item{bandwidth}{Smoothing of the records: \code{"group"} (the reference
+bandwidth of each group, as in ecospat), \code{"common"} (one for all groups)
+or a number (the standard deviation of the kernel as a share of the
+length of the axes, e.g. 0.05). The tests use the same choice.}
+
+\item{n_stability}{Bootstrap samples for the stability of each niche, and
+random subsets for \code{breadth_equal} (0 = neither).}
 }
 \value{
 A list of class \code{niche_overlap}: \code{pairs} (one row per pair of
 groups: \code{D}, \code{I}, \code{expansion}, \code{stability}, \code{unfilling} and, with
 tests, \code{p}, \code{ses} and verdicts, and with \code{predictions}, \code{geo_D},
-\code{geo_I}, \code{geo_rho}), \code{groups} (records, background points and breadth
-per group), \code{null} (the null distributions), \code{densities} (the grids),
+\code{geo_I}, \code{geo_rho}), \code{groups} (per group: records, background points,
+\code{breadth_B2}, \code{breadth_equal}, \code{bandwidth}, \code{cells}, \code{tier}, \code{stability},
+\code{stability_low} and \code{kernel_ratio}), \code{null} (the null distributions), \code{densities} (the grids),
 \code{space} (axes, variance explained, loadings) and \code{settings}.
 }
 \description{
@@ -125,7 +136,7 @@ instead (\code{vars}).
 \item \strong{Densities.} The space is cut into a \code{grid} x \code{grid} lattice; the
 densities of records and of available environments (the background)
 of each group are estimated with a Gaussian kernel (reference
-bandwidth, as in ecospat). The occupancy is the density of records
+bandwidth, as in ecospat; see \code{bandwidth}). The occupancy is the density of records
 divided by the density of the environment (\code{correct = TRUE},
 Broennimann et al. 2012), so that common environments do not look
 preferred.
@@ -162,6 +173,52 @@ similar than expected from the environments available (niche
 conservatism); \code{p_lower} small = less similar (divergence).
 }
 
+\strong{Comparing breadths.} The breadth of a niche depends on its number of
+records, whatever the smoothing. In simulations of two groups with the same
+true niche, one with 500 records and one with 10, 20 or 50 (75 replicates
+each, for an even and a bell-shaped niche;
+\code{dev/overlap_breadth_simulation.R}), the small group looked 7 to 25\% too
+broad with the reference bandwidth of each group (\code{bandwidth = "group"},
+wide for few records), and 9 to 35\% too narrow with one bandwidth for all
+(\code{"common"}: few records cover less of the niche). The error in D was about
+the same. \code{breadth_equal} is the median breadth of random subsets of each
+group as large as the smallest group (a preENM addition); with it the
+difference was at most 4\%, apart from one case with 10 records (19\%).
+Compare breadths with it.
+
+\code{bandwidth = "common"} smooths every group alike, with the geometric mean
+of their reference bandwidths (a preENM default, not from the literature).
+It is the principle of Rahimi & Jung (2026), who smooth the niches of
+45,547 species with one bandwidth chosen by spatially blocked
+cross-validation, so that a species' kernel does not depend on its number
+of records.
+
+\strong{Is the niche itself known well enough?} For each group the result
+gives:
+\itemize{
+\item \code{cells}: the number of different raster cells with records, and a \code{tier}
+after Rahimi & Jung (2026): A (100 or more), B (20-99), C (5-19) and D
+(1-4). They recommend tier A for shape and breadth, B for position and
+breadth, C for position and approximate breadth, and D for position only.
+Their cells were 20 km wide: with smaller cells, neighbouring records
+repeat the same conditions and the tier is too optimistic.
+\item \code{stability}: the median D between the niche and those of \code{n_stability}
+bootstrap samples of its own records, and \code{stability_low}, the 5th
+percentile. A D between two groups that is close to these values is no
+more than resampling noise. Lower values can be noise too: in the
+simulations above, two samples of the same niche had a D of only about
+0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
+The equivalency test allows for this.
+\item \code{kernel_ratio}: the area holding 95\% of the density of records over that
+of a single kernel. Near 1 the niche is only the kernel around one point:
+its breadth and shape say nothing. A high stability is then no comfort.
+}
+
+\strong{Area.} On longitude/latitude rasters cells become smaller towards the
+poles; the available environment is weighted by the area of the cells, so
+that high latitudes do not count too much. Projected rasters are taken as
+equal-area.
+
 \strong{Geographic overlap.} ENMTools first measured overlap between model
 predictions in geographic space. With \code{predictions} (one suitability
 raster per group, layer names = groups), D, I and the Spearman
@@ -184,6 +241,8 @@ pres$group <- ifelse(pres$lon < 19, "west", "east")
 no <- niche_overlap(pres, sim$env, n_rep = 19, seed = 1)
 no
 plot_niche_overlap(no)
+# breadths at equal numbers of records, and how stable each niche is
+no$groups[c("group", "n_records", "breadth_equal", "tier", "stability")]
 }
 \references{
 Broennimann, O., Fitzpatrick, M.C., Pearman, P.B.,
@@ -221,6 +280,10 @@ Zhang, Z., Kubota, S. (2021) Integrating intraspecific variation in
 species distribution models by quantifying niche differentiation.
 \emph{Biological Journal of the Linnean Society} 133, 187-201.
 \doi{10.1093/biolinnean/blab021}
+
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. \emph{Scientific Data}, article in press.
+\doi{10.1038/s41597-026-08979-2}
 
 Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 Grinnellian niches: advances and possible drawbacks. \emph{Global Ecology

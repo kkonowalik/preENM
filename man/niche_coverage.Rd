@@ -84,7 +84,8 @@ statistics (0 to skip).}
 A \code{niche_coverage} object: a list with \code{summary} (records,
 \code{niche_cells}, \code{unfilling} with \code{unfilling_lo}/\code{unfilling_hi},
 \code{unfilling_null}, \code{unfilling_ses}, \code{unfilling_p}, \code{not_available},
-the record-based shares and \code{advice}), \code{robustness} (unfilling for
+\code{region_cells}, \code{region_D}, \code{region_D_null}, \code{region_D_p}, the
+record-based shares and \code{advice}), \code{robustness} (unfilling for
 several \code{min_records}), \code{variables} (one row per layer), \code{bins} (one
 row per cell with records: centre, records, regional records, regional
 density percentile, category), \code{records} (the whole-range records with
@@ -143,6 +144,20 @@ from its number of records.
 errors) can drive \code{unfilling}. The printout gives it for \code{min_records}
 1, 2, 3 and 5 and says when the advice changes; check the records in
 unfilled cells with \code{\link[=unfilled_records]{unfilled_records()}} (e.g. their taxonomy).
+
+\strong{Do the records represent the region?} \code{region_D} compares, inside the
+region, the conditions of the cells with records with those of the whole
+region: Schoener's D between their densities in the space of the first two
+components, against \code{n_null} sets of as many random cells of the region
+(\code{region_D_null}, \code{region_D_p}; every raster cell counts once, by its area
+on longitude/latitude grids). A D well below that of random cells means
+that the records are no random sample of the conditions of the region: the
+species uses only part of them, or they were recorded unevenly. \strong{With a
+range map as \code{region}} (e.g. an expert range), this is the comparison of
+Rahimi & Jung (2026): the species is then expected throughout the region,
+and a low D points to uneven recording, or to a map that is too generous.
+Across 1,181 species they found a median D of 0.72 between the niches of
+ranges and of occurrences, where random cells of the ranges gave 0.89.
 
 \strong{Advice} (from \code{unfilling} and \code{limits}), graded: below 10\% a small
 gap (a regional model sees nearly the whole niche); 10-25\% a moderate gap
@@ -212,6 +227,10 @@ landscape scale. \emph{Journal of Vegetation Science} 30, 386-396.
 Pearson, R.G., Dawson, T.P., Liu, C. (2004) Modelling species
 distributions in Britain: a hierarchical integration of climate and
 land-cover data. \emph{Ecography} 27, 285-298.
+
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. \emph{Scientific Data}, article in press.
+\doi{10.1038/s41597-026-08979-2}
 }
 \seealso{
 \code{\link[=plot_niche_coverage]{plot_niche_coverage()}}, \code{\link[=classify_points]{classify_points()}},

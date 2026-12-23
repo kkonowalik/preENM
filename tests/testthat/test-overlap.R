@@ -246,3 +246,149 @@ test_that("overlap reads sf, projected and incomplete records alike", {
   q$lon[1] <- NA
   expect_equal(os(q), right)
 })
+
+# Bandwidth, stability and area (after Rahimi & Jung 2026) -----------------------
+
+test_that("a common bandwidth smooths every group alike", {
+  env <- overlap_env()
+  rec <- rbind(pts(400, c(1, 4), c(46, 50), "many", 1),
+               pts(12, c(1, 4), c(46, 50), "few", 2))
+  own <- niche_overlap(rec, env, n_rep = 0, n_stability = 0)
+  one <- niche_overlap(rec, env, n_rep = 0, n_stability = 0,
+                       bandwidth = "common")
+  g <- own$groups
+  # the reference bandwidth of each group, on axes scaled to 0-1
+  e <- own$space$extent
+  href <- vapply(own$scores$records, function(S) {
+    x <- (S[, 1] - e[1]) / (e[2] - e[1])
+    y <- (S[, 2] - e[3]) / (e[4] - e[3])
+    sqrt((var(x) + var(y)) / 2) * length(x)^(-1 / 6)
+  }, numeric(1))
+  expect_equal(g$bandwidth, unname(href))
+  expect_gt(g$bandwidth[2], 1.5 * g$bandwidth[1])
+  h <- one$groups$bandwidth
+  expect_equal(h[1], h[2])
+  expect_equal(h[1], exp(mean(log(unname(href)))))
+  # a number is used as given
+  num <- niche_overlap(rec, env, n_rep = 0, n_stability = 0,
+                       bandwidth = 0.07)
+  expect_equal(num$groups$bandwidth, c(0.07, 0.07))
+  expect_error(niche_overlap(rec, env, n_rep = 0, bandwidth = -1),
+               "bandwidth")
+})
+
+test_that("records at the edge of the environment do not explode", {
+  # uniform environment and niche: the occupancy is about even
+  set.seed(1)
+  Sb <- cbind(runif(4000), runif(4000)) * 0.6 + 0.2
+  So <- cbind(runif(25), runif(25)) * 0.6 + 0.2
+  g <- group_density(So, Sb, c(0, 1, 0, 1), 60, 0.05)
+  # corrected and uncorrected breadth agree when the environment is even
+  expect_gt(levins_b2(g$z_cor, g$Z > 0), 0.5)
+  # no environment is claimed far from the background points
+  at <- which(g$Z > 0, arr.ind = TRUE)
+  expect_true(all((at - 1) / 59 > 0.1 & (at - 1) / 59 < 0.9))
+})
+
+test_that("breadth_equal is fair to groups with few records", {
+  env <- overlap_env()
+  # the same true niche in both groups, 400 and 15 records
+  g <- lapply(1:12, function(k) {
+    rec <- rbind(pts(400, c(1, 4), c(46, 50), "many", k),
+                 pts(15, c(1, 4), c(46, 50), "few", 100 + k))
+    niche_overlap(rec, env, n_rep = 0, n_stability = 15, grid = 50,
+                  seed = k)$groups
+  })
+  ratio <- function(v) mean(vapply(g, function(x) x[[v]][2] / x[[v]][1], 1))
+  expect_equal(ratio("breadth_equal"), 1, tolerance = 0.08)
+  # the smallest group keeps its own breadth
+  expect_equal(g[[1]]$breadth_equal[2], g[[1]]$breadth_B2[2])
+  # a niche twice as wide is still wider
+  rec <- rbind(pts(300, c(1, 2), c(46, 47), "narrow", 1),
+               pts(30, c(0.5, 5), c(45.5, 50.5), "wide", 2))
+  no <- niche_overlap(rec, env, n_rep = 0, n_stability = 15, seed = 1)
+  expect_gt(no$groups$breadth_equal[2], 1.5 * no$groups$breadth_equal[1])
+  expect_output(print(no), "30\\s+records\\s+each")
+})
+
+test_that("the tests use the bandwidth chosen", {
+  env <- overlap_env()
+  rec <- rbind(pts(150, c(0.2, 1.2), c(45.2, 46.5), "a", 1),
+               pts(15, c(4.8, 5.8), c(49.5, 50.8), "b", 2))
+  no <- niche_overlap(rec, env, n_rep = 29, seed = 1, bandwidth = "common",
+                      n_stability = 0)
+  expect_lt(no$pairs$eq_p_lower, 0.05)
+  # random splits of identical sets are not rejected
+  same <- pts(120, c(1, 4), c(46, 50), "a", 3)
+  set.seed(1)
+  same$group <- sample(rep(c("a", "b"), c(100, 20)))
+  ok <- niche_overlap(same, env, n_rep = 49, seed = 1, bandwidth = "common",
+                      n_stability = 0)
+  expect_gt(ok$pairs$eq_p_lower, 0.05)
+})
+
+test_that("stability and tier show how much of a niche is the kernel", {
+  env <- overlap_env()
+  rec <- rbind(pts(500, c(0.5, 5), c(45.5, 50.5), "wide", 1),
+               pts(12, c(0.5, 5), c(45.5, 50.5), "few", 2),
+               data.frame(lon = rep(2.05, 30), lat = rep(47.05, 30),
+                          group = "one_cell"))
+  no <- niche_overlap(rec, env, n_rep = 0, seed = 1, n_stability = 40)
+  g <- no$groups
+  v <- env[[1]]
+  n_cell <- vapply(g$group, function(k) {
+    d <- rec[rec$group == k, ]
+    length(unique(terra::cellFromXY(v, as.matrix(d[1:2]))))
+  }, numeric(1))
+  expect_equal(g$cells, unname(n_cell))
+  expect_equal(g$tier, c("A", "C", "D"))
+  # one point: the niche is one kernel, and resampling does not change it
+  expect_equal(g$kernel_ratio[3], 1, tolerance = 0.1)
+  expect_equal(g$stability[3], 1)
+  expect_gt(g$kernel_ratio[1], 4)
+  expect_gt(g$stability[1], g$stability[2])
+  expect_true(all(g$stability_low <= g$stability))
+  expect_true(all(g$stability > 0 & g$stability <= 1))
+  expect_output(print(no), "position")
+  none <- niche_overlap(rec, env, n_rep = 0, n_stability = 0)
+  expect_true(all(is.na(none$groups$stability)))
+})
+
+test_that("the background counts by area on longitude/latitude grids", {
+  r <- terra::rast(nrows = 80, ncols = 40, xmin = 0, xmax = 40, ymin = 0,
+                   ymax = 80, crs = "EPSG:4326")
+  env <- c(terra::init(r, "y"), terra::init(r, "x"))
+  names(env) <- c("lat", "lon")
+  rec <- rbind(pts(50, c(5, 35), c(10, 70), "a", 1),
+               pts(50, c(5, 35), c(10, 70), "b", 2))
+  no <- niche_overlap(rec, env, space = "raw", n_rep = 5, seed = 1,
+                      n_stability = 0, grid = 81)
+  # mean latitude of the available environment, from the density
+  Z <- rowSums(no$densities$a$Z)
+  at <- seq(min(terra::values(env[[1]])), max(terra::values(env[[1]])),
+            length.out = 81)
+  y <- terra::values(env[[1]])[, 1]
+  w <- cos(y * pi / 180)
+  # (the kernel loses a little at the edge of the space)
+  expect_equal(sum(Z * at) / sum(Z), sum(y * w) / sum(w), tolerance = 0.05)
+  expect_gt(mean(y) - sum(y * w) / sum(w), 5)
+  # an equal-area grid keeps every cell alike
+  terra::crs(env) <- "EPSG:3035"
+  np <- niche_overlap(rec, env, space = "raw", n_rep = 0, grid = 81,
+                      n_stability = 0, points_crs = "EPSG:3035")
+  Z <- rowSums(np$densities$a$Z)
+  expect_equal(sum(Z * at) / sum(Z), mean(y), tolerance = 0.02)
+})
+
+test_that("overlap_scenarios can vary the bandwidth", {
+  env <- overlap_env()
+  rec <- rbind(pts(60, c(0.2, 1.2), c(45.2, 46.5), "a", 10),
+               pts(20, c(4.8, 5.8), c(49.5, 50.8), "b", 11))
+  os <- overlap_scenarios(rec, env, thin_km = 0, grids = 50, spaces = "pca",
+                          bandwidths = c("group", "common"), n_rep = 19,
+                          seed = 1)
+  expect_equal(nrow(os$results), 2)
+  expect_equal(os$settings$varying, "bandwidth")
+  expect_equal(os$results$bandwidth, c("group", "common"))
+  expect_output(print(os), "bandwidth")
+})

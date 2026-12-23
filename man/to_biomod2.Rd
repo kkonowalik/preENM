@@ -28,7 +28,10 @@ as they are (see \link{step_results}).}
 \code{\link[=sample_background]{sample_background()}}; with a \code{set} column, each set becomes one
 pseudo-absence set.}
 
-\item{absence}{Optional true absences (0 in \code{resp.var}).}
+\item{absence}{Optional true absences (0 in \code{resp.var}), instead of
+\code{background}: biomod2 refuses data with both. With a background, true
+absences can still serve to evaluate the predictions
+(\code{\link[=evaluate_models]{evaluate_models()}}).}
 
 \item{folds}{Optional cross-validation folds: an integer vector with one
 fold per point in the order of \code{points} in the result (presences,

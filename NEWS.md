@@ -58,7 +58,8 @@ first.
   `accuracy_by_novelty()`. `to_biomod2(full_models = TRUE)` adds the full
   models, which biomod2 otherwise leaves out when it is given folds.
   `replicate_sufficiency(full_models = "only")` stops when there are none
-  instead of using the runs. The article says that maxnet, loaded with
+  instead of using the runs. `to_biomod2()` stops when it gets both `absence`
+  and `background`, which biomod2 itself refuses. The article says that maxnet, loaded with
   biomod2, hides `thresholds()`: write `preENM::thresholds()`.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,

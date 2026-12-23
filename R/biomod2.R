@@ -41,7 +41,10 @@
 #' @param background Optional background points, e.g. from
 #'   [sample_background()]; with a `set` column, each set becomes one
 #'   pseudo-absence set.
-#' @param absence Optional true absences (0 in `resp.var`).
+#' @param absence Optional true absences (0 in `resp.var`), instead of
+#'   `background`: biomod2 refuses data with both. With a background, true
+#'   absences can still serve to evaluate the predictions
+#'   ([evaluate_models()]).
 #' @param folds Optional cross-validation folds: an integer vector with one
 #'   fold per point in the order of `points` in the result (presences,
 #'   absences, background), or a function that takes that table (columns
@@ -92,6 +95,12 @@ to_biomod2 <- function(presence, env, background = NULL, absence = NULL,
                        folds = NULL, resp_name = "species", dir_name = ".",
                        coords = NULL, points_crs = "EPSG:4326",
                        full_models = FALSE) {
+  if (!is.null(absence) && !is.null(background)) {
+    stop("biomod2 does not take true absences together with pseudo-absences. ",
+         "Give either `absence` or `background`; with a background, keep the ",
+         "absences to evaluate the predictions (see ?evaluate_models).",
+         call. = FALSE)
+  }
   env <- as_grid(env)
   dp <- design_points(presence, env, background, absence, coords,
                       points_crs)

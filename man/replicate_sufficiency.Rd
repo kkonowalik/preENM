@@ -74,7 +74,9 @@ evaluation).}
 
 \item{cost}{Cost of one set and of one run, named \code{set} and \code{run}.}
 
-\item{threshold}{Optional threshold of the binary map (\code{what = "map"}).}
+\item{threshold}{Optional threshold of the binary map (\code{what = "map"}): a
+number (on 0-1, or on the scale of the predictions) or a \code{\link[=thresholds]{thresholds()}}
+result.}
 
 \item{binary_tolerance}{Acceptable share of cells on the other side of
 the threshold than with infinitely many replicates.}

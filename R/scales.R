@@ -1,11 +1,14 @@
 # The scale of predictions (0-1, 0-100, 0-1000), shared by every function
 # with a `rescale` argument (internal; see the section "Prediction scales" of
-# ?extract_predictions). Two rules hold everywhere:
+# ?extract_predictions). Three rules hold everywhere:
 # * different models may be on different scales, so each model is judged alone;
 # * predictions of ONE model (its periods, scenarios, replicates, null sets,
 #   new data) are on one scale, so they are judged together, from the largest
 #   value of all of them. Judged apart, a 0-1000 map of a poor future with a
 #   maximum of 90 would be taken for 0-100 and look ten times too good.
+
+# * a threshold may be given on 0-1, as thresholds() writes it, or on the
+#   model's own scale: it is judged from its size (scale_threshold()).
 
 # Largest value still read as the 0-1 scale: regressions and interpolated maps
 # can go somewhat above 1 (preENM default, not from the literature)
@@ -19,6 +22,31 @@ guess_scale <- function(lo, hi) {
   hi <- hi * (1 - 1e-6)                     # rounding of float rasters
   if (hi <= scale_tolerance) 1 else if (hi <= 100) 100 else
     if (hi <= 1000) 1000 else NA_real_
+}
+
+# Thresholds of one model on the scale of its rescaled predictions (internal).
+# `divisor` is what the predictions were divided by. The thresholds of one
+# model are judged together, from the largest: above the 0-1 scale they are on
+# the scale of the model and are divided like its predictions, otherwise they
+# are on 0-1 already, as thresholds() writes them.
+scale_threshold <- function(t, divisor) {
+  divisor <- unname(divisor)[1]
+  if (is.null(t) || !is.numeric(t) || is.na(divisor) || divisor == 1) {
+    return(t)
+  }
+  top <- finite_range(t)[2]
+  if (is.na(top) || top <= scale_tolerance) t else t / divisor
+}
+
+# One map on the 0-1 scale (internal), for the functions that set it against a
+# threshold: the raster and its divisor
+one_scale <- function(r, rescale = TRUE) {
+  h <- harmonise_scales(stats::setNames(list(numeric(0)), names(r)[1]),
+                        rescale, "prediction raster", group = "all",
+                        ranges = layer_ranges(r[[1]], compute = TRUE))
+  div <- unname(h$divisor)[1]
+  if (div != 1) r <- r[[1]] / div
+  list(raster = r, divisor = div)
 }
 
 # Smallest and largest finite value (internal)

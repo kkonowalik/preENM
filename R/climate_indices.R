@@ -166,6 +166,7 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
 
 # Extent as lon/lat c(xmin, xmax, ymin, ymax) (internal)
 lonlat_window <- function(extent) {
+  if (!inherits(extent, "SpatExtent")) extent <- area_in(extent, "extent")
   if (is.numeric(extent)) {
     e <- unname(extent)
     if (length(e) != 4 || e[1] >= e[2] || e[3] >= e[4]) {

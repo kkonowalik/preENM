@@ -31,7 +31,8 @@ paths).}
 names label the results.}
 
 \item{vars}{Two layer names to use as the axes instead of principal
-components.}
+components; with more than two, the components are computed from these
+layers. The result of \code{\link[=select_variables]{select_variables()}} stands for its best set.}
 
 \item{grid}{Number of cells per axis of the climatic space.}
 

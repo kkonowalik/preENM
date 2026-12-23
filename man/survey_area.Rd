@@ -35,7 +35,7 @@ survey (so that all of them lie inside the area).}
 
 \item{k}{For \code{"spacing"}: the neighbour whose distance sets the radius.}
 
-\item{link_km}{Distance (km) within which records form one cluster (for
+\item{link_km}{Distance (km), or the result of \code{\link[=linking_distance]{linking_distance()}}, within which records form one cluster (for
 \code{"spacing"}: within which a record needs \code{k} others not to count as
 isolated); \code{NULL} derives it from the records as the linking distance
 L of \code{\link[=linking_distance]{linking_distance()}}.}

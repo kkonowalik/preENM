@@ -321,7 +321,7 @@ download_regions <- function(set = c("ecoregions", "biomes", "realms",
   on.exit(suppressMessages(sf::sf_use_s2(old_s2)), add = TRUE)
   x <- suppressWarnings(sf::st_make_valid(x))
   if (!is.null(extent)) {
-    e <- unname(extent)
+    e <- unname(lonlat_window(extent))
     x <- suppressMessages(suppressWarnings(sf::st_crop(
       x, c(xmin = e[1], xmax = e[2], ymin = e[3], ymax = e[4]))))
     x <- x[!sf::st_is_empty(x), ]

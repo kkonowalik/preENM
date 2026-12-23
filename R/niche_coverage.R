@@ -575,6 +575,7 @@ check_limits <- function(limits) {
 
 # The region as polygons in the CRS of `r`, or as a raster (internal)
 coverage_region <- function(region, r) {
+  region <- area_in(region)
   if (is.character(region)) {
     region <- if (grepl("\\.(tif|tiff|asc|nc|vrt|img)$", region[1],
                         ignore.case = TRUE)) terra::rast(region) else

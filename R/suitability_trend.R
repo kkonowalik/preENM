@@ -53,7 +53,8 @@
 #'   written as negative numbers so that they increase towards today).
 #' @param threshold Optional suitability above which a cell counts as
 #'   suitable: cells below it at every time are left out of the classes and
-#'   the summary.
+#'   the summary. A number (on 0-1, or on the scale of the maps) or a
+#'   [thresholds()] result.
 #' @param stable Smallest `change` (on the 0-1 scale) counted as a gain or
 #'   a loss.
 #' @param per Time units per slope unit, e.g. 1000 for a slope per 1000
@@ -113,6 +114,7 @@ suitability_trend <- function(x, times, threshold = NULL, stable = 0.05,
                         ranges = layer_ranges(r))
   div <- unique(unname(h$divisor))
   if (any(div != 1)) r <- r / unname(h$divisor)
+  threshold <- scale_threshold(threshold_of(threshold), div)
   tc <- times - mean(times)
   sxx <- sum(tc^2)
   slope <- sum(r * (tc / sxx))

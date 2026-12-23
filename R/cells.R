@@ -55,6 +55,10 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
                          crs = "EPSG:4326", coords = NULL,
                          points_crs = "EPSG:4326") {
   r <- as_grid(raster)
+  src <- records_source(x, coords, points_crs)
+  x <- src$data
+  coords <- src$coords
+  points_crs <- src$crs
   if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
   if (is.data.frame(x) && !inherits(x, "sf")) {
     df <- as.data.frame(x, stringsAsFactors = FALSE)
@@ -707,6 +711,7 @@ target_points <- function(target, r) {
     if (!terra::same.crs(p, r)) p <- terra::project(p, r)
     return(list(xy = terra::crds(p), n = v[i], data = NULL))
   }
+  target <- plain_records(target)
   if (is.character(target) && length(target) == 1) {
     target <- read_any_csv(target)
   }

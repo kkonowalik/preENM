@@ -49,7 +49,8 @@ non-analog climate).}
 
 \item{thresholds}{Optional thresholds for sensitivity: a named numeric
 vector (names = models) or a data.frame with columns \code{model}, \code{run}
-(if used) and \code{threshold}.}
+(if used) and \code{threshold}, e.g. a \code{\link[=thresholds]{thresholds()}} result for one rule. On
+0-1, as \code{\link[=thresholds]{thresholds()}} writes them, or on the scale of the model.}
 
 \item{combine}{Optional named list of period groups, e.g.
 \code{list(deep = c("Lateglacial", "Glacial"))}. Records of these periods are

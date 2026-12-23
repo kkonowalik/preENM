@@ -4,7 +4,7 @@
 \alias{threshold_agreement}
 \title{How many threshold rules call each cell suitable?}
 \usage{
-threshold_agreement(raster, thresholds, model = NULL)
+threshold_agreement(raster, thresholds, model = NULL, rescale = TRUE)
 }
 \arguments{
 \item{raster}{The prediction raster (\link[terra:SpatRaster-class]{terra::SpatRaster} or file); one
@@ -14,6 +14,10 @@ layer, or the layer named after the model.}
 
 \item{model}{The model (layer and rows of \code{thresholds}) when
 \code{thresholds} covers several models.}
+
+\item{rescale}{How to bring the raster to the 0-1 scale of \code{\link[=thresholds]{thresholds()}}:
+\code{TRUE} (recognise 0-100 and 0-1000), \code{FALSE}, or the value that means 1
+(see the section "Prediction scales" of \code{\link[=extract_predictions]{extract_predictions()}}).}
 }
 \value{
 A list of class \code{threshold_agreement} with \code{count} (an integer

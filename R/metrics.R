@@ -1038,6 +1038,9 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
 #' @param thresholds A result of [thresholds()].
 #' @param model The model (layer and rows of `thresholds`) when
 #'   `thresholds` covers several models.
+#' @param rescale How to bring the raster to the 0-1 scale of [thresholds()]:
+#'   `TRUE` (recognise 0-100 and 0-1000), `FALSE`, or the value that means 1
+#'   (see the section "Prediction scales" of [extract_predictions()]).
 #' @return A list of class `threshold_agreement` with `count` (an integer
 #'   raster: number of rules calling the cell suitable), `rules` (the
 #'   distinct rules and thresholds used) and `summary` (cells and area,
@@ -1061,7 +1064,8 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
 #' ag <- threshold_agreement(sim$models[["GLM"]], th, model = "GLM")
 #' ag
 #' plot_thresholds(ag)
-threshold_agreement <- function(raster, thresholds, model = NULL) {
+threshold_agreement <- function(raster, thresholds, model = NULL,
+                                rescale = TRUE) {
   if (!inherits(thresholds, "enm_thresholds")) {
     stop("`thresholds` must come from thresholds().", call. = FALSE)
   }
@@ -1087,6 +1091,11 @@ threshold_agreement <- function(raster, thresholds, model = NULL) {
     r <- r[[model]]
   }
   d <- d[!is.na(d$threshold), , drop = FALSE]
+  if (nrow(d)) {
+    one <- one_scale(r, rescale)
+    r <- one$raster
+    d$threshold <- scale_threshold(d$threshold, one$divisor)
+  }
   d <- d[!duplicated(signif(d$threshold, 10)), , drop = FALSE]
   if (!nrow(d)) stop("No threshold to apply.", call. = FALSE)
   count <- sum(terra::rast(lapply(d$threshold, function(t) r >= t)))

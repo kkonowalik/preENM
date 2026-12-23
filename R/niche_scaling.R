@@ -82,7 +82,7 @@
 #' @param env Predictor layers at their native grain: a [terra::SpatRaster]
 #'   or file paths.
 #' @param vars Names of the variables that span the niche (at least two;
-#'   default: all layers). Lu & Jetz (2026) used temperature and
+#'   default: all layers), or the result of [select_variables()]. Lu & Jetz (2026) used temperature and
 #'   precipitation.
 #' @param factors Aggregation factors (whole numbers, 1 = native grain).
 #'   The default spans a 128-fold change, as in Lu & Jetz (2026).
@@ -162,6 +162,7 @@ niche_scaling <- function(records, env, vars = NULL,
     stop("`factors` must be whole numbers of at least 1.", call. = FALSE)
   }
   env <- as_grid(env)
+  vars <- vars_of(vars, names(env))
   if (is.null(vars)) vars <- names(env)
   miss <- setdiff(vars, names(env))
   if (length(miss)) stop("Not in `env`: ", paste(miss, collapse = ", "),

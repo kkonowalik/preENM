@@ -177,21 +177,9 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
   geo <- terra::is.lonlat(r)
 
   # records, their cells and values
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    df <- as.data.frame(points, stringsAsFactors = FALSE)
-    xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
-    lon <- as_number(df[[xy_cols[1]]])
-    lat <- as_number(df[[xy_cols[2]]])
-    ok <- !is.na(lon) & !is.na(lat)
-    df <- df[ok, , drop = FALSE]
-    p <- terra::vect(cbind(lon[ok], lat[ok]), crs = points_crs)
-  } else {
-    p <- as_points(points, coords, points_crs)
-    df <- as.data.frame(p)
-  }
+  rp <- read_points(points, coords, points_crs)
+  p <- rp$points
+  df <- rp$data
   ll <- terra::crds(terra::project(p, "EPSG:4326"))
   df$lon <- ll[, 1]
   df$lat <- ll[, 2]

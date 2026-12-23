@@ -147,8 +147,10 @@
 #'   own accessible area; the choice of M changes overlap and similarity
 #'   tests markedly (Qiao et al. 2017).
 #' @param space `"pca"` or `"raw"`.
-#' @param vars For `space = "raw"`, the two predictors (default: the first
-#'   two layers).
+#' @param vars Predictors to use, by name, or the result of
+#'   [select_variables()] (its best set). With `space = "pca"` the components
+#'   are computed from them (default: all layers); with `space = "raw"` they
+#'   are the two axes (default: the first two layers).
 #' @param log_vars Predictors to log-transform before the PCA (default:
 #'   Bioclim precipitation amounts, as in [thin_environment()]).
 #' @param grid Number of grid cells per axis of the density estimate.
@@ -280,6 +282,8 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
   tests <- match.arg(tests, c("equivalency", "similarity"),
                      several.ok = TRUE)
   r <- as_grid(env)
+  vars <- vars_of(vars, names(r))
+  if (space == "pca" && !is.null(vars)) r <- pick_layers(r, vars)
   occ <- overlap_records(records, group, r, coords, points_crs)
   groups <- unique(occ$group)
   if (length(groups) < 2) stop("At least two groups are needed.",
@@ -436,7 +440,7 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
 # Records as group + predictor values (internal)
 overlap_records <- function(records, group, r, coords, crs) {
   if (is.list(records) && !is.data.frame(records) &&
-      !inherits(records, c("sf", "SpatVector"))) {
+      !inherits(records, c("sf", "SpatVector", record_results))) {
     if (is.null(names(records)) || any(names(records) == "")) {
       stop("A list of record tables must be named by group.", call. = FALSE)
     }
@@ -480,7 +484,7 @@ overlap_background <- function(background, groups, r, n, coords, crs,
     v
   }
   in_area <- function(a) {
-    if (inherits(a, "m_area")) a <- a$m
+    a <- area_in(a, "background")
     if (inherits(a, c("sf", "sfc"))) a <- terra::vect(a)
     if (is.character(a)) a <- terra::vect(a)
     if (inherits(a, "SpatVector")) {
@@ -508,8 +512,9 @@ overlap_background <- function(background, groups, r, n, coords, crs,
       as.matrix(terra::extract(r, p[which(rp$data[[group]] == g)],
                                ID = FALSE))
     })
-  } else if (is.list(background) && !inherits(background, c("sf", "sfc",
-                                                             "m_area")) &&
+  } else if (is.list(background) &&
+             !inherits(background, c("sf", "sfc", "m_area", "m_minimal",
+                                     "survey_area")) &&
              !is.null(names(background))) {
     miss <- setdiff(groups, names(background))
     if (length(miss)) {
@@ -1181,7 +1186,7 @@ overlap_scenarios <- function(records, env, group = "group",
 # Records as one table with x, y (longitude, latitude) and group (internal)
 overlap_record_table <- function(records, group, coords, crs) {
   if (is.list(records) && !is.data.frame(records) &&
-      !inherits(records, c("sf", "SpatVector"))) {
+      !inherits(records, c("sf", "SpatVector", record_results))) {
     if (is.null(names(records))) {
       stop("A list of record tables must be named by group.", call. = FALSE)
     }

@@ -185,7 +185,7 @@ climate_source_compare <- function(sources, records = NULL, m = NULL,
   cells <- suppressWarnings(suppressMessages(
     sample_background(r0, n = n, seed = seed)))
   if (!is.null(m)) {
-    g <- if (inherits(m, "m_area")) m$m else as_sfc(m, "m")
+    g <- as_sfc(m, "m")
     pts <- sf::st_as_sf(data.frame(x = cells$lon, y = cells$lat),
                         coords = c("x", "y"), crs = 4326)
     pts <- sf::st_transform(pts, sf::st_crs(g))

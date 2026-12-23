@@ -762,7 +762,8 @@ plot_ensemble_pca <- function(x, base_size = 11, file = NULL, width = 1800,
 #' @inheritParams ensemble_models
 #' @param methods Methods compared (`"weighted"` needs `weights` or an
 #'   evaluation with criteria; it is skipped otherwise).
-#' @param threshold Optional threshold (0-1 scale) for the suitable share.
+#' @param threshold Optional threshold for the suitable share: a number (on
+#'   0-1, or on the scale of the maps) or a [thresholds()] result.
 #' @param presence,absence Optional independent points (data frames with
 #'   coordinates, `sf` or `SpatVector`) for the AUC of each ensemble.
 #' @param coords,points_crs Coordinate columns and CRS of the points.
@@ -812,6 +813,7 @@ ensemble_scenarios <- function(models, evaluation = NULL,
                         ranges = layer_ranges(x))
   div <- h$divisor[ch$chosen]
   smp <- sweep(smp, 2, div, "/")
+  threshold <- scale_threshold(threshold_of(threshold), max(div))
   if ("pcam" %in% methods && ncol(smp) < 3) {
     message("Fewer than three models: PCAm is left out.")
     methods <- setdiff(methods, "pcam")

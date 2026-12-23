@@ -32,7 +32,7 @@ the reference (the calibration period) unless \code{reference} says otherwise.}
 \item{vars}{Variables to use. Layers are matched by name: exactly, or as a
 whole part of the layer name between \verb{_}, \code{-} or \code{.} (so \code{bio01} finds
 \verb{CHELSA_TraCE21k_bio01_-100_V1.0}). Default: the layer names of the
-reference.}
+reference. The result of \code{\link[=select_variables]{select_variables()}} stands for its best set.}
 
 \item{n}{Number of cells drawn per data set (and for the common cells).}
 

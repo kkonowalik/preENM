@@ -709,6 +709,22 @@ best_sets <- function(x, n = 5, size = NULL, pareto_only = FALSE) {
   r
 }
 
+#' @rdname kept
+#' @export
+kept.var_selection <- function(x) {
+  b <- best_sets(x, n = 1)
+  if (!nrow(b)) {
+    stop("The selection holds no set of variables.", call. = FALSE)
+  }
+  strsplit(b$set[1], " ")[[1]]
+}
+
+#' @rdname kept
+#' @export
+removed.var_selection <- function(x) {
+  setdiff(as.character(x$variables$variable), kept(x))
+}
+
 # Layer names of the composite variables flagged in climate_index_table()
 # (bio8, bio9, bio18, bio19 in any common spelling, prec_warm_share and
 # heat_rain_sync, also under their former names sri and synchronicity)

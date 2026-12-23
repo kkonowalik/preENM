@@ -133,9 +133,7 @@ merge_occurrences <- function(..., species = NULL, data_type = NULL,
   data_type <- per_source(data_type, "data_type")
   response <- per_source(response, "response")
   parts <- lapply(names(inputs), function(src) {
-    x <- inputs[[src]]
-    if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
-    x <- as.data.frame(x, stringsAsFactors = FALSE)
+    x <- record_table(inputs[[src]])
     xy <- guess_coords(names(x))
     sp <- find_column(names(x), c("species", "scientificname", "taxon"))
     x[] <- lapply(x, as.character)

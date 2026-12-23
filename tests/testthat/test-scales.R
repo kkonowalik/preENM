@@ -353,3 +353,74 @@ test_that("rescale = FALSE keeps the values and warns", {
   expect_equal(x$metrics$area_km2,
                range_metrics(two_maps(), thresholds = 0.5)$metrics$area_km2)
 })
+
+test_that("a threshold means the same on every scale, in every function", {
+  sim <- simulate_enm_data(seed = 3)
+  r <- sim$models[["GLM"]]
+  s <- c(r, r * 0.8, r * 0.5)
+  names(s) <- c("t1", "t2", "t3")
+  at <- function(p) terra::extract(r, p[1:2], ID = FALSE)[[1]]
+  pres <- at(sim$presence)
+  abs <- at(sim$absence)
+  th <- thresholds(pres, abs)
+  # biomod2 writes 0-1000; its thresholds come out on 0-1
+  th1000 <- suppressMessages(thresholds(pres * 1000, abs * 1000))
+  expect_equal(th1000$threshold, th$threshold)
+  t1 <- th$threshold[th$rule == "maxSSS"]
+  q <- function(e) suppressMessages(suppressWarnings(e))
+  vals <- function(x) as.vector(terra::values(x))
+  same <- function(f, label) {
+    ref <- q(f(1, 1))
+    expect_gt(sum(!is.na(unlist(ref))), 0, label = label)
+    expect_equal(q(f(1000, 1)), ref, tolerance = 1e-5,
+                 info = paste(label, "map 0-1000, threshold 0-1"))
+    expect_equal(q(f(1000, 1000)), ref, tolerance = 1e-5,
+                 info = paste(label, "map and threshold 0-1000"))
+  }
+  th_on <- function(k) {
+    out <- th
+    out$threshold <- out$threshold * k
+    out
+  }
+  same(function(m, k) vals(threshold_agreement(r * m, th_on(k))$count),
+       "threshold_agreement")
+  same(function(m, k) range_metrics(s * m, th_on(k))$metrics$area_km2,
+       "range_metrics")
+  same(function(m, k) {
+    x <- biotic_velocity(s * m, 1:3, th_on(k))$positions
+    x[vapply(x, is.numeric, logical(1))]
+  },
+       "biotic_velocity")
+  same(function(m, k) vals(suitability_trend(s * m, 1:3,
+                                             threshold = t1 * k)$raster),
+       "suitability_trend")
+  effort <- terra::ifel(r > 0.3, 5, 0)
+  same(function(m, k) vals(ignorance_map(effort, suitability = r * m,
+                                         suitability_threshold = t1 *
+                                           k)$raster), "ignorance_map")
+  same(function(m, k) ensemble_scenarios(c(r, s[[2]]) * m, use = "all",
+                                         threshold = t1 *
+                                           k)$methods$suitable_share,
+       "ensemble_scenarios")
+  same(function(m, k) {
+    x <- transfer_bias_test(observed = s[[1:2]] * m,
+                            null = list(s[[c(1, 3)]] * m, s[[2:3]] * m),
+                            threshold = t1 * k, maps = FALSE)
+    x$summary[vapply(x$summary, is.numeric, logical(1))]
+  }, "transfer_bias_test")
+  sites <- data.frame(model = "GLM", record = seq_along(pres), slice = 1,
+                      pred = pres)
+  bg <- data.frame(model = "GLM", slice = 1, pred = abs)
+  on <- function(d, m) transform(d, pred = pred * m)
+  same(function(m, k) temporal_validation(on(sites, m), on(bg, m),
+                                          thresholds = c(GLM = t1 * k)),
+       "temporal_validation")
+  d <- data.frame(model = "GLM", fold = rep(1:2, length.out = 400)[
+    seq_len(length(pres) + length(abs))],
+    obs = rep(1:0, c(length(pres), length(abs))), pred = c(pres, abs))
+  same(function(m, k) {
+    x <- on(d, m)
+    x$t <- t1 * k
+    evaluate_cv(x, threshold = "t")$TSS
+  }, "evaluate_cv")
+})

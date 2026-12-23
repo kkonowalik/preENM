@@ -33,7 +33,8 @@
 #' @param variables Optional variable names to select, matched as whole
 #'   parts of the file name between `_`, `-` or `.` (e.g. `c("bio01",
 #'   "bio12", "scd")` selects `CHELSA_TraCE21k_bio01_-100_V1.0.tif` but not
-#'   `..._bio010_...`). Case-insensitive.
+#'   `..._bio010_...`). Case-insensitive. The result of
+#'   [select_variables()] stands for its best set.
 #' @param pattern Regular expression for the files searched in folders.
 #' @param recursive Search sub-folders.
 #' @param mask Set cells outside the polygon to NoData (default). With
@@ -75,6 +76,7 @@ crop_rasters <- function(files, m, out_dir, variables = NULL,
                            full.names = TRUE, recursive = recursive,
                            ignore.case = TRUE)))
   found <- unique(found)
+  variables <- vars_of(variables)
   if (!is.null(variables)) {
     rx <- paste0("(^|[_.-])(", paste(variables, collapse = "|"),
                  ")([_.-]|$)")
@@ -98,7 +100,7 @@ crop_rasters <- function(files, m, out_dir, variables = NULL,
       "M" %in% sf::st_layers(m)$name) {
     m <- sf::st_read(m, layer = "M", quiet = TRUE)
   }
-  poly <- if (inherits(m, "m_area")) m$m else as_sfc(m, "m")
+  poly <- as_sfc(m, "m")
   poly <- sf::st_make_valid(sf::st_union(poly))
 
   tmp <- tempfile("preENM_crop")

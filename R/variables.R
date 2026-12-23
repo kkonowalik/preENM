@@ -50,7 +50,7 @@
 #' @param vars Variables to use. Layers are matched by name: exactly, or as a
 #'   whole part of the layer name between `_`, `-` or `.` (so `bio01` finds
 #'   `CHELSA_TraCE21k_bio01_-100_V1.0`). Default: the layer names of the
-#'   reference.
+#'   reference. The result of [select_variables()] stands for its best set.
 #' @param n Number of cells drawn per data set (and for the common cells).
 #' @param reference Name of the reference data set (default: the first).
 #' @param regions Optional regions: polygons (`sf`, [terra::SpatVector] or a
@@ -115,6 +115,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
   if (!reference %in% names(ds)) {
     stop("`reference` must be one of the data sets.", call. = FALSE)
   }
+  vars <- vars_of(vars, names(ds[[reference]]))
   if (is.null(vars)) vars <- names(ds[[reference]])
   # a misplaced argument, e.g. bounds = list(fix_scale = TRUE)
   if (!is.null(bounds)) {
@@ -329,6 +330,7 @@ print.env_sample <- function(x, ...) {
 # `exclude` / `keep` as a list with one entry per data set (internal)
 mask_list <- function(m, sets, what) {
   if (is.null(m)) return(list())
+  m <- area_in(m, what)
   if (!is.list(m) || inherits(m, c("sf", "sfc", "SpatRaster", "SpatVector"))) {
     return(stats::setNames(rep(list(m), length(sets)), sets))
   }
@@ -343,6 +345,7 @@ mask_list <- function(m, sets, what) {
 # raster (cells with a value other than NA and 0), in any CRS and on any
 # grid (internal)
 in_mask <- function(r, cells, m) {
+  m <- area_in(m, "mask")
   if (is.character(m)) {
     m <- if (grepl("\\.(tif|tiff|asc|nc|vrt|img)$", m[1], ignore.case = TRUE))
       terra::rast(m) else terra::vect(m)
@@ -482,6 +485,8 @@ cell_table <- function(r, cells, v) {
 }
 
 assign_regions <- function(d, regions, region_col, r) {
+  regions <- area_in(regions, "regions")
+  if (inherits(regions, "sfc")) regions <- sf::st_sf(geometry = regions)
   if (is.list(regions) && !inherits(regions, c("sf", "sfc")) &&
       all(c("x", "y") %in% names(regions))) {
     ix <- cut(d$.x, regions$x, labels = FALSE)

@@ -586,7 +586,9 @@ novelty_threshold <- function(threshold, d, group, groups, div) {
   t <- threshold[groups]
   # a threshold on the scale of the predictions is divided like them
   dv <- vapply(groups, function(g) unname(div[group == g][1]), numeric(1))
-  ifelse(t > scale_tolerance, t / dv, t)
+  stats::setNames(vapply(seq_along(t), function(i) {
+    scale_threshold(t[[i]], dv[i])
+  }, numeric(1)), names(t))
 }
 
 # Metrics of each class of one model, with bootstrap intervals (internal)

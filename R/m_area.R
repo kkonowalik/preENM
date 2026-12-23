@@ -359,7 +359,11 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
   lk <- m_linking(prep, link_km = link_km, link_search = link_search,
                   link2_max_km = link2_max_km,
                   link_fallback = match.arg(link_fallback), effort = effort,
-                  effort_alpha = effort_alpha, effort_min_km = effort_min_km)
+                  effort_alpha = effort_alpha, effort_min_km = effort_min_km,
+                  needed = uses_link(list(
+                    method = method, buffer_km = buffer_km,
+                    corridors = corridors, barrier = barrier,
+                    survey = survey)))
   sim <- NULL
   if (method == "simulation") {
     if (is.null(env)) {
@@ -527,11 +531,14 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
                     thin_km = thin_km, group = group, priority = priority,
                     priority_col = priority_col, crs = crs, coords = coords,
                     points_crs = points_crs)
+  common <- list(...)
   lk <- m_linking(prep, link_km = link_km, link_search = link_search,
                   link2_max_km = link2_max_km,
                   link_fallback = match.arg(link_fallback), effort = effort,
-                  effort_alpha = effort_alpha, effort_min_km = effort_min_km)
-  common <- list(...)
+                  effort_alpha = effort_alpha, effort_min_km = effort_min_km,
+                  needed = any(vapply(scenarios, function(s) {
+                    uses_link(utils::modifyList(common, s))
+                  }, logical(1))))
   areas <- lapply(names(scenarios), function(nm) {
     args <- utils::modifyList(common, scenarios[[nm]])
     # a simulated M: run the simulation for this scenario
@@ -585,29 +592,19 @@ m_scenarios <- function(points, scenarios = NULL, reference = NULL,
 
 m_prepare <- function(points, extent, exclude, thin_km, group, priority,
                       priority_col, crs, coords, points_crs) {
+  src <- records_source(points, coords, points_crs)
+  points <- src$data
+  coords <- src$coords
+  points_crs <- src$crs
+  if (!is.null(extent)) extent <- unname(lonlat_window(extent))
   if (!is.numeric(thin_km) || length(thin_km) != 1 || !is.finite(thin_km) ||
       thin_km < 0) {
     stop("`thin_km` must be one number of 0 (no thinning) or more.",
          call. = FALSE)
   }
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    df <- as.data.frame(points, stringsAsFactors = FALSE)
-    xy <- if (is.null(coords)) guess_coords(names(df)) else coords
-    lon <- as_number(df[[xy[1]]])
-    lat <- as_number(df[[xy[2]]])
-    ok <- !is.na(lon) & !is.na(lat)
-    v <- terra::vect(cbind(lon[ok], lat[ok]), crs = points_crs)
-    df <- df[ok, , drop = FALSE]
-  } else {
-    v <- as_points(points, coords, points_crs)
-    df <- as.data.frame(v)
-  }
-  if (!nrow(v)) {
-    stop("No records with coordinates.", call. = FALSE)
-  }
+  rp <- read_points(points, coords, points_crs)
+  v <- rp$points
+  df <- rp$data
   ll <- terra::crds(terra::project(v, "EPSG:4326"))
   df$lon <- ll[, 1]
   df$lat <- ll[, 2]
@@ -773,6 +770,8 @@ box_ll <- function(e, n = 100) {
 }
 
 as_sfc <- function(x, what) {
+  if (inherits(x, "m_area")) return(sf::st_geometry(x$m))
+  x <- area_in(x, what)
   if (is.character(x)) x <- sf::st_read(x, quiet = TRUE)
   if (inherits(x, "SpatVector")) x <- sf::st_as_sf(x)
   if (inherits(x, "sf")) x <- sf::st_geometry(x)
@@ -883,6 +882,9 @@ l_source_label <- function(lk) {
          data = paste0(" (derived from the records, searched in ",
                        lk$link_search[1], "-", lk$link_search[2], " km)"),
          user = " (set by hand)",
+         unused = paste0(" (the longest link; L cannot be derived from the ",
+                         "records in the search range, and is not used by ",
+                         "this method)"),
          fallback = paste0(" (FALLBACK: upper end of the search range, ",
                            "not estimated from the records)"))
 }
@@ -973,9 +975,19 @@ auto_link <- function(h, lo, hi) {
   cand[which.max(r)]
 }
 
+# Does this way of drawing M use the linking distance? (internal)
+uses_link <- function(a) {
+  method <- if (is.null(a$method)) "delaunay" else a$method
+  free <- method %in% c("regions", "simulation", "adaptive_invdist") ||
+    (method == "buffer" && !is.null(a$buffer_km))
+  !free || isTRUE(a$corridors) || !is.null(a$barrier) || !is.null(a$survey)
+}
+
 m_linking <- function(prep, link_km, link_search, link2_max_km,
                       link_fallback = "stop", effort = NULL,
-                      effort_alpha = 0.05, effort_min_km = NULL) {
+                      effort_alpha = 0.05, effort_min_km = NULL,
+                      needed = TRUE) {
+  link_km <- link_of(link_km)
   th <- prep$thin
   ms <- mst_edges(th$x, th$y, th$lon, th$lat, prep$geodesic)
   h <- ms$mst$km
@@ -992,6 +1004,11 @@ m_linking <- function(prep, link_km, link_search, link2_max_km,
   source <- if (auto) "data" else "user"
   if (auto) {
     L <- auto_link(h, link_search[1], link_search[2])
+    if (is.na(L) && !needed && link_fallback == "stop") {
+      # the method works without L: all records in one cluster
+      L <- max(h, 1)
+      source <- "unused"
+    }
     if (is.na(L)) {
       inside <- sum(h >= link_search[1] & h <= link_search[2])
       longest <- paste(round(rev(utils::tail(sort(h), 8))), collapse = ", ")
@@ -1742,17 +1759,7 @@ m_simulate <- function(points, env, barrier = NULL, n_rep = 10,
     valid <- valid & !b
   }
   # records
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  p <- if (is.data.frame(points) && !inherits(points, "sf")) {
-    df <- as.data.frame(points, stringsAsFactors = FALSE)
-    xy <- if (is.null(coords)) guess_coords(names(df)) else coords
-    x <- as_number(df[[xy[1]]])
-    y <- as_number(df[[xy[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else as_points(points, coords, points_crs)
+  p <- as_points(points, coords, points_crs)
   pr <- if (terra::same.crs(p, r)) p else terra::project(p, r)
   rec_cell <- terra::cellFromXY(r, terra::crds(pr))
   rec_cell <- rec_cell[!is.na(rec_cell)]
@@ -2102,17 +2109,7 @@ m_minimal <- function(points, env, steps = 10, beyond = c(1.25, 1.5, 2),
                       coords = NULL, points_crs = "EPSG:4326", seed = 1) {
   centre <- match.arg(centre)
   r <- as_grid(env)
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  p <- if (is.data.frame(points) && !inherits(points, "sf")) {
-    df <- as.data.frame(points, stringsAsFactors = FALSE)
-    xy <- if (is.null(coords)) guess_coords(names(df)) else coords
-    x <- as_number(df[[xy[1]]])
-    y <- as_number(df[[xy[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else as_points(points, coords, points_crs)
+  p <- as_points(points, coords, points_crs)
   ll <- terra::crds(terra::project(p, "EPSG:4326"))
   if (nrow(ll) < 3) stop("At least 3 records are needed.", call. = FALSE)
   ctr <- if (centre == "median") apply(ll, 2, stats::median) else

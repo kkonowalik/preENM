@@ -42,7 +42,8 @@ evaluation with criteria; it is skipped otherwise).}
 \item{weights}{Optional named weights for \code{method = "weighted"} (names =
 models); default: the compromise score of the evaluation.}
 
-\item{threshold}{Optional threshold (0-1 scale) for the suitable share.}
+\item{threshold}{Optional threshold for the suitable share: a number (on
+0-1, or on the scale of the maps) or a \code{\link[=thresholds]{thresholds()}} result.}
 
 \item{presence, absence}{Optional independent points (data frames with
 coordinates, \code{sf} or \code{SpatVector}) for the AUC of each ensemble.}

@@ -157,6 +157,10 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
   vars <- names(r)
   perr <- if (is.null(predictor_error)) NULL else
     layer_errors(predictor_error, vars)
+  src <- records_source(points, coords, points_crs)
+  points <- src$data
+  coords <- src$coords
+  points_crs <- src$crs
   if (is.character(points) && length(points) == 1) {
     points <- read_any_csv(points)
   }
@@ -570,6 +574,10 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
   if (propagate == "variable" && is.null(r)) {
     stop("propagate = \"variable\" needs `env`.", call. = FALSE)
   }
+  src <- records_source(points, coords, points_crs)
+  points <- src$data
+  coords <- src$coords
+  points_crs <- src$crs
   if (is.character(points) && length(points) == 1) {
     points <- read_any_csv(points)
   }
@@ -644,7 +652,7 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
         "M" %in% sf::st_layers(m)$name) {
       m <- sf::st_read(m, layer = "M", quiet = TRUE)
     }
-    m_sfc <- sf::st_union(if (inherits(m, "m_area")) m$m else as_sfc(m, "m"))
+    m_sfc <- sf::st_union(as_sfc(m, "m"))
   }
   land_r <- NULL
   land_sfc <- NULL

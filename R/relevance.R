@@ -127,18 +127,7 @@ variable_relevance <- function(points, env,
   null <- match.arg(null)
   r <- as_grid(env)
   vars <- names(r)
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    xy_cols <- if (is.null(coords)) guess_coords(names(points)) else coords
-    x <- as_number(points[[xy_cols[1]]])
-    y <- as_number(points[[xy_cols[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    p <- terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else {
-    p <- as_points(points, coords, points_crs)
-  }
+  p <- as_points(points, coords, points_crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   cell <- unique(terra::cellFromXY(r, terra::crds(p)))
   E <- env_at_cells(r, cell)

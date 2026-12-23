@@ -126,6 +126,7 @@
 #' rc
 #' rc$mapping
 resolve_collectors <- function(x, col = "recordedBy", known = NULL) {
+  x <- plain_records(x)
   s <- if (is.data.frame(x)) {
     if (!col %in% names(x)) stop("Column not found: ", col, call. = FALSE)
     as.character(x[[col]])
@@ -522,6 +523,7 @@ collector_sensitivity <- function(presences, target, raster,
   n_rep <- max(1L, as.integer(n_rep))
   r <- as_grid(raster)[[1]]
   table_of <- function(x) {
+    x <- plain_records(x)
     if (is.data.frame(x) && !inherits(x, "sf")) {
       return(as.data.frame(x, stringsAsFactors = FALSE))
     }

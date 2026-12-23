@@ -30,7 +30,8 @@ names; it must not be an input folder.}
 
 \item{variables}{Optional variable names to select, matched as whole
 parts of the file name between \verb{_}, \code{-} or \code{.} (e.g. \code{c("bio01", "bio12", "scd")} selects \verb{CHELSA_TraCE21k_bio01_-100_V1.0.tif} but not
-\code{..._bio010_...}). Case-insensitive.}
+\code{..._bio010_...}). Case-insensitive. The result of
+\code{\link[=select_variables]{select_variables()}} stands for its best set.}
 
 \item{pattern}{Regular expression for the files searched in folders.}
 

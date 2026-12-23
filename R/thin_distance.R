@@ -78,13 +78,22 @@ thin_distance <- function(points, dist_km, n_rep = 10, seed = 1,
   }))
   n_kept <- lengths(runs)
   best <- which.max(n_kept)
+  if (is.null(rp$coords)) {
+    # points given as a spatial object: keep where they are
+    ll <- lonlat_of(v)
+    df$lon <- ll[, 1]
+    df$lat <- ll[, 2]
+    rp$coords <- c("lon", "lat")
+    rp$crs <- "EPSG:4326"
+  }
   df$kept <- seq_len(nrow(df)) %in% runs[[best]]
   rownames(df) <- NULL
   structure(list(data = df, replicates = runs,
                  summary = data.frame(run = seq_len(n_rep), kept = n_kept),
                  settings = list(dist_km = dist_km, n_rep = n_rep,
                                  n_records = nrow(df), best = best,
-                                 distinct = length(unique(runs)))),
+                                 distinct = length(unique(runs)),
+                                 coords = rp$coords, points_crs = rp$crs)),
             class = "distance_thinning")
 }
 
@@ -112,6 +121,22 @@ thin_dist_idx <- function(X, d) {
     }
   }
   which(alive)
+}
+
+#' @rdname kept
+#' @export
+kept.distance_thinning <- function(x) {
+  d <- x$data[x$data$kept, , drop = FALSE]
+  rownames(d) <- NULL
+  d
+}
+
+#' @rdname kept
+#' @export
+removed.distance_thinning <- function(x) {
+  d <- x$data[!x$data$kept, , drop = FALSE]
+  rownames(d) <- NULL
+  d
 }
 
 #' @export

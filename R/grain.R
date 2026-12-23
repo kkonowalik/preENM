@@ -161,6 +161,10 @@ grain_sensitivity <- function(records, env, factors = c(1, 2, 4, 8),
   sizes <- sizes[sizes <= nV]
   if (!length(sizes)) stop("Every set size exceeds the number of layers.",
                            call. = FALSE)
+  src <- records_source(records, coords, points_crs)
+  records <- src$data
+  coords <- src$coords
+  points_crs <- src$crs
   if (is.character(records) && length(records) == 1) {
     records <- read_any_csv(records)
   }

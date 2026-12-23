@@ -79,6 +79,9 @@ slightly above 1; above 1.5 up to 100 is read as 0-100, and up to 1000
 as 0-1000. The limit of 1.5 is a preENM default, not from the
 literature. Negative values or values above 1000 (e.g. raw Maxent
 output) cannot be recognised and are left as they are, with a warning.
+\item \strong{Thresholds} may be given on 0-1, as \code{\link[=thresholds]{thresholds()}} writes them, or on
+the scale of the model: those of one model are judged together, and when
+the largest is above 1.5 they are divided like its predictions.
 }
 
 The guess can be wrong: a model on 0-1000 whose values all stay below 100

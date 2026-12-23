@@ -25,7 +25,8 @@ written as negative numbers so that they increase towards today).}
 
 \item{threshold}{Optional suitability above which a cell counts as
 suitable: cells below it at every time are left out of the classes and
-the summary.}
+the summary. A number (on 0-1, or on the scale of the maps) or a
+\code{\link[=thresholds]{thresholds()}} result.}
 
 \item{stable}{Smallest \code{change} (on the 0-1 scale) counted as a gain or
 a loss.}

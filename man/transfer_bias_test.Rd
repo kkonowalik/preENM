@@ -49,7 +49,8 @@ polygons (\code{sf}, \code{SpatVector}) or a raster (cells that are not \code{NA
 not 0).}
 
 \item{threshold}{Optional threshold of suitability for \code{area_change}: a
-number, or \code{"p10"} for the 10th percentile of the present prediction
+number (on 0-1, or on the scale of the predictions), a \code{\link[=thresholds]{thresholds()}}
+result, or \code{"p10"} for the 10th percentile of the present prediction
 at the points each model was fitted to (needs \code{points} and
 \code{null_points}).}
 

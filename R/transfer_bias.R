@@ -2,18 +2,7 @@
 
 # Points of any accepted kind as an x/y matrix in the CRS of `r` (internal)
 points_xy <- function(points, r, coords = NULL, points_crs = "EPSG:4326") {
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    xy_cols <- if (is.null(coords)) guess_coords(names(points)) else coords
-    x <- as_number(points[[xy_cols[1]]])
-    y <- as_number(points[[xy_cols[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    p <- terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else {
-    p <- as_points(points, coords, points_crs)
-  }
+  p <- as_points(points, coords, points_crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   xy <- terra::crds(p)
   colnames(xy) <- c("x", "y")
@@ -388,7 +377,8 @@ change_metrics <- function(V, sel, thr, a = rep(1, nrow(V))) {
 #'   polygons (`sf`, `SpatVector`) or a raster (cells that are not `NA` and
 #'   not 0).
 #' @param threshold Optional threshold of suitability for `area_change`: a
-#'   number, or `"p10"` for the 10th percentile of the present prediction
+#'   number (on 0-1, or on the scale of the predictions), a [thresholds()]
+#'   result, or `"p10"` for the 10th percentile of the present prediction
 #'   at the points each model was fitted to (needs `points` and
 #'   `null_points`).
 #' @param dominance Smallest `design_share` at which a result outside the
@@ -550,9 +540,7 @@ transfer_bias_test <- function(observed = NULL, null = NULL, fit = NULL,
     V / divisor
   }
   Vobs <- rescale_v(Vobs)
-  if (is.numeric(threshold) && divisor > 1) {
-    threshold <- threshold / divisor          # given on the model's scale
-  }
+  threshold <- scale_threshold(threshold_of(threshold), divisor)
   cell_a <- cell_weights(obs, seq_len(nrow(Vobs)))
   sel <- list(area = rep(TRUE, nrow(Vobs)))
   if (!is.null(region)) {

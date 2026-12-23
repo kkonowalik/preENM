@@ -27,7 +27,7 @@ range_metrics(
 or file paths): one layer per projection.}
 
 \item{thresholds}{For continuous input: a \code{\link[=thresholds]{thresholds()}} result or a
-named numeric vector (names = rules).}
+named numeric vector (names = rules), on 0-1 or on the scale of \code{x}.}
 
 \item{model}{For a \code{\link[=thresholds]{thresholds()}} result of several models, the model to
 use.}

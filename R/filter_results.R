@@ -41,11 +41,19 @@ print.occ_filter <- function(x, ...) {
 
 #' Kept or removed records of a filtering or thinning run
 #'
-#' @param x An `occ_filter` object from [filter_occurrences()] or an
-#'   `env_thinning` from [thin_environment()].
+#' The functions that take records also take these objects themselves and
+#' use their kept records, so `kept()` is only needed to look at the records,
+#' to write them out or to change them.
+#'
+#' @param x An `occ_filter` object from [filter_occurrences()], an
+#'   `env_thinning` from [thin_environment()] or a `distance_thinning` from
+#'   [thin_distance()]; or a `var_selection` from [select_variables()].
 #' @return A data.frame: the original columns plus the diagnostic columns
 #'   added by the filtering (`reason`, `climate`, `built_pct`, ...) or the
-#'   thinning (`env_*`, `ax_*`, `bin`, `block`, `keep_reason`).
+#'   thinning (`env_*`, `ax_*`, `bin`, `block`, `keep_reason`). For a
+#'   variable selection, the names of the variables of its best set, i.e. the
+#'   first of [best_sets()] (or of the other variables for `removed()`), as in
+#'   `env[[kept(vs)]]`.
 #' @export
 #' @examples
 #' occ <- data.frame(decimalLongitude = c(10.123, 10.123, 0),
@@ -62,8 +70,8 @@ removed <- function(x) UseMethod("removed")
 
 #' @export
 kept.default <- function(x) {
-  stop("`x` must come from filter_occurrences() or thin_environment().",
-       call. = FALSE)
+  stop("`x` must come from filter_occurrences(), thin_environment(), ",
+       "thin_distance() or select_variables().", call. = FALSE)
 }
 
 #' @export

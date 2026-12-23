@@ -31,7 +31,7 @@ path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.
 or file paths.}
 
 \item{vars}{Names of the variables that span the niche (at least two;
-default: all layers). Lu & Jetz (2026) used temperature and
+default: all layers), or the result of \code{\link[=select_variables]{select_variables()}}. Lu & Jetz (2026) used temperature and
 precipitation.}
 
 \item{factors}{Aggregation factors (whole numbers, 1 = native grain).

@@ -72,6 +72,7 @@ target_group_check <- function(focal, target, year = "year",
                                basis = "basisOfRecord", grid_km = 10,
                                coords = NULL, points_crs = "EPSG:4326") {
   read <- function(x) {
+    x <- plain_records(x)
     if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
     if (inherits(x, c("sf", "SpatVector"))) {
       v <- as_points(x, coords, points_crs)

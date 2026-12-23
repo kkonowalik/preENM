@@ -48,18 +48,7 @@ check_sample_size <- function(points, env = NULL, n_predictors = NULL,
     n <- points
     what <- "records"
   } else {
-    if (is.character(points) && length(points) == 1) {
-      points <- read_any_csv(points)
-    }
-    if (is.data.frame(points) && !inherits(points, "sf")) {
-      xy <- if (is.null(coords)) guess_coords(names(points)) else coords
-      x <- as_number(points[[xy[1]]])
-      y <- as_number(points[[xy[2]]])
-      ok <- !is.na(x) & !is.na(y)
-      p <- terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-    } else {
-      p <- as_points(points, coords, points_crs)
-    }
+    p <- as_points(points, coords, points_crs)
     n <- nrow(p)
     what <- "records"
     if (!is.null(env)) {
@@ -84,6 +73,10 @@ check_sample_size <- function(points, env = NULL, n_predictors = NULL,
       check = "share of the cells occupied (lower bound of prevalence)",
       value = prevalence, required = NA_real_, ok = NA,
       note = "the more widespread a species, the more records it needs")
+  }
+  if (inherits(n_predictors, "var_selection") ||
+      is.character(n_predictors)) {
+    n_predictors <- length(vars_of(n_predictors))
   }
   if (!is.null(n_predictors)) {
     v <- n / n_predictors
@@ -160,10 +153,7 @@ year_of <- function(v) {
 #' m[m$period_match == "within", ]
 match_climate_period <- function(points, period = c(1981, 2010), year = NULL,
                                  tolerance = 0, verbose = TRUE) {
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  df <- as.data.frame(points, stringsAsFactors = FALSE)
+  df <- record_table(points)
   if (length(period) != 2 || period[1] > period[2]) {
     stop("`period` must be the first and the last year, e.g. c(1981, 2010).",
          call. = FALSE)

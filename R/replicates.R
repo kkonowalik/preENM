@@ -141,7 +141,9 @@
 #'   tolerance (default 0.9 for maps, 1, every row, for importance and
 #'   evaluation).
 #' @param cost Cost of one set and of one run, named `set` and `run`.
-#' @param threshold Optional threshold of the binary map (`what = "map"`).
+#' @param threshold Optional threshold of the binary map (`what = "map"`): a
+#'   number (on 0-1, or on the scale of the predictions) or a [thresholds()]
+#'   result.
 #' @param binary_tolerance Acceptable share of cells on the other side of
 #'   the threshold than with infinitely many replicates.
 #' @param sd_map Also judge the map of the standard deviation between models.
@@ -389,6 +391,7 @@ replicate_sufficiency <- function(x, design = NULL,
 
   # binary map
   binary <- NULL
+  threshold <- scale_threshold(threshold_of(threshold), max(divisor))
   if (!is.null(threshold) && !is.null(main)) {
     binary <- rs_binary(cp_main, threshold, binary_tolerance, cost, max_sets,
                         max_runs)

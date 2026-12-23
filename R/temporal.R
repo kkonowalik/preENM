@@ -68,7 +68,8 @@
 #'   non-analog climate).
 #' @param thresholds Optional thresholds for sensitivity: a named numeric
 #'   vector (names = models) or a data.frame with columns `model`, `run`
-#'   (if used) and `threshold`.
+#'   (if used) and `threshold`, e.g. a [thresholds()] result for one rule. On
+#'   0-1, as [thresholds()] writes them, or on the scale of the model.
 #' @param combine Optional named list of period groups, e.g.
 #'   `list(deep = c("Lateglacial", "Glacial"))`. Records of these periods are
 #'   pooled (so periods with more records weigh more).
@@ -219,13 +220,15 @@ temporal_validation <- function(sites, background, model = "model",
     sites[[pred]] <- sites[[pred]] / h$divisor[as.character(sites[[model]])]
     background[[pred]] <- background[[pred]] /
       h$divisor[as.character(background[[model]])]
-    if (is.numeric(thresholds)) {
-      hit <- names(thresholds) %in% names(h$divisor)
-      thresholds[hit] <- thresholds[hit] / h$divisor[names(thresholds)[hit]]
-    } else if (is.data.frame(thresholds)) {
-      d <- h$divisor[as.character(thresholds$model)]
-      d[is.na(d)] <- 1
-      thresholds$threshold <- thresholds$threshold / d
+    for (m in names(h$divisor)) {
+      if (is.numeric(thresholds)) {
+        i <- which(names(thresholds) == m)
+        thresholds[i] <- scale_threshold(thresholds[i], h$divisor[m])
+      } else if (is.data.frame(thresholds)) {
+        i <- which(as.character(thresholds$model) == m)
+        thresholds$threshold[i] <- scale_threshold(thresholds$threshold[i],
+                                                   h$divisor[m])
+      }
     }
   }
   run_s <- if (is.null(run)) rep("1", nrow(sites)) else as.character(sites[[run]])

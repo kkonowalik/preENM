@@ -34,8 +34,8 @@ a name.}
 
 \item{thresholds}{For continuous input: a \code{\link[=thresholds]{thresholds()}} result or a
 numeric vector, named (names = rules) or not (e.g. \code{seq(0.1, 0.9, 0.1)} to see how the velocity depends on the threshold, with
-\code{plot_biotic_velocity(type = "thresholds")}). Each threshold gives a
-binary weighting.}
+\code{plot_biotic_velocity(type = "thresholds")}), on 0-1 or on the scale of
+\code{x}. Each threshold gives a binary weighting.}
 
 \item{model}{For a \code{\link[=thresholds]{thresholds()}} result of several models, the model to
 use.}

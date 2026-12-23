@@ -319,6 +319,7 @@ community_matrix <- function(records, template, species = NULL,
 # Read one input of records (internal): a data.frame, sf, SpatVector or a
 # file (GBIF download or CSV)
 cm_read_one <- function(x) {
+  x <- plain_records(x)
   if (is.character(x) && length(x) == 1) {
     if (!file.exists(x)) stop("File not found: ", x, call. = FALSE)
     if (grepl("\\.zip$", x, ignore.case = TRUE)) return(read_gbif(x))
@@ -349,7 +350,7 @@ cm_read_one <- function(x) {
 cm_merge <- function(x, species_col, date_col, coords, points_crs, template,
                      what) {
   xs <- if (is.character(x)) as.list(x) else if (is.data.frame(x) ||
-    inherits(x, c("sf", "SpatVector"))) list(x) else x
+    inherits(x, c("sf", "SpatVector", record_results))) list(x) else x
   if (!is.list(xs) || !length(xs)) stop("No `", what, "` given.",
                                         call. = FALSE)
   nm <- names(xs)

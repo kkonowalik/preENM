@@ -242,10 +242,7 @@ record_reliability <- function(records, complexity = NULL,
                                issues = c(TAXON_MATCH_FUZZY = 0.75,
                                           TAXON_MATCH_HIGHERRANK = 0.5),
                                species_col = NULL) {
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
-  }
-  df <- as.data.frame(records, stringsAsFactors = FALSE)
+  df <- record_table(records)
   n <- nrow(df)
   nms <- names(df)
   chk <- function(w, what) {

@@ -71,7 +71,8 @@ divided by its largest value in the area, combined as
 \item{threshold}{Ignorance above which a cell counts as not known.}
 
 \item{suitability_threshold}{Suitability at or above which a cell counts
-as suitable (for \code{class}).}
+as suitable (for \code{class}): a number, or a \code{\link[=thresholds]{thresholds()}} result. Maps on
+0-100 or 0-1000 are brought to 0-1 first.}
 
 \item{coords, points_crs}{Coordinate columns and their CRS (detected by
 default).}

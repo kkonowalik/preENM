@@ -191,24 +191,10 @@ bias_sensitivity <- function(records, env,
          "argument lists.", call. = FALSE)
   }
   # records with values, in the raster's CRS
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
-  }
-  p <- if (is.data.frame(records) && !inherits(records, "sf")) {
-    df <- as.data.frame(records, stringsAsFactors = FALSE)
-    xy <- if (is.null(coords)) guess_coords(names(df)) else coords
-    x <- as_number(df[[xy[1]]])
-    y <- as_number(df[[xy[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    n_input <- nrow(df)
-    orig <- which(ok)
-    terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else {
-    v <- as_points(records, coords, points_crs)
-    n_input <- nrow(v)
-    orig <- seq_len(n_input)
-    v
-  }
+  rp <- read_points(records, coords, points_crs)
+  p <- rp$points
+  n_input <- rp$n
+  orig <- rp$kept
   ll <- terra::crds(terra::project(p, "EPSG:4326"))
   pr <- if (terra::same.crs(p, r)) p else terra::project(p, r)
   cell <- terra::cellFromXY(r, terra::crds(pr))

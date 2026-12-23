@@ -133,8 +133,8 @@
 #' @param thresholds For continuous input: a [thresholds()] result or a
 #'   numeric vector, named (names = rules) or not (e.g. `seq(0.1, 0.9,
 #'   0.1)` to see how the velocity depends on the threshold, with
-#'   `plot_biotic_velocity(type = "thresholds")`). Each threshold gives a
-#'   binary weighting.
+#'   `plot_biotic_velocity(type = "thresholds")`), on 0-1 or on the scale of
+#'   `x`. Each threshold gives a binary weighting.
 #' @param model For a [thresholds()] result of several models, the model to
 #'   use.
 #' @param continuous For continuous input, also report the
@@ -301,7 +301,7 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
     divisor <- unname(h$divisor[per])
     V <- sweep(V, 2, divisor, "/")
     if (!is.null(thresholds)) {
-      rules <- threshold_rules(thresholds, model)
+      rules <- scale_threshold(threshold_rules(thresholds, model), divisor)
       for (k in names(rules)) W[[k]] <- (V >= rules[[k]]) * 1
     }
     if (continuous || is.null(thresholds)) W$continuous <- V
@@ -412,7 +412,7 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
                     elevation = !is.null(elev), analog = analog,
                     divisor = divisor,
                     rules = if (!binary && !is.null(thresholds))
-                      threshold_rules(thresholds, model) else NULL)),
+                      rules else NULL)),
     class = "biotic_velocity")
 }
 

@@ -611,9 +611,7 @@ to_wallace <- function(presence, dir, species, m = NULL, env = NULL,
                    row.names = FALSE)
   files <- c(occurrences = occ)
   if (!is.null(m)) {
-    poly <- if (inherits(m, "m_area")) sf::st_sf(geometry = sf::st_sfc(m$m))
-      else if (inherits(m, "SpatVector")) sf::st_as_sf(m) else sf::st_as_sf(m)
-    poly <- sf::st_transform(sf::st_union(poly), 4326)
+    poly <- sf::st_transform(sf::st_union(as_sfc(m, "m")), 4326)
     poly <- sf::st_sf(id = 1L, geometry = sf::st_sfc(poly))
     shp <- chk(file.path(dir, "m.shp"))
     sf::st_write(poly, shp, quiet = TRUE, delete_dsn = TRUE)
@@ -677,8 +675,7 @@ to_enmtools <- function(presence, env, species, background = NULL,
   }
   rng <- NA
   if (!is.null(m)) {
-    poly <- if (inherits(m, "m_area")) terra::vect(sf::st_sfc(m$m)) else
-      terra::vect(m)
+    poly <- terra::vect(as_sfc(m, "m"))
     poly <- terra::project(poly, env)
     r0 <- terra::crop(env[[1]], poly, snap = "out")
     rng <- terra::rasterize(poly, r0, field = 1)

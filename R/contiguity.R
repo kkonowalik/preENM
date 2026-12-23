@@ -87,7 +87,8 @@
 #'   (other periods or scenarios), e.g. `list(ssp585_2070 = env_2070)`; the
 #'   names label the results.
 #' @param vars Two layer names to use as the axes instead of principal
-#'   components.
+#'   components; with more than two, the components are computed from these
+#'   layers. The result of [select_variables()] stands for its best set.
 #' @param grid Number of cells per axis of the climatic space.
 #' @param level Share of the records within the niche.
 #' @param n Number of cells sampled from `env` and from each projection.
@@ -129,6 +130,12 @@ niche_contiguity <- function(points, env, projections = NULL, vars = NULL,
                              seed = 1) {
   r <- as_grid(env)
   lay <- names(r)
+  vars <- vars_of(vars, lay)
+  if (length(vars) > 2) {
+    r <- pick_layers(r, vars)
+    lay <- names(r)
+    vars <- NULL
+  }
   if (!is.null(vars)) {
     if (length(vars) != 2 || !all(vars %in% lay)) {
       stop("`vars` must name two layers of `env`.", call. = FALSE)

@@ -50,8 +50,10 @@ tests markedly (Qiao et al. 2017).}
 
 \item{space}{\code{"pca"} or \code{"raw"}.}
 
-\item{vars}{For \code{space = "raw"}, the two predictors (default: the first
-two layers).}
+\item{vars}{Predictors to use, by name, or the result of
+\code{\link[=select_variables]{select_variables()}} (its best set). With \code{space = "pca"} the components
+are computed from them (default: all layers); with \code{space = "raw"} they
+are the two axes (default: the first two layers).}
 
 \item{log_vars}{Predictors to log-transform before the PCA (default:
 Bioclim precipitation amounts, as in \code{\link[=thin_environment]{thin_environment()}}).}
@@ -108,15 +110,17 @@ or a number (the standard deviation of the kernel as a share of the
 length of the axes, e.g. 0.05). The tests use the same choice.}
 
 \item{n_stability}{Bootstrap samples for the stability of each niche, and
-random subsets for \code{breadth_equal} (0 = neither).}
+random subsets for \code{breadth_ratio} and \code{breadth_equal} (0 = none of
+them).}
 }
 \value{
 A list of class \code{niche_overlap}: \code{pairs} (one row per pair of
-groups: \code{D}, \code{I}, \code{expansion}, \code{stability}, \code{unfilling} and, with
-tests, \code{p}, \code{ses} and verdicts, and with \code{predictions}, \code{geo_D},
+groups: \code{D}, \code{I}, \code{expansion}, \code{stability}, \code{unfilling},
+\code{breadth_ratio}, \code{breadth_low}, \code{breadth_high} and, with tests, \code{p}, \code{ses} and verdicts, and with \code{predictions}, \code{geo_D},
 \code{geo_I}, \code{geo_rho}), \code{groups} (per group: records, background points,
-\code{breadth_B2}, \code{breadth_equal}, \code{bandwidth}, \code{cells}, \code{tier}, \code{stability},
-\code{stability_low} and \code{kernel_ratio}), \code{null} (the null distributions), \code{densities} (the grids),
+\code{breadth_B2}, \code{breadth_adjusted}, \code{breadth_equal}, \code{bandwidth}, \code{cells},
+\code{tier}, \code{stability}, \code{stability_low} and \code{kernel_ratio}), \code{null} (the
+null distributions), \code{densities} (the grids),
 \code{space} (axes, variance explained, loadings) and \code{settings}.
 }
 \description{
@@ -173,21 +177,45 @@ similar than expected from the environments available (niche
 conservatism); \code{p_lower} small = less similar (divergence).
 }
 
-\strong{Comparing breadths.} The breadth of a niche depends on its number of
-records, whatever the smoothing. In simulations of two groups with the same
-true niche, one with 500 records and one with 10, 20 or 50 (75 replicates
-each, for an even and a bell-shaped niche;
-\code{dev/overlap_breadth_simulation.R}), the small group looked 7 to 25\% too
-broad with the reference bandwidth of each group (\code{bandwidth = "group"},
-wide for few records), and 9 to 35\% too narrow with one bandwidth for all
-(\code{"common"}: few records cover less of the niche). The error in D was about
-the same. \code{breadth_equal} is the median breadth of random subsets of each
-group as large as the smallest group (a preENM addition); with it the
-difference was at most 4\%, apart from one case with 10 records (19\%).
-Compare breadths with it.
+\strong{Comparing breadths.} The groups may have any numbers of records, but the
+breadth of a niche depends on that number: few records are smoothed with a
+wide kernel, which makes their niche look broader. Two results allow for
+it (both preENM additions):
+\itemize{
+\item \code{breadth_ratio} in \code{pairs}: the breadth of \code{group1} over that of \code{group2},
+both at the number of records of the smaller of the two (the larger group
+is represented by the mean of \code{n_stability} random subsets, so all its
+records count), with an approximate 95\% interval (\code{breadth_low},
+\code{breadth_high}; from 10 records in the smaller group). Every pair is
+compared at its own number, so a third group with few records does not
+weaken the comparison of two large ones. An interval that excludes 1
+means that one niche is broader. With many pairs some intervals exclude 1
+by chance.
+\item \code{breadth_adjusted} in \code{groups}: the breadth from all records of a group,
+without the widening by the kernel: the records are moved towards their
+mean until the smoothed niche has the variance of the records (Jones
+1991). Use it to rank several groups or to set breadth against something
+else.
+}
+
+\code{breadth_B2} is the uncorrected breadth, and \code{breadth_equal} the median
+\code{breadth_B2} of random subsets as large as the smallest of all groups.
+
+In 1440 simulated pairs of known breadth, one group with 500 records and
+one with 10 to 200 (\code{dev/breadth_ratio_simulation.R}), the uncorrected
+breadth of the small group was 2 to 23\% too large on average,
+\code{breadth_adjusted} between 1\% too small and 12\% too large and
+\code{breadth_ratio} between 4\% too small and 11\% too large. The interval held
+the true ratio in 92\% of the pairs (88 to 99\% by case, 73\% in one). With 10
+records a single comparison is still off by about 30\%: the interval shows
+this.
 
 \code{bandwidth = "common"} smooths every group alike, with the geometric mean
 of their reference bandwidths (a preENM default, not from the literature).
+It does not make breadths comparable: few records then cover less of the
+niche, and in simulations (\code{dev/overlap_breadth_simulation.R}) groups of 10
+to 50 records looked 9 to 35\% too narrow. The error in D was about the same
+with both.
 It is the principle of Rahimi & Jung (2026), who smooth the niches of
 45,547 species with one bandwidth chosen by spatially blocked
 cross-validation, so that a species' kernel does not depend on its number
@@ -205,8 +233,8 @@ repeat the same conditions and the tier is too optimistic.
 \item \code{stability}: the median D between the niche and those of \code{n_stability}
 bootstrap samples of its own records, and \code{stability_low}, the 5th
 percentile. A D between two groups that is close to these values is no
-more than resampling noise. Lower values can be noise too: in the
-simulations above, two samples of the same niche had a D of only about
+more than resampling noise. Lower values can be noise too: in
+simulations, two samples of the same niche had a D of only about
 0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
 The equivalency test allows for this.
 \item \code{kernel_ratio}: the area holding 95\% of the density of records over that
@@ -241,8 +269,10 @@ pres$group <- ifelse(pres$lon < 19, "west", "east")
 no <- niche_overlap(pres, sim$env, n_rep = 19, seed = 1)
 no
 plot_niche_overlap(no)
-# breadths at equal numbers of records, and how stable each niche is
-no$groups[c("group", "n_records", "breadth_equal", "tier", "stability")]
+# which niche is broader, and how stable each niche is
+no$pairs[c("group1", "group2", "breadth_ratio", "breadth_low",
+           "breadth_high")]
+no$groups[c("group", "n_records", "breadth_adjusted", "tier", "stability")]
 }
 \references{
 Broennimann, O., Fitzpatrick, M.C., Pearman, P.B.,
@@ -284,6 +314,14 @@ species distribution models by quantifying niche differentiation.
 Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
 space for biodiversity. \emph{Scientific Data}, article in press.
 \doi{10.1038/s41597-026-08979-2}
+
+Jones, M.C. (1991) On correcting for variance inflation in kernel
+density estimation. \emph{Computational Statistics & Data Analysis} 11,
+3-15. \doi{10.1016/0167-9473(91)90049-8}
+
+Shao, J., Wu, C.F.J. (1989) A general theory for jackknife variance
+estimation. \emph{The Annals of Statistics} 17, 1176-1197 (the interval of
+\code{breadth_ratio}). \doi{10.1214/aos/1176347263}
 
 Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 Grinnellian niches: advances and possible drawbacks. \emph{Global Ecology

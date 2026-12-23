@@ -9,9 +9,10 @@ cite_occurrences(x, final = NULL, fetch = TRUE)
 \arguments{
 \item{x}{An \code{occ_filter} object from \code{\link[=filter_occurrences]{filter_occurrences()}}.}
 
-\item{final}{Optional records kept after later steps: a logical vector
-over the rows of \code{x$data}, or the ids (the id column, e.g. \code{gbifID}) of
-the records kept in the end.}
+\item{final}{Optional records kept after later steps: the result of
+\code{\link[=thin_environment]{thin_environment()}} or \code{\link[=thin_distance]{thin_distance()}}, a logical vector over the rows
+of \code{x$data}, or the ids (the id column, e.g. \code{gbifID}) of the records kept
+in the end.}
 
 \item{fetch}{Fetch titles, DOIs and citations with rgbif.}
 }

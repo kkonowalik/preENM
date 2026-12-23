@@ -119,7 +119,7 @@
 #' @param x Binary or continuous prediction rasters ([terra::SpatRaster]
 #'   or file paths): one layer per projection.
 #' @param thresholds For continuous input: a [thresholds()] result or a
-#'   named numeric vector (names = rules).
+#'   named numeric vector (names = rules), on 0-1 or on the scale of `x`.
 #' @param model For a [thresholds()] result of several models, the model to
 #'   use.
 #' @param occurrences Optional records (data.frame with coordinates, `sf`,
@@ -288,6 +288,7 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
     if (any(h$divisor != 1)) {
       r <- r / unname(h$divisor[proj])
       names(r) <- proj
+      rules <- scale_threshold(rules, h$divisor)
     }
   } else {
     smp <- with_seed(1, sample_complete(r, 20000))

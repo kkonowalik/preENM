@@ -77,7 +77,7 @@
 #' @param method `"spacing"`, `"adaptive"`, `"adaptive_width"` or
 #'   `"adaptive_invdist"`.
 #' @param k For `"spacing"`: the neighbour whose distance sets the radius.
-#' @param link_km Distance (km) within which records form one cluster (for
+#' @param link_km Distance (km), or the result of [linking_distance()], within which records form one cluster (for
 #'   `"spacing"`: within which a record needs `k` others not to count as
 #'   isolated); `NULL` derives it from the records as the linking distance
 #'   L of [linking_distance()].
@@ -141,6 +141,7 @@ survey_area <- function(target, focal = NULL,
     df <- rbind(df, data.frame(lon = fc[, 1], lat = fc[, 2],
                                source = "focal", stringsAsFactors = FALSE))
   }
+  link_km <- link_of(link_km)
   prep <- m_prepare(df, extent = extent, exclude = NULL, thin_km = thin_km,
                     group = NULL, priority = NULL, priority_col = "source",
                     crs = crs, coords = c("lon", "lat"),
@@ -179,6 +180,9 @@ survey_area <- function(target, focal = NULL,
 
 # Is `x` a set of points (records) rather than polygons? (internal)
 is_point_input <- function(x) {
+  if (inherits(x, c("occ_filter", "env_thinning", "distance_thinning"))) {
+    return(TRUE)
+  }
   if (is.data.frame(x) && !inherits(x, "sf")) return(TRUE)
   if (is.character(x) && length(x) == 1 && grepl("\\.csv$", x)) return(TRUE)
   if (inherits(x, "SpatVector")) return(terra::geomtype(x) == "points")

@@ -79,11 +79,16 @@ as_points <- function(x, coords = NULL, crs = "EPSG:4326") {
 
 # Points together with their table (internal). Rows without coordinates are
 # left out, with a message. Returns `points` (SpatVector), `data` (the other
-# columns, one row per point kept), `kept` (the rows of `x` that were kept)
-# and `n` (the rows of `x`). Whoever uses anything else that belongs to the
-# rows of `x` (a column, folds, weights) must take it from `data`, or through
-# `per_point()`, so that values and points stay together.
+# columns, one row per point kept), `kept` (the rows of `x` that were kept),
+# `n` (the rows of `x`), and the `coords` and `crs` used. Whoever uses anything
+# else that belongs to the rows of `x` (a column, folds, weights) must take it
+# from `data`, or through `per_point()`, so that values and points stay
+# together. Points without a CRS get `crs`, as the coordinates of a table do.
 read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
+  src <- records_source(x, coords, crs)
+  x <- src$data
+  coords <- src$coords
+  crs <- src$crs
   if (inherits(x, c("sf", "SpatialPointsDataFrame", "SpatialPoints"))) {
     x <- terra::vect(x)
   }
@@ -98,7 +103,9 @@ read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
       report_no_coords(n, length(kept))
       x <- x[kept]
     }
-    return(list(points = x, data = as.data.frame(x), kept = kept, n = n))
+    x <- points_with_crs(x, crs)
+    return(list(points = x, data = as.data.frame(x), kept = kept, n = n,
+                coords = NULL, crs = terra::crs(x)))
   }
   if (is.character(x) && length(x) == 1) {
     x <- utils::type.convert(read_any_csv(x), as.is = TRUE,
@@ -121,7 +128,25 @@ read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
   list(points = terra::vect(xy[kept, , drop = FALSE], geom = c("x", "y"),
                             crs = crs),
        data = as.data.frame(x)[kept, , drop = FALSE], kept = kept,
-       n = nrow(x))
+       n = nrow(x), coords = coords, crs = crs)
+}
+
+# Points without a CRS are read in the CRS given for tables (internal), which
+# is longitude and latitude by default; coordinates that cannot be in it stop
+points_with_crs <- function(v, crs = "EPSG:4326") {
+  own <- terra::crs(v)
+  if (!is.na(own) && nzchar(own)) return(v)
+  terra::crs(v) <- crs
+  if (nrow(v) && terra::is.lonlat(v)) {
+    e <- as.vector(terra::ext(v))
+    if (e[1] < -180.001 || e[2] > 360.001 || e[3] < -90.001 ||
+        e[4] > 90.001) {
+      stop("The points have no CRS and their coordinates are not longitude ",
+           "and latitude: set their CRS, e.g. sf::st_crs(x) <- 3035.",
+           call. = FALSE)
+    }
+  }
+  v
 }
 
 # Longitude and latitude of points in any supported form: a table, a CSV
@@ -227,6 +252,10 @@ guess_coords <- function(nms) {
 #'   as 0-1000. The limit of 1.5 is a preENM default, not from the
 #'   literature. Negative values or values above 1000 (e.g. raw Maxent
 #'   output) cannot be recognised and are left as they are, with a warning.
+#'
+#' * **Thresholds** may be given on 0-1, as [thresholds()] writes them, or on
+#'   the scale of the model: those of one model are judged together, and when
+#'   the largest is above 1.5 they are divided like its predictions.
 #'
 #' The guess can be wrong: a model on 0-1000 whose values all stay below 100
 #' looks like one on 0-100. Doubtful cases give a warning, the message says

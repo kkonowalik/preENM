@@ -32,7 +32,7 @@ gbif_effort_sql <- function(extent, cell = 0.1,
                             basis = c("HUMAN_OBSERVATION",
                                       "PRESERVED_SPECIMEN", "OBSERVATION",
                                       "OCCURRENCE", "MATERIAL_SAMPLE")) {
-  e <- unname(extent)
+  e <- unname(lonlat_window(extent))
   if (length(e) != 4 || e[1] >= e[2] || e[3] >= e[4]) {
     stop("`extent` must be c(xmin, xmax, ymin, ymax).", call. = FALSE)
   }
@@ -111,7 +111,7 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
                                             "PRESERVED_SPECIMEN",
                                             "OBSERVATION", "OCCURRENCE",
                                             "MATERIAL_SAMPLE")) {
-  e <- unname(extent)
+  e <- unname(lonlat_window(extent))
   if (length(e) != 4 || e[1] >= e[2] || e[3] >= e[4]) {
     stop("`extent` must be c(xmin, xmax, ymin, ymax).", call. = FALSE)
   }
@@ -342,7 +342,8 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
 #' @param suitability Optional suitability raster (or path) to annotate.
 #' @param threshold Ignorance above which a cell counts as not known.
 #' @param suitability_threshold Suitability at or above which a cell counts
-#'   as suitable (for `class`).
+#'   as suitable (for `class`): a number, or a [thresholds()] result. Maps on
+#'   0-100 or 0-1000 are brought to 0-1 first.
 #' @return A list of class `ignorance_map`: `raster` (layer `ignorance`
 #'   and, with `suitability`, `suitability`, `suitability_known` and
 #'   `class`), `summary` (share of cells and of the suitable area above the
@@ -423,7 +424,10 @@ ignorance_object <- function(ign, suitability, threshold,
   suit_summary <- NULL
   if (!is.null(suitability)) {
     if (is.character(suitability)) suitability <- terra::rast(suitability)
-    s <- suitability[[1]]
+    one <- one_scale(suitability[[1]])
+    s <- one$raster
+    suitability_threshold <- scale_threshold(
+      threshold_of(suitability_threshold), one$divisor)
     g <- if (isTRUE(terra::compareGeom(ign, s, stopOnError = FALSE))) ign
       else terra::project(ign, s, method = "near")
     known <- terra::ifel(g <= threshold, s, NA)
@@ -905,10 +909,15 @@ record_ignorance <- function(records, template, species = NULL,
                              suitability_threshold = 0.5, coords = NULL,
                              points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
+  src <- records_source(records, coords, points_crs)
+  records <- src$data
+  coords <- src$coords
+  points_crs <- src$crs
+  if (inherits(records, c("sf", "SpatVector"))) {
+    coords <- c("lon", "lat")                 # added by record_table()
+    points_crs <- "EPSG:4326"
   }
-  df <- as.data.frame(records, stringsAsFactors = FALSE)
+  df <- record_table(records)
   # reliability given per record (e.g. record_reliability()): kept with
   # the records through the filtering below
   rel_source <- NULL

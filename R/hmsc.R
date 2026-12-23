@@ -344,8 +344,7 @@ hmsc_grid <- function(x, env, mask = NULL) {
   }
   env <- env[[names(x$XData)]]
   if (!is.null(mask)) {
-    poly <- if (inherits(mask, "m_area")) terra::vect(sf::st_sfc(mask$m))
-      else if (inherits(mask, "SpatVector")) mask else terra::vect(mask)
+    poly <- terra::vect(as_sfc(mask, "mask"))
     poly <- terra::project(poly, env)
     env <- terra::mask(terra::crop(env, poly, snap = "out"), poly)
   }

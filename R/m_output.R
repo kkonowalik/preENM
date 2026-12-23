@@ -229,7 +229,7 @@ crop_to_m <- function(raster, m, filename = "") {
       "M" %in% sf::st_layers(m)$name) {
     m <- sf::st_read(m, layer = "M", quiet = TRUE)   # from write_m_area()
   }
-  g <- if (inherits(m, "m_area")) m$m else as_sfc(m, "m")
+  g <- as_sfc(m, "m")
   v <- terra::vect(sf::st_transform(g, terra::crs(r)))
   terra::mask(terra::crop(r, v, snap = "out"), v, filename = filename)
 }
@@ -627,7 +627,7 @@ m_availability <- function(env, records, m = NULL, bins = 20,
   cells <- suppressWarnings(suppressMessages(sample_background(
     r, n = n, seed = seed, area_weighted = FALSE)))
   if (!is.null(m)) {
-    g <- if (inherits(m, "m_area")) m$m else as_sfc(m, "m")
+    g <- as_sfc(m, "m")
     pts <- sf::st_as_sf(data.frame(x = cells$lon, y = cells$lat),
                         coords = c("x", "y"), crs = 4326)
     pts <- sf::st_transform(pts, sf::st_crs(g))
@@ -641,17 +641,7 @@ m_availability <- function(env, records, m = NULL, bins = 20,
   a <- cell_weights(r, cells$cell)[full]
   M <- M[full, , drop = FALSE]
   # records
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
-  }
-  p <- if (is.data.frame(records) && !inherits(records, "sf")) {
-    df <- as.data.frame(records, stringsAsFactors = FALSE)
-    xy <- if (is.null(coords)) guess_coords(names(df)) else coords
-    x <- as_number(df[[xy[1]]])
-    y <- as_number(df[[xy[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else as_points(records, coords, points_crs)
+  p <- as_points(records, coords, points_crs)
   pr <- if (terra::same.crs(p, r)) p else terra::project(p, r)
   E <- env_at_cells(r, terra::cellFromXY(r, terra::crds(pr)))
   E <- E[stats::complete.cases(E), , drop = FALSE]

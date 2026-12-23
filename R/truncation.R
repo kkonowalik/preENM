@@ -186,18 +186,7 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
   }
   if (edge <= 0 || edge >= 0.5) stop("`edge` must be between 0 and 0.5.",
                                      call. = FALSE)
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    xy_cols <- if (is.null(coords)) guess_coords(names(points)) else coords
-    x <- as_number(points[[xy_cols[1]]])
-    y <- as_number(points[[xy_cols[2]]])
-    ok <- !is.na(x) & !is.na(y)
-    p <- terra::vect(cbind(x[ok], y[ok]), crs = points_crs)
-  } else {
-    p <- as_points(points, coords, points_crs)
-  }
+  p <- as_points(points, coords, points_crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   E <- env_at_cells(r, terra::cellFromXY(r, terra::crds(p)))
   E <- E[stats::complete.cases(E), , drop = FALSE]
@@ -740,22 +729,11 @@ truncation_remedy <- function(trunc, records, env, m, parent_records = NULL,
          call. = FALSE)
   }
   r <- r[[v$layer]]
-  g <- if (inherits(m, "m_area")) m$m else as_sfc(m, "m")
+  g <- as_sfc(m, "m")
   g <- union_geom(sf::st_transform(g, 4326))
   # records (lon/lat)
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
-  }
   to_ll <- function(x) {
-    p <- if (is.data.frame(x) && !inherits(x, "sf")) {
-      df <- as.data.frame(x, stringsAsFactors = FALSE)
-      xy <- if (is.null(coords)) guess_coords(names(df)) else coords
-      lo <- as_number(df[[xy[1]]])
-      la <- as_number(df[[xy[2]]])
-      ok <- !is.na(lo) & !is.na(la)
-      terra::vect(cbind(lo[ok], la[ok]), crs = points_crs)
-    } else as_points(x, coords, points_crs)
-    xy <- terra::crds(terra::project(p, "EPSG:4326"))
+    xy <- lonlat_of(x, coords, points_crs)
     data.frame(lon = xy[, 1], lat = xy[, 2])
   }
   rec <- to_ll(records)

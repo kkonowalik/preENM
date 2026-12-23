@@ -273,6 +273,7 @@ projection_models <- function(design) {
 # A region (polygons or raster) as a mask on the grid of r (internal):
 # cells inside are 1, others NA; built by terra on disk when large
 region_mask <- function(region, r) {
+  region <- area_in(region)
   g <- terra::rast(r[[1]])
   if (is.character(region)) {
     region <- if (grepl("\\.(tif|tiff|asc|nc|vrt|img)$", region[1],

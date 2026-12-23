@@ -112,7 +112,7 @@ export_integrated <- function(x, format = c("generic", "intSDM",
                               points_crs = "EPSG:4326") {
   format <- match.arg(format)
   split <- match.arg(split)
-  if (inherits(x, "occ_filter")) x <- kept(x)
+  x <- plain_records(x)
   x <- as.data.frame(x, stringsAsFactors = FALSE)
   if (!nrow(x)) stop("No records.", call. = FALSE)
   if (!"data_type" %in% names(x)) x$data_type <- "presence_only"

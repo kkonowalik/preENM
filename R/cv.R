@@ -83,6 +83,7 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
                           n_iter = 100, seed = NULL, coords = NULL,
                           points_crs = "EPSG:4326", shift = FALSE, crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
+  if (!missing(block_size)) block_size <- block_of(block_size)
   if (missing(block_size) || !is.numeric(block_size) || block_size <= 0) {
     stop("Give `block_size` in km (e.g. 100). See ?spatial_folds for how ",
          "to choose it.", call. = FALSE)
@@ -567,7 +568,8 @@ fold_report <- function(points, folds, occ = NULL, block_size = NULL,
                         env = NULL, set = NULL, n_bins = 20, time = NULL,
                         coords = NULL, points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  if (is.null(block_size)) block_size <- attr(folds, "block_size_km")
+  block_size <- if (is.null(block_size)) attr(folds, "block_size_km") else
+    block_of(block_size)
   rp <- read_points(points, coords, points_crs)
   pts <- rp$points
   n <- nrow(pts)

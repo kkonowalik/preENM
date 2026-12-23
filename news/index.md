@@ -1,5 +1,12 @@
 # Changelog
 
+## preENM 2.94.1
+
+- The installed package is below 5 MB, the size above which CRAN’s
+  checks give a NOTE. The logo in the help is now stored with 256
+  colours, a fifth of its former size; it looks the same. No function
+  has changed.
+
 ## preENM 2.94.0
 
 The functions now work together without unpacking, and comparing the

@@ -308,7 +308,71 @@ test_that("breadth_equal is fair to groups with few records", {
                pts(30, c(0.5, 5), c(45.5, 50.5), "wide", 2))
   no <- niche_overlap(rec, env, n_rep = 0, n_stability = 15, seed = 1)
   expect_gt(no$groups$breadth_equal[2], 1.5 * no$groups$breadth_equal[1])
-  expect_output(print(no), "30\\s+records\\s+each")
+})
+
+test_that("pairs are compared at their own number of records", {
+  env <- overlap_env()
+  two <- rbind(pts(400, c(1, 4), c(46, 50), "many", 1),
+               pts(60, c(1, 4), c(46, 50), "some", 2))
+  no <- niche_overlap(two, env, n_rep = 0, n_stability = 40, seed = 1)
+  p <- no$pairs
+  # the same true niche: the interval holds a ratio of 1
+  expect_lt(p$breadth_low, 1)
+  expect_gt(p$breadth_high, 1)
+  expect_equal(p$breadth_ratio, 1, tolerance = 0.25)
+  # a third group with few records changes nothing between the first two
+  three <- rbind(two, pts(12, c(2, 3), c(47, 48), "few", 3))
+  n3 <- niche_overlap(three, env, n_rep = 0, n_stability = 40, seed = 1)
+  cols <- c("breadth_ratio", "breadth_low", "breadth_high")
+  expect_equal(n3$pairs[1, cols], p[1, cols])
+  # its few records give a wide interval
+  width <- log(n3$pairs$breadth_high / n3$pairs$breadth_low)
+  expect_gt(width[2], 1.5 * width[1])
+  # no interval below 10 records, and none without subsets
+  few <- rbind(two[1:400, ], pts(7, c(1, 4), c(46, 50), "few", 4))
+  n7 <- niche_overlap(few, env, n_rep = 0, n_stability = 20, seed = 1)
+  expect_true(is.na(n7$pairs$breadth_low))
+  expect_false(is.na(n7$pairs$breadth_ratio))
+  off <- niche_overlap(two, env, n_rep = 0, n_stability = 0, seed = 1)
+  expect_true(is.na(off$pairs$breadth_ratio))
+})
+
+test_that("a niche known to be broader is reported as broader", {
+  env <- overlap_env()
+  rec <- rbind(pts(300, c(1, 2), c(46, 47), "narrow", 1),
+               pts(30, c(0.5, 5), c(45.5, 50.5), "wide", 2))
+  no <- niche_overlap(rec, env, n_rep = 0, n_stability = 40, seed = 1)
+  expect_lt(no$pairs$breadth_high, 1)
+  expect_output(print(no), "wide\\s+is\\s+broader\\s+than\\s+narrow")
+  same <- rbind(pts(300, c(1, 4), c(46, 50), "a", 5),
+                pts(30, c(1, 4), c(46, 50), "b", 6))
+  no <- niche_overlap(same, env, n_rep = 0, n_stability = 40, seed = 1)
+  expect_output(print(no), "cannot\\s+be\\s+told\\s+apart\\s+in\\s+breadth")
+})
+
+test_that("breadth_adjusted uses all records and is less biased", {
+  env <- overlap_env()
+  g <- lapply(1:12, function(k) {
+    rec <- rbind(pts(400, c(1, 4), c(46, 50), "many", k),
+                 pts(15, c(1, 4), c(46, 50), "few", 100 + k))
+    niche_overlap(rec, env, n_rep = 0, n_stability = 0, grid = 50,
+                  seed = k)$groups
+  })
+  ratio <- function(v) mean(vapply(g, function(x) x[[v]][2] / x[[v]][1], 1))
+  expect_lt(abs(log(ratio("breadth_adjusted"))),
+            abs(log(ratio("breadth_B2"))) * 0.7)
+  # the kernel keeps the variance of the records
+  set.seed(1)
+  S <- cbind(rnorm(20, 0.5, 0.06), rnorm(20, 0.5, 0.1))
+  k <- kernel_grid(shrink_to_mean(S, c(0, 1, 0, 1), 0.08), c(0, 1, 0, 1),
+                   200, 0.08)
+  at <- seq(0, 1, length.out = 200)
+  px <- rowSums(k) / sum(k)
+  expect_equal(sum(px * at^2) - sum(px * at)^2, var(S[, 1]),
+               tolerance = 0.01)
+  # one place only: nothing to shrink
+  expect_equal(shrink_to_mean(S[c(1, 1, 1), ], c(0, 1, 0, 1), 0.05),
+               S[c(1, 1, 1), ])
 })
 
 test_that("the tests use the bandwidth chosen", {

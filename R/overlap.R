@@ -52,21 +52,43 @@
 #'   similar than expected from the environments available (niche
 #'   conservatism); `p_lower` small = less similar (divergence).
 #'
-#' **Comparing breadths.** The breadth of a niche depends on its number of
-#' records, whatever the smoothing. In simulations of two groups with the same
-#' true niche, one with 500 records and one with 10, 20 or 50 (75 replicates
-#' each, for an even and a bell-shaped niche;
-#' `dev/overlap_breadth_simulation.R`), the small group looked 7 to 25% too
-#' broad with the reference bandwidth of each group (`bandwidth = "group"`,
-#' wide for few records), and 9 to 35% too narrow with one bandwidth for all
-#' (`"common"`: few records cover less of the niche). The error in D was about
-#' the same. `breadth_equal` is the median breadth of random subsets of each
-#' group as large as the smallest group (a preENM addition); with it the
-#' difference was at most 4%, apart from one case with 10 records (19%).
-#' Compare breadths with it.
+#' **Comparing breadths.** The groups may have any numbers of records, but the
+#' breadth of a niche depends on that number: few records are smoothed with a
+#' wide kernel, which makes their niche look broader. Two results allow for
+#' it (both preENM additions):
+#' * `breadth_ratio` in `pairs`: the breadth of `group1` over that of `group2`,
+#'   both at the number of records of the smaller of the two (the larger group
+#'   is represented by the mean of `n_stability` random subsets, so all its
+#'   records count), with an approximate 95% interval (`breadth_low`,
+#'   `breadth_high`; from 10 records in the smaller group). Every pair is
+#'   compared at its own number, so a third group with few records does not
+#'   weaken the comparison of two large ones. An interval that excludes 1
+#'   means that one niche is broader. With many pairs some intervals exclude 1
+#'   by chance.
+#' * `breadth_adjusted` in `groups`: the breadth from all records of a group,
+#'   without the widening by the kernel: the records are moved towards their
+#'   mean until the smoothed niche has the variance of the records (Jones
+#'   1991). Use it to rank several groups or to set breadth against something
+#'   else.
+#'
+#' `breadth_B2` is the uncorrected breadth, and `breadth_equal` the median
+#' `breadth_B2` of random subsets as large as the smallest of all groups.
+#'
+#' In 1440 simulated pairs of known breadth, one group with 500 records and
+#' one with 10 to 200 (`dev/breadth_ratio_simulation.R`), the uncorrected
+#' breadth of the small group was 2 to 23% too large on average,
+#' `breadth_adjusted` between 1% too small and 12% too large and
+#' `breadth_ratio` between 4% too small and 11% too large. The interval held
+#' the true ratio in 92% of the pairs (88 to 99% by case, 73% in one). With 10
+#' records a single comparison is still off by about 30%: the interval shows
+#' this.
 #'
 #' `bandwidth = "common"` smooths every group alike, with the geometric mean
 #' of their reference bandwidths (a preENM default, not from the literature).
+#' It does not make breadths comparable: few records then cover less of the
+#' niche, and in simulations (`dev/overlap_breadth_simulation.R`) groups of 10
+#' to 50 records looked 9 to 35% too narrow. The error in D was about the same
+#' with both.
 #' It is the principle of Rahimi & Jung (2026), who smooth the niches of
 #' 45,547 species with one bandwidth chosen by spatially blocked
 #' cross-validation, so that a species' kernel does not depend on its number
@@ -83,8 +105,8 @@
 #' * `stability`: the median D between the niche and those of `n_stability`
 #'   bootstrap samples of its own records, and `stability_low`, the 5th
 #'   percentile. A D between two groups that is close to these values is no
-#'   more than resampling noise. Lower values can be noise too: in the
-#'   simulations above, two samples of the same niche had a D of only about
+#'   more than resampling noise. Lower values can be noise too: in
+#'   simulations, two samples of the same niche had a D of only about
 #'   0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
 #'   The equivalency test allows for this.
 #' * `kernel_ratio`: the area holding 95% of the density of records over that
@@ -161,14 +183,16 @@
 #'   or a number (the standard deviation of the kernel as a share of the
 #'   length of the axes, e.g. 0.05). The tests use the same choice.
 #' @param n_stability Bootstrap samples for the stability of each niche, and
-#'   random subsets for `breadth_equal` (0 = neither).
+#'   random subsets for `breadth_ratio` and `breadth_equal` (0 = none of
+#'   them).
 #' @inheritParams extract_predictions
 #' @return A list of class `niche_overlap`: `pairs` (one row per pair of
-#'   groups: `D`, `I`, `expansion`, `stability`, `unfilling` and, with
-#'   tests, `p`, `ses` and verdicts, and with `predictions`, `geo_D`,
+#'   groups: `D`, `I`, `expansion`, `stability`, `unfilling`,
+#'   `breadth_ratio`, `breadth_low`, `breadth_high` and, with tests, `p`, `ses` and verdicts, and with `predictions`, `geo_D`,
 #'   `geo_I`, `geo_rho`), `groups` (per group: records, background points,
-#'   `breadth_B2`, `breadth_equal`, `bandwidth`, `cells`, `tier`, `stability`,
-#'   `stability_low` and `kernel_ratio`), `null` (the null distributions), `densities` (the grids),
+#'   `breadth_B2`, `breadth_adjusted`, `breadth_equal`, `bandwidth`, `cells`,
+#'   `tier`, `stability`, `stability_low` and `kernel_ratio`), `null` (the
+#'   null distributions), `densities` (the grids),
 #'   `space` (axes, variance explained, loadings) and `settings`.
 #' @references Broennimann, O., Fitzpatrick, M.C., Pearman, P.B.,
 #'   Petitpierre, B., Pellissier, L., Yoccoz, N.G., Thuiller, W., Fortin,
@@ -210,6 +234,14 @@
 #'   space for biodiversity. *Scientific Data*, article in press.
 #'   \doi{10.1038/s41597-026-08979-2}
 #'
+#'   Jones, M.C. (1991) On correcting for variance inflation in kernel
+#'   density estimation. *Computational Statistics & Data Analysis* 11,
+#'   3-15. \doi{10.1016/0167-9473(91)90049-8}
+#'
+#'   Shao, J., Wu, C.F.J. (1989) A general theory for jackknife variance
+#'   estimation. *The Annals of Statistics* 17, 1176-1197 (the interval of
+#'   `breadth_ratio`). \doi{10.1214/aos/1176347263}
+#'
 #'   Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 #'   Grinnellian niches: advances and possible drawbacks. *Global Ecology
 #'   and Biogeography* 20, 915-927. \doi{10.1111/j.1466-8238.2011.00659.x}
@@ -224,8 +256,10 @@
 #' no <- niche_overlap(pres, sim$env, n_rep = 19, seed = 1)
 #' no
 #' plot_niche_overlap(no)
-#' # breadths at equal numbers of records, and how stable each niche is
-#' no$groups[c("group", "n_records", "breadth_equal", "tier", "stability")]
+#' # which niche is broader, and how stable each niche is
+#' no$pairs[c("group1", "group2", "breadth_ratio", "breadth_low",
+#'            "breadth_high")]
+#' no$groups[c("group", "n_records", "breadth_adjusted", "tier", "stability")]
 niche_overlap <- function(records, env, group = "group", background = NULL,
                           space = c("pca", "raw"), vars = NULL,
                           log_vars = NULL, grid = 100, correct = TRUE,
@@ -311,6 +345,10 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
                       stability = dy[["stability"]],
                       unfilling = dy[["unfilling"]],
                       stringsAsFactors = FALSE)
+    row <- cbind(row, with_seed(
+      if (is.null(seed)) NULL else seed + 6,
+      breadth_ratio(S_occ[[pr[1]]], S_occ[[pr[2]]], a, b, ext, grid,
+                    marginal_records, correct, n_stability, truncate, h)))
     key <- paste(pr, collapse = " vs ")
     if (n_rep > 0) {
       if ("equivalency" %in% tests) {
@@ -354,7 +392,8 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
                    n_background = vapply(S_bg, nrow, integer(1)),
                    breadth_B2 = vapply(dens, function(d) {
                      levins_b2(if (correct) d$z_cor else d$z_uncor, d$Z > 0)
-                   }, numeric(1)), breadth_equal = NA_real_,
+                   }, numeric(1)), breadth_adjusted = NA_real_,
+                   breadth_equal = NA_real_,
                    bandwidth = if (is.null(h)) href else h,
                    cells = vapply(groups, function(g) {
                      length(unique(occ$cell[occ$group == g]))
@@ -370,6 +409,10 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
     equal_breadth(S_occ[[g]], dens[[g]], ext, grid, marginal_records,
                   correct, n_stability, truncate, h, min(gr$n_records))
   }, numeric(1)))
+  gr$breadth_adjusted <- vapply(groups, function(g) {
+    adjusted_breadth(S_occ[[g]], dens[[g]], ext, grid, marginal_records,
+                     correct, truncate, h)
+  }, numeric(1))
   gr$stability <- st[1, ]
   gr$stability_low <- st[2, ]
   gr$kernel_ratio <- vapply(groups, function(g) {
@@ -545,6 +588,59 @@ equal_breadth <- function(S, g, ext, grid, mr, correct, n, truncate, h, size) {
     levins_b2(if (correct) d$z_cor else d$z_uncor, g$Z > 0)
   }, numeric(1))
   stats::median(b, na.rm = TRUE)
+}
+
+# Records moved towards their mean, so that the kernels put on them have the
+# variance of the records themselves (internal; Jones 1991)
+shrink_to_mean <- function(S, ext, h) {
+  if (nrow(S) < 2) return(S)
+  u <- unit_axes(S, ext)
+  for (k in 1:2) {
+    v <- stats::var(u[, k])
+    if (!is.finite(v) || v <= 1e-18) next
+    m <- mean(S[, k])
+    S[, k] <- m + (S[, k] - m) / sqrt(1 + h^2 / v)
+  }
+  S
+}
+
+# Breadth from all records of a group, without the widening by the kernel
+# (internal)
+adjusted_breadth <- function(S, g, ext, grid, mr, correct, truncate, h) {
+  if (is.null(h)) h <- ref_bandwidth(S, ext)
+  d <- redensity(shrink_to_mean(S, ext, h), g, ext, grid, mr, truncate, h)
+  levins_b2(if (correct) d$z_cor else d$z_uncor, g$Z > 0)
+}
+
+# Breadth of group 1 over that of group 2 at the number of records of the
+# smaller one, with a 95% interval (internal). The spread comes from random
+# subsets half as large as the smaller group: their variance, corrected for
+# drawing from a finite set, shrinks as 1 / n (delete-d jackknife, Shao & Wu
+# 1989).
+breadth_ratio <- function(S1, S2, g1, g2, ext, grid, mr, correct, n, truncate,
+                          h) {
+  out <- data.frame(breadth_ratio = NA_real_, breadth_low = NA_real_,
+                    breadth_high = NA_real_)
+  if (n < 1) return(out)
+  subsets <- function(S, g, size) {
+    log(vapply(seq_len(if (size >= nrow(S)) 1 else n), function(i) {
+      d <- redensity(S[sample.int(nrow(S), size), , drop = FALSE], g, ext,
+                     grid, mr, truncate, h)
+      levins_b2(if (correct) d$z_cor else d$z_uncor, g$Z > 0)
+    }, numeric(1)))
+  }
+  m <- min(nrow(S1), nrow(S2))
+  est <- mean(subsets(S1, g1, m)) - mean(subsets(S2, g2, m))
+  out$breadth_ratio <- exp(est)
+  if (m < 10 || n < 10) return(out)
+  k <- max(5, m %/% 2)
+  v <- function(S, g) {
+    stats::var(subsets(S, g, k)) / (1 - k / nrow(S)) * k / nrow(S)
+  }
+  se <- sqrt(v(S1, g1) + v(S2, g2))
+  out$breadth_low <- exp(est - stats::qnorm(0.975) * se)
+  out$breadth_high <- exp(est + stats::qnorm(0.975) * se)
+  out
 }
 
 # Area holding 95% of the density of records over that of a single kernel
@@ -840,14 +936,7 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
                  "is no more than noise; with few records lower values can ",
                  "be too, which the equivalency test allows for."))
     }
-    if (max(g$n_records) > 1.5 * min(g$n_records) &&
-        !anyNA(g$breadth_equal)) {
-      say(paste0("Breadth depends on the number of records (",
-                 min(g$n_records), " to ", max(g$n_records),
-                 " here). At ", min(g$n_records), " records each it is ",
-                 paste0(f(g$breadth_equal), " (", g$group, ")",
-                        collapse = ", "), "; compare these."))
-    }
+    say_breadth(x$pairs, say, f)
   }
   small <- x$groups$group[x$groups$n_records < 30 &
                             !x$groups$tier %in% c("C", "D")]
@@ -868,7 +957,8 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
   }
   cat("\n")
   show <- x$pairs[intersect(c("group1", "group2", "D", "I", "expansion",
-                              "stability", "unfilling", "eq_p_lower",
+                              "stability", "unfilling", "breadth_ratio",
+                              "breadth_low", "breadth_high", "eq_p_lower",
                               "eq_ses", "sim12_p_higher", "sim21_p_higher",
                               "geo_D", "geo_I", "geo_rho"),
                             names(x$pairs))]
@@ -886,8 +976,11 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
       ", set to 0 outside the occupied envelope" else "", "; 0 = none, 1 = identical. Grades (below 0.2 ",
     "no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high, above 0.8 ",
     "very high) are those suggested by Rodder and Engler (2011). breadth_B2 = Levins' ",
-    "standardised breadth (0-1); breadth_equal = the same at the number of ",
-    "records of the smallest group. bandwidth = SD of the kernel as a share of ",
+    "standardised breadth (0-1); breadth_adjusted = the same without the ",
+    "widening by the kernel, from all records; breadth_equal = breadth_B2 at ",
+    "the number of records of the smallest group; breadth_ratio = breadth of ",
+    "group1 over group2 at the number of records of the smaller of the two, ",
+    "with an approximate 95% interval. bandwidth = SD of the kernel as a share of ",
     "the axes", if (identical(s$bandwidth, "common")) ", one for all groups",
     "; cells = raster cells with records; stability, stability_low = median ",
     "and 5th percentile of D between the niche and ", s$n_stability,
@@ -897,6 +990,35 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
     "(conservatism), p_lower small = less similar. ses = (observed - null ",
     "mean) / null SD."), width = 78), sep = "\n")
   invisible(x)
+}
+
+# Which niche is broader, pair by pair (internal)
+say_breadth <- function(p, say, f) {
+  if (is.null(p$breadth_low) || all(is.na(p$breadth_low))) return(invisible())
+  p <- p[!is.na(p$breadth_low), ]
+  known <- p$breadth_low > 1 | p$breadth_high < 1
+  for (i in utils::head(which(known), 6)) {
+    up <- p$breadth_ratio[i] > 1
+    v <- unlist(p[i, c("breadth_ratio", "breadth_low", "breadth_high")])
+    if (!up) v <- 1 / v[c(1, 3, 2)]
+    say(paste0("The niche of ", if (up) p$group1[i] else p$group2[i],
+               " is broader than ", if (up) p$group2[i] else p$group1[i],
+               ": ", f(v[1]), " times (95% interval ", f(v[2]), " to ",
+               f(v[3]), "), compared at ", min(p$n1[i], p$n2[i]),
+               " records each."))
+  }
+  if (sum(known) > 6) {
+    say(paste0(sum(known) - 6, " more pairs differ in breadth: see ",
+               "breadth_ratio in $pairs."))
+  }
+  if (any(!known)) {
+    q <- p[!known, ]
+    say(paste0(paste0(q$group1, " and ", q$group2, " (ratio ",
+                      f(q$breadth_ratio), ", ", f(q$breadth_low), " to ",
+                      f(q$breadth_high), ")", collapse = ", "),
+               " cannot be told apart in breadth at equal numbers of ",
+               "records."))
+  }
 }
 
 #' Sensitivity of niche overlap to methodological choices

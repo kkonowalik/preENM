@@ -65,7 +65,8 @@
 #' coordinates alone.
 #'
 #' Errors of layers come from the validation of the product, from its
-#' uncertainty maps (e.g. the standard errors of [soilgrids_get()]), or from
+#' uncertainty maps (e.g. from the quantiles of [download_soilgrids()]: for
+#' roughly normal errors, the SD is `(Q0.95 - Q0.05) / 3.3`), or from
 #' the disagreement of two products: a [climate_source_compare()] result can
 #' be given directly. An error that is the same everywhere (a constant bias)
 #' moves the niche but does not blur it, so an RMSE that contains such a bias

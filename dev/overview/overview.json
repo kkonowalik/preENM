@@ -1,5 +1,5 @@
 {
-  "version": "2.93.0",
+  "version": "2.94.0",
   "n_functions": 254,
   "groups": [
     {
@@ -1448,7 +1448,7 @@
       "stage": "Comparison",
       "section": "29",
       "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups",
-      "what": "**Niche overlap** between species, lineages or cytotypes, how reliable each niche is, and the sensitivity to methodological choices",
+      "what": "**Niche overlap** between species, lineages or cytotypes, how reliable each niche is, which is broader (also with unequal numbers of records), and the sensitivity to methodological choices",
       "functions": ["`niche_overlap()`", "`overlap_scenarios()`", "`plot_niche_overlap()`", "`prediction_overlap()`"]
     },
     {

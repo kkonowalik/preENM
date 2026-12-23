@@ -9,7 +9,7 @@
 #   Rscript dev/breadth_ratio_simulation.R summary
 
 arg <- c(commandArgs(TRUE), "1")[1]
-out_dir <- Sys.getenv("OUT_DIR", "breadth_ratio_results")  # not committed
+out_dir <- Sys.getenv("OUT_DIR", "dev/breadth_results")  # not committed
 dir.create(out_dir, showWarnings = FALSE)
 out_file <- function(s) file.path(out_dir, paste0("breadth_ratio_", s,
                                                   ".rds"))

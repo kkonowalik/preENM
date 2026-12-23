@@ -230,7 +230,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   s = slide("Content", sec);
   s.addText("How preENM works", { placeholder: "title" });
   const cards = [
-    [fa.FaPuzzlePiece, "Any modelling software", "Takes records, rasters and predictions from any software, so the same checks apply whatever algorithm you use."],
+    [fa.FaPuzzlePiece, "Any software, one workflow", "Takes records, rasters and predictions from any software. The result of one step is the input of the next, without unpacking (?step_results)."],
     [fa.FaCommentDots, "Results in plain words", "Every printout leads with an IN SHORT summary, says when a result cannot be judged, and marks which limits come from the literature and which are preENM defaults."],
     [fa.FaSlidersH, "How much does it depend on your choices?", "Most steps can be repeated under alternative choices (calibration areas, thinning, background, grain, folds, thresholds) to show how much the conclusions depend on them."],
     [fa.FaChartArea, "Figures ready for a paper", "Every function that draws a figure saves it: file = \"figure.png\", .pdf, .svg or both; width and height in pixels. Plots are ggplot2 objects."],
@@ -267,8 +267,8 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
       ["Validation (continued)", "validation", ["19.3", "19.4", "19.5", "20"], [["accuracy_novelty.png", "plot_accuracy_by_novelty(): accuracy by coverage"], ["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
-      ["Range shifts and projections", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4", "24"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
-      ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
+      ["Range shifts and trends", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
+      ["Uncertainty of projections", "maps-and-uncertainty", ["24", "25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
       ["Do the diagnostics work?", "maps-and-uncertainty", ["28"], [["benchmark_diagnostics.png", "plot_benchmark_diagnostics(): diagnostics against known truth"], ["reliability_report.png", "plot_reliability_report(): sources side by side"]]],
       ["Niches and reporting", "niches-and-reporting", ["29", "30", "30.1"], [["niche_overlap.png", "plot_niche_overlap(): overlap and tests"]]],
     ]],

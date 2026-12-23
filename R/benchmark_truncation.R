@@ -3,7 +3,7 @@
 #' A crossed scenario set for testing truncation remedies
 #'
 #' Builds the [benchmark_unit()]s of a truncation experiment for
-#' [benchmark_diagnostics()], crossing treatments against a common withheld
+#' [benchmark_diagnostics()], crossing treatments against a common held-out
 #' projection region, since no published experiment separates them. The
 #' truth is yours (e.g. from [benchmark_truth()]); the models are fitted by
 #' your `fit` function, so preENM fits nothing.
@@ -57,7 +57,7 @@
 #' @param full,truncated,wide,projection Regions (logical rasters or
 #'   vectors): the whole range sampled by the full-information fit, the
 #'   truncated sampling region, the wide background domain, and the
-#'   withheld projection region.
+#'   held-out projection region.
 #' @param fit Your model: `function(presence, background, env)` returning
 #'   a prediction (raster or vector over the cells of `truth`, 0-1).
 #'   `presence` and `background` are data.frames with `x`, `y` and the

@@ -22,7 +22,7 @@
 #' as a table with `lon` and `lat` in degrees.
 #'
 #' **What is not taken.** [jitter_uncertainty()] and [null_occurrences()]
-#' give several data sets, not one: run the next step for each, e.g.
+#' give several datasets, not one: run the next step for each, e.g.
 #' `lapply(j$replicates, thin_by_cell, raster = env)`. [m_report()],
 #' [odmap_table()] and [rmm_table()] describe how M was delimited, so their
 #' `m` must come from [delimit_m()].

@@ -915,7 +915,7 @@ property closes a way the experiment can flatter itself:
   with an interval). Turn it off with `stability = FALSE`.
 
 **The truncation scenario set.** `truncation_scenario_set()` crosses the
-remedies for a truncated niche against a common withheld projection
+remedies for a truncated niche against a common held-out projection
 region, with your model as `fit`: truncated records with a narrow and a
 wide background (background expansion without new presences), truncated
 and environmentally supplemented records on the same wide background

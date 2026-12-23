@@ -4,7 +4,7 @@
 print.var_selection <- function(x, n = 5, advice = TRUE, ...) {
   s <- x$settings
   cat("Variable selection: ", nrow(x$variables), " variables; screen |rho| < ",
-      s$thr_r, ", VIF <= ", s$thr_vif, " in ", length(x$rho), " data sets",
+      s$thr_r, ", VIF <= ", s$thr_vif, " in ", length(x$rho), " datasets",
       if (length(x$regional_rho)) paste0(" (regions: |rho| < ",
                                          s$thr_r_regional, ", VIF <= ",
                                          s$thr_vif_regional, " in ",
@@ -82,7 +82,7 @@ bullets <- function(x) {
 #' Reads the tables of [select_variables()] for you: which set to start
 #' from and how good it is, the close alternatives, the sizes for which
 #' nothing passes and why, the variables that the good sets share and those
-#' that never pass, the correlations that change between data sets, and
+#' that never pass, the correlations that change between datasets, and
 #' what the regional screen excluded. It is printed with the selection
 #' (under "IN SHORT"). The suggestion is the best-ranked set of the largest
 #' size that passes; it is a starting point, and the choice among the top
@@ -124,7 +124,7 @@ recommend_sets <- function(x, print = TRUE) {
     out <- c(out, paste0(
       "Suggested set: ", b$set, " (", k, " variables, the largest size that ",
       "passes", if (!b$pareto) "; not on the Pareto front", "). Largest |rho| ",
-      f(b$worst_maxr), " over the data sets", reg, "; VIF ", f(b$worst_vif),
+      f(b$worst_maxr), " over the datasets", reg, "; VIF ", f(b$worst_vif),
       if (!is.na(b$novelty)) paste0("; ", round(100 * b$novelty, 1),
                                     "% of the target cells outside the ",
                                     "reference conditions"), "."))
@@ -160,7 +160,7 @@ recommend_sets <- function(x, print = TRUE) {
       if (length(never)) paste0(". Never in a passing set: ",
                                 paste(never, collapse = ", ")), "."))
   }
-  # correlations that change between the data sets
+  # correlations that change between the datasets
   p <- x$pairs
   own <- grep("^rho_", names(p), value = TRUE)
   own <- own[!grepl("@common$", own)]
@@ -171,10 +171,10 @@ recommend_sets <- function(x, print = TRUE) {
     v <- abs(unlist(e[own]))
     out <- c(out, paste0(
       nrow(ch), " pair", if (nrow(ch) != 1) "s are" else " is",
-      " collinear in some data sets and not in others, e.g. ", e$var1, " ~ ",
+      " collinear in some datasets and not in others, e.g. ", e$var1, " ~ ",
       e$var2, ": |rho| ", f(max(v)), " in ", sub("^rho_", "", names(v)[which.max(v)]),
       ", ", f(min(v)), " in ", sub("^rho_", "", names(v)[which.min(v)]),
-      ". A set chosen on one data set alone could contain such a pair."))
+      ". A set chosen on one dataset alone could contain such a pair."))
   }
   # what the regional screen adds
   if (length(x$regional_rho)) {
@@ -189,7 +189,7 @@ recommend_sets <- function(x, print = TRUE) {
         " inside a region), most often in ",
         paste0(names(tb)[seq_len(min(2, length(tb)))], " (",
                tb[seq_len(min(2, length(tb)))], ")", collapse = " and "),
-        ". Check that these regions are meaningful in those data sets (for ",
+        ". Check that these regions are meaningful in those datasets (for ",
         "example not under an ice sheet in that period); otherwise mask ",
         "them in sample_environment() or use `skip_regions`."))
     }
@@ -202,7 +202,7 @@ recommend_sets <- function(x, print = TRUE) {
     if (length(small)) {
       out <- c(out, paste0(
         "Regions with too few sampled cells to be screened in at least one ",
-        "data set: ", paste(small, collapse = ", "), ". Draw more cells ",
+        "dataset: ", paste(small, collapse = ", "), ". Draw more cells ",
         "(`n`) or lower `min_region_n` to include them."))
     }
   }
@@ -218,8 +218,8 @@ recommend_sets <- function(x, print = TRUE) {
 #' Dendrogram of the variables, with the best sets below it
 #'
 #' The union tree of [select_variables()]: complete linkage on 1 - the largest
-#' |Spearman rho| over all data sets, so variables joined below the dashed
-#' line (|rho| >= `thr_r`) are collinear in at least one data set; these
+#' |Spearman rho| over all datasets, so variables joined below the dashed
+#' line (|rho| >= `thr_r`) are collinear in at least one dataset; these
 #' clusters are shaded alternately. Below the tree, each row is one variable
 #' set and the dots mark its variables: a passing set takes at most one
 #' variable from each cluster. By default the rows are the best-ranked sets
@@ -343,11 +343,11 @@ plot_variable_tree <- function(x, set = NULL, n_sets = 2, base_size = 11,
                                 breaks = NULL) +
     ggplot2::scale_y_continuous(limits = c(bottom, top * 1.05),
                                 breaks = seq(0, 1, 0.2)) +
-    ggplot2::labs(x = NULL, y = "1 - max |rho| over the data sets",
+    ggplot2::labs(x = NULL, y = "1 - max |rho| over the datasets",
                   title = "Variables: union tree and the best sets",
                   subtitle = paste0(
                     "Dashed: |rho| = ", thr, "; variables joined below it are ",
-                    "collinear in at least one data set (bands)",
+                    "collinear in at least one dataset (bands)",
                     if (length(sets)) paste0(
                       "\nRows: ", what, "; dots: their variables. Bold ",
                       "and blue: the first row"))) +
@@ -381,12 +381,12 @@ dendro_segments <- function(hc) {
 
 #' Heatmap of the correlations between variables
 #'
-#' `which = "union"` shows the largest |rho| over all data sets (what the
-#' screen uses); a data-set name shows its own signed rho. Variables are
+#' `which = "union"` shows the largest |rho| over all datasets (what the
+#' screen uses); a dataset name shows its own signed rho. Variables are
 #' ordered by the union tree.
 #'
 #' @param x A `var_selection`.
-#' @param which `"union"` or a data-set name (see `names(x$rho)`).
+#' @param which `"union"` or a dataset name (see `names(x$rho)`).
 #' @param base_size Base font size.
 #' @param file Optional file(s) to save the plot to, e.g. `"fig.pdf"` or
 #'   `c("fig.png", "fig.pdf")`; the format follows the extension, and a
@@ -446,7 +446,7 @@ plot_correlation <- function(x, which = "union", base_size = 10,
   }
   p + ggplot2::labs(x = NULL, y = NULL,
                     title = if (which == "union")
-                      "Largest |Spearman rho| over the data sets" else
+                      "Largest |Spearman rho| over the datasets" else
                         paste("Spearman rho:", which),
                     subtitle = paste0("Bold: |rho| >= ", thr,
                                       " (collinear)")) +

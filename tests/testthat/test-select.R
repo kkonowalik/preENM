@@ -93,7 +93,7 @@ test_that("a single model can be selected", {
   x <- select_models(d[1, ], plot = FALSE)
   expect_equal(x$rank_mean, 1)
   expect_true(x$selected && x$pareto && x$pass)
-  expect_output(print(x), "SELECTED: A")
+  expect_output(print(x), "SELECTED: A (1 of 1 models)", fixed = TRUE)
   expect_warning(y <- select_models(d[2, ], plot = FALSE), "Pareto front")
   expect_true(y$selected)
 })

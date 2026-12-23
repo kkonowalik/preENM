@@ -82,7 +82,7 @@ test_that("recommend_sets describes the selection", {
   expect_true(any(grepl("excluded only by the regional screen", txt)))
   expect_match(txt[length(txt)], "ecological grounds")
   # the pair quoted as changing is one of those flagged
-  ch <- grep("collinear in some data sets", txt, value = TRUE)
+  ch <- grep("collinear in some datasets", txt, value = TRUE)
   expect_length(ch, 1)
   p <- vs_fx$pairs[vs_fx$pairs$collinear_only_in_some, ]
   expect_true(any(vapply(seq_len(nrow(p)), function(k) {
@@ -118,7 +118,7 @@ test_that("skip_regions leaves regions out of the screen", {
   expect_output(print(sk), "Not screened: .*skipped")
 })
 
-test_that("masks leave cells out of single data sets", {
+test_that("masks leave cells out of single datasets", {
   skip_on_cran()
   ice <- terra::as.polygons(terra::ext(14, 24, 52, 55), crs = "EPSG:4326")
   es <- sample_environment(fx, n = 2000, regions = tiles, seed = 1,
@@ -126,7 +126,7 @@ test_that("masks leave cells out of single data sets", {
   expect_true(all(es$sets$cold$.y < 52))
   expect_true(any(es$sets$present$.y > 52))
   expect_true(any(es$sets$cool$.y > 52))
-  # the common cells are unmasked in every data set
+  # the common cells are unmasked in every dataset
   expect_true(all(es$common$present$.y < 52))
   expect_equal(unname(es$masked[["cold"]]), 30 / 60, tolerance = 0.02)
   expect_true(is.na(es$masked[["present"]]))
@@ -148,7 +148,7 @@ test_that("masks leave cells out of single data sets", {
   es3 <- sample_environment(fx, n = 2000, seed = 1, verbose = FALSE,
                             exclude = list(cold = m))
   expect_equal(es3$sets$cold, es2$sets$cold)
-  # keep is the complement; one mask applies to all data sets
+  # keep is the complement; one mask applies to all datasets
   es4 <- sample_environment(fx, n = 2000, seed = 1, verbose = FALSE,
                             keep = ice)
   expect_true(all(vapply(es4$sets, function(d) all(d$.y > 52), logical(1))))
@@ -159,7 +159,7 @@ test_that("masks leave cells out of single data sets", {
                             exclude = list(cold = ice_p))
   expect_lt(max(es5$sets$cold$.y), 52.2)
   expect_error(sample_environment(fx, n = 100, exclude = list(zz = ice),
-                                  verbose = FALSE), "named by data set")
+                                  verbose = FALSE), "named by dataset")
   expect_error(sample_environment(fx, n = 100, exclude = list(cold = 1),
                                   verbose = FALSE), "polygons or a raster")
   expect_error(sample_environment(
@@ -182,7 +182,7 @@ test_that("past periods without a mask give a warning", {
   ice <- terra::as.polygons(terra::ext(14, 24, 54, 55), crs = "EPSG:4326")
   expect_warning(sample_environment(d, n = 300, seed = 1, verbose = FALSE,
                                     exclude = list(LGM = ice)),
-                 "Data set\\(s\\) YD look")
+                 "Dataset\\(s\\) YD look")
   expect_no_warning(sample_environment(d, n = 300, seed = 1, verbose = FALSE,
                                        exclude = list(LGM = ice, YD = ice)))
   expect_no_warning(sample_environment(fx, n = 300, seed = 1,

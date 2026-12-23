@@ -238,7 +238,7 @@
 #'   calibration of the predictions (reliability diagram, calibration slope
 #'   and intercept, Brier score decomposition); [recalibrate()],
 #'   [plot_recalibrate()]: its repair, by isotonic or Platt recalibration
-#'   fitted on withheld records.
+#'   fitted on held-out records.
 #' * [thresholds()], [threshold_agreement()], [plot_thresholds()]: the
 #'   threshold of a prediction under several rules, and the cells on which
 #'   they agree.

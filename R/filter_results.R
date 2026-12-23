@@ -12,7 +12,8 @@ print.occ_filter <- function(x, ...) {
   } else x$settings$preset
   cat("Occurrence filtering (preset", if (by_type) "s", ": ", preset, "): ",
       n, " records -> ", k, " kept (", round(100 * k / max(n, 1), 1),
-      "%)\n\n", sep = "")
+      "%)\n", sep = "")
+  in_short(short_filter(x))
   if ("data_type" %in% names(d) && length(unique(d$data_type)) > 1) {
     t <- table(d$data_type, ifelse(is.na(d$reason), "kept", "removed"))
     cat("By data type:\n")

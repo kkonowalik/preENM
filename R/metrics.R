@@ -128,9 +128,9 @@ bias_score <- function(obs, pred) mean(obs - pred, na.rm = TRUE)
 #' TSS = sensitivity + specificity - 1, ranging from -1 to 1 (0 = random).
 #' By default the threshold that maximises TSS is used (the same as the
 #' maximum of Youden's J). This is the usual way TSS is reported, but it is
-#' slightly optimistic on hold-out data. Supply a `threshold` fixed beforehand
-#' (e.g. from calibration data, see [threshold_p10()]) for a strict hold-out
-#' value.
+#' slightly optimistic on held-out data. Supply a `threshold` fixed beforehand
+#' (e.g. from calibration data, see [threshold_p10()]) for a value that owes
+#' nothing to the held-out data.
 #'
 #' **Limits.** TSS depends on the threshold, and at the TSS-maximising
 #' threshold it is optimistic. With background points, specificity counts

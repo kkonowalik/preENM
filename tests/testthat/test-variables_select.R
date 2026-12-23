@@ -1,5 +1,5 @@
 
-test_that("a variable constant in one data set does not hide its other pairs", {
+test_that("a variable constant in one dataset does not hide its other pairs", {
   set.seed(1)
   r <- terra::rast(nrows = 40, ncols = 40, xmin = 0, xmax = 4, ymin = 0,
                    ymax = 4, crs = "EPSG:4326")

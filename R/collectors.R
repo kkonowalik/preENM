@@ -434,7 +434,7 @@ print.collector_resolution <- function(x, ...) {
 #'   share of target records classified alike in every replicate.
 #' * **Confident only.** One further scenario keeps only the records whose
 #'   principal collector reached `confident` (default `"medium"`): how much
-#'   the represented sampling effort differs from the full set (records,
+#'   the represented recording effort differs from the full set (records,
 #'   collectors, records per collector, single-record collectors) and how
 #'   far its background moves. Dropping unresolved names is not neutral:
 #'   attribution was worst where collectors contributed few specimens
@@ -479,7 +479,7 @@ print.collector_resolution <- function(x, ...) {
 #'   `mean`, `sd` and `cv` of the scaled density over the replicates,
 #'   `confident` and `difference` = confident minus mean), `summary` (the
 #'   spread over the cells, the share of probability that moves, the
-#'   agreement on records), `effort` (represented sampling effort of the full
+#'   agreement on records), `effort` (represented recording effort of the full
 #'   and the confident set), `records` (per target record: share of
 #'   replicates in which it is up-weighted), `backgrounds`, `resolution` and
 #'   `settings`. See [plot_collector_sensitivity()].

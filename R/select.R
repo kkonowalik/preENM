@@ -33,7 +33,7 @@
 #'
 #' Any table with a `model` column and metric columns works: the output of
 #' [evaluate_cv()], [evaluate_models()] or [temporal_validation()], or
-#' several of them joined with [merge()], e.g. hold-out metrics together with
+#' several of them joined with [merge()], e.g. held-out metrics together with
 #' fossil validation.
 #'
 #' **Assumptions and limits.** The default minimum values, AUC >= 0.8 and
@@ -190,6 +190,7 @@ print.enm_selection <- function(x, digits = 3, ...) {
   cat("Model selection (rule: ", attr(x, "rule"), ")\n", sep = "")
   rt <- c(if (length(mins)) paste(names(mins), mins, sep = " >= "),
           if (length(maxs)) paste(names(maxs), maxs, sep = " <= "))
+  in_short(short_selection(x, rt))
   if (length(rt)) {
     cat("  Required values: ", paste(rt, collapse = ", "),
         " | pass: ", paste(x$model[x$pass], collapse = ", "), "\n", sep = "")
@@ -199,8 +200,6 @@ print.enm_selection <- function(x, digits = 3, ...) {
   cat("  Pareto front (", paste(names(crit), crit, sep = ":", collapse = ", "),
       "; tol ", paste(attr(x, "tol"), collapse = "/"), "): ",
       paste(x$model[x$pareto], collapse = ", "), "\n", sep = "")
-  cat("  SELECTED: ", paste(x$model[x$selected], collapse = ", "), "\n",
-      sep = "")
   ol <- attr(x, "outliers")
   if (!is.null(ol) && nrow(ol)) {
     for (i in seq_len(nrow(ol))) {

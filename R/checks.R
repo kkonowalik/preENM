@@ -418,8 +418,9 @@ clustering_range <- function(pxy, r, valid, n_bins, max_km, n_null) {
 #' @export
 print.block_size <- function(x, ...) {
   cat("Suggested block size: ", x$block_size_km, " km\n", sep = "")
+  in_short(short_block(x))
   if (!is.null(x$distances) && nrow(x$distances) > 1) {
-    cat("  the largest of these distances, so that blocks are independent ",
+    cat("The largest of these distances, so that blocks are independent ",
         "on every account:\n", sep = "")
     for (i in seq_len(nrow(x$distances))) {
       cat("  - ", x$distances$source[i], ": ", x$distances$km[i], " km\n",

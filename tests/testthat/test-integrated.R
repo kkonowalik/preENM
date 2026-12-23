@@ -58,7 +58,7 @@ test_that("PointedSDMs export: response columns name the type", {
   expect_equal(sf::st_crs(d$abundance), sf::st_crs("EPSG:3035"))
 })
 
-test_that("biomod2 export: one data set per type and species", {
+test_that("biomod2 export: one dataset per type and species", {
   ex <- export_integrated(isdm_records(), "biomod2")
   e <- ex$export
   expect_equal(length(e), 3)

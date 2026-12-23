@@ -27,7 +27,7 @@ selection, the ensemble and the thresholds in sections 17, 21 and 22.
    `fold_report()` (see [19.1 Auditing the folds](#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) below).
 2. **Fit models** on all folds but one, for each algorithm, fold and,
    optionally, several background sets. Predict on the held-out fold.
-3. **Hold-out metrics.** `evaluate_cv()` computes AUC, MAE, bias, TSS and the
+3. **Held-out metrics.** `evaluate_cv()` computes AUC, MAE, bias, TSS and the
    Boyce index per run and summarises them per algorithm (and, given the
    coordinates, audits the folds). It also shows whether background sets or
    folds cause more variation, and AUC per fold. `worst_fold()` then says

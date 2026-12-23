@@ -10,7 +10,7 @@ test_that("trace21k_time converts between ka BP and time ids", {
   expect_error(trace21k_time(), "Give")
 })
 
-test_that("trace21k_urls builds the file names of the data set", {
+test_that("trace21k_urls builds the file names of the dataset", {
   u <- trace21k_urls(kyr_bp = 21)
   expect_equal(nrow(u), 36)
   expect_equal(u$file[1], "CHELSA_TraCE21k_tasmax_1_-190_V1.0.tif")

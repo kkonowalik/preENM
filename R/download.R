@@ -197,7 +197,7 @@ log_source <- function(file, source, version = NA_character_,
 #' behind a browser check and cannot be fetched by a script.
 #'
 #' Each download is logged in `preENM_sources.csv` in `path`. Cite the
-#' data set you use.
+#' dataset you use.
 #'
 #' @param set Which regions (see Details).
 #' @param path Folder for the downloaded files.

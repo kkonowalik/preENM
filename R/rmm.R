@@ -32,7 +32,7 @@
 #' algorithm-specific and Wallace fields, which you can still give in
 #' `fields`). The table is filled only from the objects given, and an
 #' automatic entry is only as accurate as the object it comes from. RMMS
-#' names the evaluation on data withheld by cross-validation "testing" and
+#' names the evaluation on data held out by cross-validation "testing" and
 #' on independent data "evaluation": an `enm_cv` goes to
 #' `assessment$testingDataStats`, an `enm_evaluation` to
 #' `assessment$evaluationDataStats`; move it with `fields` if your
@@ -223,7 +223,7 @@ rmm_table <- function(filter = NULL, uncertainty = NULL, m = NULL,
       "Predictors pre-selected with preENM::select_variables: all subsets ",
       "of ", paste(range(st$sizes), collapse = " to "), " of ",
       nrow(variables$variables), " candidates with |Spearman r| < ",
-      st$thr_r, " and VIF <= ", st$thr_vif, " in every data set, ranked on ",
+      st$thr_r, " and VIF <= ", st$thr_vif, " in every dataset, ranked on ",
       kv(as.list(st$criteria))))
   }
   if (!is.null(truncation)) {

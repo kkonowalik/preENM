@@ -12,6 +12,9 @@
 #' | a linking distance (`link_km`) | a number of km, or the result of [linking_distance()] or [delimit_m()] |
 #' | a block size (`block_size`) | a number of km, or the result of [suggest_block_size()] |
 #' | predictors (`vars`, `variables`, `n_predictors`) | names, or the result of [select_variables()] or [best_sets()], of which the best set is taken. For a raster: `env[[kept(vs)]]` |
+#' | prediction maps (`models`, `predictions`, `projections`, `pool`, `suitability`, `newdata`, the `x` of [range_metrics()], [prediction_overlap()] and other functions of maps) | a [terra::SpatRaster], raster files, a named list of maps; or the result of [ensemble_models()] (the ensemble), [recalibrate()] with a raster (the recalibrated map), [read_maxent()] (its grids) or [coordinate_spread()] (the mean). Every layer of a file counts. Models, projections to partition and replicates may also be given as folders |
+#' | the evaluation of the models (`x` of [select_models()], `evaluation`) | the result of [evaluate_models()], whose criteria and tolerance are kept, [evaluate_cv()] or [temporal_validation()] |
+#' | evaluation points (`data`) | the table of [extract_predictions()], which remembers where its points are |
 #' | a threshold (`threshold`, `thresholds`, `suitability_threshold`) | a number, or the result of [thresholds()]; where one number is needed and the table has several rules, `maxSSS` is taken, with a message. On 0-1 or on the scale of the model (see the section "Prediction scales" of [extract_predictions()]) |
 #'
 #' **Coordinates.** Columns are recognised by their names or named in
@@ -21,7 +24,11 @@
 #' returns the records it was given as `sf` or `SpatVector`, they come back
 #' as a table with `lon` and `lat` in degrees.
 #'
-#' **What is not taken.** [jitter_uncertainty()] and [null_occurrences()]
+#' For example, the ranges of two ensembles are compared with
+#' `range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)`.
+#'
+#' **What is not taken.** An area is not a raster: where a raster is needed,
+#' give `crop_to_m(env, m)`. [jitter_uncertainty()] and [null_occurrences()]
 #' give several datasets, not one: run the next step for each, e.g.
 #' `lapply(j$replicates, thin_by_cell, raster = env)`. [m_report()],
 #' [odmap_table()] and [rmm_table()] describe how M was delimited, so their
@@ -42,7 +49,7 @@ NULL
 
 # The result of one step as the input of the next (internal) --------------------
 #
-# Every function that takes records, an area, an extent, a linking distance, a
+# Every function that takes records, maps, an area, an extent, a linking distance, a
 # block size, a set of variables or a threshold reads it through one of the
 # helpers below, so that the result of the function that made it can be given
 # as it is.

@@ -33,7 +33,7 @@ select_variables(
 
 \item{sizes}{Set sizes to search.}
 
-\item{thr_r, thr_vif}{Collinearity limits in the data sets.}
+\item{thr_r, thr_vif}{Collinearity limits in the datasets.}
 
 \item{regional}{Use the regions (if the sample has them) in the screen.}
 
@@ -42,24 +42,24 @@ select_variables(
 \item{min_region_n}{Regions with fewer sampled cells are ignored.}
 
 \item{skip_regions}{Regions to leave out of the regional screen: region
-names (skipped in every data set) and/or \code{"data set | region"} (as in
+names (skipped in every dataset) and/or \code{"dataset | region"} (as in
 the \code{regions} table), e.g. \code{"LGM | Scandes"} for a region that was
 under the ice at the Last Glacial Maximum.}
 
-\item{screen_sets}{Data sets used in the screen (default: all).}
+\item{screen_sets}{Datasets used in the screen (default: all).}
 
 \item{require_one_of}{Optional named list of variable groups; every set
 must contain at least one variable of each group. A group of a single
 variable forces that variable into every set, e.g.
 \code{list(heat = "gdd")} for a predictor known to limit the species.}
 
-\item{targets}{Data sets whose novelty is scored (default: all but the
+\item{targets}{Datasets whose novelty is scored (default: all but the
 reference).}
 
-\item{gradient_pairs}{List of data-set pairs compared on common cells for
+\item{gradient_pairs}{List of dataset pairs compared on common cells for
 gradient stability (default: the reference with each target).}
 
-\item{agreement}{Optional pair of data sets of the same period from
+\item{agreement}{Optional pair of datasets of the same period from
 different sources.}
 
 \item{criteria}{Named vector of the scores used for the Pareto front and
@@ -74,7 +74,7 @@ choice) scored for comparison even if they fail the screen.}
 
 \item{n_mess}{Target cells used for the novelty scores.}
 
-\item{use_common}{Also screen the non-reference data sets on the common
+\item{use_common}{Also screen the non-reference datasets on the common
 cells.}
 
 \item{max_subsets}{Safety limit on the number of sets of one size that
@@ -92,15 +92,15 @@ An object of class \code{var_selection}; see \code{\link[=best_sets]{best_sets()
 their scores, \code{pareto}, \code{mean_rank} and \code{rank} within the size; with
 regions also \code{regional_maxr}, the largest |rho| of the set inside a
 region, and \code{worst_region}, where it occurs),
-\code{counts} (sets surviving each filter), \code{pairs} (each pair: rho per data
-set, largest and smallest |rho|, the data set driving it, sign changes,
+\code{counts} (sets surviving each filter), \code{pairs} (each pair: rho per
+dataset, largest and smallest |rho|, the dataset driving it, sign changes,
 regional maximum and the region where it occurs (\code{regional_driver}),
-\code{compatible}), \code{regions} (one row per data set and region, see
+\code{compatible}), \code{regions} (one row per dataset and region, see
 \code{\link[=correlation_by_region]{correlation_by_region()}}), \code{variables} (single-variable
 properties and cluster), \code{frequency} (how often each variable appears in
 passing, Pareto and top sets), \code{reference_sets}, \code{consistency} (the two
-\code{agreement} data sets compared per variable), \code{structure_agreement}
-(similarity of the correlation structure between data sets), \code{tree},
+\code{agreement} datasets compared per variable), \code{structure_agreement}
+(similarity of the correlation structure between datasets), \code{tree},
 \code{rho} and \code{regional_rho}.
 \strong{Flagged variables.} A top-ranked set containing a composite
 variable flagged in \code{\link[=climate_index_names]{climate_index_names()}} (bio8, bio9, bio18, bio19,
@@ -111,7 +111,7 @@ that switches between cells) gives a warning (Booth 2022).
 \description{
 A systematic, transparent alternative to picking predictors by hand from a
 correlation dendrogram. Every subset of the candidate variables is screened
-for collinearity in \emph{all} data sets (e.g. the present and the past or
+for collinearity in \emph{all} datasets (e.g. the present and the past or
 future periods the model will be projected to) and, more leniently, inside
 regions; the sets that pass are scored on transferability, and the best
 trade-offs are reported, ranked, for you to choose from on ecological
@@ -119,36 +119,36 @@ grounds.
 }
 \details{
 \strong{Screen.} A pair of variables is \emph{compatible} when its |Spearman rho| is
-below \code{thr_r} in every data set (own cells and, for the non-reference data
-sets, the common cells) and below \code{thr_r_regional} in every region. A set
+below \code{thr_r} in every dataset (own cells and, for the non-reference
+datasets, the common cells) and below \code{thr_r_regional} in every region. A set
 passes when all its pairs are compatible, its rank-based VIF is at most
-\code{thr_vif} in every data set and \code{thr_vif_regional} in every region, and it
+\code{thr_vif} in every dataset and \code{thr_vif_regional} in every region, and it
 contains at least one variable of each group in \code{require_one_of} (e.g. a
 temperature and a moisture variable). Because the dendrogram ("union tree"
-of the largest |rho| over the data sets, complete linkage) puts every pair
+of the largest |rho| over the datasets, complete linkage) puts every pair
 with |rho| >= \code{thr_r} in one cluster, a passing set never holds two
 variables of one cluster: choosing "one variable per cluster" is contained
 in this search, but the pair check that cutting the tree alone does not
-guarantee is enforced. A variable that is constant in one data set or
+guarantee is enforced. A variable that is constant in one dataset or
 region (e.g. snow in a warm one) is not collinear with anything there and is
 judged from the others, with a message; one that is constant in all of them
 stops the search.
 
 \strong{Scores} (for each passing set):
 \itemize{
-\item \code{novelty}: the share of cells of the target data sets (default: all but
+\item \code{novelty}: the share of cells of the target datasets (default: all but
 the reference) outside the reference conditions, by the multivariate
 environmental similarity surface (MESS < 0; Elith et al. 2010); the
 worst target counts, the others are in \verb{novelty_<target>}. Lower is
 better: less extrapolation.
-\item \code{gradient_min}: the weakest rank correlation, between the paired data
-sets on the same cells, of any member: does each variable keep its
+\item \code{gradient_min}: the weakest rank correlation, between the paired
+datasets on the same cells, of any member: does each variable keep its
 spatial pattern through time? Higher is better.
 \item \code{agreement_min}: with \code{agreement = c(a, b)} (two data sources for the
 same period, e.g. CHELSA and TraCE21k present), the weakest agreement of
 any member. Higher is better.
-\item \code{worst_vif}, \code{regional_vif}: the largest rank-based VIF over the data
-sets and over the regions. Lower is better.
+\item \code{worst_vif}, \code{regional_vif}: the largest rank-based VIF over the
+datasets and over the regions. Lower is better.
 }
 
 There is no hand-made total score: within each set size the Pareto front
@@ -159,9 +159,9 @@ rank over the criteria orders the sets.
 limits; its variables are not statistically independent, and no limit
 marks the point where collinearity starts to matter: that depends on the
 algorithm and on whether coefficients are interpreted. The VIF is computed
-on ranks (Spearman), separately in every data set (period, scenario) and
+on ranks (Spearman), separately in every dataset (period, scenario) and
 in every region, and the worst value counts; it is not the VIF of the raw
-variables in one data set. \code{gradient_min} and \code{agreement_min} describe the
+variables in one dataset. \code{gradient_min} and \code{agreement_min} describe the
 environmental data, not the species: a variable that keeps its spatial
 pattern may still matter less to the species elsewhere or later. The
 ranking is a shortlist; choose among the sets on ecological grounds, and

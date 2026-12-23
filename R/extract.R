@@ -223,7 +223,10 @@ guess_coords <- function(nms) {
 #' which scale was used, and `rescale = 1000` (or 100, or 1) settles it.
 #'
 #' @param models Model predictions: a [terra::SpatRaster] (one layer per
-#'   model), file path(s) to rasters, or a named list of these.
+#'   model); raster files or folders with GeoTIFFs, in which every layer is a
+#'   model, named by the file when it has one layer; a named list of these; or
+#'   the result of [ensemble_models()], [recalibrate()] or [read_maxent()]. The
+#'   rasters may have different grids.
 #' @param presence Presence points (data.frame, CSV path, `sf` or
 #'   `SpatVector`). Results of a filter or thinning are taken as they are (see
 #'   [step_results]).

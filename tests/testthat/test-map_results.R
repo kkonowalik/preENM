@@ -105,3 +105,13 @@ test_that("rasters that do not fit together are named as such", {
                                    w$sim$presence, w$sim$absence),
                c("obs", "GLM", "GBM"))
 })
+
+test_that("a list of ensembles is a set of projections", {
+  w <- mr()
+  later <- ensemble_models(w$m * 0.6)
+  r <- range_metrics(list(present = w$ens, future = later), thresholds = 0.5)
+  expect_equal(r$metrics$projection, c("present", "future"))
+  expect_equal(r$metrics$area_km2[2],
+               range_metrics(later, thresholds = 0.5)$metrics$area_km2)
+  expect_error(replicate_sufficiency(w$ens), "already averaged")
+})

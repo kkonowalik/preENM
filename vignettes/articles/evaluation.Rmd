@@ -52,6 +52,13 @@ plot_pareto(res, zoom = TRUE)               # zoom in on the best models
 
 ```
 ENM evaluation: 7 model(s), 100 presence and 300 absence/background points
+
+IN SHORT
+- Best trade-offs between AUC and MAE: Maxent_LQ, GLM and Maxent_H_rm4. No
+  other model is better on one of these criteria without being worse on
+  another.
+- First in the ranking: Maxent_LQ (AUC 0.980, MAE 0.164).
+
 Bootstrap: 500 resamples, 95% percentile intervals
 Criteria: AUC (higher is better), MAE (lower is better)
 Pareto front (best trade-offs): Maxent_LQ, GLM, Maxent_H_rm4
@@ -214,8 +221,9 @@ on the number of background points, so prefer it with presence-background
 data: `criteria = c(AUC = "max", MAEbal = "min")`. A custom
 metric is any `function(obs, pred)` that returns one number (`obs` is 0/1,
 `pred` the predicted suitability); one with a built-in name replaces it. The same `metrics` argument works in
-`evaluate_cv()`, and `select_models()` / `plot_selection()` take the same
-`criteria`. The bootstrap gives confidence intervals and `p_pareto` for
+`evaluate_cv()`. `select_models()` keeps the criteria and the tolerance of
+the evaluation, so both report the same Pareto front; give `criteria` there
+to use others. The bootstrap gives confidence intervals and `p_pareto` for
 whichever criteria you choose.
 
 ### 17.5 How the selection works {#how-the-selection-works}

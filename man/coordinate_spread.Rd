@@ -19,7 +19,7 @@ coordinate_spread(
 }
 \arguments{
 \item{predictions}{One prediction raster per replicate: a
-\link[terra:SpatRaster-class]{terra::SpatRaster}, raster files or a folder.}
+\link[terra:SpatRaster-class]{terra::SpatRaster}, raster files, a folder or a list of maps.}
 
 \item{ensemble}{Optional result of \code{\link[=ensemble_models]{ensemble_models()}} on the same grid,
 for the comparison with the disagreement between models.}

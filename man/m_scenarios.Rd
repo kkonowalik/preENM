@@ -118,7 +118,7 @@ scenario inside the reference, and the Jaccard index).
 \strong{Use it by default, not as an optional check.} The choice of
 calibration area was the most influential factor in simulations of model
 accuracy, explaining half of its variance, more than regularisation,
-collinearity treatment and spatial thinning together (Luna et al. 2024).
+collinearity treatment and thinning by distance together (Luna et al. 2024).
 Comparing several delimitations (geometric, simulated with
 \code{method = "simulation"}, and the minimal extent of \code{\link[=m_minimal]{m_minimal()}}) and
 reporting how much they differ is therefore part of choosing M, not a

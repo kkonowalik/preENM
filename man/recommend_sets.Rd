@@ -18,7 +18,7 @@ The sentences, as a character vector (invisibly when printed).
 Reads the tables of \code{\link[=select_variables]{select_variables()}} for you: which set to start
 from and how good it is, the close alternatives, the sizes for which
 nothing passes and why, the variables that the good sets share and those
-that never pass, the correlations that change between data sets, and
+that never pass, the correlations that change between datasets, and
 what the regional screen excluded. It is printed with the selection
 (under "IN SHORT"). The suggestion is the best-ranked set of the largest
 size that passes; it is a starting point, and the choice among the top

@@ -38,8 +38,8 @@ as they are (see \link{step_results}).}
 
 \item{env}{The predictor layers at their native grain: a
 \link[terra:SpatRaster-class]{terra::SpatRaster} (or file paths), or a named list of them, one per
-data set (e.g. present, LGM, 2070), as for \code{\link[=sample_environment]{sample_environment()}}. The
-first data set is used for the thinning and the uncertainty.}
+dataset (e.g. present, LGM, 2070), as for \code{\link[=sample_environment]{sample_environment()}}. The
+first dataset is used for the thinning and the uncertainty.}
 
 \item{factors}{Aggregation factors (whole numbers, 1 = native grain).}
 
@@ -53,7 +53,7 @@ size with a passing set at the finest grain).}
 
 \item{thr_r, thr_vif}{Collinearity limits of \code{\link[=select_variables]{select_variables()}}.}
 
-\item{n_sample}{Cells drawn per data set by \code{\link[=sample_environment]{sample_environment()}}.}
+\item{n_sample}{Cells drawn per dataset by \code{\link[=sample_environment]{sample_environment()}}.}
 
 \item{env_thin}{Run \code{\link[=thin_environment]{thin_environment()}} at every grain.}
 
@@ -89,7 +89,7 @@ the same area at the records' median latitude), \code{records_cell},
 \code{n_passing}, \code{selected}, \code{tied} (passing sets sharing the top rank),
 \code{jaccard}, \code{passing_jaccard},
 \code{collinear_pairs}, \code{rho_change}, \code{stable}), \code{sets} (the passing sets of
-each grain), \code{rho} (the Spearman matrices of the first data set),
+each grain), \code{rho} (the Spearman matrices of the first dataset),
 \code{set_agreement}, \code{stable_factor}, \code{notes} (steps that failed at a
 grain) and \code{settings}. See
 \code{\link[=plot_grain_sensitivity]{plot_grain_sensitivity()}} and \code{\link[=write_grain_sensitivity]{write_grain_sensitivity()}}.
@@ -124,11 +124,11 @@ uncertainty: the share of records whose uncertainty circle spans too
 much of the niche. The share can go either way: a coarse cell
 contains the circle more often, but a circle that crosses the edge of
 a coarse cell spans two cells whose values differ more.
-\item \code{\link[=sample_environment]{sample_environment()}} and \code{\link[=select_variables]{select_variables()}} on every data set in
+\item \code{\link[=sample_environment]{sample_environment()}} and \code{\link[=select_variables]{select_variables()}} on every dataset in
 \code{env}: the passing variable sets, and the \emph{selected} set, i.e. the
-top-ranked set of \code{size} variables. With a single data set the only
+top-ranked set of \code{size} variables. With a single dataset the only
 criterion is the VIF; give the periods or scenarios the model will be
-projected to as further data sets so that novelty and gradient
+projected to as further datasets so that novelty and gradient
 stability count too, as in your own selection.
 }
 
@@ -140,7 +140,7 @@ grain; a grain without a passing set counts as 0 against one with a
 set). The collections of passing sets are compared in the same way
 (\code{passing_jaccard}), which is less sensitive to near ties in the
 ranking. The correlation structure is summarised as the number of pairs
-with |Spearman rho| of at least \code{thr_r} in any data set, and the mean
+with |Spearman rho| of at least \code{thr_r} in any dataset, and the mean
 absolute change of rho from the finest grain.
 
 \strong{Stable grain.} The coarsest grain up to which the selected set agrees

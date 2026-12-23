@@ -40,8 +40,8 @@ A \code{ggplot} object.
 }
 \description{
 The union tree of \code{\link[=select_variables]{select_variables()}}: complete linkage on 1 - the largest
-|Spearman rho| over all data sets, so variables joined below the dashed
-line (|rho| >= \code{thr_r}) are collinear in at least one data set; these
+|Spearman rho| over all datasets, so variables joined below the dashed
+line (|rho| >= \code{thr_r}) are collinear in at least one dataset; these
 clusters are shaded alternately. Below the tree, each row is one variable
 set and the dots mark its variables: a passing set takes at most one
 variable from each cluster. By default the rows are the best-ranked sets

@@ -188,7 +188,7 @@ test_that("read_maxent reads results, importance and grids", {
                "sp_1,80,1.1,0.84,20,0.79,60,40,55,45",
                "sp (average),80,1.15,0.845,20,0.80,65.25,34.75,60.1,39.9"),
              file.path(d, "maxentResults.csv"))
-  r <- terra::rast(nrows = 5, ncols = 5, vals = 1:25)
+  r <- terra::rast(nrows = 5, ncols = 10, vals = 1:50)
   terra::writeRaster(r, file.path(d, "sp_0.asc"), filetype = "AAIGrid")
   mr <- read_maxent(d)
   expect_equal(nrow(mr$importance), 4)                  # average left out
@@ -197,12 +197,69 @@ test_that("read_maxent reads results, importance and grids", {
                60)
   expect_equal(mr$importance$permutation_importance[1], 65.2)
   expect_equal(mr$evaluation$test_auc, c(0.81, 0.79, 0.80))
-  expect_equal(terra::values(mr$predictions)[, 1], 1:25)
+  expect_equal(terra::values(mr$predictions)[, 1], 1:50)
   expect_output(print(mr), "IN SHORT")
   st <- importance_stability(mr$importance, value = "contribution",
                              run = "model")
   expect_s3_class(st, "importance_stability")
   expect_error(read_maxent(tempdir()), "No maxentResults")
+})
+
+# a Maxent output folder with the grids `g` (values = position in `g`)
+fake_maxent <- function(d, g) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("Species,Training AUC,a contribution", "sp,0.8,100"),
+             file.path(d, "maxentResults.csv"))
+  for (i in seq_along(g)) {
+    r <- terra::rast(nrows = 4, ncols = 4, xmin = 0, xmax = 40, ymin = 0,
+                     ymax = 40, crs = "", vals = i)
+    terra::writeRaster(r, file.path(d, paste0(g[i], ".asc")),
+                       filetype = "AAIGrid")
+  }
+}
+
+test_that("read_maxent takes only predictions, not Maxent's other grids", {
+  d <- file.path(new_dir(), "out")
+  fake_maxent(d, c("sp_layers", "sp_layers_clamping", "sp_layers_novel",
+                   "sp_layers_novel_limiting"))
+  expect_equal(names(read_maxent(d)$predictions), "out_sp_layers")
+  # replicates: the runs, not their summaries
+  d <- file.path(new_dir(), "out")
+  fake_maxent(d, c("sp_0_layers", "sp_1_layers",
+                   paste0("sp_layers_", c("avg", "max", "median", "min",
+                                          "stddev"))))
+  expect_equal(names(read_maxent(d)$predictions),
+               c("out_sp_0_layers", "out_sp_1_layers"))
+  # a species or layer folder that is merely called so
+  d <- file.path(new_dir(), "out")
+  fake_maxent(d, c("sp_max", "sp_novel"))
+  expect_equal(terra::nlyr(read_maxent(d)$predictions), 2)
+})
+
+test_that("read_maxent gives the grids the CRS of the layers", {
+  b <- new_dir()
+  fake_maxent(file.path(b, "out"), "sp_layers")
+  dir.create(file.path(b, "layers"))
+  r <- terra::rast(nrows = 4, ncols = 4, xmin = 0, xmax = 40, ymin = 0,
+                   ymax = 40, crs = "EPSG:3035", vals = 1)
+  terra::writeRaster(r, file.path(b, "layers", "a.asc"), filetype = "AAIGrid")
+  p <- read_maxent(file.path(b, "out"))$predictions
+  # (a .prj file holds the projection without its EPSG code)
+  expect_match(terra::crs(p, proj = TRUE), "proj=laea +lat_0=52 +lon_0=10",
+               fixed = TRUE)
+  p <- read_maxent(file.path(b, "out"), crs = "EPSG:2180")$predictions
+  expect_true(terra::same.crs(p, "EPSG:2180"))
+})
+
+test_that("to_maxent makes the output folders, which Maxent does not", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  d <- new_dir()
+  mx <- to_maxent(sim$presence, sim$env, background = bg, dir = d,
+                  folds = rep(1:2, length.out = 140), layers = FALSE)
+  o <- sub(".*outputdirectory=(\\S+).*", "\\1", mx$commands)
+  expect_length(o, 3)
+  expect_true(all(dir.exists(file.path(d, o))))
 })
 
 test_that("to_wallace writes the files Wallace reads", {

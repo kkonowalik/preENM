@@ -67,7 +67,8 @@ geographic and environmental (standardised predictors) distances, each
 divided by its largest value in the area, combined as
 \verb{space^0.5 x environment^0.5}.}
 
-\item{suitability}{Optional suitability raster (or path) to annotate.}
+\item{suitability}{Optional suitability raster (or a path, or the result of
+\code{\link[=ensemble_models]{ensemble_models()}}) to annotate.}
 
 \item{threshold}{Ignorance above which a cell counts as not known.}
 

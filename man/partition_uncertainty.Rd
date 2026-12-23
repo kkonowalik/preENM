@@ -18,8 +18,8 @@ partition_uncertainty(
 }
 \arguments{
 \item{projections}{Projection rasters: a \link[terra:SpatRaster-class]{terra::SpatRaster} with one
-layer per projection, or raster files and/or folders (as in
-\code{\link[=ensemble_models]{ensemble_models()}}). All on the same grid.}
+layer per projection, raster files and/or folders, or a list of maps (as
+in \code{\link[=ensemble_models]{ensemble_models()}}). All on the same grid.}
 
 \item{design}{A data.frame with one row per projection (in the order of
 the layers, or with a column \code{layer} naming them) and one column per

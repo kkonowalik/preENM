@@ -974,7 +974,7 @@ write_jitter <- function(x, dir, prefix = "jittered") {
 #' with few replicates the standard deviation is itself uncertain.
 #'
 #' @param predictions One prediction raster per replicate: a
-#'   [terra::SpatRaster], raster files or a folder.
+#'   [terra::SpatRaster], raster files, a folder or a list of maps.
 #' @param ensemble Optional result of [ensemble_models()] on the same grid,
 #'   for the comparison with the disagreement between models.
 #' @param levels Levels of `sd` for the area summary (for predictions on

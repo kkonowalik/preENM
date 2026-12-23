@@ -199,8 +199,8 @@ sampled. It beat presence thinning with 25 presences and lost to it
 with 250 in their simulations, so it suits small samples.
 }
 
-No method is best for every species and data set; compare the
-backgrounds on the same hold-out folds (and independent records, if you
+No method is best for every species and dataset; compare the
+backgrounds on the same held-out folds (and independent records, if you
 have them), with \code{"uniform"} as the reference.
 
 For \code{"envstrat"}, \code{"effort"} and \code{"enveffort"} the points are drawn from

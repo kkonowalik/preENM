@@ -92,6 +92,9 @@ java -mx2g -jar maxent.jar samplesfile=folds/train_1.csv
   outputdirectory=output_fold1 outputformat=cloglog ... redoifexists autorun
 ```
 
+- `output_full/` and `output_fold1/`, ...: empty folders for the results, which
+  Maxent does not make itself.
+
 Put `maxent.jar` in the folder (or give its path in `maxent_jar`) and run
 the script. Maxent's own `replicates` and `replicatetype` options make
 random folds; the fold files carry preENM's spatial or environmental
@@ -110,7 +113,9 @@ ev <- evaluate_models(mr$predictions, survey_presences, survey_absences)
 
 `mr$importance` has the percent contribution and the permutation
 importance of every variable in every run, `mr$evaluation` the training and
-test AUC that Maxent reports, and `mr$predictions` the grids it wrote.
+test AUC that Maxent reports, and `mr$predictions` the prediction grids it
+wrote, in the coordinate system of `layers/`. Its other grids (clamping, novelty,
+and the summaries over Maxent's own replicates) are left out.
 Maxent's AUCs use its own background. Where you have independent absences,
 `evaluate_models()` gives the stronger test.
 

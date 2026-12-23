@@ -354,6 +354,10 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
                                           test = nm("test"))
     }
   }
+  # Maxent stops when the folder for its results does not exist
+  out <- c("output_full", if (!is.null(f)) paste0(
+    "output_fold", sort(unique(f[!is.na(f)]))))
+  for (o in file.path(dir, out)) dir.create(o, showWarnings = FALSE)
   sh <- file.path(dir, "run_maxent.sh")
   writeLines(c("#!/bin/sh", "# Written by preENM::to_maxent(); run from this folder.",
                "cd \"$(dirname \"$0\")\"", commands), sh)
@@ -891,7 +895,12 @@ print.sdm_input <- function(x, ...) {
 #'   `output_fold1`, ... of [to_maxent()]).
 #' @param read_predictions Read the prediction grids (`.asc`, or `.tif`)
 #'   that Maxent wrote next to its results, as one [terra::SpatRaster]
-#'   (named `<folder>_<file>`).
+#'   (named `<folder>_<file>`). Its other grids are left out: the effect of
+#'   clamping, the novelty maps and, with replicates, the summaries over the
+#'   runs (`_avg`, `_stddev`, ...), of which [ensemble_models()] gives its own.
+#' @param crs CRS of the grids, which Maxent does not record. Default: that of
+#'   the grids [to_maxent()] wrote to `layers/` beside the output folder; if
+#'   there are none, the grids have no CRS.
 #' @return A list of class `maxent_results`: `results` (the summary table,
 #'   with a column `folder`), `importance` (long: `folder`, `run`, `model`
 #'   (folder and run), `variable`, `contribution`,
@@ -915,7 +924,7 @@ print.sdm_input <- function(x, ...) {
 #'            file.path(d, "maxentResults.csv"))
 #' mr <- read_maxent(d, read_predictions = FALSE)
 #' mr$importance
-read_maxent <- function(dir, read_predictions = TRUE) {
+read_maxent <- function(dir, read_predictions = TRUE, crs = NULL) {
   res <- list()
   imp <- list()
   ev <- list()
@@ -951,8 +960,15 @@ read_maxent <- function(dir, read_predictions = TRUE) {
                           stringsAsFactors = FALSE)
     if (read_predictions) {
       g <- list.files(d, pattern = "\\.(asc|tif)$", full.names = TRUE)
+      g <- g[is_maxent_prediction(tools::file_path_sans_ext(basename(g)))]
+      cr <- if (is.null(crs)) maxent_crs(d) else crs
       for (k in g) {
         r1 <- terra::rast(k)
+        # (terra takes a grid without a CRS for degrees if it could be)
+        if (!is.null(cr) && !file.exists(sub("\\.[^.]*$", ".prj", k)) &&
+            (grepl("asc$", k) || !nzchar(terra::crs(r1)))) {
+          suppressWarnings(terra::crs(r1) <- cr)
+        }
         names(r1) <- paste0(folder, "_", tools::file_path_sans_ext(
           basename(k)))
         preds[[length(preds) + 1]] <- r1
@@ -973,6 +989,30 @@ read_maxent <- function(dir, read_predictions = TRUE) {
   structure(list(results = bind(res), importance = bind(imp),
                  evaluation = bind(ev), predictions = pr),
             class = "maxent_results")
+}
+
+# Which grids of a Maxent output folder are predictions? (internal) `x`: file
+# names without extension. Maxent adds a suffix to the name of the prediction
+# for its other grids, so a name counts as one of these only beside that
+# prediction; the summaries over replicates always come together.
+is_maxent_prediction <- function(x) {
+  extra <- "_(clamping|novel|novel_limiting)$"
+  extra <- grepl(extra, x) & sub(extra, "", x) %in% c(
+    x, sub("_avg$", "", x))
+  stats <- "_(avg|max|median|min|stddev)$"
+  base <- sub(stats, "", x)
+  stats <- grepl(stats, x) & paste0(base, "_avg") %in% x &
+    paste0(base, "_stddev") %in% x
+  !extra & !stats
+}
+
+# CRS of the layers written by to_maxent() beside an output folder (internal)
+maxent_crs <- function(d) {
+  l <- list.files(file.path(dirname(normalizePath(d, mustWork = FALSE)),
+                            "layers"), pattern = "\\.asc$", full.names = TRUE)
+  if (!length(l)) return(NULL)
+  cr <- terra::crs(terra::rast(l[1]))
+  if (nzchar(cr)) cr
 }
 
 #' @export

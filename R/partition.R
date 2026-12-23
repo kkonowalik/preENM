@@ -50,8 +50,8 @@
 #' memory work.
 #'
 #' @param projections Projection rasters: a [terra::SpatRaster] with one
-#'   layer per projection, or raster files and/or folders (as in
-#'   [ensemble_models()]). All on the same grid.
+#'   layer per projection, raster files and/or folders, or a list of maps (as
+#'   in [ensemble_models()]). All on the same grid.
 #' @param design A data.frame with one row per projection (in the order of
 #'   the layers, or with a column `layer` naming them) and one column per
 #'   factor, e.g. `gcm`, `scenario`, `algorithm`, `run`.

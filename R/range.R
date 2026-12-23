@@ -116,8 +116,9 @@
 #' Memory: the suitable cells are read (with their coordinates); for
 #' large rasters at fine resolution aggregate first, e.g. to 1 km.
 #'
-#' @param x Binary or continuous prediction rasters ([terra::SpatRaster]
-#'   or file paths): one layer per projection.
+#' @param x Binary or continuous prediction rasters ([terra::SpatRaster],
+#'   file paths, or a named list with e.g. an ensemble per period; see
+#'   [step_results]): one layer per projection.
 #' @param thresholds For continuous input: a [thresholds()] result or a
 #'   named numeric vector (names = rules), on 0-1 or on the scale of `x`.
 #' @param model For a [thresholds()] result of several models, the model to

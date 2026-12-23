@@ -70,8 +70,8 @@
 #' @param obs Observations of the held-out records (1 presence, 0 absence or
 #'   background).
 #' @param pred Predictions at those records (0-1).
-#' @param newdata Predictions to recalibrate: a [terra::SpatRaster] (or
-#'   path) or a numeric vector. `NULL` recalibrates nothing and returns the
+#' @param newdata Predictions to recalibrate: a [terra::SpatRaster] (or a
+#'   path, or the result of [ensemble_models()]) or a numeric vector. `NULL` recalibrates nothing and returns the
 #'   mapping.
 #' @param method `"isotonic"` or `"platt"`.
 #' @param folds Optional fold of each held-out record, for cross-validated

@@ -248,7 +248,7 @@ where the groups share data, and which predictor is unstable.
 calibration of the predictions (reliability diagram, calibration slope
 and intercept, Brier score decomposition); \code{\link[=recalibrate]{recalibrate()}},
 \code{\link[=plot_recalibrate]{plot_recalibrate()}}: its repair, by isotonic or Platt recalibration
-fitted on withheld records.
+fitted on held-out records.
 \item \code{\link[=thresholds]{thresholds()}}, \code{\link[=threshold_agreement]{threshold_agreement()}}, \code{\link[=plot_thresholds]{plot_thresholds()}}: the
 threshold of a prediction under several rules, and the cells on which
 they agree.
@@ -257,7 +257,7 @@ minimum values or Pareto front; any two or three metrics, zoom, static
 or interactive 3-D plots.
 \item \code{\link[=extract_predictions]{extract_predictions()}}: model predictions at evaluation points.
 \item \code{\link[=pareto_rank]{pareto_rank()}}: generic multi-criteria Pareto ranking.
-\item \code{\link[=to_biomod2]{to_biomod2()}}: the records, background sets, predictors and folds of
+\item \code{\link[=to_biomod2]{to_biomod2()}}, \code{\link[=biomod2_cv]{biomod2_cv()}}: the records, background sets, predictors and folds of
 preENM as arguments of biomod2; its predictions and variable
 importance go back into \code{\link[=evaluate_models]{evaluate_models()}} and
 \code{\link[=importance_stability]{importance_stability()}} (article "preENM with biomod2").

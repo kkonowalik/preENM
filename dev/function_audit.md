@@ -187,6 +187,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 30 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |
 | 30 | `rmm_table()` | RMMS metadata from the workflow objects | utility | Merow et al. (2019) | yes | yes | - | - |
 | - | `simulate_enm_data()` | Example data | utility | - | **no** | - | - | - |
+| - | `biomod2_cv()` | biomod2's held-out predictions with their points, folds and observations | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
 | - | `to_biomod2()` | Records, background sets, predictors and folds as biomod2 arguments | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
 | - | `to_maxent()` | Presences, background and folds as Maxent SWD files, ASCII grids and command lines | utility | Maxent 3.4 formats (Phillips et al. 2006, 2017) | yes | yes | - | - |
 | - | `read_maxent()` | Maxent results, importance and prediction grids into R | utility | Maxent 3.4 output | yes | yes | - | - |

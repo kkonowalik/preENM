@@ -16,7 +16,7 @@ plot_correlation(
 \arguments{
 \item{x}{A \code{var_selection}.}
 
-\item{which}{\code{"union"} or a data-set name (see \code{names(x$rho)}).}
+\item{which}{\code{"union"} or a dataset name (see \code{names(x$rho)}).}
 
 \item{base_size}{Base font size.}
 
@@ -32,8 +32,8 @@ returned.}
 A \code{ggplot} object.
 }
 \description{
-\code{which = "union"} shows the largest |rho| over all data sets (what the
-screen uses); a data-set name shows its own signed rho. Variables are
+\code{which = "union"} shows the largest |rho| over all datasets (what the
+screen uses); a dataset name shows its own signed rho. Variables are
 ordered by the union tree.
 }
 \examples{

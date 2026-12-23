@@ -11,7 +11,7 @@ Ensembles, thresholds, range metrics, biotic, suitability and climate velocity, 
 ## 21. Ensembles and disagreement {#ensembles-and-disagreement}
 
 `ensemble_models()` takes the prediction rasters of the models (a
-SpatRaster or files/folders, from any software) and the result of
+SpatRaster, files, folders or a list of these, from any software) and the result of
 `select_models()` or `evaluate_models()`, and returns the ensemble together
 with the disagreement between the models in every cell:
 
@@ -166,8 +166,9 @@ write_range_metrics(rm, "range_metrics")
 - **EOO**: the minimum convex polygon of the suitable cells; **AOO**: the
   2 x 2 km grid cells (IUCN standard) containing suitable area; the
   **number of locations**: cells of a grid of the size of one threatening
-  event (`threat_km`). All three are computed in an equal-area projection
-  (a warning or message says when one is set up), and the grids are placed
+  event (`threat_km`). All three are computed in an equal-area projection:
+  that of the raster when it has one (Lambert azimuthal or Albers), else one
+  centred on the raster (a warning or message says when one is set up), and the grids are placed
   to give the fewest cells, as ConR does. EOO is never smaller than AOO.
   The minimum convex polygon spans the gaps of a disjunct or fragmented
   range and overstates it (Burgman & Fox 2003, *Animal Conservation* 6,

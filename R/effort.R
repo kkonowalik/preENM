@@ -341,7 +341,8 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
 #'   (needs both layers).
 #' @param radius_km Optional distance (km) within which effort counts for
 #'   neighbouring cells.
-#' @param suitability Optional suitability raster (or path) to annotate.
+#' @param suitability Optional suitability raster (or a path, or the result of
+#'   [ensemble_models()]) to annotate.
 #' @param threshold Ignorance above which a cell counts as not known.
 #' @param suitability_threshold Suitability at or above which a cell counts
 #'   as suitable (for `class`): a number, or a [thresholds()] result. Maps on

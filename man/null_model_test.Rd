@@ -24,8 +24,8 @@ predictions per model.}
 \item{pool}{Predictions at the candidate cells for the random
 presences: a data.frame with the same model columns (e.g. from
 \code{terra::spatSample(models, 10000, na.rm = TRUE)} over the calibration
-area), or the model rasters themselves (\link[terra:SpatRaster-class]{terra::SpatRaster}), from
-which up to \code{n_pool} cells are sampled.}
+area), or the model rasters themselves (\link[terra:SpatRaster-class]{terra::SpatRaster}, files or an
+ensemble; see \link{step_results}), from which up to \code{n_pool} cells are sampled.}
 
 \item{weight}{Sampling weight of the pool cells: a column name of
 \code{pool}, one value per row, or (with rasters) a raster of recording

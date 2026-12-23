@@ -17,8 +17,10 @@ filter_occurrences(
 )
 }
 \arguments{
-\item{x}{A data.frame of occurrences (e.g. from \code{\link[=read_gbif]{read_gbif()}}) or a path to
-a GBIF download.}
+\item{x}{Occurrence records: a data.frame (e.g. from \code{\link[=read_gbif]{read_gbif()}} or
+\code{\link[=merge_occurrences]{merge_occurrences()}}), a path to a GBIF download or a CSV file, points as
+\code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}, or the result of a thinning function (see
+\link{step_results}).}
 
 \item{settings}{A \code{\link[=filter_settings]{filter_settings()}} object (default: the strict
 preset), or a list of them named by data type (the \code{data_type} column

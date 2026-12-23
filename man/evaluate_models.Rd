@@ -29,7 +29,10 @@ evaluate_models(
 }
 \arguments{
 \item{models}{Model predictions: a \link[terra:SpatRaster-class]{terra::SpatRaster} (one layer per
-model), file path(s) to rasters, or a named list of these.}
+model); raster files or folders with GeoTIFFs, in which every layer is a
+model, named by the file when it has one layer; a named list of these; or
+the result of \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=recalibrate]{recalibrate()}} or \code{\link[=read_maxent]{read_maxent()}}. The
+rasters may have different grids.}
 
 \item{presence}{Presence points (data.frame, CSV path, \code{sf} or
 \code{SpatVector}). Results of a filter or thinning are taken as they are (see
@@ -86,7 +89,7 @@ on the points it has (also in the bootstrap), so do not drop rows with
 an \code{NA} in one model, which would remove those points for all models.
 With out-of-fold predictions from cross-validation (each point
 predicted by the model that did not see it), this bootstraps the pooled
-hold-out predictions.}
+held-out predictions.}
 
 \item{rescale}{Bring the predictions of every model to the 0-1 scale
 (\code{TRUE}, \code{FALSE} or the scale as a number, e.g. 1000); see \emph{Prediction scales} in

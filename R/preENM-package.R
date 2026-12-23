@@ -247,7 +247,7 @@
 #'   or interactive 3-D plots.
 #' * [extract_predictions()]: model predictions at evaluation points.
 #' * [pareto_rank()]: generic multi-criteria Pareto ranking.
-#' * [to_biomod2()]: the records, background sets, predictors and folds of
+#' * [to_biomod2()], [biomod2_cv()]: the records, background sets, predictors and folds of
 #'   preENM as arguments of biomod2; its predictions and variable
 #'   importance go back into [evaluate_models()] and
 #'   [importance_stability()] (article "preENM with biomod2").

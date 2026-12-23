@@ -13,7 +13,8 @@ to_biomod2(
   resp_name = "species",
   dir_name = ".",
   coords = NULL,
-  points_crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  full_models = FALSE
 )
 }
 \arguments{
@@ -41,13 +42,18 @@ absences, background), or a function that takes that table (columns
 
 \item{coords, points_crs}{Coordinate columns and their CRS when the
 points are tables.}
+
+\item{full_models}{Also fit one model per pseudo-absence set on all its
+points (\code{allRun}), beside those of the folds. biomod2 ignores its own
+\code{CV.do.full.models = TRUE} when the folds are given as a table without
+columns for these models; \code{full_models = TRUE} adds them.}
 }
 \value{
 An object of class \code{biomod2_input}: \code{formating} (a list of
 arguments for \code{biomod2::BIOMOD_FormatingData()}), \code{modeling} (a list
 of the cross-validation arguments for \code{biomod2::BIOMOD_Modeling()},
 empty without \code{folds}), \code{points} (the points in the order of
-\code{resp.var}, with \code{x}, \code{y}, \code{resp} and \code{set}) and \code{summary}.
+\code{resp.var}, with \code{x}, \code{y}, \code{resp}, \code{set} and \code{fold}) and \code{summary}.
 }
 \description{
 biomod2 (Thuiller et al. 2009) fits and projects the models; preENM
@@ -113,5 +119,6 @@ distributions. \emph{Ecography} 32, 369-373.
 \doi{10.1111/j.1600-0587.2008.05742.x}
 }
 \seealso{
+\code{\link[=biomod2_cv]{biomod2_cv()}} for the held-out predictions of the fitted models,
 \code{\link[=sample_background]{sample_background()}}, \code{\link[=spatial_folds]{spatial_folds()}}, \code{\link[=evaluate_models]{evaluate_models()}}
 }

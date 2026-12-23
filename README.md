@@ -130,7 +130,7 @@ own.
 | Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, how reliable each niche is, which is broader (also with unequal numbers of records), and the sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | `odmap_table()`, `rmm_table()` |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | `odmap_table()` and the functions listed there |
-| With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
+| With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()`, `biomod2_cv()` |
 | With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_enmtools()`, `to_volumodel()`, `to_wallace()` |
 | Joint models (Hmsc) | [article](https://kkonowalik.github.io/preENM/articles/hmsc.html) | **Joint species distribution models**: a site x species matrix from opportunistic records (one or several GBIF downloads), keeping cells with a complete inventory; the arguments of Hmsc with preENM's folds; Hmsc predictions back as maps for evaluation | `community_matrix()`, `plot_community_matrix()`, `write_community_matrix()`, `to_hmsc()`, `hmsc_grid()`, `hmsc_maps()` |
 
@@ -139,7 +139,8 @@ Points are re-projected to each raster automatically.
 
 **The result of one step is the input of the next**, without unpacking or
 retyping: thinned records, M, the linking distance, the block size, the
-selected predictors and the thresholds are all taken as they are
+selected predictors, the maps of an ensemble and the thresholds are all taken
+as they are
 ([list](https://kkonowalik.github.io/preENM/reference/step_results.html)):
 
 ```r

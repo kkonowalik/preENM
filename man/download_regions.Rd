@@ -62,7 +62,7 @@ ecoregions (Spalding et al. 2007); the original WWF ecoregion file sits
 behind a browser check and cannot be fetched by a script.
 
 Each download is logged in \code{preENM_sources.csv} in \code{path}. Cite the
-data set you use.
+dataset you use.
 }
 \examples{
 \donttest{

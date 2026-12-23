@@ -254,6 +254,11 @@ replicate_sufficiency <- function(x, design = NULL,
   D <- inp$D
   # full models against runs
   full <- grepl("^(allrun|full|all)$", tolower(D$run))
+  if (full_models == "only" && !any(full)) {
+    stop("No full models among the predictions (biomod2 calls their run ",
+         "allRun): leave out `full_models = \"only\"` to judge the runs.",
+         call. = FALSE)
+  }
   if (any(full) && !all(full)) {
     keep <- if (full_models == "drop") !full else full
     message(sum(!keep), " ", if (full_models == "drop") "full models" else
@@ -527,6 +532,11 @@ rs_input <- function(x, design, what, set, run, algorithm, id, value, model,
                      n_cells) {
   unit <- switch(what, map = "cell", importance = "variable",
                  evaluation = "metric")
+  if (inherits(x, "enm_ensemble")) {
+    stop("An ensemble has already averaged its replicates: give the maps of ",
+         "the single models.", call. = FALSE)
+  }
+  if (is_map_list(x) && length(x) && what == "map") x <- as_grid(x)
   if (inherits(x, c("SpatRaster", "RasterLayer", "RasterStack",
                     "RasterBrick")) || is.character(x)) {
     if (what != "map") stop("Rasters are predictions: use what = \"map\".",

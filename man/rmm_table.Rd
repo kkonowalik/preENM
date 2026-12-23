@@ -118,7 +118,7 @@ al. 2019; the fields of rangeModelMetadata 0.1.5, without the
 algorithm-specific and Wallace fields, which you can still give in
 \code{fields}). The table is filled only from the objects given, and an
 automatic entry is only as accurate as the object it comes from. RMMS
-names the evaluation on data withheld by cross-validation "testing" and
+names the evaluation on data held out by cross-validation "testing" and
 on independent data "evaluation": an \code{enm_cv} goes to
 \code{assessment$testingDataStats}, an \code{enm_evaluation} to
 \code{assessment$evaluationDataStats}; move it with \code{fields} if your

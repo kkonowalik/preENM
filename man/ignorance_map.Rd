@@ -33,7 +33,8 @@ first).}
 \item{radius_km}{Optional distance (km) within which effort counts for
 neighbouring cells.}
 
-\item{suitability}{Optional suitability raster (or path) to annotate.}
+\item{suitability}{Optional suitability raster (or a path, or the result of
+\code{\link[=ensemble_models]{ensemble_models()}}) to annotate.}
 
 \item{threshold}{Ignorance above which a cell counts as not known.}
 

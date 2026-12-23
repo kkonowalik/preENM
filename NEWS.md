@@ -1,3 +1,71 @@
+# preENM 2.95.0
+
+A review of how the functions work together: maps are now passed from step to
+step as records and areas already were, and what one step knows is no longer
+lost in the next. **Results that can change for the same input** are listed
+first.
+
+* **`select_models()` ignored the criteria of the evaluation.** After
+  `evaluate_models(criteria = c(AUC = "max", MAEbal = "min"))` it still built
+  the Pareto front from AUC and MAE, so the two printouts could name
+  different best models. It now takes the criteria and the tolerance of the
+  evaluation, unless you give others. Nothing changes with the default
+  criteria.
+* **`range_metrics()` measures an equal-area raster on its own grid.** A raster
+  in EPSG:3035 or another Lambert azimuthal or Albers equal-area projection was
+  moved to a second projection centred on it. Its cells then lay askew, and too
+  many AOO cells and locations touched them: a block of 50 x 50 km got an AOO
+  of 2604 instead of 2500 km2 and 32 locations instead of 25. Rasters in
+  longitude and latitude or in other projections are measured as before.
+* **Files with several layers.** `evaluate_models()` and
+  `extract_predictions()` read only the first layer of each file (with a
+  warning) or list element (without one). Every layer is now a model, as in
+  `ensemble_models()`; biomod2 writes such files.
+* **`accuracy_by_novelty()` with a novelty map in another coordinate system.**
+  The points of `extract_predictions()` were placed on the map as if they were
+  in its coordinates, which stopped with "No points with a prediction and a
+  novelty value", or could have read wrong cells where two systems in metres
+  overlap. The table now remembers its coordinate system.
+* **Maps go from one step to the next.** The results of `ensemble_models()`,
+  `recalibrate()`, `read_maxent()` and `coordinate_spread()`, and named lists of
+  maps, are taken wherever prediction maps are: evaluation, range metrics, null
+  models, niche overlap, ignorance maps, trends, velocities and design bias.
+  For example, `range_metrics(list(present = ens1, future = ens2), thresholds =
+  0.5)`. Evaluation and ensembles take the same files, folders and lists, and
+  name the models alike.
+* `accuracy_by_novelty()` takes the table of `extract_predictions()` as it is,
+  one result per model, and the thresholds of `thresholds()`.
+* `filter_occurrences()` takes `sf` and `SpatVector` points, any CSV file and
+  the result of a thinning function. Target groups (`sample_background()`,
+  `collector_sensitivity()`, `target_group_check()`) keep the observer and count
+  columns of `sf` points, and read thinned records in the coordinates they were
+  thinned in.
+* **Maxent's output.** `read_maxent()` took every grid in the folder for a
+  prediction, also the maps of clamping and novelty that Maxent writes beside
+  it and the summaries over replicates (`_stddev`, ...), so that
+  `evaluate_models()` and `ensemble_models()` treated them as models. They are
+  now left out, and the grids get the coordinate system of the layers written
+  by `to_maxent()`, or that given in `crs`. `to_maxent()` makes the output
+  folders, without which Maxent stops.
+* **biomod2.** New `biomod2_cv()`: the predictions of the runs at their held-out
+  points, with coordinates, for `evaluate_cv()`, `worst_fold()` and
+  `accuracy_by_novelty()`. `to_biomod2(full_models = TRUE)` adds the full
+  models, which biomod2 otherwise leaves out when it is given folds.
+  `replicate_sufficiency(full_models = "only")` stops when there are none
+  instead of using the runs. The article says that maxnet, loaded with
+  biomod2, hides `thresholds()`: write `preENM::thresholds()`.
+* **A summary first.** Twelve printouts that began with a table now open with
+  "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
+  `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,
+  `linking_distance()`, `suggest_block_size()`, `niche_truncation()`,
+  `variable_relevance()` and `environment_shift()`. They say, for example,
+  whether the folds tell two models apart.
+* **One word for one thing** in the help, the manual and the printouts:
+  dataset, held-out, recording effort, sampling bias.
+* Clearer messages when an area is given where a raster is needed, when the
+  layers of `predictions` are not named as the groups of `niche_overlap()`, and
+  when rasters do not share a grid.
+
 # preENM 2.94.1
 
 * The installed package is smaller, below the 5 MB above which `R CMD check`

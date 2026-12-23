@@ -17,11 +17,11 @@ the mid-Holocene); rounded to the century.}
 \value{
 A data.frame with \code{time_id}, \code{kyr_bp} and the first and last
 year of the century (\code{year_start}, \code{year_end}; negative = BCE as
-written in the data set's documentation).
+written in the dataset's documentation).
 }
 \description{
 CHELSA-TraCE21k (Karger et al. 2023) has one layer per century, named
-by a time id from 20 (1900-1990 CE, the present of the data set) down to
+by a time id from 20 (1900-1990 CE, the present of the dataset) down to
 -200 (22,000 years before present). This function converts between
 time ids and thousands of years before present (ka BP; present = 1950).
 }

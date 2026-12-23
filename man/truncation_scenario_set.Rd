@@ -32,7 +32,7 @@ truncation_scenario_set(
 \item{full, truncated, wide, projection}{Regions (logical rasters or
 vectors): the whole range sampled by the full-information fit, the
 truncated sampling region, the wide background domain, and the
-withheld projection region.}
+held-out projection region.}
 
 \item{fit}{Your model: \verb{function(presence, background, env)} returning
 a prediction (raster or vector over the cells of \code{truth}, 0-1).
@@ -70,7 +70,7 @@ A list of \code{\link[=benchmark_unit]{benchmark_unit()}}s, with attribute \code
 }
 \description{
 Builds the \code{\link[=benchmark_unit]{benchmark_unit()}}s of a truncation experiment for
-\code{\link[=benchmark_diagnostics]{benchmark_diagnostics()}}, crossing treatments against a common withheld
+\code{\link[=benchmark_diagnostics]{benchmark_diagnostics()}}, crossing treatments against a common held-out
 projection region, since no published experiment separates them. The
 truth is yours (e.g. from \code{\link[=benchmark_truth]{benchmark_truth()}}); the models are fitted by
 your \code{fit} function, so preENM fits nothing.

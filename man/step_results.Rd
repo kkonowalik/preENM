@@ -17,6 +17,9 @@ lists what each kind of argument accepts.
    a linking distance (\code{link_km}) \tab a number of km, or the result of \code{\link[=linking_distance]{linking_distance()}} or \code{\link[=delimit_m]{delimit_m()}} \cr
    a block size (\code{block_size}) \tab a number of km, or the result of \code{\link[=suggest_block_size]{suggest_block_size()}} \cr
    predictors (\code{vars}, \code{variables}, \code{n_predictors}) \tab names, or the result of \code{\link[=select_variables]{select_variables()}} or \code{\link[=best_sets]{best_sets()}}, of which the best set is taken. For a raster: \code{env[[kept(vs)]]} \cr
+   prediction maps (\code{models}, \code{predictions}, \code{projections}, \code{pool}, \code{suitability}, \code{newdata}, the \code{x} of \code{\link[=range_metrics]{range_metrics()}}, \code{\link[=prediction_overlap]{prediction_overlap()}} and other functions of maps) \tab a \link[terra:SpatRaster-class]{terra::SpatRaster}, raster files, a named list of maps; or the result of \code{\link[=ensemble_models]{ensemble_models()}} (the ensemble), \code{\link[=recalibrate]{recalibrate()}} with a raster (the recalibrated map), \code{\link[=read_maxent]{read_maxent()}} (its grids) or \code{\link[=coordinate_spread]{coordinate_spread()}} (the mean). Every layer of a file counts. Models, projections to partition and replicates may also be given as folders \cr
+   the evaluation of the models (\code{x} of \code{\link[=select_models]{select_models()}}, \code{evaluation}) \tab the result of \code{\link[=evaluate_models]{evaluate_models()}}, whose criteria and tolerance are kept, \code{\link[=evaluate_cv]{evaluate_cv()}} or \code{\link[=temporal_validation]{temporal_validation()}} \cr
+   evaluation points (\code{data}) \tab the table of \code{\link[=extract_predictions]{extract_predictions()}}, which remembers where its points are \cr
    a threshold (\code{threshold}, \code{thresholds}, \code{suitability_threshold}) \tab a number, or the result of \code{\link[=thresholds]{thresholds()}}; where one number is needed and the table has several rules, \code{maxSSS} is taken, with a message. On 0-1 or on the scale of the model (see the section "Prediction scales" of \code{\link[=extract_predictions]{extract_predictions()}}) \cr
 }
 
@@ -28,8 +31,12 @@ remember the columns and the CRS they were made with. When a function
 returns the records it was given as \code{sf} or \code{SpatVector}, they come back
 as a table with \code{lon} and \code{lat} in degrees.
 
-\strong{What is not taken.} \code{\link[=jitter_uncertainty]{jitter_uncertainty()}} and \code{\link[=null_occurrences]{null_occurrences()}}
-give several data sets, not one: run the next step for each, e.g.
+For example, the ranges of two ensembles are compared with
+\code{range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)}.
+
+\strong{What is not taken.} An area is not a raster: where a raster is needed,
+give \code{crop_to_m(env, m)}. \code{\link[=jitter_uncertainty]{jitter_uncertainty()}} and \code{\link[=null_occurrences]{null_occurrences()}}
+give several datasets, not one: run the next step for each, e.g.
 \code{lapply(j$replicates, thin_by_cell, raster = env)}. \code{\link[=m_report]{m_report()}},
 \code{\link[=odmap_table]{odmap_table()}} and \code{\link[=rmm_table]{rmm_table()}} describe how M was delimited, so their
 \code{m} must come from \code{\link[=delimit_m]{delimit_m()}}.

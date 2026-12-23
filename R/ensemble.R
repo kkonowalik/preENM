@@ -103,9 +103,10 @@
 #' spread in a cell and the error of the prediction there.
 #'
 #' @param models Prediction rasters: a [terra::SpatRaster] with one layer
-#'   per model (layer names = model names), or raster files and/or folders
-#'   (model names = file names without extension; with `pattern` and
-#'   `recursive` as in [crop_rasters()]). All must share the same grid.
+#'   per model (layer names = model names), raster files and/or folders
+#'   (model names = file names without extension, or the names of the vector;
+#'   with `pattern` and `recursive` as in [crop_rasters()]), or a named list
+#'   of rasters and files. All must share the same grid.
 #' @param evaluation Optional result of [select_models()] or
 #'   [evaluate_models()] (or [evaluate_cv()] passed through
 #'   [select_models()]); its `model` names must match the rasters.

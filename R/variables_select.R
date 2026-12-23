@@ -19,7 +19,10 @@
 #' with |rho| >= `thr_r` in one cluster, a passing set never holds two
 #' variables of one cluster: choosing "one variable per cluster" is contained
 #' in this search, but the pair check that cutting the tree alone does not
-#' guarantee is enforced.
+#' guarantee is enforced. A variable that is constant in one data set or
+#' region (e.g. snow in a warm one) is not collinear with anything there and is
+#' judged from the others, with a message; one that is constant in all of them
+#' stops the search.
 #'
 #' **Scores** (for each passing set):
 #' * `novelty`: the share of cells of the target data sets (default: all but
@@ -169,9 +172,17 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
     if (!all(g %in% V)) stop("`require_one_of` contains unknown variables.",
                              call. = FALSE)
   }
+  # a variable that is constant in a data set or region (e.g. snow in a warm
+  # one) is not collinear with anything there: its correlations are 0, and the
+  # other pairs are judged as usual
   spear <- function(d) {
     R <- suppressWarnings(stats::cor(d[V], method = "spearman"))
     dimnames(R) <- list(V, V)
+    one <- V[vapply(d[V], function(v) diff(range(v)) == 0, logical(1))]
+    R[one, ] <- 0
+    R[, one] <- 0
+    diag(R) <- 1
+    attr(R, "constant") <- one
     R
   }
 
@@ -182,9 +193,21 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
                      c(ref, x$anomalies))
     for (k in extra) rho[[paste0(k, "@common")]] <- spear(x$common[[k]])
   }
-  rho <- rho[vapply(rho, function(R) !anyNA(R), logical(1))]
-  if (!length(rho)) stop("Correlations could not be computed (constant ",
-                         "variables?).", call. = FALSE)
+  flat <- lapply(rho, attr, "constant")
+  always <- Reduce(intersect, flat)
+  if (length(always)) {
+    stop("Constant in every data set, so of no use as predictor(s): ",
+         paste(always, collapse = ", "), ". Leave them out in ",
+         "sample_environment().", call. = FALSE)
+  }
+  for (k in names(flat)[lengths(flat) > 0]) {
+    message("Constant in ", k, ": ", paste(flat[[k]], collapse = ", "),
+            " (judged from the other data sets).")
+  }
+  rho <- lapply(rho, function(R) {
+    attr(R, "constant") <- NULL
+    R
+  })
   reg_rho <- list()
   # every region of every data set, also those too small to be screened
   reg_info <- NULL
@@ -198,7 +221,8 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
           rg %in% skip_regions
         if (length(i) >= min_region_n && !skipped) {
           R <- spear(d[i, , drop = FALSE])
-          if (!anyNA(R)) {
+          if (length(attr(R, "constant")) < nV - 1) {
+            attr(R, "constant") <- NULL
             reg_rho[[paste(k, rg, sep = " | ")]] <- R
             used <- TRUE
           }
@@ -208,7 +232,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
           screened = used,
           why_not = if (used) "" else if (skipped) "skipped" else
             if (length(i) < min_region_n) "too few cells" else
-              "constant variable",
+              "constant variables",
           stringsAsFactors = FALSE))
       }
     }

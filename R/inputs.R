@@ -73,6 +73,21 @@ records_source <- function(x, coords, points_crs) {
   list(data = s$data, coords = coords, crs = points_crs)
 }
 
+# The same as a table with the columns and the CRS of its coordinates
+# (internal), for functions that return the table with changes: every row is
+# kept, with or without coordinates
+table_source <- function(x, coords = NULL, points_crs = "EPSG:4326") {
+  s <- records_source(x, coords, points_crs)
+  if (inherits(s$data, c("sf", "sfc", "SpatVector"))) {
+    return(list(data = record_table(s$data), coords = c("lon", "lat"),
+                crs = "EPSG:4326"))
+  }
+  d <- record_table(s$data)
+  list(data = d,
+       coords = if (is.null(s$coords)) guess_coords(names(d)) else s$coords,
+       crs = s$crs)
+}
+
 # An area: M, a minimal or survey area, or an extent, as polygons; anything
 # else unchanged (internal)
 area_in <- function(x, what = "region") {

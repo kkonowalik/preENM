@@ -303,8 +303,8 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
   eoo_rec <- NULL
   if (!is.null(occurrences)) {
     # the EOO of the records themselves, as IUCN assessments usually do
-    pe <- terra::crds(terra::project(as_points(occurrences, coords,
-                                               points_crs), equal_area))
+    po <- as_points(occurrences, coords, points_crs)
+    pe <- terra::crds(terra::project(po, equal_area))
     pe <- unique(pe / 1000)
     eoo_rec <- if (nrow(pe) >= 3) {
       h <- grDevices::chull(pe)

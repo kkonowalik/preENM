@@ -157,26 +157,13 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
   vars <- names(r)
   perr <- if (is.null(predictor_error)) NULL else
     layer_errors(predictor_error, vars)
-  src <- records_source(points, coords, points_crs)
-  points <- src$data
-  coords <- src$coords
+  src <- table_source(points, coords, points_crs)
+  df <- src$data
+  xy_cols <- src$coords
   points_crs <- src$crs
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
   # every vector below has one element per row of df
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    df <- as.data.frame(points, stringsAsFactors = FALSE)
-    xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
-    x_in <- as_number(df[[xy_cols[1]]])
-    y_in <- as_number(df[[xy_cols[2]]])
-  } else {
-    p <- as_points(points, coords, points_crs)
-    df <- as.data.frame(p)
-    points_crs <- terra::crs(p)
-    x_in <- terra::crds(p)[, 1]
-    y_in <- terra::crds(p)[, 2]
-  }
+  x_in <- as_number(df[[xy_cols[1]]])
+  y_in <- as_number(df[[xy_cols[2]]])
   n <- nrow(df)
   has_xy <- !is.na(x_in) & !is.na(y_in)
 
@@ -574,27 +561,14 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
   if (propagate == "variable" && is.null(r)) {
     stop("propagate = \"variable\" needs `env`.", call. = FALSE)
   }
-  src <- records_source(points, coords, points_crs)
-  points <- src$data
-  coords <- src$coords
+  src <- table_source(points, coords, points_crs)
+  df <- src$data
+  xy_cols <- src$coords
   points_crs <- src$crs
-  if (is.character(points) && length(points) == 1) {
-    points <- read_any_csv(points)
-  }
-  if (is.data.frame(points) && !inherits(points, "sf")) {
-    df <- as.data.frame(points, stringsAsFactors = FALSE)
-    xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
-  } else {
-    p <- as_points(points, coords, points_crs)
-    points_crs <- terra::crs(p)
-    df <- as.data.frame(p)
-    xy_cols <- c("lon", "lat")
-    df$lon <- terra::crds(p)[, 1]
-    df$lat <- terra::crds(p)[, 2]
-  }
   x0 <- as_number(df[[xy_cols[1]]])
   y0 <- as_number(df[[xy_cols[2]]])
   N <- nrow(df)
+  if (!N) report_no_coords(0, 0)
   if (any(is.na(x0) | is.na(y0))) {
     stop("Records without coordinates: remove them first.", call. = FALSE)
   }

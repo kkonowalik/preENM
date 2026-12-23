@@ -298,6 +298,10 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
   B <- do.call(rbind, bg)
   B <- B[stats::complete.cases(B), , drop = FALSE]
   if (space == "pca") {
+    if (ncol(B) < 2) {
+      stop("`env` needs at least two layers for a niche in two dimensions.",
+           call. = FALSE)
+    }
     es <- env_pca(r, log_vars, axes = "pca", values = B, pc_min = 2)
     to_axes <- env_axes_fun(es$pca, colnames(B), es$log_vars, "pca", 2)
     ve <- es$variance

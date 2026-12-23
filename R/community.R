@@ -316,34 +316,22 @@ community_matrix <- function(records, template, species = NULL,
   out
 }
 
-# Read one input of records (internal): a data.frame, sf, SpatVector or a
-# file (GBIF download or CSV)
-cm_read_one <- function(x) {
-  x <- plain_records(x)
+# Read one input of records (internal): a data.frame, sf, SpatVector, a
+# result of a filter or thinning, or a file (GBIF download or CSV). Returns
+# the table, its coordinate columns and their CRS.
+cm_read_one <- function(x, coords, points_crs) {
   if (is.character(x) && length(x) == 1) {
     if (!file.exists(x)) stop("File not found: ", x, call. = FALSE)
-    if (grepl("\\.zip$", x, ignore.case = TRUE)) return(read_gbif(x))
-    first <- readLines(x, n = 1, warn = FALSE)
-    if (grepl("\t", first)) return(read_gbif(x))
-    return(read_any_csv(x))
+    x <- if (grepl("\\.zip$", x, ignore.case = TRUE) ||
+             grepl("\t", readLines(x, n = 1, warn = FALSE))) {
+      read_gbif(x)
+    } else read_any_csv(x)
   }
-  if (inherits(x, "sf")) {
-    xy <- sf::st_coordinates(x)
-    d <- sf::st_drop_geometry(x)
-    d$.x <- xy[, 1]
-    d$.y <- xy[, 2]
-    return(as.data.frame(d))
+  if (!is.data.frame(x) && !inherits(x, c("SpatVector", record_results))) {
+    stop("Records must be data.frames, sf, SpatVector or file paths.",
+         call. = FALSE)
   }
-  if (inherits(x, "SpatVector")) {
-    xy <- terra::crds(x)
-    d <- as.data.frame(x)
-    d$.x <- xy[, 1]
-    d$.y <- xy[, 2]
-    return(d)
-  }
-  if (is.data.frame(x)) return(as.data.frame(x))
-  stop("Records must be data.frames, sf, SpatVector or file paths.",
-       call. = FALSE)
+  table_source(x, coords, points_crs)
 }
 
 # Read, standardise, merge and place records in cells (internal)
@@ -363,7 +351,8 @@ cm_merge <- function(x, species_col, date_col, coords, points_crs, template,
   dated <- TRUE
   all_ids <- TRUE
   for (i in seq_along(xs)) {
-    d <- cm_read_one(xs[[i]])
+    src <- cm_read_one(xs[[i]], coords, points_crs)
+    d <- src$data
     cols <- names(d)
     sc <- if (!is.null(species_col)) species_col else
       find_column(cols, c("species", "scientificName", "scientific_name",
@@ -372,8 +361,7 @@ cm_merge <- function(x, species_col, date_col, coords, points_crs, template,
       stop(what, " ", nm[i], ": no species column; give `species_col`.",
            call. = FALSE)
     }
-    xy <- if (all(c(".x", ".y") %in% cols)) c(".x", ".y") else if
-      (!is.null(coords)) coords else guess_coords(cols)
+    xy <- src$coords
     if (!all(xy %in% cols)) {
       stop(what, " ", nm[i], ": coordinate columns not found.",
            call. = FALSE)
@@ -390,10 +378,17 @@ cm_merge <- function(x, species_col, date_col, coords, points_crs, template,
       rep(NA_character_, nrow(d))
     } else substr(as.character(d[[dc]]), 1, 10)
     if (is.na(id)) all_ids <- FALSE
+    if (any(ok) && !identical(src$crs, points_crs)) {
+      v <- terra::vect(cbind(lon[ok], lat[ok]), crs = src$crs)
+      if (!terra::same.crs(v, points_crs)) v <- terra::project(v, points_crs)
+      lon[ok] <- terra::crds(v)[, 1]
+      lat[ok] <- terra::crds(v)[, 2]
+    }
     parts[[i]] <- data.frame(
       species = sp[ok], lon = lon[ok], lat = lat[ok], date = date[ok],
-      id = if (is.na(id)) NA_character_ else as.character(d[[id]][ok]),
-      input = nm[i], stringsAsFactors = FALSE)
+      id = if (is.na(id)) rep(NA_character_, sum(ok)) else
+        as.character(d[[id]][ok]),
+      input = rep(nm[i], sum(ok)), stringsAsFactors = FALSE)
     summ[[i]] <- data.frame(input = nm[i], rows = nrow(d),
                             with_coordinates = sum(ok))
   }

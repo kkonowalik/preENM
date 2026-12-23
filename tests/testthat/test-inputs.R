@@ -293,3 +293,110 @@ test_that("later thinning is passed to the provenance of the records", {
   td$data$gbifID <- NULL
   expect_error(record_provenance(f, final = td), "id column")
 })
+
+test_that("points without a CRS are read as longitude and latitude", {
+  w <- wf()
+  v <- sf::st_as_sf(w$raw, coords = c("decimalLongitude", "decimalLatitude"))
+  p <- read_points(v)$points
+  expect_true(terra::same.crs(p, "EPSG:4326"))
+  q <- function(e) suppressMessages(suppressWarnings(e))
+  expect_equal(q(m_minimal(v, w$env, steps = 4))$extents,
+               q(m_minimal(w$raw, w$env, steps = 4))$extents)
+  # metres cannot be degrees
+  far <- sf::st_as_sf(data.frame(x = 4e6, y = 3e6), coords = c("x", "y"))
+  expect_error(read_points(far), "set their CRS")
+  # unless the CRS of the coordinates is stated
+  expect_true(terra::same.crs(read_points(far, NULL, "EPSG:3035")$points,
+                              "EPSG:3035"))
+})
+
+test_that("projected sf records come back in longitude and latitude", {
+  w <- wf()
+  v <- sf::st_transform(sf::st_as_sf(
+    w$raw, coords = c("decimalLongitude", "decimalLatitude"), crs = 4326),
+    3035)
+  xy <- as.matrix(w$raw[c("decimalLongitude", "decimalLatitude")])
+  j <- jitter_uncertainty(v, w$env, n = 1, seed = 1, verbose = FALSE)
+  d <- j$replicates[[1]]
+  expect_equal(unname(as.matrix(d[c("lon_orig", "lat_orig")])), unname(xy),
+               tolerance = 1e-6)
+  # 500 m of uncertainty move a record by less than 0.01 degrees
+  expect_lt(max(abs(as.matrix(d[c("lon", "lat")]) - xy)), 0.01)
+  u <- uncertainty_environment(v, w$env, verbose = FALSE)
+  expect_equal(unname(as.matrix(u[c("lon", "lat")])), unname(xy),
+               tolerance = 1e-6)
+  # inputs in different CRSs are merged in one
+  a <- suppressMessages(community_matrix(list(a = v, b = w$raw),
+                                         w$env[[1]]))
+  b <- suppressMessages(community_matrix(list(a = w$raw, b = w$raw),
+                                         w$env[[1]]))
+  expect_equal(a$Y, b$Y)
+  # records thinned in a projected CRS are merged in degrees
+  utm <- data.frame(species = "a b", E = sf::st_coordinates(v)[, 1],
+                    N = sf::st_coordinates(v)[, 2])
+  td <- thin_distance(utm, 20, n_rep = 1, coords = c("E", "N"),
+                      points_crs = "EPSG:3035")
+  m <- suppressMessages(merge_occurrences(own = td))
+  expect_equal(nrow(m), nrow(kept(td)))
+  expect_true(all(m$lon > 13 & m$lon < 25))
+})
+
+test_that("an extent makes a valid polygon", {
+  b <- area_in(terra::ext(14, 20, 49, 55))
+  xy <- sf::st_coordinates(b)[, 1:2]
+  expect_false(any(rowSums(abs(diff(xy))) == 0))
+  expect_equal(xy[1, ], xy[nrow(xy), ])
+  expect_gt(as.numeric(sf::st_area(b)), 0)
+})
+
+test_that("records at one place are not judged as a niche", {
+  w <- wf()
+  same <- w$raw[rep(1, 12), ]
+  expect_warning(nt <- niche_truncation(same, w$env), "only 1 cell")
+  expect_output(print(nt), "too few to judge")
+  expect_output(print(nt), "single value")
+  nc <- niche_contiguity(same, w$env)
+  expect_output(print(nc), "too few to judge")
+  expect_false(any(grepl("lies inside", capture.output(print(nc)))))
+  ma <- m_availability(w$env, same)
+  expect_output(print(ma), "Nothing can be judged")
+  expect_false(any(grepl("fairly evenly", capture.output(print(ma)))))
+  expect_error(environmental_folds(same, w$env, 3), "only 1 different")
+  expect_error(linking_stability(same, link_search = c(20, 200)),
+               "at least 3")
+})
+
+test_that("a constant or missing layer is named in the error", {
+  w <- wf()
+  k <- w$env[[1]] * 0 + 1
+  names(k) <- "snow"
+  e <- c(w$env, k)
+  bg <- data.frame(lon = 1, lat = 1)
+  calls <- alist(
+    thin_environment(w$raw, e, verbose = FALSE),
+    environmental_folds(w$raw, e, 3),
+    niche_contiguity(w$raw, e),
+    sample_background(e, 100, method = "envstrat"),
+    niche_coverage(w$raw, e, terra::ext(14, 20, 49, 55), n_boot = 0,
+                   n_null = 0),
+    niche_overlap(transform(w$raw, group = c("a", "b")), e, n_rep = 2,
+                  n_stability = 0))
+  for (cl in calls) {
+    expect_error(suppressMessages(suppressWarnings(eval(cl))),
+                 "snow. Leave out this layer")
+  }
+  expect_error(suppressMessages(niche_overlap(
+    transform(w$raw, group = c("a", "b")), w$env[[1]])), "two layers")
+})
+
+test_that("an input without records is left out or named", {
+  w <- wf()
+  none <- w$raw[0, ]
+  expect_message(m <- merge_occurrences(a = w$raw, b = none), "without records: b")
+  expect_equal(unique(m$source), "a")
+  expect_error(merge_occurrences(a = none), "No input has any records")
+  expect_error(jitter_uncertainty(none, w$env), "No points with coordinates")
+  a <- suppressMessages(community_matrix(list(a = w$raw, b = none),
+                                         w$env[[1]]))
+  expect_equal(a$inputs$records$with_coordinates[2], 0)
+})

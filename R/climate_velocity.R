@@ -235,7 +235,7 @@ cv_prepare <- function(present, future, pca, n_axes, n_sample) {
            paste(colnames(pool)[sds == 0], collapse = ", "), ".",
            call. = FALSE)
     }
-    pr <- stats::prcomp(pool, center = TRUE, scale. = TRUE)
+    pr <- safe_pca(pool, center = TRUE, scale. = TRUE)
     n_axes <- min(n_axes, nv)
     SP <- stats::predict(pr, P[okp, , drop = FALSE])[, seq_len(n_axes),
                                                     drop = FALSE]

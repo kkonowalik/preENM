@@ -153,6 +153,8 @@ niche_contiguity <- function(points, env, projections = NULL, vars = NULL,
   p <- as_points(points, coords, points_crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
   R <- as.matrix(terra::extract(r, p, ID = FALSE))
+  n_places <- length(unique(terra::cellFromXY(r, terra::crds(p))[
+    stats::complete.cases(R)]))
   R <- R[stats::complete.cases(R), , drop = FALSE]
   if (nrow(R) < 5) {
     stop("Fewer than 5 records have values in `env` (Chevalier et al. ",
@@ -177,7 +179,7 @@ niche_contiguity <- function(points, env, projections = NULL, vars = NULL,
 
   # the two axes
   if (is.null(vars)) {
-    pca <- stats::prcomp(A, center = TRUE, scale. = TRUE)
+    pca <- safe_pca(A, center = TRUE, scale. = TRUE)
     to_axes <- function(X) stats::predict(pca, X[, lay, drop = FALSE])[, 1:2,
                                                                       drop = FALSE]
     load <- pca$rotation[, 1:2, drop = FALSE]
@@ -280,6 +282,7 @@ niche_contiguity <- function(points, env, projections = NULL, vars = NULL,
     grid = gtab, records = rec, available = av, pca = pc,
     settings = list(axes = ax_names, vars = vars, grid = grid,
                     level = level, n_records = nrow(R),
+                    n_places = n_places,
                     n_available = nrow(A), layers = lay,
                     n_perimeter = sum(perim), n_contiguous = sum(cont),
                     closed_share = closed_share)),
@@ -354,7 +357,12 @@ print.niche_contiguity <- function(x, digits = 2, ...) {
   cat("Niche contiguity: ", s$n_records, " records in the space of ",
       paste(s$axes, collapse = " and "), " (", s$grid, " x ", s$grid,
       " cells)\n\nIN SHORT\n", sep = "")
-  if (is.na(x$magnitude)) {
+  if (isTRUE(s$n_places < 5)) {
+    say(paste0("The ", s$n_records, " records lie in only ", s$n_places,
+               " cell(s) of `env`: too few to judge the limits of the ",
+               "niche (Chevalier et al. 2024 discarded species with fewer ",
+               "than 5 records)."))
+  } else if (is.na(x$magnitude)) {
     say("The niche has no perimeter on this grid; nothing can be judged.")
   } else if (x$magnitude == 0) {
     say(paste0("The niche lies inside the available climate: no part of ",

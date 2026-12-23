@@ -1014,6 +1014,11 @@ environmental_folds <- function(points, env, k = 5, occ = NULL,
          call. = FALSE)
   }
   Z <- to_axes(E[ok, , drop = FALSE])
+  n_env <- nrow(unique(Z))
+  if (n_env < k) {
+    stop("The points have only ", n_env, " different combination(s) of ",
+         "predictor values, fewer than k = ", k, " folds.", call. = FALSE)
+  }
   km <- with_seed(seed, stats::kmeans(Z, centers = k, nstart = n_start,
                                       iter.max = 100))
   # number the folds along PC1, so the result does not depend on the seed's

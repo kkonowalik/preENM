@@ -137,7 +137,7 @@ points_with_crs <- function(v, crs = "EPSG:4326") {
   own <- terra::crs(v)
   if (!is.na(own) && nzchar(own)) return(v)
   terra::crs(v) <- crs
-  if (nrow(v) && terra::is.lonlat(v)) {
+  if (nrow(v) && suppressWarnings(terra::is.lonlat(v))) {
     e <- as.vector(terra::ext(v))
     if (e[1] < -180.001 || e[2] > 360.001 || e[3] < -90.001 ||
         e[4] > 90.001) {

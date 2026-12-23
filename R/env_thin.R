@@ -490,6 +490,27 @@ removed.env_thinning <- function(x) {
 
 # --- helpers -------------------------------------------------------------------------
 
+# Principal components of layers (internal): stats::prcomp(), with a clear
+# error for the layers it cannot scale (constant over the area, e.g. snow
+# cover after cropping to a warm region)
+safe_pca <- function(X, center = TRUE, scale. = TRUE) {
+  X <- as.matrix(X)
+  if (nrow(X) < 2) {
+    stop("Fewer than two cells or records with values in all layers.",
+         call. = FALSE)
+  }
+  if (isTRUE(scale.)) {
+    one <- apply(X, 2, function(v) diff(range(v)) == 0)
+    if (any(one)) {
+      stop("Constant over the area or the records, so of no use here: ",
+           paste(colnames(X)[one], collapse = ", "), ". Leave out ",
+           if (sum(one) == 1) "this layer." else "these layers.",
+           call. = FALSE)
+    }
+  }
+  stats::prcomp(X, center = center, scale. = scale.)
+}
+
 # Environmental space shared by thin_environment(), environmental_folds() and
 # niche_overlap()
 # (internal): a PCA of the standardised layers (precipitation amounts
@@ -516,7 +537,7 @@ env_pca <- function(r, log_vars = NULL, pca_n = 2e5, pc_cumvar = 0.95,
     stop("Negative values in a layer chosen for the log transformation: ",
          paste(lv, collapse = ", "), call. = FALSE)
   }
-  pca <- stats::prcomp(log_tf(M, lv), center = TRUE, scale. = TRUE)
+  pca <- safe_pca(log_tf(M, lv), center = TRUE, scale. = TRUE)
   ve <- pca$sdev^2 / sum(pca$sdev^2)
   n_ax <- if (axes == "pca") {
     min(length(vars), max(pc_min, which(cumsum(ve) >= pc_cumvar - 1e-9)[1]))

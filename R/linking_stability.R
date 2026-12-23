@@ -106,6 +106,10 @@ linking_stability <- function(points, thin_km = c(5, 10, 20),
   # subsamples of the thinned records at the base setting
   th <- bp$thin
   n <- nrow(th)
+  if (n < 3) {
+    stop("Only ", n, " record(s) at different places after thinning: at ",
+         "least 3 are needed to link them.", call. = FALSE)
+  }
   k <- max(1, round(n * (1 - drop)))
   xy <- as.matrix(th[c("x", "y")])
   r <- 3 * stats::median(dbscan::kNN(xy, k = 1)$dist[, 1])

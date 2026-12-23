@@ -765,7 +765,9 @@ box_ll <- function(e, n = 100) {
   ys <- seq(e[3], e[4], length.out = n)
   ring <- rbind(cbind(xs, e[3]), cbind(e[2], ys), cbind(rev(xs), e[4]),
                 cbind(e[1], rev(ys)))
-  ring <- rbind(ring, ring[1, ])
+  # the corners are in two sides each: once is enough
+  ring <- ring[c(TRUE, rowSums(abs(diff(ring))) > 0), , drop = FALSE]
+  if (any(ring[nrow(ring), ] != ring[1, ])) ring <- rbind(ring, ring[1, ])
   sf::st_sfc(sf::st_polygon(list(unname(ring))), crs = 4326)
 }
 
@@ -1771,7 +1773,7 @@ m_simulate <- function(points, env, barrier = NULL, n_rep = 10,
   # niche: ellipsoid in principal-component space
   vc <- which(valid)
   smp <- if (length(vc) > 1e5) with_seed(seed, sample(vc, 1e5)) else vc
-  pc <- stats::prcomp(V[smp, , drop = FALSE], scale. = TRUE)
+  pc <- safe_pca(V[smp, , drop = FALSE], scale. = TRUE)
   ve <- pc$sdev^2 / sum(pc$sdev^2)
   k <- min(max_pc, ncol(V), which(cumsum(ve) >= pc_cumvar - 1e-9)[1])
   scores <- function(i) stats::predict(pc, V[i, , drop = FALSE])[, seq_len(k),

@@ -188,10 +188,16 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                                      call. = FALSE)
   p <- as_points(points, coords, points_crs)
   if (!terra::same.crs(p, r)) p <- terra::project(p, r)
-  E <- env_at_cells(r, terra::cellFromXY(r, terra::crds(p)))
+  cell_p <- terra::cellFromXY(r, terra::crds(p))
+  E <- env_at_cells(r, cell_p)
+  n_places <- length(unique(cell_p[stats::complete.cases(E)]))
   E <- E[stats::complete.cases(E), , drop = FALSE]
   if (nrow(E) < 10) {
     stop("Fewer than 10 records with values in all layers.", call. = FALSE)
+  }
+  if (n_places < 10) {
+    warning("The ", nrow(E), " records lie in only ", n_places, " cell(s): ",
+            "their limits say little about the niche.", call. = FALSE)
   }
   cell_sample <- function(x) {
     valid <- valid_cells(x)
@@ -354,6 +360,7 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
                               conf = conf, constant = flat,
                               edge_check = edge_check,
                               min_share = min_share, n_records = nrow(E),
+                              n_places = n_places,
                               n_cells = nrow(M)))
   class(out) <- "niche_truncation"
   out
@@ -366,6 +373,15 @@ print.niche_truncation <- function(x, digits = 3, ...) {
       " cells of M; margin = outer ", 100 * st$edge, "% of M's conditions\n",
       sep = "")
   v <- x$variables
+  if (isTRUE(st$n_places < 10)) {
+    cat("  Warning: the records lie in only ", st$n_places, " cell(s), too ",
+        "few to judge where the niche ends\n", sep = "")
+  }
+  one <- v$layer[v$rec_min == v$rec_max]
+  if (length(one)) {
+    cat("  The records have a single value, so there is no range to judge: ",
+        paste(one, collapse = ", "), "\n", sep = "")
+  }
   said <- function(k) {
     ends <- c(paste0(v$layer, " (low end)")[v$verdict_low %in% k],
               paste0(v$layer, " (high end)")[v$verdict_high %in% k])

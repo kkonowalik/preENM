@@ -55,23 +55,14 @@ thin_by_cell <- function(x, raster, by = "species", priority = NULL,
                          crs = "EPSG:4326", coords = NULL,
                          points_crs = "EPSG:4326") {
   r <- as_grid(raster)
-  src <- records_source(x, coords, points_crs)
-  x <- src$data
-  coords <- src$coords
+  src <- table_source(x, coords, points_crs)
+  df <- src$data
+  xy_cols <- src$coords
   points_crs <- src$crs
-  if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
-  if (is.data.frame(x) && !inherits(x, "sf")) {
-    df <- as.data.frame(x, stringsAsFactors = FALSE)
-    xy_cols <- if (is.null(coords)) guess_coords(names(df)) else coords
-    lon_in <- as_number(df[[xy_cols[1]]])
-    lat_in <- as_number(df[[xy_cols[2]]])
-    has_xy <- !is.na(lon_in) & !is.na(lat_in)
-    p <- terra::vect(cbind(lon_in[has_xy], lat_in[has_xy]), crs = points_crs)
-  } else {
-    p <- as_points(x, coords, points_crs)
-    df <- as.data.frame(p)
-    has_xy <- rep(TRUE, nrow(df))
-  }
+  lon_in <- as_number(df[[xy_cols[1]]])
+  lat_in <- as_number(df[[xy_cols[2]]])
+  has_xy <- !is.na(lon_in) & !is.na(lat_in)
+  p <- terra::vect(cbind(lon_in[has_xy], lat_in[has_xy]), crs = points_crs)
   if (!is.null(by) && !all(by %in% names(df))) {
     if (!missing(by)) {
       stop("Column `", paste(setdiff(by, names(df)), collapse = "`, `"),
@@ -810,7 +801,7 @@ env_bins <- function(r, cells, cumvar, n_axes, total_bins, log_vars) {
   lv <- if (is.null(log_vars)) default_log_vars(names(r)) else
     intersect(log_vars, names(r))
   M <- log_tf(pmax_cols(M, lv), lv)
-  pc <- stats::prcomp(M, scale. = TRUE)
+  pc <- safe_pca(M, scale. = TRUE)
   ve <- pc$sdev^2 / sum(pc$sdev^2)
   k <- if (!is.null(n_axes)) min(n_axes, ncol(M)) else
     which(cumsum(ve) >= cumvar - 1e-9)[1]

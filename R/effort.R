@@ -909,15 +909,10 @@ record_ignorance <- function(records, template, species = NULL,
                              suitability_threshold = 0.5, coords = NULL,
                              points_crs = "EPSG:4326", crs = NULL) {
   points_crs <- crs_alias(crs, points_crs)
-  src <- records_source(records, coords, points_crs)
-  records <- src$data
+  src <- table_source(records, coords, points_crs)
+  df <- src$data
   coords <- src$coords
   points_crs <- src$crs
-  if (inherits(records, c("sf", "SpatVector"))) {
-    coords <- c("lon", "lat")                 # added by record_table()
-    points_crs <- "EPSG:4326"
-  }
-  df <- record_table(records)
   # reliability given per record (e.g. record_reliability()): kept with
   # the records through the filtering below
   rel_source <- NULL

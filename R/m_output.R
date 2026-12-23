@@ -722,8 +722,17 @@ print.m_availability <- function(x, digits = 2, ...) {
       " predictor(s), ", s$n_records, " records, ", s$n_cells,
       " cells of M\n\nIN SHORT\n", sep = "")
   bad <- v[v$distorted %in% TRUE, , drop = FALSE]
-  if (!nrow(bad)) {
-    say(paste0("M offers the records' range of every predictor fairly ",
+  none <- v$layer[is.na(v$distorted)]
+  if (length(none)) {
+    say(paste0(if (length(none) == nrow(v)) "Nothing can be judged: the " else
+      "Not judged, as the ", "records have a single value of ",
+      paste(none, collapse = ", "), "."))
+  }
+  if (length(none) == nrow(v)) {
+    # nothing more to say
+  } else if (!nrow(bad)) {
+    say(paste0("M offers the records' range of every ",
+               if (length(none)) "other " else "", "predictor fairly ",
                "evenly: at least ", s$min_well * 100, "% of each range is ",
                "well represented."))
   } else {

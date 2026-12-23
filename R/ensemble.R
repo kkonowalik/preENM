@@ -385,7 +385,7 @@ pcam_members <- function(smp) {
     stop("A model is constant over the sampled cells; use another method.",
          call. = FALSE)
   }
-  pc <- stats::prcomp(smp, center = TRUE, scale. = TRUE)
+  pc <- safe_pca(smp, center = TRUE, scale. = TRUE)
   l1 <- pc$rotation[, 1]
   if (sum(l1) < 0) l1 <- -l1          # orient the consensus axis
   k <- ceiling(n / 2)

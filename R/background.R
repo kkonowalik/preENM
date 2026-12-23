@@ -405,7 +405,7 @@ env_space <- function(R, total_bins = 1000, cumvar = 0.95, axes = NULL,
   lv <- if (is.null(log_vars)) default_log_vars(vars) else
     intersect(log_vars, vars)
   tf <- function(M) log_tf(pmax_cols(M, lv), lv)
-  pc <- stats::prcomp(tf(R), scale. = TRUE)
+  pc <- safe_pca(tf(R), scale. = TRUE)
   ve <- pc$sdev^2 / sum(pc$sdev^2)
   k <- if (!is.null(axes)) min(axes, ncol(R)) else
     min(3, which(cumsum(ve) >= cumvar - 1e-9)[1])

@@ -130,11 +130,25 @@ merge_occurrences <- function(..., species = NULL, data_type = NULL,
                           paste(bad, collapse = ", "), call. = FALSE)
     v
   }
+  empty <- vapply(inputs, function(x) {
+    x <- plain_records(x)
+    !is.character(x) && identical(nrow(x), 0L)
+  }, logical(1))
+  if (all(empty)) stop("No input has any records.", call. = FALSE)
+  if (any(empty)) {
+    message("Left out, as without records: ",
+            paste(names(inputs)[empty], collapse = ", "))
+  }
   data_type <- per_source(data_type, "data_type")
   response <- per_source(response, "response")
-  parts <- lapply(names(inputs), function(src) {
-    x <- record_table(inputs[[src]])
-    xy <- guess_coords(names(x))
+  parts <- lapply(names(inputs)[!empty], function(src) {
+    s <- table_source(inputs[[src]])
+    x <- s$data
+    xy <- s$coords
+    if (!terra::is.lonlat(terra::vect(cbind(0, 0), crs = s$crs))) {
+      ll <- lonlat_of(x, xy, s$crs)           # thinned in a projected CRS
+      x[xy] <- list(ll[, 1], ll[, 2])
+    }
     sp <- find_column(names(x), c("species", "scientificname", "taxon"))
     x[] <- lapply(x, as.character)
     names(x) <- fix_utf8(names(x), encoding)

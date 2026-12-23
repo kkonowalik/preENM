@@ -523,14 +523,7 @@ collector_sensitivity <- function(presences, target, raster,
   n_rep <- max(1L, as.integer(n_rep))
   r <- as_grid(raster)[[1]]
   table_of <- function(x) {
-    x <- plain_records(x)
-    if (is.data.frame(x) && !inherits(x, "sf")) {
-      return(as.data.frame(x, stringsAsFactors = FALSE))
-    }
-    rp <- read_points(x)
-    xy <- lonlat_of(rp$points)
-    d <- rp$data[!tolower(names(rp$data)) %in% c("lon", "lat")]
-    data.frame(d, lon = xy[, 1], lat = xy[, 2], check.names = FALSE)
+    table_source(x)$data
   }
   pr <- table_of(presences)
   tg <- table_of(target)

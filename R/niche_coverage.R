@@ -301,7 +301,7 @@ niche_coverage <- function(points, env, region, region_points = NULL,
     }
     M
   }
-  pca <- stats::prcomp(tf(E), scale. = TRUE)
+  pca <- safe_pca(tf(E), scale. = TRUE)
   k <- min(2, ncol(E))
   score <- function(M) {
     s <- stats::predict(pca, tf(M))[, seq_len(k), drop = FALSE]

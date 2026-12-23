@@ -161,22 +161,10 @@ grain_sensitivity <- function(records, env, factors = c(1, 2, 4, 8),
   sizes <- sizes[sizes <= nV]
   if (!length(sizes)) stop("Every set size exceeds the number of layers.",
                            call. = FALSE)
-  src <- records_source(records, coords, points_crs)
+  src <- table_source(records, coords, points_crs)
   records <- src$data
   coords <- src$coords
   points_crs <- src$crs
-  if (is.character(records) && length(records) == 1) {
-    records <- read_any_csv(records)
-  }
-  if (!is.data.frame(records) || inherits(records, "sf")) {
-    p <- as_points(records, coords, points_crs)
-    records <- data.frame(as.data.frame(p),
-                          lon = terra::crds(p)[, 1],
-                          lat = terra::crds(p)[, 2])
-    points_crs <- terra::crs(p)
-    coords <- c("lon", "lat")
-  }
-  if (is.null(coords)) coords <- guess_coords(names(records))
   if (!"by" %in% names(thin_args)) {
     warn_no_species(names(records), "thin_args = list(by")
   }

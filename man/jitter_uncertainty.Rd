@@ -126,6 +126,12 @@ radius, which assumes the radius is a true bound and every position in it
 equally likely; uncertainty fields in GBIF are often missing or default
 values. Records without an uncertainty stay where they are (or get
 \code{na_uncertainty}), so their positional error is not propagated.
+Only the error of the coordinates is propagated, not that of the
+predictors. Moudry et al. (2026) crossed both: small errors add up, but
+where the predictor itself is poor, moving the records changes the models
+little. A small spread between the replicates is then no proof of good
+data; compare both errors with \code{predictor_error} of
+\code{\link[=uncertainty_environment]{uncertainty_environment()}}.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 60)
@@ -152,6 +158,11 @@ Wu, H., Liu, Y., Wu, Z., Abulike, K., Wang, J. (2026) A simulated
 annealing optimization framework to reduce positional uncertainty and
 improve performance of species distribution models. \emph{Environmental
 Modelling & Software} 204, 107096. \doi{10.1016/j.envsoft.2026.107096}
+
+Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. \emph{Biodiversity
+Informatics} 20, 236-253. \doi{10.17161/bi.v20i1.25139}
 }
 \seealso{
 \code{\link[=uncertainty_environment]{uncertainty_environment()}}, \code{\link[=coordinate_spread]{coordinate_spread()}},

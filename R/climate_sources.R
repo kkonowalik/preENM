@@ -45,9 +45,25 @@
 #' is read at the same points with `terra::extract()`, so only those cells
 #' are read, even from global 30 arc-second layers.
 #'
-#' Check that the products use the same units and scale (degrees C vs
-#' kelvin, or values multiplied by 10) before comparing: an offset larger
-#' than three standard deviations is reported as a likely mismatch.
+#' Check that the products use the same units and scale before comparing. A
+#' factor of 10, 100 or 1000 (e.g. isothermality, bio3, which is a percentage
+#' in WorldClim and a fraction in CHELSA), an offset of 273 (kelvin against
+#' degrees C) and any offset larger than three standard deviations are
+#' reported as a likely mismatch (`unit_guess`).
+#'
+#' **How much can it matter?** Rahimi & Jung (2026) placed the climate of
+#' WorldClim in a niche space built from CHELSA, for 45,547 species: niche
+#' positions moved by a median of 0.62 units of the principal components, and
+#' the overlap between the two niches of one species was only D = 0.42
+#' (median), although the ranking of species by position and breadth was kept
+#' (rank correlations about 0.9). So never mix products between fitting and
+#' projection, or between the species compared, while comparisons made within
+#' one product are fairly safe.
+#'
+#' The RMSE between two products is also a usable estimate of the error of a
+#' predictor: give the result to [uncertainty_environment()] as
+#' `predictor_error` to see whether the coordinates or the climate data limit
+#' your records.
 #'
 #' **Status.** Adapted: the measures come from Rodriguez-Rey & Jimenez-
 #' Valverde (2024), Lin (1989) and Pastore & Calcagni (2019); their
@@ -72,13 +88,14 @@
 #' @return An object of class `climate_source_compare`: a list with
 #'   `metrics` (one row per variable, product and domain, `"records"` or
 #'   `"M"`), `exposure` (one row per variable: the lowest agreement among
-#'   the products and its grade), `collinearity` (Mantel r and p per
+#'   the products, its grade, and a guess at different units), `collinearity` (Mantel r and p per
 #'   product), `geography` (per variable and product: rank correlations of
 #'   the standardised difference with longitude and latitude, and the ratio
 #'   of the mean absolute difference at the records to that across M),
 #'   `points` (the values of every product at every point, with `domain`,
 #'   `lon` and `lat`) and `settings`.
-#' @seealso [plot_climate_sources()], [write_climate_sources()];
+#' @seealso [plot_climate_sources()], [write_climate_sources()],
+#'   [uncertainty_environment()];
 #'   [climate_indices()] to compute the same indices from each product's
 #'   monthly layers.
 #' @references Jimenez-Valverde, A., Nakazawa, Y., Lira-Noriega, A.,
@@ -97,6 +114,10 @@
 #'   Pastore, M., Calcagni, A. (2019) Measuring distribution similarities
 #'   between samples: a distribution-free overlapping index. *Frontiers in
 #'   Psychology* 10, 1089. \doi{10.3389/fpsyg.2019.01089}
+#'
+#'   Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+#'   space for biodiversity. *Scientific Data*, article in press.
+#'   \doi{10.1038/s41597-026-08979-2}
 #'
 #'   Rodriguez-Rey, M., Jimenez-Valverde, A. (2024) Differing sensitivity of
 #'   species distribution modelling algorithms to climate data source.
@@ -254,10 +275,15 @@ climate_source_compare <- function(sources, records = NULL, m = NULL,
                   drop = FALSE]
     w <- which.min(replace(mv$ccc, is.na(mv$ccc), Inf))
     if (!length(w)) w <- 1
+    ug <- vapply(others, function(k) unit_guess(vals[[ref]][inM, v],
+                                                vals[[k]][inM, v]), "")
     data.frame(variable = v, worst_source = mv$source[w], ccc = mv$ccc[w],
                r = mv$r[w], offset_sd = mv$offset_sd[w],
                grade = ccc_grade(mv$ccc[w]),
-               unit_mismatch = any(abs(mv$offset_sd) > 3, na.rm = TRUE),
+               unit_mismatch = any(abs(mv$offset_sd) > 3, na.rm = TRUE) ||
+                 any(!is.na(ug)),
+               unit_guess = if (all(is.na(ug))) NA_character_ else
+                 ug[!is.na(ug)][1],
                stringsAsFactors = FALSE)
   }))
   ex <- ex[order(ex$ccc), , drop = FALSE]
@@ -270,6 +296,28 @@ climate_source_compare <- function(sources, records = NULL, m = NULL,
                     n_cells = sum(inM), domain = dom, n_perm = n_perm,
                     seed = seed)),
     class = "climate_source_compare")
+}
+
+# Units of b against a (internal): a factor of 10, 100 or 1000 in both the
+# size and the spread of the values, or the offset between kelvin and
+# degrees C; NA when neither fits
+unit_guess <- function(a, b) {
+  ok <- is.finite(a) & is.finite(b)
+  a <- a[ok]
+  b <- b[ok]
+  if (length(a) < 10 || stats::sd(a) == 0 || stats::sd(b) == 0) {
+    return(NA_character_)
+  }
+  k <- log10(c(sqrt(mean(b^2) / mean(a^2)), stats::sd(b) / stats::sd(a)))
+  p <- round(mean(k))
+  if (p != 0 && abs(p) <= 3 && all(abs(k - p) < 0.25)) {
+    return(paste0("x", format(10^p, scientific = FALSE)))
+  }
+  d <- mean(b) - mean(a)
+  if (abs(abs(d) - 273.15) < 5 && abs(k[2]) < 0.25) {
+    return(if (d > 0) "+273" else "-273")
+  }
+  NA_character_
 }
 
 # Agreement of b with a (internal)
@@ -420,10 +468,12 @@ print.climate_source_compare <- function(x, digits = 2, ...) {
                  "plot_climate_sources(x, \"map\")."))
     }
     if (any(e$unit_mismatch)) {
-      say(paste0("Offsets above 3 SD in ",
-                 paste(e$variable[e$unit_mismatch], collapse = ", "),
-                 ": probably different units or scale (degrees C vs kelvin, ",
-                 "values x10). Convert before comparing."))
+      u <- e[e$unit_mismatch, , drop = FALSE]
+      say(paste0("Probably different units or scale: ", paste0(
+        u$variable, " (", ifelse(is.na(u$unit_guess), "offset above 3 SD",
+          paste0(u$unit_guess, " of ", s$reference)), ")", collapse = ", "),
+        ". Convert before comparing, and before projecting a model fitted ",
+        "with one product to the other."))
     }
     co <- x$collinearity
     lowc <- co[!is.na(co$mantel_r) & co$mantel_r < 0.8, , drop = FALSE]

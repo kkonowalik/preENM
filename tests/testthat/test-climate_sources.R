@@ -104,3 +104,46 @@ test_that("plots and files are produced", {
   expect_true(all(file.exists(out)))
   expect_equal(nrow(utils::read.csv(out[1])), nrow(cs$metrics))
 })
+
+test_that("a factor or an offset of units is recognised", {
+  set.seed(1)
+  r <- terra::rast(nrows = 30, ncols = 30, xmin = 0, xmax = 30, ymin = 0,
+                   ymax = 30, crs = "EPSG:4326", nlyrs = 3)
+  # isothermality in percent, varying widely: -2 SD away from a fraction
+  terra::values(r) <- cbind(runif(900, 5, 80), runif(900, -10, 25),
+                            runif(900, 200, 2000))
+  names(r) <- c("bio3", "bio1", "bio12")
+  b <- c(r[["bio3"]] / 100, r[["bio1"]] + 273.15, r[["bio12"]])
+  names(b) <- names(r)
+  cs <- climate_source_compare(list(A = r, B = b), n = 500)
+  e <- cs$exposure
+  expect_equal(e$unit_guess[match(c("bio3", "bio1", "bio12"), e$variable)],
+               c("x0.01", "+273", NA))
+  expect_equal(e$unit_mismatch, !is.na(e$unit_guess))
+  expect_lt(abs(e$offset_sd[e$variable == "bio3"]), 3)
+  expect_output(print(cs), "bio3 \\(x0.01")
+  # the other way round
+  cs2 <- climate_source_compare(list(B = b, A = r), n = 500)
+  e <- cs2$exposure
+  expect_equal(e$unit_guess[match(c("bio3", "bio1"), e$variable)],
+               c("x100", "-273"))
+})
+
+test_that("the error of a climate product passes to uncertainty_environment", {
+  set.seed(1)
+  r <- terra::rast(nrows = 30, ncols = 30, xmin = 0, xmax = 30000, ymin = 0,
+                   ymax = 30000, crs = "EPSG:3035", nlyrs = 2)
+  terra::values(r) <- cbind(terra::xFromCell(r, 1:900) / 1000,
+                            terra::yFromCell(r, 1:900) / 1000)
+  names(r) <- c("wc_bio_01", "wc_bio_12")
+  b <- r + 20
+  occ <- data.frame(x = runif(40, 2000, 28000), y = runif(40, 2000, 28000),
+                    unc = 1500)
+  cs <- climate_source_compare(list(A = r, B = b), occ, n = 200,
+                               points_crs = "EPSG:3035")
+  suppressMessages(
+    u <- uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                                 predictor_error = cs))
+  expect_equal(attr(u, "predictor_error")$error, c(20, 20), tolerance = 1e-5)
+  expect_true(all(u$unc_dominant == "predictor"))
+})

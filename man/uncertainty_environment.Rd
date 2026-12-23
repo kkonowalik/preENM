@@ -14,7 +14,8 @@ uncertainty_environment(
   na_uncertainty = NA,
   coords = NULL,
   points_crs = "EPSG:4326",
-  verbose = TRUE
+  verbose = TRUE,
+  predictor_error = NULL
 )
 }
 \arguments{
@@ -44,6 +45,11 @@ and get \code{unc_ok = FALSE} (their circles cover very many cells).}
 \item{points_crs}{CRS of the coordinates.}
 
 \item{verbose}{Print a summary.}
+
+\item{predictor_error}{Optional error of the layers, in their units: named
+numbers, a raster with one layer per predictor (the error of each cell),
+or a \code{\link[=climate_source_compare]{climate_source_compare()}} result (its RMSE, the largest among the
+products). Layers without an error are left out of the comparison.}
 }
 \value{
 The records (data.frame) with added columns: \code{unc_m} (the
@@ -52,7 +58,11 @@ uncertainty used), \code{unc_cells} (cells touched by the circle),
 per layer), \code{unc_rel_max} (the largest of them), \code{unc_limiting} (its
 layer), \code{unc_ok} and \code{unc_action} (\code{"keep"}, \code{"propagate"} or
 \code{"drop"}). \code{attr(, "breadth")} holds the niche breadth of
-each layer.
+each layer. With \code{predictor_error} also \verb{unc_sd_<layer>} (standard
+deviation within the circle / niche breadth), \code{unc_total_max} (the
+largest total error of a layer / niche breadth) and \code{unc_dominant}
+(\code{"position"}, \code{"predictor"} or \code{"similar"}, for that layer);
+\code{attr(, "predictor_error")} compares the two errors per layer.
 }
 \description{
 Asks, for every record, how much the predictors vary within its coordinate
@@ -96,8 +106,40 @@ when the cell is 1 km wide and the landscape varies within it, but that is
 hidden by the grid; see \code{\link[=grain_sensitivity]{grain_sensitivity()}} for the effect of the grain
 itself.
 
-\strong{Status.} A preENM method; Gabor et al. (2023) studied the effect of
-positional error on the models themselves.
+\strong{Is the predictor itself accurate enough?} (\code{predictor_error}). Strict
+limits on the coordinates gain little when the predictor is wrong by more
+than it varies around the record. Moudry et al. (2026) combined errors of
+both kinds for virtual species: small errors added up, but a large error
+of one kind hid the other. How much positional error was tolerated also
+depended on the response: with a 30 m predictor about 300 m (ten cells)
+for a gradual (logistic) response and about 50 m (two cells) for a
+unimodal (Gaussian) one.
+
+Give the error of each layer (its RMSE or standard error, in the units of
+the layer) to compare the two for every record. The positional error is
+the standard deviation of the layer among the cells within the
+uncertainty; the total error is the root of the sum of both squares, as
+for independent errors. \code{unc_dominant} names the larger one when it is at
+least twice the other (a preENM default, not from the literature): then
+the smaller one adds at most 12\% to the total. Where the predictor
+dominates, dropping records for their coordinates costs data and gains
+little, and a better predictor helps more; where the position dominates,
+filter or propagate. This is not a reason to accept poor data: when both
+can be improved, improve both. \code{unc_ok} and \code{unc_action} still judge the
+coordinates alone.
+
+Errors of layers come from the validation of the product, from its
+uncertainty maps (e.g. the standard errors of \code{\link[=soilgrids_get]{soilgrids_get()}}), or from
+the disagreement of two products: a \code{\link[=climate_source_compare]{climate_source_compare()}} result can
+be given directly. An error that is the same everywhere (a constant bias)
+moves the niche but does not blur it, so an RMSE that contains such a bias
+overstates the error here.
+
+\strong{Status.} A preENM method; the comparison with the predictor error is
+adapted from Moudry et al. (2026), who tested the combinations by fitting
+models. Gabor et al. (2023) studied the effect of positional error on the
+models themselves. Vary \code{max_rel}, and the assumed \code{predictor_error} by a
+factor of two.
 }
 \examples{
 sim <- simulate_enm_data(seed = 1, n_presence = 60)
@@ -107,6 +149,12 @@ occ$coordinateUncertaintyInMeters <- sample(c(100, 5000, 30000, NA), 60,
                                             replace = TRUE)
 u <- uncertainty_environment(occ, sim$env, max_radius_km = 40)
 table(uncertainty_m = u$unc_m, usable = u$unc_ok, useNA = "ifany")
+
+# do the coordinates or the predictors limit the records?
+u2 <- uncertainty_environment(occ, sim$env, max_radius_km = 40,
+                              predictor_error = c(env1 = 0.05, env2 = 0.05))
+table(uncertainty_m = u2$unc_m, dominant = u2$unc_dominant)
+attr(u2, "predictor_error")
 }
 \references{
 Smith, A.B., Murphy, S.J., Henderson, D., Erickson, K.D.
@@ -119,11 +167,17 @@ Waller, J., Arino, A.H. (2022) Uncertainty matters: ascertaining where
 specimens in natural history collections come from and its implications
 for predicting species distributions. \emph{Ecography} 2022, e06025.
 
+Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. \emph{Biodiversity
+Informatics} 20, 236-253.
+\doi{10.17161/bi.v20i1.25139}
+
 Gabor, L., Jetz, W., Zarzo-Arias, A., et al. (2023) Species
 distribution models affected by positional uncertainty in species
 occurrences can still be ecologically interpretable. \emph{Ecography} 2023,
 e06358. \doi{10.1111/ecog.06358}
 }
 \seealso{
-\code{\link[=jitter_uncertainty]{jitter_uncertainty()}}
+\code{\link[=jitter_uncertainty]{jitter_uncertainty()}}, \code{\link[=climate_source_compare]{climate_source_compare()}}
 }

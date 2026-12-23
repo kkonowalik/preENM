@@ -50,7 +50,7 @@ all variables present in every product.}
 An object of class \code{climate_source_compare}: a list with
 \code{metrics} (one row per variable, product and domain, \code{"records"} or
 \code{"M"}), \code{exposure} (one row per variable: the lowest agreement among
-the products and its grade), \code{collinearity} (Mantel r and p per
+the products, its grade, and a guess at different units), \code{collinearity} (Mantel r and p per
 product), \code{geography} (per variable and product: rank correlations of
 the standardised difference with longitude and latitude, and the ratio
 of the mean absolute difference at the records to that across M),
@@ -104,9 +104,25 @@ same names in every product. Products need not share a grid or CRS: each
 is read at the same points with \code{terra::extract()}, so only those cells
 are read, even from global 30 arc-second layers.
 
-Check that the products use the same units and scale (degrees C vs
-kelvin, or values multiplied by 10) before comparing: an offset larger
-than three standard deviations is reported as a likely mismatch.
+Check that the products use the same units and scale before comparing. A
+factor of 10, 100 or 1000 (e.g. isothermality, bio3, which is a percentage
+in WorldClim and a fraction in CHELSA), an offset of 273 (kelvin against
+degrees C) and any offset larger than three standard deviations are
+reported as a likely mismatch (\code{unit_guess}).
+
+\strong{How much can it matter?} Rahimi & Jung (2026) placed the climate of
+WorldClim in a niche space built from CHELSA, for 45,547 species: niche
+positions moved by a median of 0.62 units of the principal components, and
+the overlap between the two niches of one species was only D = 0.42
+(median), although the ranking of species by position and breadth was kept
+(rank correlations about 0.9). So never mix products between fitting and
+projection, or between the species compared, while comparisons made within
+one product are fairly safe.
+
+The RMSE between two products is also a usable estimate of the error of a
+predictor: give the result to \code{\link[=uncertainty_environment]{uncertainty_environment()}} as
+\code{predictor_error} to see whether the coordinates or the climate data limit
+your records.
 
 \strong{Status.} Adapted: the measures come from Rodriguez-Rey & Jimenez-
 Valverde (2024), Lin (1989) and Pastore & Calcagni (2019); their
@@ -147,13 +163,18 @@ Pastore, M., Calcagni, A. (2019) Measuring distribution similarities
 between samples: a distribution-free overlapping index. \emph{Frontiers in
 Psychology} 10, 1089. \doi{10.3389/fpsyg.2019.01089}
 
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. \emph{Scientific Data}, article in press.
+\doi{10.1038/s41597-026-08979-2}
+
 Rodriguez-Rey, M., Jimenez-Valverde, A. (2024) Differing sensitivity of
 species distribution modelling algorithms to climate data source.
 \emph{Ecological Informatics} 79, 102387.
 \doi{10.1016/j.ecoinf.2023.102387}
 }
 \seealso{
-\code{\link[=plot_climate_sources]{plot_climate_sources()}}, \code{\link[=write_climate_sources]{write_climate_sources()}};
+\code{\link[=plot_climate_sources]{plot_climate_sources()}}, \code{\link[=write_climate_sources]{write_climate_sources()}},
+\code{\link[=uncertainty_environment]{uncertainty_environment()}};
 \code{\link[=climate_indices]{climate_indices()}} to compute the same indices from each product's
 monthly layers.
 }

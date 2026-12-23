@@ -42,8 +42,40 @@
 #' hidden by the grid; see [grain_sensitivity()] for the effect of the grain
 #' itself.
 #'
-#' **Status.** A preENM method; Gabor et al. (2023) studied the effect of
-#' positional error on the models themselves.
+#' **Is the predictor itself accurate enough?** (`predictor_error`). Strict
+#' limits on the coordinates gain little when the predictor is wrong by more
+#' than it varies around the record. Moudry et al. (2026) combined errors of
+#' both kinds for virtual species: small errors added up, but a large error
+#' of one kind hid the other. How much positional error was tolerated also
+#' depended on the response: with a 30 m predictor about 300 m (ten cells)
+#' for a gradual (logistic) response and about 50 m (two cells) for a
+#' unimodal (Gaussian) one.
+#'
+#' Give the error of each layer (its RMSE or standard error, in the units of
+#' the layer) to compare the two for every record. The positional error is
+#' the standard deviation of the layer among the cells within the
+#' uncertainty; the total error is the root of the sum of both squares, as
+#' for independent errors. `unc_dominant` names the larger one when it is at
+#' least twice the other (a preENM default, not from the literature): then
+#' the smaller one adds at most 12% to the total. Where the predictor
+#' dominates, dropping records for their coordinates costs data and gains
+#' little, and a better predictor helps more; where the position dominates,
+#' filter or propagate. This is not a reason to accept poor data: when both
+#' can be improved, improve both. `unc_ok` and `unc_action` still judge the
+#' coordinates alone.
+#'
+#' Errors of layers come from the validation of the product, from its
+#' uncertainty maps (e.g. the standard errors of [soilgrids_get()]), or from
+#' the disagreement of two products: a [climate_source_compare()] result can
+#' be given directly. An error that is the same everywhere (a constant bias)
+#' moves the niche but does not blur it, so an RMSE that contains such a bias
+#' overstates the error here.
+#'
+#' **Status.** A preENM method; the comparison with the predictor error is
+#' adapted from Moudry et al. (2026), who tested the combinations by fitting
+#' models. Gabor et al. (2023) studied the effect of positional error on the
+#' models themselves. Vary `max_rel`, and the assumed `predictor_error` by a
+#' factor of two.
 #'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector].
@@ -62,13 +94,21 @@
 #' @param coords Names of the coordinate columns, if not recognised.
 #' @param points_crs CRS of the coordinates.
 #' @param verbose Print a summary.
+#' @param predictor_error Optional error of the layers, in their units: named
+#'   numbers, a raster with one layer per predictor (the error of each cell),
+#'   or a [climate_source_compare()] result (its RMSE, the largest among the
+#'   products). Layers without an error are left out of the comparison.
 #' @return The records (data.frame) with added columns: `unc_m` (the
 #'   uncertainty used), `unc_cells` (cells touched by the circle),
 #'   `unc_rel_<layer>` (range within the circle / niche breadth, one column
 #'   per layer), `unc_rel_max` (the largest of them), `unc_limiting` (its
 #'   layer), `unc_ok` and `unc_action` (`"keep"`, `"propagate"` or
 #'   `"drop"`). `attr(, "breadth")` holds the niche breadth of
-#'   each layer.
+#'   each layer. With `predictor_error` also `unc_sd_<layer>` (standard
+#'   deviation within the circle / niche breadth), `unc_total_max` (the
+#'   largest total error of a layer / niche breadth) and `unc_dominant`
+#'   (`"position"`, `"predictor"` or `"similar"`, for that layer);
+#'   `attr(, "predictor_error")` compares the two errors per layer.
 #' @references Smith, A.B., Murphy, S.J., Henderson, D., Erickson, K.D.
 #'   (2023) Including imprecisely georeferenced specimens improves accuracy
 #'   of species distribution models and estimates of niche breadth. *Global
@@ -79,11 +119,17 @@
 #'   specimens in natural history collections come from and its implications
 #'   for predicting species distributions. *Ecography* 2022, e06025.
 #'
+#'   Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+#'   effect of errors in environmental and species occurrence data on
+#'   ecological niche models: not all errors are additive. *Biodiversity
+#'   Informatics* 20, 236-253.
+#'   \doi{10.17161/bi.v20i1.25139}
+#'
 #'   Gabor, L., Jetz, W., Zarzo-Arias, A., et al. (2023) Species
 #'   distribution models affected by positional uncertainty in species
 #'   occurrences can still be ecologically interpretable. *Ecography* 2023,
 #'   e06358. \doi{10.1111/ecog.06358}
-#' @seealso [jitter_uncertainty()]
+#' @seealso [jitter_uncertainty()], [climate_source_compare()]
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1, n_presence = 60)
@@ -93,15 +139,23 @@
 #'                                             replace = TRUE)
 #' u <- uncertainty_environment(occ, sim$env, max_radius_km = 40)
 #' table(uncertainty_m = u$unc_m, usable = u$unc_ok, useNA = "ifany")
+#'
+#' # do the coordinates or the predictors limit the records?
+#' u2 <- uncertainty_environment(occ, sim$env, max_radius_km = 40,
+#'                               predictor_error = c(env1 = 0.05, env2 = 0.05))
+#' table(uncertainty_m = u2$unc_m, dominant = u2$unc_dominant)
+#' attr(u2, "predictor_error")
 uncertainty_environment <- function(points, env, uncertainty = NULL,
                                     max_rel = 0.1,
                                     breadth_probs = c(0.05, 0.95),
                                     max_radius_km = 20, na_uncertainty = NA,
                                     coords = NULL, points_crs = "EPSG:4326",
-                                    verbose = TRUE) {
+                                    verbose = TRUE, predictor_error = NULL) {
   say <- function(...) if (verbose) message(...)
   r <- as_grid(env)
   vars <- names(r)
+  perr <- if (is.null(predictor_error)) NULL else
+    layer_errors(predictor_error, vars)
   if (is.character(points) && length(points) == 1) {
     points <- read_any_csv(points)
   }
@@ -176,6 +230,7 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
   rmin <- rmax <- matrix(NA_real_, n, length(vars),
                          dimnames = list(NULL, vars))
   n_cells <- rep(NA_integer_, n)
+  sdv <- rmin
   if (length(scan)) {
     rc <- terra::rowColFromCell(r, cell[scan])
     ctr <- terra::xyFromCell(r, cell[scan])
@@ -192,6 +247,10 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
     lo <- matrix(Inf, length(scan), length(vars))
     hi <- matrix(-Inf, length(scan), length(vars))
     cnt <- integer(length(scan))
+    # sums around the value of the record's own cell, for the SD
+    own <- env_at_cells(r, cell[scan])
+    own[is.na(own)] <- 0
+    m0 <- m1 <- m2 <- matrix(0, length(scan), length(vars))
     for (dr in -Dr:Dr) for (dc in -Dc:Dc) {
       # distance (km) from the point to the rectangle of the neighbouring
       # cell: the circle touches the cell when it is within the radius
@@ -204,6 +263,17 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
       lo[inc, ] <- pmin(lo[inc, , drop = FALSE], X, na.rm = TRUE)
       hi[inc, ] <- pmax(hi[inc, , drop = FALSE], X, na.rm = TRUE)
       cnt[inc] <- cnt[inc] + stats::complete.cases(X)
+      if (!is.null(perr)) {
+        z <- X - own[inc, , drop = FALSE]
+        has <- !is.na(z)
+        z[!has] <- 0
+        m0[inc, ] <- m0[inc, , drop = FALSE] + has
+        m1[inc, ] <- m1[inc, , drop = FALSE] + z
+        m2[inc, ] <- m2[inc, , drop = FALSE] + z^2
+      }
+    }
+    if (!is.null(perr)) {
+      sdv[scan, ] <- ifelse(m0 > 0, sqrt(pmax(m2 / m0 - (m1 / m0)^2, 0)), NA)
     }
     lo[!is.finite(lo)] <- NA
     hi[!is.finite(hi)] <- NA
@@ -238,6 +308,12 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
   out$unc_action <- ifelse(too_far, "drop", ifelse(is.na(ok), NA_character_,
                                                    ifelse(ok, "keep",
                                                           "propagate")))
+  both <- NULL
+  if (!is.null(perr)) {
+    both <- compare_errors(sdv, perr, breadth, vars, px, py)
+    out <- cbind(out, both$columns)
+    attr(out, "predictor_error") <- both$table
+  }
   attr(out, "breadth") <- breadth
   say("Records: ", n, "; usable (range within the uncertainty <= ",
       max_rel, " of the niche breadth on every layer): ",
@@ -252,7 +328,105 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
     say("Limiting layer of the records that are too uncertain: ",
         paste0(names(t), " (", as.integer(t), ")", collapse = ", "))
   }
+  if (!is.null(both)) {
+    d <- factor(out$unc_dominant, c("position", "predictor", "similar"))
+    nd <- sum(!is.na(d))
+    if (nd) {
+      t <- table(d)
+      say("Larger source of error: the coordinates in ",
+          share_label(t[["position"]] / nd), " of ", nd, " records, the ",
+          "predictor in ", share_label(t[["predictor"]] / nd), ", similar in ",
+          share_label(t[["similar"]] / nd), ". ",
+          if (t[["predictor"]] > nd / 2) paste0(
+            "For most records stricter limits on the coordinates would cost ",
+            "data and gain little; a more accurate predictor would help more.")
+          else if (t[["position"]] > nd / 2) paste0(
+            "For most records the coordinates matter more than the accuracy ",
+            "of the predictors: filter or propagate them.")
+          else "Neither dominates in most records: both matter.")
+    }
+  }
   out
+}
+
+# Errors of the predictor layers (internal): named numbers, a raster of
+# errors, or the RMSE of a comparison of climate products
+layer_errors <- function(e, vars) {
+  if (inherits(e, "climate_source_compare")) {
+    m <- e$metrics[e$metrics$domain == e$settings$domain, , drop = FALSE]
+    v <- tapply(m$rmse, m$variable, max, na.rm = TRUE)
+    key <- if (all(vars %in% names(v))) vars else harmonize_bio(vars)
+    e <- stats::setNames(as.numeric(v[key]), vars)
+    e <- e[is.finite(e)]
+  } else if (inherits(e, c("SpatRaster", "Raster")) || is.character(e)) {
+    e <- as_grid(e)
+  } else if (!is.numeric(e) || is.null(names(e))) {
+    stop("`predictor_error` must be named numbers (one per layer), a raster ",
+         "with the names of the layers, or a climate_source_compare() ",
+         "result.", call. = FALSE)
+  }
+  hit <- intersect(vars, names(e))
+  if (!length(hit)) {
+    stop("`predictor_error` names none of the layers: ", some_names(vars),
+         ".", call. = FALSE)
+  }
+  if (is.numeric(e)) {
+    e <- e[hit]
+    if (anyNA(e) || any(e < 0)) {
+      stop("`predictor_error` must not be negative or missing.",
+           call. = FALSE)
+    }
+    return(e)
+  }
+  e[[hit]]
+}
+
+# Positional against predictor error, per record and per layer (internal)
+compare_errors <- function(sdv, perr, breadth, vars, px, py) {
+  use <- names(perr)
+  n <- nrow(sdv)
+  P <- sdv[, use, drop = FALSE]
+  E <- matrix(NA_real_, n, length(use), dimnames = list(NULL, use))
+  if (is.numeric(perr)) {
+    E[] <- rep(perr, each = n)
+  } else {
+    ok <- !is.na(px)
+    E[ok, ] <- as.matrix(terra::extract(perr, cbind(px, py)[ok, ,
+                                                            drop = FALSE]))
+  }
+  tot <- sqrt(P^2 + E^2)
+  rel <- function(m) {
+    out <- sweep(m, 2, breadth[use], "/")
+    out[is.nan(out)] <- 0
+    out
+  }
+  kind <- matrix(NA_character_, n, length(use))
+  kind[!is.na(tot)] <- "similar"
+  kind[!is.na(tot) & P >= 2 * E & P > 0] <- "position"
+  kind[!is.na(tot) & E >= 2 * P & E > 0] <- "predictor"
+  relt <- rel(tot)
+  known <- rowSums(!is.na(relt)) > 0
+  top <- rep(NA_real_, n)
+  dom <- rep(NA_character_, n)
+  if (any(known)) {
+    z <- relt[known, , drop = FALSE]
+    z[is.na(z)] <- -Inf
+    j <- max.col(z, ties.method = "first")
+    top[known] <- z[cbind(seq_along(j), j)]
+    dom[known] <- kind[known, , drop = FALSE][cbind(seq_along(j), j)]
+  }
+  cols <- as.data.frame(rel(P))
+  names(cols) <- paste0("unc_sd_", use)
+  cols$unc_total_max <- top
+  cols$unc_dominant <- dom
+  med <- function(m) unname(apply(m, 2, stats::median, na.rm = TRUE))
+  share <- function(k) unname(colMeans(kind == k, na.rm = TRUE))
+  list(columns = cols,
+       table = data.frame(
+         layer = use, error = med(E), error_rel = med(rel(E)),
+         position_rel = med(rel(P)), position_dominates = share("position"),
+         predictor_dominates = share("predictor"),
+         stringsAsFactors = FALSE))
 }
 
 # Propagating coordinate uncertainty --------------------------------------------
@@ -303,6 +477,12 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
 #' equally likely; uncertainty fields in GBIF are often missing or default
 #' values. Records without an uncertainty stay where they are (or get
 #' `na_uncertainty`), so their positional error is not propagated.
+#' Only the error of the coordinates is propagated, not that of the
+#' predictors. Moudry et al. (2026) crossed both: small errors add up, but
+#' where the predictor itself is poor, moving the records changes the models
+#' little. A small spread between the replicates is then no proof of good
+#' data; compare both errors with `predictor_error` of
+#' [uncertainty_environment()].
 #'
 #' @param points Records: a data.frame, CSV path, `sf` or
 #'   [terra::SpatVector], or the result of [uncertainty_environment()] (its
@@ -353,6 +533,11 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
 #'   annealing optimization framework to reduce positional uncertainty and
 #'   improve performance of species distribution models. *Environmental
 #'   Modelling & Software* 204, 107096. \doi{10.1016/j.envsoft.2026.107096}
+#'
+#'   Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+#'   effect of errors in environmental and species occurrence data on
+#'   ecological niche models: not all errors are additive. *Biodiversity
+#'   Informatics* 20, 236-253. \doi{10.17161/bi.v20i1.25139}
 #' @seealso [uncertainty_environment()], [coordinate_spread()],
 #'   [plot_jitter()], [write_jitter()]
 #' @export

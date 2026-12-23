@@ -221,3 +221,71 @@ test_that("plot_jitter() and write_jitter()", {
   expect_length(out, 4)
   expect_equal(nrow(utils::read.csv(out[1])), 30)
 })
+
+# Positional against predictor error (after Moudry et al. 2026) ------------------
+
+test_that("positional variation is compared with the error of each layer", {
+  r <- terra::rast(nrows = 21, ncols = 21, xmin = 0, xmax = 21000, ymin = 0,
+                   ymax = 21000, crs = "EPSG:3035", nlyrs = 2)
+  terra::values(r) <- cbind(terra::xFromCell(r, 1:441) / 1000,
+                            terra::yFromCell(r, 1:441) / 1000)
+  names(r) <- c("a", "b")
+  occ <- data.frame(x = c(2, 5, 10, 15, 18) * 1000 + 500,
+                    y = c(18, 5, 10, 3, 15) * 1000 + 500,
+                    unc = c(0, 1000, 1000, 1000, 1000))
+  # a radius of one cell touches 3 x 3 cells: values -1, 0, 1 three times each
+  sd9 <- sqrt(6 / 9)
+  suppressMessages(
+    u <- uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                                 predictor_error = c(a = 0.1, b = 10)))
+  br <- attr(u, "breadth")
+  expect_equal(u$unc_sd_a, c(0, rep(sd9, 4)) / br[["a"]])
+  expect_equal(u$unc_sd_b, c(0, rep(sd9, 4)) / br[["b"]])
+  # b has by far the largest error in total, and it comes from the predictor
+  expect_equal(u$unc_total_max,
+               sqrt(c(0, rep(sd9, 4))^2 + 100) / br[["b"]])
+  expect_equal(u$unc_dominant, rep("predictor", 5))
+  pe <- attr(u, "predictor_error")
+  expect_equal(pe$layer, c("a", "b"))
+  expect_equal(pe$error_rel, c(0.1, 10) / unname(br))
+  expect_equal(pe$position_dominates, c(4 / 5, 0))
+  expect_equal(pe$predictor_dominates, c(1 / 5, 1))
+  # one layer only, small error: the coordinates dominate
+  suppressMessages(
+    v <- uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                                 predictor_error = c(a = 0.1)))
+  expect_equal(v$unc_dominant, c("predictor", rep("position", 4)))
+  # errors of the same size
+  suppressMessages(
+    w <- uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                                 predictor_error = c(a = 0.8)))
+  expect_equal(w$unc_dominant, c("predictor", rep("similar", 4)))
+  # the decision about the coordinates does not change
+  suppressMessages(
+    z <- uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035"))
+  expect_equal(u$unc_ok, z$unc_ok)
+  expect_false("unc_dominant" %in% names(z))
+  expect_message(
+    uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                            predictor_error = c(b = 10)), "predictor")
+})
+
+test_that("the predictor error can be a map, and wrong input is refused", {
+  r <- terra::rast(nrows = 11, ncols = 11, xmin = 0, xmax = 11000, ymin = 0,
+                   ymax = 11000, crs = "EPSG:3035")
+  terra::values(r) <- terra::xFromCell(r, 1:121) / 1000
+  names(r) <- "a"
+  err <- terra::ifel(terra::init(r, "y") > 5500, 50, 0.001)
+  names(err) <- "a"
+  occ <- data.frame(x = c(3500, 7500), y = c(2500, 8500), unc = 1000)
+  suppressMessages(
+    u <- uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                                 predictor_error = err))
+  expect_equal(u$unc_dominant, c("position", "predictor"))
+  f <- function(e) suppressMessages(
+    uncertainty_environment(occ, r, "unc", points_crs = "EPSG:3035",
+                            predictor_error = e))
+  expect_error(f(c(zz = 1)), "predictor_error")
+  expect_error(f(1), "named")
+  expect_error(f(c(a = -1)), "predictor_error")
+})

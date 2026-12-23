@@ -227,11 +227,17 @@ would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
 background: it samples its own within the area.
 
-\code{to_maxent()} and \code{\link[=read_maxent]{read_maxent()}} were run with Maxent 3.4.4, and
-\code{to_biomod2()} with biomod2 4.3. By default Maxent adds the training
-presences to the background, so it reports more background points than the
-file holds and slightly lower AUCs than \code{\link[=evaluate_cv]{evaluate_cv()}} gives for the same
-points; \code{args = "addsamplestobackground=false"} keeps to the file.
+All were run with the programs themselves, \code{to_maxent()} and
+\code{\link[=read_maxent]{read_maxent()}} with Maxent 3.4.4; for Wallace only the files were checked.
+By default Maxent adds the training presences to the background, so it
+reports more background points than the file holds and slightly lower AUCs
+than \code{\link[=evaluate_cv]{evaluate_cv()}} gives for the same points;
+\code{args = "addsamplestobackground=false"} keeps to the file.
+
+flexsdm and tidysdm have a \code{sample_background()} of their own, tidysdm also
+\code{thin_by_cell()} and \code{niche_overlap()}, and maxnet \code{thresholds()}. When one
+of them is attached after preENM, write \code{preENM::sample_background()} and so
+on.
 
 \code{to_maxent()} writes \code{samples.csv} (species, x, y and the
 predictor values of the presences; Maxent's "samples with data"
@@ -315,8 +321,10 @@ tie (\code{voluModel::xyzSample()}, so voluModel is needed). The background
 comes from \code{voluModel::mSampling3D()}, e.g. within the accessible
 area of \code{\link[=delimit_m]{delimit_m()}}. The result holds \code{maxent_df} (\code{p} and the
 values), \code{coord_df} (\code{longitude}, \code{latitude}, \code{depth}), \code{occs} and,
-with \code{folds}, \code{wanted_partition}; \code{args} gathers them for
-\code{voluModel::maxent_3D()}, to which you add the feature classes,
+with \code{folds}, \code{wanted_partition} (a list with the folds of the
+presences, \code{occ_partitions}, and of the background, \code{bg_partitions});
+\code{args} gathers them for \code{voluModel::maxent_3D()} (voluModel 0.2.4 or
+later), to which you add the feature classes,
 regularization, \code{projection_layers}
 (\code{voluModel::env_stack_transform()}) and \code{depth_list}. The folds are
 made on the points table (\code{x}, \code{y}, \code{depth}, \code{resp}), e.g. spatial

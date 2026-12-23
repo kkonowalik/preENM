@@ -65,6 +65,15 @@ first.
   maxnet, loaded with biomod2, hides `thresholds()`: write
   `preENM::thresholds()`; and that biomod2 4.3-4-8 can project only when it
   writes to the working directory.
+* **`to_volumodel()`** returns the folds of the presences and of the background
+  apart, as `voluModel::maxent_3D()` takes them since voluModel 0.2.4. With the
+  single vector of before it fitted nothing and only warned.
+* **The other modelling programs.** The code of the articles on other programs and
+  on Hmsc was run with the programs themselves, and corrected where it failed:
+  the tuning of tidysdm keeps what its ensemble needs, and the maps of
+  voluModel are read as they are. The articles and `?sdm_software` say which
+  versions were used, and which functions of flexsdm, tidysdm and maxnet hide
+  functions of preENM with the same name.
 * **`aggregate_ghs()`** returned the layers already in the folder even when
   another region was asked for, and averaged any GHS file, also the class codes
   of GHS-SMOD. It now stops in both cases, warns when the cells are not 100 m,

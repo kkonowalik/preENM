@@ -211,8 +211,9 @@ including the conditions in which the methods fail; see
 The converters are also run with the modelling programs themselves, from the
 data design to the predictions read back, and the held-out scores of biomod2's
 runs are compared with those that biomod2 reports. The versions are in the notes
-of the articles [on biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#notes)
-and [on other programs](https://kkonowalik.github.io/preENM/articles/other-software.html#notes).
+of the articles [on biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#notes),
+[on other programs](https://kkonowalik.github.io/preENM/articles/other-software.html#notes)
+and [on Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.html#notes).
 
 ## Citation
 

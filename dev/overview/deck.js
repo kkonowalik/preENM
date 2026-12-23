@@ -349,16 +349,16 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     options: { bold: true, fontSize: 11, color: C.accent4, border: [NONE, NONE, RULE, NONE] } }));
   const orows = [
     ["Maxent (Java)", "to_maxent(), read_maxent()", "SWD files, ASCII grids, a training and test file per fold, a script", "importance, AUCs, prediction grids", "3.4.4"],
-    ["ENMeval", "to_enmeval()", "occs, bg, envs, partitions = \"user\", user.grp", "e@predictions", "2.0.6"],
-    ["predicts, dismo", "to_predicts()", "x, p, a and fold vectors; a values table", "predict()", "0.2-2, 1.3-16"],
+    ["ENMeval", "to_enmeval()", "occs, bg, envs, partitions = \"user\", user.grp", "e@predictions", "2.0"],
+    ["predicts, dismo", "to_predicts()", "x, p, a and fold vectors; a values table", "predict()", "0.2 (predicts)"],
     ["sdm", "to_sdm()", "sdmData() arguments; one set per fold, held-out fold as test data", "predict(), getVarImp()", "1.2-59"],
     ["flexsdm", "to_flexsdm()", "pr_ab tables with .part, background apart", "sdm_predict()", "1.4.2"],
-    ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()", "-"],
-    ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability", "1.1.5"],
+    ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()", "1.0.4"],
+    ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability", "1.1"],
     ["voluModel (3D)", "to_volumodel()", "maxent_df, occs and folds in three dimensions", "slices sampled with xyzSample()", "0.2.5"],
     ["Hmsc (joint)", "community_matrix(), to_hmsc()", "site x species matrix of complete cells; Y, XData, spatial level, folds", "hmsc_maps(): one raster per species", "3.3-7"],
-    ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps", "-"],
-    ["proniche (presence-only)", "terra::extract()", "predictor values at the records; no background", "predict(), rescaled to 0-1 first", "-"],
+    ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps", "files only"],
+    ["proniche (presence-only)", "terra::extract()", "predictor values at the records; no background", "predict(), rescaled to 0-1 first", "0.6"],
   ].map((r) => [
     { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },
     { text: fnText(r[1]), options: { fontFace: MONO, fontSize: 11, color: C.text2, fill: { color: HEX.lt2 }, border: [NONE, NONE, RULE, NONE] } },

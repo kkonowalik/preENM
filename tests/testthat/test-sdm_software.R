@@ -382,7 +382,13 @@ test_that("to_volumodel samples each point in its depth slice", {
   # the slice of the nearest depth, the shallower on a tie (5 -> 0, 30 -> 10)
   expect_equal(md$temp, c(1, 2, 3, 1, 2, 1, 3, 2, 1, 3))
   expect_equal(md$sal, c(1, 3, 5, 7, 2, 4, 6, 8, 10, 9))
-  expect_equal(v$wanted_partition, c(1, 1, 1, 2, 1, 1, 2, 2, 2, 2))
+  # the folds of presences and background apart, as maxent_3D() takes them
+  # since voluModel 0.2.4
+  expect_equal(v$wanted_partition,
+               list(occ_partitions = c(1, 1, 1, 2),
+                    bg_partitions = c(1, 1, 2, 2, 2, 2)))
+  expect_identical(v$args$wanted_partition, v$wanted_partition)
+  expect_equal(v$points$fold, c(1, 1, 1, 2, 1, 1, 2, 2, 2, 2))
   expect_equal(v$depth_list, c(0, 10, 50))
   expect_equal(nrow(v$occs), 4)
   expect_equal(names(v$coord_df), c("longitude", "latitude", "depth"))

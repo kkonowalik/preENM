@@ -56,6 +56,13 @@ background. A vector of folds works too. With several background sets
 repeat it for the others. Points without values in all predictors are
 left out, as the programs would.
 
+**Functions with the same name.** A package attached with `library()` after
+preENM hides functions of the same name. flexsdm and tidysdm have a
+`sample_background()`, tidysdm also `thin_by_cell()` and `niche_overlap()`,
+and maxnet, which tidysdm and biomod2 load, `thresholds()`. An error such as
+"unused argument" or "'list' object cannot be coerced" is the usual sign. Write
+`preENM::sample_background()` and so on, as below.
+
 ## Maxent, the Java program {#maxent-the-java-program}
 
 The Maxent program (Phillips et al. 2006, *Ecological Modelling* 190,
@@ -238,16 +245,15 @@ ws  <- workflow_set(preproc = list(default = rec),
                                   maxent = sdm_spec_maxent()),
                     cross = TRUE) |>
   workflow_map("tune_grid", resamples = td$folds, grid = 5,
-               metrics = sdm_metric_set())
+               metrics = sdm_metric_set(),
+               control = control_ensemble_grid())      # keeps what the ensemble needs
 ens_tidy <- simple_ensemble() |> add_member(ws, metric = "boyce_cont")
 p_tidy <- predict_raster(ens_tidy, env)
 ```
 
 `td$folds` is an `rset` of rsample, one split per preENM fold, so it
 replaces `spatialsample::spatial_block_cv()`. The background is labelled
-`pseudoabs`, true absences `absence`. tidysdm has a `sample_background()`
-of its own, so write `preENM::sample_background()` when tidysdm is
-attached after preENM.
+`pseudoabs`, true absences `absence`.
 
 ## ENMTools {#enmtools}
 
@@ -302,7 +308,8 @@ dimensions, so the hand-over is narrower than for the other programs:
 library(voluModel)
 # env3d: a named list, one SpatRaster per variable, layers = depth slices
 # occs: longitude, latitude and depth of the records, thinned per slice
-bg3d <- mSampling3D(occs, env3d[[1]], mShp = terra::vect(sf::st_sfc(m$m)))
+M    <- terra::project(terra::vect(m$m), env3d[[1]])     # M in the CRS of the slices
+bg3d <- mSampling3D(occs, env3d[[1]], mShp = M)
 vm <- to_volumodel(occs, env3d, background = bg3d,
                    folds = function(p) spatial_folds(p, k = 4,
                      block_size = 200, coords = c("x", "y"), seed = 1))
@@ -314,13 +321,14 @@ fit <- do.call(maxent_3D, c(vm$args, list(
 
 `to_volumodel()` samples every point in the depth slice nearest to its
 depth, as voluModel does, and returns `maxent_df` (`p` and the values),
-`coord_df`, `occs` and the folds as `wanted_partition` (`maxent_3D()`
-fits through predicts and needs rJava and `maxent.jar`). To evaluate the
+`coord_df`, `occs` and the folds as `wanted_partition`, those of the presences
+and of the background apart. `maxent_3D()` came with voluModel 0.2.4; it fits
+through predicts and needs rJava and `maxent.jar`. To evaluate the
 predictions in preENM, sample each prediction stack (one layer per depth
 slice) at held-out points with `xyzSample()` and pass the values:
 
 ```r
-pred3d <- terra::rast(fit$predictions[[1]])  # first model, a layer per slice
+pred3d <- fit$predictions[[1]]               # first model, a layer per slice
 names(pred3d) <- vm$depth_list
 tab <- data.frame(obs = c(rep(1, nrow(test_occs)), rep(0, nrow(test_bg))),
                   maxent = c(xyzSample(test_occs, pred3d),
@@ -415,7 +423,7 @@ bootstrap interval, which will be wide. As Barbosa & Tarroso (2026) note,
 few presence-only records often cannot show how accurate a model is.
 
 ```r
-bg_eval <- sample_background(env, n = 10000, seed = 1)   # evaluation only
+bg_eval <- preENM::sample_background(env, n = 10000, seed = 1)   # evaluation only
 ev <- evaluate_models(p01, pres, bg_eval, rescale = FALSE)
 ev                                       # AUC, Boyce and the others
 boyce_index(terra::extract(p01[["domain"]], pres[c("lon", "lat")],
@@ -443,8 +451,8 @@ ev   <- evaluate_models(pred, survey_presences, survey_absences)
 sel  <- select_models(ev, rule = "both")
 plot_pareto(ev)
 ens  <- ensemble_models(pred[[sel$model[sel$selected]]])
-thr  <- thresholds(extract_predictions(ens, survey_presences,
-                                       survey_absences))
+thr  <- preENM::thresholds(extract_predictions(ens, survey_presences,
+                                               survey_absences))
 ```
 
 The predictions of different programs can be compared on the same points.
@@ -455,13 +463,13 @@ goes to `importance_stability()` as a long table.
 
 ## Notes {#notes}
 
-- The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo 1.3,
-  sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1, voluModel 0.2 and
-  Wallace 2.2; proniche as described by Barbosa & Tarroso (2026), not run
-  in preENM's tests (it is not on CRAN). The converters for ENMeval, flexsdm, sdm, tidysdm, ENMTools
-  and voluModel were run with those programs in preENM's tests (for
-  voluModel up to the model, which needs Java). The Maxent files were run with
-  Maxent 3.4.4 on Windows, from `to_maxent()` to `read_maxent()`.
+- **Tested with the programs.** The code of this article was run on Windows, in
+  order, on simulated data, from the data design to the predictions read back
+  into preENM: with Maxent 3.4.4, ENMeval 2.0, predicts 0.2, sdm 1.2-59,
+  flexsdm 1.4.2, tidysdm 1.0.4, ENMTools 1.1, voluModel 0.2.5.9000 and proniche 0.6
+  (both from GitHub). dismo was not run (its `maxent()` takes the same tables), and
+  the files for Wallace 2.2 were written but not uploaded to it. Other versions
+  may name their arguments differently.
 - Each program has its own way of making folds and background. With
   preENM's, they can be audited before modelling (`fold_report()`,
   `plot_folds()`, [section 19.1](validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias))

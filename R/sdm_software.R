@@ -161,11 +161,17 @@ design_summary <- function(dp, f, tool) {
 #' spatial blocks of its own), and Wallace neither user folds nor a user
 #' background: it samples its own within the area.
 #'
-#' `to_maxent()` and [read_maxent()] were run with Maxent 3.4.4, and
-#' `to_biomod2()` with biomod2 4.3. By default Maxent adds the training
-#' presences to the background, so it reports more background points than the
-#' file holds and slightly lower AUCs than [evaluate_cv()] gives for the same
-#' points; `args = "addsamplestobackground=false"` keeps to the file.
+#' All were run with the programs themselves, `to_maxent()` and
+#' [read_maxent()] with Maxent 3.4.4; for Wallace only the files were checked.
+#' By default Maxent adds the training presences to the background, so it
+#' reports more background points than the file holds and slightly lower AUCs
+#' than [evaluate_cv()] gives for the same points;
+#' `args = "addsamplestobackground=false"` keeps to the file.
+#'
+#' flexsdm and tidysdm have a `sample_background()` of their own, tidysdm also
+#' `thin_by_cell()` and `niche_overlap()`, and maxnet `thresholds()`. When one
+#' of them is attached after preENM, write `preENM::sample_background()` and so
+#' on.
 #'
 #' @param presence Presence records: a data.frame with coordinates, an `sf`
 #'   object or a [terra::SpatVector].
@@ -727,8 +733,10 @@ to_enmtools <- function(presence, env, species, background = NULL,
 #'   comes from `voluModel::mSampling3D()`, e.g. within the accessible
 #'   area of [delimit_m()]. The result holds `maxent_df` (`p` and the
 #'   values), `coord_df` (`longitude`, `latitude`, `depth`), `occs` and,
-#'   with `folds`, `wanted_partition`; `args` gathers them for
-#'   `voluModel::maxent_3D()`, to which you add the feature classes,
+#'   with `folds`, `wanted_partition` (a list with the folds of the
+#'   presences, `occ_partitions`, and of the background, `bg_partitions`);
+#'   `args` gathers them for `voluModel::maxent_3D()` (voluModel 0.2.4 or
+#'   later), to which you add the feature classes,
 #'   regularization, `projection_layers`
 #'   (`voluModel::env_stack_transform()`) and `depth_list`. The folds are
 #'   made on the points table (`x`, `y`, `depth`, `resp`), e.g. spatial
@@ -800,7 +808,12 @@ to_volumodel <- function(presence, env, background, folds = NULL,
   occs <- cd[md$p == 1, , drop = FALSE]
   rownames(occs) <- NULL
   a <- list(maxent_df = md, occs = occs)
-  if (!is.null(f)) a$wanted_partition <- as.integer(f)
+  # maxent_3D() takes the folds of presences and background apart, as
+  # partition_3D() returns them (voluModel 0.2.4 and later)
+  if (!is.null(f)) {
+    a$wanted_partition <- list(occ_partitions = as.integer(f[md$p == 1]),
+                               bg_partitions = as.integer(f[md$p == 0]))
+  }
   p$fold <- if (is.null(f)) NA_integer_ else f
   structure(list(tool = "volumodel", maxent_df = md, coord_df = cd,
                  occs = occs, wanted_partition = a$wanted_partition,

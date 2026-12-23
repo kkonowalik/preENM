@@ -309,7 +309,8 @@ before the records are scored, as Romera-Romera et al. (2026) did.
 ## Notes {#notes}
 
 - `to_hmsc()`, `hmsc_grid()` and `hmsc_maps()` follow Hmsc 3.3. They need
-  Hmsc only for the random level; the tables are plain R objects.
+  Hmsc only for the random level; the tables are plain R objects. The code of
+  this article was run with Hmsc 3.3-7 on simulated data, with short chains.
 - The community matrix (`cm$Y`, `cm$sites`) also suits other joint
   modelling packages, such as sjSDM, gjam or boral.
 - A complete inventory makes a 0 likely, not certain. Detection differs

@@ -228,4 +228,6 @@ the number of sets that brings it below the tolerance.
 - The folds of preENM can be audited before modelling (`fold_report()`,
   `plot_folds()`) and compared after it (`cv_sensitivity()`).
 - `to_biomod2()` needs no biomod2 to run: it returns lists of arguments.
-  The formats follow biomod2 4.x.
+  The formats follow biomod2 4.x. The code of this article was run with biomod2
+  4.3-4-8 on Windows, and the round trip is tested with it on Linux too: the
+  held-out points, predictions and AUCs of `biomod2_cv()` are those of biomod2.

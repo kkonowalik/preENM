@@ -208,6 +208,12 @@ a clustered reference, the handling of wrong inputs) and their results,
 including the conditions in which the methods fail; see
 `validation/README.md`.
 
+The converters are also run with the modelling programs themselves, from the
+data design to the predictions read back, and the held-out scores of biomod2's
+runs are compared with those that biomod2 reports. The versions are in the notes
+of the articles [on biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#notes)
+and [on other programs](https://kkonowalik.github.io/preENM/articles/other-software.html#notes).
+
 ## Citation
 
 The package is still under development. You can use it but some functions may be upgraded or added in the near future, so there is no formal publication describing it yet. If you use it, please cite the software, archived on Zenodo, and, especially if you use the model-selection method, the paper

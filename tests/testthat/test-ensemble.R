@@ -208,3 +208,24 @@ test_that("a weak consensus axis asks for a comparison, not a switch", {
   expect_error(ensemble_models(r, pc_warn = 2), "between 0 and 1")
   expect_error(print(ens, pc_warn = "a"), "between 0 and 1")
 })
+
+test_that("sample_complete() samples the whole raster, not its northern part", {
+  r <- terra::rast(nrows = 200, ncols = 100, xmin = 0, xmax = 100, ymin = 0,
+                   ymax = 200, crs = "EPSG:3035")
+  y <- terra::init(r, "y")
+  names(y) <- "y"
+  set.seed(1)
+  v <- sample_complete(y, 4000)
+  expect_equal(nrow(v), 4000)
+  # each tenth of the rows gets about a tenth of the sample
+  tab <- table(cut(v[, 1], seq(0, 200, 20)))
+  expect_true(all(abs(tab - 400) < 80))
+  # also with gaps, where a second round of cells is drawn
+  gap <- terra::ifel(terra::init(r, "x") < 60, NA, y)
+  names(gap) <- "y"
+  g <- sample_complete(gap, 3000)
+  tab <- table(cut(g[, 1], seq(0, 200, 20)))
+  expect_true(all(abs(tab - 300) < 70))
+  # the cells are those of the values
+  expect_equal(unname(y[attr(g, "cells")][, 1]), unname(g[, 1]))
+})

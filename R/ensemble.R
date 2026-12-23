@@ -416,11 +416,14 @@ sample_complete <- function(x, n) {
   nc <- terra::ncell(x)
   if (nc <= n) {
     v <- as.matrix(terra::extract(x, seq_len(nc)))
-    v <- v[stats::complete.cases(v), , drop = FALSE]
+    ok <- stats::complete.cases(v)
+    v <- v[ok, , drop = FALSE]
     colnames(v) <- names(x)
+    attr(v, "cells") <- which(ok)
     return(v)
   }
   got <- matrix(numeric(0), 0, terra::nlyr(x))
+  from <- numeric(0)
   tried <- integer(0)
   for (k in 1:8) {
     left <- n - nrow(got)
@@ -431,11 +434,21 @@ sample_complete <- function(x, n) {
     cells <- cells[!cells %in% tried]
     if (!length(cells)) next
     tried <- c(tried, cells)
-    v <- as.matrix(terra::extract(x, sort(cells)))
-    got <- rbind(got, v[stats::complete.cases(v), , drop = FALSE])
+    cells <- sort(cells)
+    v <- as.matrix(terra::extract(x, cells))
+    ok <- stats::complete.cases(v)
+    got <- rbind(got, v[ok, , drop = FALSE])
+    from <- c(from, cells[ok])
   }
-  if (nrow(got) > n) got <- got[seq_len(n), , drop = FALSE]
+  if (nrow(got) > n) {
+    # a random part: each round is sorted by cell, so the first `n` would
+    # leave out the last rows of the raster
+    k <- sort(sample.int(nrow(got), n))
+    got <- got[k, , drop = FALSE]
+    from <- from[k]
+  }
   colnames(got) <- names(x)
+  attr(got, "cells") <- from
   got
 }
 

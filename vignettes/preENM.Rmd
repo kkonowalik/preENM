@@ -26,10 +26,11 @@ names(sim)
 
 `sim$presence` and `sim$absence` are records with coordinates, `sim$env` two
 predictor layers, and `sim$models` the predictions of seven models fitted
-elsewhere: preENM takes such predictions from any software.
+elsewhere: preENM takes such predictions from any software. Two of them, one
+sensible and one drawn at random:
 
-```{r, fig.height = 5}
-terra::plot(sim$models[[c("Maxent_LQ", "GLM", "BIOCLIM", "Random")]])
+```{r, fig.height = 2.9}
+terra::plot(sim$models[[c("GLM", "Random")]])
 ```
 
 ## Before modelling

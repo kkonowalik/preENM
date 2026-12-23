@@ -24,7 +24,8 @@ jobs:
           - {os: ubuntu-latest,  r: 'oldrel-1'}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      R_KEEP_PKG_SOURCE: yes
+      # as on CRAN: keeping the source would add 2 MB to the installed size
+      R_KEEP_PKG_SOURCE: no
       # run the slow tests too, which are skipped on CRAN
       NOT_CRAN: true
     steps:

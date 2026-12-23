@@ -9,9 +9,9 @@ from the package itself, so it can be remade after every release:
    exported function missing from the reference index.
 2. `node dev/overview/deck.js` writes `preENM_overview.pptx` (16:9,
    editable: theme, layouts, sections; figures from `man/figures`).
-   Needs pptxgenjs, react, react-dom, react-icons and sharp on
-   `NODE_PATH`; set `PPTX_APPLY_THEME` to the path of a theme-writing
-   helper to store the colours in the deck theme.
+   Needs pptxgenjs (with its jszip), react, react-dom, react-icons and
+   sharp on `NODE_PATH`. The colours of the logo are stored in the deck
+   theme.
 3. `node dev/overview/doc.js` writes `preENM_overview.docx` (A4). Needs
    docx on `NODE_PATH`.
 4. PDFs: open the files in PowerPoint and Word and export, or

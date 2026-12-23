@@ -1,6 +1,6 @@
 {
-  "version": "2.92.1",
-  "n_functions": 251,
+  "version": "2.93.0",
+  "n_functions": 254,
   "groups": [
     {
       "title": "Overview",
@@ -835,6 +835,18 @@
         {
           "name": "plot_worst_fold",
           "title": "Plot the worst-fold audit"
+        },
+        {
+          "name": "accuracy_by_novelty",
+          "title": "How far into novel or poorly surveyed conditions does a model still work?"
+        },
+        {
+          "name": "plot_accuracy_by_novelty",
+          "title": "Plot the accuracy of a model by class of novelty"
+        },
+        {
+          "name": "write_accuracy_by_novelty",
+          "title": "Write the results of accuracy_by_novelty() to files"
         }
       ]
     },
@@ -1142,7 +1154,7 @@
       "stage": "Records",
       "section": "6",
       "url": "https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop",
-      "what": "**Coordinate uncertainty in environmental terms**: keep, propagate (jittered replicates) or drop",
+      "what": "**Coordinate uncertainty in environmental terms**, set beside the error of the predictors: keep, propagate (jittered replicates) or drop",
       "functions": ["`uncertainty_environment()`", "`jitter_uncertainty()`", "`plot_jitter()`", "`write_jitter()`"]
     },
     {
@@ -1205,7 +1217,7 @@
       "stage": "Design checks",
       "section": "14",
       "url": "https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates",
-      "what": "**Extrapolation risk of projections** (ExDet, MOP, area of applicability, training point density, Shape, compared; disappearing and new conditions)",
+      "what": "**Extrapolation risk of projections** (ExDet, MOP, area of applicability, training point density, Shape, compared; coverage by surveys; disappearing and new conditions)",
       "functions": ["`extrapolation_risk()`", "`plot_extrapolation_risk()`", "`environment_shift()`"]
     },
     {
@@ -1323,6 +1335,13 @@
     {
       "stage": "Validation",
       "section": "19.4",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty",
+      "what": "**Accuracy in novel conditions**: up to which novelty or survey coverage the model still works, with any metric, for one or many species, as a graph and a map",
+      "functions": ["`accuracy_by_novelty()`", "`plot_accuracy_by_novelty()`", "`write_accuracy_by_novelty()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19.5",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation",
       "what": "**Validation with fossil records** (hindcasts), including records such as pollen types that cover several species",
       "functions": ["`temporal_validation()`", "`combine_taxa()`", "`download_neotoma()`", "`neotoma_records()`", "`calibrate_radiocarbon()`", "`age_slice_weights()`", "`fossil_site_bins()`", "`site_bin_slices()`"]
@@ -1429,7 +1448,7 @@
       "stage": "Comparison",
       "section": "29",
       "url": "https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups",
-      "what": "**Niche overlap** between species, lineages or cytotypes, and its sensitivity to methodological choices",
+      "what": "**Niche overlap** between species, lineages or cytotypes, how reliable each niche is, and the sensitivity to methodological choices",
       "functions": ["`niche_overlap()`", "`overlap_scenarios()`", "`plot_niche_overlap()`", "`prediction_overlap()`"]
     },
     {
@@ -1575,7 +1594,7 @@
       "section": "25"
     },
     {
-      "choice": "Background and space of a niche comparison",
+      "choice": "Background, space and smoothing of a niche comparison",
       "functions": "`overlap_scenarios()`",
       "section": "29"
     }

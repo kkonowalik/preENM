@@ -15,7 +15,6 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, "dev", "overview");
 const FIG = (f) => path.join(ROOT, "man", "figures", f);
 const D = JSON.parse(fs.readFileSync(path.join(OUT, "overview.json"), "utf8"));
-const APPLY_THEME = process.env.PPTX_APPLY_THEME;
 
 // Colours of the logo: dark green, grey-green, light blue, the gold dots
 const THEME = {
@@ -30,6 +29,24 @@ const THEME = {
   },
 };
 const HEX = THEME.colors;
+
+// Store the colours in the deck theme: pptxgenjs writes Office's default
+// ones, and the slides name their colours by their place in the theme
+async function applyTheme(file) {
+  const JSZip = require("jszip");
+  const zip = await JSZip.loadAsync(fs.readFileSync(file));
+  const parts = Object.keys(zip.files).filter((f) => /^ppt\/theme\/theme\d+\.xml$/.test(f));
+  const scheme = `<a:clrScheme name="${THEME.name}">` + Object.entries(THEME.colors)
+    .map(([k, v]) => `<a:${k}><a:srgbClr val="${v}"/></a:${k}>`).join("") + "</a:clrScheme>";
+  let n = 0;
+  for (const p of parts) {
+    const xml = await zip.file(p).async("string");
+    const out = xml.replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, () => { n += 1; return scheme; });
+    zip.file(p, out);
+  }
+  if (!n) throw new Error("No colour scheme found in the deck theme");
+  fs.writeFileSync(file, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+}
 const MONO = "Courier New";
 
 const pres = new pptxgen();
@@ -426,9 +443,6 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
 
   const file = path.join(OUT, "preENM_overview.pptx");
   await pres.writeFile({ fileName: file });
-  if (APPLY_THEME) {
-    const { applyTheme } = require(APPLY_THEME);
-    await applyTheme(file, THEME);
-  }
+  await applyTheme(file);
   console.log("written", file);
 })().catch((e) => { console.error(e); process.exit(1); });

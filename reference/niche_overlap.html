@@ -15,7 +15,7 @@ ecospat and ENMTools (Warren et al. 2021):"><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,9 +114,10 @@ ecospat and ENMTools (Warren et al. 2021):</p>
 
 
 <dl><dt id="arg-records">records<a class="anchor" aria-label="anchor" href="#arg-records"></a></dt>
-<dd><p>Records: a data.frame (or CSV path, <code>sf</code>, SpatVector)
-with coordinates and a <code>group</code> column, or a named list of record
-tables, one per group.</p></dd>
+<dd><p>Records: a data.frame (or CSV path, <code>sf</code>, SpatVector) with
+coordinates and a <code>group</code> column, or a named list of record tables, one
+per group. Results of a filter or thinning are taken as they are (see
+<a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
@@ -144,8 +145,10 @@ tests markedly (Qiao et al. 2017).</p></dd>
 
 
 <dt id="arg-vars">vars<a class="anchor" aria-label="anchor" href="#arg-vars"></a></dt>
-<dd><p>For <code>space = "raw"</code>, the two predictors (default: the first
-two layers).</p></dd>
+<dd><p>Predictors to use, by name, or the result of
+<code><a href="select_variables.html">select_variables()</a></code> (its best set). With <code>space = "pca"</code> the components
+are computed from them (default: all layers); with <code>space = "raw"</code> they
+are the two axes (default: the first two layers).</p></dd>
 
 
 <dt id="arg-log-vars">log_vars<a class="anchor" aria-label="anchor" href="#arg-log-vars"></a></dt>
@@ -234,17 +237,19 @@ length of the axes, e.g. 0.05). The tests use the same choice.</p></dd>
 
 <dt id="arg-n-stability">n_stability<a class="anchor" aria-label="anchor" href="#arg-n-stability"></a></dt>
 <dd><p>Bootstrap samples for the stability of each niche, and
-random subsets for <code>breadth_equal</code> (0 = neither).</p></dd>
+random subsets for <code>breadth_ratio</code> and <code>breadth_equal</code> (0 = none of
+them).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list of class <code>niche_overlap</code>: <code>pairs</code> (one row per pair of
-groups: <code>D</code>, <code>I</code>, <code>expansion</code>, <code>stability</code>, <code>unfilling</code> and, with
-tests, <code>p</code>, <code>ses</code> and verdicts, and with <code>predictions</code>, <code>geo_D</code>,
+groups: <code>D</code>, <code>I</code>, <code>expansion</code>, <code>stability</code>, <code>unfilling</code>,
+<code>breadth_ratio</code>, <code>breadth_low</code>, <code>breadth_high</code> and, with tests, <code>p</code>, <code>ses</code> and verdicts, and with <code>predictions</code>, <code>geo_D</code>,
 <code>geo_I</code>, <code>geo_rho</code>), <code>groups</code> (per group: records, background points,
-<code>breadth_B2</code>, <code>breadth_equal</code>, <code>bandwidth</code>, <code>cells</code>, <code>tier</code>, <code>stability</code>,
-<code>stability_low</code> and <code>kernel_ratio</code>), <code>null</code> (the null distributions), <code>densities</code> (the grids),
+<code>breadth_B2</code>, <code>breadth_adjusted</code>, <code>breadth_equal</code>, <code>bandwidth</code>, <code>cells</code>,
+<code>tier</code>, <code>stability</code>, <code>stability_low</code> and <code>kernel_ratio</code>), <code>null</code> (the
+null distributions), <code>densities</code> (the grids),
 <code>space</code> (axes, variance explained, loadings) and <code>settings</code>.</p>
     </div>
     <div class="section level2">
@@ -289,20 +294,39 @@ one group is compared with that of random points from the background
 of the other (Warren et al. 2008, ENMTools). <code>p_higher</code> small = more
 similar than expected from the environments available (niche
 conservatism); <code>p_lower</code> small = less similar (divergence).</p></li>
-</ul><p><strong>Comparing breadths.</strong> The breadth of a niche depends on its number of
-records, whatever the smoothing. In simulations of two groups with the same
-true niche, one with 500 records and one with 10, 20 or 50 (75 replicates
-each, for an even and a bell-shaped niche;
-<code>dev/overlap_breadth_simulation.R</code>), the small group looked 7 to 25% too
-broad with the reference bandwidth of each group (<code>bandwidth = "group"</code>,
-wide for few records), and 9 to 35% too narrow with one bandwidth for all
-(<code>"common"</code>: few records cover less of the niche). The error in D was about
-the same. <code>breadth_equal</code> is the median breadth of random subsets of each
-group as large as the smallest group (a preENM addition); with it the
-difference was at most 4%, apart from one case with 10 records (19%).
-Compare breadths with it.</p>
+</ul><p><strong>Comparing breadths.</strong> The groups may have any numbers of records, but the
+breadth of a niche depends on that number: few records are smoothed with a
+wide kernel, which makes their niche look broader. Two results allow for
+it (both preENM additions):</p><ul><li><p><code>breadth_ratio</code> in <code>pairs</code>: the breadth of <code>group1</code> over that of <code>group2</code>,
+both at the number of records of the smaller of the two (the larger group
+is represented by the mean of <code>n_stability</code> random subsets, so all its
+records count), with an approximate 95% interval (<code>breadth_low</code>,
+<code>breadth_high</code>; from 10 records in the smaller group). Every pair is
+compared at its own number, so a third group with few records does not
+weaken the comparison of two large ones. An interval that excludes 1
+means that one niche is broader. With many pairs some intervals exclude 1
+by chance.</p></li>
+<li><p><code>breadth_adjusted</code> in <code>groups</code>: the breadth from all records of a group,
+without the widening by the kernel: the records are moved towards their
+mean until the smoothed niche has the variance of the records (Jones
+1991). Use it to rank several groups or to set breadth against something
+else.</p></li>
+</ul><p><code>breadth_B2</code> is the uncorrected breadth, and <code>breadth_equal</code> the median
+<code>breadth_B2</code> of random subsets as large as the smallest of all groups.</p>
+<p>In 1440 simulated pairs of known breadth, one group with 500 records and
+one with 10 to 200 (<code>dev/breadth_ratio_simulation.R</code>), the uncorrected
+breadth of the small group was 2 to 23% too large on average,
+<code>breadth_adjusted</code> between 1% too small and 12% too large and
+<code>breadth_ratio</code> between 4% too small and 11% too large. The interval held
+the true ratio in 92% of the pairs (88 to 99% by case, 73% in one). With 10
+records a single comparison is still off by about 30%: the interval shows
+this.</p>
 <p><code>bandwidth = "common"</code> smooths every group alike, with the geometric mean
 of their reference bandwidths (a preENM default, not from the literature).
+It does not make breadths comparable: few records then cover less of the
+niche, and in simulations (<code>dev/overlap_breadth_simulation.R</code>) groups of 10
+to 50 records looked 9 to 35% too narrow. The error in D was about the same
+with both.
 It is the principle of Rahimi &amp; Jung (2026), who smooth the niches of
 45,547 species with one bandwidth chosen by spatially blocked
 cross-validation, so that a species' kernel does not depend on its number
@@ -317,8 +341,8 @@ repeat the same conditions and the tier is too optimistic.</p></li>
 <li><p><code>stability</code>: the median D between the niche and those of <code>n_stability</code>
 bootstrap samples of its own records, and <code>stability_low</code>, the 5th
 percentile. A D between two groups that is close to these values is no
-more than resampling noise. Lower values can be noise too: in the
-simulations above, two samples of the same niche had a D of only about
+more than resampling noise. Lower values can be noise too: in
+simulations, two samples of the same niche had a D of only about
 0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
 The equivalency test allows for this.</p></li>
 <li><p><code>kernel_ratio</code>: the area holding 95% of the density of records over that
@@ -375,6 +399,12 @@ species distribution models by quantifying niche differentiation.
 <p>Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
 space for biodiversity. <em>Scientific Data</em>, article in press.
 <a href="https://doi.org/10.1038/s41597-026-08979-2" class="external-link">doi:10.1038/s41597-026-08979-2</a></p>
+<p>Jones, M.C. (1991) On correcting for variance inflation in kernel
+density estimation. <em>Computational Statistics &amp; Data Analysis</em> 11,
+3-15. <a href="https://doi.org/10.1016/0167-9473%2891%2990049-8" class="external-link">doi:10.1016/0167-9473(91)90049-8</a></p>
+<p>Shao, J., Wu, C.F.J. (1989) A general theory for jackknife variance
+estimation. <em>The Annals of Statistics</em> 17, 1176-1197 (the interval of
+<code>breadth_ratio</code>). <a href="https://doi.org/10.1214/aos/1176347263" class="external-link">doi:10.1214/aos/1176347263</a></p>
 <p>Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 Grinnellian niches: advances and possible drawbacks. <em>Global Ecology
 and Biogeography</em> 20, 915-927. <a href="https://doi.org/10.1111/j.1466-8238.2011.00659.x" class="external-link">doi:10.1111/j.1466-8238.2011.00659.x</a></p>
@@ -409,29 +439,34 @@ and Biogeography</em> 20, 915-927. <a href="https://doi.org/10.1111/j.1466-8238.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   (east), 0.88 (west) in the median. A D between groups close to these</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   values is no more than noise; with few records lower values can be too,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   which the equivalency test allows for.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - east and west (ratio 1.21, 0.92 to 1.59) cannot be told apart in breadth</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   at equal numbers of records.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Only 19 replicates: p-values cannot be smaller than 0.05; use 100 or</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   more.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  group1 group2     D     I expansion stability unfilling eq_p_lower  eq_ses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    east   west 0.187 0.386     0.922     0.078     0.944       0.05 -17.969</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  sim12_p_higher sim21_p_higher</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               1              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  group1 group2     D     I expansion stability unfilling breadth_ratio</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    east   west 0.187 0.386     0.922     0.078     0.944          1.21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  breadth_low breadth_high eq_p_lower  eq_ses sim12_p_higher sim21_p_higher</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.921         1.59       0.05 -17.969              1              1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Groups:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  group n_records n_background breadth_B2 breadth_equal bandwidth cells tier</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   east        54         4800      0.480         0.483     0.101    54    B</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   west        46         4800      0.398         0.398     0.089    46    B</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  stability stability_low kernel_ratio</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.894         0.831        2.666</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.881         0.829        3.072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  group n_records n_background breadth_B2 breadth_adjusted breadth_equal</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   east        54         4800      0.480            0.416         0.483</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   west        46         4800      0.398            0.326         0.398</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bandwidth cells tier stability stability_low kernel_ratio</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.101    54    B     0.894         0.831        2.666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.089    46    B     0.881         0.829        3.072</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> D = Schoener's overlap, I = Warren's (corrected) overlap of the occupancies</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (record density / environment density); 0 = none, 1 = identical. Grades</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (below 0.2 no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> above 0.8 very high) are those suggested by Rodder and Engler (2011).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> breadth_B2 = Levins' standardised breadth (0-1); breadth_equal = the same at</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> the number of records of the smallest group. bandwidth = SD of the kernel as</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> a share of the axes; cells = raster cells with records; stability,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> breadth_B2 = Levins' standardised breadth (0-1); breadth_adjusted = the same</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> without the widening by the kernel, from all records; breadth_equal =</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> breadth_B2 at the number of records of the smallest group; breadth_ratio =</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> breadth of group1 over group2 at the number of records of the smaller of the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> two, with an approximate 95% interval. bandwidth = SD of the kernel as a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> share of the axes; cells = raster cells with records; stability,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> stability_low = median and 5th percentile of D between the niche and 50</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> bootstrap samples of its records; kernel_ratio = 95% area of the niche over</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> that of one kernel (near 1 = only the kernel). Tests: equivalency p_lower</span>
@@ -440,11 +475,15 @@ and Biogeography</em> 20, 915-927. <a href="https://doi.org/10.1111/j.1466-8238.
 <span class="r-out co"><span class="r-pr">#&gt;</span> mean) / null SD.</span>
 <span class="r-in"><span><span class="fu"><a href="plot_niche_overlap.html">plot_niche_overlap</a></span><span class="op">(</span><span class="va">no</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="niche_overlap-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co"># breadths at equal numbers of records, and how stable each niche is</span></span></span>
-<span class="r-in"><span><span class="va">no</span><span class="op">$</span><span class="va">groups</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"n_records"</span>, <span class="st">"breadth_equal"</span>, <span class="st">"tier"</span>, <span class="st">"stability"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   group n_records breadth_equal tier stability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  east        54     0.4827797    B 0.8937296</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  west        46     0.3978920    B 0.8807717</span>
+<span class="r-in"><span><span class="co"># which niche is broader, and how stable each niche is</span></span></span>
+<span class="r-in"><span><span class="va">no</span><span class="op">$</span><span class="va">pairs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group1"</span>, <span class="st">"group2"</span>, <span class="st">"breadth_ratio"</span>, <span class="st">"breadth_low"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"breadth_high"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   group1 group2 breadth_ratio breadth_low breadth_high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   east   west      1.209996   0.9206851     1.590218</span>
+<span class="r-in"><span><span class="va">no</span><span class="op">$</span><span class="va">groups</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"n_records"</span>, <span class="st">"breadth_adjusted"</span>, <span class="st">"tier"</span>, <span class="st">"stability"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   group n_records breadth_adjusted tier stability</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  east        54        0.4163450    B 0.8937296</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  west        46        0.3259041    B 0.8807717</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

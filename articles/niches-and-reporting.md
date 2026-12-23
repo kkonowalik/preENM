@@ -82,19 +82,35 @@ answers this before you compare anything:
 | `cells`, `tier` | number of raster cells with records, and the reliability class of Rahimi & Jung (2026, *Scientific Data*, <doi:10.1038/s41597-026-08979-2>): A (100 or more) for shape and breadth, B (20-99) for position and breadth, C (5-19) for position and approximate breadth, D (1-4) for position only. Their cells were 20 km wide; with smaller cells the class is too optimistic |
 | `stability`, `stability_low` | median and 5th percentile of D between the niche and those of bootstrap samples of its own records. A D between groups close to this is noise |
 | `kernel_ratio` | area of the niche over that of a single smoothing kernel. Near 1, the niche is only the smoothing around one point |
-| `breadth_equal` | breadth at the number of records of the smallest group |
+| `breadth_adjusted` | breadth from all records of the group, corrected for the smoothing |
 
-**Compare breadths at equal numbers of records.** The breadth of a niche
-grows or shrinks with the number of records, whatever the smoothing. In
-simulations of two groups with the same true niche, one with 500 records
-and one with 10 to 50, the small group looked 7 to 25% too broad with
-the default smoothing (each group has its own bandwidth, as in ecospat),
-and 9 to 35% too narrow with one bandwidth for all
-(`bandwidth = "common"`, the principle of Rahimi & Jung 2026). With
-`breadth_equal` the difference was at most 4%, apart from one case with
-10 records (19%). Overlap is affected too: two samples of the same niche
-had a D of only about 0.65 with 10 records in the smaller one, and 0.8
-with 50. The equivalency test allows for this; a bare D does not.
+**Which niche is broader?** The groups may have any numbers of records,
+but the breadth itself depends on that number: ten records are smoothed
+with a wide kernel and look broad, a thousand with a narrow one. Three
+columns take this into account; use the first to compare two niches:
+
+| Column | Table | Meaning |
+|----|----|----|
+| `breadth_ratio`, `breadth_low`, `breadth_high` | `pairs` | breadth of `group1` divided by that of `group2`, with an approximate 95% interval. The larger group is repeatedly reduced to the size of the smaller one **of that pair**, and its remaining records count in the interval. The printout names the broader niche, or says that the two cannot be told apart |
+| `breadth_adjusted` | `groups` | uses all records of each group, for ranking many groups or relating breadth to something else |
+| `breadth_equal` | `groups` | every group reduced to the smallest of all groups; one small group then costs all the others their records |
+
+How well this works was tested on 1440 simulated pairs of niches of
+known breadth, one group with 500 records and one with 10 to 200. The
+uncorrected breadth of the smaller group was on average 2 to 23% too
+large. `breadth_adjusted` was between 1% too small and 12% too large,
+and `breadth_ratio` between 4% too small and 11% too large; the larger
+errors belong to 10 records. The interval held the true ratio in 92% of
+the pairs, somewhat less than the 95% it aims at, so read a limit close
+to 1 with care. No correction adds information: with 10 records only
+large differences in breadth can be seen.
+
+One smoothing for all groups (`bandwidth = "common"`, the principle of
+Rahimi & Jung 2026) does not solve this: a group of 10 to 50 records
+then looks 9 to 35% too narrow. Overlap depends on the number of records
+too: two samples of the same niche had a D of only about 0.65 with 10
+records in the smaller one, and 0.8 with 50. The equivalency test allows
+for this; a bare D does not.
 
 **Is the conclusion robust?** Background, variables, space and thinning
 can decide whether a niche shift is found at all (Lo Parrino et

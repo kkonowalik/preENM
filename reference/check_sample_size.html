@@ -9,7 +9,7 @@ filtering and thinning:"><meta property="og:image" content="https://kkonowalik.g
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,8 +91,9 @@ filtering and thinning:</p>
 
 
 <dl><dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
-<dd><p>Records (data.frame, CSV path, <code>sf</code> or
-<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>), or their number.</p></dd>
+<dd><p>Records (data.frame, CSV path, <code>sf</code> or <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>),
+or their number. Results of a filter or thinning are taken as they are
+(see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
@@ -100,7 +101,8 @@ filtering and thinning:</p>
 
 
 <dt id="arg-n-predictors">n_predictors<a class="anchor" aria-label="anchor" href="#arg-n-predictors"></a></dt>
-<dd><p>Number of predictors (default: the layers of <code>env</code>).</p></dd>
+<dd><p>Number of predictors (default: the layers of <code>env</code>). Or
+the result of <code><a href="select_variables.html">select_variables()</a></code>.</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>

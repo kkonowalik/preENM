@@ -21,7 +21,7 @@ software&quot;); biomod2 has its own function, to_biomod2()."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,7 +266,9 @@ points are tables.</p></dd>
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
 <dd><p>Optional accessible area from <code><a href="delimit_m.html">delimit_m()</a></code> (or an <code>sf</code> or
-<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a> polygon), written as the user background extent.</p></dd>
+<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a> polygon), written as the user background extent. Also
+a result of <code><a href="delimit_m.html">delimit_m()</a></code>, <code><a href="m_minimal.html">m_minimal()</a></code> or <code><a href="survey_area.html">survey_area()</a></code>, or an extent
+(see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-depth">depth<a class="anchor" aria-label="anchor" href="#arg-depth"></a></dt>
@@ -496,7 +498,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 3 folds from preENM, for presences and background alike.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Use:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/RtmpPhAJ76/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/RtmpEcC9Bl/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ENMeval"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"maxnet"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>

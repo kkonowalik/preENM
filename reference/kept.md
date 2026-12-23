@@ -1,6 +1,8 @@
 # Kept or removed records of a filtering or thinning run
 
-Kept or removed records of a filtering or thinning run
+The functions that take records also take these objects themselves and
+use their kept records, so `kept()` is only needed to look at the
+records, to write them out or to change them.
 
 ## Usage
 
@@ -20,6 +22,18 @@ kept(x)
 
 # S3 method for class 'occ_filter'
 removed(x)
+
+# S3 method for class 'distance_thinning'
+kept(x)
+
+# S3 method for class 'distance_thinning'
+removed(x)
+
+# S3 method for class 'var_selection'
+kept(x)
+
+# S3 method for class 'var_selection'
+removed(x)
 ```
 
 ## Arguments
@@ -27,15 +41,22 @@ removed(x)
 - x:
 
   An `occ_filter` object from
-  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
-  or an `env_thinning` from
-  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md).
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md),
+  an `env_thinning` from
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md)
+  or a `distance_thinning` from
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md);
+  or a `var_selection` from
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md).
 
 ## Value
 
 A data.frame: the original columns plus the diagnostic columns added by
 the filtering (`reason`, `climate`, `built_pct`, ...) or the thinning
-(`env_*`, `ax_*`, `bin`, `block`, `keep_reason`).
+(`env_*`, `ax_*`, `bin`, `block`, `keep_reason`). For a variable
+selection, the names of the variables of its best set, i.e. the first of
+[`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md)
+(or of the other variables for `removed()`), as in `env[[kept(vs)]]`.
 
 ## Examples
 

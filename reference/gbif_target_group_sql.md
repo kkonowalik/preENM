@@ -30,7 +30,8 @@ gbif_target_group_sql(
 
 - extent:
 
-  Study extent `c(xmin, xmax, ymin, ymax)` in degrees.
+  Study extent `c(xmin, xmax, ymin, ymax)` in degrees. Or anything with
+  an extent: a raster, polygons, an `m_area`.
 
 - group:
 

@@ -20,7 +20,9 @@ crop_to_m(raster, m, filename = "")
 
 - m:
 
-  An `m_area` object, or polygons (`sf`,
+  An `m_area` object, any other area (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)),
+  or polygons (`sf`,
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)
   or a path; for a GeoPackage written by
   [`write_m_area()`](https://kkonowalik.github.io/preENM/reference/write_m_area.md)

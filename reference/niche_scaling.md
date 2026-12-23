@@ -44,6 +44,8 @@ niche_scaling(
   Presence records: a data.frame with coordinates, a CSV path, an `sf`
   object or a
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -54,7 +56,9 @@ niche_scaling(
 - vars:
 
   Names of the variables that span the niche (at least two; default: all
-  layers). Lu & Jetz (2026) used temperature and precipitation.
+  layers), or the result of
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md).
+  Lu & Jetz (2026) used temperature and precipitation.
 
 - factors:
 

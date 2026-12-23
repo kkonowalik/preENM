@@ -11,7 +11,7 @@ each.
 ## Usage
 
 ``` r
-threshold_agreement(raster, thresholds, model = NULL)
+threshold_agreement(raster, thresholds, model = NULL, rescale = TRUE)
 ```
 
 ## Arguments
@@ -26,11 +26,20 @@ threshold_agreement(raster, thresholds, model = NULL)
 
   A result of
   [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md).
+  On 0-1, or on the scale of `raster`.
 
 - model:
 
   The model (layer and rows of `thresholds`) when `thresholds` covers
   several models.
+
+- rescale:
+
+  How to bring the raster to the 0-1 scale of
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md):
+  `TRUE` (recognise 0-100 and 0-1000), `FALSE`, or the value that means
+  1 (see the section "Prediction scales" of
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)).
 
 ## Value
 

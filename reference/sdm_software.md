@@ -193,7 +193,13 @@ to_volumodel(
   [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
   (or an `sf` or
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)
-  polygon), written as the user background extent.
+  polygon), written as the user background extent. Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - depth:
 
@@ -473,7 +479,7 @@ mx
 #> - 3 folds from preENM, for presences and background alike.
 #> 
 #> Use:
-#>   Files in /tmp/RtmpPhAJ76/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+#>   Files in /tmp/RtmpEcC9Bl/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
 # \donttest{
 if (requireNamespace("ENMeval", quietly = TRUE) &&
     requireNamespace("maxnet", quietly = TRUE)) {

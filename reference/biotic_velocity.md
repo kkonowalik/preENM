@@ -54,8 +54,8 @@ biotic_velocity(
   [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
   result or a numeric vector, named (names = rules) or not (e.g.
   `seq(0.1, 0.9, 0.1)` to see how the velocity depends on the threshold,
-  with `plot_biotic_velocity(type = "thresholds")`). Each threshold
-  gives a binary weighting.
+  with `plot_biotic_velocity(type = "thresholds")`), on 0-1 or on the
+  scale of `x`. Each threshold gives a binary weighting.
 
 - model:
 

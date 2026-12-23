@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,31 +183,33 @@ space, keeping the extremes of every predictor.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_env_thinning.html">plot_env_thinning</a></span><span class="op">(</span><span class="va">th</span><span class="op">)</span></span></code></pre></div>
 <p><img src="preENM_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="672"></p>
-<p><strong>Background.</strong> Background points uniform over the
-predictors’ grid (with <code>method = "effort"</code>,
-<code>"target_group"</code> or <code>"thickening"</code> they correct
-for sampling bias).</p>
+<p>The next steps take this result as it is
+(<code><a href="../reference/step_results.html">?step_results</a></code>); <code>kept(th)</code> gives the records as
+a table.</p>
+<p><strong>Background.</strong> Background points uniform over M (with
+<code>method = "effort"</code>, <code>"target_group"</code> or
+<code>"thickening"</code> they correct for sampling bias).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="fu"><a href="../reference/crop_to_m.html">crop_to_m</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, <span class="va">m</span><span class="op">)</span>, n <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rspatial.github.io/terra/reference/headtail.html" class="external-link">head</a></span><span class="op">(</span><span class="va">bg</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   set cell     lon   lat</span></span>
-<span><span class="co">#&gt; 1   1 1337 21.0625 53.35</span></span>
-<span><span class="co">#&gt; 2   1 2622 21.6875 51.75</span></span>
-<span><span class="co">#&gt; 3   1 4286 19.6875 49.65</span></span>
-<span><span class="co">#&gt; 4   1 3464 16.9375 50.65</span></span>
-<span><span class="co">#&gt; 5   1 3402 19.1875 50.75</span></span>
-<span><span class="co">#&gt; 6   1 2859 21.3125 51.45</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   1 1936 15.9375 52.55</span></span>
+<span><span class="co">#&gt; 2   1 3240 18.9375 50.95</span></span>
+<span><span class="co">#&gt; 3   1 4175 15.8125 49.75</span></span>
+<span><span class="co">#&gt; 4   1 4100 16.4375 49.85</span></span>
+<span><span class="co">#&gt; 5   1 3494 20.6875 50.65</span></span>
+<span><span class="co">#&gt; 6   1  746 17.1875 54.05</span></span></code></pre></div>
 <p><strong>Is the niche truncated by the study area?</strong></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_truncation.html">niche_truncation</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_truncation.html">niche_truncation</a></span><span class="op">(</span><span class="va">th</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span><span class="op">)</span></span>
 <span><span class="va">tr</span></span>
-<span><span class="co">#&gt; Niche truncation: 150 records, 4800 cells of M; margin = outer 5% of M's conditions</span></span>
+<span><span class="co">#&gt; Niche truncation: 130 records, 4800 cells of M; margin = outer 5% of M's conditions</span></span>
 <span><span class="co">#&gt;   Truncated: none</span></span>
 <span><span class="co">#&gt;   Other margins (1%, 2.5%, 5%, 10%): the same diagnosis at every margin</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  layer   m_min m_max rec_min rec_max gap_low gap_high edge_low edge_high</span></span>
-<span><span class="co">#&gt;   env1 0.00625 0.994 0.09380   0.994  0.0886    0.000    0.000     0.267</span></span>
-<span><span class="co">#&gt;   env2 0.00833 0.992 0.00833   0.892  0.0000    0.102    0.533     0.000</span></span>
+<span><span class="co">#&gt;   env1 0.00625 0.994 0.09380   0.994  0.0886    0.000    0.000     0.308</span></span>
+<span><span class="co">#&gt;   env2 0.00833 0.992 0.00833   0.892  0.0000    0.102    0.615     0.000</span></span>
 <span><span class="co">#&gt;  truncated_low truncated_high</span></span>
 <span><span class="co">#&gt;          FALSE          FALSE</span></span>
 <span><span class="co">#&gt;          FALSE          FALSE</span></span>

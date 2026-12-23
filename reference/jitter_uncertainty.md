@@ -45,7 +45,9 @@ jitter_uncertainty(
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html),
   or the result of
   [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md)
-  (its `unc_m` is then used).
+  (its `unc_m` is then used). Results of a filter or thinning are taken
+  as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -78,7 +80,13 @@ jitter_uncertainty(
   Optional accessible area: polygons (`sf`, SpatVector, path) or an
   `m_area` from
   [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md);
-  jittered points must fall inside.
+  jittered points must fall inside. Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - land:
 

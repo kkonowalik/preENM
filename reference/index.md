@@ -33,6 +33,8 @@ The package, simulated data and the sensitivity analyses
 - [`sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   [`sensitivity`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   : How much does the result depend on the analyst's choices?
+- [`step_results`](https://kkonowalik.github.io/preENM/reference/step_results.md)
+  : The result of one step as the input of the next
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md)
   : Simulate example data for trying the package
 

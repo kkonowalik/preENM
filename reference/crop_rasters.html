@@ -17,7 +17,7 @@ repeated, and one failing file does not stop the others."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,9 +110,10 @@ repeated, and one failing file does not stop the others.</p>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>The area to cut to: an <code>m_area</code> from <code><a href="delimit_m.html">delimit_m()</a></code>, polygons
-(<code>sf</code>, <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>) or a path (for a GeoPackage written by
-<code><a href="write_m_area.html">write_m_area()</a></code> its <code>M</code> layer is used).</p></dd>
+<dd><p>The area to cut to: an <code>m_area</code> from <code><a href="delimit_m.html">delimit_m()</a></code>, polygons (<code>sf</code>,
+<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>) or a path (for a GeoPackage written by
+<code><a href="write_m_area.html">write_m_area()</a></code> its <code>M</code> layer is used). Also a result of <code><a href="delimit_m.html">delimit_m()</a></code>,
+<code><a href="m_minimal.html">m_minimal()</a></code> or <code><a href="survey_area.html">survey_area()</a></code>, or an extent (see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-out-dir">out_dir<a class="anchor" aria-label="anchor" href="#arg-out-dir"></a></dt>
@@ -123,7 +124,8 @@ names; it must not be an input folder.</p></dd>
 <dt id="arg-variables">variables<a class="anchor" aria-label="anchor" href="#arg-variables"></a></dt>
 <dd><p>Optional variable names to select, matched as whole
 parts of the file name between <code>_</code>, <code>-</code> or <code>.</code> (e.g. <code>c("bio01", "bio12", "scd")</code> selects <code>CHELSA_TraCE21k_bio01_-100_V1.0.tif</code> but not
-<code>..._bio010_...</code>). Case-insensitive.</p></dd>
+<code>..._bio010_...</code>). Case-insensitive. The result of
+<code><a href="select_variables.html">select_variables()</a></code> stands for its best set.</p></dd>
 
 
 <dt id="arg-pattern">pattern<a class="anchor" aria-label="anchor" href="#arg-pattern"></a></dt>
@@ -191,14 +193,14 @@ unsigned 16-bit integers, NaN for floating point).</p>
 <span class="r-in"><span>                   overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">crop_rasters</span><span class="op">(</span><span class="va">src</span>, <span class="va">m</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"layers_M"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                    variables <span class="op">=</span> <span class="st">"bio01"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Cropping 1 file(s) to /tmp/RtmpPhAJ76/layers_M</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Cropping 1 file(s) to /tmp/RtmpEcC9Bl/layers_M</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> [1/1] written: CHELSA_bio01_1981.tif</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Done: written = 1</span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                          input</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 /tmp/RtmpPhAJ76/layers/CHELSA_bio01_1981.tif</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 /tmp/RtmpEcC9Bl/layers/CHELSA_bio01_1981.tif</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                           output  status</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 /tmp/RtmpPhAJ76/layers_M/CHELSA_bio01_1981.tif written</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 /tmp/RtmpEcC9Bl/layers_M/CHELSA_bio01_1981.tif written</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -106,36 +106,40 @@ plot_env_thinning(th)
 
 ![](preENM_files/figure-html/unnamed-chunk-7-1.png)
 
-**Background.** Background points uniform over the predictors’ grid
-(with `method = "effort"`, `"target_group"` or `"thickening"` they
-correct for sampling bias).
+The next steps take this result as it is
+([`?step_results`](https://kkonowalik.github.io/preENM/reference/step_results.md));
+`kept(th)` gives the records as a table.
+
+**Background.** Background points uniform over M (with
+`method = "effort"`, `"target_group"` or `"thickening"` they correct for
+sampling bias).
 
 ``` r
 
-bg <- sample_background(sim$env, n = 2000, seed = 1)
+bg <- sample_background(crop_to_m(sim$env, m), n = 2000, seed = 1)
 head(bg)
 #>   set cell     lon   lat
-#> 1   1 1337 21.0625 53.35
-#> 2   1 2622 21.6875 51.75
-#> 3   1 4286 19.6875 49.65
-#> 4   1 3464 16.9375 50.65
-#> 5   1 3402 19.1875 50.75
-#> 6   1 2859 21.3125 51.45
+#> 1   1 1936 15.9375 52.55
+#> 2   1 3240 18.9375 50.95
+#> 3   1 4175 15.8125 49.75
+#> 4   1 4100 16.4375 49.85
+#> 5   1 3494 20.6875 50.65
+#> 6   1  746 17.1875 54.05
 ```
 
 **Is the niche truncated by the study area?**
 
 ``` r
 
-tr <- niche_truncation(sim$presence, sim$env)
+tr <- niche_truncation(th, sim$env)
 tr
-#> Niche truncation: 150 records, 4800 cells of M; margin = outer 5% of M's conditions
+#> Niche truncation: 130 records, 4800 cells of M; margin = outer 5% of M's conditions
 #>   Truncated: none
 #>   Other margins (1%, 2.5%, 5%, 10%): the same diagnosis at every margin
 #> 
 #>  layer   m_min m_max rec_min rec_max gap_low gap_high edge_low edge_high
-#>   env1 0.00625 0.994 0.09380   0.994  0.0886    0.000    0.000     0.267
-#>   env2 0.00833 0.992 0.00833   0.892  0.0000    0.102    0.533     0.000
+#>   env1 0.00625 0.994 0.09380   0.994  0.0886    0.000    0.000     0.308
+#>   env2 0.00833 0.992 0.00833   0.892  0.0000    0.102    0.615     0.000
 #>  truncated_low truncated_high
 #>          FALSE          FALSE
 #>          FALSE          FALSE

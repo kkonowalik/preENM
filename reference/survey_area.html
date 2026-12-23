@@ -17,7 +17,7 @@ drawn in it, can be kept to ground that was demonstrably surveyed."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,10 +130,11 @@ survey (so that all of them lie inside the area).</p></dd>
 
 
 <dt id="arg-link-km">link_km<a class="anchor" aria-label="anchor" href="#arg-link-km"></a></dt>
-<dd><p>Distance (km) within which records form one cluster (for
-<code>"spacing"</code>: within which a record needs <code>k</code> others not to count as
-isolated); <code>NULL</code> derives it from the records as the linking distance
-L of <code><a href="linking_distance.html">linking_distance()</a></code>.</p></dd>
+<dd><p>Distance (km), or the result of <code><a href="linking_distance.html">linking_distance()</a></code>, within
+which records form one cluster (for <code>"spacing"</code>: within which a record
+needs <code>k</code> others not to count as isolated); <code>NULL</code> derives it from the
+records as the linking distance L of <code><a href="linking_distance.html">linking_distance()</a></code>. See
+<a href="step_results.html">step_results</a>.</p></dd>
 
 
 <dt id="arg-thin-km">thin_km<a class="anchor" aria-label="anchor" href="#arg-thin-km"></a></dt>
@@ -159,7 +160,8 @@ barrier lines, as in <code><a href="delimit_m.html">delimit_m()</a></code>.</p><
 
 
 <dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
-<dd><p>Optional <code>c(xmin, xmax, ymin, ymax)</code> in longitude/latitude.</p></dd>
+<dd><p>Optional <code>c(xmin, xmax, ymin, ymax)</code> in longitude/latitude. Or
+anything with an extent: a raster, polygons, an <code>m_area</code>.</p></dd>
 
 
 <dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>

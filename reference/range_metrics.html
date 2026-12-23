@@ -19,7 +19,7 @@ reports how much they depend on the rule."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,7 +119,7 @@ or file paths): one layer per projection.</p></dd>
 
 <dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
 <dd><p>For continuous input: a <code><a href="thresholds.html">thresholds()</a></code> result or a
-named numeric vector (names = rules).</p></dd>
+named numeric vector (names = rules), on 0-1 or on the scale of <code>x</code>.</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -130,9 +130,10 @@ use.</p></dd>
 <dt id="arg-occurrences">occurrences<a class="anchor" aria-label="anchor" href="#arg-occurrences"></a></dt>
 <dd><p>Optional records (data.frame with coordinates, <code>sf</code>,
 SpatVector or CSV path), for <code>occupied</code> and for the EOO of the records
-themselves (<code>settings$EOO_records_km2</code>, the minimum convex polygon of
-the occurrences, which is what IUCN assessments usually report; the
-EOO of the metrics is that of the predicted suitable area).</p></dd>
+themselves (<code>settings$EOO_records_km2</code>, the minimum convex polygon of the
+occurrences, which is what IUCN assessments usually report; the EOO of the
+metrics is that of the predicted suitable area). Results of a filter or
+thinning are taken as they are (see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-occupied">occupied<a class="anchor" aria-label="anchor" href="#arg-occupied"></a></dt>

@@ -27,7 +27,7 @@ range and layers covering it."><meta property="og:image" content="https://kkonow
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,7 +129,8 @@ range and layers covering it.</p>
 
 <dl><dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
 <dd><p>Records of the whole range (data.frame, CSV path, <code>sf</code> or
-<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>).</p></dd>
+<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>). Results of a filter or thinning are taken as they
+are (see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
@@ -138,9 +139,10 @@ files).</p></dd>
 
 
 <dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>
-<dd><p>The region of interest: polygons (<code>sf</code>, <code>SpatVector</code>,
-file) or a raster (cells with values), e.g. a country or the M of a
-regional model.</p></dd>
+<dd><p>The region of interest: polygons (<code>sf</code>, <code>SpatVector</code>, file) or
+a raster (cells with values), e.g. a country or the M of a regional model.
+Also a result of <code><a href="delimit_m.html">delimit_m()</a></code>, <code><a href="m_minimal.html">m_minimal()</a></code> or <code><a href="survey_area.html">survey_area()</a></code>, or an
+extent (see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-region-points">region_points<a class="anchor" aria-label="anchor" href="#arg-region-points"></a></dt>

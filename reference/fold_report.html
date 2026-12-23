@@ -17,7 +17,7 @@ folds used for training:"><meta property="og:image" content="https://kkonowalik.
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,9 +106,10 @@ folds used for training:</p>
 
 
 <dl><dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
-<dd><p>The records that were split: a data.frame with coordinates,
-a CSV path, an <code>sf</code> object or a <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>, one row per value
-of <code>folds</code>.</p></dd>
+<dd><p>The records that were split: a data.frame with coordinates, a
+CSV path, an <code>sf</code> object or a <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>, one row per value of
+<code>folds</code>. Results of a filter or thinning are taken as they are (see
+<a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-folds">folds<a class="anchor" aria-label="anchor" href="#arg-folds"></a></dt>
@@ -123,7 +124,8 @@ and spatial sorting bias is computed.</p></dd>
 
 <dt id="arg-block-size">block_size<a class="anchor" aria-label="anchor" href="#arg-block-size"></a></dt>
 <dd><p>Optional block size (km) used to make the folds; taken
-from <code>attr(folds, "block_size_km")</code> when present.</p></dd>
+from <code>attr(folds, "block_size_km")</code> when present. Or the result of
+<code><a href="suggest_block_size.html">suggest_block_size()</a></code>.</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>

@@ -39,7 +39,13 @@ crop_rasters(
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html))
   or a path (for a GeoPackage written by
   [`write_m_area()`](https://kkonowalik.github.io/preENM/reference/write_m_area.md)
-  its `M` layer is used).
+  its `M` layer is used). Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - out_dir:
 
@@ -51,7 +57,9 @@ crop_rasters(
   Optional variable names to select, matched as whole parts of the file
   name between `_`, `-` or `.` (e.g. `c("bio01", "bio12", "scd")`
   selects `CHELSA_TraCE21k_bio01_-100_V1.0.tif` but not
-  `..._bio010_...`). Case-insensitive.
+  `..._bio010_...`). Case-insensitive. The result of
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  stands for its best set.
 
 - pattern:
 
@@ -119,12 +127,12 @@ terra::writeRaster(sim$env[[2]], file.path(src, "CHELSA_bio12_1981.tif"),
                    overwrite = TRUE)
 res <- crop_rasters(src, m, file.path(tempdir(), "layers_M"),
                     variables = "bio01")
-#> Cropping 1 file(s) to /tmp/RtmpPhAJ76/layers_M
+#> Cropping 1 file(s) to /tmp/RtmpEcC9Bl/layers_M
 #> [1/1] written: CHELSA_bio01_1981.tif
 #> Done: written = 1
 res
 #>                                          input
-#> 1 /tmp/RtmpPhAJ76/layers/CHELSA_bio01_1981.tif
+#> 1 /tmp/RtmpEcC9Bl/layers/CHELSA_bio01_1981.tif
 #>                                           output  status
-#> 1 /tmp/RtmpPhAJ76/layers_M/CHELSA_bio01_1981.tif written
+#> 1 /tmp/RtmpEcC9Bl/layers_M/CHELSA_bio01_1981.tif written
 ```

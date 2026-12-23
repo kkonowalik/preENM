@@ -65,6 +65,8 @@ delimit_m(
   Combine modern and fossil records beforehand if both should shape M
   (e.g. with
   [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md)).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - method:
 
@@ -74,7 +76,10 @@ delimit_m(
 
 - link_km:
 
-  Linking distance L in km; `NULL` (default) = derived from the data.
+  Linking distance L in km; `NULL` (default) = derived from the data. Or
+  the result of
+  [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md)
+  or of another `delimit_m()`.
 
 - link_search:
 
@@ -179,7 +184,8 @@ delimit_m(
 - extent:
 
   Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude: records
-  outside are dropped and M is clipped to it.
+  outside are dropped and M is clipped to it. Or anything with an
+  extent: a raster, polygons, an `m_area`.
 
 - land:
 

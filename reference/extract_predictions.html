@@ -13,7 +13,7 @@ written with a decimal point or a decimal comma."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,8 @@ model), file path(s) to rasters, or a named list of these.</p></dd>
 
 <dt id="arg-presence">presence<a class="anchor" aria-label="anchor" href="#arg-presence"></a></dt>
 <dd><p>Presence points (data.frame, CSV path, <code>sf</code> or
-<code>SpatVector</code>).</p></dd>
+<code>SpatVector</code>). Results of a filter or thinning are taken as they are (see
+<a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-absence">absence<a class="anchor" aria-label="anchor" href="#arg-absence"></a></dt>
@@ -170,6 +171,9 @@ slightly above 1; above 1.5 up to 100 is read as 0-100, and up to 1000
 as 0-1000. The limit of 1.5 is a preENM default, not from the
 literature. Negative values or values above 1000 (e.g. raw Maxent
 output) cannot be recognised and are left as they are, with a warning.</p></li>
+<li><p><strong>Thresholds</strong> may be given on 0-1, as <code><a href="thresholds.html">thresholds()</a></code> writes them, or on
+the scale of the model: those of one model are judged together, and when
+the largest is above 1.5 they are divided like its predictions.</p></li>
 </ul><p>The guess can be wrong: a model on 0-1000 whose values all stay below 100
 looks like one on 0-100. Doubtful cases give a warning, the message says
 which scale was used, and <code>rescale = 1000</code> (or 100, or 1) settles it.</p>

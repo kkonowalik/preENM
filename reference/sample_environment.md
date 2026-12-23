@@ -48,7 +48,9 @@ sample_environment(
   Variables to use. Layers are matched by name: exactly, or as a whole
   part of the layer name between `_`, `-` or `.` (so `bio01` finds
   `CHELSA_TraCE21k_bio01_-100_V1.0`). Default: the layer names of the
-  reference.
+  reference. The result of
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  stands for its best set.
 
 - n:
 

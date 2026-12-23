@@ -15,7 +15,7 @@ its widest extent. The summary gives the area of each."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@ its widest extent. The summary gives the area of each.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">threshold_agreement</span><span class="op">(</span><span class="va">raster</span>, <span class="va">thresholds</span>, model <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">threshold_agreement</span><span class="op">(</span><span class="va">raster</span>, <span class="va">thresholds</span>, model <span class="op">=</span> <span class="cn">NULL</span>, rescale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -96,12 +96,19 @@ layer, or the layer named after the model.</p></dd>
 
 
 <dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
-<dd><p>A result of <code><a href="thresholds.html">thresholds()</a></code>.</p></dd>
+<dd><p>A result of <code><a href="thresholds.html">thresholds()</a></code>. On 0-1, or on the scale of
+<code>raster</code>.</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>The model (layer and rows of <code>thresholds</code>) when
 <code>thresholds</code> covers several models.</p></dd>
+
+
+<dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
+<dd><p>How to bring the raster to the 0-1 scale of <code><a href="thresholds.html">thresholds()</a></code>:
+<code>TRUE</code> (recognise 0-100 and 0-1000), <code>FALSE</code>, or the value that means 1
+(see the section "Prediction scales" of <code><a href="extract_predictions.html">extract_predictions()</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">

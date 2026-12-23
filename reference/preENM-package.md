@@ -15,6 +15,8 @@ Throughout, preENM reports how much a result depends on the choices the
 analyst makes (M, grain, climate product, thinning, background, folds,
 ensemble, threshold): see
 [sensitivity_analyses](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md).
+The result of one step is taken as it is by the next: see
+[step_results](https://kkonowalik.github.io/preENM/reference/step_results.md).
 
 Data preparation:
 

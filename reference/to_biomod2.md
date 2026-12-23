@@ -31,6 +31,8 @@ to_biomod2(
 
   Presence records: a data.frame with coordinates, an `sf` object or a
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 

@@ -38,6 +38,8 @@ overlap_scenarios(
 
   Records: a data.frame (or CSV path, `sf`, SpatVector) with coordinates
   and a `group` column, or a named list of record tables, one per group.
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 

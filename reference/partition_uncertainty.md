@@ -46,6 +46,13 @@ partition_uncertainty(
   (`sf`, `SpatVector`) or a raster (cells that are not `NA` and not 0),
   as in
   [`transfer_bias_test()`](https://kkonowalik.github.io/preENM/reference/transfer_bias_test.md).
+  Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - filename:
 

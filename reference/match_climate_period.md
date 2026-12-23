@@ -24,7 +24,9 @@ match_climate_period(
 
 - points:
 
-  Records (data.frame or CSV path).
+  Records (data.frame or CSV path). Results of a filter or thinning are
+  taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - period:
 

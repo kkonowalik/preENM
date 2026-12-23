@@ -41,6 +41,8 @@ niche_overlap(
 
   Records: a data.frame (or CSV path, `sf`, SpatVector) with coordinates
   and a `group` column, or a named list of record tables, one per group.
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -69,8 +71,11 @@ niche_overlap(
 
 - vars:
 
-  For `space = "raw"`, the two predictors (default: the first two
-  layers).
+  Predictors to use, by name, or the result of
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  (its best set). With `space = "pca"` the components are computed from
+  them (default: all layers); with `space = "raw"` they are the two axes
+  (default: the first two layers).
 
 - log_vars:
 
@@ -158,18 +163,19 @@ niche_overlap(
 - n_stability:
 
   Bootstrap samples for the stability of each niche, and random subsets
-  for `breadth_equal` (0 = neither).
+  for `breadth_ratio` and `breadth_equal` (0 = none of them).
 
 ## Value
 
 A list of class `niche_overlap`: `pairs` (one row per pair of groups:
-`D`, `I`, `expansion`, `stability`, `unfilling` and, with tests, `p`,
-`ses` and verdicts, and with `predictions`, `geo_D`, `geo_I`,
-`geo_rho`), `groups` (per group: records, background points,
-`breadth_B2`, `breadth_equal`, `bandwidth`, `cells`, `tier`,
-`stability`, `stability_low` and `kernel_ratio`), `null` (the null
-distributions), `densities` (the grids), `space` (axes, variance
-explained, loadings) and `settings`.
+`D`, `I`, `expansion`, `stability`, `unfilling`, `breadth_ratio`,
+`breadth_low`, `breadth_high` and, with tests, `p`, `ses` and verdicts,
+and with `predictions`, `geo_D`, `geo_I`, `geo_rho`), `groups` (per
+group: records, background points, `breadth_B2`, `breadth_adjusted`,
+`breadth_equal`, `bandwidth`, `cells`, `tier`, `stability`,
+`stability_low` and `kernel_ratio`), `null` (the null distributions),
+`densities` (the grids), `space` (axes, variance explained, loadings)
+and `settings`.
 
 ## Details
 
@@ -227,25 +233,48 @@ and
   similar than expected from the environments available (niche
   conservatism); `p_lower` small = less similar (divergence).
 
-**Comparing breadths.** The breadth of a niche depends on its number of
-records, whatever the smoothing. In simulations of two groups with the
-same true niche, one with 500 records and one with 10, 20 or 50 (75
-replicates each, for an even and a bell-shaped niche;
-`dev/overlap_breadth_simulation.R`), the small group looked 7 to 25% too
-broad with the reference bandwidth of each group (`bandwidth = "group"`,
-wide for few records), and 9 to 35% too narrow with one bandwidth for
-all (`"common"`: few records cover less of the niche). The error in D
-was about the same. `breadth_equal` is the median breadth of random
-subsets of each group as large as the smallest group (a preENM
-addition); with it the difference was at most 4%, apart from one case
-with 10 records (19%). Compare breadths with it.
+**Comparing breadths.** The groups may have any numbers of records, but
+the breadth of a niche depends on that number: few records are smoothed
+with a wide kernel, which makes their niche look broader. Two results
+allow for it (both preENM additions):
+
+- `breadth_ratio` in `pairs`: the breadth of `group1` over that of
+  `group2`, both at the number of records of the smaller of the two (the
+  larger group is represented by the mean of `n_stability` random
+  subsets, so all its records count), with an approximate 95% interval
+  (`breadth_low`, `breadth_high`; from 10 records in the smaller group).
+  Every pair is compared at its own number, so a third group with few
+  records does not weaken the comparison of two large ones. An interval
+  that excludes 1 means that one niche is broader. With many pairs some
+  intervals exclude 1 by chance.
+
+- `breadth_adjusted` in `groups`: the breadth from all records of a
+  group, without the widening by the kernel: the records are moved
+  towards their mean until the smoothed niche has the variance of the
+  records (Jones 1991). Use it to rank several groups or to set breadth
+  against something else.
+
+`breadth_B2` is the uncorrected breadth, and `breadth_equal` the median
+`breadth_B2` of random subsets as large as the smallest of all groups.
+
+In 1440 simulated pairs of known breadth, one group with 500 records and
+one with 10 to 200 (`dev/breadth_ratio_simulation.R`), the uncorrected
+breadth of the small group was 2 to 23% too large on average,
+`breadth_adjusted` between 1% too small and 12% too large and
+`breadth_ratio` between 4% too small and 11% too large. The interval
+held the true ratio in 92% of the pairs (88 to 99% by case, 73% in one).
+With 10 records a single comparison is still off by about 30%: the
+interval shows this.
 
 `bandwidth = "common"` smooths every group alike, with the geometric
 mean of their reference bandwidths (a preENM default, not from the
-literature). It is the principle of Rahimi & Jung (2026), who smooth the
-niches of 45,547 species with one bandwidth chosen by spatially blocked
-cross-validation, so that a species' kernel does not depend on its
-number of records.
+literature). It does not make breadths comparable: few records then
+cover less of the niche, and in simulations
+(`dev/overlap_breadth_simulation.R`) groups of 10 to 50 records looked 9
+to 35% too narrow. The error in D was about the same with both. It is
+the principle of Rahimi & Jung (2026), who smooth the niches of 45,547
+species with one bandwidth chosen by spatially blocked cross-validation,
+so that a species' kernel does not depend on its number of records.
 
 **Is the niche itself known well enough?** For each group the result
 gives:
@@ -261,10 +290,10 @@ gives:
 - `stability`: the median D between the niche and those of `n_stability`
   bootstrap samples of its own records, and `stability_low`, the 5th
   percentile. A D between two groups that is close to these values is no
-  more than resampling noise. Lower values can be noise too: in the
-  simulations above, two samples of the same niche had a D of only about
-  0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
-  The equivalency test allows for this.
+  more than resampling noise. Lower values can be noise too: in
+  simulations, two samples of the same niche had a D of only about 0.65
+  with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50. The
+  equivalency test allows for this.
 
 - `kernel_ratio`: the area holding 95% of the density of records over
   that of a single kernel. Near 1 the niche is only the kernel around
@@ -334,6 +363,15 @@ Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
 space for biodiversity. *Scientific Data*, article in press.
 [doi:10.1038/s41597-026-08979-2](https://doi.org/10.1038/s41597-026-08979-2)
 
+Jones, M.C. (1991) On correcting for variance inflation in kernel
+density estimation. *Computational Statistics & Data Analysis* 11, 3-15.
+[doi:10.1016/0167-9473(91)90049-8](https://doi.org/10.1016/0167-9473%2891%2990049-8)
+
+Shao, J., Wu, C.F.J. (1989) A general theory for jackknife variance
+estimation. *The Annals of Statistics* 17, 1176-1197 (the interval of
+`breadth_ratio`).
+[doi:10.1214/aos/1176347263](https://doi.org/10.1214/aos/1176347263)
+
 Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 Grinnellian niches: advances and possible drawbacks. *Global Ecology and
 Biogeography* 20, 915-927.
@@ -370,29 +408,34 @@ no
 #>   (east), 0.88 (west) in the median. A D between groups close to these
 #>   values is no more than noise; with few records lower values can be too,
 #>   which the equivalency test allows for.
+#> - east and west (ratio 1.21, 0.92 to 1.59) cannot be told apart in breadth
+#>   at equal numbers of records.
 #> - Only 19 replicates: p-values cannot be smaller than 0.05; use 100 or
 #>   more.
 #> 
-#>  group1 group2     D     I expansion stability unfilling eq_p_lower  eq_ses
-#>    east   west 0.187 0.386     0.922     0.078     0.944       0.05 -17.969
-#>  sim12_p_higher sim21_p_higher
-#>               1              1
+#>  group1 group2     D     I expansion stability unfilling breadth_ratio
+#>    east   west 0.187 0.386     0.922     0.078     0.944          1.21
+#>  breadth_low breadth_high eq_p_lower  eq_ses sim12_p_higher sim21_p_higher
+#>        0.921         1.59       0.05 -17.969              1              1
 #> 
 #> Groups:
-#>  group n_records n_background breadth_B2 breadth_equal bandwidth cells tier
-#>   east        54         4800      0.480         0.483     0.101    54    B
-#>   west        46         4800      0.398         0.398     0.089    46    B
-#>  stability stability_low kernel_ratio
-#>      0.894         0.831        2.666
-#>      0.881         0.829        3.072
+#>  group n_records n_background breadth_B2 breadth_adjusted breadth_equal
+#>   east        54         4800      0.480            0.416         0.483
+#>   west        46         4800      0.398            0.326         0.398
+#>  bandwidth cells tier stability stability_low kernel_ratio
+#>      0.101    54    B     0.894         0.831        2.666
+#>      0.089    46    B     0.881         0.829        3.072
 #> 
 #> D = Schoener's overlap, I = Warren's (corrected) overlap of the occupancies
 #> (record density / environment density); 0 = none, 1 = identical. Grades
 #> (below 0.2 no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high,
 #> above 0.8 very high) are those suggested by Rodder and Engler (2011).
-#> breadth_B2 = Levins' standardised breadth (0-1); breadth_equal = the same at
-#> the number of records of the smallest group. bandwidth = SD of the kernel as
-#> a share of the axes; cells = raster cells with records; stability,
+#> breadth_B2 = Levins' standardised breadth (0-1); breadth_adjusted = the same
+#> without the widening by the kernel, from all records; breadth_equal =
+#> breadth_B2 at the number of records of the smallest group; breadth_ratio =
+#> breadth of group1 over group2 at the number of records of the smaller of the
+#> two, with an approximate 95% interval. bandwidth = SD of the kernel as a
+#> share of the axes; cells = raster cells with records; stability,
 #> stability_low = median and 5th percentile of D between the niche and 50
 #> bootstrap samples of its records; kernel_ratio = 95% area of the niche over
 #> that of one kernel (near 1 = only the kernel). Tests: equivalency p_lower
@@ -401,9 +444,13 @@ no
 #> mean) / null SD.
 plot_niche_overlap(no)
 
-# breadths at equal numbers of records, and how stable each niche is
-no$groups[c("group", "n_records", "breadth_equal", "tier", "stability")]
-#>   group n_records breadth_equal tier stability
-#> 1  east        54     0.4827797    B 0.8937296
-#> 2  west        46     0.3978920    B 0.8807717
+# which niche is broader, and how stable each niche is
+no$pairs[c("group1", "group2", "breadth_ratio", "breadth_low",
+           "breadth_high")]
+#>   group1 group2 breadth_ratio breadth_low breadth_high
+#> 1   east   west      1.209996   0.9206851     1.590218
+no$groups[c("group", "n_records", "breadth_adjusted", "tier", "stability")]
+#>   group n_records breadth_adjusted tier stability
+#> 1  east        54        0.4163450    B 0.8937296
+#> 2  west        46        0.3259041    B 0.8807717
 ```

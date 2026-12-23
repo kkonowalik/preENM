@@ -40,7 +40,9 @@ record_ignorance(
 
   Records of the reference group (including the focal species): a
   data.frame or CSV path (e.g. a GBIF download), with coordinates and
-  the other columns named below.
+  the other columns named below. Results of a filter or thinning are
+  taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - template:
 
@@ -110,7 +112,10 @@ record_ignorance(
 
 - suitability_threshold:
 
-  Suitability at or above which a cell counts as suitable (for `class`).
+  Suitability at or above which a cell counts as suitable (for `class`):
+  a number, or a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result. Maps on 0-100 or 0-1000 are brought to 0-1 first.
 
 - coords, points_crs:
 

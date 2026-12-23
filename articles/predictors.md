@@ -584,13 +584,15 @@ to choose from on ecological grounds, instead of one automatic answer.
     cells to regions (polygons such as mountain ranges, or a grid of
     tiles).
 2.  **Screen:** a set passes when every pair has \|Spearman rho\| \< 0.8
-    and the rank-based VIF is at most 5 in every data set. Inside
-    regions the limits are softer (0.85 and 10). Optionally, every set
-    must contain at least one variable of each group, e.g. one
-    temperature and one moisture variable. Only sets whose pairs are all
-    compatible are enumerated (as cliques of the graph of compatible
-    pairs), so the search stays exhaustive and fast with many
-    candidates, as long as the limits rule out most pairs.
+    and the rank-based VIF is at most 5 in every data set. A variable
+    that is constant in one of them (e.g. no snow in a warm period) is
+    judged from the others, and a message says so. Inside regions the
+    limits are softer (0.85 and 10). Optionally, every set must contain
+    at least one variable of each group, e.g. one temperature and one
+    moisture variable. Only sets whose pairs are all compatible are
+    enumerated (as cliques of the graph of compatible pairs), so the
+    search stays exhaustive and fast with many candidates, as long as
+    the limits rule out most pairs.
 3.  **Scores:**
     - `novelty`: the share of cells of the target period outside present
       conditions (MESS \< 0);

@@ -35,6 +35,8 @@ niche_truncation(
 
   Records: a data.frame, CSV path, `sf` or
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -109,7 +111,7 @@ layer), `projections` (one row per projection and layer, or `NULL`),
 [`plot_niche_truncation()`](https://kkonowalik.github.io/preENM/reference/plot_niche_truncation.md)),
 `edge_stability` (one row per layer and end: at how many of the margins
 in `edge_check` the end is truncated, which ones, and a verdict: all
-edges, some edges or no edge) and `settings`.
+edges, some edges, no edge or cannot be judged) and `settings`.
 
 ## Details
 
@@ -129,7 +131,8 @@ edges, some edges or no edge) and `settings`.
   records, from the confidence interval of `edge_*` (exact binomial,
   `conf`): `"truncated"` or `"inside M"` when the whole interval lies on
   one side of `edge_ratio`, `"possibly truncated"` or
-  `"probably inside M"` when it does not.
+  `"probably inside M"` when it does not. `"cannot be judged"` when all
+  records have the same value of the variable.
 
 **How to read the verdicts.** Records scattered over M at random have
 `edge_*` close to 1, above it as often as below, so `truncated_*` alone

@@ -38,6 +38,8 @@ niche_contiguity(
 
   Records: a data.frame, CSV path, `sf` or
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -54,7 +56,11 @@ niche_contiguity(
 
 - vars:
 
-  Two layer names to use as the axes instead of principal components.
+  Two layer names to use as the axes instead of principal components;
+  with more than two, the components are computed from these layers. The
+  result of
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  stands for its best set.
 
 - grid:
 

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -226,7 +226,11 @@ of it, say so with <code>layer_units = "percent"</code> or
 <span><span class="fu"><a href="../reference/filter_sensitivity.html">filter_sensitivity</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"climate"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">18</span>, <span class="fl">20</span>, <span class="fl">22</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span>  <span class="co"># choose thresholds</span></span>
 <span><span class="fu"><a href="../reference/record_fate.html">record_fate</a></span><span class="op">(</span><span class="va">res</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2571281411"</span>, <span class="st">"1701093660"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_filter_results.html">write_filter_results</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"results"</span>, <span class="st">"species_strict"</span><span class="op">)</span>       <span class="co"># CSV files</span></span>
-<span><span class="va">clean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kept.html">kept</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">clean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kept.html">kept</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                     <span class="co"># the kept records as a table</span></span></code></pre></div>
+<p>The next steps take <code>res</code> itself as well,
+e.g. <code>delimit_m(res)</code>: preENM reads the kept records from it.
+The same holds for the result of a thinning
+(<code><a href="../reference/step_results.html">?step_results</a></code>).</p>
 <p>Only tests whose data you supply are run; the others are listed as
 skipped. Optional helpers download the layers:
 <code><a href="../reference/download_shoreline.html">download_shoreline()</a></code>, <code><a href="../reference/download_landcover.html">download_landcover()</a></code> and
@@ -302,7 +306,7 @@ shares changed most.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                      <span class="co"># res from filter_occurrences()</span></span>
 <span><span class="va">pv</span>                                                <span class="co"># composition change, lost providers</span></span>
-<span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, final <span class="op">=</span> <span class="va">thinned</span><span class="op">$</span><span class="va">gbifID</span><span class="op">)</span>    <span class="co"># with a later step, e.g. thinning</span></span>
+<span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, final <span class="op">=</span> <span class="va">th</span><span class="op">)</span>                <span class="co"># with a later step: th from thin_environment()</span></span>
 <span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, group <span class="op">=</span> <span class="st">"period"</span><span class="op">)</span>          <span class="co"># provider turnover between periods</span></span>
 <span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cite_occurrences.html">cite_occurrences</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                       <span class="co"># datasets of the retained records</span></span>
 <span><span class="fu"><a href="../reference/write_provenance.html">write_provenance</a></span><span class="op">(</span><span class="va">pv</span>, <span class="st">"results"</span>, citations <span class="op">=</span> <span class="va">ct</span><span class="op">)</span></span></code></pre></div>

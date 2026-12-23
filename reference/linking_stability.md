@@ -44,6 +44,8 @@ linking_stability(
   Combine modern and fossil records beforehand if both should shape M
   (e.g. with
   [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md)).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - thin_km:
 
@@ -78,7 +80,8 @@ linking_stability(
 - extent:
 
   Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude: records
-  outside are dropped and M is clipped to it.
+  outside are dropped and M is clipped to it. Or anything with an
+  extent: a raster, polygons, an `m_area`.
 
 - exclude:
 

@@ -19,7 +19,7 @@ grounds."><meta property="og:image" content="https://kkonowalik.github.io/preENM
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -249,7 +249,10 @@ of the largest |rho| over the data sets, complete linkage) puts every pair
 with |rho| &gt;= <code>thr_r</code> in one cluster, a passing set never holds two
 variables of one cluster: choosing "one variable per cluster" is contained
 in this search, but the pair check that cutting the tree alone does not
-guarantee is enforced.</p>
+guarantee is enforced. A variable that is constant in one data set or
+region (e.g. snow in a warm one) is not collinear with anything there and is
+judged from the others, with a message; one that is constant in all of them
+stops the search.</p>
 <p><strong>Scores</strong> (for each passing set):</p><ul><li><p><code>novelty</code>: the share of cells of the target data sets (default: all but
 the reference) outside the reference conditions, by the multivariate
 environmental similarity surface (MESS &lt; 0; Elith et al. 2010); the

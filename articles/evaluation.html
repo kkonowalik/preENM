@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -279,6 +279,10 @@ uses one scale per algorithm, read from the column
 <p>The second rule matters for a future in which little is suitable. On
 the 0-1000 scale its largest value may be 90; judged alone, it would
 pass for 0-100 and look ten times too suitable.</p>
+<p><strong>Thresholds</strong> may be given on either scale.
+<code><a href="../reference/thresholds.html">thresholds()</a></code> writes them on 0-1, biomod2 on 0-1000; every
+function that takes a threshold recognises which it is and divides it
+like the predictions when needed.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">now_future</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">current</span>, <span class="va">future</span><span class="op">)</span>                  <span class="co"># biomod2 maps, 0-1000</span></span>
 <span><span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="va">now_future</span>, thresholds <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>                  <span class="co"># one scale</span></span>

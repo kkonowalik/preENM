@@ -71,12 +71,22 @@ transfer_bias_test(
 
   Optional part of the area for a second set of summaries: polygons
   (`sf`, `SpatVector`) or a raster (cells that are not `NA` and not 0).
+  Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - threshold:
 
-  Optional threshold of suitability for `area_change`: a number, or
-  `"p10"` for the 10th percentile of the present prediction at the
-  points each model was fitted to (needs `points` and `null_points`).
+  Optional threshold of suitability for `area_change`: a number (on 0-1,
+  or on the scale of the predictions), a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result, or `"p10"` for the 10th percentile of the present prediction
+  at the points each model was fitted to (needs `points` and
+  `null_points`).
 
 - dominance:
 

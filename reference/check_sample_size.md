@@ -24,7 +24,9 @@ check_sample_size(
 
   Records (data.frame, CSV path, `sf` or
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)),
-  or their number.
+  or their number. Results of a filter or thinning are taken as they are
+  (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -32,7 +34,8 @@ check_sample_size(
 
 - n_predictors:
 
-  Number of predictors (default: the layers of `env`).
+  Number of predictors (default: the layers of `env`). Or the result of
+  [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md).
 
 - k:
 

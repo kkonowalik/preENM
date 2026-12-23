@@ -21,7 +21,7 @@ the species' range or of how it happened to be recorded."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,8 @@ the species' range or of how it happened to be recorded.</p>
 <dd><p>Occurrence records: a data.frame with coordinates (lon/lat or
 detected column names), a CSV path, an <code>sf</code> object or a
 <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>. Combine modern and fossil records beforehand if both
-should shape M (e.g. with <code><a href="merge_occurrences.html">merge_occurrences()</a></code>).</p></dd>
+should shape M (e.g. with <code><a href="merge_occurrences.html">merge_occurrences()</a></code>). Results of a filter or
+thinning are taken as they are (see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-thin-km">thin_km<a class="anchor" aria-label="anchor" href="#arg-thin-km"></a></dt>
@@ -155,7 +156,8 @@ reported separately.</p></dd>
 
 <dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
 <dd><p>Optional <code>c(xmin, xmax, ymin, ymax)</code> in longitude/latitude:
-records outside are dropped and M is clipped to it.</p></dd>
+records outside are dropped and M is clipped to it. Or anything with an
+extent: a raster, polygons, an <code>m_area</code>.</p></dd>
 
 
 <dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>

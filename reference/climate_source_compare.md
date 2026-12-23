@@ -70,12 +70,20 @@ climate_source_compare(
 - records:
 
   Occurrence records: data frame with coordinates, CSV path, `sf` or
-  `SpatVector`. Optional; without them only M is compared.
+  `SpatVector`. Optional; without them only M is compared. Results of a
+  filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - m:
 
   Calibration area (`sf`, `SpatVector`, file path or an `m_area`). If
-  `NULL`, the extent of the reference product.
+  `NULL`, the extent of the reference product. Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - reference:
 

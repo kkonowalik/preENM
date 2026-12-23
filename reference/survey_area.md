@@ -53,10 +53,14 @@ survey_area(
 
 - link_km:
 
-  Distance (km) within which records form one cluster (for `"spacing"`:
-  within which a record needs `k` others not to count as isolated);
-  `NULL` derives it from the records as the linking distance L of
+  Distance (km), or the result of
+  [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md),
+  within which records form one cluster (for `"spacing"`: within which a
+  record needs `k` others not to count as isolated); `NULL` derives it
+  from the records as the linking distance L of
   [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md).
+  See
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md).
 
 - thin_km:
 
@@ -82,7 +86,8 @@ survey_area(
 
 - extent:
 
-  Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude.
+  Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude. Or
+  anything with an extent: a raster, polygons, an `m_area`.
 
 - crs:
 

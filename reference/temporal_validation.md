@@ -63,7 +63,11 @@ temporal_validation(
 
   Optional thresholds for sensitivity: a named numeric vector (names =
   models) or a data.frame with columns `model`, `run` (if used) and
-  `threshold`.
+  `threshold`, e.g. a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result for one rule. On 0-1, as
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  writes them, or on the scale of the model.
 
 - combine:
 

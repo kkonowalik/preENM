@@ -42,7 +42,8 @@ range_metrics(
 
   For continuous input: a
   [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
-  result or a named numeric vector (names = rules).
+  result or a named numeric vector (names = rules), on 0-1 or on the
+  scale of `x`.
 
 - model:
 
@@ -56,7 +57,9 @@ range_metrics(
   path), for `occupied` and for the EOO of the records themselves
   (`settings$EOO_records_km2`, the minimum convex polygon of the
   occurrences, which is what IUCN assessments usually report; the EOO of
-  the metrics is that of the predicted suitable area).
+  the metrics is that of the predicted suitable area). Results of a
+  filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - occupied:
 

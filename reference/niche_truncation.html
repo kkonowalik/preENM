@@ -21,7 +21,7 @@ for both ends of its range:"><meta property="og:image" content="https://kkonowal
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,8 +114,9 @@ for both ends of its range:</p>
 
 
 <dl><dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
-<dd><p>Records: a data.frame, CSV path, <code>sf</code> or
-<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>.</p></dd>
+<dd><p>Records: a data.frame, CSV path, <code>sf</code> or <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>.
+Results of a filter or thinning are taken as they are (see
+<a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
@@ -188,7 +189,7 @@ per layer), <code>projections</code> (one row per projection and layer, or
 <code>NULL</code>), <code>ranges</code> (the quantiles drawn by <code><a href="plot_niche_truncation.html">plot_niche_truncation()</a></code>),
 <code>edge_stability</code> (one row per layer and end: at how many of the
 margins in <code>edge_check</code> the end is truncated, which ones, and a
-verdict: all edges, some edges or no edge) and <code>settings</code>.</p>
+verdict: all edges, some edges, no edge or cannot be judged) and <code>settings</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -206,7 +207,8 @@ offers it; above 1, that it prefers it.</p></li>
 records, from the confidence interval of <code>edge_*</code> (exact binomial,
 <code>conf</code>): <code>"truncated"</code> or <code>"inside M"</code> when the whole interval lies on
 one side of <code>edge_ratio</code>, <code>"possibly truncated"</code> or
-<code>"probably inside M"</code> when it does not.</p></li>
+<code>"probably inside M"</code> when it does not. <code>"cannot be judged"</code> when all
+records have the same value of the variable.</p></li>
 </ul><p><strong>How to read the verdicts.</strong> Records scattered over M at random have
 <code>edge_*</code> close to 1, above it as often as below, so <code>truncated_*</code> alone is
 TRUE for 44-57% of the ends of a species that is indifferent to a variable

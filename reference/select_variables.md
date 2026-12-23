@@ -174,7 +174,10 @@ moisture variable). Because the dendrogram ("union tree" of the largest
 \|rho\| \>= `thr_r` in one cluster, a passing set never holds two
 variables of one cluster: choosing "one variable per cluster" is
 contained in this search, but the pair check that cutting the tree alone
-does not guarantee is enforced.
+does not guarantee is enforced. A variable that is constant in one data
+set or region (e.g. snow in a warm one) is not collinear with anything
+there and is judged from the others, with a message; one that is
+constant in all of them stops the search.
 
 **Scores** (for each passing set):
 

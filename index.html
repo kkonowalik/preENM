@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -606,7 +606,7 @@
 <td>Comparison</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">29</a></td>
 <td>
-<strong>Niche overlap</strong> between species, lineages or cytotypes, how reliable each niche is, and the sensitivity to methodological choices</td>
+<strong>Niche overlap</strong> between species, lineages or cytotypes, how reliable each niche is, which is broader (also with unequal numbers of records), and the sensitivity to methodological choices</td>
 <td>
 <code><a href="reference/niche_overlap.html">niche_overlap()</a></code>, <code><a href="reference/overlap_scenarios.html">overlap_scenarios()</a></code>, <code><a href="reference/plot_niche_overlap.html">plot_niche_overlap()</a></code>, <code><a href="reference/prediction_overlap.html">prediction_overlap()</a></code>
 </td>
@@ -656,6 +656,15 @@
 </tbody>
 </table>
 <p>Inputs can be GeoTIFF paths, <code>terra</code> rasters, CSV files or <code>sf</code> objects. Points are re-projected to each raster automatically.</p>
+<p><strong>The result of one step is the input of the next</strong>, without unpacking or retyping: thinned records, M, the linking distance, the block size, the selected predictors and the thresholds are all taken as they are (<a href="https://kkonowalik.github.io/preENM/reference/step_results.html">list</a>):</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">occ</span>   <span class="op">&lt;-</span> <span class="fu"><a href="reference/filter_occurrences.html">filter_occurrences</a></span><span class="op">(</span><span class="fu"><a href="reference/read_gbif.html">read_gbif</a></span><span class="op">(</span><span class="st">"download.zip"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m</span>     <span class="op">&lt;-</span> <span class="fu"><a href="reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">occ</span><span class="op">)</span>                               <span class="co"># the kept records</span></span>
+<span><span class="va">env_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/crop_to_m.html">crop_to_m</a></span><span class="op">(</span><span class="va">env</span>, <span class="va">m</span><span class="op">)</span></span>
+<span><span class="va">vs</span>    <span class="op">&lt;-</span> <span class="fu"><a href="reference/select_variables.html">select_variables</a></span><span class="op">(</span><span class="fu"><a href="reference/sample_environment.html">sample_environment</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="va">env_m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">env_s</span> <span class="op">&lt;-</span> <span class="va">env_m</span><span class="op">[[</span><span class="fu"><a href="reference/kept.html">kept</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>                            <span class="co"># the best set</span></span>
+<span><span class="va">th</span>    <span class="op">&lt;-</span> <span class="fu"><a href="reference/thin_environment.html">thin_environment</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">env_s</span><span class="op">)</span></span>
+<span><span class="va">folds</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="va">th</span>, k <span class="op">=</span> <span class="fl">5</span>, block_size <span class="op">=</span> <span class="fu"><a href="reference/suggest_block_size.html">suggest_block_size</a></span><span class="op">(</span><span class="va">env_s</span>, points <span class="op">=</span> <span class="va">th</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Every figure can be saved</strong> by the function that draws it: add <code>file = "figure.pdf"</code> (or <code>.png</code>, <code>.jpeg</code>, <code>.tiff</code>, <code>.svg</code>), <code>file = c("figure.png", "figure.pdf")</code> for several formats, or a name without extension (<code>file = "figure"</code>) for both PNG and PDF; <code>width</code> and <code>height</code> set the size in pixels (e.g. <code>width = 2100, height = 1500</code>; PDF and SVG files get the same size at 300 pixels per inch). The plot is still returned and can be changed further with ggplot2.</p>
 </div>
 <div class="section level2">

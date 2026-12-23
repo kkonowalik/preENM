@@ -62,7 +62,10 @@ ignorance_map(
 
 - suitability_threshold:
 
-  Suitability at or above which a cell counts as suitable (for `class`).
+  Suitability at or above which a cell counts as suitable (for `class`):
+  a number, or a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result. Maps on 0-100 or 0-1000 are brought to 0-1 first.
 
 ## Value
 

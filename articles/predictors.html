@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1059,13 +1059,15 @@ cells, and assigns cells to regions (polygons such as mountain ranges,
 or a grid of tiles).</li>
 <li>
 <strong>Screen:</strong> a set passes when every pair has |Spearman
-rho| &lt; 0.8 and the rank-based VIF is at most 5 in every data set.
-Inside regions the limits are softer (0.85 and 10). Optionally, every
-set must contain at least one variable of each group, e.g. one
-temperature and one moisture variable. Only sets whose pairs are all
-compatible are enumerated (as cliques of the graph of compatible pairs),
-so the search stays exhaustive and fast with many candidates, as long as
-the limits rule out most pairs.</li>
+rho| &lt; 0.8 and the rank-based VIF is at most 5 in every data set. A
+variable that is constant in one of them (e.g. no snow in a warm period)
+is judged from the others, and a message says so. Inside regions the
+limits are softer (0.85 and 10). Optionally, every set must contain at
+least one variable of each group, e.g. one temperature and one moisture
+variable. Only sets whose pairs are all compatible are enumerated (as
+cliques of the graph of compatible pairs), so the search stays
+exhaustive and fast with many candidates, as long as the limits rule out
+most pairs.</li>
 <li>
 <strong>Scores:</strong>
 <ul>

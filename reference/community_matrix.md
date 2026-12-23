@@ -40,7 +40,9 @@ community_matrix(
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html);
   a path to a GBIF download (`.zip` or its tab-delimited table) or a
   CSV; or several of these, as a character vector of paths or a list,
-  which are merged.
+  which are merged. Results of a filter or thinning are taken as they
+  are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - template:
 

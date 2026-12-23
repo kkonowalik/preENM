@@ -179,6 +179,12 @@ The second rule matters for a future in which little is suitable. On the
 0-1000 scale its largest value may be 90; judged alone, it would pass
 for 0-100 and look ten times too suitable.
 
+**Thresholds** may be given on either scale.
+[`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+writes them on 0-1, biomod2 on 0-1000; every function that takes a
+threshold recognises which it is and divides it like the predictions
+when needed.
+
 ``` r
 
 now_future <- c(current, future)                  # biomod2 maps, 0-1000

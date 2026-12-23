@@ -34,6 +34,8 @@ variable_relevance(
 
   Records: a data.frame, CSV path, `sf` or
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 

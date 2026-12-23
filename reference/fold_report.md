@@ -32,7 +32,9 @@ fold_report(
   The records that were split: a data.frame with coordinates, a CSV
   path, an `sf` object or a
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html),
-  one row per value of `folds`.
+  one row per value of `folds`. Results of a filter or thinning are
+  taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - folds:
 
@@ -50,7 +52,8 @@ fold_report(
 - block_size:
 
   Optional block size (km) used to make the folds; taken from
-  `attr(folds, "block_size_km")` when present.
+  `attr(folds, "block_size_km")` when present. Or the result of
+  [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md).
 
 - env:
 

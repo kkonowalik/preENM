@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,27 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.94.0" id="preenm-2940">preENM 2.94.0<a class="anchor" aria-label="anchor" href="#preenm-2940"></a></h2>
+<p>The functions now work together without unpacking, and comparing the breadth of niches known from different numbers of records is more reliable. <strong>Results that can change for the same input</strong> are listed first.</p>
+<ul><li>
+<strong><code><a href="../reference/select_variables.html">select_variables()</a></code> skipped data sets with a constant variable.</strong> When one variable had a single value in a period, product or region (e.g. no snow in a warm one), the whole data set was left out of the collinearity screen without a word (for a region, the table said so), so two other variables strongly correlated only there could pass as compatible. The constant variable is now judged from the other data sets and all other pairs as usual, with a message. Repeat selections in which a variable is constant somewhere.</li>
+<li>
+<strong>Thresholds and maps on different scales.</strong> <code><a href="../reference/thresholds.html">thresholds()</a></code> writes 0-1, while maps may be on 0-1000. <code><a href="../reference/transfer_bias_test.html">transfer_bias_test()</a></code> and <code><a href="../reference/temporal_validation.html">temporal_validation()</a></code> divided a 0-1 threshold again; <code><a href="../reference/threshold_agreement.html">threshold_agreement()</a></code>, <code><a href="../reference/ignorance_map.html">ignorance_map()</a></code> and <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code> compared it with a 0-1000 map as it was. Every function now takes a threshold on either scale, and <code><a href="../reference/threshold_agreement.html">threshold_agreement()</a></code> has the argument <code>rescale</code>.</li>
+<li>
+<strong>Projected <code>sf</code> records.</strong> <code><a href="../reference/jitter_uncertainty.html">jitter_uncertainty()</a></code> returned their coordinates in metres in columns named <code>lon</code> and <code>lat</code>, <code><a href="../reference/uncertainty_environment.html">uncertainty_environment()</a></code> returned none, and <code><a href="../reference/community_matrix.html">community_matrix()</a></code> found no records. Records given as <code>sf</code> now come back as a table with <code>lon</code> and <code>lat</code> in degrees, and <code><a href="../reference/community_matrix.html">community_matrix()</a></code> merges inputs in different coordinate systems.</li>
+<li>
+<strong>The result of one step is the input of the next</strong>: records from <code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code>, <code><a href="../reference/thin_environment.html">thin_environment()</a></code> and <code><a href="../reference/thin_distance.html">thin_distance()</a></code>; areas from <code><a href="../reference/delimit_m.html">delimit_m()</a></code>, <code><a href="../reference/m_minimal.html">m_minimal()</a></code> and <code><a href="../reference/survey_area.html">survey_area()</a></code>; the linking distance, the block size, the selected predictors and the thresholds. The new help page <code><a href="../reference/step_results.html">?step_results</a></code> lists what each argument takes.</li>
+<li>
+<code><a href="../reference/kept.html">kept()</a></code> and <code><a href="../reference/kept.html">removed()</a></code> also work on <code><a href="../reference/thin_distance.html">thin_distance()</a></code> and <code><a href="../reference/select_variables.html">select_variables()</a></code>: <code>env[[kept(vs)]]</code> holds the best set of predictors.</li>
+<li>
+<strong><code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> compares breadths pair by pair</strong>: <code>breadth_ratio</code> with an approximate 95% interval, at the number of records of the smaller group of each pair, and <code>breadth_adjusted</code> from all records of a group. One small group no longer costs the others their records, as with <code>breadth_equal</code>, which is kept. In 1440 simulated pairs the uncorrected breadth of the smaller group was 2 to 23% too large on average, the ratio between 4% too small and 11% too large; the interval held the truth in 92%. The printout names the broader niche or says that the two cannot be told apart. With <code>space = "pca"</code>, <code>vars</code> was ignored; it now chooses the predictors.</li>
+<li>
+<code>delimit_m(method = "buffer", buffer_km = )</code> and <code><a href="../reference/m_scenarios.html">m_scenarios()</a></code> no longer stop for want of a linking distance that the method does not use.</li>
+<li>
+<strong>No verdict where nothing can be judged.</strong> <code><a href="../reference/niche_truncation.html">niche_truncation()</a></code>, <code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code> and <code><a href="../reference/m_availability.html">m_availability()</a></code> gave a verdict for records that all lie in one or a few cells; they now say that there are too few places. In <code><a href="../reference/niche_truncation.html">niche_truncation()</a></code> a variable with one value at all records is “cannot be judged” instead of truncated or inside M.</li>
+<li>Clearer messages: a layer that is constant over the area is named (several functions stopped with an error of <code><a href="https://rspatial.github.io/terra/reference/prcomp.html" class="external-link">prcomp()</a></code>), inputs without records are named or left out, and points without a coordinate system are read as longitude and latitude everywhere, or refused when they cannot be.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.93.0" id="preenm-2930">preENM 2.93.0<a class="anchor" aria-label="anchor" href="#preenm-2930"></a></h2>
 <p>Three papers of 2026-2027 are worked into the package, and two errors found on the way are corrected. <strong>Results that can change for the same input</strong> are listed first.</p>

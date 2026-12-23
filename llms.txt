@@ -121,7 +121,7 @@ be used on its own.
 | Projections | [26](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#where-are-the-data-too-sparse-to-trust-a-prediction) | **Maps of biogeographical ignorance** from recording effort, joint map with suitability | [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md), [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md), [`record_reliability()`](https://kkonowalik.github.io/preENM/reference/record_reliability.md), [`taxon_complexity()`](https://kkonowalik.github.io/preENM/reference/taxon_complexity.md), [`plot_ignorance()`](https://kkonowalik.github.io/preENM/reference/plot_ignorance.md) |
 | Uncertainty | [27](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#all-sources-of-uncertainty-side-by-side) | **All sources of uncertainty side by side** (coordinates, models, novelty, ignorance, projections), their correlations, an optional index and the dominant source | [`reliability_report()`](https://kkonowalik.github.io/preENM/reference/reliability_report.md), [`plot_reliability_report()`](https://kkonowalik.github.io/preENM/reference/plot_reliability_report.md) |
 | Uncertainty | [28](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#do-the-diagnostics-work-benchmarking-against-known-truth) | **Benchmarking the diagnostics against known truth**: paired, split by scenario, error prediction and decision value at matched retention, combined layer against its best component, negative controls, prediction stability across replicates, truncation scenario set, reusable bundle | [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md), [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md), [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md), [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md), [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md), [`write_benchmark_bundle()`](https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.md) and plot |
-| Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, how reliable each niche is, and the sensitivity to methodological choices | [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md), [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md), [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) |
+| Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, how reliable each niche is, which is broader (also with unequal numbers of records), and the sensitivity to methodological choices | [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md), [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md), [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) |
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md), [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md) |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) and the functions listed there |
 | With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md) |
@@ -130,6 +130,22 @@ be used on its own.
 
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.
+
+**The result of one step is the input of the next**, without unpacking
+or retyping: thinned records, M, the linking distance, the block size,
+the selected predictors and the thresholds are all taken as they are
+([list](https://kkonowalik.github.io/preENM/reference/step_results.html)):
+
+``` r
+
+occ   <- filter_occurrences(read_gbif("download.zip"))
+m     <- delimit_m(occ)                               # the kept records
+env_m <- crop_to_m(env, m)
+vs    <- select_variables(sample_environment(list(present = env_m)))
+env_s <- env_m[[kept(vs)]]                            # the best set
+th    <- thin_environment(occ, env_s)
+folds <- spatial_folds(th, k = 5, block_size = suggest_block_size(env_s, points = th))
+```
 
 **Every figure can be saved** by the function that draws it: add
 `file = "figure.pdf"` (or `.png`, `.jpeg`, `.tiff`, `.svg`),
@@ -248,6 +264,8 @@ The package, simulated data and the sensitivity analyses
 - [`sensitivity_analyses`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   [`sensitivity`](https://kkonowalik.github.io/preENM/reference/sensitivity_analyses.md)
   : How much does the result depend on the analyst's choices?
+- [`step_results`](https://kkonowalik.github.io/preENM/reference/step_results.md)
+  : The result of one step as the input of the next
 - [`simulate_enm_data()`](https://kkonowalik.github.io/preENM/reference/simulate_enm_data.md)
   : Simulate example data for trying the package
 

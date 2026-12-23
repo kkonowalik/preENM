@@ -31,7 +31,9 @@ record_weights(
   Records: a data.frame with coordinates, a CSV path, an `sf` object or
   a
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
-  Records without coordinates are left out, with a message.
+  Records without coordinates are left out, with a message. Results of a
+  filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - dist_km:
 

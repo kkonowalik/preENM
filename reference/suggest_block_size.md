@@ -62,7 +62,9 @@ suggest_block_size(
 - points:
 
   Optional records (data.frame with coordinates, CSV path, `sf` or
-  `SpatVector`); at most 1000 are used (a random sample).
+  `SpatVector`); at most 1000 are used (a random sample). Results of a
+  filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - value:
 

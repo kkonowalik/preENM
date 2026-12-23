@@ -109,7 +109,10 @@ replicate_sufficiency(
 
 - threshold:
 
-  Optional threshold of the binary map (`what = "map"`).
+  Optional threshold of the binary map (`what = "map"`): a number (on
+  0-1, or on the scale of the predictions) or a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result.
 
 - binary_tolerance:
 

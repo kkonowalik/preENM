@@ -25,9 +25,12 @@ cite_occurrences(x, final = NULL, fetch = TRUE)
 
 - final:
 
-  Optional records kept after later steps: a logical vector over the
-  rows of `x$data`, or the ids (the id column, e.g. `gbifID`) of the
-  records kept in the end.
+  Optional records kept after later steps: the result of
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md)
+  or
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md),
+  a logical vector over the rows of `x$data`, or the ids (the id column,
+  e.g. `gbifID`) of the records kept in the end.
 
 - fetch:
 

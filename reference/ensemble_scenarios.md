@@ -71,7 +71,10 @@ ensemble_scenarios(
 
 - threshold:
 
-  Optional threshold (0-1 scale) for the suitable share.
+  Optional threshold for the suitable share: a number (on 0-1, or on the
+  scale of the maps) or a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result.
 
 - presence, absence:
 

@@ -44,7 +44,10 @@ suitability_trend(
 - threshold:
 
   Optional suitability above which a cell counts as suitable: cells
-  below it at every time are left out of the classes and the summary.
+  below it at every time are left out of the classes and the summary. A
+  number (on 0-1, or on the scale of the maps) or a
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  result.
 
 - stable:
 

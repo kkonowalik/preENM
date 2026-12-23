@@ -73,7 +73,14 @@ reliability_report(
 
 - region:
 
-  Optional polygon (sf, SpatVector or path) for a second summary.
+  Optional polygon (sf, SpatVector or path) for a second summary. Also a
+  result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - novelty_layer:
 

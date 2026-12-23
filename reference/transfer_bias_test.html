@@ -21,7 +21,7 @@ models that knew nothing about it."><meta property="og:image" content="https://k
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -150,13 +150,15 @@ and for <code>threshold = "p10"</code>.</p></dd>
 
 <dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>
 <dd><p>Optional part of the area for a second set of summaries:
-polygons (<code>sf</code>, <code>SpatVector</code>) or a raster (cells that are not <code>NA</code> and
-not 0).</p></dd>
+polygons (<code>sf</code>, <code>SpatVector</code>) or a raster (cells that are not <code>NA</code> and not
+0). Also a result of <code><a href="delimit_m.html">delimit_m()</a></code>, <code><a href="m_minimal.html">m_minimal()</a></code> or <code><a href="survey_area.html">survey_area()</a></code>, or
+an extent (see <a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
 <dd><p>Optional threshold of suitability for <code>area_change</code>: a
-number, or <code>"p10"</code> for the 10th percentile of the present prediction
+number (on 0-1, or on the scale of the predictions), a <code><a href="thresholds.html">thresholds()</a></code>
+result, or <code>"p10"</code> for the 10th percentile of the present prediction
 at the points each model was fitted to (needs <code>points</code> and
 <code>null_points</code>).</p></dd>
 

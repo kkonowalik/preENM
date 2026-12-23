@@ -31,7 +31,9 @@ extract_predictions(
 
 - presence:
 
-  Presence points (data.frame, CSV path, `sf` or `SpatVector`).
+  Presence points (data.frame, CSV path, `sf` or `SpatVector`). Results
+  of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - absence:
 
@@ -100,6 +102,12 @@ Every function of preENM with a `rescale` argument treats them alike:
   as 0-1000. The limit of 1.5 is a preENM default, not from the
   literature. Negative values or values above 1000 (e.g. raw Maxent
   output) cannot be recognised and are left as they are, with a warning.
+
+- **Thresholds** may be given on 0-1, as
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md)
+  writes them, or on the scale of the model: those of one model are
+  judged together, and when the largest is above 1.5 they are divided
+  like its predictions.
 
 The guess can be wrong: a model on 0-1000 whose values all stay below
 100 looks like one on 0-100. Doubtful cases give a warning, the message

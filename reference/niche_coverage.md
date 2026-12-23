@@ -43,6 +43,8 @@ niche_coverage(
 
   Records of the whole range (data.frame, CSV path, `sf` or
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)).
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 
@@ -54,7 +56,13 @@ niche_coverage(
 
   The region of interest: polygons (`sf`, `SpatVector`, file) or a
   raster (cells with values), e.g. a country or the M of a regional
-  model.
+  model. Also a result of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md)
+  or
+  [`survey_area()`](https://kkonowalik.github.io/preENM/reference/survey_area.md),
+  or an extent (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - region_points:
 

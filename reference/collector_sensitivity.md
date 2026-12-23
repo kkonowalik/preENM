@@ -30,6 +30,8 @@ collector_sensitivity(
 - presences:
 
   Records of your species, with coordinates and the collector column.
+  Results of a filter or thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - target:
 

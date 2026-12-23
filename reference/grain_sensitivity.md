@@ -47,7 +47,9 @@ grain_sensitivity(
   Presence records: a data.frame with coordinates, a CSV path, an `sf`
   object or a
   [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html).
-  They may carry a coordinate-uncertainty column.
+  They may carry a coordinate-uncertainty column. Results of a filter or
+  thinning are taken as they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - env:
 

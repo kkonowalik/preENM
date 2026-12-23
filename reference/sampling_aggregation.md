@@ -33,7 +33,9 @@ sampling_aggregation(
 - points:
 
   Records of the focal species (data frame with coordinates, CSV path,
-  `sf` or `SpatVector`).
+  `sf` or `SpatVector`). Results of a filter or thinning are taken as
+  they are (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - area:
 

@@ -142,9 +142,10 @@
 #'   concave (alpha-type) hull is the usual refinement (Burgman & Fox 2003);
 #'   it is not the IUCN measure, so report it beside `EOO_km2`. `NULL`
 #'   (default) = not computed.
-#' @param equal_area Optional equal-area CRS for EOO, AOO and locations
-#'   (default: a Lambert azimuthal equal-area projection centred on the
-#'   raster).
+#' @param equal_area Optional equal-area CRS for EOO, AOO and locations.
+#'   Default: that of the raster when it is a Lambert azimuthal or Albers
+#'   conic equal-area projection (e.g. EPSG:3035), else a Lambert azimuthal
+#'   equal-area projection centred on the raster.
 #' @param rescale For continuous input, bring the predictions to the 0-1
 #'   scale of the thresholds, with one scale for all projections (`TRUE`,
 #'   `FALSE` or the scale as a number, e.g. 1000); see *Prediction scales* in
@@ -263,6 +264,9 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
             "are computed in a Lambert azimuthal equal-area projection ",
             "centred on it.")
   }
+  # an equal-area raster is measured on its own grid: on another one its cells
+  # lie askew, and more AOO cells and locations touch them
+  if (is.null(equal_area) && is_equal_area(r)) equal_area <- terra::crs(r)
   if (is.null(equal_area)) {
     e <- as.vector(terra::ext(if (lonlat) r else terra::project(
       terra::as.polygons(terra::ext(r), crs = terra::crs(r)), "EPSG:4326")))
@@ -820,4 +824,11 @@ write_range_metrics <- function(x, dir, prefix = "range_metrics") {
   ggplot2::ggsave(out[["plot"]], plot_range_metrics(x), width = 7,
                   height = 4.5, dpi = 150)
   invisible(out)
+}
+
+# Is a raster in a projection that keeps areas and, over a region, shapes well
+# enough for the grids of AOO and locations? (internal)
+is_equal_area <- function(r) {
+  p <- terra::crs(r, proj = TRUE)
+  !is.na(p) && grepl("\\+proj=(laea|aea)\\b", p)
 }

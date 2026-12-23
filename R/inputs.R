@@ -216,6 +216,26 @@ threshold_of <- function(x) {
   x$threshold[i]
 }
 
+# Thresholds of several models as a named vector: numbers unchanged, or a
+# table of thresholds(), one rule for all models as in threshold_of() (internal)
+thresholds_of <- function(x) {
+  if (!inherits(x, "enm_thresholds")) return(x)
+  if (!"model" %in% names(x)) return(threshold_of(x))
+  mods <- unique(as.character(x$model))
+  if (anyDuplicated(x$model)) {
+    rules <- Reduce(intersect, split(as.character(x$rule), x$model))
+    r <- c(intersect(c("maxSSS", "maxTSS"), rules), rules)[1]
+    if (is.na(r)) {
+      stop("The threshold table has no rule that all its models share.",
+           call. = FALSE)
+    }
+    message("Thresholds: rule ", r, " (give the rows of one rule for ",
+            "another).")
+    x <- x[x$rule == r, , drop = FALSE]
+  }
+  stats::setNames(x$threshold[match(mods, x$model)], mods)
+}
+
 # Maps of one step in the next (internal) ---------------------------------------
 #
 # as_grid(), as_model_list() and ensemble_stack() read every raster of the

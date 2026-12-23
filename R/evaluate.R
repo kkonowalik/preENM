@@ -255,6 +255,7 @@ evaluate_models <- function(models = NULL, presence = NULL, absence = NULL,
   attr(res, "n_boot") <- n_boot
   attr(res, "criteria") <- criteria
   attr(res, "tol") <- tol
+  attr(res, "tol") <- tol
   attr(res, "data_type") <- data_type
   attr(res, "rank_by") <- rank_by
   attr(res, "boot_blocks") <- if (is.null(blocks)) NULL else

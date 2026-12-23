@@ -323,6 +323,7 @@ predictions_at <- function(mods, presence, absence, coords, points_crs,
   attr(tab, "n_no_coords") <- rp$n - nrow(pres) + ra$n - nrow(abs)
   attr(tab, "xy") <- xy
   attr(tab, "lonlat") <- lonlat
+  attr(tab, "crs") <- terra::crs(pts)
   tab
 }
 

@@ -243,5 +243,6 @@ Sciences}. 2nd edition. Lawrence Erlbaum, Hillsdale.
 }
 \seealso{
 \code{\link[=evaluate_cv]{evaluate_cv()}}, \code{\link[=fold_report]{fold_report()}}, \code{\link[=plot_worst_fold]{plot_worst_fold()}},
-\code{\link[=extrapolation_risk]{extrapolation_risk()}}
+\code{\link[=extrapolation_risk]{extrapolation_risk()}}, \code{\link[=accuracy_by_novelty]{accuracy_by_novelty()}} for the accuracy by
+novelty or environmental coverage
 }

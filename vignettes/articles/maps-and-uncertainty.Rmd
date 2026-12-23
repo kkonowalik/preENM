@@ -782,7 +782,9 @@ prediction intervals, better than its strongest single component within
 relevant subgroups (regions, habitats, species) and not only on average;
 that test has not been done, and `worst_fold()` (errors by stratum,
 [19.3](validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance))
-gives the material for it.
+gives the material for it. For novelty alone, `accuracy_by_novelty()`
+([19.4](validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty))
+does the test: it measures the accuracy per class of novelty.
 
 ## 28. Do the diagnostics work? Benchmarking against known truth {#do-the-diagnostics-work-benchmarking-against-known-truth}
 

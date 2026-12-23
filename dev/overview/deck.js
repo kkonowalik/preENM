@@ -248,7 +248,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       ["Evaluating and selecting models", "evaluation", ["17", "17.3", "17.5", "17.6"], [["pareto_example.png", "plot_pareto(): AUC against MAE, Pareto front"], ["selection_zoom.png", "plot_selection(): zoom on the selected models"]]],
       ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4", "18.5"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
       ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
-      ["Validation (continued)", "validation", ["19.3", "19.4", "20"], [["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
+      ["Validation (continued)", "validation", ["19.3", "19.4", "19.5", "20"], [["accuracy_novelty.png", "plot_accuracy_by_novelty(): accuracy by coverage"], ["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
       ["Range shifts and projections", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4", "24"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
       ["Uncertainty of projections", "maps-and-uncertainty", ["25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],

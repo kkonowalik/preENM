@@ -84,8 +84,8 @@
 #'   would it help the points you predict for?
 #' * [extrapolation_risk()], [plot_extrapolation_risk()]: maps of novel
 #'   conditions in a projection (ExDet and MOP) and of the support by the
-#'   training points (area of applicability, local point density, Shape),
-#'   compared on the same projection.
+#'   training points (area of applicability, local point density, Shape)
+#'   and by surveys (coverage), compared on the same projection.
 #' * [check_sample_size()], [match_climate_period()]: enough records, and
 #'   from the period of the climate data?
 #' * [replicate_sufficiency()], [plot_replicate_sufficiency()],
@@ -164,6 +164,10 @@
 #' * [worst_fold()], [plot_worst_fold()]: where the model fails in
 #'   cross-validation, what distinguishes that fold, discrimination and
 #'   calibration per fold, error against distance and by stratum.
+#' * [accuracy_by_novelty()], [plot_accuracy_by_novelty()],
+#'   [write_accuracy_by_novelty()]: accuracy in classes of environmental
+#'   novelty or survey coverage, for one or many species, and a map of where
+#'   the model still works.
 #' * [ensemble_models()], [plot_ensemble()], [plot_ensemble_pca()]:
 #'   ensemble of the selected models and the disagreement between them;
 #'   [ensemble_scenarios()], [plot_ensemble_scenarios()]: how much it
@@ -209,7 +213,8 @@
 #'   time series (the slope of each cell).
 #' * [niche_overlap()], [overlap_scenarios()], [plot_niche_overlap()],
 #'   [prediction_overlap()]: niche overlap between groups of records, its
-#'   tests and its sensitivity to methodological choices.
+#'   tests, the reliability of each niche and the sensitivity to
+#'   methodological choices.
 #' * [null_model_test()]: are the models better than expected from where
 #'   records are collected?
 #' * [null_occurrences()], [transfer_bias_test()], [environment_shift()]:

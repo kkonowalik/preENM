@@ -40,7 +40,7 @@ lists them all.
 | The bin width of a climate match | `climate_velocity_sensitivity()` | [23.3](maps-and-uncertainty.html#how-fast-does-the-climate-move-climate-velocity) |
 | Data versus study design in a projected change | `transfer_bias_test()` | [24](maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design) |
 | Data, algorithm, climate model and scenario | `partition_uncertainty()` | [25](maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections) |
-| Background and space of a niche comparison | `overlap_scenarios()` | [29](niches-and-reporting.html#how-different-are-the-niches-of-two-groups) |
+| Background, space and smoothing of a niche comparison | `overlap_scenarios()` | [29](niches-and-reporting.html#how-different-are-the-niches-of-two-groups) |
 
 ## Choices without a function of their own {#choices-without-a-function-of-their-own}
 

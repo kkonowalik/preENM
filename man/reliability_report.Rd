@@ -152,6 +152,11 @@ identifiable subgroup poorly covered. This test has not been done; with
 independent data, \code{\link[=worst_fold]{worst_fold()}} (errors by stratum) and the components
 of this report are the material for it.
 
+For novelty that test exists: \code{\link[=accuracy_by_novelty]{accuracy_by_novelty()}} measures the accuracy
+at evaluation points in classes of novelty or of environmental coverage,
+and maps where the model still works, after Bennion et al. (2027). Do it
+before reading the novelty component as unreliability.
+
 \strong{Status and what to vary.} A preENM summary of results of other
 functions; it adds no new measure. Vary \code{rescale}, \code{clip} and \code{weights};
 an index whose map changes with them carries little information beyond
@@ -185,7 +190,14 @@ Chen, X., Zhu, X., Ouyang, G., Ma, L., Liu, W., Yuan, X., Wang, Q.
 diagnostics can miss failures in a grassland biomass map. \emph{IEEE
 Transactions on Geoscience and Remote Sensing} 64, 4418217.
 \doi{10.1109/TGRS.2026.3738126}
+
+Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills, S.,
+Brough, T. (2027) Examining the predictive performance of species
+distribution models in poorly sampled spaces to support communication
+of uncertainty. \emph{Ecological Modelling} 525, 111960.
+\doi{10.1016/j.ecolmodel.2026.111960}
 }
 \seealso{
-\code{\link[=plot_reliability_report]{plot_reliability_report()}}, \code{\link[=worst_fold]{worst_fold()}}
+\code{\link[=plot_reliability_report]{plot_reliability_report()}}, \code{\link[=worst_fold]{worst_fold()}},
+\code{\link[=accuracy_by_novelty]{accuracy_by_novelty()}}
 }

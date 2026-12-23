@@ -173,6 +173,14 @@ can remove good records elsewhere, e.g. distance-to-range tests for a
 species that is expanding. \strong{What to vary.} The thresholds of the tests
 that remove most records: \code{\link[=filter_sensitivity]{filter_sensitivity()}} shows how many records
 each value would remove; report the settings used.
+
+A strict limit on the coordinate uncertainty costs records, and records with
+a moderate error can be worth more than a smaller sample (Moudry et al.
+2026 and the studies they cite). How much error is tolerable depends on how
+fast the predictors change within that distance and on the error of the
+predictors themselves: \code{\link[=uncertainty_environment]{uncertainty_environment()}} compares the three, and
+\code{\link[=jitter_uncertainty]{jitter_uncertainty()}} shows what the error does to the models. This is no
+licence for inaccurate data; keep the error as low as the sample allows.
 }
 
 \examples{
@@ -196,4 +204,9 @@ Zizka, A. et al. (2019) CoordinateCleaner: standardized
 cleaning of occurrence records from biological collection databases.
 \emph{Methods in Ecology and Evolution} 10, 744-751.
 \doi{10.1111/2041-210X.13152}
+
+Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. \emph{Biodiversity
+Informatics} 20, 236-253. \doi{10.17161/bi.v20i1.25139}
 }

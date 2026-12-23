@@ -68,7 +68,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 5 | `sample_environment()` | Environment sampled for selection | utility | - | yes | - | - | - |
 | 5 | `select_variables()` | Exhaustive search of sets passing collinearity limits, Pareto ranking on transferability | new | preENM; collinearity limits after Dormann et al. (2013) | yes | yes | yes | - |
 | 6 | `jitter_uncertainty()` | Replicates jittered within uncertainty | adapted | - | yes | yes | yes | - |
-| 6 | `uncertainty_environment()` | Coordinate uncertainty in environmental terms | new | preENM; related to Gabor et al. (2023) | yes | yes | yes | - |
+| 6 | `uncertainty_environment()` | Coordinate uncertainty in environmental terms | new | preENM; related to Gabor et al. (2023); error of the predictors adapted from Moudry et al. (2026) | yes | yes | yes | - |
 | 7 | `merge_occurrences()` | Merging sources with data types | utility | - | yes | - | - | - |
 | 7 | `outside_range()` | Helper | utility | - | **no** | - | - | - |
 | 7 | `thin_by_cell()` | One record per cell | established | common practice | yes | yes | **no** | - |
@@ -90,7 +90,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 10 | `bias_sensitivity()` | Data design under thinning/background choices, each against random removal of the same number of records | new | matched control after Ten Caten & Dallas (2023) | yes | yes | yes | - |
 | 10 | `sampling_aggregation()` | Aggregation of records across grains | adapted | Morisita (1962); multi-grain and target comparison preENM | yes | yes | yes | - |
 | 11 | `classify_points()` | Categories for nested models | new | - | yes | yes | yes | - |
-| 11 | `niche_coverage()` | Unfilling of the niche by regional records | adapted | Goicolea et al. (2025) | yes | yes | yes | - |
+| 11 | `niche_coverage()` | Unfilling of the niche by regional records; records against the conditions of the region | adapted | Goicolea et al. (2025), Rahimi & Jung (2026) | yes | yes | yes | - |
 | 11 | `niche_truncation()` | Truncation of the niche by M, with graded verdicts (binomial limits) | adapted | after Chevalier et al. (2021); verdicts preENM; contiguity with the climate of today: Chevalier et al. (2024) | yes | yes | yes | - |
 | 11 | `niche_contiguity()` | Niche contiguity with the available climate in two dimensions | adapted | Chevalier et al. (2024), to records and any region; kernel as Broennimann et al. (2012) | yes | yes | yes | - |
 | 11 | `truncation_remedy()` | Remedies: extension, donors, nested design | adapted | after Chevalier et al. (2021), Goicolea et al. (2025); claims limited to improved transfer (no recovery of the omitted response shown); Feng (2023), Eduardo et al. (2022) | yes | yes | yes | - |
@@ -102,7 +102,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 13 | `grain_sensitivity()` | Design under coarser grains | new | - | yes | yes | yes | - |
 | 13.1 | `niche_scaling()` | Niche breadth (generalized variance), univariate breadths and shape across grains; scale variability and slope | adapted | Lu & Jetz (2026), Lu et al. (2021); per-doubling slope, contributions and the breadth with duplicates kept preENM | yes | yes | yes | - |
 | 14 | `environment_shift()` | Disappearing and novel conditions | established | Williams et al. (2007) | yes | yes | yes | - |
-| 14 | `extrapolation_risk()` | ExDet, MOP, AOA and DI, LPD, Shape, compared | established | Mesgaran et al. (2014), Owens et al. (2013), Meyer & Pebesma (2021), Schumacher et al. (2025), Velazco et al. (2024); support, not a validated error domain | yes | yes | yes | - |
+| 14 | `extrapolation_risk()` | ExDet, MOP, AOA and DI, LPD, Shape, compared; coverage by surveys (adapted from Bennion et al. 2027) | established | Mesgaran et al. (2014), Owens et al. (2013), Meyer & Pebesma (2021), Schumacher et al. (2025), Velazco et al. (2024); support, not a validated error domain | yes | yes | yes | - |
 | 14 | `plot_extrapolation_risk()` | Maps of the flags of each method | utility | - | yes | yes | yes | - |
 | 15 | `assess_enm_data()` | One report of the diagnostics | new | preENM | yes | yes | yes | - |
 | 15 | `check_sample_size()` | Minimum sample sizes | established | van Proosdij et al. (2016); per predictor/fold conventions | yes | yes | yes | - |
@@ -146,10 +146,13 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 19.2 | `neotoma_records()` | Neotoma records | utility | - | yes | - | - | - |
 | 19.2 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
 | 19.2 | `temporal_folds()` | Temporal blocks | established | Roberts et al. (2017) | yes | yes | yes | - |
-| 19.4 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
-| 19.4 | `combine_taxa()` | Predictions of species merged into the types records resolve (maximum or 'at least one') | adapted | Romera-Romera et al. (2026); 'any' preENM | yes | yes | yes | - |
+| 19.5 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
+| 19.5 | `combine_taxa()` | Predictions of species merged into the types records resolve (maximum or 'at least one') | adapted | Romera-Romera et al. (2026); 'any' preENM | yes | yes | yes | - |
 | 19.3 | `worst_fold()` | Worst fold, discrimination and calibration per fold, error against distance, strata | new | preENM audit; Kass et al. (2025), Brenning (2022), Cohen's d | yes | yes | yes | - |
 | 19.3 | `plot_worst_fold()` | Plots of the worst-fold audit | utility | Brenning (2022) | yes | yes | yes | - |
+| 19.4 | `accuracy_by_novelty()` | Accuracy per class of novelty or coverage, bootstrap status, map, several taxa | adapted | Bennion et al. (2027); intervals, one threshold, "cannot be judged" and any metric are preENM's | yes | yes | yes | - |
+| 19.4 | `plot_accuracy_by_novelty()` | Plots and maps of the accuracy by novelty | utility | - | yes | yes | yes | - |
+| 19.4 | `write_accuracy_by_novelty()` | Tables and rasters of the accuracy by novelty | utility | - | - | - | - | - |
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
 | 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |
@@ -178,7 +181,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 28 | `truncation_contrasts()` | The contrasts of the truncation set | utility | - | yes | - | - | - |
 | 28 | `benchmark_truth()` | Truth from virtualspecies or simulated data | utility | Leroy et al. (2016) | yes | - | - | - |
 | 28 | `negative_control_truth()` | Reversed probability in a region | utility | Chen et al. (2026) | yes | - | - | - |
-| 29 | `niche_overlap()` | D, I, equivalency and similarity tests | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012) | yes | yes | yes | - |
+| 29 | `niche_overlap()` | D, I, equivalency and similarity tests; stability, tier and breadth at equal size | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012); stability and tiers Rahimi & Jung (2026); breadth_equal is preENM's | yes | yes | yes | - |
 | 29 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |
 | 29 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | yes | yes | - |
 | 30 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |

@@ -1,3 +1,63 @@
+# preENM 2.93.0
+
+Three papers of 2026-2027 are worked into the package, and two errors found
+on the way are corrected. **Results that can change for the same input** are
+listed first.
+
+* **Samples of large rasters covered too little of the south.** The internal
+  function that draws random cells took a few too many, sorted them from north
+  to south and kept the first ones, so that on a raster without gaps about the
+  southernmost sixth was never sampled. It affected rasters with more
+  cells than the sample: the backgrounds of `niche_overlap()` (10,000 cells),
+  the environment of `niche_contiguity()`, and the sampled correlations,
+  weights, quantiles and summaries of `ensemble_models()`,
+  `ensemble_scenarios()`, `partition_uncertainty()`, `coordinate_spread()`,
+  `prediction_overlap()`, `response_check()`, `range_metrics()`,
+  `effort_layers()` and `accessibility_effort()`. Repeat analyses of large
+  rasters; expect the largest changes in `niche_overlap()` and where
+  conditions differ from north to south.
+* **`niche_overlap()` at the edge of the environment.** The occupancy is the
+  density of records over that of the environment. Where the environment
+  ends, the second is almost zero, and a group with few records (a wide
+  kernel) got its highest occupancy in a few cells outside the environment,
+  which distorted D and made its niche look narrow. The environment now ends
+  at the lowest density at any background point, as in ecospat.
+* `niche_overlap()` weights the background by the area of the cells on
+  longitude/latitude rasters. Every cell counted alike before, so high
+  latitudes counted too much.
+* **New: `accuracy_by_novelty()`**, with `plot_accuracy_by_novelty()` and
+  `write_accuracy_by_novelty()`: does the model still work in new conditions?
+  Any metric of `evaluate_models()` in classes of any novelty or coverage
+  layer, after Bennion et al. (2027), with bootstrap intervals, one threshold
+  for all classes, and "cannot be judged" where points are too few. The map
+  shows where the model works or fails; with `taxon`, it counts the species
+  below the limit in each cell and the printout names the gaps by species and
+  by conditions. Manual: new section 19.4; fossil validation is now 19.5.
+* `extrapolation_risk(survey = )`: the new layer `coverage` says how well the
+  conditions of each cell were covered by surveys of any species, from 0
+  (never) over 0.5 (in proportion to how common they are). It needs no model.
+* `uncertainty_environment(predictor_error = )` sets the error of the
+  predictors beside the error that uncertain coordinates cause, and says for
+  each record which is larger, after Moudry et al. (2026). It takes numbers,
+  rasters of errors or a `climate_source_compare()` result.
+* `niche_overlap()` says how far each niche can be trusted: `cells` and
+  `tier` (after Rahimi & Jung 2026), `stability` under resampling and
+  `kernel_ratio`. `breadth_equal` compares breadths at equal numbers of
+  records: in simulations of equal niches, breadths differed by up to 25% with
+  the default smoothing and by at most 4% (19% in one case with 10 records)
+  with `breadth_equal`. `bandwidth = "common"` smooths all groups alike, and
+  `overlap_scenarios(bandwidths = )` compares the choices.
+* `niche_coverage()` tests whether the records in the region are a random
+  sample of its conditions (`region_D`, `region_D_null`, `region_D_p`); with a
+  range map as `region` this shows uneven recording.
+* `climate_source_compare()` names likely unit differences (powers of ten,
+  kelvin), such as isothermality in percent in one product and as a fraction in
+  another.
+* Help and manual cite Rahimi & Jung (2026), Moudry et al. (2026) and Bennion
+  et al. (2027) where they apply, also in `filter_occurrences()`,
+  `jitter_uncertainty()`, `niche_scaling()`, `reliability_report()` and
+  `worst_fold()`.
+
 # preENM 2.92.1
 
 * Records given as `sf` or `SpatVector` without a coordinate system work

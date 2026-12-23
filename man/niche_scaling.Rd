@@ -149,13 +149,16 @@ the fundamental niche, and is sensitive to sampling bias: thin the
 records first, or give \code{thin_km}. The generalized variance needs no
 normal distribution, but one far record can widen it, so remove outliers
 first (e.g. with the outlier tests of \code{\link[=filter_occurrences]{filter_occurrences()}}). Removing
-duplicates at coarse grains gives isolated records in rare conditions more weight, and can widen the
-niche at coarse grains (Lu & Jetz 2026); \code{dedupe = FALSE} shows how much
+duplicates at coarse grains gives isolated records in rare conditions
+more weight, and can widen the niche at coarse grains (Lu & Jetz 2026); \code{dedupe = FALSE} shows how much
 of the change comes from that. The covariance needs records: fewer than
 \code{min_records} at a grain are flagged. Averaging smooths extremes, so fine
 structure such as cold summits is lost at coarse grains, which is part
 of what is measured. Lu & Jetz (2026) studied birds with two variables;
-how general their figures are for other groups is not known.
+how general their figures are for other groups is not known. The rank of
+species is less sensitive than the values: across 20, 40 and 80 km cells,
+Rahimi & Jung (2026) found the breadths of climatic niches of range maps
+correlated at rho = 0.99 (40 km) and 0.95 (80 km) with those at 20 km.
 
 \strong{What to vary.} \code{factors} (grains up to the accuracy of the records
 and to the grain the model will use), \code{vars} (the effect differs between
@@ -182,6 +185,10 @@ Ecology and Evolution} 12, 1953-1968. \doi{10.1111/2041-210X.13665}
 Lu, M., Jetz, W. (2023) Scale-sensitivity in the measurement and
 interpretation of environmental niches. \emph{Trends in Ecology & Evolution}
 38, 554-567. \doi{10.1016/j.tree.2023.01.003}
+
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. \emph{Scientific Data}, article in press.
+\doi{10.1038/s41597-026-08979-2}
 }
 \seealso{
 \code{\link[=grain_sensitivity]{grain_sensitivity()}} for the effect of grain on the choice of

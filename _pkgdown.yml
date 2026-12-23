@@ -312,6 +312,9 @@ reference:
   - 'combine_taxa'
   - 'worst_fold'
   - 'plot_worst_fold'
+  - 'accuracy_by_novelty'
+  - 'plot_accuracy_by_novelty'
+  - 'write_accuracy_by_novelty'
 - title: "Maps, ranges and uncertainty"
   desc: >
     Ensembles, thresholds, range metrics, projected change, uncertainty, sparseness

@@ -41,7 +41,8 @@ the edge of what was sampled, not of the species' niche.
 - **Densities**: records and available environments are smoothed with a
   Gaussian kernel on a `grid` x `grid` lattice; the occupancy is the record
   density divided by the environment density, so that common environments
-  do not look preferred.
+  do not look preferred. On longitude/latitude rasters the environment is
+  weighted by the area of the cells, which shrink towards the poles.
 - **Overlap**: Schoener's D and the corrected Hellinger I (Rodder and
   Engler 2011, *Global Ecology and Biogeography* 20, 915-927; the form used
   by ecospat and ENMTools), 0 = none, 1 = identical, graded with Rodder and
@@ -65,6 +66,28 @@ the edge of what was sampled, not of the species' niche.
   first ENMTools did (`prediction_overlap()`); they depend on the area
   mapped, so niches are better compared in environmental space.
 
+**Is each niche known well enough?** The table of groups in the printout
+answers this before you compare anything:
+
+| Column | Meaning |
+|---|---|
+| `cells`, `tier` | number of raster cells with records, and the reliability class of Rahimi & Jung (2026, *Scientific Data*, doi:10.1038/s41597-026-08979-2): A (100 or more) for shape and breadth, B (20-99) for position and breadth, C (5-19) for position and approximate breadth, D (1-4) for position only. Their cells were 20 km wide; with smaller cells the class is too optimistic |
+| `stability`, `stability_low` | median and 5th percentile of D between the niche and those of bootstrap samples of its own records. A D between groups close to this is noise |
+| `kernel_ratio` | area of the niche over that of a single smoothing kernel. Near 1, the niche is only the smoothing around one point |
+| `breadth_equal` | breadth at the number of records of the smallest group |
+
+**Compare breadths at equal numbers of records.** The breadth of a niche
+grows or shrinks with the number of records, whatever the smoothing. In
+simulations of two groups with the same true niche, one with 500 records and
+one with 10 to 50, the small group looked 7 to 25% too broad with the
+default smoothing (each group has its own bandwidth, as in ecospat), and 9
+to 35% too narrow with one bandwidth for all (`bandwidth = "common"`, the
+principle of Rahimi & Jung 2026). With `breadth_equal` the difference was at
+most 4%, apart from one case with 10 records (19%). Overlap is affected
+too: two samples of the same niche had a D of only about 0.65 with 10
+records in the smaller one, and 0.8 with 50. The equivalency test allows for
+this; a bare D does not.
+
 **Is the conclusion robust?** Background, variables, space and thinning can
 decide whether a niche shift is found at all (Lo Parrino et al. 2023,
 *Ecography* 2023, e06432). `overlap_scenarios()` repeats the analysis over a
@@ -77,7 +100,8 @@ os <- overlap_scenarios(records, env, group = "cytotype",
                                                     tetraploid = m_4x),
                                            whole = NULL),
                         spaces = c("pca", "raw"), thin_km = c(0, 10),
-                        grids = c(50, 100), n_rep = 100, seed = 1)
+                        grids = c(50, 100), bandwidths = c("group", "common"),
+                        n_rep = 100, seed = 1)
 os                                     # robust, or which choice flips it
 ```
 

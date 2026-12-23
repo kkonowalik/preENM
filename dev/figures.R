@@ -198,6 +198,38 @@ cvd$pred[751:900] <- plogis(1.5 * cvd$obs[751:900] - 0.5 + rnorm(150, 0, 1))
 wf <- worst_fold(cvd, env = sim$env, n_bins = 6)
 plot_worst_fold(wf, "profile", file = out("worst_fold_profile.png"))
 
+# 14 Coverage of the environment by surveys, and 19.4 accuracy by coverage: a
+# species predicted well where the conditions were surveyed (simulated)
+set.seed(1)
+sites <- terra::spatSample(sim$env, 400, na.rm = TRUE, xy = TRUE)
+sites <- sites[sites$x < 19, c("x", "y")]
+ex194 <- extrapolation_risk(sim$env, sim$env, survey = sites)
+base_png("extrapolation_coverage.png", 1500, 1000, {
+  terra::plot(ex194$raster[["coverage"]], main = "Coverage by surveys",
+              col = grDevices::hcl.colors(50, "YlGnBu", rev = TRUE))
+  graphics::points(sites, pch = 16, cex = 0.4)
+})
+taxon194 <- function(i, works) {
+  set.seed(i)
+  p <- terra::spatSample(ex194$raster[["coverage"]], 1200, na.rm = TRUE,
+                         xy = TRUE)
+  obs <- rbinom(nrow(p), 1, 0.2 * (0.15 + p$coverage) / 0.65)
+  skill <- ifelse(p$coverage > works, 2.6, 0.2)
+  data.frame(lon = p$x, lat = p$y, obs = obs,
+             pred = plogis(skill * (obs - 0.5) + rnorm(nrow(p))),
+             species = paste("species", i))
+}
+one194 <- accuracy_by_novelty(taxon194(3, 0.3), ex194, n_boot = 200)
+plot_accuracy_by_novelty(one194, file = out("accuracy_novelty.png"))
+plot_accuracy_by_novelty(one194, "map",
+                         file = out("accuracy_novelty_map.png"))
+works194 <- c(0, 0.1, 0.3, 0.3, 0.1, 0, 0.45, 0.3, 0.1, 0, 0.3, 0.2)
+all194 <- do.call(rbind, Map(taxon194, seq_along(works194), works194))
+gaps194 <- accuracy_by_novelty(all194, ex194, taxon = "species",
+                               limits = c(AUC = 0.7), n_boot = 100)
+plot_accuracy_by_novelty(gaps194, "map",
+                         file = out("accuracy_novelty_taxa.png"))
+
 # 27. All sources of uncertainty side by side: ensemble disagreement and
 # novelty against a calibration area in the west
 ens <- ensemble_models(sim$models, n_sample = 2000)
@@ -392,3 +424,9 @@ plot_replicate_sufficiency(rs211, file = out("replicate_designs.png"),
 plot_replicate_sufficiency(rs211, "components",
                            file = out("replicate_components.png"),
                            width = 2100, height = 1200)
+
+# 29 Niche overlap: records west and east of the study area
+pres29 <- sim$presence
+pres29$group <- ifelse(pres29$lon < 19, "west", "east")
+no29 <- niche_overlap(pres29, sim$env, n_rep = 0, seed = 1)
+plot_niche_overlap(no29, file = out("niche_overlap.png"))

@@ -73,6 +73,11 @@
 #' independent data, [worst_fold()] (errors by stratum) and the components
 #' of this report are the material for it.
 #'
+#' For novelty that test exists: [accuracy_by_novelty()] measures the accuracy
+#' at evaluation points in classes of novelty or of environmental coverage,
+#' and maps where the model still works, after Bennion et al. (2027). Do it
+#' before reading the novelty component as unreliability.
+#'
 #' **Status and what to vary.** A preENM summary of results of other
 #' functions; it adds no new measure. Vary `rescale`, `clip` and `weights`;
 #' an index whose map changes with them carries little information beyond
@@ -129,7 +134,14 @@
 #'   diagnostics can miss failures in a grassland biomass map. *IEEE
 #'   Transactions on Geoscience and Remote Sensing* 64, 4418217.
 #'   \doi{10.1109/TGRS.2026.3738126}
-#' @seealso [plot_reliability_report()], [worst_fold()]
+#'
+#'   Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills, S.,
+#'   Brough, T. (2027) Examining the predictive performance of species
+#'   distribution models in poorly sampled spaces to support communication
+#'   of uncertainty. *Ecological Modelling* 525, 111960.
+#'   \doi{10.1016/j.ecolmodel.2026.111960}
+#' @seealso [plot_reliability_report()], [worst_fold()],
+#'   [accuracy_by_novelty()]
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)

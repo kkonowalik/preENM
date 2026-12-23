@@ -151,7 +151,8 @@
 #'   Cohen, J. (1988) *Statistical Power Analysis for the Behavioral
 #'   Sciences*. 2nd edition. Lawrence Erlbaum, Hillsdale.
 #' @seealso [evaluate_cv()], [fold_report()], [plot_worst_fold()],
-#'   [extrapolation_risk()]
+#'   [extrapolation_risk()], [accuracy_by_novelty()] for the accuracy by
+#'   novelty or environmental coverage
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)

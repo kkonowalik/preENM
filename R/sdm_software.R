@@ -159,8 +159,13 @@ design_summary <- function(dp, f, tool) {
 #' without values in all layers of `env` are dropped, as the programs
 #' would. ENMTools takes no user folds (it holds out a random share or
 #' spatial blocks of its own), and Wallace neither user folds nor a user
-#' background: it samples its own within the area. The Maxent files were written to the documented formats but
-#' could not be run with the Maxent program in the tests of preENM.
+#' background: it samples its own within the area.
+#'
+#' `to_maxent()` and [read_maxent()] were run with Maxent 3.4.3, and
+#' `to_biomod2()` with biomod2 4.3. By default Maxent adds the training
+#' presences to the background, so it reports more background points than the
+#' file holds and slightly lower AUCs than [evaluate_cv()] gives for the same
+#' points; `args = "addsamplestobackground=false"` keeps to the file.
 #'
 #' @param presence Presence records: a data.frame with coordinates, an `sf`
 #'   object or a [terra::SpatVector].
@@ -286,6 +291,15 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
     stop("Maxent needs background points: give `background`, e.g. from ",
          "sample_background().", call. = FALSE)
   }
+  # (checked before anything is written)
+  if (layers) {
+    rs <- terra::res(env)
+    if (abs(rs[1] - rs[2]) > 1e-9 * max(rs)) {
+      stop("ESRI ASCII grids need square cells (the layers have ",
+           paste(signif(rs, 6), collapse = " x "), "): resample the layers, ",
+           "or set `layers = FALSE`.", call. = FALSE)
+    }
+  }
   dp <- design(presence, env, background, NULL, folds, bg_set, coords,
                points_crs)
   f <- dp$folds
@@ -308,12 +322,6 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
              background = write(swd(ibg, "background"),
                                 file.path(dir, "background.csv")))
   if (layers) {
-    rs <- terra::res(env)
-    if (abs(rs[1] - rs[2]) > 1e-9 * max(rs)) {
-      stop("ESRI ASCII grids need square cells (the layers have ",
-           paste(signif(rs, 6), collapse = " x "), "): resample the layers, ",
-           "or set `layers = FALSE`.", call. = FALSE)
-    }
     ld <- file.path(dir, "layers")
     dir.create(ld, showWarnings = FALSE)
     for (k in names(env)) {
@@ -977,6 +985,12 @@ read_maxent <- function(dir, read_predictions = TRUE, crs = NULL) {
   }
   bind <- function(z) {
     if (!length(z)) return(NULL)
+    # the full model has no columns on test records, the folds do
+    all <- unique(unlist(lapply(z, names)))
+    z <- lapply(z, function(d) {
+      d[setdiff(all, names(d))] <- NA
+      d[all]
+    })
     o <- do.call(rbind, unname(z))
     rownames(o) <- NULL
     o
@@ -1025,10 +1039,8 @@ print.maxent_results <- function(x, ...) {
   one <- !grepl("\\(average\\)$", e$run)
   if (any(!is.na(e$test_auc[one]))) {
     say(paste0("Test AUC reported by Maxent: ",
-               formatC(min(e$test_auc[one], na.rm = TRUE), digits = 3,
-                       format = "f"), " to ",
-               formatC(max(e$test_auc[one], na.rm = TRUE), digits = 3,
-                       format = "f"), " (against Maxent's background, not ",
+               paste(unique(fmt3(range(e$test_auc[one], na.rm = TRUE))),
+                     collapse = " to "), " (against Maxent's background, not ",
                "independent absences)."))
   }
   if (!is.null(x$importance)) {

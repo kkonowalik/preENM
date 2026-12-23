@@ -225,8 +225,13 @@ flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
 without values in all layers of \code{env} are dropped, as the programs
 would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
-background: it samples its own within the area. The Maxent files were written to the documented formats but
-could not be run with the Maxent program in the tests of preENM.
+background: it samples its own within the area.
+
+\code{to_maxent()} and \code{\link[=read_maxent]{read_maxent()}} were run with Maxent 3.4.3, and
+\code{to_biomod2()} with biomod2 4.3. By default Maxent adds the training
+presences to the background, so it reports more background points than the
+file holds and slightly lower AUCs than \code{\link[=evaluate_cv]{evaluate_cv()}} gives for the same
+points; \code{args = "addsamplestobackground=false"} keeps to the file.
 
 \code{to_maxent()} writes \code{samples.csv} (species, x, y and the
 predictor values of the presences; Maxent's "samples with data"

@@ -251,6 +251,35 @@ test_that("read_maxent gives the grids the CRS of the layers", {
   expect_true(terra::same.crs(p, "EPSG:2180"))
 })
 
+test_that("read_maxent joins the full model and the folds", {
+  # Maxent writes the columns of the test records only for runs that have them
+  b <- new_dir()
+  w <- function(f, head, row) {
+    dir.create(file.path(b, f))
+    writeLines(c(head, row), file.path(b, f, "maxentResults.csv"))
+  }
+  w("output_full", "Species,#Training samples,Training AUC,a contribution",
+    "sp,100,0.71,100")
+  w("output_fold1", paste0("Species,#Training samples,Training AUC,",
+                           "#Test samples,Test AUC,a contribution"),
+    "sp,74,0.69,26,0.66,100")
+  mr <- read_maxent(file.path(b, c("output_full", "output_fold1")))
+  expect_equal(mr$evaluation$training_samples, c(100, 74))
+  expect_equal(mr$evaluation$test_auc, c(NA, 0.66))
+  expect_equal(mr$results[["Test AUC"]], c(NA, 0.66))
+  expect_equal(mr$results$folder, c("output_full", "output_fold1"))
+  expect_output(print(mr), "Test AUC reported by Maxent: 0.660")
+})
+
+test_that("to_maxent writes nothing when the cells are not square", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  d <- new_dir()
+  expect_error(to_maxent(sim$presence, sim$env, background = bg, dir = d),
+               "square cells")
+  expect_length(list.files(d), 0)
+})
+
 test_that("to_maxent makes the output folders, which Maxent does not", {
   sim <- simulate_enm_data(seed = 1, n_presence = 40)
   bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))

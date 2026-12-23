@@ -21,6 +21,12 @@ first.
   `extract_predictions()` read only the first layer of each file (with a
   warning) or list element (without one). Every layer is now a model, as in
   `ensemble_models()`; biomod2 writes such files.
+* **Maxent's output.** `read_maxent()` took every grid in the folder for a
+  prediction, also the maps of clamping and novelty that Maxent writes beside
+  it and the summaries over replicates (`_stddev`, ...), so that
+  `evaluate_models()` and `ensemble_models()` treated them as models. They are
+  now left out, and the grids get the coordinate system of the layers written
+  by `to_maxent()`, or that given in `crs`.
 * **`accuracy_by_novelty()` with a novelty map in another coordinate system.**
   The points of `extract_predictions()` were placed on the map as if they were
   in its coordinates, which stopped with "No points with a prediction and a
@@ -40,13 +46,12 @@ first.
   `collector_sensitivity()`, `target_group_check()`) keep the observer and count
   columns of `sf` points, and read thinned records in the coordinates they were
   thinned in.
-* **Maxent's output.** `read_maxent()` took every grid in the folder for a
-  prediction, also the maps of clamping and novelty that Maxent writes beside
-  it and the summaries over replicates (`_stddev`, ...), so that
-  `evaluate_models()` and `ensemble_models()` treated them as models. They are
-  now left out, and the grids get the coordinate system of the layers written
-  by `to_maxent()`, or that given in `crs`. `to_maxent()` makes the output
-  folders, without which Maxent stops.
+* **`to_maxent()` and `read_maxent()` now work with the program itself.** In a
+  first test with Maxent 3.4.3 the written script stopped with "Output
+  directory does not exist", and reading the full model together with the folds,
+  as the article does, stopped because Maxent reports test records only for the
+  folds. `to_maxent()` now makes the output folders and checks the shape of
+  the cells before it writes any file, and `read_maxent()` joins the tables.
 * **biomod2.** New `biomod2_cv()`: the predictions of the runs at their held-out
   points, with coordinates, for `evaluate_cv()`, `worst_fold()` and
   `accuracy_by_novelty()`. `to_biomod2(full_models = TRUE)` adds the full

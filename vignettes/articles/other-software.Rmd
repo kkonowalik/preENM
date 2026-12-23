@@ -116,7 +116,9 @@ importance of every variable in every run, `mr$evaluation` the training and
 test AUC that Maxent reports, and `mr$predictions` the prediction grids it
 wrote, in the coordinate system of `layers/`. Its other grids (clamping, novelty,
 and the summaries over Maxent's own replicates) are left out.
-Maxent's AUCs use its own background. Where you have independent absences,
+Maxent's AUCs use its own background, to which it adds the training presences
+(unless `args` has `addsamplestobackground=false`), so they are slightly lower
+than those of `evaluate_cv()` for the same points. Where you have independent absences,
 `evaluate_models()` gives the stronger test.
 
 ## ENMeval {#enmeval}

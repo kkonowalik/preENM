@@ -88,8 +88,9 @@
 #' **Status.** A preENM method: it compares the data designs that bias
 #' corrections produce, not the models fitted to them.
 #'
-#' @param records Presence records: a data.frame with coordinates, a CSV
-#'   path, `sf` or [terra::SpatVector].
+#' @param records Presence records: a data.frame with coordinates, a CSV path,
+#'   `sf` or [terra::SpatVector]. Results of a filter or thinning are taken as
+#'   they are (see [step_results]).
 #' @param env Predictor layers clipped to M ([terra::SpatRaster] or files).
 #' @param thin Thinning methods: `"none"` (the uncorrected records),
 #'   `"cell"` (one per raster cell, [thin_by_cell()]), `"distance"`

@@ -27,14 +27,16 @@ niche_coverage(
 }
 \arguments{
 \item{points}{Records of the whole range (data.frame, CSV path, \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector}).}
+\link[terra:SpatVector-class]{terra::SpatVector}). Results of a filter or thinning are taken as they
+are (see \link{step_results}).}
 
 \item{env}{Layers covering the whole range (\link[terra:SpatRaster-class]{terra::SpatRaster} or
 files).}
 
-\item{region}{The region of interest: polygons (\code{sf}, \code{SpatVector},
-file) or a raster (cells with values), e.g. a country or the M of a
-regional model.}
+\item{region}{The region of interest: polygons (\code{sf}, \code{SpatVector}, file) or
+a raster (cells with values), e.g. a country or the M of a regional model.
+Also a result of \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an
+extent (see \link{step_results}).}
 
 \item{region_points}{Optional regional records from another source, e.g.
 a national survey (the usual case for nested models, where the

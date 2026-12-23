@@ -35,10 +35,11 @@ survey (so that all of them lie inside the area).}
 
 \item{k}{For \code{"spacing"}: the neighbour whose distance sets the radius.}
 
-\item{link_km}{Distance (km), or the result of \code{\link[=linking_distance]{linking_distance()}}, within which records form one cluster (for
-\code{"spacing"}: within which a record needs \code{k} others not to count as
-isolated); \code{NULL} derives it from the records as the linking distance
-L of \code{\link[=linking_distance]{linking_distance()}}.}
+\item{link_km}{Distance (km), or the result of \code{\link[=linking_distance]{linking_distance()}}, within
+which records form one cluster (for \code{"spacing"}: within which a record
+needs \code{k} others not to count as isolated); \code{NULL} derives it from the
+records as the linking distance L of \code{\link[=linking_distance]{linking_distance()}}. See
+\link{step_results}.}
 
 \item{thin_km}{Thinning cell size (km); 0 = no thinning.}
 
@@ -52,7 +53,8 @@ relative to the largest cluster (not for \code{"adaptive_invdist"}).}
 \item{barrier, barrier_km}{Optional barriers and the width given to
 barrier lines, as in \code{\link[=delimit_m]{delimit_m()}}.}
 
-\item{extent}{Optional \code{c(xmin, xmax, ymin, ymax)} in longitude/latitude.}
+\item{extent}{Optional \code{c(xmin, xmax, ymin, ymax)} in longitude/latitude. Or
+anything with an extent: a raster, polygons, an \code{m_area}.}
 
 \item{crs}{Equal-area projection, or \code{"auto"} (as in \code{\link[=delimit_m]{delimit_m()}}).}
 

@@ -24,8 +24,9 @@ community_matrix(
 \arguments{
 \item{records}{Occurrence records of the species to model: a data.frame,
 \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}; a path to a GBIF download (\code{.zip} or its
-tab-delimited table) or a CSV; or several of these, as a character
-vector of paths or a list, which are merged.}
+tab-delimited table) or a CSV; or several of these, as a character vector
+of paths or a list, which are merged. Results of a filter or thinning are
+taken as they are (see \link{step_results}).}
 
 \item{template}{A \link[terra:SpatRaster-class]{terra::SpatRaster} whose cells are the sites (e.g. one
 layer of the predictors). Only cell numbers are used, no values are

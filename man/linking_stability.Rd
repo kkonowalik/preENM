@@ -27,7 +27,8 @@ linking_stability(
 \item{points}{Occurrence records: a data.frame with coordinates (lon/lat or
 detected column names), a CSV path, an \code{sf} object or a
 \link[terra:SpatVector-class]{terra::SpatVector}. Combine modern and fossil records beforehand if both
-should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}).}
+should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}). Results of a filter or
+thinning are taken as they are (see \link{step_results}).}
 
 \item{thin_km}{Thinning grains (km) compared; 0 = no thinning.}
 
@@ -46,7 +47,8 @@ default the middle grain and the middle search range.}
 reported separately.}
 
 \item{extent}{Optional \code{c(xmin, xmax, ymin, ymax)} in longitude/latitude:
-records outside are dropped and M is clipped to it.}
+records outside are dropped and M is clipped to it. Or anything with an
+extent: a raster, polygons, an \code{m_area}.}
 
 \item{exclude}{Polygons to remove from M (e.g. another mountain system).
 Records inside them are dropped before M is built.}

@@ -31,9 +31,10 @@ grain_sensitivity(
 )
 }
 \arguments{
-\item{records}{Presence records: a data.frame with coordinates, a CSV
-path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}. They may carry a
-coordinate-uncertainty column.}
+\item{records}{Presence records: a data.frame with coordinates, a CSV path,
+an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}. They may carry a
+coordinate-uncertainty column. Results of a filter or thinning are taken
+as they are (see \link{step_results}).}
 
 \item{env}{The predictor layers at their native grain: a
 \link[terra:SpatRaster-class]{terra::SpatRaster} (or file paths), or a named list of them, one per

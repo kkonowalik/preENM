@@ -73,8 +73,9 @@
 #' species does not respond to it. It looks at one predictor at a time and
 #' cannot see interactions.
 #'
-#' @param points Records: a data.frame, CSV path, `sf` or
-#'   [terra::SpatVector].
+#' @param points Records: a data.frame, CSV path, `sf` or [terra::SpatVector].
+#'   Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Predictor layers of the calibration area
 #'   ([terra::SpatRaster] or file paths).
 #' @param null The null model: `"field"`, `"shift"` or `"noise"`.

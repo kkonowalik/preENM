@@ -54,14 +54,15 @@ delimit_m(
 \item{points}{Occurrence records: a data.frame with coordinates (lon/lat or
 detected column names), a CSV path, an \code{sf} object or a
 \link[terra:SpatVector-class]{terra::SpatVector}. Combine modern and fossil records beforehand if both
-should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}).}
+should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}). Results of a filter or
+thinning are taken as they are (see \link{step_results}).}
 
 \item{method}{\code{"delaunay"}, \code{"buffer"}, \code{"cluster_hull"},
 \code{"convex_hull"}, \code{"adaptive"}, \code{"adaptive_width"},
 \code{"adaptive_invdist"}, \code{"simulation"} or \code{"regions"}.}
 
 \item{link_km}{Linking distance L in km; \code{NULL} (default) = derived from the
-data.}
+data. Or the result of \code{\link[=linking_distance]{linking_distance()}} or of another \code{\link[=delimit_m]{delimit_m()}}.}
 
 \item{link_search}{Range (km) in which the automatic L is searched.}
 
@@ -127,7 +128,8 @@ added polygon almost touches the automatic M.}
 Records inside them are dropped before M is built.}
 
 \item{extent}{Optional \code{c(xmin, xmax, ymin, ymax)} in longitude/latitude:
-records outside are dropped and M is clipped to it.}
+records outside are dropped and M is clipped to it. Or anything with an
+extent: a raster, polygons, an \code{m_area}.}
 
 \item{land}{Optional land polygons to trim the sea from M. Not needed for
 clipping rasters, whose sea cells are usually \code{NA} anyway.}

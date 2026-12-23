@@ -17,8 +17,9 @@ sampling_aggregation(
 )
 }
 \arguments{
-\item{points}{Records of the focal species (data frame with coordinates,
-CSV path, \code{sf} or \code{SpatVector}).}
+\item{points}{Records of the focal species (data frame with coordinates, CSV
+path, \code{sf} or \code{SpatVector}). Results of a filter or thinning are taken as
+they are (see \link{step_results}).}
 
 \item{area}{The study area as a raster (e.g. the predictors cropped to
 M); cells with values in the first layer form the area.}

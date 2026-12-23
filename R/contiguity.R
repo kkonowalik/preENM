@@ -78,8 +78,9 @@
 #' records and to any region. Vary `grid` (e.g. 50, 100, 250), `level` and
 #' the axes (`vars`).
 #'
-#' @param points Records: a data.frame, CSV path, `sf` or
-#'   [terra::SpatVector].
+#' @param points Records: a data.frame, CSV path, `sf` or [terra::SpatVector].
+#'   Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Layers of the available climate: everything the species could
 #'   have met, e.g. the continent or the globe ([terra::SpatRaster] or file
 #'   paths).

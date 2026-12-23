@@ -185,7 +185,8 @@
 #' @param points Occurrence records: a data.frame with coordinates (lon/lat or
 #'   detected column names), a CSV path, an `sf` object or a
 #'   [terra::SpatVector]. Combine modern and fossil records beforehand if both
-#'   should shape M (e.g. with [merge_occurrences()]).
+#'   should shape M (e.g. with [merge_occurrences()]). Results of a filter or
+#'   thinning are taken as they are (see [step_results]).
 #' @param method `"delaunay"`, `"buffer"`, `"cluster_hull"`,
 #'   `"convex_hull"`, `"adaptive"`, `"adaptive_width"`,
 #'   `"adaptive_invdist"`, `"simulation"` or `"regions"`.
@@ -196,7 +197,7 @@
 #'   region must hold to be included, and an optional buffer radius (km)
 #'   around the records to which the regions are cut.
 #' @param link_km Linking distance L in km; `NULL` (default) = derived from the
-#'   data.
+#'   data. Or the result of [linking_distance()] or of another [delimit_m()].
 #' @param link_search Range (km) in which the automatic L is searched.
 #' @param link_fallback What to do when fewer than three spanning-tree links
 #'   fall within `link_search`, so that no L can be derived: `"stop"`
@@ -246,7 +247,8 @@
 #' @param exclude Polygons to remove from M (e.g. another mountain system).
 #'   Records inside them are dropped before M is built.
 #' @param extent Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude:
-#'   records outside are dropped and M is clipped to it.
+#'   records outside are dropped and M is clipped to it. Or anything with an
+#'   extent: a raster, polygons, an `m_area`.
 #' @param land Optional land polygons to trim the sea from M. Not needed for
 #'   clipping rasters, whose sea cells are usually `NA` anyway.
 #' @param thin_km Thinning cell size (km) before linking; one record per cell
@@ -1653,8 +1655,9 @@ inside_shares <- function(m) {
 #' interpolated, not simulated. Treat the result as one hypothesis and vary
 #' `kernel_sd`, `n_events` and `niche_level`.
 #'
-#' @param points Records: a data.frame with coordinates, a CSV path, `sf`
-#'   or [terra::SpatVector].
+#' @param points Records: a data.frame with coordinates, a CSV path, `sf` or
+#'   [terra::SpatVector]. Results of a filter or thinning are taken as they are
+#'   (see [step_results]).
 #' @param env Predictor layers covering a generous study region (larger
 #'   than any plausible M), [terra::SpatRaster] or files.
 #' @param barrier Optional barriers to dispersal: polygons (`sf`,
@@ -2071,8 +2074,9 @@ plot.m_simulation <- function(x, base_size = 11, file = NULL, width = 2100,
 #' the calibration area strongly affects model accuracy (Luna et al. 2024),
 #' so compare it with the other delimitations in [m_scenarios()].
 #'
-#' @param points Records: a data.frame with coordinates, a CSV path, `sf`
-#'   or [terra::SpatVector].
+#' @param points Records: a data.frame with coordinates, a CSV path, `sf` or
+#'   [terra::SpatVector]. Results of a filter or thinning are taken as they are
+#'   (see [step_results]).
 #' @param env Predictor layers covering a generous region around the
 #'   records.
 #' @param steps Number of extents up to the farthest record.

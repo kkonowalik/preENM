@@ -56,8 +56,9 @@
 #'   the layers, or with a column `layer` naming them) and one column per
 #'   factor, e.g. `gcm`, `scenario`, `algorithm`, `run`.
 #' @param region Optional part of the area for a second set of summaries:
-#'   polygons (`sf`, `SpatVector`) or a raster (cells that are not `NA` and
-#'   not 0), as in [transfer_bias_test()].
+#'   polygons (`sf`, `SpatVector`) or a raster (cells that are not `NA` and not
+#'   0), as in [transfer_bias_test()]. Also a result of [delimit_m()],
+#'   [m_minimal()] or [survey_area()], or an extent (see [step_results]).
 #' @param filename Optional GeoTIFF for the result.
 #' @param overwrite Overwrite `filename`.
 #' @param rescale Bring the projections to the 0-1 scale (`TRUE`, `FALSE`,

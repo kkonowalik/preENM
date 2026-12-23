@@ -34,9 +34,10 @@ use.}
 
 \item{occurrences}{Optional records (data.frame with coordinates, \code{sf},
 SpatVector or CSV path), for \code{occupied} and for the EOO of the records
-themselves (\code{settings$EOO_records_km2}, the minimum convex polygon of
-the occurrences, which is what IUCN assessments usually report; the
-EOO of the metrics is that of the predicted suitable area).}
+themselves (\code{settings$EOO_records_km2}, the minimum convex polygon of the
+occurrences, which is what IUCN assessments usually report; the EOO of the
+metrics is that of the predicted suitable area). Results of a filter or
+thinning are taken as they are (see \link{step_results}).}
 
 \item{occupied}{Keep only patches containing at least one record.}
 

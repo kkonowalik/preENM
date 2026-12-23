@@ -142,7 +142,7 @@ th <- thin_environment(pres, env,
 th                                   # what was kept and why; checks
 plot_env_thinning(th)                # PC pairs and the map, kept vs removed
 write_env_thinning(th, "out", "presences_envThinned")
-pres_env <- kept(th)
+pres_env <- kept(th)                 # as a table; the next steps also take th itself
 ```
 
 ![Kept and removed records in environmental space and on the map](../reference/figures/env_thinning.png)

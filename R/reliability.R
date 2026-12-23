@@ -91,7 +91,8 @@
 #' @param ignorance An [ignorance_map()] or [record_ignorance()] result.
 #' @param partition A [partition_uncertainty()] result.
 #' @param region Optional polygon (sf, SpatVector or path) for a second
-#'   summary.
+#'   summary. Also a result of [delimit_m()], [m_minimal()] or [survey_area()],
+#'   or an extent (see [step_results]).
 #' @param novelty_layer Layer of `novelty`: `"auto"` (`di` if computed,
 #'   else `mop`), `"di"`, `"mop"`, `"shape"` or `"nt2"`.
 #' @param template Optional raster defining the common grid (default: the

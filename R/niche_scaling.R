@@ -77,8 +77,9 @@
 #' variables: temperature changed more than precipitation in Lu & Jetz
 #' 2026), `dedupe`, and `thin_km` and `n_rep`.
 #'
-#' @param records Presence records: a data.frame with coordinates, a CSV
-#'   path, an `sf` object or a [terra::SpatVector].
+#' @param records Presence records: a data.frame with coordinates, a CSV path,
+#'   an `sf` object or a [terra::SpatVector]. Results of a filter or thinning
+#'   are taken as they are (see [step_results]).
 #' @param env Predictor layers at their native grain: a [terra::SpatRaster]
 #'   or file paths.
 #' @param vars Names of the variables that span the niche (at least two;

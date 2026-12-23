@@ -374,8 +374,9 @@ change_metrics <- function(V, sel, thr, a = rep(1, nrow(V))) {
 #'   and for `threshold = "p10"`.
 #' @param baseline The layer with the present prediction (name or number).
 #' @param region Optional part of the area for a second set of summaries:
-#'   polygons (`sf`, `SpatVector`) or a raster (cells that are not `NA` and
-#'   not 0).
+#'   polygons (`sf`, `SpatVector`) or a raster (cells that are not `NA` and not
+#'   0). Also a result of [delimit_m()], [m_minimal()] or [survey_area()], or
+#'   an extent (see [step_results]).
 #' @param threshold Optional threshold of suitability for `area_change`: a
 #'   number (on 0-1, or on the scale of the predictions), a [thresholds()]
 #'   result, or `"p10"` for the 10th percentile of the present prediction

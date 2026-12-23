@@ -575,7 +575,9 @@ to_tidysdm <- function(presence, env, background = NULL, absence = NULL,
 
 #' @rdname sdm_software
 #' @param m Optional accessible area from [delimit_m()] (or an `sf` or
-#'   [terra::SpatVector] polygon), written as the user background extent.
+#'   [terra::SpatVector] polygon), written as the user background extent. Also
+#'   a result of [delimit_m()], [m_minimal()] or [survey_area()], or an extent
+#'   (see [step_results]).
 #' @details `to_wallace()` writes `<species>.csv` (columns
 #'   `scientific_name`, `longitude`, `latitude`, as Wallace's user
 #'   occurrence upload requires; the species name must be "Genus

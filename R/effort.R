@@ -12,7 +12,8 @@
 #' turn the table into rasters with [gbif_effort_rasters()]; use a layer as
 #' `effort` in [sample_background()].
 #'
-#' @param extent Study extent `c(xmin, xmax, ymin, ymax)` in degrees.
+#' @param extent Study extent `c(xmin, xmax, ymin, ymax)` in degrees. Or
+#'   anything with an extent: a raster, polygons, an `m_area`.
 #' @param cell Cell size in degrees (default 0.1).
 #' @param taxon_filter SQL condition defining the reference group (default
 #'   vascular plants: `"phylum = 'Tracheophyta'"`).
@@ -83,7 +84,8 @@ gbif_effort_sql <- function(extent, cell = 0.1,
 #'   [gbif_effort_sql()]); turn the table into a raster with
 #'   [gbif_effort_rasters()] and give its `n_records` layer as `target`.
 #'
-#' @param extent Study extent `c(xmin, xmax, ymin, ymax)` in degrees.
+#' @param extent Study extent `c(xmin, xmax, ymin, ymax)` in degrees. Or
+#'   anything with an extent: a raster, polygons, an `m_area`.
 #' @param group The target group: a named value such as `c(genus = "Dryas")`
 #'   or `c(family = "Rosaceae")` (any of `kingdom`, `phylum`, `class`,
 #'   `order`, `family`, `genus`, or their `...Key`), several values for one
@@ -839,9 +841,10 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
 #' **What to vary.** `half_life`, `min_records` and the reliability weights:
 #' read the broad pattern of the map, which should be stable across them.
 #'
-#' @param records Records of the reference group (including the focal
-#'   species): a data.frame or CSV path (e.g. a GBIF download), with
-#'   coordinates and the other columns named below.
+#' @param records Records of the reference group (including the focal species):
+#'   a data.frame or CSV path (e.g. a GBIF download), with coordinates and the
+#'   other columns named below. Results of a filter or thinning are taken as
+#'   they are (see [step_results]).
 #' @param template A raster defining the grid (e.g. 10 km cells; the result
 #'   has one value per cell). Keep it coarse: every cell is interpolated.
 #' @param species Optional name of the focal species (a value of the

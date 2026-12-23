@@ -19,9 +19,10 @@ fold_report(
 )
 }
 \arguments{
-\item{points}{The records that were split: a data.frame with coordinates,
-a CSV path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}, one row per value
-of \code{folds}.}
+\item{points}{The records that were split: a data.frame with coordinates, a
+CSV path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}, one row per value of
+\code{folds}. Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{folds}{Fold of each record (e.g. from \code{\link[=spatial_folds]{spatial_folds()}} or
 \code{\link[=environmental_folds]{environmental_folds()}}); \code{NA} = not used.}
@@ -30,7 +31,8 @@ of \code{folds}.}
 and spatial sorting bias is computed.}
 
 \item{block_size}{Optional block size (km) used to make the folds; taken
-from \code{attr(folds, "block_size_km")} when present.}
+from \code{attr(folds, "block_size_km")} when present. Or the result of
+\code{\link[=suggest_block_size]{suggest_block_size()}}.}
 
 \item{env}{Optional predictor rasters: shared cells and environmental
 separation are checked (values are read only at the records).}

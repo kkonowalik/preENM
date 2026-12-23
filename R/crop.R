@@ -25,9 +25,10 @@
 #' unsigned 16-bit integers, NaN for floating point).
 #'
 #' @param files Raster files and/or folders to search.
-#' @param m The area to cut to: an `m_area` from [delimit_m()], polygons
-#'   (`sf`, [terra::SpatVector]) or a path (for a GeoPackage written by
-#'   [write_m_area()] its `M` layer is used).
+#' @param m The area to cut to: an `m_area` from [delimit_m()], polygons (`sf`,
+#'   [terra::SpatVector]) or a path (for a GeoPackage written by
+#'   [write_m_area()] its `M` layer is used). Also a result of [delimit_m()],
+#'   [m_minimal()] or [survey_area()], or an extent (see [step_results]).
 #' @param out_dir Output folder (created if needed). Output files keep their
 #'   names; it must not be an input folder.
 #' @param variables Optional variable names to select, matched as whole

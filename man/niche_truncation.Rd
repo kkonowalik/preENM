@@ -21,8 +21,9 @@ niche_truncation(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame, CSV path, \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Records: a data.frame, CSV path, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}.
+Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{env}{Predictor layers of the calibration area, e.g. from
 \code{\link[=crop_to_m]{crop_to_m()}} (\link[terra:SpatRaster-class]{terra::SpatRaster} or file paths).}
@@ -69,7 +70,7 @@ per layer), \code{projections} (one row per projection and layer, or
 \code{NULL}), \code{ranges} (the quantiles drawn by \code{\link[=plot_niche_truncation]{plot_niche_truncation()}}),
 \code{edge_stability} (one row per layer and end: at how many of the
 margins in \code{edge_check} the end is truncated, which ones, and a
-verdict: all edges, some edges or no edge) and \code{settings}.
+verdict: all edges, some edges, no edge or cannot be judged) and \code{settings}.
 }
 \description{
 A check to run before modelling. A model can only learn the part of a
@@ -96,7 +97,8 @@ offers it; above 1, that it prefers it.
 records, from the confidence interval of \verb{edge_*} (exact binomial,
 \code{conf}): \code{"truncated"} or \code{"inside M"} when the whole interval lies on
 one side of \code{edge_ratio}, \code{"possibly truncated"} or
-\code{"probably inside M"} when it does not.
+\code{"probably inside M"} when it does not. \code{"cannot be judged"} when all
+records have the same value of the variable.
 }
 
 \strong{How to read the verdicts.} Records scattered over M at random have

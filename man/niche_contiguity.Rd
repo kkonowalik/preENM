@@ -19,8 +19,9 @@ niche_contiguity(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame, CSV path, \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Records: a data.frame, CSV path, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}.
+Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{env}{Layers of the available climate: everything the species could
 have met, e.g. the continent or the globe (\link[terra:SpatRaster-class]{terra::SpatRaster} or file

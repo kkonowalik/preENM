@@ -78,8 +78,9 @@
 #' models themselves. Vary `max_rel`, and the assumed `predictor_error` by a
 #' factor of two.
 #'
-#' @param points Records: a data.frame, CSV path, `sf` or
-#'   [terra::SpatVector].
+#' @param points Records: a data.frame, CSV path, `sf` or [terra::SpatVector].
+#'   Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Predictor layers ([terra::SpatRaster] or file paths).
 #' @param uncertainty The coordinate uncertainty in metres: a column name
 #'   (default: `coordinateUncertaintyInMeters` or `uncertainty`, whichever
@@ -477,9 +478,10 @@ compare_errors <- function(sdv, perr, breadth, vars, px, py) {
 #' data; compare both errors with `predictor_error` of
 #' [uncertainty_environment()].
 #'
-#' @param points Records: a data.frame, CSV path, `sf` or
-#'   [terra::SpatVector], or the result of [uncertainty_environment()] (its
-#'   `unc_m` is then used).
+#' @param points Records: a data.frame, CSV path, `sf` or [terra::SpatVector],
+#'   or the result of [uncertainty_environment()] (its `unc_m` is then used).
+#'   Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Optional predictor layers ([terra::SpatRaster] or files), for
 #'   the `require_values` constraint and the summary.
 #' @param n Number of replicate datasets.
@@ -490,8 +492,10 @@ compare_errors <- function(sdv, perr, breadth, vars, px, py) {
 #'   `NA` (default) keeps them fixed.
 #' @param max_radius_km Records with a larger radius are not moved (they are
 #'   reported; drop them or decide yourself).
-#' @param m Optional accessible area: polygons (`sf`, SpatVector, path) or
-#'   an `m_area` from [delimit_m()]; jittered points must fall inside.
+#' @param m Optional accessible area: polygons (`sf`, SpatVector, path) or an
+#'   `m_area` from [delimit_m()]; jittered points must fall inside. Also a
+#'   result of [delimit_m()], [m_minimal()] or [survey_area()], or an extent
+#'   (see [step_results]).
 #' @param land Optional land polygons or a raster (cells other than `NA`
 #'   and 0 are land); jittered points must fall on land.
 #' @param require_values Jittered points must fall in cells with values in

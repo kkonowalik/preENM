@@ -46,10 +46,12 @@ block_index <- function(xy, lonlat, block_km, offset = c(0, 0)) {
 #' matter as much. Repeat with other seeds to see how much the result
 #' depends on the placement of the blocks.
 #'
-#' @param points Points to split: a data.frame with coordinates, a CSV path,
-#'   an `sf` object or a [terra::SpatVector].
+#' @param points Points to split: a data.frame with coordinates, a CSV path, an
+#'   `sf` object or a [terra::SpatVector]. Results of a filter or thinning are
+#'   taken as they are (see [step_results]).
 #' @param k Number of folds.
-#' @param block_size Block side length in kilometres.
+#' @param block_size Block side length in kilometres. Or the result of
+#'   [suggest_block_size()].
 #' @param occ Optional 0/1 vector (1 = presence) of the same length as
 #'   `points`. When given, presences and absences are balanced separately.
 #' @param n_iter Number of random block-to-fold assignments tried.
@@ -505,15 +507,17 @@ nn_km <- function(Q, X, lonlat) {
 #' distances and overlaps describe how hard the test is and are reported
 #' with graded wording.
 #'
-#' @param points The records that were split: a data.frame with coordinates,
-#'   a CSV path, an `sf` object or a [terra::SpatVector], one row per value
-#'   of `folds`.
+#' @param points The records that were split: a data.frame with coordinates, a
+#'   CSV path, an `sf` object or a [terra::SpatVector], one row per value of
+#'   `folds`. Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param folds Fold of each record (e.g. from [spatial_folds()] or
 #'   [environmental_folds()]); `NA` = not used.
 #' @param occ Optional 0/1 vector (1 = presence): counts are given per class
 #'   and spatial sorting bias is computed.
 #' @param block_size Optional block size (km) used to make the folds; taken
-#'   from `attr(folds, "block_size_km")` when present.
+#'   from `attr(folds, "block_size_km")` when present. Or the result of
+#'   [suggest_block_size()].
 #' @param env Optional predictor rasters: shared cells and environmental
 #'   separation are checked (values are read only at the records).
 #' @param set Optional vector of background sets or replicates: the checks

@@ -132,9 +132,10 @@
 #' species (Lo Parrino et al. 2023); [overlap_scenarios()] repeats the
 #' analysis across such choices.
 #'
-#' @param records Records: a data.frame (or CSV path, `sf`, SpatVector)
-#'   with coordinates and a `group` column, or a named list of record
-#'   tables, one per group.
+#' @param records Records: a data.frame (or CSV path, `sf`, SpatVector) with
+#'   coordinates and a `group` column, or a named list of record tables, one
+#'   per group. Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Predictor rasters shared by all groups.
 #' @param group Column with the group of each record.
 #' @param background Available environment of each group: `NULL` (the

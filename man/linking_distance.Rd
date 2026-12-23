@@ -28,10 +28,11 @@ linking_distance(
 \item{points}{Occurrence records: a data.frame with coordinates (lon/lat or
 detected column names), a CSV path, an \code{sf} object or a
 \link[terra:SpatVector-class]{terra::SpatVector}. Combine modern and fossil records beforehand if both
-should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}).}
+should shape M (e.g. with \code{\link[=merge_occurrences]{merge_occurrences()}}). Results of a filter or
+thinning are taken as they are (see \link{step_results}).}
 
 \item{link_km}{Linking distance L in km; \code{NULL} (default) = derived from the
-data.}
+data. Or the result of \code{\link[=linking_distance]{linking_distance()}} or of another \code{\link[=delimit_m]{delimit_m()}}.}
 
 \item{link_search}{Range (km) in which the automatic L is searched.}
 
@@ -55,7 +56,8 @@ reported separately.}
 \code{\link[=thin_by_cell]{thin_by_cell()}}).}
 
 \item{extent}{Optional \code{c(xmin, xmax, ymin, ymax)} in longitude/latitude:
-records outside are dropped and M is clipped to it.}
+records outside are dropped and M is clipped to it. Or anything with an
+extent: a raster, polygons, an \code{m_area}.}
 
 \item{exclude}{Polygons to remove from M (e.g. another mountain system).
 Records inside them are dropped before M is built.}

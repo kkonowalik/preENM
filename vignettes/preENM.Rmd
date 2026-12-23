@@ -70,19 +70,22 @@ th
 plot_env_thinning(th)
 ```
 
-**Background.** Background points uniform over the predictors' grid (with
+The next steps take this result as it is (`?step_results`); `kept(th)` gives
+the records as a table.
+
+**Background.** Background points uniform over M (with
 `method = "effort"`, `"target_group"` or `"thickening"` they correct for
 sampling bias).
 
 ```{r}
-bg <- sample_background(sim$env, n = 2000, seed = 1)
+bg <- sample_background(crop_to_m(sim$env, m), n = 2000, seed = 1)
 head(bg)
 ```
 
 **Is the niche truncated by the study area?**
 
 ```{r}
-tr <- niche_truncation(sim$presence, sim$env)
+tr <- niche_truncation(th, sim$env)
 tr
 plot_niche_truncation(tr)
 ```

@@ -31,9 +31,10 @@
 #' records: a thinning that does not beat it has removed records without
 #' adding information.
 #'
-#' @param points Records: a data.frame with coordinates, a CSV path, an
-#'   `sf` object or a [terra::SpatVector]. Records without coordinates are
-#'   left out, with a message.
+#' @param points Records: a data.frame with coordinates, a CSV path, an `sf`
+#'   object or a [terra::SpatVector]. Records without coordinates are left out,
+#'   with a message. Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param dist_km Minimum distance (km) between kept records.
 #' @param n_rep Number of thinning runs.
 #' @param seed Seed for the tie-breaks (`NULL` for none).

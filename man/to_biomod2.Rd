@@ -18,7 +18,8 @@ to_biomod2(
 }
 \arguments{
 \item{presence}{Presence records: a data.frame with coordinates, an \code{sf}
-object or a \link[terra:SpatVector-class]{terra::SpatVector}.}
+object or a \link[terra:SpatVector-class]{terra::SpatVector}. Results of a filter or thinning are taken
+as they are (see \link{step_results}).}
 
 \item{env}{Predictor rasters (\link[terra:SpatRaster-class]{terra::SpatRaster} or file paths).}
 

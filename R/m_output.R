@@ -212,8 +212,8 @@ class_polygons <- function(raster, classes, labels = NULL, fact = 1) {
 #' [sample_background()] and model fitting.
 #'
 #' @param raster A [terra::SpatRaster] or file path(s).
-#' @param m An `m_area` object, or polygons (`sf`, [terra::SpatVector] or a
-#'   path; for a GeoPackage written by [write_m_area()] its `M` layer is
+#' @param m An `m_area` object, any other area (see [step_results]), or
+#'   polygons (`sf`, [terra::SpatVector] or a path; for a GeoPackage written by [write_m_area()] its `M` layer is
 #'   used).
 #' @param filename Optional output file.
 #' @return The clipped [terra::SpatRaster].
@@ -590,8 +590,9 @@ write_m_area <- function(x, dir, prefix = "M", raster = NULL, land = NULL) {
 #'
 #' @param env Predictor layers ([terra::SpatRaster] or files), clipped to M
 #'   or covering it.
-#' @param records Records: a data.frame with coordinates, a CSV path, `sf`
-#'   or [terra::SpatVector].
+#' @param records Records: a data.frame with coordinates, a CSV path, `sf` or
+#'   [terra::SpatVector]. Results of a filter or thinning are taken as they are
+#'   (see [step_results]).
 #' @param m Optional M: an `m_area` from [delimit_m()] or polygons; cells
 #'   outside it are ignored. `NULL` when `env` is already clipped to M.
 #' @param bins Number of bins over the records' range of each predictor.

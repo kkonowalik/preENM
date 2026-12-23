@@ -63,6 +63,8 @@
 #'
 #' @param points Presence records: a data.frame with coordinates (e.g. from
 #'   [thin_by_cell()]), a CSV path, an `sf` object or a [terra::SpatVector].
+#'   Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Predictor rasters ([terra::SpatRaster] or file paths), clipped
 #'   to the accessible area: the predictors the models will use, since
 #'   thinning keeps the extremes and coverage only of the layers given.

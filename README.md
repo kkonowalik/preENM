@@ -137,6 +137,21 @@ own.
 Inputs can be GeoTIFF paths, `terra` rasters, CSV files or `sf` objects.
 Points are re-projected to each raster automatically.
 
+**The result of one step is the input of the next**, without unpacking or
+retyping: thinned records, M, the linking distance, the block size, the
+selected predictors and the thresholds are all taken as they are
+([list](https://kkonowalik.github.io/preENM/reference/step_results.html)):
+
+```r
+occ   <- filter_occurrences(read_gbif("download.zip"))
+m     <- delimit_m(occ)                               # the kept records
+env_m <- crop_to_m(env, m)
+vs    <- select_variables(sample_environment(list(present = env_m)))
+env_s <- env_m[[kept(vs)]]                            # the best set
+th    <- thin_environment(occ, env_s)
+folds <- spatial_folds(th, k = 5, block_size = suggest_block_size(env_s, points = th))
+```
+
 **Every figure can be saved** by the function that draws it: add
 `file = "figure.pdf"` (or `.png`, `.jpeg`, `.tiff`, `.svg`),
 `file = c("figure.png", "figure.pdf")` for several formats, or a name

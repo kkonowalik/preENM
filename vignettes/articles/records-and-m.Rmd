@@ -64,8 +64,12 @@ filter_report(res, by = "countryCode") # which tests remove records where
 filter_sensitivity(res, "climate", c(16, 18, 20, 22, 24))  # choose thresholds
 record_fate(res, c("2571281411", "1701093660"))
 write_filter_results(res, "results", "species_strict")       # CSV files
-clean <- kept(res)
+clean <- kept(res)                     # the kept records as a table
 ```
+
+The next steps take `res` itself as well, e.g. `delimit_m(res)`: preENM reads
+the kept records from it. The same holds for the result of a thinning
+(`?step_results`).
 
 Only tests whose data you supply are run; the others are listed as
 skipped. Optional helpers download the layers: `download_shoreline()`,
@@ -139,7 +143,7 @@ most.
 ```r
 pv <- record_provenance(res)                      # res from filter_occurrences()
 pv                                                # composition change, lost providers
-record_provenance(res, final = thinned$gbifID)    # with a later step, e.g. thinning
+record_provenance(res, final = th)                # with a later step: th from thin_environment()
 record_provenance(res, group = "period")          # provider turnover between periods
 ct <- cite_occurrences(res)                       # datasets of the retained records
 write_provenance(pv, "results", citations = ct)

@@ -77,10 +77,11 @@
 #' @param method `"spacing"`, `"adaptive"`, `"adaptive_width"` or
 #'   `"adaptive_invdist"`.
 #' @param k For `"spacing"`: the neighbour whose distance sets the radius.
-#' @param link_km Distance (km), or the result of [linking_distance()], within which records form one cluster (for
-#'   `"spacing"`: within which a record needs `k` others not to count as
-#'   isolated); `NULL` derives it from the records as the linking distance
-#'   L of [linking_distance()].
+#' @param link_km Distance (km), or the result of [linking_distance()], within
+#'   which records form one cluster (for `"spacing"`: within which a record
+#'   needs `k` others not to count as isolated); `NULL` derives it from the
+#'   records as the linking distance L of [linking_distance()]. See
+#'   [step_results].
 #' @param thin_km Thinning cell size (km); 0 = no thinning.
 #' @param mult Multiplier of the radii.
 #' @param min_km Smallest radius (km), that of isolated records.
@@ -88,7 +89,8 @@
 #'   relative to the largest cluster (not for `"adaptive_invdist"`).
 #' @param barrier,barrier_km Optional barriers and the width given to
 #'   barrier lines, as in [delimit_m()].
-#' @param extent Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude.
+#' @param extent Optional `c(xmin, xmax, ymin, ymax)` in longitude/latitude. Or
+#'   anything with an extent: a raster, polygons, an `m_area`.
 #' @param crs Equal-area projection, or `"auto"` (as in [delimit_m()]).
 #' @param coords,points_crs Coordinate columns and their CRS when `target`
 #'   is a table.

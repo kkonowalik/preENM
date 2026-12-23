@@ -1,3 +1,57 @@
+# preENM 2.94.0
+
+The functions now work together without unpacking, and comparing the breadth
+of niches known from different numbers of records is more reliable.
+**Results that can change for the same input** are listed first.
+
+* **`select_variables()` skipped data sets with a constant variable.** When
+  one variable had a single value in a period, product or region (e.g. no
+  snow in a warm one), the whole data set was left out of the collinearity
+  screen without a word (for a region, the table said so), so two other
+  variables strongly correlated only there could pass as compatible. The
+  constant variable is now judged from the other data sets and all other
+  pairs as usual, with a message. Repeat selections in which a variable is
+  constant somewhere.
+* **Thresholds and maps on different scales.** `thresholds()` writes 0-1,
+  while maps may be on 0-1000. `transfer_bias_test()` and
+  `temporal_validation()` divided a 0-1 threshold again;
+  `threshold_agreement()`, `ignorance_map()` and `record_ignorance()` compared
+  it with a 0-1000 map as it was. Every function now takes a threshold on
+  either scale, and `threshold_agreement()` has the argument `rescale`.
+* **Projected `sf` records.** `jitter_uncertainty()` returned their
+  coordinates in metres in columns named `lon` and `lat`,
+  `uncertainty_environment()` returned none, and `community_matrix()` found no
+  records. Records given as `sf` now come back as a table with `lon` and
+  `lat` in degrees, and `community_matrix()` merges inputs in different
+  coordinate systems.
+* **The result of one step is the input of the next**: records from
+  `filter_occurrences()`, `thin_environment()` and `thin_distance()`; areas from
+  `delimit_m()`, `m_minimal()` and `survey_area()`; the linking distance, the
+  block size, the selected predictors and the thresholds. The new help page
+  `?step_results` lists what each argument takes.
+* `kept()` and `removed()` also work on `thin_distance()` and
+  `select_variables()`: `env[[kept(vs)]]` holds the best set of predictors.
+* **`niche_overlap()` compares breadths pair by pair**: `breadth_ratio` with an
+  approximate 95% interval, at the number of records of the smaller group of
+  each pair, and `breadth_adjusted` from all records of a group. One small
+  group no longer costs the others their records, as with `breadth_equal`,
+  which is kept. In 1440 simulated pairs the uncorrected breadth of the smaller
+  group was 2 to 23% too large on average, the ratio between 4% too small and
+  11% too large; the interval held the truth in 92%. The printout names the
+  broader niche or says that the two cannot be told apart. With `space =
+  "pca"`, `vars` was ignored; it now chooses the predictors.
+* `delimit_m(method = "buffer", buffer_km = )` and `m_scenarios()` no longer
+  stop for want of a linking distance that the method does not use.
+* **No verdict where nothing can be judged.** `niche_truncation()`,
+  `niche_contiguity()` and `m_availability()` gave a verdict for records that
+  all lie in one or a few cells; they now say that there are too few places.
+  In `niche_truncation()` a variable with one value at all records is "cannot be
+  judged" instead of truncated or inside M.
+* Clearer messages: a layer that is constant over the area is named (several
+  functions stopped with an error of `prcomp()`), inputs without records are
+  named or left out, and points without a coordinate system are read as
+  longitude and latitude everywhere, or refused when they cannot be.
+
 # preENM 2.93.0
 
 Three papers of 2026-2027 are worked into the package, and two errors found

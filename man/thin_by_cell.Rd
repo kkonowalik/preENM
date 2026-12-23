@@ -19,7 +19,8 @@ thin_by_cell(
 \arguments{
 \item{x}{Occurrence records: a data.frame with coordinates (e.g. from
 \code{\link[=merge_occurrences]{merge_occurrences()}} or \code{\link[=kept]{kept()}}), a CSV path, an \code{sf} object or a
-\link[terra:SpatVector-class]{terra::SpatVector}.}
+\link[terra:SpatVector-class]{terra::SpatVector}. Results of a filter or thinning are taken as they are
+(see \link{step_results}).}
 
 \item{raster}{The predictor layers: a \link[terra:SpatRaster-class]{terra::SpatRaster} (several layers
 allowed) or file paths. They define the grid; all layers must share

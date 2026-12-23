@@ -17,7 +17,8 @@
 #'
 #' @param x Occurrence records: a data.frame with coordinates (e.g. from
 #'   [merge_occurrences()] or [kept()]), a CSV path, an `sf` object or a
-#'   [terra::SpatVector].
+#'   [terra::SpatVector]. Results of a filter or thinning are taken as they are
+#'   (see [step_results]).
 #' @param raster The predictor layers: a [terra::SpatRaster] (several layers
 #'   allowed) or file paths. They define the grid; all layers must share
 #'   extent, resolution and CRS.

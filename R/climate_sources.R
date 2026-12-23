@@ -72,9 +72,12 @@
 #' @param sources A named list of two or more climate products, each a
 #'   `SpatRaster` (or a vector of file paths) with one layer per variable.
 #' @param records Occurrence records: data frame with coordinates, CSV path,
-#'   `sf` or `SpatVector`. Optional; without them only M is compared.
-#' @param m Calibration area (`sf`, `SpatVector`, file path or an
-#'   `m_area`). If `NULL`, the extent of the reference product.
+#'   `sf` or `SpatVector`. Optional; without them only M is compared. Results
+#'   of a filter or thinning are taken as they are (see [step_results]).
+#' @param m Calibration area (`sf`, `SpatVector`, file path or an `m_area`). If
+#'   `NULL`, the extent of the reference product. Also a result of
+#'   [delimit_m()], [m_minimal()] or [survey_area()], or an extent (see
+#'   [step_results]).
 #' @param reference Name or position of the reference product in
 #'   `sources` (e.g. a regional atlas or the product used so far).
 #' @param variables Variables to compare (after harmonising names). Default:

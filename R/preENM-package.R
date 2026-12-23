@@ -9,7 +9,8 @@
 #'
 #' Throughout, preENM reports how much a result depends on the choices the
 #' analyst makes (M, grain, climate product, thinning, background, folds,
-#' ensemble, threshold): see [sensitivity_analyses].
+#' ensemble, threshold): see [sensitivity_analyses]. The result of one step
+#' is taken as it is by the next: see [step_results].
 #'
 #' Data preparation:
 #' * [match_names()]: scientific names matched to GBIF, ChecklistBank or a

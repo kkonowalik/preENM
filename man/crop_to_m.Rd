@@ -9,8 +9,8 @@ crop_to_m(raster, m, filename = "")
 \arguments{
 \item{raster}{A \link[terra:SpatRaster-class]{terra::SpatRaster} or file path(s).}
 
-\item{m}{An \code{m_area} object, or polygons (\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a
-path; for a GeoPackage written by \code{\link[=write_m_area]{write_m_area()}} its \code{M} layer is
+\item{m}{An \code{m_area} object, any other area (see \link{step_results}), or
+polygons (\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a path; for a GeoPackage written by \code{\link[=write_m_area]{write_m_area()}} its \code{M} layer is
 used).}
 
 \item{filename}{Optional output file.}

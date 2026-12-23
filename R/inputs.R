@@ -1,3 +1,45 @@
+#' The result of one step as the input of the next
+#'
+#' The functions of preENM take each other's results as they are, so nothing
+#' has to be unpacked, converted or typed again between two steps. This page
+#' lists what each kind of argument accepts.
+#'
+#' | Argument | Accepts |
+#' |---|---|
+#' | records (`points`, `records`, `presence`, `presences`, `target`, `focal`, `occurrences`, ...) | a data.frame or tibble with coordinates, a CSV path, `sf`, [terra::SpatVector]; or the result of [filter_occurrences()], [thin_environment()] or [thin_distance()], of which the kept records are used, as by [kept()] |
+#' | an area (`m`, `region`, `add`, `exclude`, `barrier`, ...) | polygons (`sf`, [terra::SpatVector], a path), a [terra::ext()] in longitude and latitude; or the result of [delimit_m()], [m_minimal()] or [survey_area()]. Of [m_scenarios()], choose one: `x$areas[["name"]]` |
+#' | a region of longitude and latitude (`extent`) | `c(xmin, xmax, ymin, ymax)` or anything with an extent: a raster, polygons, an `m_area` |
+#' | a linking distance (`link_km`) | a number of km, or the result of [linking_distance()] or [delimit_m()] |
+#' | a block size (`block_size`) | a number of km, or the result of [suggest_block_size()] |
+#' | predictors (`vars`, `variables`, `n_predictors`) | names, or the result of [select_variables()] or [best_sets()], of which the best set is taken. For a raster: `env[[kept(vs)]]` |
+#' | a threshold (`threshold`, `thresholds`, `suitability_threshold`) | a number, or the result of [thresholds()]; where one number is needed and the table has several rules, `maxSSS` is taken, with a message. On 0-1 or on the scale of the model (see the section "Prediction scales" of [extract_predictions()]) |
+#'
+#' **Coordinates.** Columns are recognised by their names or named in
+#' `coords`; tables are read in `points_crs` (longitude and latitude by
+#' default), as are `sf` and `SpatVector` points without a CRS. Results
+#' remember the columns and the CRS they were made with. When a function
+#' returns the records it was given as `sf` or `SpatVector`, they come back
+#' as a table with `lon` and `lat` in degrees.
+#'
+#' **What is not taken.** [jitter_uncertainty()] and [null_occurrences()]
+#' give several data sets, not one: run the next step for each, e.g.
+#' `lapply(j$replicates, thin_by_cell, raster = env)`. [m_report()],
+#' [odmap_table()] and [rmm_table()] describe how M was delimited, so their
+#' `m` must come from [delimit_m()].
+#'
+#' @name step_results
+#' @aliases step_results
+#' @seealso [kept()] to take the records out, e.g. to write or change them.
+#' @examples
+#' sim <- simulate_enm_data(seed = 1)
+#' th <- thin_environment(sim$presence, sim$env, seed = 1, verbose = FALSE)
+#' m <- delimit_m(th, link_km = 120)            # the thinned records
+#' env_m <- crop_to_m(sim$env, m)               # M itself
+#' bs <- suggest_block_size(env_m, points = th, n = 500)
+#' folds <- spatial_folds(th, k = 3, block_size = bs, seed = 1)
+#' table(folds)
+NULL
+
 # The result of one step as the input of the next (internal) --------------------
 #
 # Every function that takes records, an area, an extent, a linking distance, a

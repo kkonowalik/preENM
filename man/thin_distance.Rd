@@ -14,9 +14,10 @@ thin_distance(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame with coordinates, a CSV path, an
-\code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}. Records without coordinates are
-left out, with a message.}
+\item{points}{Records: a data.frame with coordinates, a CSV path, an \code{sf}
+object or a \link[terra:SpatVector-class]{terra::SpatVector}. Records without coordinates are left out,
+with a message. Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{dist_km}{Minimum distance (km) between kept records.}
 

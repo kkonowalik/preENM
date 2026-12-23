@@ -22,9 +22,10 @@ overlap_scenarios(
 )
 }
 \arguments{
-\item{records}{Records: a data.frame (or CSV path, \code{sf}, SpatVector)
-with coordinates and a \code{group} column, or a named list of record
-tables, one per group.}
+\item{records}{Records: a data.frame (or CSV path, \code{sf}, SpatVector) with
+coordinates and a \code{group} column, or a named list of record tables, one
+per group. Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{env}{Predictor rasters shared by all groups.}
 

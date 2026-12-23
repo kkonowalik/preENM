@@ -45,8 +45,9 @@ and for \code{threshold = "p10"}.}
 \item{baseline}{The layer with the present prediction (name or number).}
 
 \item{region}{Optional part of the area for a second set of summaries:
-polygons (\code{sf}, \code{SpatVector}) or a raster (cells that are not \code{NA} and
-not 0).}
+polygons (\code{sf}, \code{SpatVector}) or a raster (cells that are not \code{NA} and not
+0). Also a result of \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or
+an extent (see \link{step_results}).}
 
 \item{threshold}{Optional threshold of suitability for \code{area_change}: a
 number (on 0-1, or on the scale of the predictions), a \code{\link[=thresholds]{thresholds()}}

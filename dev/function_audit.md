@@ -24,7 +24,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 1 | `filter_sensitivity()` | Records kept under alternative settings | new | - | yes | yes | yes | - |
 | 1 | `filter_settings()` | Settings of the filters | utility | - | **no** | - | - | - |
 | 1 | `filter_tests()` | List of tests | utility | - | **no** | - | - | - |
-| 1 | `kept()` | Accessor | utility | - | **no** | - | - | - |
+| 1 | `kept()` | Accessor (filter, thinning, variable selection) | utility | - | **no** | - | - | - |
 | 1 | `match_names()` | Name matching to GBIF/ChecklistBank/local backbone | utility | GBIF, ChecklistBank APIs | yes | - | - | - |
 | 1 | `read_gbif()` | Reads GBIF downloads | utility | - | **no** | - | - | - |
 | 1 | `record_fate()` | Fate of each record | utility | - | **no** | - | - | - |
@@ -181,7 +181,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 28 | `truncation_contrasts()` | The contrasts of the truncation set | utility | - | yes | - | - | - |
 | 28 | `benchmark_truth()` | Truth from virtualspecies or simulated data | utility | Leroy et al. (2016) | yes | - | - | - |
 | 28 | `negative_control_truth()` | Reversed probability in a region | utility | Chen et al. (2026) | yes | - | - | - |
-| 29 | `niche_overlap()` | D, I, equivalency and similarity tests; stability, tier and breadth at equal size | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012); stability and tiers Rahimi & Jung (2026); breadth_equal is preENM's | yes | yes | yes | - |
+| 29 | `niche_overlap()` | D, I, equivalency and similarity tests; stability, tier and breadth compared pair by pair | established | Schoener (1968), Warren et al. (2008), Broennimann et al. (2012); stability and tiers Rahimi & Jung (2026); breadth_ratio, breadth_adjusted (kernel of Jones 1991; intervals after Shao & Wu 1989) and breadth_equal are preENM's | yes | yes | yes | - |
 | 29 | `overlap_scenarios()` | Overlap under alternative choices | new | - | yes | yes | yes | - |
 | 29 | `prediction_overlap()` | Overlap of predictions | established | Warren et al. (2008) | yes | yes | yes | - |
 | 30 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |

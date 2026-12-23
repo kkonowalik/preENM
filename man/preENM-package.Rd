@@ -16,7 +16,8 @@ al. (2019), see the manual (section 30).
 \details{
 Throughout, preENM reports how much a result depends on the choices the
 analyst makes (M, grain, climate product, thinning, background, folds,
-ensemble, threshold): see \link{sensitivity_analyses}.
+ensemble, threshold): see \link{sensitivity_analyses}. The result of one step
+is taken as it is by the next: see \link{step_results}.
 
 Data preparation:
 \itemize{

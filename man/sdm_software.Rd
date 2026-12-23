@@ -154,7 +154,9 @@ points are tables.}
 \item{absence}{Optional true absences.}
 
 \item{m}{Optional accessible area from \code{\link[=delimit_m]{delimit_m()}} (or an \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector} polygon), written as the user background extent.}
+\link[terra:SpatVector-class]{terra::SpatVector} polygon), written as the user background extent. Also
+a result of \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an extent
+(see \link{step_results}).}
 
 \item{depth}{Name of the depth column of \code{presence} and \code{background}
 (positive, in the units of the layer names of \code{env}).}

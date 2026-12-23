@@ -21,8 +21,9 @@ environmental_folds(
 )
 }
 \arguments{
-\item{points}{Points to split: a data.frame with coordinates, a CSV path,
-an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Points to split: a data.frame with coordinates, a CSV path, an
+\code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}. Results of a filter or thinning are
+taken as they are (see \link{step_results}).}
 
 \item{env}{Predictor rasters (\link[terra:SpatRaster-class]{terra::SpatRaster} or file paths); values
 are read only at the points and at a sample of \code{pca_n} cells.}

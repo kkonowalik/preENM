@@ -18,8 +18,9 @@ m_minimal(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame with coordinates, a CSV path, \code{sf}
-or \link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Records: a data.frame with coordinates, a CSV path, \code{sf} or
+\link[terra:SpatVector-class]{terra::SpatVector}. Results of a filter or thinning are taken as they are
+(see \link{step_results}).}
 
 \item{env}{Predictor layers covering a generous region around the
 records.}

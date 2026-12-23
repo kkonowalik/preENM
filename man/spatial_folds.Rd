@@ -18,12 +18,14 @@ spatial_folds(
 )
 }
 \arguments{
-\item{points}{Points to split: a data.frame with coordinates, a CSV path,
-an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Points to split: a data.frame with coordinates, a CSV path, an
+\code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}. Results of a filter or thinning are
+taken as they are (see \link{step_results}).}
 
 \item{k}{Number of folds.}
 
-\item{block_size}{Block side length in kilometres.}
+\item{block_size}{Block side length in kilometres. Or the result of
+\code{\link[=suggest_block_size]{suggest_block_size()}}.}
 
 \item{occ}{Optional 0/1 vector (1 = presence) of the same length as
 \code{points}. When given, presences and absences are balanced separately.}

@@ -61,9 +61,10 @@
 #' design, not of model performance, which needs models fitted at each
 #' grain.
 #'
-#' @param records Presence records: a data.frame with coordinates, a CSV
-#'   path, an `sf` object or a [terra::SpatVector]. They may carry a
-#'   coordinate-uncertainty column.
+#' @param records Presence records: a data.frame with coordinates, a CSV path,
+#'   an `sf` object or a [terra::SpatVector]. They may carry a
+#'   coordinate-uncertainty column. Results of a filter or thinning are taken
+#'   as they are (see [step_results]).
 #' @param env The predictor layers at their native grain: a
 #'   [terra::SpatRaster] (or file paths), or a named list of them, one per
 #'   data set (e.g. present, LGM, 2070), as for [sample_environment()]. The

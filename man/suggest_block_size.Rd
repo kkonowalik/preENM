@@ -33,8 +33,9 @@ distance between sampled cells).}
 
 \item{seed}{Seed for the sample.}
 
-\item{points}{Optional records (data.frame with coordinates, CSV path,
-\code{sf} or \code{SpatVector}); at most 1000 are used (a random sample).}
+\item{points}{Optional records (data.frame with coordinates, CSV path, \code{sf}
+or \code{SpatVector}); at most 1000 are used (a random sample). Results of a
+filter or thinning are taken as they are (see \link{step_results}).}
 
 \item{value}{Optional name of a numeric column of \code{points}, e.g. model
 residuals, whose semivariogram range is reported instead of the

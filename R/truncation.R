@@ -24,7 +24,8 @@
 #'   records, from the confidence interval of `edge_*` (exact binomial,
 #'   `conf`): `"truncated"` or `"inside M"` when the whole interval lies on
 #'   one side of `edge_ratio`, `"possibly truncated"` or
-#'   `"probably inside M"` when it does not.
+#'   `"probably inside M"` when it does not. `"cannot be judged"` when all
+#'   records have the same value of the variable.
 #'
 #' **How to read the verdicts.** Records scattered over M at random have
 #' `edge_*` close to 1, above it as often as below, so `truncated_*` alone is
@@ -103,8 +104,9 @@
 #' distribution or predictors that do not limit the species, so read the
 #' result together with recording effort and [niche_coverage()].
 #'
-#' @param points Records: a data.frame, CSV path, `sf` or
-#'   [terra::SpatVector].
+#' @param points Records: a data.frame, CSV path, `sf` or [terra::SpatVector].
+#'   Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param env Predictor layers of the calibration area, e.g. from
 #'   [crop_to_m()] ([terra::SpatRaster] or file paths).
 #' @param projections Optional named list of rasters to project to (other
@@ -137,7 +139,7 @@
 #'   `NULL`), `ranges` (the quantiles drawn by [plot_niche_truncation()]),
 #'   `edge_stability` (one row per layer and end: at how many of the
 #'   margins in `edge_check` the end is truncated, which ones, and a
-#'   verdict: all edges, some edges or no edge) and `settings`.
+#'   verdict: all edges, some edges, no edge or cannot be judged) and `settings`.
 #' @references Thuiller, W., Brotons, L., Araujo, M.B., Lavorel, S. (2004)
 #'   Effects of restricting environmental range of data to project current
 #'   and future species distributions. *Ecography* 27, 165-172. Chevalier,
@@ -269,15 +271,19 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
     # (its share is `edge`, or more when many cells share the same value)
     low <- mean(e <= q[1]) / mean(m <= q[1])
     high <- mean(e >= q[2]) / mean(m >= q[2])
+    # records with one value have no range that could be cut off
+    one <- min(e) == max(e)
     data.frame(layer = v, m_min = min(m), m_max = max(m), rec_min = min(e),
                rec_max = max(e),
                gap_low = if (span > 0) max(0, min(e) - min(m)) / span else 0,
                gap_high = if (span > 0) max(0, max(m) - max(e)) / span else 0,
                edge_low = low, edge_high = high,
-               truncated_low = low >= edge_ratio,
-               truncated_high = high >= edge_ratio,
-               verdict_low = judge(e <= q[1], mean(m <= q[1])),
-               verdict_high = judge(e >= q[2], mean(m >= q[2])))
+               truncated_low = !one && low >= edge_ratio,
+               truncated_high = !one && high >= edge_ratio,
+               verdict_low = if (one) "cannot be judged" else
+                 judge(e <= q[1], mean(m <= q[1])),
+               verdict_high = if (one) "cannot be judged" else
+                 judge(e >= q[2], mean(m >= q[2])))
   }))
   if (!is.null(eff)) {
     me <- mean(eff, na.rm = TRUE)
@@ -325,6 +331,9 @@ niche_truncation <- function(points, env, projections = NULL, edge = 0.05,
   stab$verdict <- ifelse(stab$n_truncated == stab$n_edges, "all edges",
                          ifelse(stab$n_truncated == 0, "no edge",
                                 "some edges"))
+  stab$verdict[stab$layer %in%
+                 variables$layer[variables$rec_min == variables$rec_max]] <-
+    "cannot be judged"
 
   proj <- NULL
   if (length(projections)) {
@@ -387,7 +396,8 @@ print.niche_truncation <- function(x, digits = 3, ...) {
               paste0(v$layer, " (high end)")[v$verdict_high %in% k])
     if (length(ends)) paste(ends, collapse = ", ") else "none"
   }
-  cat("  Truncated: ", said("truncated"), "\n", sep = "")
+  cat("  Truncated: ", if (length(one) == nrow(v)) "cannot be judged" else
+    said("truncated"), "\n", sep = "")
   maybe <- said("possibly truncated")
   if (maybe != "none") {
     cat("  Possibly truncated: ", maybe, "\n",
@@ -413,7 +423,7 @@ print.niche_truncation <- function(x, digits = 3, ...) {
         "poor: preENM defaults, not from the literature)\n", sep = "")
   }
   es <- x$edge_stability
-  if (!is.null(es) && length(st$edge_check) > 1) {
+  if (!is.null(es) && length(st$edge_check) > 1 && length(one) < nrow(v)) {
     some <- es[es$verdict == "some edges", , drop = FALSE]
     all <- es[es$verdict == "all edges", , drop = FALSE]
     cat("  Other margins (", paste0(100 * st$edge_check, "%",
@@ -644,6 +654,8 @@ plot_niche_truncation <- function(x, base_size = 12,
 #' @param env Predictor layers covering a region larger than M (same layer
 #'   names), e.g. the continent; [terra::SpatRaster] or files.
 #' @param m The calibration area: an `m_area` from [delimit_m()] or polygons.
+#'   Also a result of [delimit_m()], [m_minimal()] or [survey_area()], or an
+#'   extent (see [step_results]).
 #' @param parent_records Optional records of the whole range (e.g. GBIF),
 #'   for the parent dataset.
 #' @param tail Width of the missing band, as a share of M's range.

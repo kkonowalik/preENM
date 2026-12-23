@@ -19,8 +19,9 @@ collector_sensitivity(
 )
 }
 \arguments{
-\item{presences}{Records of your species, with coordinates and the
-collector column.}
+\item{presences}{Records of your species, with coordinates and the collector
+column. Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{target}{Records of the target group, with coordinates and the
 collector column.}

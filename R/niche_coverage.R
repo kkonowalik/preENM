@@ -108,12 +108,14 @@ coverage_levels <- c("filled", "elsewhere, available", "elsewhere, absent",
 #' uncertain.
 #'
 #' @param points Records of the whole range (data.frame, CSV path, `sf` or
-#'   [terra::SpatVector]).
+#'   [terra::SpatVector]). Results of a filter or thinning are taken as they
+#'   are (see [step_results]).
 #' @param env Layers covering the whole range ([terra::SpatRaster] or
 #'   files).
-#' @param region The region of interest: polygons (`sf`, `SpatVector`,
-#'   file) or a raster (cells with values), e.g. a country or the M of a
-#'   regional model.
+#' @param region The region of interest: polygons (`sf`, `SpatVector`, file) or
+#'   a raster (cells with values), e.g. a country or the M of a regional model.
+#'   Also a result of [delimit_m()], [m_minimal()] or [survey_area()], or an
+#'   extent (see [step_results]).
 #' @param region_points Optional regional records from another source, e.g.
 #'   a national survey (the usual case for nested models, where the
 #'   regional model uses more precise regional data). Then `unfilling` and

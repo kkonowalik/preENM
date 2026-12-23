@@ -21,9 +21,10 @@ crop_rasters(
 \arguments{
 \item{files}{Raster files and/or folders to search.}
 
-\item{m}{The area to cut to: an \code{m_area} from \code{\link[=delimit_m]{delimit_m()}}, polygons
-(\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector}) or a path (for a GeoPackage written by
-\code{\link[=write_m_area]{write_m_area()}} its \code{M} layer is used).}
+\item{m}{The area to cut to: an \code{m_area} from \code{\link[=delimit_m]{delimit_m()}}, polygons (\code{sf},
+\link[terra:SpatVector-class]{terra::SpatVector}) or a path (for a GeoPackage written by
+\code{\link[=write_m_area]{write_m_area()}} its \code{M} layer is used). Also a result of \code{\link[=delimit_m]{delimit_m()}},
+\code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an extent (see \link{step_results}).}
 
 \item{out_dir}{Output folder (created if needed). Output files keep their
 names; it must not be an input folder.}

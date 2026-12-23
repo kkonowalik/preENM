@@ -23,10 +23,12 @@
 #' predictor and per fold are common conventions. Passing them does not
 #' guarantee a good model, and failing them does not make one useless.
 #'
-#' @param points Records (data.frame, CSV path, `sf` or
-#'   [terra::SpatVector]), or their number.
+#' @param points Records (data.frame, CSV path, `sf` or [terra::SpatVector]),
+#'   or their number. Results of a filter or thinning are taken as they are
+#'   (see [step_results]).
 #' @param env Optional predictor rasters you will model with.
-#' @param n_predictors Number of predictors (default: the layers of `env`).
+#' @param n_predictors Number of predictors (default: the layers of `env`). Or
+#'   the result of [select_variables()].
 #' @param k Optional number of cross-validation folds.
 #' @param per_predictor,per_fold Records required per predictor and per
 #'   fold.
@@ -134,7 +136,8 @@ year_of <- function(v) {
 #' restrict the records, widen the period with `tolerance`, or choose
 #' another climatology.
 #'
-#' @param points Records (data.frame or CSV path).
+#' @param points Records (data.frame or CSV path). Results of a filter or
+#'   thinning are taken as they are (see [step_results]).
 #' @param period First and last year of the climate data.
 #' @param year Column with the year of collection (default: `year`). Full
 #'   dates (`"1985-05-03"`, `"03.05.1985"` or a date column) give their year.
@@ -242,8 +245,9 @@ match_climate_period <- function(points, period = c(1981, 2010), year = NULL,
 #' @param n_bins Number of distance classes.
 #' @param sill_share Share of the variance that defines the range.
 #' @param seed Seed for the sample.
-#' @param points Optional records (data.frame with coordinates, CSV path,
-#'   `sf` or `SpatVector`); at most 1000 are used (a random sample).
+#' @param points Optional records (data.frame with coordinates, CSV path, `sf`
+#'   or `SpatVector`); at most 1000 are used (a random sample). Results of a
+#'   filter or thinning are taken as they are (see [step_results]).
 #' @param value Optional name of a numeric column of `points`, e.g. model
 #'   residuals, whose semivariogram range is reported instead of the
 #'   clustering of the records.

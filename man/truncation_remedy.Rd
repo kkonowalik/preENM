@@ -31,7 +31,9 @@ truncation_remedy(
 \item{env}{Predictor layers covering a region larger than M (same layer
 names), e.g. the continent; \link[terra:SpatRaster-class]{terra::SpatRaster} or files.}
 
-\item{m}{The calibration area: an \code{m_area} from \code{\link[=delimit_m]{delimit_m()}} or polygons.}
+\item{m}{The calibration area: an \code{m_area} from \code{\link[=delimit_m]{delimit_m()}} or polygons.
+Also a result of \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an
+extent (see \link{step_results}).}
 
 \item{parent_records}{Optional records of the whole range (e.g. GBIF),
 for the parent dataset.}

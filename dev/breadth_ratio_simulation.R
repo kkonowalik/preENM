@@ -9,8 +9,10 @@
 #   Rscript dev/breadth_ratio_simulation.R summary
 
 arg <- c(commandArgs(TRUE), "1")[1]
-out_file <- function(s) file.path(tempdir(check = TRUE), "..",
-                                  paste0("breadth_ratio_", s, ".rds"))
+out_dir <- Sys.getenv("OUT_DIR", "breadth_ratio_results")  # not committed
+dir.create(out_dir, showWarnings = FALSE)
+out_file <- function(s) file.path(out_dir, paste0("breadth_ratio_", s,
+                                                  ".rds"))
 if (arg == "summary") {
   o <- do.call(rbind, lapply(Sys.glob(out_file("*")), readRDS))
   o$covered <- o$low < o$true & o$high > o$true

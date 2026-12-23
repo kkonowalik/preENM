@@ -16,12 +16,14 @@ check_sample_size(
 )
 }
 \arguments{
-\item{points}{Records (data.frame, CSV path, \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector}), or their number.}
+\item{points}{Records (data.frame, CSV path, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}),
+or their number. Results of a filter or thinning are taken as they are
+(see \link{step_results}).}
 
 \item{env}{Optional predictor rasters you will model with.}
 
-\item{n_predictors}{Number of predictors (default: the layers of \code{env}).}
+\item{n_predictors}{Number of predictors (default: the layers of \code{env}). Or
+the result of \code{\link[=select_variables]{select_variables()}}.}
 
 \item{k}{Optional number of cross-validation folds.}
 

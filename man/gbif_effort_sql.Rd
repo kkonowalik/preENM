@@ -15,7 +15,8 @@ gbif_effort_sql(
 )
 }
 \arguments{
-\item{extent}{Study extent \code{c(xmin, xmax, ymin, ymax)} in degrees.}
+\item{extent}{Study extent \code{c(xmin, xmax, ymin, ymax)} in degrees. Or
+anything with an extent: a raster, polygons, an \code{m_area}.}
 
 \item{cell}{Cell size in degrees (default 0.1).}
 

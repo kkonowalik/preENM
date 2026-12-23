@@ -26,9 +26,10 @@ record_ignorance(
 )
 }
 \arguments{
-\item{records}{Records of the reference group (including the focal
-species): a data.frame or CSV path (e.g. a GBIF download), with
-coordinates and the other columns named below.}
+\item{records}{Records of the reference group (including the focal species):
+a data.frame or CSV path (e.g. a GBIF download), with coordinates and the
+other columns named below. Results of a filter or thinning are taken as
+they are (see \link{step_results}).}
 
 \item{template}{A raster defining the grid (e.g. 10 km cells; the result
 has one value per cell). Keep it coarse: every cell is interpolated.}

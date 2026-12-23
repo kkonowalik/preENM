@@ -22,8 +22,9 @@ m_availability(
 \item{env}{Predictor layers (\link[terra:SpatRaster-class]{terra::SpatRaster} or files), clipped to M
 or covering it.}
 
-\item{records}{Records: a data.frame with coordinates, a CSV path, \code{sf}
-or \link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{records}{Records: a data.frame with coordinates, a CSV path, \code{sf} or
+\link[terra:SpatVector-class]{terra::SpatVector}. Results of a filter or thinning are taken as they are
+(see \link{step_results}).}
 
 \item{m}{Optional M: an \code{m_area} from \code{\link[=delimit_m]{delimit_m()}} or polygons; cells
 outside it are ignored. \code{NULL} when \code{env} is already clipped to M.}

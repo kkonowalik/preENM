@@ -1035,7 +1035,8 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
 #'
 #' @param raster The prediction raster ([terra::SpatRaster] or file); one
 #'   layer, or the layer named after the model.
-#' @param thresholds A result of [thresholds()].
+#' @param thresholds A result of [thresholds()]. On 0-1, or on the scale of
+#'   `raster`.
 #' @param model The model (layer and rows of `thresholds`) when
 #'   `thresholds` covers several models.
 #' @param rescale How to bring the raster to the 0-1 scale of [thresholds()]:

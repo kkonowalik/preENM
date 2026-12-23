@@ -23,10 +23,13 @@ climate_source_compare(
 \code{SpatRaster} (or a vector of file paths) with one layer per variable.}
 
 \item{records}{Occurrence records: data frame with coordinates, CSV path,
-\code{sf} or \code{SpatVector}. Optional; without them only M is compared.}
+\code{sf} or \code{SpatVector}. Optional; without them only M is compared. Results
+of a filter or thinning are taken as they are (see \link{step_results}).}
 
-\item{m}{Calibration area (\code{sf}, \code{SpatVector}, file path or an
-\code{m_area}). If \code{NULL}, the extent of the reference product.}
+\item{m}{Calibration area (\code{sf}, \code{SpatVector}, file path or an \code{m_area}). If
+\code{NULL}, the extent of the reference product. Also a result of
+\code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an extent (see
+\link{step_results}).}
 
 \item{reference}{Name or position of the reference product in
 \code{sources} (e.g. a regional atlas or the product used so far).}

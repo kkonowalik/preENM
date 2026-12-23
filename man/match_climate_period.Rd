@@ -13,7 +13,8 @@ match_climate_period(
 )
 }
 \arguments{
-\item{points}{Records (data.frame or CSV path).}
+\item{points}{Records (data.frame or CSV path). Results of a filter or
+thinning are taken as they are (see \link{step_results}).}
 
 \item{period}{First and last year of the climate data.}
 

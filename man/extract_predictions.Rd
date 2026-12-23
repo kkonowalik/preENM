@@ -20,7 +20,8 @@ extract_predictions(
 model), file path(s) to rasters, or a named list of these.}
 
 \item{presence}{Presence points (data.frame, CSV path, \code{sf} or
-\code{SpatVector}).}
+\code{SpatVector}). Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{absence}{Absence points or, for presence-only data, background /
 pseudo-absence points (same formats as \code{presence}).}

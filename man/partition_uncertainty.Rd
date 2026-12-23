@@ -26,8 +26,9 @@ the layers, or with a column \code{layer} naming them) and one column per
 factor, e.g. \code{gcm}, \code{scenario}, \code{algorithm}, \code{run}.}
 
 \item{region}{Optional part of the area for a second set of summaries:
-polygons (\code{sf}, \code{SpatVector}) or a raster (cells that are not \code{NA} and
-not 0), as in \code{\link[=transfer_bias_test]{transfer_bias_test()}}.}
+polygons (\code{sf}, \code{SpatVector}) or a raster (cells that are not \code{NA} and not
+0), as in \code{\link[=transfer_bias_test]{transfer_bias_test()}}. Also a result of \code{\link[=delimit_m]{delimit_m()}},
+\code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an extent (see \link{step_results}).}
 
 \item{filename}{Optional GeoTIFF for the result.}
 

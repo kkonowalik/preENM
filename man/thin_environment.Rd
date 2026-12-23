@@ -36,7 +36,9 @@ thin_environment(
 }
 \arguments{
 \item{points}{Presence records: a data.frame with coordinates (e.g. from
-\code{\link[=thin_by_cell]{thin_by_cell()}}), a CSV path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.}
+\code{\link[=thin_by_cell]{thin_by_cell()}}), a CSV path, an \code{sf} object or a \link[terra:SpatVector-class]{terra::SpatVector}.
+Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{env}{Predictor rasters (\link[terra:SpatRaster-class]{terra::SpatRaster} or file paths), clipped
 to the accessible area: the predictors the models will use, since

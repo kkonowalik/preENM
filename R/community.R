@@ -86,8 +86,9 @@
 #'
 #' @param records Occurrence records of the species to model: a data.frame,
 #'   `sf` or [terra::SpatVector]; a path to a GBIF download (`.zip` or its
-#'   tab-delimited table) or a CSV; or several of these, as a character
-#'   vector of paths or a list, which are merged.
+#'   tab-delimited table) or a CSV; or several of these, as a character vector
+#'   of paths or a list, which are merged. Results of a filter or thinning are
+#'   taken as they are (see [step_results]).
 #' @param template A [terra::SpatRaster] whose cells are the sites (e.g. one
 #'   layer of the predictors). Only cell numbers are used, no values are
 #'   read.

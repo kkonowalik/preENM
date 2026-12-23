@@ -124,9 +124,10 @@
 #'   use.
 #' @param occurrences Optional records (data.frame with coordinates, `sf`,
 #'   SpatVector or CSV path), for `occupied` and for the EOO of the records
-#'   themselves (`settings$EOO_records_km2`, the minimum convex polygon of
-#'   the occurrences, which is what IUCN assessments usually report; the
-#'   EOO of the metrics is that of the predicted suitable area).
+#'   themselves (`settings$EOO_records_km2`, the minimum convex polygon of the
+#'   occurrences, which is what IUCN assessments usually report; the EOO of the
+#'   metrics is that of the predicted suitable area). Results of a filter or
+#'   thinning are taken as they are (see [step_results]).
 #' @param occupied Keep only patches containing at least one record.
 #' @param aoo_km Side of the AOO grid (km).
 #' @param threat_km Side of the grid of locations (km).

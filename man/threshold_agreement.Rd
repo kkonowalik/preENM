@@ -10,7 +10,8 @@ threshold_agreement(raster, thresholds, model = NULL, rescale = TRUE)
 \item{raster}{The prediction raster (\link[terra:SpatRaster-class]{terra::SpatRaster} or file); one
 layer, or the layer named after the model.}
 
-\item{thresholds}{A result of \code{\link[=thresholds]{thresholds()}}.}
+\item{thresholds}{A result of \code{\link[=thresholds]{thresholds()}}. On 0-1, or on the scale of
+\code{raster}.}
 
 \item{model}{The model (layer and rows of \code{thresholds}) when
 \code{thresholds} covers several models.}

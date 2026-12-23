@@ -349,12 +349,36 @@ test_that("an extent makes a valid polygon", {
   expect_gt(as.numeric(sf::st_area(b)), 0)
 })
 
+test_that("a variable with one value at the records does not hide the others", {
+  r <- terra::rast(nrows = 50, ncols = 50, xmin = 0, xmax = 10, ymin = 0,
+                   ymax = 10, crs = "EPSG:4326")
+  xy <- terra::xyFromCell(r, 1:2500)
+  env <- c(terra::setValues(r, xy[, 1]),                  # cut off at the high end
+           terra::setValues(r, ifelse(xy[, 1] > 5, 1, xy[, 2] / 20)))
+  names(env) <- c("cut", "one")
+  set.seed(1)
+  p <- data.frame(lon = runif(150, 7, 10), lat = runif(150, 0, 10))
+  nt <- niche_truncation(p, env)
+  v <- nt$variables
+  expect_true(v$truncated_high[v$layer == "cut"])
+  expect_equal(v$verdict_high[v$layer == "one"], "cannot be judged")
+  out <- capture.output(print(nt))
+  expect_match(grep("  Truncated:", out, value = TRUE), "cut (high end)",
+               fixed = TRUE)
+  expect_no_match(grep("Truncated", out, value = TRUE), "one (", fixed = TRUE)
+})
+
 test_that("records at one place are not judged as a niche", {
   w <- wf()
   same <- w$raw[rep(1, 12), ]
   expect_warning(nt <- niche_truncation(same, w$env), "only 1 cell")
   expect_output(print(nt), "too few to judge")
   expect_output(print(nt), "single value")
+  expect_equal(unique(c(nt$variables$verdict_low, nt$variables$verdict_high)),
+               "cannot be judged")
+  expect_false(any(nt$variables$truncated_low, nt$variables$truncated_high))
+  expect_equal(unique(nt$edge_stability$verdict), "cannot be judged")
+  expect_output(print(nt), "Truncated: cannot be judged")
   nc <- niche_contiguity(same, w$env)
   expect_output(print(nc), "too few to judge")
   expect_false(any(grepl("lies inside", capture.output(print(nc)))))

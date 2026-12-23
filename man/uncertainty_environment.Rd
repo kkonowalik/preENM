@@ -19,8 +19,9 @@ uncertainty_environment(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame, CSV path, \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector}.}
+\item{points}{Records: a data.frame, CSV path, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}.
+Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{env}{Predictor layers (\link[terra:SpatRaster-class]{terra::SpatRaster} or file paths).}
 

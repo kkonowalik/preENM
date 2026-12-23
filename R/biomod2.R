@@ -35,7 +35,8 @@
 #' without values in all layers of `env` are dropped, as biomod2 would.
 #'
 #' @param presence Presence records: a data.frame with coordinates, an `sf`
-#'   object or a [terra::SpatVector].
+#'   object or a [terra::SpatVector]. Results of a filter or thinning are taken
+#'   as they are (see [step_results]).
 #' @param env Predictor rasters ([terra::SpatRaster] or file paths).
 #' @param background Optional background points, e.g. from
 #'   [sample_background()]; with a `set` column, each set becomes one

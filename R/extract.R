@@ -264,7 +264,8 @@ guess_coords <- function(nms) {
 #' @param models Model predictions: a [terra::SpatRaster] (one layer per
 #'   model), file path(s) to rasters, or a named list of these.
 #' @param presence Presence points (data.frame, CSV path, `sf` or
-#'   `SpatVector`).
+#'   `SpatVector`). Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param absence Absence points or, for presence-only data, background /
 #'   pseudo-absence points (same formats as `presence`).
 #' @param coords Optional names of the x/longitude and y/latitude columns

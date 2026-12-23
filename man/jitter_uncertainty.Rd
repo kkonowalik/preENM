@@ -25,9 +25,10 @@ jitter_uncertainty(
 )
 }
 \arguments{
-\item{points}{Records: a data.frame, CSV path, \code{sf} or
-\link[terra:SpatVector-class]{terra::SpatVector}, or the result of \code{\link[=uncertainty_environment]{uncertainty_environment()}} (its
-\code{unc_m} is then used).}
+\item{points}{Records: a data.frame, CSV path, \code{sf} or \link[terra:SpatVector-class]{terra::SpatVector},
+or the result of \code{\link[=uncertainty_environment]{uncertainty_environment()}} (its \code{unc_m} is then used).
+Results of a filter or thinning are taken as they are (see
+\link{step_results}).}
 
 \item{env}{Optional predictor layers (\link[terra:SpatRaster-class]{terra::SpatRaster} or files), for
 the \code{require_values} constraint and the summary.}
@@ -44,8 +45,10 @@ one value per record, or a single value.}
 \item{max_radius_km}{Records with a larger radius are not moved (they are
 reported; drop them or decide yourself).}
 
-\item{m}{Optional accessible area: polygons (\code{sf}, SpatVector, path) or
-an \code{m_area} from \code{\link[=delimit_m]{delimit_m()}}; jittered points must fall inside.}
+\item{m}{Optional accessible area: polygons (\code{sf}, SpatVector, path) or an
+\code{m_area} from \code{\link[=delimit_m]{delimit_m()}}; jittered points must fall inside. Also a
+result of \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}}, or an extent
+(see \link{step_results}).}
 
 \item{land}{Optional land polygons or a raster (cells other than \code{NA}
 and 0 are land); jittered points must fall on land.}

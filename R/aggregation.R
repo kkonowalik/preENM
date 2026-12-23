@@ -31,8 +31,9 @@
 #' the number of records at fine grains, where most cells are empty.
 #' **What to vary.** `grains`, and the target group.
 #'
-#' @param points Records of the focal species (data frame with coordinates,
-#'   CSV path, `sf` or `SpatVector`).
+#' @param points Records of the focal species (data frame with coordinates, CSV
+#'   path, `sf` or `SpatVector`). Results of a filter or thinning are taken as
+#'   they are (see [step_results]).
 #' @param area The study area as a raster (e.g. the predictors cropped to
 #'   M); cells with values in the first layer form the area.
 #' @param target Optional records of a target group.

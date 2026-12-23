@@ -458,8 +458,9 @@ print.collector_resolution <- function(x, ...) {
 #' established PW-OOA (Balej et al. 2025). Vary `n_rep`,
 #' `target_bandwidth_km` and `confident`.
 #'
-#' @param presences Records of your species, with coordinates and the
-#'   collector column.
+#' @param presences Records of your species, with coordinates and the collector
+#'   column. Results of a filter or thinning are taken as they are (see
+#'   [step_results]).
 #' @param target Records of the target group, with coordinates and the
 #'   collector column.
 #' @param raster The study area (the grid of the background).

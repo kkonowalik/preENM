@@ -16,7 +16,8 @@ gbif_target_group_sql(
 )
 }
 \arguments{
-\item{extent}{Study extent \code{c(xmin, xmax, ymin, ymax)} in degrees.}
+\item{extent}{Study extent \code{c(xmin, xmax, ymin, ymax)} in degrees. Or
+anything with an extent: a raster, polygons, an \code{m_area}.}
 
 \item{group}{The target group: a named value such as \code{c(genus = "Dryas")}
 or \code{c(family = "Rosaceae")} (any of \code{kingdom}, \code{phylum}, \code{class},

@@ -37,7 +37,8 @@ reliability_report(
 \item{partition}{A \code{\link[=partition_uncertainty]{partition_uncertainty()}} result.}
 
 \item{region}{Optional polygon (sf, SpatVector or path) for a second
-summary.}
+summary. Also a result of \code{\link[=delimit_m]{delimit_m()}}, \code{\link[=m_minimal]{m_minimal()}} or \code{\link[=survey_area]{survey_area()}},
+or an extent (see \link{step_results}).}
 
 \item{novelty_layer}{Layer of \code{novelty}: \code{"auto"} (\code{di} if computed,
 else \code{mop}), \code{"di"}, \code{"mop"}, \code{"shape"} or \code{"nt2"}.}

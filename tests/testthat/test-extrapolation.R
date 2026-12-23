@@ -239,3 +239,96 @@ test_that("every variable out of range, and towards which end", {
   expect_false(any(grepl("_low$", names(ex0$raster))))
   expect_equal(ex0$outside, o)
 })
+
+# Environmental coverage by surveys (after Bennion et al. 2027) -----------------
+
+# a raster with one uniform gradient `a` (0-1) and a constant-range second one
+cover_env <- function(n = 60) {
+  r <- terra::rast(nrows = n, ncols = n, xmin = 0, xmax = n * 1000, ymin = 0,
+                   ymax = n * 1000, crs = "EPSG:3035", nlyrs = 2)
+  set.seed(11)
+  terra::values(r) <- cbind(a = sample(seq(0, 1, length.out = n^2)),
+                            b = sample(seq(0, 1, length.out = n^2)))
+  names(r) <- c("a", "b")
+  r
+}
+
+test_that("coverage is 0.5 where surveys follow the available conditions", {
+  r <- cover_env()
+  set.seed(1)
+  sites <- terra::values(r)[sample(3600, 1200), ]
+  ex <- extrapolation_risk(r, r, survey = sites)
+  v <- terra::values(ex$raster$coverage)[, 1]
+  expect_equal(mean(v), 0.5, tolerance = 0.03)
+  expect_lt(sd(v), 0.1)
+})
+
+test_that("coverage tells unsurveyed from twice as surveyed conditions", {
+  r <- cover_env()
+  E <- terra::values(r)
+  set.seed(1)
+  # only the upper half of `a` is surveyed: density 2 against 1 = 2/3
+  sites <- E[sample(which(E[, "a"] > 0.5), 900), ]
+  ex <- extrapolation_risk(r, r, survey = sites)
+  v <- terra::values(ex$raster$coverage)[, 1]
+  expect_true(all(v[E[, "a"] < 0.35] == 0))
+  expect_equal(mean(v[E[, "a"] > 0.65]), 2 / 3, tolerance = 0.05)
+  # the share of never surveyed conditions is in the summary
+  s <- ex$summary
+  expect_equal(s$share[s$method == "survey"], mean(v == 0))
+  expect_gt(s$share[s$method == "survey"], 0.35)
+  expect_lt(s$share[s$method == "survey"], 0.5)
+})
+
+test_that("coverage follows the true density ratio", {
+  set.seed(3)
+  ref <- cbind(a = rnorm(4000))
+  sites <- cbind(a = rnorm(1500, 1))
+  r <- terra::rast(nrows = 1, ncols = 41, vals = seq(-2, 2, 0.1))
+  names(r) <- "a"
+  ex <- extrapolation_risk(ref, r, survey = sites)
+  x <- seq(-2, 2, 0.1)
+  truth <- dnorm(x, 1) / (dnorm(x, 1) + dnorm(x))
+  v <- terra::values(ex$raster$coverage)[, 1]
+  expect_gt(cor(v, truth), 0.97)
+  expect_lt(mean(abs(v - truth)), 0.06)
+})
+
+test_that("conditions far from both the surveys and the area have no coverage", {
+  set.seed(4)
+  ref <- cbind(a = runif(2000), b = runif(2000))
+  sites <- ref[sample(2000, 600), ]
+  r <- terra::rast(nrows = 1, ncols = 2, nlyrs = 2)
+  terra::values(r) <- rbind(c(0.5, 0.5), c(3, 3))
+  names(r) <- c("a", "b")
+  v <- terra::values(extrapolation_risk(ref, r, survey = sites)$raster)
+  expect_gt(v[1, "coverage"], 0.3)
+  expect_equal(unname(v[2, "coverage"]), 0)
+})
+
+test_that("surveys given as records count each cell once", {
+  r <- cover_env()
+  set.seed(5)
+  cells <- sample(3600, 400)
+  xy <- terra::xyFromCell(r, cells)
+  one <- data.frame(x = xy[, 1], y = xy[, 2])
+  many <- one[rep(seq_len(400), sample(1:30, 400, replace = TRUE)), ]
+  a <- extrapolation_risk(r, r, survey = one, points_crs = "EPSG:3035")
+  b <- extrapolation_risk(r, r, survey = many, points_crs = "EPSG:3035")
+  expect_equal(terra::values(a$raster$coverage),
+               terra::values(b$raster$coverage))
+  expect_equal(b$settings$n_survey, 400)
+  # the same sites as predictor values give the same map
+  d <- extrapolation_risk(r, r, survey = terra::values(r)[sort(cells), ])
+  expect_equal(terra::values(a$raster$coverage),
+               terra::values(d$raster$coverage))
+  expect_output(print(a), "surveyed")
+})
+
+test_that("coverage needs enough survey sites", {
+  r <- cover_env(20)
+  expect_error(extrapolation_risk(r, r, survey = terra::values(r)[1:5, ]),
+               "survey")
+  expect_error(extrapolation_risk(r, r, survey = data.frame(z = 1:50)),
+               "survey")
+})

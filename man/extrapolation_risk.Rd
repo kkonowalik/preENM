@@ -19,7 +19,10 @@ extrapolation_risk(
   support = c("presence", "all"),
   shape_threshold = 50,
   n_summary = 1e+05,
-  detail = FALSE
+  detail = FALSE,
+  survey = NULL,
+  coords = NULL,
+  points_crs = "EPSG:4326"
 )
 }
 \arguments{
@@ -68,6 +71,14 @@ the methods and for \code{outside}.}
 
 \item{detail}{Add two layers per variable: 1 where the cell lies below
 (\verb{<variable>_low}) or above (\verb{<variable>_high}) the reference range.}
+
+\item{survey}{Optional sites surveyed, for \code{coverage}: records with
+coordinates (e.g. all records of the target group; each cell of
+\code{reference} counts once), or a table with the predictor values at the
+sites (one row per site). Records need a raster \code{reference}.}
+
+\item{coords, points_crs}{Coordinate columns and coordinate system of
+\code{survey} given as records.}
 }
 \value{
 An object of class \code{extrapolation_risk}: \code{raster} (a
@@ -169,6 +180,26 @@ not the data on the species. The two are different diagnostics, and no
 study has shown which better predicts ecological error. flexsdm computes
 Shape from all training rows (\code{"all"}). The output names the set used.
 
+\strong{From surveys} (\code{survey}: where anything was recorded, e.g. the records
+of the target group, not only of the species):\tabular{ll}{
+   Layer \tab Meaning \cr
+   \code{coverage} \tab how well the conditions of the cell were surveyed, 0-1: 0 = no survey site has similar conditions, 0.5 = surveyed in proportion to how common the conditions are in \code{reference}, towards 1 = surveyed more than their share \cr
+}
+
+
+\code{coverage} is the density of the surveyed sites divided by the sum of the
+densities of surveyed sites and available conditions, both from the
+nearest neighbours in the space of the standardised predictors. It is the
+environmental coverage of Bennion et al. (2027), who estimate it with a
+boosted regression tree of sampled against random sites; here no model is
+fitted (a preENM adaptation), so the values are comparable but not
+identical. It measures survey effort, not the data on one species, and is
+the natural classification for \code{\link[=accuracy_by_novelty]{accuracy_by_novelty()}}: does the model
+still work where little was surveyed? Give the predictors of the model and
+no others: every predictor in \code{reference} weighs the same. With few sites
+the neighbourhoods are wide and only broad differences can be seen. As in
+\code{\link[=ignorance_map]{ignorance_map()}}, low coverage is ignorance, not an error.
+
 \strong{Different questions, so expect disagreement.} A value outside a
 range (strict departure), a new combination within the ranges (ExDet
 NT2), similarity to the nearest share of the reference (MOP), an
@@ -212,7 +243,8 @@ interactions.
 \strong{Status and what to vary.} ExDet, MOP, the AOA, LPD and Shape are
 established methods (references below); the comparison of their flags,
 and the flag of MOP (above the 95th percentile of the MOP of the
-reference itself), are preENM's. Vary \code{weights} (importance from
+reference itself), are preENM's, as is the estimate of \code{coverage} without
+a model. Vary \code{weights} (importance from
 different algorithms), \code{folds}, \code{support} and \code{shape_threshold}.
 }
 \examples{
@@ -232,8 +264,21 @@ ex2 <- extrapolation_risk(m, sim$env, training = tr,
                           weights = c(env1 = 2, env2 = 1))
 ex2
 plot_extrapolation_risk(ex2)
+
+# which conditions were surveyed? (records of the target group)
+set.seed(1)
+sites <- terra::spatSample(m, 400, na.rm = TRUE, xy = TRUE)
+sites <- sites[sites$x < 17, c("x", "y")]          # only the west surveyed
+ex3 <- extrapolation_risk(m, sim$env, survey = sites)
+terra::plot(ex3$raster$coverage)
 }
 \references{
+Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills,
+S., Brough, T. (2027) Examining the predictive performance of species
+distribution models in poorly sampled spaces to support communication of
+uncertainty. \emph{Ecological Modelling} 525, 111960.
+\doi{10.1016/j.ecolmodel.2026.111960}
+
 Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be
 dragons: a tool for quantifying novelty due to covariate range and
 correlation change when projecting species distribution models.
@@ -283,6 +328,6 @@ mapped distributions. \emph{Diversity and Distributions} 18, 628-634.
 \doi{10.1111/j.1472-4642.2012.00887.x}
 }
 \seealso{
-\code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}, \code{\link[=niche_truncation]{niche_truncation()}},
-\code{\link[=environment_shift]{environment_shift()}}, \code{\link[=importance_stability]{importance_stability()}}
+\code{\link[=plot_extrapolation_risk]{plot_extrapolation_risk()}}, \code{\link[=accuracy_by_novelty]{accuracy_by_novelty()}},
+\code{\link[=niche_truncation]{niche_truncation()}}, \code{\link[=environment_shift]{environment_shift()}}, \code{\link[=importance_stability]{importance_stability()}}
 }

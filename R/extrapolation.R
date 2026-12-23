@@ -89,6 +89,26 @@
 #' study has shown which better predicts ecological error. flexsdm computes
 #' Shape from all training rows (`"all"`). The output names the set used.
 #'
+#' **From surveys** (`survey`: where anything was recorded, e.g. the records
+#' of the target group, not only of the species):
+#'
+#' | Layer | Meaning |
+#' |---|---|
+#' | `coverage` | how well the conditions of the cell were surveyed, 0-1: 0 = no survey site has similar conditions, 0.5 = surveyed in proportion to how common the conditions are in `reference`, towards 1 = surveyed more than their share |
+#'
+#' `coverage` is the density of the surveyed sites divided by the sum of the
+#' densities of surveyed sites and available conditions, both from the
+#' nearest neighbours in the space of the standardised predictors. It is the
+#' environmental coverage of Bennion et al. (2027), who estimate it with a
+#' boosted regression tree of sampled against random sites; here no model is
+#' fitted (a preENM adaptation), so the values are comparable but not
+#' identical. It measures survey effort, not the data on one species, and is
+#' the natural classification for [accuracy_by_novelty()]: does the model
+#' still work where little was surveyed? Give the predictors of the model and
+#' no others: every predictor in `reference` weighs the same. With few sites
+#' the neighbourhoods are wide and only broad differences can be seen. As in
+#' [ignorance_map()], low coverage is ignorance, not an error.
+#'
 #' **Different questions, so expect disagreement.** A value outside a
 #' range (strict departure), a new combination within the ranges (ExDet
 #' NT2), similarity to the nearest share of the reference (MOP), an
@@ -132,7 +152,8 @@
 #' **Status and what to vary.** ExDet, MOP, the AOA, LPD and Shape are
 #' established methods (references below); the comparison of their flags,
 #' and the flag of MOP (above the 95th percentile of the MOP of the
-#' reference itself), are preENM's. Vary `weights` (importance from
+#' reference itself), are preENM's, as is the estimate of `coverage` without
+#' a model. Vary `weights` (importance from
 #' different algorithms), `folds`, `support` and `shape_threshold`.
 #'
 #' @param reference The calibration conditions: the rasters of the
@@ -166,6 +187,12 @@
 #'   the methods and for `outside`.
 #' @param detail Add two layers per variable: 1 where the cell lies below
 #'   (`<variable>_low`) or above (`<variable>_high`) the reference range.
+#' @param survey Optional sites surveyed, for `coverage`: records with
+#'   coordinates (e.g. all records of the target group; each cell of
+#'   `reference` counts once), or a table with the predictor values at the
+#'   sites (one row per site). Records need a raster `reference`.
+#' @param coords,points_crs Coordinate columns and coordinate system of
+#'   `survey` given as records.
 #' @return An object of class `extrapolation_risk`: `raster` (a
 #'   [terra::SpatRaster] with the layers above), `summary` (one row per
 #'   method: what it flags and the share of cells flagged), `disagreement`
@@ -176,7 +203,13 @@
 #'   training dissimilarity, the support set and weights used). Until
 #'   version 2.64 the function returned the raster alone: use `x$raster`.
 #'   See [plot_extrapolation_risk()].
-#' @references Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be
+#' @references Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills,
+#'   S., Brough, T. (2027) Examining the predictive performance of species
+#'   distribution models in poorly sampled spaces to support communication of
+#'   uncertainty. *Ecological Modelling* 525, 111960.
+#'   \doi{10.1016/j.ecolmodel.2026.111960}
+#'
+#'   Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be
 #'   dragons: a tool for quantifying novelty due to covariate range and
 #'   correlation change when projecting species distribution models.
 #'   *Diversity and Distributions* 20, 1147-1159. \doi{10.1111/ddi.12209}
@@ -223,8 +256,8 @@
 #'   environments: tools for visualizing model behaviour and impacts on
 #'   mapped distributions. *Diversity and Distributions* 18, 628-634.
 #'   \doi{10.1111/j.1472-4642.2012.00887.x}
-#' @seealso [plot_extrapolation_risk()], [niche_truncation()],
-#'   [environment_shift()], [importance_stability()]
+#' @seealso [plot_extrapolation_risk()], [accuracy_by_novelty()],
+#'   [niche_truncation()], [environment_shift()], [importance_stability()]
 #' @export
 #' @examples
 #' sim <- simulate_enm_data(seed = 1)
@@ -243,13 +276,21 @@
 #'                           weights = c(env1 = 2, env2 = 1))
 #' ex2
 #' plot_extrapolation_risk(ex2)
+#'
+#' # which conditions were surveyed? (records of the target group)
+#' set.seed(1)
+#' sites <- terra::spatSample(m, 400, na.rm = TRUE, xy = TRUE)
+#' sites <- sites[sites$x < 17, c("x", "y")]          # only the west surveyed
+#' ex3 <- extrapolation_risk(m, sim$env, survey = sites)
+#' terra::plot(ex3$raster$coverage)
 extrapolation_risk <- function(reference, projection, mop_share = 0.1,
                                n_ref = 5000, seed = 1, filename = "",
                                overwrite = FALSE, training = NULL,
                                obs = "obs", folds = NULL, weights = NULL,
                                support = c("presence", "all"),
                                shape_threshold = 50, n_summary = 1e5,
-                               detail = FALSE) {
+                               detail = FALSE, survey = NULL, coords = NULL,
+                               points_crs = "EPSG:4326") {
   support <- match.arg(support)
   proj <- as_grid(projection)
   if (is.matrix(reference) || is.data.frame(reference)) {
@@ -301,9 +342,22 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
   # (Velazco et al. 2024)
   tr <- if (is.null(training)) NULL else
     support_space(training, vars, obs, folds, weights, support)
+  # surveyed against available conditions (after Bennion et al. 2027)
+  sv <- if (is.null(survey)) NULL else {
+    X <- survey_conditions(survey, vars,
+                           if (is.matrix(reference) || is.data.frame(reference))
+                             NULL else ref[[vars]], coords, points_crs)
+    n_sites <- nrow(X)
+    if (n_sites > n_ref) {
+      X <- X[with_seed(seed, sort(sample.int(n_sites, n_ref))), , drop = FALSE]
+    }
+    c(survey_space(sweep(sweep(X, 2, mu, "-"), 2, sdv, "/"), Rs),
+      list(n_sites = n_sites))
+  }
 
   nv <- length(vars)
-  n_base <- if (is.null(tr)) 5 else 9
+  i_cov <- if (is.null(tr)) 6 else 10
+  n_base <- i_cov - is.null(sv)
   n_out <- n_base + if (detail) 2 * nv else 0
   measure <- function(m) {
     out <- matrix(NA_real_, nrow(m), n_out)
@@ -345,6 +399,7 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
           tr$shape_base * 100
       }
     }
+    if (!is.null(sv)) out[ok, i_cov] <- survey_coverage(Ps, sv)
     if (detail) {
       # every variable below or above its reference range (extended MOP)
       out[ok, n_base + seq_len(nv)] <- (below < 0) * 1
@@ -355,6 +410,7 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
   res <- terra::app(proj[[vars]], measure)
   names(res) <- c("nt1", "nt2", "mop", "n_outside", "most_novel",
                   if (!is.null(tr)) c("di", "aoa", "lpd", "shape"),
+                  if (!is.null(sv)) "coverage",
                   if (detail) c(paste0(vars, "_low"), paste0(vars, "_high")))
   if (nzchar(filename)) {
     res <- terra::writeRaster(res, filename, overwrite = overwrite)
@@ -389,6 +445,7 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
     flags$single_point <- smp$aoa == 1 & smp$lpd <= 1
     if (!all(is.na(smp$shape))) flags$shape <- smp$shape > shape_threshold
   }
+  if (!is.null(sv)) flags$survey <- smp$coverage == 0
   question <- c(
     range = "a value outside the range of the reference (ExDet NT1)",
     combination = "a new combination of values within the ranges (ExDet NT2 > 1)",
@@ -400,7 +457,8 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
                           "point only (LPD = 1)"),
     shape = paste0("far from the nearest training point relative to the ",
                    "spread of the training data (Shape > ", shape_threshold,
-                   ")"))
+                   ")"),
+    survey = "conditions without a survey site among their neighbours (coverage 0)")
   summ <- data.frame(method = names(flags), question = question[names(flags)],
                      share = vapply(flags, mean, numeric(1), na.rm = TRUE),
                      stringsAsFactors = FALSE)
@@ -429,8 +487,86 @@ extrapolation_risk <- function(reference, projection, mop_share = 0.1,
                    folds = if (is.null(tr)) NULL else tr$folds,
                    threshold = if (is.null(tr)) NULL else tr$threshold,
                    train_di = if (is.null(tr)) NULL else tr$train_di,
-                   shape_threshold = shape_threshold, vars = vars)),
+                   shape_threshold = shape_threshold, vars = vars,
+                   n_survey = sv$n_sites, survey_k = sv$k,
+                   coverage_quantiles = if (is.null(sv)) NULL else
+                     stats::quantile(smp$coverage, c(0.25, 0.5, 0.75),
+                                     na.rm = TRUE))),
             class = "extrapolation_risk")
+}
+
+# Predictor values at the survey sites (internal): given as values, or taken
+# from the calibration rasters at records, one site per cell
+survey_conditions <- function(survey, vars, ref, coords, points_crs) {
+  is_tab <- is.matrix(survey) || is.data.frame(survey)
+  if (is_tab && all(vars %in% colnames(survey))) {
+    X <- as.matrix(as.data.frame(survey)[vars])
+  } else {
+    if (is.null(ref)) {
+      stop("`survey` given as records needs a raster `reference` to read ",
+           "the conditions from; or give a table with the predictors ",
+           paste(vars, collapse = ", "), ".", call. = FALSE)
+    }
+    p <- tryCatch(as_points(survey, coords, points_crs),
+                  error = function(e) {
+      stop("`survey` must be records with coordinates, or a table with the ",
+           "predictors ", paste(vars, collapse = ", "), " (",
+           conditionMessage(e), ").", call. = FALSE)
+    })
+    if (nzchar(terra::crs(p)) && nzchar(terra::crs(ref)) &&
+        !terra::same.crs(p, ref)) p <- terra::project(p, terra::crs(ref))
+    cell <- unique(terra::cellFromXY(ref, terra::crds(p)))
+    cell <- sort(cell[!is.na(cell)])
+    X <- env_at_cells(ref, cell)
+  }
+  X <- X[stats::complete.cases(X), , drop = FALSE]
+  if (nrow(X) < 10) {
+    stop("Fewer than 10 survey sites with values of the predictors.",
+         call. = FALSE)
+  }
+  if (nrow(X) < 50) {
+    warning("Only ", nrow(X), " survey sites: `coverage` can tell only ",
+            "broad differences.", call. = FALSE)
+  }
+  X
+}
+
+# Surveyed and available conditions pooled in one standardised space, with
+# the number of neighbours compared (internal). The neighbourhood is at least
+# the square root of the pooled number and holds 15 sites where surveys follow
+# the available conditions; its radius is capped at what is usual among the
+# pooled points, so that conditions far from all of them have no neighbours.
+survey_space <- function(S, A) {
+  X <- rbind(S, A)
+  n <- nrow(X)
+  k <- ceiling(max(sqrt(n), 15 * n / nrow(S)))
+  k <- min(k, max(10, floor(n / 3)))
+  d <- numeric(n)
+  size <- max(1L, floor(2e6 / k))
+  for (s in seq(1L, n, by = size)) {
+    i <- s:min(s + size - 1L, n)
+    d[i] <- dbscan::kNN(X, k = k, query = X[i, , drop = FALSE])$dist[, k]
+  }
+  list(X = X, n_s = nrow(S), n_a = nrow(A), k = k,
+       cap = unname(stats::quantile(d, 0.99)))
+}
+
+# Coverage of conditions by surveys (internal): the density of the sites over
+# the sum of the densities of sites and available conditions, from the shares
+# of both among the nearest neighbours
+survey_coverage <- function(Q, sv) {
+  size <- max(1L, floor(2e6 / sv$k))
+  out <- numeric(nrow(Q))
+  for (s in seq(1L, nrow(Q), by = size)) {
+    i <- s:min(s + size - 1L, nrow(Q))
+    nn <- dbscan::kNN(sv$X, k = sv$k, query = Q[i, , drop = FALSE])
+    near <- nn$dist <= sv$cap
+    site <- nn$id <= sv$n_s
+    ds <- rowSums(near & site) / sv$n_s
+    da <- rowSums(near & !site) / sv$n_a
+    out[i] <- ifelse(ds > 0, ds / (ds + da), 0)
+  }
+  out
 }
 
 # The space of the training (support) points for DI, AOA, LPD and Shape
@@ -598,6 +734,14 @@ print.extrapolation_risk <- function(x, digits = 2, ...) {
                  "weighs the same in the dissimilarity index."))
     }
   }
+  if ("survey" %in% names(sh)) {
+    q <- round(s$coverage_quantiles, 2)
+    say(paste0(share_label(sh[["survey"]]), " of the projected cells have ",
+               "conditions that were never surveyed (coverage 0), from ",
+               s$n_survey, " surveyed sites. The median coverage is ", q[2],
+               " (middle half ", q[1], " to ", q[3], "); 0.5 = surveyed in ",
+               "proportion to how common the conditions are."))
+  }
   # where the methods disagree most
   d <- x$disagreement
   if (nrow(d) > 1) {
@@ -652,7 +796,7 @@ print.extrapolation_risk <- function(x, digits = 2, ...) {
 #' One map per method of [extrapolation_risk()]: the cells it flags (outside
 #' a range, a new combination, far by MOP, outside the area of
 #' applicability, supported by a single training point, Shape above its
-#' threshold), and a map of how many methods flag each cell, so that the
+#' threshold, never surveyed), and a map of how many methods flag each cell, so that the
 #' methods can be compared on the same projection.
 #'
 #' @param x An `extrapolation_risk` object.
@@ -697,12 +841,14 @@ plot_extrapolation_risk <- function(x, max_cells = 2e5, base_size = 11,
     fl$single_point <- d$aoa == 1 & d$lpd <= 1
     if (!all(is.na(d$shape))) fl$shape <- d$shape > s$shape_threshold
   }
+  if (!is.null(d$coverage)) fl$survey <- d$coverage == 0
   lab <- c(range = "Outside a range (NT1)",
            combination = "New combination (NT2)",
            mop = "Far by MOP",
            aoa = "Outside the AOA",
            single_point = "One training point (LPD = 1)",
-           shape = paste0("Shape > ", s$shape_threshold))
+           shape = paste0("Shape > ", s$shape_threshold),
+           survey = "Never surveyed (coverage = 0)")
   nflag <- Reduce(`+`, lapply(fl, function(v) as.integer(v %in% TRUE)))
   strip <- vapply(names(fl), function(k) {
     paste0(lab[[k]], ": ", share_label(mean(fl[[k]], na.rm = TRUE)))

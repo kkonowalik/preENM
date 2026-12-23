@@ -33,7 +33,7 @@ A ggplot object.
 One map per method of \code{\link[=extrapolation_risk]{extrapolation_risk()}}: the cells it flags (outside
 a range, a new combination, far by MOP, outside the area of
 applicability, supported by a single training point, Shape above its
-threshold), and a map of how many methods flag each cell, so that the
+threshold, never surveyed), and a map of how many methods flag each cell, so that the
 methods can be compared on the same projection.
 }
 \examples{

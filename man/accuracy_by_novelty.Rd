@@ -233,7 +233,7 @@ plot_accuracy_by_novelty(a)
 sim <- simulate_enm_data(seed = 1)
 sites <- terra::spatSample(sim$env, 400, na.rm = TRUE, xy = TRUE)
 sites <- sites[sites$x < 19, c("x", "y")]          # only the west surveyed
-ex <- extrapolation_risk(sim$env, sim$env, survey = sites)
+ex <- extrapolation_risk(sim$env, sim$env, survey = sites, n_ref = 1000)
 tab <- extract_predictions(sim$models["GLM"], sim$presence, sim$absence)
 a2 <- accuracy_by_novelty(tab, ex, pred = "GLM", breaks = 4, n_boot = 100)
 a2

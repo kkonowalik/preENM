@@ -2,7 +2,9 @@
 
 * The installed package is below 5 MB, the size above which CRAN's checks
   give a NOTE. The logo in the help is now stored with 256 colours, a fifth of
-  its former size; it looks the same. No function has changed.
+  its former size; it looks the same.
+* The example of `accuracy_by_novelty()` is faster; it was close to the 5
+  seconds that CRAN allows. No function has changed.
 
 # preENM 2.94.0
 

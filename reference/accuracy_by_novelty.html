@@ -412,7 +412,7 @@ Ecology and Biogeography</em> 17, 145-151.
 <span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_enm_data.html">simulate_enm_data</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/sample.html" class="external-link">spatSample</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, <span class="fl">400</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, xy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="va">sites</span><span class="op">[</span><span class="va">sites</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;</span> <span class="fl">19</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span>          <span class="co"># only the west surveyed</span></span></span>
-<span class="r-in"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, survey <span class="op">=</span> <span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">env</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, survey <span class="op">=</span> <span class="va">sites</span>, n_ref <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span><span class="op">[</span><span class="st">"GLM"</span><span class="op">]</span>, <span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, <span class="va">sim</span><span class="op">$</span><span class="va">absence</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">a2</span> <span class="op">&lt;-</span> <span class="fu">accuracy_by_novelty</span><span class="op">(</span><span class="va">tab</span>, <span class="va">ex</span>, pred <span class="op">=</span> <span class="st">"GLM"</span>, breaks <span class="op">=</span> <span class="fl">4</span>, n_boot <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">a2</span></span></span>
@@ -424,21 +424,21 @@ Ecology and Biogeography</em> 17, 145-151.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - TSS (limit 0.6): the limit is met in every class that can be judged, the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   most novel of them 0 to 0.25 (0.85).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - from the best supported to the most novel class judged, AUC changes by</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -0.02 (95% interval -0.05 to 0.00): no clear change with novelty.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - classes that cannot be judged: 0.75 to 1 (no points); 0.25 to 0.5 (10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   presences, 4 absences). The accuracy there is unknown, which is not the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -0.02 (95% interval -0.05 to 0.01): no clear change with novelty.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - classes that cannot be judged: 0.75 to 1 (no points); 0.25 to 0.5 (11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   presences, 5 absences). The accuracy there is unknown, which is not the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   same as poor.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Mapped area, by AUC: 91% works, 9% cannot be judged.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Mapped area, by TSS: 91% works, 9% cannot be judged.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Mapped area, by AUC: 90% works, 10% cannot be judged.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Mapped area, by TSS: 90% works, 10% cannot be judged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - This holds for points that were not used to fit the model. If these are</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   its training points, every class looks better than it is.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Classes:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        label n_presence n_absence   AUC   TSS sensitivity specificity Boyce</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    0.75 to 1          0         0    NA    NA          NA          NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5 to 0.75         46       190 0.988 0.904       0.957       0.947 0.967</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.25 to 0.5         10         4    NA    NA          NA          NA    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    0 to 0.25         44       106 0.969 0.851       0.955       0.896 0.836</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5 to 0.75         47       189 0.988 0.905       0.957       0.947 0.966</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.25 to 0.5         11         5    NA    NA          NA          NA    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0 to 0.25         42       106 0.968 0.849       0.952       0.896 0.836</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            by_AUC           by_TSS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cannot be judged cannot be judged</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             works            works</span>

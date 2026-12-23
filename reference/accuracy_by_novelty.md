@@ -363,7 +363,7 @@ plot_accuracy_by_novelty(a)
 sim <- simulate_enm_data(seed = 1)
 sites <- terra::spatSample(sim$env, 400, na.rm = TRUE, xy = TRUE)
 sites <- sites[sites$x < 19, c("x", "y")]          # only the west surveyed
-ex <- extrapolation_risk(sim$env, sim$env, survey = sites)
+ex <- extrapolation_risk(sim$env, sim$env, survey = sites, n_ref = 1000)
 tab <- extract_predictions(sim$models["GLM"], sim$presence, sim$absence)
 a2 <- accuracy_by_novelty(tab, ex, pred = "GLM", breaks = 4, n_boot = 100)
 a2
@@ -375,21 +375,21 @@ a2
 #> - TSS (limit 0.6): the limit is met in every class that can be judged, the
 #>   most novel of them 0 to 0.25 (0.85).
 #> - from the best supported to the most novel class judged, AUC changes by
-#>   -0.02 (95% interval -0.05 to 0.00): no clear change with novelty.
-#> - classes that cannot be judged: 0.75 to 1 (no points); 0.25 to 0.5 (10
-#>   presences, 4 absences). The accuracy there is unknown, which is not the
+#>   -0.02 (95% interval -0.05 to 0.01): no clear change with novelty.
+#> - classes that cannot be judged: 0.75 to 1 (no points); 0.25 to 0.5 (11
+#>   presences, 5 absences). The accuracy there is unknown, which is not the
 #>   same as poor.
-#> - Mapped area, by AUC: 91% works, 9% cannot be judged.
-#> - Mapped area, by TSS: 91% works, 9% cannot be judged.
+#> - Mapped area, by AUC: 90% works, 10% cannot be judged.
+#> - Mapped area, by TSS: 90% works, 10% cannot be judged.
 #> - This holds for points that were not used to fit the model. If these are
 #>   its training points, every class looks better than it is.
 #> 
 #> Classes:
 #>        label n_presence n_absence   AUC   TSS sensitivity specificity Boyce
 #>    0.75 to 1          0         0    NA    NA          NA          NA    NA
-#>  0.5 to 0.75         46       190 0.988 0.904       0.957       0.947 0.967
-#>  0.25 to 0.5         10         4    NA    NA          NA          NA    NA
-#>    0 to 0.25         44       106 0.969 0.851       0.955       0.896 0.836
+#>  0.5 to 0.75         47       189 0.988 0.905       0.957       0.947 0.966
+#>  0.25 to 0.5         11         5    NA    NA          NA          NA    NA
+#>    0 to 0.25         42       106 0.968 0.849       0.952       0.896 0.836
 #>            by_AUC           by_TSS
 #>  cannot be judged cannot be judged
 #>             works            works

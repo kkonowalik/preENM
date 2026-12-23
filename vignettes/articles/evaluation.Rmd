@@ -336,7 +336,7 @@ tab <- extract_predictions(models, presence, absence)
 cc <- calibration_curve(tab)                 # every model; bins = 10
 cc                                           # over- or under-confident?
 plot_calibration(cc, file = "calibration.pdf")
-brier_decompose(tab$obs, tab$GLM)            # reliability, resolution, uncertainty
+brier_decompose(tab$obs, tab$glm)            # one model: reliability, resolution, uncertainty
 ```
 
 ![Reliability diagrams of seven models](../reference/figures/calibration.png)
@@ -439,8 +439,8 @@ function of the prediction, from all points at once; the odds of that
 curve are proportional to the P/E ratio.
 
 ```r
-pres <- tab$GLM[tab$obs == 1]
-bg <- tab$GLM[tab$obs == 0]
+pres <- tab$glm[tab$obs == 1]                 # a model of the table, here "glm"
+bg <- tab$glm[tab$obs == 0]
 boyce_index(pres, bg)                         # moving window (default)
 b <- boyce_index(pres, bg, smooth = "spline", n_boot = 199, seed = 1)
 b                                             # index, interval, P/E curve

@@ -17,6 +17,11 @@ first.
   many AOO cells and locations touched them: a block of 50 x 50 km got an AOO
   of 2604 instead of 2500 km2 and 32 locations instead of 25. Rasters in
   longitude and latitude or in other projections are measured as before.
+* **Merged records of other sources were lost in the filter.** After
+  `merge_occurrences(GBIF = ..., herbarium = ...)`, `filter_occurrences()` read
+  only GBIF's coordinate columns, which are empty for the other sources, and
+  removed their records as "invalid_coordinates". It now uses `lon` and `lat` for
+  these rows.
 * **Files with several layers.** `evaluate_models()` and
   `extract_predictions()` read only the first layer of each file (with a
   warning) or list element (without one). Every layer is now a model, as in
@@ -109,7 +114,21 @@ first.
   layers of `predictions` are not named as the groups of `niche_overlap()`, when
   rasters do not share a grid, when `climate_indices()` is asked for terrain or
   soil layers, when the `projection` of `response_check()` has other variables
-  than the curves, and when a table of recording effort has no counts.
+  than the curves, when a table of recording effort has no counts, and when the
+  predictions given to a metric are missing or of another length (a mistyped
+  column name gave a number or an obscure error).
+* **The code of the manual was run**, on simulated data and, for biomod2,
+  Maxent and the other programs, with the programs. Pieces that failed because
+  they used an object of another section, a folder that did not exist or a
+  function with other arguments are corrected.
+* The regions of `benchmark_unit()`, `truncation_scenario_set()` and
+  `negative_control_truth()` can be polygons or an M, besides rasters.
+* `rmm_table(filter = , object = TRUE)` stopped with an error; it now returns the
+  object. A filter that leaves no record no longer stops at its summary table.
+* The summary of `delimit_m()` left out the share of records inside M when the
+  records are in groups; it now gives it for each group.
+* `select_variables()` no longer takes a period named "present" or "0ka" for past
+  climate because the name of its palaeoclimate dataset stands beside it.
 
 # preENM 2.94.1
 

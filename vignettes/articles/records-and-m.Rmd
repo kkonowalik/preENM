@@ -144,6 +144,7 @@ most.
 pv <- record_provenance(res)                      # res from filter_occurrences()
 pv                                                # composition change, lost providers
 record_provenance(res, final = th)                # with a later step: th from thin_environment()
+res$data$period <- ifelse(res$data$year < 2000, "before 2000", "from 2000")
 record_provenance(res, group = "period")          # provider turnover between periods
 ct <- cite_occurrences(res)                       # datasets of the retained records
 write_provenance(pv, "results", citations = ct)

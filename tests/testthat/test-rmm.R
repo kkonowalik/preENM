@@ -85,3 +85,22 @@ test_that("rmm_table returns an RMM object with numbers as numbers", {
   expect_equal(r$data$environment$resolution, terra::res(sim$env))
   expect_equal(r$data$occurrence$taxon, "Species x")
 })
+
+test_that("every field that preENM can fill has its place in the RMM object", {
+  skip_if_not_installed("rangeModelMetadata")
+  rm <- rmm_fields()
+  rm$value <- ifelse(rm$numeric, "1", "x")
+  rm$filled_by <- "preENM"
+  rm <- rbind(rm, data.frame(field = "model$algorithm$maxent$featureSet",
+                             numeric = FALSE, value = "L", filled_by = "user"))
+  r <- rmm_object(rm)
+  expect_s3_class(r, "RMM")
+  got <- vapply(strsplit(rm$field, "$", fixed = TRUE), function(p) {
+    as.character(Reduce(`[[`, p, unclass(r)))
+  }, character(1))
+  expect_equal(got, rm$value)
+  # and from a workflow with a filter, whose fields the template lacks
+  f <- filter_occurrences(make_fake_gbif(), verbose = FALSE)
+  r <- rmm_table(filter = f, object = TRUE)
+  expect_match(r$dataPrep$biological$duplicateRemoval$rule, "duplicate \\(")
+})

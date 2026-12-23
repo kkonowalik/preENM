@@ -373,9 +373,20 @@ rmm_object <- function(rm) {
       n <- suppressWarnings(as.numeric(strsplit(v, ",\\s*")[[1]]))
       if (!anyNA(n)) v <- n
     }
-    out[[path]] <- v
+    out <- set_in(out, path, v)
   }
   out
+}
+
+# A value at a path of a nested list, making the levels that the template
+# lacks (internal)
+set_in <- function(x, path, v) {
+  if (length(path) > 1) {
+    sub <- x[[path[1]]]
+    v <- set_in(if (is.list(sub)) sub else list(), path[-1], v)
+  }
+  x[[path[1]]] <- v
+  x
 }
 
 # The fields of the RMMS dictionary (rangeModelMetadata 0.1.5) without the

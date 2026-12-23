@@ -576,11 +576,11 @@ rather than at the calibration area:
   (`shape_threshold`, default 50).
 
 ```r
-tr <- rbind(cbind(terra::extract(env_m, occ, ID = FALSE), obs = 1),
-            cbind(terra::extract(env_m, bg, ID = FALSE), obs = 0))
-ex <- extrapolation_risk(env_m, env_2070, training = tr,
-                         folds = spatial_folds(rbind(occ, bg), k = 5,
-                                               block_size = 50),
+pts <- rbind(occ[c("lon", "lat")], bg[c("lon", "lat")])
+training <- cbind(terra::extract(env_m, pts, ID = FALSE),
+                  obs = rep(1:0, c(nrow(occ), nrow(bg))))
+ex <- extrapolation_risk(env_m, env_2070, training = training,
+                         folds = spatial_folds(pts, k = 5, block_size = 50),
                          weights = importance_stability(imp))
 ex                                  # where the methods agree and disagree
 plot_extrapolation_risk(ex)

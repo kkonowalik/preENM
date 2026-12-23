@@ -193,6 +193,10 @@ test_that("past periods without a mask give a warning", {
                c(FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE))
   # recognised from file names too
   expect_true(looks_past("a", list(c("x/CHELSA_TraCE21k_bio01_-190_V1.0.tif"))))
+  # the present of a palaeoclimate model, by its name or its folder
+  expect_false(looks_past("model_present", list("x/CHELSA_TraCE21k_0ka.tif")))
+  expect_false(looks_past("trace", list("x/M_area_0ka")))
+  expect_true(looks_past("trace", list("x/M_area_10ka")))
   options(preENM.past_warning = FALSE)
   expect_no_warning(sample_environment(d, n = 300, seed = 1, verbose = FALSE))
 })

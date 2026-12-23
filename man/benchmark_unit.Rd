@@ -56,8 +56,9 @@ bundle.}
 \item{occurrence}{The realised occurrence (0/1) of every cell, drawn
 from \code{truth}, for the discrimination and achieved prevalence.}
 
-\item{regions}{Named list of logical rasters or vectors marking the
-cells of each region (default: all cells, \code{within}).}
+\item{regions}{Named list of the regions: polygons (\code{sf},
+\link[terra:SpatVector-class]{terra::SpatVector} or an M), logical rasters, or one logical value per
+cell (default: all cells, \code{within}).}
 
 \item{env}{Predictor values of the cells (raster or matrix), for the
 response recovery.}

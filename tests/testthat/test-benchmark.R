@@ -311,3 +311,25 @@ test_that("prediction stability across replicates has known answers", {
     "x", sim$truth, p, replicate = r, diagnostics = list(replicate_sd = p)))
   expect_error(benchmark_diagnostics(bad, split = NULL), "already called")
 })
+
+test_that("regions are polygons, an M or rasters alike", {
+  sim <- simulate_enm_data(seed = 1)
+  e <- terra::ext(sim$truth)
+  mid <- (e$xmin + e$xmax) / 2
+  west <- terra::init(sim$truth, "x") < mid
+  box <- terra::as.polygons(terra::ext(e$xmin, mid, e$ymin, e$ymax),
+                            crs = "EPSG:4326")
+  unit <- function(r) {
+    benchmark_unit("s", truth = sim$truth, prediction = sim$models[[1]],
+                   diagnostics = list(d = sim$env[[1]]),
+                   regions = list(within = r))
+  }
+  a <- unit(west)
+  expect_identical(unit(box)$data, a$data)
+  expect_identical(unit(sf::st_as_sf(box))$data, a$data)
+  expect_identical(unit(structure(list(m = sf::st_geometry(sf::st_as_sf(box))),
+                                  class = "m_area"))$data, a$data)
+  expect_equal(terra::values(negative_control_truth(sim$truth, box)),
+               terra::values(negative_control_truth(sim$truth, west)))
+  expect_error(unit("west"), "polygons")
+})

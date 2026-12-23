@@ -2,6 +2,20 @@
 # Implemented in base R (no dependency on the 'Metrics' package) and numerically
 # identical to Metrics::auc(), Metrics::mae() and Metrics::bias().
 
+# One prediction per observation (internal). A single value is taken for all of
+# them; anything else that does not match, such as the NULL of a column that
+# does not exist, would give a wrong score or an obscure error.
+check_pred <- function(obs, pred) {
+  if (length(pred) == length(obs)) return(pred)
+  if (!length(pred)) {
+    stop("`pred` is empty: does the column with the predictions exist?",
+         call. = FALSE)
+  }
+  if (length(pred) == 1) return(rep(pred, length(obs)))
+  stop("`pred` has ", length(pred), " values and `obs` ", length(obs),
+       ": give one prediction per observation.", call. = FALSE)
+}
+
 #' Area under the ROC curve
 #'
 #' Computed with the Mann-Whitney U statistic, so ties are handled correctly
@@ -33,6 +47,7 @@
 #' @examples
 #' auc_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
 auc_score <- function(obs, pred) {
+  pred <- check_pred(obs, pred)
   ok <- !is.na(obs) & !is.na(pred)
   obs <- obs[ok]
   pred <- pred[ok]
@@ -61,7 +76,9 @@ auc_score <- function(obs, pred) {
 #' @export
 #' @examples
 #' mae_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
-mae_score <- function(obs, pred) mean(abs(obs - pred), na.rm = TRUE)
+mae_score <- function(obs, pred) {
+  mean(abs(obs - check_pred(obs, pred)), na.rm = TRUE)
+}
 
 #' Balanced mean absolute error (MAEbal)
 #'
@@ -96,6 +113,7 @@ mae_score <- function(obs, pred) mean(abs(obs - pred), na.rm = TRUE)
 #' mae_score(obs, narrow)      # looks excellent: background dominates
 #' mae_balanced(obs, narrow)   # presences count as much as background
 mae_balanced <- function(obs, pred) {
+  pred <- check_pred(obs, pred)
   ok <- !is.na(obs) & !is.na(pred)
   obs <- obs[ok]
   pred <- pred[ok]
@@ -121,7 +139,9 @@ mae_balanced <- function(obs, pred) {
 #' @export
 #' @examples
 #' bias_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
-bias_score <- function(obs, pred) mean(obs - pred, na.rm = TRUE)
+bias_score <- function(obs, pred) {
+  mean(obs - check_pred(obs, pred), na.rm = TRUE)
+}
 
 #' True skill statistic (TSS)
 #'
@@ -150,6 +170,7 @@ bias_score <- function(obs, pred) mean(obs - pred, na.rm = TRUE)
 #' tss_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
 #' tss_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1), threshold = 0.5)
 tss_score <- function(obs, pred, threshold = NULL) {
+  pred <- check_pred(obs, pred)
   ok <- !is.na(obs) & !is.na(pred)
   obs <- obs[ok]
   pred <- pred[ok]
@@ -286,6 +307,11 @@ boyce_index <- function(presence, background, n_windows = 100,
   if (smooth == "gam" && !requireNamespace("mgcv", quietly = TRUE)) {
     stop("smooth = \"gam\" needs mgcv: install.packages(\"mgcv\"), or use ",
          "smooth = \"spline\".", call. = FALSE)
+  }
+  if (is.null(presence) || is.null(background)) {
+    stop("`", if (is.null(presence)) "presence" else "background",
+         "` is empty: does the column with the predictions exist?",
+         call. = FALSE)
   }
   presence <- presence[!is.na(presence)]
   background <- background[!is.na(background)]
@@ -1255,6 +1281,7 @@ plot_thresholds <- function(x, base_size = 11, file = NULL, width = 2100,
 #' @examples
 #' brier_score(c(1, 1, 0, 0), c(0.9, 0.6, 0.7, 0.1))
 brier_score <- function(obs, pred) {
+  pred <- check_pred(obs, pred)
   ok <- !is.na(obs) & !is.na(pred)
   mean((pred[ok] - obs[ok])^2)
 }
@@ -1420,6 +1447,7 @@ calibration_curve <- function(obs, pred = NULL, bins = 10,
 
 # One model (internal)
 calibration_one <- function(obs, pred, bins, binning, conf, model) {
+  pred <- check_pred(obs, pred)
   ok <- !is.na(obs) & !is.na(pred)
   obs <- obs[ok]
   pred <- pred[ok]
@@ -1589,6 +1617,7 @@ print.calibration_curve <- function(x, digits = 3, ...) {
 brier_decompose <- function(obs, pred, bins = 10,
                             binning = c("width", "count")) {
   binning <- match.arg(binning)
+  pred <- check_pred(obs, pred)
   ok <- !is.na(obs) & !is.na(pred)
   o <- obs[ok]
   f <- pred[ok]

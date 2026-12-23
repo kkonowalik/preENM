@@ -153,7 +153,8 @@ obtained with ConR (Dauby et al. 2017, *Ecology and Evolution* 7,
 computes them from the binary maps under every threshold rule:
 
 ```r
-th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
+th <- thresholds(extract_predictions(ens_now, presence, background),   # of this map
+                 rules = c("maxSSS", "p10", "maxMCC"))
 rm <- range_metrics(list(present = ens_now, future = ens_2070), th,
                     threat_km = 10, occurrences = records, occupied = TRUE)
 rm                                     # does the rule change the category?
@@ -467,6 +468,7 @@ too; otherwise the test is too easy to pass (Warren et al. 2026):
 ```r
 sets <- null_occurrences(area = env_m, points = occ, method = "bias",
                          weight = effort, n_sets = 99)
+dir.create("null", showWarnings = FALSE)
 for (i in seq_along(sets)) {
   write.csv(sets[[i]], sprintf("null/%s.csv", names(sets)[i]), row.names = FALSE)
 }
@@ -742,7 +744,7 @@ The field lacks tools to consider them jointly (Kass et al. 2025,
 have onto one grid and reports them side by side, each on its own scale:
 
 ```r
-rr <- reliability_report(spread = sp, ensemble = ens, novelty = ex,
+rr <- reliability_report(spread = cs, ensemble = ens, novelty = ex,
                          ignorance = ig, partition = pu, region = m)
 rr                                   # which sources, and how they correlate
 plot_reliability_report(rr)          # each component, as a percentile
@@ -931,9 +933,11 @@ where truncation mattered. Internal cross-validation is not used to judge
 them.
 
 ```r
+# your model: returns the prediction for every cell of `env`
+fit <- function(presence, background, env) my_model(presence, background, env)
 units <- truncation_scenario_set(truth, env, full = range_all,
                                  truncated = region, wide = region_buffer,
-                                 projection = elsewhere, fit = my_model,
+                                 projection = elsewhere, fit = fit,
                                  replicates = 10)
 benchmark_diagnostics(units, contrasts = truncation_contrasts())
 ```

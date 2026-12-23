@@ -383,7 +383,10 @@ looks_past <- function(nm, datasets) {
                 "[0-9]bp|_-[0-9]+")
   vapply(seq_along(nm), function(i) {
     src <- datasets[[i]]
+    # the present of a palaeoclimate model: "model_present", "0ka"
+    if (grepl("present|current", nm[i], ignore.case = TRUE)) return(FALSE)
     txt <- c(nm[i], if (is.character(src)) utils::head(basename(src), 3))
+    txt <- gsub("(^|[^0-9.])0 ?(ka|kyr|kya|bp)", "\\1", txt, ignore.case = TRUE)
     any(grepl(pat, txt, ignore.case = TRUE))
   }, logical(1))
 }

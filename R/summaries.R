@@ -123,11 +123,15 @@ short_truncation <- function(v, places) {
 short_m <- function(x) {
   r <- x$report
   i <- match("M", r$part)
-  pct <- r$records_inside_pct[i]
+  # one share, or one per group of records
+  pct <- unlist(r[i, startsWith(names(r), "records_inside_pct"), drop = FALSE])
+  grp <- sub("^records_inside_pct_?", "", names(pct))
+  of <- if (length(pct) == 1) paste0(pct, "% of the records") else
+    and_list(paste0(pct, "% of ", c("the records of ", rep("", length(pct) - 1)),
+                    grp))
   c(paste0("M covers ", km2_text(r$area_km2[i]), " km2 and holds ",
-           if (isTRUE(pct >= 100)) "all records" else
-             paste0(pct, "% of the records; look at those outside before ",
-                    "using M"), "."),
+           if (all(pct %in% 100)) "all records" else
+             paste0(of, "; look at those outside before using M"), "."),
     if (!identical(x$linking$L_source, "unused")) {
       n <- x$linking$n_clusters
       paste0("Records up to ", round(x$linking$L), " km apart count as ",

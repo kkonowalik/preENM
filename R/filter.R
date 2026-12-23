@@ -256,9 +256,17 @@ filter_occurrences <- function(x, settings = filter_settings(),
     t[is.na(t)] <- ""
     ifelse(grepl("\\.", t), nchar(sub("^[^.]*\\.", "", t)), 0L)
   }
+  # decimals as written: numbers have lost the zeros at their end, which GBIF's
+  # own columns, kept beside `lon` and `lat` in merged records, still have
+  as_written <- function(txt, v, nm) {
+    k <- find_column(names(x), nm)
+    if (is.na(k)) return(txt)
+    t <- sub(",", ".", trimws(as.character(x[[k]])), fixed = TRUE)
+    ifelse((as_number(t) == v) %in% TRUE, t, txt)
+  }
   out <- x
-  out$lat_decimals <- n_dec(lat_txt)
-  out$lon_decimals <- n_dec(lon_txt)
+  out$lat_decimals <- n_dec(as_written(lat_txt, lat, "decimalLatitude"))
+  out$lon_decimals <- n_dec(as_written(lon_txt, lon, "decimalLongitude"))
 
   say("Filtering ", n, " records (preset: ", st$preset, ")")
   flag(!valid, "invalid_coordinates")
@@ -282,10 +290,11 @@ filter_occurrences <- function(x, settings = filter_settings(),
     out$block_n <- as.integer(stats::ave(seq_len(n), ds_key, unc_key,
                                          FUN = length))
     basis <- get_chr("basis")
-    ds_stats <- dataset_diagnostics(ds_key[valid], out$dataset_label[valid],
-                                    lat_r[valid], lon_r[valid], unc[valid],
-                                    if (is.null(basis)) NULL else basis[valid],
-                                    st)
+    if (any(valid)) {
+      ds_stats <- dataset_diagnostics(
+        ds_key[valid], out$dataset_label[valid], lat_r[valid], lon_r[valid],
+        unc[valid], if (is.null(basis)) NULL else basis[valid], st)
+    }
     out$lattice_dataset <- ds_stats$lattice[match(ds_key, ds_stats$dataset)]
     out$stacked_dataset <- ds_stats$stacked[match(ds_key, ds_stats$dataset)]
   }
@@ -601,6 +610,9 @@ filter_by_type <- function(x, settings, layers, exclude_ids, keep_ids,
     warning("Settings for data type(s) not in the data: ",
             paste(unknown, collapse = ", "), call. = FALSE)
   }
+  # the coordinates in the same columns for every type
+  xy <- resolve_columns(x, cols)[c("lon", "lat")]
+  if (!anyNA(xy)) cols[c("lon", "lat")] <- xy
   x$.row <- seq_len(nrow(x))
   parts <- lapply(types, function(k) {
     st <- if (k %in% names(settings)) settings[[k]] else
@@ -766,6 +778,16 @@ resolve_columns <- function(x, cols = NULL) {
   if (is.na(out[["lon"]]) || is.na(out[["lat"]])) {
     xy <- tryCatch(guess_coords(names(x)), error = function(e) NULL)
     if (!is.null(xy)) out[c("lon", "lat")] <- xy
+  } else if (!any(c("lon", "lat") %in% names(cols))) {
+    # merged records keep GBIF's columns, which are empty for the other
+    # sources: then `lon` and `lat` hold the coordinates of all of them
+    all_xy <- vapply(c("lon", "lat"), function(k) find_column(names(x), k), "")
+    num <- function(k) as_number(sub(",", ".", x[[k]], fixed = TRUE))
+    if (!anyNA(all_xy) &&
+        any((is.na(num(out[["lon"]])) | is.na(num(out[["lat"]]))) &
+              !is.na(num(all_xy[["lon"]])) & !is.na(num(all_xy[["lat"]])))) {
+      out[c("lon", "lat")] <- all_xy
+    }
   }
   out
 }

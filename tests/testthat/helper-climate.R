@@ -68,3 +68,42 @@ blob <- function(r0, row, col = 30, radius = 12) {
   terra::values(r) <- pmax(0, 1 - d / radius)
   r
 }
+
+# A GeoTIFF of unsigned 16-bit integers whose NoData value does not fit the
+# type, as in the CHELSA files (written byte by byte: GDAL would correct it)
+write_odd_nodata <- function(f, v, nodata = "-2147483647", scale = 0.1,
+                             x0 = 0, y0 = 10, res = 1) {
+  nr <- nrow(v); nc <- ncol(v)
+  con <- file(f, "wb"); on.exit(close(con))
+  i2 <- function(x) writeBin(as.integer(x), con, size = 2, endian = "little")
+  i4 <- function(x) writeBin(as.integer(x), con, size = 4, endian = "little")
+  f8 <- function(x) writeBin(as.numeric(x), con, size = 8, endian = "little")
+  txt <- function(s) writeBin(c(charToRaw(s), as.raw(0)), con)
+  meta <- paste0("<GDALMetadata><Item name=\"OFFSET\" sample=\"0\" ",
+                 "role=\"offset\">0</Item><Item name=\"SCALE\" sample=\"0\" ",
+                 "role=\"scale\">", scale, "</Item></GDALMetadata>")
+  n_tag <- 14
+  at <- 8 + 2 + n_tag * 12 + 4
+  len <- c(scale = 24, tie = 48, key = 32, meta = nchar(meta) + 1,
+           nodata = nchar(nodata) + 1)
+  pos <- at + c(0, cumsum(len))
+  names(pos) <- c(names(len), "data")
+  tag <- function(id, type, n, value) {
+    i2(c(id, type)); i4(n)
+    if (type == 3 && n == 1) i2(c(value, 0)) else i4(value)
+  }
+  writeBin(charToRaw("II"), con); i2(42); i4(8)
+  i2(n_tag)
+  tag(256, 3, 1, nc); tag(257, 3, 1, nr); tag(258, 3, 1, 16)
+  tag(259, 3, 1, 1); tag(262, 3, 1, 1); tag(273, 4, 1, pos[["data"]])
+  tag(277, 3, 1, 1); tag(278, 3, 1, nr); tag(279, 4, 1, nr * nc * 2)
+  tag(33550, 12, 3, pos[["scale"]]); tag(33922, 12, 6, pos[["tie"]])
+  tag(34735, 3, 16, pos[["key"]]); tag(42112, 2, len[["meta"]], pos[["meta"]])
+  tag(42113, 2, len[["nodata"]], pos[["nodata"]])
+  i4(0)
+  f8(c(res, res, 0)); f8(c(0, 0, 0, x0, y0, 0))
+  i2(c(1, 1, 0, 3, 1024, 0, 1, 2, 1025, 0, 1, 1, 2048, 0, 1, 4326))
+  txt(meta); txt(nodata)
+  i2(t(v))
+  invisible(f)
+}

@@ -46,6 +46,8 @@ writes it locally, keeping the stored values, scale and offset exactly
 (no global 100+ MB files on disk). Files already present are skipped, so
 an interrupted download can simply be run again; if they hold another region,
 the function stops (the log \code{preENM_sources.csv} in the folder records it).
+Regions saved by a version of preENM before 2.95.0 marked 0 mm of
+precipitation as missing; such files are downloaded again.
 }
 \details{
 The global files are large (about 110 MB each, 48 files per period and

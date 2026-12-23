@@ -55,7 +55,8 @@ test_that("layers are converted to conventional units and C:N is added", {
   # but not for another region or another grid
   expect_error(download_soilgrids(d, extent = c(10.1, 10.4, 50.2, 50.8),
                                   vars = "phh2o", resolution = 0.05,
-                                  base_url = fk$root), "another region")
+                                  base_url = fk$root),
+               "another region [(]extent 10.2, 10.8, 50.2, 50.8[)]")
   tpl <- terra::rast(nrows = 4, ncols = 5, xmin = 10.25, xmax = 10.75,
                      ymin = 50.2, ymax = 50.6, crs = "EPSG:4326")
   expect_error(download_soilgrids(d, template = tpl, vars = "phh2o",

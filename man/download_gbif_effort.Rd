@@ -33,8 +33,9 @@ GBIF_EMAIL=your_email
 
 and restart R. SQL downloads are marked experimental by GBIF; if your
 account is refused, download the target-group species normally and count
-records per cell instead. Large extents can take an hour or more. \strong{Cite
-the DOI} written to \code{effort_download_DOI.txt}.
+records per cell instead. Large extents can take an hour or more. The
+function stops when GBIF returns a table without rows. \strong{Cite the DOI}
+written to \code{effort_download_DOI.txt}.
 }
 \examples{
 \dontrun{

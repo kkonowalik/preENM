@@ -10,7 +10,8 @@
 #'
 #' @param var One of `"built"`, `"cropland"`, `"water"` (or any other
 #'   `geodata::landcover()` variable).
-#' @param path Folder where the file is stored (and re-used next time).
+#' @param path Folder where the file is stored (and re-used next time); geodata
+#'   puts it into a folder `landuse` there.
 #' @return A [terra::SpatRaster].
 #' @references Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022) ESA
 #'   WorldCover 10 m 2021 v200. Zenodo. \doi{10.5281/zenodo.7254221}
@@ -28,9 +29,15 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
   var <- var[1]
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   out <- geodata::landcover(var, path = path)
-  f <- terra::sources(out)
-  log_source(f[nzchar(f)][1], "ESA WorldCover land cover via geodata",
-             NA_character_, NA_character_, paste("variable", var))
+  # logged in `path` (geodata keeps the file in a folder of its own there),
+  # once and not each time the file is used again
+  f <- basename(terra::sources(out)[1])
+  f <- file.path(path, if (nzchar(f)) f else paste0("WorldCover_", var,
+                                                    "_30s.tif"))
+  if (is.na(source_note(f))) {
+    log_source(f, "ESA WorldCover land cover via geodata",
+               NA_character_, NA_character_, paste("variable", var))
+  }
   out
 }
 
@@ -67,6 +74,7 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   zip <- file.path(path, "gshhg-shp-2.3.7.zip")
   ok <- file.exists(zip) && file.size(zip) > 1e6
+  from <- NA_character_                       # downloaded by hand
   old <- options(timeout = max(3600, getOption("timeout")))
   on.exit(options(old), add = TRUE)
   for (u in urls) {
@@ -76,6 +84,7 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
       utils::download.file(u, zip, mode = "wb", quiet = TRUE)
       file.exists(zip) && file.size(zip) > 1e6
     }, error = function(e) FALSE, warning = function(w) FALSE)
+    if (ok) from <- u
   }
   if (!ok) {
     stop("Download failed. Download gshhg-shp-2.3.7.zip by hand from one of ",
@@ -87,7 +96,7 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
                                  value = TRUE), exdir = path)
   if (!file.exists(shp)) stop("Unexpected archive content in ", zip,
                               call. = FALSE)
-  log_source(zip, "GSHHG shoreline", "2.3.7", NA_character_,
+  log_source(zip, "GSHHG shoreline", "2.3.7", from,
              paste("resolution", resolution))
   shp
 }
@@ -116,9 +125,9 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #'   again; layers of another region stop the function.
 #' @param extent Region to cover; restrict it to yours to save time and space.
 #'   A raster, `sf` object or [terra::ext()] in degrees, or four numbers in
-#'   degrees: by name (`xmin`, `xmax`, `ymin`, `ymax`) or, without names, in the
-#'   order `c(xmin, ymin, xmax, ymax)`, which differs from the other functions
-#'   of preENM. The region used is shown.
+#'   degrees by name (`xmin`, `xmax`, `ymin`, `ymax`). Numbers without names are
+#'   read in the order `c(xmin, ymin, xmax, ymax)`, which differs from the other
+#'   functions of preENM, with a warning.
 #' @param res Output resolution in degrees (default 30 arc-seconds).
 #' @return A named character vector with the paths of the `mean` and `max`
 #'   layers.
@@ -130,8 +139,9 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #'                                         ymin = 35, ymax = 72))
 #' lay <- filter_layers(ghs_mean = ghs[["mean"]], ghs_max = ghs[["max"]])
 #' }
-aggregate_ghs <- function(ghs_file, path, extent = c(-180, -60, 180, 85),
-                          res = 1 / 120) {
+aggregate_ghs <- function(ghs_file, path,
+                          extent = c(xmin = -180, ymin = -60, xmax = 180,
+                                     ymax = 85), res = 1 / 120) {
   if (!requireNamespace("sf", quietly = TRUE)) {
     stop("Install the sf package: install.packages(\"sf\")", call. = FALSE)
   }
@@ -199,6 +209,11 @@ ghs_extent <- function(extent) {
     if (length(e) != 4 || anyNA(e) || e[1] >= e[3] || e[2] >= e[4]) {
       stop("`extent` must be c(xmin, ymin, xmax, ymax), in degrees.",
            call. = FALSE)
+    }
+    if (!all(sides %in% names(extent))) {
+      warning("`extent` is read as c(", paste(sides, "=", e, collapse = ", "),
+              "), an order that differs from other functions: name the numbers ",
+              "to be sure.", call. = FALSE)
     }
     return(unname(e))
   }

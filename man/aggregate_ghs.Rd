@@ -4,7 +4,12 @@
 \alias{aggregate_ghs}
 \title{Aggregate GHS-BUILT-S to ~1 km settlement layers}
 \usage{
-aggregate_ghs(ghs_file, path, extent = c(-180, -60, 180, 85), res = 1/120)
+aggregate_ghs(
+  ghs_file,
+  path,
+  extent = c(xmin = -180, ymin = -60, xmax = 180, ymax = 85),
+  res = 1/120
+)
 }
 \arguments{
 \item{ghs_file}{Path to the GHS-BUILT-S GeoTIFF.}
@@ -14,9 +19,9 @@ again; layers of another region stop the function.}
 
 \item{extent}{Region to cover; restrict it to yours to save time and space.
 A raster, \code{sf} object or \code{\link[terra:ext]{terra::ext()}} in degrees, or four numbers in
-degrees: by name (\code{xmin}, \code{xmax}, \code{ymin}, \code{ymax}) or, without names, in the
-order \code{c(xmin, ymin, xmax, ymax)}, which differs from the other functions
-of preENM. The region used is shown.}
+degrees by name (\code{xmin}, \code{xmax}, \code{ymin}, \code{ymax}). Numbers without names are
+read in the order \code{c(xmin, ymin, xmax, ymax)}, which differs from the other
+functions of preENM, with a warning.}
 
 \item{res}{Output resolution in degrees (default 30 arc-seconds).}
 }

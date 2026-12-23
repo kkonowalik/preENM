@@ -188,8 +188,9 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 #' ```
 #' and restart R. SQL downloads are marked experimental by GBIF; if your
 #' account is refused, download the target-group species normally and count
-#' records per cell instead. Large extents can take an hour or more. **Cite
-#' the DOI** written to `effort_download_DOI.txt`.
+#' records per cell instead. Large extents can take an hour or more. The
+#' function stops when GBIF returns a table without rows. **Cite the DOI**
+#' written to `effort_download_DOI.txt`.
 #'
 #' @param sql Query from [gbif_effort_sql()] or [gbif_target_group_sql()].
 #' @param path Folder for the download and the table (re-used: an existing
@@ -208,7 +209,7 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 download_gbif_effort <- function(sql, path, wait = TRUE) {
   f_tab <- file.path(path, "effort_table.csv")
   f_sql <- file.path(path, "effort_query.sql")
-  if (file.exists(f_tab)) {
+  if (file.exists(f_tab) && has_rows(f_tab)) {
     if (file.exists(f_sql) &&
         !identical(paste(readLines(f_sql, warn = FALSE), collapse = "\n"),
                    paste(sql, collapse = "\n"))) {
@@ -241,8 +242,7 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
   if (!wait) return(as.character(dl))
   rgbif::occ_download_wait(dl, status_ping = 60)
   z <- rgbif::occ_download_get(dl, path = path, overwrite = TRUE)
-  tab <- as.data.frame(rgbif::occ_download_import(z))
-  names(tab) <- tolower(names(tab))
+  tab <- effort_rows(as.data.frame(rgbif::occ_download_import(z)), dl)
   utils::write.csv(tab, f_tab, row.names = FALSE)
   writeLines(sql, f_sql)
   doi <- tryCatch(rgbif::occ_download_meta(dl)$doi, error = function(e) NA)
@@ -250,6 +250,26 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
              file.path(path, "effort_download_DOI.txt"))
   message("Cite this download: https://doi.org/", doi)
   f_tab
+}
+
+# Does a saved table have rows? (internal)
+has_rows <- function(f) {
+  nrow(tryCatch(utils::read.csv(f, nrows = 1),
+                error = function(e) data.frame())) > 0
+}
+
+# The table of a GBIF download; stops when it is empty (internal), because an
+# empty table would become a map without any recording effort
+effort_rows <- function(tab, key) {
+  if (!nrow(tab)) {
+    stop("GBIF returned a table with no rows (download ", as.character(key),
+         "), and nothing was saved. Either no record matches the query, or ",
+         "the SQL service of GBIF had a fault, which has happened for regions ",
+         "with millions of records: check the region on gbif.org and run this ",
+         "again later.", call. = FALSE)
+  }
+  names(tab) <- tolower(names(tab))
+  tab
 }
 
 #' Recording-effort rasters from a GBIF effort table
@@ -280,6 +300,11 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
   cl <- terra::cellFromXY(r0, cbind((table$lon_bin + 0.5) / k,
                                     (table$lat_bin + 0.5) / k))
   ok <- !is.na(cl)
+  if (!any(ok)) {
+    warning(if (!length(cl)) "The table has no rows" else
+      "No row of the table lies in `extent`", ": the effort is 0 everywhere.",
+      call. = FALSE)
+  }
   lays <- intersect(c("n_records", "n_species", "n_target"), names(table))
   if (!length(lays)) {
     stop("The table needs at least one column of counts: n_records, ",

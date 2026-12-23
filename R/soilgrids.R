@@ -239,7 +239,10 @@ soilgrids_get <- function(src, out, win, template, resolution, remote,
       all(abs(as.vector(terra::ext(r)) - win) <= resolution) &&
         abs(terra::res(r)[1] - resolution) <= resolution / 100
     } else isTRUE(terra::compareGeom(r, template, stopOnError = FALSE))
-    if (!same) other_region(out)
+    if (!same) {
+      note <- source_note(out)
+      other_region(out, if (!is.na(note)) note)
+    }
     return(out)
   }
   message("Downloading ", basename(out))

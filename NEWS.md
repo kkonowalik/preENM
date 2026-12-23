@@ -5,6 +5,19 @@ step as records and areas already were, and what one step knows is no longer
 lost in the next. **Results that can change for the same input** are listed
 first.
 
+* **Months without rain were missing in regions of CHELSA.** CHELSA's files
+  declare a NoData value that their data type cannot hold, and GDAL put 0 in its
+  place. `download_chelsa_monthly()` and `download_chelsa_trace21k()` with
+  `extent` therefore saved 0 mm of precipitation as missing, and the indices
+  were missing wherever a month is dry. Temperatures and regions with rain in
+  every month were not affected. **If your region has dry months, run the
+  download again**, which finds such files and replaces them, and then the indices
+  with `overwrite = TRUE`. `climate_indices()` warns about such files.
+* **`crop_rasters()` wrote 0 instead of missing outside M** for files with such a
+  NoData value (the same CHELSA files when downloaded whole): 0 mm, or absolute
+  zero for temperatures. If you cropped CHELSA files with `mask = TRUE`, crop
+  them again with `overwrite = TRUE`. Files with a usable NoData value, or with
+  none, were cropped correctly.
 * **`select_models()` ignored the criteria of the evaluation.** After
   `evaluate_models(criteria = c(AUC = "max", MAEbal = "min"))` it still built
   the Pareto front from AUC and MAE, so the two printouts could name
@@ -83,12 +96,21 @@ first.
   another region was asked for, and averaged any GHS file, also the class codes
   of GHS-SMOD. It now stops in both cases, warns when the cells are not 100 m,
   shows the region it uses, and takes a raster, an `sf` object or named numbers
-  as `extent`, so that their order no longer matters.
+  as `extent`, so that their order no longer matters. Numbers without names are
+  read as before, with a warning, because their order differs from the other
+  functions.
 * **Downloads of another region.** `download_chelsa_monthly()`,
   `download_chelsa_trace21k()` and `download_soilgrids()` keep files already in
   the folder, and did so also when these held another region than the one now
   asked for. They now stop and say so, as does `download_gbif_effort()` when the
   table in the folder came from another query.
+* **An empty table from GBIF** became a map without any recording effort.
+  `download_gbif_effort()` now stops when GBIF returns no rows, and
+  `gbif_effort_rasters()` warns when no row of the table lies in the region.
+* **The downloads were run** on small regions: CHELSA, CHELSA-TraCE21k,
+  SoilGrids, Neotoma, the GSHHG shoreline and ESA WorldCover. The log
+  `preENM_sources.csv` now names the address of the shoreline, and the land cover
+  once, in the folder you give.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
   `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,

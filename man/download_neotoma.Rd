@@ -27,7 +27,7 @@ Find the dataset IDs in the Neotoma Explorer (export, column
 \examples{
 \dontrun{
 smp <- download_neotoma(c(1435, 1436), cache = "neotoma_downloads.rds")
-rec <- neotoma_records(smp, taxon_regex = "^Dryas")
+rec <- neotoma_records(smp, taxon_regex = "^Pinus")
 }
 }
 \references{

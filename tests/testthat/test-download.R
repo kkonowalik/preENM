@@ -32,8 +32,9 @@ test_that("aggregate_ghs gives the mean and the maximum of the fine cells", {
   ll <- as.vector(terra::crds(p))
   d <- tempfile("ghs")
   out <- suppressMessages(aggregate_ghs(
-    f, d, extent = c(ll[1] - 0.045, ll[2] - 0.035, ll[1] + 0.045,
-                     ll[2] + 0.035), res = 0.01))
+    f, d, extent = c(xmin = ll[1] - 0.045, ymin = ll[2] - 0.035,
+                     xmax = ll[1] + 0.045, ymax = ll[2] + 0.035),
+    res = 0.01))
   expect_named(out, c("mean", "max"))
   expect_true(all(file.exists(out)))
   mx <- terra::rast(out[["max"]])
@@ -58,7 +59,7 @@ test_that("aggregate_ghs takes only the built-up surface", {
   d <- new_dir()
   smod <- fake_ghs(d, "GHS_SMOD_E2030_GLOBE_R2023A_54009_1000_V2_0.tif", 1000)
   pop <- fake_ghs(d, "GHS_POP_E2030_GLOBE_R2023A_54009_100_V1_0.tif")
-  e <- c(12, 41, 12.1, 41.1)
+  e <- c(xmin = 12, ymin = 41, xmax = 12.1, ymax = 41.1)
   expect_error(aggregate_ghs(smod, d, extent = e), "settlement classes")
   expect_error(aggregate_ghs(pop, d, extent = e), "people per cell")
   km <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_1000_V1_0.tif", 1000)
@@ -69,10 +70,11 @@ test_that("aggregate_ghs takes only the built-up surface", {
 test_that("aggregate_ghs does not return layers of another region", {
   d <- new_dir()
   f <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif")
-  e <- c(12, 41, 12.1, 41.1)
+  e <- c(xmin = 12, ymin = 41, xmax = 12.1, ymax = 41.1)
   a <- suppressMessages(aggregate_ghs(f, d, extent = e))
   expect_equal(aggregate_ghs(f, d, extent = e), a)          # used again
-  expect_error(aggregate_ghs(f, d, extent = c(5, 45, 5.1, 45.1)),
+  expect_error(aggregate_ghs(f, d, extent = c(xmin = 5, ymin = 45, xmax = 5.1,
+                                                ymax = 45.1)),
                "another region")
   # an extent object or a raster needs no order of the numbers
   b <- suppressMessages(aggregate_ghs(f, new_dir(),
@@ -115,6 +117,10 @@ test_that("download_landcover asks geodata and logs the source", {
   x <- download_landcover("cropland", d)
   expect_equal(asked, "cropland")
   expect_s4_class(x, "SpatRaster")
+  # used again: no second row
+  local_mocked_bindings(landcover = function(var, path, ...) x,
+                        .package = "geodata")
+  download_landcover("cropland", d)
   log <- utils::read.csv(file.path(d, "preENM_sources.csv"))
   expect_match(log$source, "WorldCover")
   expect_equal(log$note, "variable cropland")
@@ -140,4 +146,43 @@ test_that("download_chelsa_monthly picks the files of each month and keeps them"
   # files that exist are not downloaded again
   expect_no_message(download_chelsa_monthly(d, vars = "tas"))
   expect_error(download_chelsa_monthly(d, period = "2071-2100"), "gcm")
+})
+
+test_that("a region of CHELSA keeps 0 mm and does not turn it into missing", {
+  src <- tempfile("src")
+  dir.create(src)
+  f <- file.path(src, "CHELSA_pr_07_1981-2010_V.2.1.tif")
+  v <- matrix(rep(c(0, 0, 120, 335), length.out = 100), 10, 10)
+  write_odd_nodata(f, v)                        # raw values, scale 0.1
+  url <- paste0("file:///", sub("^/", "", normalizePath(f, "/")))
+  d <- tempfile("chelsa")
+  dir.create(d)
+  out <- file.path(d, basename(f))
+  got <- suppressMessages(download_rasters(url, out, c(2, 6, 3, 8)))
+  expect_equal(got, out)
+  r <- terra::rast(out)
+  expect_equal(as.vector(terra::ext(r)), c(2, 6, 3, 8), ignore_attr = TRUE)
+  expect_equal(terra::as.matrix(r, wide = TRUE), v[3:7, 3:6] / 10,
+               ignore_attr = TRUE)
+  expect_equal(as.vector(terra::scoff(r)), c(0.1, 0))
+
+  # a file cut before 2.95.0 says that 0 is missing: it is downloaded again
+  bad <- file.path(d, "old.tif")
+  sf::gdal_utils("translate", out, bad, options = c("-a_nodata", "0"))
+  file.rename(bad, out)
+  expect_true(anyNA(terra::values(terra::rast(out))))
+  expect_message(download_rasters(url, out, c(2, 6, 3, 8)), "0 as missing")
+  expect_equal(terra::as.matrix(terra::rast(out), wide = TRUE),
+               v[3:7, 3:6] / 10, ignore_attr = TRUE)
+  expect_silent(download_rasters(url, out, c(2, 6, 3, 8)))
+})
+
+test_that("aggregate_ghs asks for names when the order of `extent` is open", {
+  d <- new_dir()
+  f <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif")
+  expect_warning(suppressMessages(aggregate_ghs(
+    f, new_dir(), extent = c(12, 41, 12.1, 41.1))), "xmin = 12, ymin = 41")
+  expect_no_warning(suppressMessages(aggregate_ghs(
+    f, new_dir(), extent = c(xmin = 12, ymin = 41, xmax = 12.1,
+                             ymax = 41.1))))
 })

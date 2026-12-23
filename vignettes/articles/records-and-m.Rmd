@@ -471,6 +471,8 @@ the values into R and writing them back in the original integer type, e.g.
 `terra::crop(r, v, mask = TRUE, filename = ..., datatype = datatype(r))`, can
 round the values and drop the scale and offset. In our test it gave errors of
 up to 0.95 deg C. `crop_rasters()` keeps the raw values, the data type, the
-scale/offset and NoData, on exactly the input grid (nothing is resampled). For
+scale/offset and NoData, on exactly the input grid (nothing is resampled). Only
+a NoData value that the data type cannot hold, as in CHELSA's files, is replaced
+(before 2.95.0 the cells outside M then became 0: crop such files again). For
 a single raster in memory, `crop_to_m()` is enough.
 

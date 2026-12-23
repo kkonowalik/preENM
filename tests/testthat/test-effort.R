@@ -421,3 +421,25 @@ test_that("an effort table without counts is refused by name", {
   expect_error(gbif_effort_rasters(data.frame(lat_bin = 500, lon_bin = 100),
                                    c(9, 11, 49, 51)), "n_records")
 })
+
+test_that("an empty result of GBIF is not taken for no recording effort", {
+  tab <- data.frame(lat_bin = numeric(0), lon_bin = numeric(0),
+                    n_records = numeric(0))
+  expect_error(effort_rows(tab, "0001-26"), "no rows.*0001-26")
+  full <- data.frame(LAT_BIN = 450, LON_BIN = 100, N_RECORDS = 3)
+  expect_equal(names(effort_rows(full, "k")), c("lat_bin", "lon_bin",
+                                                "n_records"))
+  expect_warning(r <- gbif_effort_rasters(tab, c(9.5, 10.5, 44.5, 45.5)),
+                 "no rows")
+  expect_equal(max(terra::values(r)), 0)
+  full <- effort_rows(full, "k")
+  expect_warning(gbif_effort_rasters(full, c(20, 21, 44.5, 45.5)),
+                 "lies in `extent`")
+  # an empty table left by an earlier version is not used again
+  d <- tempfile("dl")
+  dir.create(d)
+  utils::write.csv(tab, file.path(d, "effort_table.csv"), row.names = FALSE)
+  expect_false(has_rows(file.path(d, "effort_table.csv")))
+  utils::write.csv(full, file.path(d, "effort_table.csv"), row.names = FALSE)
+  expect_true(has_rows(file.path(d, "effort_table.csv")))
+})

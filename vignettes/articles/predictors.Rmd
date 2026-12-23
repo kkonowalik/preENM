@@ -133,6 +133,9 @@ for (gcm in c("IPSL-CM6A-LR", "MPI-ESM1-2-HR", "UKESM1-0-LL"))
 A large region still means a large download (each global file is about
 110 MB, and at least the full rows of the region are read; 48 files per
 period and scenario). Interrupted downloads continue where they stopped.
+Regions saved by preENM before 2.95.0 marked 0 mm of precipitation as missing:
+if yours has months without rain, run the download again, which replaces these
+files, and compute the indices with `overwrite = TRUE`.
 You can also download the files by hand from
 [chelsa-climate.org](https://chelsa-climate.org) (*Downloads → V2.1 →
 climatologies*: `tasmax`, `tasmin`, `tas`, `pr` for months 01–12), or use

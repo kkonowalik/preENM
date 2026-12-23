@@ -115,13 +115,13 @@ climate_source_compare(
 
 An object of class `climate_source_compare`: a list with `metrics` (one
 row per variable, product and domain, `"records"` or `"M"`), `exposure`
-(one row per variable: the lowest agreement among the products and its
-grade), `collinearity` (Mantel r and p per product), `geography` (per
-variable and product: rank correlations of the standardised difference
-with longitude and latitude, and the ratio of the mean absolute
-difference at the records to that across M), `points` (the values of
-every product at every point, with `domain`, `lon` and `lat`) and
-`settings`.
+(one row per variable: the lowest agreement among the products, its
+grade, and a guess at different units), `collinearity` (Mantel r and p
+per product), `geography` (per variable and product: rank correlations
+of the standardised difference with longitude and latitude, and the
+ratio of the mean absolute difference at the records to that across M),
+`points` (the values of every product at every point, with `domain`,
+`lon` and `lat`) and `settings`.
 
 ## Details
 
@@ -134,9 +134,26 @@ each is read at the same points with
 [`terra::extract()`](https://rspatial.github.io/terra/reference/extract.html),
 so only those cells are read, even from global 30 arc-second layers.
 
-Check that the products use the same units and scale (degrees C vs
-kelvin, or values multiplied by 10) before comparing: an offset larger
-than three standard deviations is reported as a likely mismatch.
+Check that the products use the same units and scale before comparing. A
+factor of 10, 100 or 1000 (e.g. isothermality, bio3, which is a
+percentage in WorldClim and a fraction in CHELSA), an offset of 273
+(kelvin against degrees C) and any offset larger than three standard
+deviations are reported as a likely mismatch (`unit_guess`).
+
+**How much can it matter?** Rahimi & Jung (2026) placed the climate of
+WorldClim in a niche space built from CHELSA, for 45,547 species: niche
+positions moved by a median of 0.62 units of the principal components,
+and the overlap between the two niches of one species was only D = 0.42
+(median), although the ranking of species by position and breadth was
+kept (rank correlations about 0.9). So never mix products between
+fitting and projection, or between the species compared, while
+comparisons made within one product are fairly safe.
+
+The RMSE between two products is also a usable estimate of the error of
+a predictor: give the result to
+[`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md)
+as `predictor_error` to see whether the coordinates or the climate data
+limit your records.
 
 **Status.** Adapted: the measures come from Rodriguez-Rey & Jimenez-
 Valverde (2024), Lin (1989) and Pastore & Calcagni (2019); their
@@ -163,6 +180,10 @@ between samples: a distribution-free overlapping index. *Frontiers in
 Psychology* 10, 1089.
 [doi:10.3389/fpsyg.2019.01089](https://doi.org/10.3389/fpsyg.2019.01089)
 
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. *Scientific Data*, article in press.
+[doi:10.1038/s41597-026-08979-2](https://doi.org/10.1038/s41597-026-08979-2)
+
 Rodriguez-Rey, M., Jimenez-Valverde, A. (2024) Differing sensitivity of
 species distribution modelling algorithms to climate data source.
 *Ecological Informatics* 79, 102387.
@@ -171,7 +192,8 @@ species distribution modelling algorithms to climate data source.
 ## See also
 
 [`plot_climate_sources()`](https://kkonowalik.github.io/preENM/reference/plot_climate_sources.md),
-[`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md);
+[`write_climate_sources()`](https://kkonowalik.github.io/preENM/reference/write_climate_sources.md),
+[`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md);
 [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
 to compute the same indices from each product's monthly layers.
 
@@ -201,9 +223,9 @@ cs
 #> - The disagreement follows a geographic gradient for env2 in B: see
 #>   plot_climate_sources(x, "map").
 #> 
-#>  variable worst_source  ccc    r offset_sd       grade unit_mismatch
-#>      env1            B 0.97 0.98      0.06 substantial         FALSE
-#>      env2            B 0.97 1.00      0.16 substantial         FALSE
+#>  variable worst_source  ccc    r offset_sd       grade unit_mismatch unit_guess
+#>      env1            B 0.97 0.98      0.06 substantial         FALSE       <NA>
+#>      env2            B 0.97 1.00      0.16 substantial         FALSE       <NA>
 #> 
 #> CCC = Lin's concordance correlation of the product with A at the records (1
 #> = identical values; it falls with scatter, offset and change of scale);

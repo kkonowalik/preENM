@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -443,13 +443,17 @@ pattern, not on the climate. Report both, or prefer the model without
 the spatial level for projections far from the present.
 <code><a href="../reference/transfer_bias_test.html">transfer_bias_test()</a></code> (<a href="maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design">section
 24</a>) asks the same question of any projected change: how much of it
-the data and study design alone would produce.</p>
+the data and study design alone would produce.
+<code>accuracy_by_novelty(taxon = )</code> (<a href="validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty">section
+19.4</a>) shows, for all species of a joint model at once, up to which
+novelty its held-out predictions still work, and for which species they
+fail first.</p>
 </div>
 <div class="section level2">
 <h2 id="validation-against-fossil-pollen">Validation against fossil pollen<a class="anchor" aria-label="anchor" href="#validation-against-fossil-pollen"></a>
 </h2>
 <p>Hindcasts of a joint model can be tested against dated records like
-those of any model (<code><a href="../reference/temporal_validation.html">temporal_validation()</a></code>, <a href="validation.html#fossil-temporal-validation">section 19.4</a>).
+those of any model (<code><a href="../reference/temporal_validation.html">temporal_validation()</a></code>, <a href="validation.html#fossil-temporal-validation">section 19.5</a>).
 Pollen is often identified only to a type holding several species: give
 <code>types</code> so that the predictions of the species of each type
 are merged before the records are scored, as Romera-Romera et al. (2026)

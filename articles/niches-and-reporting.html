@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,7 +142,8 @@ predictors (<code>space = "raw"</code>).</li>
 smoothed with a Gaussian kernel on a <code>grid</code> x
 <code>grid</code> lattice; the occupancy is the record density divided
 by the environment density, so that common environments do not look
-preferred.</li>
+preferred. On longitude/latitude rasters the environment is weighted by
+the area of the cells, which shrink towards the poles.</li>
 <li>
 <strong>Overlap</strong>: Schoener’s D and the corrected Hellinger I
 (Rodder and Engler 2011, <em>Global Ecology and Biogeography</em> 20,
@@ -174,6 +175,59 @@ model predictions, as the first ENMTools did
 (<code><a href="../reference/prediction_overlap.html">prediction_overlap()</a></code>); they depend on the area mapped, so
 niches are better compared in environmental space.</li>
 </ul>
+<p><strong>Is each niche known well enough?</strong> The table of groups
+in the printout answers this before you compare anything:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>cells</code>, <code>tier</code>
+</td>
+<td>number of raster cells with records, and the reliability class of
+Rahimi &amp; Jung (2026, <em>Scientific Data</em>, <a href="doi:10.1038/s41597-026-08979-2" class="uri">doi:10.1038/s41597-026-08979-2</a>): A (100 or more) for
+shape and breadth, B (20-99) for position and breadth, C (5-19) for
+position and approximate breadth, D (1-4) for position only. Their cells
+were 20 km wide; with smaller cells the class is too optimistic</td>
+</tr>
+<tr class="even">
+<td>
+<code>stability</code>, <code>stability_low</code>
+</td>
+<td>median and 5th percentile of D between the niche and those of
+bootstrap samples of its own records. A D between groups close to this
+is noise</td>
+</tr>
+<tr class="odd">
+<td><code>kernel_ratio</code></td>
+<td>area of the niche over that of a single smoothing kernel. Near 1,
+the niche is only the smoothing around one point</td>
+</tr>
+<tr class="even">
+<td><code>breadth_equal</code></td>
+<td>breadth at the number of records of the smallest group</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Compare breadths at equal numbers of records.</strong> The
+breadth of a niche grows or shrinks with the number of records, whatever
+the smoothing. In simulations of two groups with the same true niche,
+one with 500 records and one with 10 to 50, the small group looked 7 to
+25% too broad with the default smoothing (each group has its own
+bandwidth, as in ecospat), and 9 to 35% too narrow with one bandwidth
+for all (<code>bandwidth = "common"</code>, the principle of Rahimi
+&amp; Jung 2026). With <code>breadth_equal</code> the difference was at
+most 4%, apart from one case with 10 records (19%). Overlap is affected
+too: two samples of the same niche had a D of only about 0.65 with 10
+records in the smaller one, and 0.8 with 50. The equivalency test allows
+for this; a bare D does not.</p>
 <p><strong>Is the conclusion robust?</strong> Background, variables,
 space and thinning can decide whether a niche shift is found at all (Lo
 Parrino et al. 2023, <em>Ecography</em> 2023, e06432).
@@ -186,7 +240,8 @@ which choice changes it:</p>
 <span>                                                    tetraploid <span class="op">=</span> <span class="va">m_4x</span><span class="op">)</span>,</span>
 <span>                                           whole <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>,</span>
 <span>                        spaces <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pca"</span>, <span class="st">"raw"</span><span class="op">)</span>, thin_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>,</span>
-<span>                        grids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span><span class="op">)</span>, n_rep <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>                        grids <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span><span class="op">)</span>, bandwidths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"common"</span><span class="op">)</span>,</span>
+<span>                        n_rep <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">os</span>                                     <span class="co"># robust, or which choice flips it</span></span></code></pre></div>
 </div>
 <div class="section level2">

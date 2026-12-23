@@ -171,6 +171,7 @@ space and on the map
 | per variable: `coverage`, `outside_records`, `outside_region` | part of the variable’s range covered by the regional records, and the share of whole-range records beyond the regional records and beyond the region’s conditions |
 | `unfilling_lo`, `unfilling_hi` | bootstrap 95% interval of `unfilling` (resampled records) |
 | `unfilling_null`, `unfilling_ses`, `unfilling_p` | the unfilling a random sample of the whole-range records of the size of the regional records would leave, and how far the region’s value is beyond it |
+| `region_D`, `region_D_null`, `region_D_p` | are the regional records a random sample of the region’s conditions? Schoener’s D between the two, and what as many random cells of the region give |
 | robustness tables | `unfilling` when a niche cell needs 1, 2, 3 or 5 records, and with a coarser and a finer grid; the printout gives the resulting range |
 | `advice` | graded by `unfilling` (`limits = c(0.1, 0.25, 0.5)`): small gap, regional model sufficient; moderate gap, a nested model worth considering for projections; large gap, nested model advised; very large gap (above 50%, “very poorly filled” in Goicolea et al. 2025, the only limit taken from the paper), strongly advised; “cannot be judged” if all records lie in the region |
 
@@ -181,6 +182,16 @@ unfilled than a random sample of the same number of whole-range records
 would (large SES, small p), the region lacks conditions of the niche; if
 not, the gap is about what its number of records alone would leave, and
 more regional records may close it.
+
+**Do the records represent the region?** `region_D` well below the value
+for random cells means that the species uses only part of the conditions
+of the region, or that it was recorded unevenly. Give a range map as
+`region` to tell the two apart: the species should then occur
+throughout, and a low D points to uneven recording, or to a map that is
+too generous. For 1,181 species, Rahimi & Jung (2026, *Scientific Data*,
+<doi:10.1038/s41597-026-08979-2>) found a median D of 0.72 between the
+climatic niches of ranges and of occurrences, against 0.89 for random
+cells of the ranges.
 
 **Sparse records and the grid.** One record in a remote cell counts as
 much as a thousand in another, so a handful of outliers, records of a
@@ -670,6 +681,36 @@ plot_extrapolation_risk(ex)
 projection](../reference/figures/extrapolation_flags.png)
 
 Cells flagged by each method on the same projection
+
+**Support by surveys.** The layers above depend on one species and its
+model. `survey` asks a question that holds for every species: were
+conditions like these ever surveyed? Give the sites visited by any
+survey (or the records of the whole target group), and the layer
+`coverage` compares, among the nearest neighbours of a cell in
+environmental space, the surveyed sites with the conditions available: 0
+= no surveyed site is similar, 0.5 = surveyed in proportion to how
+common the conditions are, towards 1 = surveyed more. It is a model-free
+counterpart of the environmental coverage of Bennion et al. (2027,
+*Ecological Modelling* 525, 111960), who fitted boosted regression trees
+to surveyed against random sites:
+
+``` r
+
+ex <- extrapolation_risk(env_m, env, survey = target_group_records)
+ex                                  # share of the area never surveyed
+terra::plot(ex$raster[["coverage"]])
+```
+
+![Coverage of the conditions by survey sites
+(points)](../reference/figures/extrapolation_coverage.png)
+
+Coverage of the conditions by survey sites (points)
+
+Whether low coverage or high novelty really means poor predictions can
+be measured with evaluation points:
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+([section
+19.4](https://kkonowalik.github.io/preENM/articles/validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty)).
 
 By default only the presences count as support (`support = "presence"`);
 with `support = "all"` the background points count too, and the

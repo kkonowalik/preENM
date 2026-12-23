@@ -226,31 +226,28 @@ fold_report(pts2, f2, occ = pts2$occ)
 #> Cross-validation audit: 401 records in 4 folds
 #> 
 #> IN SHORT
-#> - LEAKAGE FOUND in folds 1, 3: 2 records have the same coordinates as
-#>   records in another fold. A model tested on these folds was trained on the
-#>   same places and predictor values, so their metrics are inflated. Keep one
-#>   record per cell (thin_by_cell()) before making folds, or assign folds by
-#>   block (spatial_folds()).
+#> - No leakage found: no record has the same coordinates as a record in
+#>   another fold. Raster cells were not checked; give `env`.
 #> - The folds are not separated: test records are about as close to training
 #>   records as neighbouring records are to each other, as in random
 #>   cross-validation, so spatial autocorrelation makes the metrics
-#>   optimistic. Test records lie a median 15.5 km from the nearest training
-#>   record (closest pair 0 km).
+#>   optimistic. Test records lie a median 15.8 km from the nearest training
+#>   record (closest pair 2.27 km).
 #> - Spatial sorting bias is strong: test presences lie closer to training
-#>   presences than test background does (median SSB 0.35). AUC is inflated;
+#>   presences than test background does (median SSB 0.38). AUC is inflated;
 #>   use spatial_sorting_bias() for a distance-matched background.
 #> 
 #> Per fold:
 #>  fold n_test n_train presences_test duplicates shared_cells median_dist_km
-#>     1     98     303             29          1           NA          16.04
-#>     2    101     300             22          0           NA          15.56
-#>     3     97     304             21          1           NA          15.21
-#>     4    105     296             29          0           NA          15.39
+#>     1     92     309             18          0           NA          16.13
+#>     2    111     290             33          0           NA          15.34
+#>     3     96     305             27          0           NA          16.96
+#>     4    102     299             23          0           NA          15.57
 #>  within_block separation  ssb
-#>            NA       1.12 0.36
-#>            NA       1.09 0.32
-#>            NA       1.06 0.35
-#>            NA       1.08 0.40
+#>            NA       1.13 0.30
+#>            NA       1.07 0.38
+#>            NA       1.19 0.40
+#>            NA       1.09 0.38
 #> 
 #> Leakage = the same coordinates or raster cell in training and testing.
 #> separation = median distance from test to nearest training record / median

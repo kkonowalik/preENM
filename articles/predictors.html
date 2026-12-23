@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -887,7 +887,18 @@ disagree.</p>
 <p>Where agreement is poor, fit the model with each product and compare
 the results, prefer the product validated for your region, or drop the
 variable if others carry the same information. An offset of more than 3
-SD usually means different units (°C against kelvin, values × 10).</p>
+SD usually means different units (°C against kelvin, values × 10). The
+function recognises common cases (a power of ten, or an offset of 273)
+and names them. A typical trap is isothermality (bio3), a percentage in
+WorldClim and a fraction in CHELSA.</p>
+<p>How much the choice matters for niches: for the same species, Rahimi
+&amp; Jung (2026, <em>Scientific Data</em>, <a href="doi:10.1038/s41597-026-08979-2" class="uri">doi:10.1038/s41597-026-08979-2</a>) found a median overlap
+(Schoener’s D) of only 0.42 between niches from WorldClim and from
+CHELSA, but the ranking of species by breadth hardly changed (rho =
+0.92). Compare absolute values only within one product. The differences
+found here can also serve as the error of the predictors in
+<code>uncertainty_environment(predictor_error = cs)</code> (<a href="sampling-bias.html#imprecise-records-keep-propagate-or-drop">section
+6</a>).</p>
 <div class="float">
 <img src="../reference/figures/climate_sources.png" alt="Disagreement between two climate products"><div class="figcaption">Disagreement between two climate products</div>
 </div>

@@ -922,7 +922,10 @@ and
 [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
 (errors by stratum,
 [19.3](https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance))
-gives the material for it.
+gives the material for it. For novelty alone,
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+([19.4](https://kkonowalik.github.io/preENM/articles/validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty))
+does the test: it measures the accuracy per class of novelty.
 
 ## 28. Do the diagnostics work? Benchmarking against known truth
 

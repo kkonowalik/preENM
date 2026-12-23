@@ -31,7 +31,7 @@ species or studies that used different grains. It fits no model."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -261,13 +261,16 @@ the fundamental niche, and is sensitive to sampling bias: thin the
 records first, or give <code>thin_km</code>. The generalized variance needs no
 normal distribution, but one far record can widen it, so remove outliers
 first (e.g. with the outlier tests of <code><a href="filter_occurrences.html">filter_occurrences()</a></code>). Removing
-duplicates at coarse grains gives isolated records in rare conditions more weight, and can widen the
-niche at coarse grains (Lu &amp; Jetz 2026); <code>dedupe = FALSE</code> shows how much
+duplicates at coarse grains gives isolated records in rare conditions
+more weight, and can widen the niche at coarse grains (Lu &amp; Jetz 2026); <code>dedupe = FALSE</code> shows how much
 of the change comes from that. The covariance needs records: fewer than
 <code>min_records</code> at a grain are flagged. Averaging smooths extremes, so fine
 structure such as cold summits is lost at coarse grains, which is part
 of what is measured. Lu &amp; Jetz (2026) studied birds with two variables;
-how general their figures are for other groups is not known.</p>
+how general their figures are for other groups is not known. The rank of
+species is less sensitive than the values: across 20, 40 and 80 km cells,
+Rahimi &amp; Jung (2026) found the breadths of climatic niches of range maps
+correlated at rho = 0.99 (40 km) and 0.95 (80 km) with those at 20 km.</p>
 <p><strong>What to vary.</strong> <code>factors</code> (grains up to the accuracy of the records
 and to the grain the model will use), <code>vars</code> (the effect differs between
 variables: temperature changed more than precipitation in Lu &amp; Jetz
@@ -284,6 +287,9 @@ Ecology and Evolution</em> 12, 1953-1968. <a href="https://doi.org/10.1111/2041-
 <p>Lu, M., Jetz, W. (2023) Scale-sensitivity in the measurement and
 interpretation of environmental niches. <em>Trends in Ecology &amp; Evolution</em>
 38, 554-567. <a href="https://doi.org/10.1016/j.tree.2023.01.003" class="external-link">doi:10.1016/j.tree.2023.01.003</a></p>
+<p>Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. <em>Scientific Data</em>, article in press.
+<a href="https://doi.org/10.1038/s41597-026-08979-2" class="external-link">doi:10.1038/s41597-026-08979-2</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

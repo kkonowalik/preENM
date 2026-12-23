@@ -21,7 +21,7 @@ so narrows the sampled niche (Smith et al. 2023; Marcer et al. 2022)."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,8 @@ so narrows the sampled niche (Smith et al. 2023; Marcer et al. 2022).</p>
 <span>  na_uncertainty <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  predictor_error <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -156,6 +157,13 @@ and get <code>unc_ok = FALSE</code> (their circles cover very many cells).</p></
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Print a summary.</p></dd>
 
+
+<dt id="arg-predictor-error">predictor_error<a class="anchor" aria-label="anchor" href="#arg-predictor-error"></a></dt>
+<dd><p>Optional error of the layers, in their units: named
+numbers, a raster with one layer per predictor (the error of each cell),
+or a <code><a href="climate_source_compare.html">climate_source_compare()</a></code> result (its RMSE, the largest among the
+products). Layers without an error are left out of the comparison.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -165,7 +173,11 @@ uncertainty used), <code>unc_cells</code> (cells touched by the circle),
 per layer), <code>unc_rel_max</code> (the largest of them), <code>unc_limiting</code> (its
 layer), <code>unc_ok</code> and <code>unc_action</code> (<code>"keep"</code>, <code>"propagate"</code> or
 <code>"drop"</code>). <code>attr(, "breadth")</code> holds the niche breadth of
-each layer.</p>
+each layer. With <code>predictor_error</code> also <code>unc_sd_&lt;layer&gt;</code> (standard
+deviation within the circle / niche breadth), <code>unc_total_max</code> (the
+largest total error of a layer / niche breadth) and <code>unc_dominant</code>
+(<code>"position"</code>, <code>"predictor"</code> or <code>"similar"</code>, for that layer);
+<code>attr(, "predictor_error")</code> compares the two errors per layer.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -196,8 +208,38 @@ grid given. A record accurate to 10 m still has environmental uncertainty
 when the cell is 1 km wide and the landscape varies within it, but that is
 hidden by the grid; see <code><a href="grain_sensitivity.html">grain_sensitivity()</a></code> for the effect of the grain
 itself.</p>
-<p><strong>Status.</strong> A preENM method; Gabor et al. (2023) studied the effect of
-positional error on the models themselves.</p>
+<p><strong>Is the predictor itself accurate enough?</strong> (<code>predictor_error</code>). Strict
+limits on the coordinates gain little when the predictor is wrong by more
+than it varies around the record. Moudry et al. (2026) combined errors of
+both kinds for virtual species: small errors added up, but a large error
+of one kind hid the other. How much positional error was tolerated also
+depended on the response: with a 30 m predictor about 300 m (ten cells)
+for a gradual (logistic) response and about 50 m (two cells) for a
+unimodal (Gaussian) one.</p>
+<p>Give the error of each layer (its RMSE or standard error, in the units of
+the layer) to compare the two for every record. The positional error is
+the standard deviation of the layer among the cells within the
+uncertainty; the total error is the root of the sum of both squares, as
+for independent errors. <code>unc_dominant</code> names the larger one when it is at
+least twice the other (a preENM default, not from the literature): then
+the smaller one adds at most 12% to the total. Where the predictor
+dominates, dropping records for their coordinates costs data and gains
+little, and a better predictor helps more; where the position dominates,
+filter or propagate. This is not a reason to accept poor data: when both
+can be improved, improve both. <code>unc_ok</code> and <code>unc_action</code> still judge the
+coordinates alone.</p>
+<p>Errors of layers come from the validation of the product, from its
+uncertainty maps (e.g. from the quantiles of <code><a href="download_soilgrids.html">download_soilgrids()</a></code>: for
+roughly normal errors, the SD is <code>(Q0.95 - Q0.05) / 3.3</code>), or from
+the disagreement of two products: a <code><a href="climate_source_compare.html">climate_source_compare()</a></code> result can
+be given directly. An error that is the same everywhere (a constant bias)
+moves the niche but does not blur it, so an RMSE that contains such a bias
+overstates the error here.</p>
+<p><strong>Status.</strong> A preENM method; the comparison with the predictor error is
+adapted from Moudry et al. (2026), who tested the combinations by fitting
+models. Gabor et al. (2023) studied the effect of positional error on the
+models themselves. Vary <code>max_rel</code>, and the assumed <code>predictor_error</code> by a
+factor of two.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -209,6 +251,11 @@ Ecology and Biogeography</em> 32, 342-355.</p>
 Waller, J., Arino, A.H. (2022) Uncertainty matters: ascertaining where
 specimens in natural history collections come from and its implications
 for predicting species distributions. <em>Ecography</em> 2022, e06025.</p>
+<p>Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. <em>Biodiversity
+Informatics</em> 20, 236-253.
+<a href="https://doi.org/10.17161/bi.v20i1.25139" class="external-link">doi:10.17161/bi.v20i1.25139</a></p>
 <p>Gabor, L., Jetz, W., Zarzo-Arias, A., et al. (2023) Species
 distribution models affected by positional uncertainty in species
 occurrences can still be ecologically interpretable. <em>Ecography</em> 2023,
@@ -216,7 +263,7 @@ e06358. <a href="https://doi.org/10.1111/ecog.06358" class="external-link">doi:1
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="jitter_uncertainty.html">jitter_uncertainty()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="jitter_uncertainty.html">jitter_uncertainty()</a></code>, <code><a href="climate_source_compare.html">climate_source_compare()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -236,6 +283,23 @@ e06358. <a href="https://doi.org/10.1111/ecog.06358" class="external-link">doi:1
 <span class="r-out co"><span class="r-pr">#&gt;</span>         5000      0   14    0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         30000    15    0    0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;NA&gt;      0    0   14</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># do the coordinates or the predictors limit the records?</span></span></span>
+<span class="r-in"><span><span class="va">u2</span> <span class="op">&lt;-</span> <span class="fu">uncertainty_environment</span><span class="op">(</span><span class="va">occ</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, max_radius_km <span class="op">=</span> <span class="fl">40</span>,</span></span>
+<span class="r-in"><span>                              predictor_error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>env1 <span class="op">=</span> <span class="fl">0.05</span>, env2 <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Records: 60; usable (range within the uncertainty &lt;= 0.1 of the niche breadth on every layer): 31; too uncertain: 15; undecided (no uncertainty, coordinates or values): 14</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Limiting layer of the records that are too uncertain: env1 (11), env2 (4)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Larger source of error: the coordinates in 0% of 46 records examined, the predictor in 72%, similar in 28%. For most of these stricter limits on the coordinates would cost data and gain little; a more accurate predictor would help more.</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>uncertainty_m <span class="op">=</span> <span class="va">u2</span><span class="op">$</span><span class="va">unc_m</span>, dominant <span class="op">=</span> <span class="va">u2</span><span class="op">$</span><span class="va">unc_dominant</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              dominant</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> uncertainty_m predictor similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         100          17       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         5000         14       0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         30000         2      13</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">u2</span>, <span class="st">"predictor_error"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   layer error  error_rel position_rel position_dominates predictor_dominates</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  env1  0.05 0.07266122  0.009082652                  0           0.7391304</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  env2  0.05 0.06960557  0.011600928                  0           0.6956522</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

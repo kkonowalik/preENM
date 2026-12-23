@@ -19,7 +19,7 @@ whether the conclusion holds across them:"><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,8 @@ whether the conclusion holds across them:</p>
 <span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  crs <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  bandwidths <span class="op">=</span> <span class="st">"group"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -169,6 +170,10 @@ when points are tabular. Detected automatically if <code>NULL</code>.</p></dd>
 <dd><p>Deprecated: the former name of <code>points_crs</code>, still accepted
 with a warning.</p></dd>
 
+
+<dt id="arg-bandwidths">bandwidths<a class="anchor" aria-label="anchor" href="#arg-bandwidths"></a></dt>
+<dd><p>Values of <code>bandwidth</code> of <code><a href="niche_overlap.html">niche_overlap()</a></code> to compare.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -187,7 +192,8 @@ the accessible areas of each group against the whole raster);</p></li>
 <li><p><code>thin_km</code>: records unthinned (0) or thinned to one per cell of a grid
 of that size (km), which reduces the weight of intensively sampled
 places;</p></li>
-<li><p><code>grids</code>: the resolution of the density estimate.</p></li>
+<li><p><code>grids</code>: the resolution of the density estimate;</p></li>
+<li><p><code>bandwidths</code>: the smoothing of the records, e.g. <code>c("group", "common")</code>.</p></li>
 </ul><p>For each pair of groups and each test, the printout reports in how many
 scenarios the verdict is the same and, when it changes, which choice
 changes it: the share of pairs of scenarios that differ only in that
@@ -233,24 +239,24 @@ Biogeography</em> 21, 481-497. <a href="https://doi.org/10.1111/j.1466-8238.2011
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Similarity of west to east: the same verdict in all 8 scenarios (less</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   similar): robust to these choices.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  background space thin_km grid group1 group2 n1 n2     D     I expansion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca       0   50   east   west 54 46 0.185 0.383     0.919</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw       0   50   east   west 54 46 0.185 0.383     0.919</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca      30   50   east   west 49 42 0.195 0.396     0.922</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw      30   50   east   west 49 42 0.195 0.396     0.922</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca       0  100   east   west 54 46 0.186 0.384     0.922</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw       0  100   east   west 54 46 0.186 0.384     0.922</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca      30  100   east   west 49 42 0.196 0.398     0.925</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw      30  100   east   west 49 42 0.196 0.398     0.925</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  unfilling eq_p    equivalency similarity_12 similarity_21</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.942 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.942 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.941 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.941 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.944 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.944 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.946 0.02 not equivalent  less similar  less similar</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      0.946 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  background space thin_km grid bandwidth group1 group2 n1 n2     D     I</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca       0   50     group   east   west 54 46 0.186 0.385</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw       0   50     group   east   west 54 46 0.186 0.385</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca      30   50     group   east   west 49 42 0.197 0.399</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw      30   50     group   east   west 49 42 0.197 0.399</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca       0  100     group   east   west 54 46 0.187 0.386</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw       0  100     group   east   west 54 46 0.187 0.386</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   pca      30  100     group   east   west 49 42 0.198 0.400</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       whole   raw      30  100     group   east   west 49 42 0.198 0.400</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  expansion unfilling eq_p    equivalency similarity_12 similarity_21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.919     0.942 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.919     0.942 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.922     0.941 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.922     0.941 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.922     0.944 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.922     0.944 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.925     0.946 0.02 not equivalent  less similar  less similar</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0.925     0.946 0.02 not equivalent  less similar  less similar</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Verdicts at alpha = 0.05. A conclusion that holds in every scenario does not</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> depend on these choices; one that changes is a result of the choices as much</span>

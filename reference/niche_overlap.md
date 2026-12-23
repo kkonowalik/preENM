@@ -29,7 +29,9 @@ niche_overlap(
   seed = NULL,
   coords = NULL,
   points_crs = "EPSG:4326",
-  crs = NULL
+  crs = NULL,
+  bandwidth = "group",
+  n_stability = 50
 )
 ```
 
@@ -146,14 +148,28 @@ niche_overlap(
   Deprecated: the former name of `points_crs`, still accepted with a
   warning.
 
+- bandwidth:
+
+  Smoothing of the records: `"group"` (the reference bandwidth of each
+  group, as in ecospat), `"common"` (one for all groups) or a number
+  (the standard deviation of the kernel as a share of the length of the
+  axes, e.g. 0.05). The tests use the same choice.
+
+- n_stability:
+
+  Bootstrap samples for the stability of each niche, and random subsets
+  for `breadth_equal` (0 = neither).
+
 ## Value
 
 A list of class `niche_overlap`: `pairs` (one row per pair of groups:
 `D`, `I`, `expansion`, `stability`, `unfilling` and, with tests, `p`,
 `ses` and verdicts, and with `predictions`, `geo_D`, `geo_I`,
-`geo_rho`), `groups` (records, background points and breadth per group),
-`null` (the null distributions), `densities` (the grids), `space` (axes,
-variance explained, loadings) and `settings`.
+`geo_rho`), `groups` (per group: records, background points,
+`breadth_B2`, `breadth_equal`, `bandwidth`, `cells`, `tier`,
+`stability`, `stability_low` and `kernel_ratio`), `null` (the null
+distributions), `densities` (the grids), `space` (axes, variance
+explained, loadings) and `settings`.
 
 ## Details
 
@@ -168,10 +184,10 @@ variance explained, loadings) and `settings`.
 2.  **Densities.** The space is cut into a `grid` x `grid` lattice; the
     densities of records and of available environments (the background)
     of each group are estimated with a Gaussian kernel (reference
-    bandwidth, as in ecospat). The occupancy is the density of records
-    divided by the density of the environment (`correct = TRUE`,
-    Broennimann et al. 2012), so that common environments do not look
-    preferred.
+    bandwidth, as in ecospat; see `bandwidth`). The occupancy is the
+    density of records divided by the density of the environment
+    (`correct = TRUE`, Broennimann et al. 2012), so that common
+    environments do not look preferred.
 
 3.  **Overlap.** Schoener's `D = 1 - 0.5 * sum(|p1 - p2|)` and Warren's
     `I = 1 - 0.5 * sum((sqrt(p1) - sqrt(p2))^2)`, from the two
@@ -210,6 +226,55 @@ and
   of the other (Warren et al. 2008, ENMTools). `p_higher` small = more
   similar than expected from the environments available (niche
   conservatism); `p_lower` small = less similar (divergence).
+
+**Comparing breadths.** The breadth of a niche depends on its number of
+records, whatever the smoothing. In simulations of two groups with the
+same true niche, one with 500 records and one with 10, 20 or 50 (75
+replicates each, for an even and a bell-shaped niche;
+`dev/overlap_breadth_simulation.R`), the small group looked 7 to 25% too
+broad with the reference bandwidth of each group (`bandwidth = "group"`,
+wide for few records), and 9 to 35% too narrow with one bandwidth for
+all (`"common"`: few records cover less of the niche). The error in D
+was about the same. `breadth_equal` is the median breadth of random
+subsets of each group as large as the smallest group (a preENM
+addition); with it the difference was at most 4%, apart from one case
+with 10 records (19%). Compare breadths with it.
+
+`bandwidth = "common"` smooths every group alike, with the geometric
+mean of their reference bandwidths (a preENM default, not from the
+literature). It is the principle of Rahimi & Jung (2026), who smooth the
+niches of 45,547 species with one bandwidth chosen by spatially blocked
+cross-validation, so that a species' kernel does not depend on its
+number of records.
+
+**Is the niche itself known well enough?** For each group the result
+gives:
+
+- `cells`: the number of different raster cells with records, and a
+  `tier` after Rahimi & Jung (2026): A (100 or more), B (20-99), C
+  (5-19) and D (1-4). They recommend tier A for shape and breadth, B for
+  position and breadth, C for position and approximate breadth, and D
+  for position only. Their cells were 20 km wide: with smaller cells,
+  neighbouring records repeat the same conditions and the tier is too
+  optimistic.
+
+- `stability`: the median D between the niche and those of `n_stability`
+  bootstrap samples of its own records, and `stability_low`, the 5th
+  percentile. A D between two groups that is close to these values is no
+  more than resampling noise. Lower values can be noise too: in the
+  simulations above, two samples of the same niche had a D of only about
+  0.65 with 10 records in the smaller one, 0.73 with 20 and 0.8 with 50.
+  The equivalency test allows for this.
+
+- `kernel_ratio`: the area holding 95% of the density of records over
+  that of a single kernel. Near 1 the niche is only the kernel around
+  one point: its breadth and shape say nothing. A high stability is then
+  no comfort.
+
+**Area.** On longitude/latitude rasters cells become smaller towards the
+poles; the available environment is weighted by the area of the cells,
+so that high latitudes do not count too much. Projected rasters are
+taken as equal-area.
 
 **Geographic overlap.** ENMTools first measured overlap between model
 predictions in geographic space. With `predictions` (one suitability
@@ -265,6 +330,10 @@ species distribution models by quantifying niche differentiation.
 *Biological Journal of the Linnean Society* 133, 187-201.
 [doi:10.1093/biolinnean/blab021](https://doi.org/10.1093/biolinnean/blab021)
 
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. *Scientific Data*, article in press.
+[doi:10.1038/s41597-026-08979-2](https://doi.org/10.1038/s41597-026-08979-2)
+
 Rodder, D., Engler, J.O. (2011) Quantitative metrics of overlaps in
 Grinnellian niches: advances and possible drawbacks. *Global Ecology and
 Biogeography* 20, 915-927.
@@ -288,7 +357,7 @@ no
 #> Niche overlap: 2 groups in the PCA environmental space (100 x 100 grid; background: whole area)
 #> 
 #> IN SHORT
-#> - east vs west: no or very limited overlap (D = 0.19, I = 0.38). 92% of
+#> - east vs west: no or very limited overlap (D = 0.19, I = 0.39). 92% of
 #>   west's niche lies in environments that east does not occupy, and 94% of
 #>   east's niche in environments that west does not occupy.
 #> - Equivalency test: the niches cannot be told apart from random splits of
@@ -297,26 +366,44 @@ no
 #> - Similarity test: east is as similar to west as random points of its range
 #>   (p = 0.05); west is as similar to east as random points of its range (p =
 #>   0.05).
+#> - Resampling the records of a group changes its own niche to a D of 0.89
+#>   (east), 0.88 (west) in the median. A D between groups close to these
+#>   values is no more than noise; with few records lower values can be too,
+#>   which the equivalency test allows for.
 #> - Only 19 replicates: p-values cannot be smaller than 0.05; use 100 or
 #>   more.
 #> 
 #>  group1 group2     D     I expansion stability unfilling eq_p_lower  eq_ses
-#>    east   west 0.186 0.384     0.922     0.078     0.944       0.05 -18.049
+#>    east   west 0.187 0.386     0.922     0.078     0.944       0.05 -17.969
 #>  sim12_p_higher sim21_p_higher
 #>               1              1
 #> 
 #> Groups:
-#>  group n_records n_background breadth_B2
-#>   east        54         4800      0.481
-#>   west        46         4800      0.398
+#>  group n_records n_background breadth_B2 breadth_equal bandwidth cells tier
+#>   east        54         4800      0.480         0.483     0.101    54    B
+#>   west        46         4800      0.398         0.398     0.089    46    B
+#>  stability stability_low kernel_ratio
+#>      0.894         0.831        2.666
+#>      0.881         0.829        3.072
 #> 
 #> D = Schoener's overlap, I = Warren's (corrected) overlap of the occupancies
 #> (record density / environment density); 0 = none, 1 = identical. Grades
 #> (below 0.2 no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high,
 #> above 0.8 very high) are those suggested by Rodder and Engler (2011).
-#> breadth_B2 = Levins' standardised breadth (0-1). Tests: equivalency p_lower
+#> breadth_B2 = Levins' standardised breadth (0-1); breadth_equal = the same at
+#> the number of records of the smallest group. bandwidth = SD of the kernel as
+#> a share of the axes; cells = raster cells with records; stability,
+#> stability_low = median and 5th percentile of D between the niche and 50
+#> bootstrap samples of its records; kernel_ratio = 95% area of the niche over
+#> that of one kernel (near 1 = only the kernel). Tests: equivalency p_lower
 #> small = not equivalent; similarity p_higher small = more similar than
 #> expected (conservatism), p_lower small = less similar. ses = (observed - null
 #> mean) / null SD.
 plot_niche_overlap(no)
+
+# breadths at equal numbers of records, and how stable each niche is
+no$groups[c("group", "n_records", "breadth_equal", "tier", "stability")]
+#>   group n_records breadth_equal tier stability
+#> 1  east        54     0.4827797    B 0.8937296
+#> 2  west        46     0.3978920    B 0.8807717
 ```

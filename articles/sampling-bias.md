@@ -35,6 +35,31 @@ the resolution you will model with, and run
 [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
 with a generous `max_coord_unc_m` beforehand.
 
+**Coordinates or predictors: which error matters more?** Predictors have
+errors too, and a precise record gains little from a poor layer. Moudry
+et al. (2026, *Biodiversity Informatics* 20, 236-253) crossed the two
+errors in models of virtual and real species: small errors add up, but a
+large one dominates, and reducing the other then hardly helps.
+`predictor_error` takes the error of each layer (a standard deviation or
+RMSE, one number per layer, a raster of errors, or the result of
+[`climate_source_compare()`](https://kkonowalik.github.io/preENM/reference/climate_source_compare.md),
+[section
+4.3](https://kkonowalik.github.io/preENM/articles/predictors.html#which-climate-product-comparing-sources-before-choosing-one))
+and sets it beside the error that the coordinates cause:
+
+``` r
+
+u <- uncertainty_environment(occ, env,
+                             predictor_error = c(bio1 = 0.5, bio12 = 80))
+table(u$unc_dominant)                  # "position", "predictor" or "similar"
+attr(u, "predictor_error")             # the two errors per layer
+```
+
+Where the predictor dominates, a stricter limit on the coordinates only
+costs records; where the position dominates, filter or propagate. This
+is a comparison of sizes, not a test of the model, and no licence for
+inaccurate data: the smaller both errors, the better.
+
 **Propagate instead of dropping.** A record whose environment varies
 within its radius need not be dropped: its uncertainty can be carried
 into the models. `unc_action` says what to do with each record: `"keep"`

@@ -27,7 +27,7 @@ which one matters."><meta property="og:image" content="https://kkonowalik.github
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -264,6 +264,10 @@ on average: a calibration that is repaired overall can leave an
 identifiable subgroup poorly covered. This test has not been done; with
 independent data, <code><a href="worst_fold.html">worst_fold()</a></code> (errors by stratum) and the components
 of this report are the material for it.</p>
+<p>For novelty that test exists: <code><a href="accuracy_by_novelty.html">accuracy_by_novelty()</a></code> measures the accuracy
+at evaluation points in classes of novelty or of environmental coverage,
+and maps where the model still works, after Bennion et al. (2027). Do it
+before reading the novelty component as unreliability.</p>
 <p><strong>Status and what to vary.</strong> A preENM summary of results of other
 functions; it adds no new measure. Vary <code>rescale</code>, <code>clip</code> and <code>weights</code>;
 an index whose map changes with them carries little information beyond
@@ -286,10 +290,16 @@ of available software. <em>Ecography</em> 2025, e07346.
 diagnostics can miss failures in a grassland biomass map. <em>IEEE
 Transactions on Geoscience and Remote Sensing</em> 64, 4418217.
 <a href="https://doi.org/10.1109/TGRS.2026.3738126" class="external-link">doi:10.1109/TGRS.2026.3738126</a></p>
+<p>Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills, S.,
+Brough, T. (2027) Examining the predictive performance of species
+distribution models in poorly sampled spaces to support communication
+of uncertainty. <em>Ecological Modelling</em> 525, 111960.
+<a href="https://doi.org/10.1016/j.ecolmodel.2026.111960" class="external-link">doi:10.1016/j.ecolmodel.2026.111960</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="plot_reliability_report.html">plot_reliability_report()</a></code>, <code><a href="worst_fold.html">worst_fold()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="plot_reliability_report.html">plot_reliability_report()</a></code>, <code><a href="worst_fold.html">worst_fold()</a></code>,
+<code><a href="accuracy_by_novelty.html">accuracy_by_novelty()</a></code></p></div>
     </div>
 
     <div class="section level2">

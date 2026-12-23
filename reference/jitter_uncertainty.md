@@ -170,7 +170,13 @@ the workflow becomes keep (uniform), propagate (variable) or drop
 radius, which assumes the radius is a true bound and every position in
 it equally likely; uncertainty fields in GBIF are often missing or
 default values. Records without an uncertainty stay where they are (or
-get `na_uncertainty`), so their positional error is not propagated.
+get `na_uncertainty`), so their positional error is not propagated. Only
+the error of the coordinates is propagated, not that of the predictors.
+Moudry et al. (2026) crossed both: small errors add up, but where the
+predictor itself is poor, moving the records changes the models little.
+A small spread between the replicates is then no proof of good data;
+compare both errors with `predictor_error` of
+[`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md).
 
 ## References
 
@@ -186,6 +192,12 @@ annealing optimization framework to reduce positional uncertainty and
 improve performance of species distribution models. *Environmental
 Modelling & Software* 204, 107096.
 [doi:10.1016/j.envsoft.2026.107096](https://doi.org/10.1016/j.envsoft.2026.107096)
+
+Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. *Biodiversity
+Informatics* 20, 236-253.
+[doi:10.17161/bi.v20i1.25139](https://doi.org/10.17161/bi.v20i1.25139)
 
 ## See also
 

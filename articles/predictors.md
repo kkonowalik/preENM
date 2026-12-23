@@ -456,7 +456,19 @@ sit where the products disagree.
 Where agreement is poor, fit the model with each product and compare the
 results, prefer the product validated for your region, or drop the
 variable if others carry the same information. An offset of more than 3
-SD usually means different units (°C against kelvin, values × 10).
+SD usually means different units (°C against kelvin, values × 10). The
+function recognises common cases (a power of ten, or an offset of 273)
+and names them. A typical trap is isothermality (bio3), a percentage in
+WorldClim and a fraction in CHELSA.
+
+How much the choice matters for niches: for the same species, Rahimi &
+Jung (2026, *Scientific Data*, <doi:10.1038/s41597-026-08979-2>) found a
+median overlap (Schoener’s D) of only 0.42 between niches from WorldClim
+and from CHELSA, but the ranking of species by breadth hardly changed
+(rho = 0.92). Compare absolute values only within one product. The
+differences found here can also serve as the error of the predictors in
+`uncertainty_environment(predictor_error = cs)` ([section
+6](https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop)).
 
 ![Disagreement between two climate
 products](../reference/figures/climate_sources.png)

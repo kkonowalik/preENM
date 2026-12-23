@@ -203,7 +203,10 @@ that. The covariance needs records: fewer than `min_records` at a grain
 are flagged. Averaging smooths extremes, so fine structure such as cold
 summits is lost at coarse grains, which is part of what is measured. Lu
 & Jetz (2026) studied birds with two variables; how general their
-figures are for other groups is not known.
+figures are for other groups is not known. The rank of species is less
+sensitive than the values: across 20, 40 and 80 km cells, Rahimi & Jung
+(2026) found the breadths of climatic niches of range maps correlated at
+rho = 0.99 (40 km) and 0.95 (80 km) with those at 20 km.
 
 **What to vary.** `factors` (grains up to the accuracy of the records
 and to the grain the model will use), `vars` (the effect differs between
@@ -225,6 +228,10 @@ Lu, M., Jetz, W. (2023) Scale-sensitivity in the measurement and
 interpretation of environmental niches. *Trends in Ecology & Evolution*
 38, 554-567.
 [doi:10.1016/j.tree.2023.01.003](https://doi.org/10.1016/j.tree.2023.01.003)
+
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. *Scientific Data*, article in press.
+[doi:10.1038/s41597-026-08979-2](https://doi.org/10.1038/s41597-026-08979-2)
 
 ## See also
 

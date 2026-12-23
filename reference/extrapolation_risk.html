@@ -29,7 +29,7 @@ same projection, so you can see where they agree."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,7 +119,10 @@ same projection, so you can see where they agree.</p>
 <span>  support <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"presence"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
 <span>  shape_threshold <span class="op">=</span> <span class="fl">50</span>,</span>
 <span>  n_summary <span class="op">=</span> <span class="fl">1e+05</span>,</span>
-<span>  detail <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  detail <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  survey <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -202,6 +205,18 @@ the methods and for <code>outside</code>.</p></dd>
 <dd><p>Add two layers per variable: 1 where the cell lies below
 (<code>&lt;variable&gt;_low</code>) or above (<code>&lt;variable&gt;_high</code>) the reference range.</p></dd>
 
+
+<dt id="arg-survey">survey<a class="anchor" aria-label="anchor" href="#arg-survey"></a></dt>
+<dd><p>Optional sites surveyed, for <code>coverage</code>: records with
+coordinates (e.g. all records of the target group; each cell of
+<code>reference</code> counts once), or a table with the predictor values at the
+sites (one row per site). Records need a raster <code>reference</code>.</p></dd>
+
+
+<dt id="arg-coords-points-crs">coords, points_crs<a class="anchor" aria-label="anchor" href="#arg-coords-points-crs"></a></dt>
+<dd><p>Coordinate columns and coordinate system of
+<code>survey</code> given as records.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -267,6 +282,19 @@ partly measure the design of the background (how many points, where),
 not the data on the species. The two are different diagnostics, and no
 study has shown which better predicts ecological error. flexsdm computes
 Shape from all training rows (<code>"all"</code>). The output names the set used.</p>
+<p><strong>From surveys</strong> (<code>survey</code>: where anything was recorded, e.g. the records
+of the target group, not only of the species):</p><table class="table table"><tr><td>Layer</td><td>Meaning</td></tr><tr><td><code>coverage</code></td><td>how well the conditions of the cell were surveyed, 0-1: 0 = no survey site has similar conditions, 0.5 = surveyed in proportion to how common the conditions are in <code>reference</code>, towards 1 = surveyed more than their share</td></tr></table><p><code>coverage</code> is the density of the surveyed sites divided by the sum of the
+densities of surveyed sites and available conditions, both from the
+nearest neighbours in the space of the standardised predictors. It is the
+environmental coverage of Bennion et al. (2027), who estimate it with a
+boosted regression tree of sampled against random sites; here no model is
+fitted (a preENM adaptation), so the values are comparable but not
+identical. It measures survey effort, not the data on one species, and is
+the natural classification for <code><a href="accuracy_by_novelty.html">accuracy_by_novelty()</a></code>: does the model
+still work where little was surveyed? Give the predictors of the model and
+no others: every predictor in <code>reference</code> weighs the same. With few sites
+the neighbourhoods are wide and only broad differences can be seen. As in
+<code><a href="ignorance_map.html">ignorance_map()</a></code>, low coverage is ignorance, not an error.</p>
 <p><strong>Different questions, so expect disagreement.</strong> A value outside a
 range (strict departure), a new combination within the ranges (ExDet
 NT2), similarity to the nearest share of the reference (MOP), an
@@ -306,12 +334,18 @@ interactions.</p>
 <p><strong>Status and what to vary.</strong> ExDet, MOP, the AOA, LPD and Shape are
 established methods (references below); the comparison of their flags,
 and the flag of MOP (above the 95th percentile of the MOP of the
-reference itself), are preENM's. Vary <code>weights</code> (importance from
+reference itself), are preENM's, as is the estimate of <code>coverage</code> without
+a model. Vary <code>weights</code> (importance from
 different algorithms), <code>folds</code>, <code>support</code> and <code>shape_threshold</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be
+    <p>Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills,
+S., Brough, T. (2027) Examining the predictive performance of species
+distribution models in poorly sampled spaces to support communication of
+uncertainty. <em>Ecological Modelling</em> 525, 111960.
+<a href="https://doi.org/10.1016/j.ecolmodel.2026.111960" class="external-link">doi:10.1016/j.ecolmodel.2026.111960</a></p>
+<p>Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be
 dragons: a tool for quantifying novelty due to covariate range and
 correlation change when projecting species distribution models.
 <em>Diversity and Distributions</em> 20, 1147-1159. <a href="https://doi.org/10.1111/ddi.12209" class="external-link">doi:10.1111/ddi.12209</a></p>
@@ -353,8 +387,8 @@ mapped distributions. <em>Diversity and Distributions</em> 18, 628-634.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="plot_extrapolation_risk.html">plot_extrapolation_risk()</a></code>, <code><a href="niche_truncation.html">niche_truncation()</a></code>,
-<code><a href="environment_shift.html">environment_shift()</a></code>, <code><a href="importance_stability.html">importance_stability()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="plot_extrapolation_risk.html">plot_extrapolation_risk()</a></code>, <code><a href="accuracy_by_novelty.html">accuracy_by_novelty()</a></code>,
+<code><a href="niche_truncation.html">niche_truncation()</a></code>, <code><a href="environment_shift.html">environment_shift()</a></code>, <code><a href="importance_stability.html">importance_stability()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -455,6 +489,14 @@ mapped distributions. <em>Diversity and Distributions</em> 18, 628-634.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Layers in x$raster; disagreement between flags in x$disagreement.</span>
 <span class="r-in"><span><span class="fu"><a href="plot_extrapolation_risk.html">plot_extrapolation_risk</a></span><span class="op">(</span><span class="va">ex2</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="extrapolation_risk-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># which conditions were surveyed? (records of the target group)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/sample.html" class="external-link">spatSample</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">400</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, xy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="va">sites</span><span class="op">[</span><span class="va">sites</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;</span> <span class="fl">17</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span>          <span class="co"># only the west surveyed</span></span></span>
+<span class="r-in"><span><span class="va">ex3</span> <span class="op">&lt;-</span> <span class="fu">extrapolation_risk</span><span class="op">(</span><span class="va">m</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span>, survey <span class="op">=</span> <span class="va">sites</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/plot.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ex3</span><span class="op">$</span><span class="va">raster</span><span class="op">$</span><span class="va">coverage</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="extrapolation_risk-3.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

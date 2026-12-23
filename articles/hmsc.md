@@ -313,7 +313,11 @@ level for projections far from the present.
 ([section
 24](https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#is-a-projected-change-driven-by-the-data-or-by-the-study-design))
 asks the same question of any projected change: how much of it the data
-and study design alone would produce.
+and study design alone would produce. `accuracy_by_novelty(taxon = )`
+([section
+19.4](https://kkonowalik.github.io/preENM/articles/validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty))
+shows, for all species of a joint model at once, up to which novelty its
+held-out predictions still work, and for which species they fail first.
 
 ## Validation against fossil pollen
 
@@ -321,7 +325,7 @@ Hindcasts of a joint model can be tested against dated records like
 those of any model
 ([`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md),
 [section
-19.4](https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation)).
+19.5](https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation)).
 Pollen is often identified only to a type holding several species: give
 `types` so that the predictions of the species of each type are merged
 before the records are scored, as Romera-Romera et al. (2026) did.

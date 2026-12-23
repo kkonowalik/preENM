@@ -27,7 +27,7 @@ needs the model and is left to the modelling software."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -242,7 +242,13 @@ that the replicates differ only where it matters; with
 radius, which assumes the radius is a true bound and every position in it
 equally likely; uncertainty fields in GBIF are often missing or default
 values. Records without an uncertainty stay where they are (or get
-<code>na_uncertainty</code>), so their positional error is not propagated.</p>
+<code>na_uncertainty</code>), so their positional error is not propagated.
+Only the error of the coordinates is propagated, not that of the
+predictors. Moudry et al. (2026) crossed both: small errors add up, but
+where the predictor itself is poor, moving the records changes the models
+little. A small spread between the replicates is then no proof of good
+data; compare both errors with <code>predictor_error</code> of
+<code><a href="uncertainty_environment.html">uncertainty_environment()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -256,6 +262,10 @@ e06358. <a href="https://doi.org/10.1111/ecog.06358" class="external-link">doi:1
 annealing optimization framework to reduce positional uncertainty and
 improve performance of species distribution models. <em>Environmental
 Modelling &amp; Software</em> 204, 107096. <a href="https://doi.org/10.1016/j.envsoft.2026.107096" class="external-link">doi:10.1016/j.envsoft.2026.107096</a></p>
+<p>Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. <em>Biodiversity
+Informatics</em> 20, 236-253. <a href="https://doi.org/10.17161/bi.v20i1.25139" class="external-link">doi:10.17161/bi.v20i1.25139</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

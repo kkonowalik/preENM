@@ -4,8 +4,9 @@ One map per method of
 [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md):
 the cells it flags (outside a range, a new combination, far by MOP,
 outside the area of applicability, supported by a single training point,
-Shape above its threshold), and a map of how many methods flag each
-cell, so that the methods can be compared on the same projection.
+Shape above its threshold, never surveyed), and a map of how many
+methods flag each cell, so that the methods can be compared on the same
+projection.
 
 ## Usage
 

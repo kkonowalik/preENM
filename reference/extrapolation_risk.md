@@ -31,7 +31,10 @@ extrapolation_risk(
   support = c("presence", "all"),
   shape_threshold = 50,
   n_summary = 1e+05,
-  detail = FALSE
+  detail = FALSE,
+  survey = NULL,
+  coords = NULL,
+  points_crs = "EPSG:4326"
 )
 ```
 
@@ -110,6 +113,17 @@ extrapolation_risk(
 
   Add two layers per variable: 1 where the cell lies below
   (`<variable>_low`) or above (`<variable>_high`) the reference range.
+
+- survey:
+
+  Optional sites surveyed, for `coverage`: records with coordinates
+  (e.g. all records of the target group; each cell of `reference` counts
+  once), or a table with the predictor values at the sites (one row per
+  site). Records need a raster `reference`.
+
+- coords, points_crs:
+
+  Coordinate columns and coordinate system of `survey` given as records.
 
 ## Value
 
@@ -205,6 +219,30 @@ data on the species. The two are different diagnostics, and no study has
 shown which better predicts ecological error. flexsdm computes Shape
 from all training rows (`"all"`). The output names the set used.
 
+**From surveys** (`survey`: where anything was recorded, e.g. the
+records of the target group, not only of the species):
+
+|  |  |
+|----|----|
+| Layer | Meaning |
+| `coverage` | how well the conditions of the cell were surveyed, 0-1: 0 = no survey site has similar conditions, 0.5 = surveyed in proportion to how common the conditions are in `reference`, towards 1 = surveyed more than their share |
+
+`coverage` is the density of the surveyed sites divided by the sum of
+the densities of surveyed sites and available conditions, both from the
+nearest neighbours in the space of the standardised predictors. It is
+the environmental coverage of Bennion et al. (2027), who estimate it
+with a boosted regression tree of sampled against random sites; here no
+model is fitted (a preENM adaptation), so the values are comparable but
+not identical. It measures survey effort, not the data on one species,
+and is the natural classification for
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md):
+does the model still work where little was surveyed? Give the predictors
+of the model and no others: every predictor in `reference` weighs the
+same. With few sites the neighbourhoods are wide and only broad
+differences can be seen. As in
+[`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md),
+low coverage is ignorance, not an error.
+
 **Different questions, so expect disagreement.** A value outside a range
 (strict departure), a new combination within the ranges (ExDet NT2),
 similarity to the nearest share of the reference (MOP), an
@@ -251,10 +289,17 @@ interactions.
 **Status and what to vary.** ExDet, MOP, the AOA, LPD and Shape are
 established methods (references below); the comparison of their flags,
 and the flag of MOP (above the 95th percentile of the MOP of the
-reference itself), are preENM's. Vary `weights` (importance from
-different algorithms), `folds`, `support` and `shape_threshold`.
+reference itself), are preENM's, as is the estimate of `coverage`
+without a model. Vary `weights` (importance from different algorithms),
+`folds`, `support` and `shape_threshold`.
 
 ## References
+
+Bennion, M., Lundquist, C., Stephenson, F., Kelly, M., Mills, S.,
+Brough, T. (2027) Examining the predictive performance of species
+distribution models in poorly sampled spaces to support communication of
+uncertainty. *Ecological Modelling* 525, 111960.
+[doi:10.1016/j.ecolmodel.2026.111960](https://doi.org/10.1016/j.ecolmodel.2026.111960)
 
 Mesgaran, M.B., Cousens, R.D., Webber, B.L. (2014) Here be dragons: a
 tool for quantifying novelty due to covariate range and correlation
@@ -309,6 +354,7 @@ mapped distributions. *Diversity and Distributions* 18, 628-634.
 ## See also
 
 [`plot_extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/plot_extrapolation_risk.md),
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md),
 [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md),
 [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md),
 [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md)
@@ -411,4 +457,12 @@ ex2
 #> et al. 2025); shape: Shape extrapolation above 50 (Velazco et al. 2024).
 #> Layers in x$raster; disagreement between flags in x$disagreement.
 plot_extrapolation_risk(ex2)
+
+
+# which conditions were surveyed? (records of the target group)
+set.seed(1)
+sites <- terra::spatSample(m, 400, na.rm = TRUE, xy = TRUE)
+sites <- sites[sites$x < 17, c("x", "y")]          # only the west surveyed
+ex3 <- extrapolation_risk(m, sim$env, survey = sites)
+terra::plot(ex3$raster$coverage)
 ```

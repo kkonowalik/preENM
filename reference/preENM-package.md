@@ -155,7 +155,8 @@ Data preparation:
   [`plot_extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/plot_extrapolation_risk.md):
   maps of novel conditions in a projection (ExDet and MOP) and of the
   support by the training points (area of applicability, local point
-  density, Shape), compared on the same projection.
+  density, Shape) and by surveys (coverage), compared on the same
+  projection.
 
 - [`check_sample_size()`](https://kkonowalik.github.io/preENM/reference/check_sample_size.md),
   [`match_climate_period()`](https://kkonowalik.github.io/preENM/reference/match_climate_period.md):
@@ -307,6 +308,12 @@ Model evaluation and selection:
   fold, discrimination and calibration per fold, error against distance
   and by stratum.
 
+- [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md),
+  [`plot_accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/plot_accuracy_by_novelty.md),
+  [`write_accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/write_accuracy_by_novelty.md):
+  accuracy in classes of environmental novelty or survey coverage, for
+  one or many species, and a map of where the model still works.
+
 - [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
   [`plot_ensemble()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble.md),
   [`plot_ensemble_pca()`](https://kkonowalik.github.io/preENM/reference/plot_ensemble_pca.md):
@@ -387,8 +394,8 @@ Model evaluation and selection:
   [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md),
   [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md),
   [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md):
-  niche overlap between groups of records, its tests and its sensitivity
-  to methodological choices.
+  niche overlap between groups of records, its tests, the reliability of
+  each niche and the sensitivity to methodological choices.
 
 - [`null_model_test()`](https://kkonowalik.github.io/preENM/reference/null_model_test.md):
   are the models better than expected from where records are collected?

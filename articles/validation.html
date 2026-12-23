@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,7 @@ and tests against sampling bias.</p>
 </h2>
 <p>A typical workflow for choosing the algorithms of an ensemble,
 building it and mapping it. Steps 1, 3 and 4 are explained in 19.1 to
-19.4 below; the selection, the ensemble and the thresholds in sections
+19.5 below; the selection, the ensemble and the thresholds in sections
 17, 21 and 22.</p>
 <ol style="list-style-type: decimal">
 <li>
@@ -137,11 +137,14 @@ them per algorithm (and, given the coordinates, audits the folds). It
 also shows whether background sets or folds cause more variation, and
 AUC per fold. <code><a href="../reference/worst_fold.html">worst_fold()</a></code> then says where the model fails
 and what accompanies the failure (see <a href="#where-does-the-model-fail-the-worst-fold-and-error-against-distance">19.3
-Where does the model fail?</a> below).</li>
+Where does the model fail?</a> below), and
+<code><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code> whether it still works in new
+conditions (see <a href="#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty">19.4</a>
+below).</li>
 <li>
 <strong>Temporal validation</strong> (optional).
 <code><a href="../reference/temporal_validation.html">temporal_validation()</a></code> checks hindcasts against fossil
-records (see <a href="#fossil-temporal-validation">19.4 Fossil
+records (see <a href="#fossil-temporal-validation">19.5 Fossil
 (temporal) validation</a> below).</li>
 <li>
 <strong>Selection.</strong> <code><a href="../reference/select_models.html">select_models()</a></code> keeps every
@@ -459,7 +462,88 @@ performance, not their cause, and the most separated fold is not
 necessarily the most informative one.</p>
 </div>
 <div class="section level3">
-<h3 id="fossil-temporal-validation">19.4 Fossil (temporal) validation<a class="anchor" aria-label="anchor" href="#fossil-temporal-validation"></a>
+<h3 id="does-the-model-still-work-in-novel-conditions-accuracy-by-novelty">19.4 Does the model still work in novel conditions? Accuracy by
+novelty<a class="anchor" aria-label="anchor" href="#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty"></a>
+</h3>
+<p><code><a href="../reference/extrapolation_risk.html">extrapolation_risk()</a></code> (<a href="design-checks.html#mapping-where-a-projection-extrapolates">section
+14</a>) says where the conditions are new, not whether the model fails
+there. If you have evaluation points across the gradient of novelty, you
+can measure it. Bennion et al. (2027, <em>Ecological Modelling</em> 525,
+111960) compared AUC and TSS between classes of environmental coverage
+for 207 genera of marine invertebrates and 235 species of fish, and
+mapped where the models were still acceptable.
+<code><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code> does this for any model and any
+measure of novelty:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># cvd: held-out predictions with coordinates, obs and pred</span></span>
+<span><span class="co"># ex:  extrapolation_risk(..., survey = all_survey_sites)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty</a></span><span class="op">(</span><span class="va">cvd</span>, <span class="va">ex</span><span class="op">)</span>             <span class="co"># classes of coverage, or `layer =`</span></span>
+<span><span class="va">a</span>                                             <span class="co"># IN SHORT: up to where does it work?</span></span>
+<span><span class="fu"><a href="../reference/plot_accuracy_by_novelty.html">plot_accuracy_by_novelty</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>                   <span class="co"># each metric over the classes</span></span>
+<span><span class="fu"><a href="../reference/plot_accuracy_by_novelty.html">plot_accuracy_by_novelty</a></span><span class="op">(</span><span class="va">a</span>, <span class="st">"map"</span><span class="op">)</span>            <span class="co"># where the model works or fails</span></span>
+<span><span class="fu"><a href="../reference/write_accuracy_by_novelty.html">write_accuracy_by_novelty</a></span><span class="op">(</span><span class="va">a</span>, <span class="st">"accuracy_by_novelty"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># keep the predictions only where the AUC limit is met</span></span>
+<span><span class="va">kept</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/ifelse.html" class="external-link">ifel</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">raster</span><span class="op">$</span><span class="va">status_AUC</span> <span class="op">&lt;=</span> <span class="fl">2</span>, <span class="va">prediction</span>, <span class="cn">NA</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/accuracy_novelty.png" alt="Accuracy of one model in classes of environmental coverage"><div class="figcaption">Accuracy of one model in classes of
+environmental coverage</div>
+</div>
+<p>The novelty can be any layer in which larger means more novel
+(<code>nt1</code>, <code>nt2</code>, <code>mop</code>, <code>di</code>,
+<code>shape</code>), or better supported (<code>coverage</code>,
+<code>lpd</code>), or a column of the table, e.g. the distance to the
+nearest record. Metrics are those of <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>:
+discrimination (AUC, TSS, sensitivity, specificity, MCC, F), the Boyce
+index for presence-background data, errors (MAE, bias) and calibration,
+or a function of your own; give limits for those you want to judge.</p>
+<p>It goes further than the paper in four ways:</p>
+<ul>
+<li>
+<strong>Uncertainty.</strong> Every value has a bootstrap interval,
+by spatial block with <code>boot_blocks</code>. A class <em>works</em>
+or <em>fails</em> only when the whole interval is on one side of the
+limit; otherwise it <em>probably</em> does.</li>
+<li>
+<strong>Too few points is a result.</strong> A class with fewer than
+10 presences or 10 absences <em>cannot be judged</em> (preENM default,
+not from the literature). It is never counted as failing or as
+working.</li>
+<li>
+<strong>One threshold for all classes.</strong> TSS, sensitivity and
+specificity use the threshold of all points, as the final map does. The
+best threshold of each class would hide a model that is miscalibrated in
+new conditions.</li>
+<li>
+<strong>Which way it fails.</strong> Sensitivity and specificity by
+class tell whether the model misses presences or predicts too many of
+them.</li>
+</ul>
+<p>The limits (AUC 0.7, TSS 0.6) are those of Bennion et al. (2027) and
+are conventions. AUC also rises when the background is easier to tell
+apart (Lobo et al. 2008, <em>Global Ecology and Biogeography</em> 17,
+145-151), so compare classes with several metrics. Use predictions for
+points the model has not seen: at its training points every class looks
+too good.</p>
+<p><strong>Several species.</strong> With <code>taxon</code>, each
+species gets its own classes and limits. The printout names the species
+that fail where the others still work (gaps in knowledge about that
+species) and the conditions where most fail (gaps for the whole group),
+and the map counts, cell by cell, the species below the limit and those
+with too few records to judge, as a guide to where new surveys would
+help most:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty</a></span><span class="op">(</span><span class="va">all_species</span>, <span class="va">ex</span>, taxon <span class="op">=</span> <span class="st">"species"</span>,</span>
+<span>                         limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AUC <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">g</span>                                             <span class="co"># gaps by species and by class</span></span>
+<span><span class="fu"><a href="../reference/plot_accuracy_by_novelty.html">plot_accuracy_by_novelty</a></span><span class="op">(</span><span class="va">g</span>, <span class="st">"map"</span><span class="op">)</span>            <span class="co"># number of species per cell</span></span></code></pre></div>
+<div class="float">
+<img src="../reference/figures/accuracy_novelty_taxa.png" alt="Number of species below the AUC limit, and with too few records to judge"><div class="figcaption">Number of species below the AUC limit, and with
+too few records to judge</div>
+</div>
+</div>
+<div class="section level3">
+<h3 id="fossil-temporal-validation">19.5 Fossil (temporal) validation<a class="anchor" aria-label="anchor" href="#fossil-temporal-validation"></a>
 </h3>
 <p>Hindcasts can be tested against dated records, such as fossils or
 pollen. Records have no true absences, so each record is compared with
@@ -468,7 +552,7 @@ proportion of those cells with lower predicted suitability (0.5 =
 random, 1 = perfect). A record spanning several slices, e.g. a 1000-year
 bin matched to ten 100-year TraCE21k slices, gets its mean score. The
 mean over records is a “fossil AUC”.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># sites: one row per record x time slice x model (x run), with the prediction</span></span>
 <span><span class="co">#        under that slice's climate, e.g. columns record, slice, model, run,</span></span>
 <span><span class="co">#        period, novel, pred</span></span>
@@ -510,7 +594,7 @@ printout says so and suggests the limit to add:</p>
 few hundred fossil records, gaps of a few hundredths may be noise.
 <code>n_boot</code> resamples the records, scoring the <strong>same
 resampled records for every model</strong> (a paired comparison):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fos</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/temporal_validation.html">temporal_validation</a></span><span class="op">(</span><span class="va">sites</span>, <span class="va">bg</span>, run <span class="op">=</span> <span class="st">"run"</span>, period <span class="op">=</span> <span class="st">"period"</span>,</span>
 <span>                           combine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>deep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Lateglacial"</span>, <span class="st">"Glacial"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                           prefix <span class="op">=</span> <span class="st">"fossil"</span>, n_boot <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -550,7 +634,7 @@ sensitivity.</p>
 <p><strong>Fossil records from Neotoma</strong> (optional; packages
 <code>neotoma2</code> and <code>rintcal</code>). Find the dataset IDs of
 your taxon in the Neotoma Explorer, then:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">smp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_neotoma.html">download_neotoma</a></span><span class="op">(</span><span class="va">dataset_ids</span>, cache <span class="op">=</span> <span class="st">"neotoma_downloads.rds"</span><span class="op">)</span></span>
 <span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/neotoma_records.html">neotoma_records</a></span><span class="op">(</span><span class="va">smp</span>, taxon_regex <span class="op">=</span> <span class="st">"^Dryas"</span>, area <span class="op">=</span> <span class="va">m</span>,</span>
 <span>                       max_age <span class="op">=</span> <span class="fl">22000</span><span class="op">)</span>       <span class="co"># CHELSA-TraCE21k coverage</span></span>
@@ -563,7 +647,7 @@ your taxon in the Neotoma Explorer, then:</p>
 radiocarbon age, calibrated with IntCal20) into the probability of each
 slice, and <code>temporal_validation(weight = )</code> then counts each
 slice of a record by how likely it is instead of equally:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/age_slice_weights.html">age_slice_weights</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">12000</span>, sd <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>   <span class="co"># or c14 = , err =</span></span>
 <span><span class="va">w</span></span>
 <span><span class="co">#&gt;   id slice weight</span></span>
@@ -608,7 +692,7 @@ against six pollen types, taking the largest prediction.</p>
 <p>Give <code><a href="../reference/temporal_validation.html">temporal_validation()</a></code> the mapping of species to
 types, the column with the species of each prediction and the column
 with the type found at each record:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Quercus ilex"</span>         <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span>
 <span>           <span class="st">"Quercus rotundifolia"</span> <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span>
 <span>           <span class="st">"Quercus coccifera"</span>    <span class="op">=</span> <span class="st">"Quercus ilex-type"</span>,</span>
@@ -655,7 +739,7 @@ by that species alone.</p>
 locations drawn in proportion to recording effort and recomputes the
 metrics, many times; the p-value is the share of these null values at
 least as good as the real one:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">presence</span>, <span class="va">background</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/null_model_test.html">null_model_test</a></span><span class="op">(</span><span class="va">tab</span>, pool <span class="op">=</span> <span class="va">models</span>, weight <span class="op">=</span> <span class="va">effort</span>, n_null <span class="op">=</span> <span class="fl">499</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><code>pool</code> supplies the predictions at candidate cells (the

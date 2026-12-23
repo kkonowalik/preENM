@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,6 +64,29 @@
       <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.93.0" id="preenm-2930">preENM 2.93.0<a class="anchor" aria-label="anchor" href="#preenm-2930"></a></h2>
+<p>Three papers of 2026-2027 are worked into the package, and two errors found on the way are corrected. <strong>Results that can change for the same input</strong> are listed first.</p>
+<ul><li>
+<strong>Samples of large rasters covered too little of the south.</strong> The internal function that draws random cells took a few too many, sorted them from north to south and kept the first ones, so that on a raster without gaps about the southernmost sixth was never sampled. It affected rasters with more cells than the sample: the backgrounds of <code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> (10,000 cells), the environment of <code><a href="../reference/niche_contiguity.html">niche_contiguity()</a></code>, and the sampled correlations, weights, quantiles and summaries of <code><a href="../reference/ensemble_models.html">ensemble_models()</a></code>, <code><a href="../reference/ensemble_scenarios.html">ensemble_scenarios()</a></code>, <code><a href="../reference/partition_uncertainty.html">partition_uncertainty()</a></code>, <code><a href="../reference/coordinate_spread.html">coordinate_spread()</a></code>, <code><a href="../reference/prediction_overlap.html">prediction_overlap()</a></code>, <code><a href="../reference/response_check.html">response_check()</a></code>, <code><a href="../reference/range_metrics.html">range_metrics()</a></code>, <code><a href="../reference/effort_layers.html">effort_layers()</a></code> and <code><a href="../reference/accessibility_effort.html">accessibility_effort()</a></code>. Repeat analyses of large rasters; expect the largest changes in <code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> and where conditions differ from north to south.</li>
+<li>
+<strong><code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> at the edge of the environment.</strong> The occupancy is the density of records over that of the environment. Where the environment ends, the second is almost zero, and a group with few records (a wide kernel) got its highest occupancy in a few cells outside the environment, which distorted D and made its niche look narrow. The environment now ends at the lowest density at any background point, as in ecospat.</li>
+<li>
+<code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> weights the background by the area of the cells on longitude/latitude rasters. Every cell counted alike before, so high latitudes counted too much.</li>
+<li>
+<strong>New: <code><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code></strong>, with <code><a href="../reference/plot_accuracy_by_novelty.html">plot_accuracy_by_novelty()</a></code> and <code><a href="../reference/write_accuracy_by_novelty.html">write_accuracy_by_novelty()</a></code>: does the model still work in new conditions? Any metric of <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> in classes of any novelty or coverage layer, after Bennion et al. (2027), with bootstrap intervals, one threshold for all classes, and “cannot be judged” where points are too few. The map shows where the model works or fails; with <code>taxon</code>, it counts the species below the limit in each cell and the printout names the gaps by species and by conditions. Manual: new section 19.4; fossil validation is now 19.5.</li>
+<li>
+<code>extrapolation_risk(survey = )</code>: the new layer <code>coverage</code> says how well the conditions of each cell were covered by surveys of any species, from 0 (never) over 0.5 (in proportion to how common they are). It needs no model.</li>
+<li>
+<code>uncertainty_environment(predictor_error = )</code> sets the error of the predictors beside the error that uncertain coordinates cause, and says for each record which is larger, after Moudry et al. (2026). It takes numbers, rasters of errors or a <code><a href="../reference/climate_source_compare.html">climate_source_compare()</a></code> result.</li>
+<li>
+<code><a href="../reference/niche_overlap.html">niche_overlap()</a></code> says how far each niche can be trusted: <code>cells</code> and <code>tier</code> (after Rahimi &amp; Jung 2026), <code>stability</code> under resampling and <code>kernel_ratio</code>. <code>breadth_equal</code> compares breadths at equal numbers of records: in simulations of equal niches, breadths differed by up to 25% with the default smoothing and by at most 4% (19% in one case with 10 records) with <code>breadth_equal</code>. <code>bandwidth = "common"</code> smooths all groups alike, and <code>overlap_scenarios(bandwidths = )</code> compares the choices.</li>
+<li>
+<code><a href="../reference/niche_coverage.html">niche_coverage()</a></code> tests whether the records in the region are a random sample of its conditions (<code>region_D</code>, <code>region_D_null</code>, <code>region_D_p</code>); with a range map as <code>region</code> this shows uneven recording.</li>
+<li>
+<code><a href="../reference/climate_source_compare.html">climate_source_compare()</a></code> names likely unit differences (powers of ten, kelvin), such as isothermality in percent in one product and as a fraction in another.</li>
+<li>Help and manual cite Rahimi &amp; Jung (2026), Moudry et al. (2026) and Bennion et al. (2027) where they apply, also in <code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code>, <code><a href="../reference/jitter_uncertainty.html">jitter_uncertainty()</a></code>, <code><a href="../reference/niche_scaling.html">niche_scaling()</a></code>, <code><a href="../reference/reliability_report.html">reliability_report()</a></code> and <code><a href="../reference/worst_fold.html">worst_fold()</a></code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.92.1" id="preenm-2921">preENM 2.92.1<a class="anchor" aria-label="anchor" href="#preenm-2921"></a></h2>
 <ul><li>Records given as <code>sf</code> or <code>SpatVector</code> without a coordinate system work again in <code><a href="../reference/overlap_scenarios.html">overlap_scenarios()</a></code>, <code><a href="../reference/niche_overlap.html">niche_overlap()</a></code>, <code><a href="../reference/collector_sensitivity.html">collector_sensitivity()</a></code>, <code><a href="../reference/survey_area.html">survey_area()</a></code> and <code>delimit_m(survey = )</code>; they had stopped with “input crs is not valid”. An internal helper had been defined twice with different behaviour, and the later definition replaced the other. Points without a coordinate system are taken to be longitude and latitude, as elsewhere in the package.</li>

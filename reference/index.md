@@ -461,6 +461,13 @@ Cross-validation designs, fossil validation, null and bias tests
   distinctive about it?
 - [`plot_worst_fold()`](https://kkonowalik.github.io/preENM/reference/plot_worst_fold.md)
   : Plot the worst-fold audit
+- [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+  : How far into novel or poorly surveyed conditions does a model still
+  work?
+- [`plot_accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/plot_accuracy_by_novelty.md)
+  : Plot the accuracy of a model by class of novelty
+- [`write_accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/write_accuracy_by_novelty.md)
+  : Write the results of accuracy_by_novelty() to files
 
 ## Maps, ranges and uncertainty
 

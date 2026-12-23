@@ -27,7 +27,7 @@ range and layers covering it."><meta property="og:image" content="https://kkonow
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -216,7 +216,8 @@ statistics (0 to skip).</p></dd>
     <p>A <code>niche_coverage</code> object: a list with <code>summary</code> (records,
 <code>niche_cells</code>, <code>unfilling</code> with <code>unfilling_lo</code>/<code>unfilling_hi</code>,
 <code>unfilling_null</code>, <code>unfilling_ses</code>, <code>unfilling_p</code>, <code>not_available</code>,
-the record-based shares and <code>advice</code>), <code>robustness</code> (unfilling for
+<code>region_cells</code>, <code>region_D</code>, <code>region_D_null</code>, <code>region_D_p</code>, the
+record-based shares and <code>advice</code>), <code>robustness</code> (unfilling for
 several <code>min_records</code>), <code>variables</code> (one row per layer), <code>bins</code> (one
 row per cell with records: centre, records, regional records, regional
 density percentile, category), <code>records</code> (the whole-range records with
@@ -255,6 +256,19 @@ from its number of records.</p></li>
 errors) can drive <code>unfilling</code>. The printout gives it for <code>min_records</code>
 1, 2, 3 and 5 and says when the advice changes; check the records in
 unfilled cells with <code><a href="unfilled_records.html">unfilled_records()</a></code> (e.g. their taxonomy).</p>
+<p><strong>Do the records represent the region?</strong> <code>region_D</code> compares, inside the
+region, the conditions of the cells with records with those of the whole
+region: Schoener's D between their densities in the space of the first two
+components, against <code>n_null</code> sets of as many random cells of the region
+(<code>region_D_null</code>, <code>region_D_p</code>; every raster cell counts once, by its area
+on longitude/latitude grids). A D well below that of random cells means
+that the records are no random sample of the conditions of the region: the
+species uses only part of them, or they were recorded unevenly. <strong>With a
+range map as <code>region</code></strong> (e.g. an expert range), this is the comparison of
+Rahimi &amp; Jung (2026): the species is then expected throughout the region,
+and a low D points to uneven recording, or to a map that is too generous.
+Across 1,181 species they found a median D of 0.72 between the niches of
+ranges and of occurrences, where random cells of the ranges gave 0.89.</p>
 <p><strong>Advice</strong> (from <code>unfilling</code> and <code>limits</code>), graded: below 10% a small
 gap (a regional model sees nearly the whole niche); 10-25% a moderate gap
 (a nested model worth considering for projections); 25-50% a large gap
@@ -306,6 +320,9 @@ landscape scale. <em>Journal of Vegetation Science</em> 30, 386-396.</p>
 <p>Pearson, R.G., Dawson, T.P., Liu, C. (2004) Modelling species
 distributions in Britain: a hierarchical integration of climate and
 land-cover data. <em>Ecography</em> 27, 285-298.</p>
+<p>Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. <em>Scientific Data</em>, article in press.
+<a href="https://doi.org/10.1038/s41597-026-08979-2" class="external-link">doi:10.1038/s41597-026-08979-2</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -360,6 +377,10 @@ land-cover data. <em>Ecography</em> 27, 285-298.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     from the conditions of the region, not from its number of records.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 74% of the niche lies in conditions that do not occur anywhere in the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     region (not available).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Inside the region, the 33 cells with records are not a random sample of its</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     conditions (D = 0.71; as many random cells give 0.89, p = 0.02): the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     species uses only part of them, or they were recorded unevenly. If the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     region is a range map, suspect the recording first.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Counted by records instead, 78% of the whole-range records lie in the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     unfilled part; this share cannot exceed the share of records outside the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     region (84%). It understates the gap when most records come from the</span>
@@ -383,8 +404,8 @@ land-cover data. <em>Ecography</em> 27, 285-298.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Niche: the cells of the space of the first two principal components of the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   variables, cut into 8 x 8, that hold at least 1 whole-range record(s); each</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   counts once. Gaps: small below 10%, moderate to 25%, large to 50%, very</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   large above (rules of thumb; only the last is from Goicolea et al. 2025).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Records in unfilled cells: unfilled_records().</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   large above (preENM defaults, not from the literature, except the last:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Goicolea et al. 2025). Records in unfilled cells: unfilled_records().</span>
 <span class="r-in"><span><span class="fu"><a href="plot_niche_coverage.html">plot_niche_coverage</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="niche_coverage-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="unfilled_records.html">unfilled_records</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span><span class="op">)</span></span></span>

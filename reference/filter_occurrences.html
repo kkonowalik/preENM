@@ -19,7 +19,7 @@ with coordinates: tests whose columns are missing are skipped."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -247,6 +247,13 @@ can remove good records elsewhere, e.g. distance-to-range tests for a
 species that is expanding. <strong>What to vary.</strong> The thresholds of the tests
 that remove most records: <code><a href="filter_sensitivity.html">filter_sensitivity()</a></code> shows how many records
 each value would remove; report the settings used.</p>
+<p>A strict limit on the coordinate uncertainty costs records, and records with
+a moderate error can be worth more than a smaller sample (Moudry et al.
+2026 and the studies they cite). How much error is tolerable depends on how
+fast the predictors change within that distance and on the error of the
+predictors themselves: <code><a href="uncertainty_environment.html">uncertainty_environment()</a></code> compares the three, and
+<code><a href="jitter_uncertainty.html">jitter_uncertainty()</a></code> shows what the error does to the models. This is no
+licence for inaccurate data; keep the error as low as the sample allows.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -254,6 +261,10 @@ each value would remove; report the settings used.</p>
 cleaning of occurrence records from biological collection databases.
 <em>Methods in Ecology and Evolution</em> 10, 744-751.
 <a href="https://doi.org/10.1111/2041-210X.13152" class="external-link">doi:10.1111/2041-210X.13152</a></p>
+<p>Moudry, V., Martini, M., Di Musciano, M., et al. (2026) The cumulative
+effect of errors in environmental and species occurrence data on
+ecological niche models: not all errors are additive. <em>Biodiversity
+Informatics</em> 20, 236-253. <a href="https://doi.org/10.17161/bi.v20i1.25139" class="external-link">doi:10.17161/bi.v20i1.25139</a></p>
     </div>
 
     <div class="section level2">

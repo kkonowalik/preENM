@@ -21,6 +21,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/index.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/news/index.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/accessibility_effort.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/age_slice_weights.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/age_to_period.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/aggregate_ghs.html</loc></url>
@@ -132,6 +133,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/partition_uncertainty.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot.m_minimal.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot.m_simulation.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/plot_accuracy_by_novelty.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_background_sufficiency.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_benchmark_diagnostics.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/plot_bias_sensitivity.html</loc></url>
@@ -248,6 +250,7 @@
 <url><loc>https://kkonowalik.github.io/preENM/reference/variable_relevance.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/weight_sensitivity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/worst_fold.html</loc></url>
+<url><loc>https://kkonowalik.github.io/preENM/reference/write_accuracy_by_novelty.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_benchmark_bundle.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_biotic_velocity.html</loc></url>
 <url><loc>https://kkonowalik.github.io/preENM/reference/write_climate_sources.html</loc></url>

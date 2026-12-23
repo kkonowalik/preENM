@@ -6,7 +6,7 @@ tests against sampling bias.
 ## 19. Cross-validation and temporal validation: the full workflow
 
 A typical workflow for choosing the algorithms of an ensemble, building
-it and mapping it. Steps 1, 3 and 4 are explained in 19.1 to 19.4 below;
+it and mapping it. Steps 1, 3 and 4 are explained in 19.1 to 19.5 below;
 the selection, the ensemble and the thresholds in sections 17, 21 and
 22.
 
@@ -39,10 +39,14 @@ the selection, the ensemble and the thresholds in sections 17, 21 and
     then says where the model fails and what accompanies the failure
     (see [19.3 Where does the model
     fail?](#where-does-the-model-fail-the-worst-fold-and-error-against-distance)
+    below), and
+    [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+    whether it still works in new conditions (see
+    [19.4](#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty)
     below).
 4.  **Temporal validation** (optional).
     [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md)
-    checks hindcasts against fossil records (see [19.4 Fossil (temporal)
+    checks hindcasts against fossil records (see [19.5 Fossil (temporal)
     validation](#fossil-temporal-validation) below).
 5.  **Selection.**
     [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
@@ -354,7 +358,91 @@ defective model. The audit reports the conditions that accompany poor
 performance, not their cause, and the most separated fold is not
 necessarily the most informative one.
 
-### 19.4 Fossil (temporal) validation
+### 19.4 Does the model still work in novel conditions? Accuracy by novelty
+
+[`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
+([section
+14](https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates))
+says where the conditions are new, not whether the model fails there. If
+you have evaluation points across the gradient of novelty, you can
+measure it. Bennion et al. (2027, *Ecological Modelling* 525, 111960)
+compared AUC and TSS between classes of environmental coverage for 207
+genera of marine invertebrates and 235 species of fish, and mapped where
+the models were still acceptable.
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+does this for any model and any measure of novelty:
+
+``` r
+
+# cvd: held-out predictions with coordinates, obs and pred
+# ex:  extrapolation_risk(..., survey = all_survey_sites)
+a <- accuracy_by_novelty(cvd, ex)             # classes of coverage, or `layer =`
+a                                             # IN SHORT: up to where does it work?
+plot_accuracy_by_novelty(a)                   # each metric over the classes
+plot_accuracy_by_novelty(a, "map")            # where the model works or fails
+write_accuracy_by_novelty(a, "accuracy_by_novelty")
+
+# keep the predictions only where the AUC limit is met
+kept <- terra::ifel(a$raster$status_AUC <= 2, prediction, NA)
+```
+
+![Accuracy of one model in classes of environmental
+coverage](../reference/figures/accuracy_novelty.png)
+
+Accuracy of one model in classes of environmental coverage
+
+The novelty can be any layer in which larger means more novel (`nt1`,
+`nt2`, `mop`, `di`, `shape`), or better supported (`coverage`, `lpd`),
+or a column of the table, e.g. the distance to the nearest record.
+Metrics are those of
+[`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md):
+discrimination (AUC, TSS, sensitivity, specificity, MCC, F), the Boyce
+index for presence-background data, errors (MAE, bias) and calibration,
+or a function of your own; give limits for those you want to judge.
+
+It goes further than the paper in four ways:
+
+- **Uncertainty.** Every value has a bootstrap interval, by spatial
+  block with `boot_blocks`. A class *works* or *fails* only when the
+  whole interval is on one side of the limit; otherwise it *probably*
+  does.
+- **Too few points is a result.** A class with fewer than 10 presences
+  or 10 absences *cannot be judged* (preENM default, not from the
+  literature). It is never counted as failing or as working.
+- **One threshold for all classes.** TSS, sensitivity and specificity
+  use the threshold of all points, as the final map does. The best
+  threshold of each class would hide a model that is miscalibrated in
+  new conditions.
+- **Which way it fails.** Sensitivity and specificity by class tell
+  whether the model misses presences or predicts too many of them.
+
+The limits (AUC 0.7, TSS 0.6) are those of Bennion et al. (2027) and are
+conventions. AUC also rises when the background is easier to tell apart
+(Lobo et al. 2008, *Global Ecology and Biogeography* 17, 145-151), so
+compare classes with several metrics. Use predictions for points the
+model has not seen: at its training points every class looks too good.
+
+**Several species.** With `taxon`, each species gets its own classes and
+limits. The printout names the species that fail where the others still
+work (gaps in knowledge about that species) and the conditions where
+most fail (gaps for the whole group), and the map counts, cell by cell,
+the species below the limit and those with too few records to judge, as
+a guide to where new surveys would help most:
+
+``` r
+
+g <- accuracy_by_novelty(all_species, ex, taxon = "species",
+                         limits = c(AUC = 0.7))
+g                                             # gaps by species and by class
+plot_accuracy_by_novelty(g, "map")            # number of species per cell
+```
+
+![Number of species below the AUC limit, and with too few records to
+judge](../reference/figures/accuracy_novelty_taxa.png)
+
+Number of species below the AUC limit, and with too few records to judge
+
+### 19.5 Fossil (temporal) validation
 
 Hindcasts can be tested against dated records, such as fossils or
 pollen. Records have no true absences, so each record is compared with

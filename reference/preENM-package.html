@@ -17,7 +17,7 @@ al. (2019), see the manual (section 30)."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,8 +163,8 @@ of interest contains; is a nested (hierarchical) model needed, and
 would it help the points you predict for?</p></li>
 <li><p><code><a href="extrapolation_risk.html">extrapolation_risk()</a></code>, <code><a href="plot_extrapolation_risk.html">plot_extrapolation_risk()</a></code>: maps of novel
 conditions in a projection (ExDet and MOP) and of the support by the
-training points (area of applicability, local point density, Shape),
-compared on the same projection.</p></li>
+training points (area of applicability, local point density, Shape)
+and by surveys (coverage), compared on the same projection.</p></li>
 <li><p><code><a href="check_sample_size.html">check_sample_size()</a></code>, <code><a href="match_climate_period.html">match_climate_period()</a></code>: enough records, and
 from the period of the climate data?</p></li>
 <li><p><code><a href="replicate_sufficiency.html">replicate_sufficiency()</a></code>, <code><a href="plot_replicate_sufficiency.html">plot_replicate_sufficiency()</a></code>,
@@ -241,6 +241,10 @@ spatial and environmental separation and spatial sorting bias.</p></li>
 <li><p><code><a href="worst_fold.html">worst_fold()</a></code>, <code><a href="plot_worst_fold.html">plot_worst_fold()</a></code>: where the model fails in
 cross-validation, what distinguishes that fold, discrimination and
 calibration per fold, error against distance and by stratum.</p></li>
+<li><p><code><a href="accuracy_by_novelty.html">accuracy_by_novelty()</a></code>, <code><a href="plot_accuracy_by_novelty.html">plot_accuracy_by_novelty()</a></code>,
+<code><a href="write_accuracy_by_novelty.html">write_accuracy_by_novelty()</a></code>: accuracy in classes of environmental
+novelty or survey coverage, for one or many species, and a map of where
+the model still works.</p></li>
 <li><p><code><a href="ensemble_models.html">ensemble_models()</a></code>, <code><a href="plot_ensemble.html">plot_ensemble()</a></code>, <code><a href="plot_ensemble_pca.html">plot_ensemble_pca()</a></code>:
 ensemble of the selected models and the disagreement between them;
 <code><a href="ensemble_scenarios.html">ensemble_scenarios()</a></code>, <code><a href="plot_ensemble_scenarios.html">plot_ensemble_scenarios()</a></code>: how much it
@@ -286,7 +290,8 @@ depends on the bins (Hamann et al. 2015, Fig. 2).</p></li>
 time series (the slope of each cell).</p></li>
 <li><p><code><a href="niche_overlap.html">niche_overlap()</a></code>, <code><a href="overlap_scenarios.html">overlap_scenarios()</a></code>, <code><a href="plot_niche_overlap.html">plot_niche_overlap()</a></code>,
 <code><a href="prediction_overlap.html">prediction_overlap()</a></code>: niche overlap between groups of records, its
-tests and its sensitivity to methodological choices.</p></li>
+tests, the reliability of each niche and the sensitivity to
+methodological choices.</p></li>
 <li><p><code><a href="null_model_test.html">null_model_test()</a></code>: are the models better than expected from where
 records are collected?</p></li>
 <li><p><code><a href="null_occurrences.html">null_occurrences()</a></code>, <code><a href="transfer_bias_test.html">transfer_bias_test()</a></code>, <code><a href="environment_shift.html">environment_shift()</a></code>:

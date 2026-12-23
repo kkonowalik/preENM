@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.92.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.93.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -233,7 +233,7 @@
 <td>Records</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/sampling-bias.html#imprecise-records-keep-propagate-or-drop">6</a></td>
 <td>
-<strong>Coordinate uncertainty in environmental terms</strong>: keep, propagate (jittered replicates) or drop</td>
+<strong>Coordinate uncertainty in environmental terms</strong>, set beside the error of the predictors: keep, propagate (jittered replicates) or drop</td>
 <td>
 <code><a href="reference/uncertainty_environment.html">uncertainty_environment()</a></code>, <code><a href="reference/jitter_uncertainty.html">jitter_uncertainty()</a></code>, <code><a href="reference/plot_jitter.html">plot_jitter()</a></code>, <code><a href="reference/write_jitter.html">write_jitter()</a></code>
 </td>
@@ -311,7 +311,7 @@
 <td>Design checks</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/design-checks.html#mapping-where-a-projection-extrapolates">14</a></td>
 <td>
-<strong>Extrapolation risk of projections</strong> (ExDet, MOP, area of applicability, training point density, Shape, compared; disappearing and new conditions)</td>
+<strong>Extrapolation risk of projections</strong> (ExDet, MOP, area of applicability, training point density, Shape, compared; coverage by surveys; disappearing and new conditions)</td>
 <td>
 <code><a href="reference/extrapolation_risk.html">extrapolation_risk()</a></code>, <code><a href="reference/plot_extrapolation_risk.html">plot_extrapolation_risk()</a></code>, <code><a href="reference/environment_shift.html">environment_shift()</a></code>
 </td>
@@ -464,7 +464,16 @@
 </tr>
 <tr>
 <td>Validation</td>
-<td><a href="https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation">19.4</a></td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty">19.4</a></td>
+<td>
+<strong>Accuracy in novel conditions</strong>: up to which novelty or survey coverage the model still works, with any metric, for one or many species, as a graph and a map</td>
+<td>
+<code><a href="reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code>, <code><a href="reference/plot_accuracy_by_novelty.html">plot_accuracy_by_novelty()</a></code>, <code><a href="reference/write_accuracy_by_novelty.html">write_accuracy_by_novelty()</a></code>
+</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><a href="https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation">19.5</a></td>
 <td>
 <strong>Validation with fossil records</strong> (hindcasts), including records such as pollen types that cover several species</td>
 <td>
@@ -597,7 +606,7 @@
 <td>Comparison</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">29</a></td>
 <td>
-<strong>Niche overlap</strong> between species, lineages or cytotypes, and its sensitivity to methodological choices</td>
+<strong>Niche overlap</strong> between species, lineages or cytotypes, how reliable each niche is, and the sensitivity to methodological choices</td>
 <td>
 <code><a href="reference/niche_overlap.html">niche_overlap()</a></code>, <code><a href="reference/overlap_scenarios.html">overlap_scenarios()</a></code>, <code><a href="reference/plot_niche_overlap.html">plot_niche_overlap()</a></code>, <code><a href="reference/prediction_overlap.html">prediction_overlap()</a></code>
 </td>
@@ -787,7 +796,7 @@
 <td><a href="https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#which-source-of-uncertainty-dominates-a-set-of-projections">25</a></td>
 </tr>
 <tr>
-<td>Background and space of a niche comparison</td>
+<td>Background, space and smoothing of a niche comparison</td>
 <td><code><a href="reference/overlap_scenarios.html">overlap_scenarios()</a></code></td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups">29</a></td>
 </tr>

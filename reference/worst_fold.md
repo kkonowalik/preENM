@@ -252,7 +252,9 @@ Sciences*. 2nd edition. Lawrence Erlbaum, Hillsdale.
 [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
 [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),
 [`plot_worst_fold()`](https://kkonowalik.github.io/preENM/reference/plot_worst_fold.md),
-[`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md)
+[`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md),
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+for the accuracy by novelty or environmental coverage
 
 ## Examples
 

@@ -128,7 +128,8 @@ niche_coverage(
 
 A `niche_coverage` object: a list with `summary` (records,
 `niche_cells`, `unfilling` with `unfilling_lo`/`unfilling_hi`,
-`unfilling_null`, `unfilling_ses`, `unfilling_p`, `not_available`, the
+`unfilling_null`, `unfilling_ses`, `unfilling_p`, `not_available`,
+`region_cells`, `region_D`, `region_D_null`, `region_D_p`, the
 record-based shares and `advice`), `robustness` (unfilling for several
 `min_records`), `variables` (one row per layer), `bins` (one row per
 cell with records: centre, records, regional records, regional density
@@ -185,6 +186,21 @@ errors) can drive `unfilling`. The printout gives it for `min_records`
 unfilled cells with
 [`unfilled_records()`](https://kkonowalik.github.io/preENM/reference/unfilled_records.md)
 (e.g. their taxonomy).
+
+**Do the records represent the region?** `region_D` compares, inside the
+region, the conditions of the cells with records with those of the whole
+region: Schoener's D between their densities in the space of the first
+two components, against `n_null` sets of as many random cells of the
+region (`region_D_null`, `region_D_p`; every raster cell counts once, by
+its area on longitude/latitude grids). A D well below that of random
+cells means that the records are no random sample of the conditions of
+the region: the species uses only part of them, or they were recorded
+unevenly. **With a range map as `region`** (e.g. an expert range), this
+is the comparison of Rahimi & Jung (2026): the species is then expected
+throughout the region, and a low D points to uneven recording, or to a
+map that is too generous. Across 1,181 species they found a median D of
+0.72 between the niches of ranges and of occurrences, where random cells
+of the ranges gave 0.89.
 
 **Advice** (from `unfilling` and `limits`), graded: below 10% a small
 gap (a regional model sees nearly the whole niche); 10-25% a moderate
@@ -252,6 +268,10 @@ Pearson, R.G., Dawson, T.P., Liu, C. (2004) Modelling species
 distributions in Britain: a hierarchical integration of climate and
 land-cover data. *Ecography* 27, 285-298.
 
+Rahimi, E., Jung, C. (2026) A global dataset of climatic niche grid
+space for biodiversity. *Scientific Data*, article in press.
+[doi:10.1038/s41597-026-08979-2](https://doi.org/10.1038/s41597-026-08979-2)
+
 ## See also
 
 [`plot_niche_coverage()`](https://kkonowalik.github.io/preENM/reference/plot_niche_coverage.md),
@@ -307,6 +327,10 @@ nc
 #>     from the conditions of the region, not from its number of records.
 #> - 74% of the niche lies in conditions that do not occur anywhere in the
 #>     region (not available).
+#> - Inside the region, the 33 cells with records are not a random sample of its
+#>     conditions (D = 0.71; as many random cells give 0.89, p = 0.02): the
+#>     species uses only part of them, or they were recorded unevenly. If the
+#>     region is a range map, suspect the recording first.
 #> - Counted by records instead, 78% of the whole-range records lie in the
 #>     unfilled part; this share cannot exceed the share of records outside the
 #>     region (84%). It understates the gap when most records come from the
@@ -330,8 +354,8 @@ nc
 #>   Niche: the cells of the space of the first two principal components of the
 #>   variables, cut into 8 x 8, that hold at least 1 whole-range record(s); each
 #>   counts once. Gaps: small below 10%, moderate to 25%, large to 50%, very
-#>   large above (rules of thumb; only the last is from Goicolea et al. 2025).
-#>   Records in unfilled cells: unfilled_records().
+#>   large above (preENM defaults, not from the literature, except the last:
+#>   Goicolea et al. 2025). Records in unfilled cells: unfilled_records().
 plot_niche_coverage(nc)
 
 head(unfilled_records(nc))

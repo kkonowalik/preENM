@@ -27,7 +27,8 @@ overlap_scenarios(
   coords = NULL,
   points_crs = "EPSG:4326",
   ...,
-  crs = NULL
+  crs = NULL,
+  bandwidths = "group"
 )
 ```
 
@@ -93,6 +94,12 @@ overlap_scenarios(
   Deprecated: the former name of `points_crs`, still accepted with a
   warning.
 
+- bandwidths:
+
+  Values of `bandwidth` of
+  [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md)
+  to compare.
+
 ## Value
 
 A list of class `overlap_scenarios`: `results` (one row per scenario and
@@ -111,7 +118,10 @@ verdict and the choice that changes it most) and `settings`.
   of that size (km), which reduces the weight of intensively sampled
   places;
 
-- `grids`: the resolution of the density estimate.
+- `grids`: the resolution of the density estimate;
+
+- `bandwidths`: the smoothing of the records, e.g.
+  `c("group", "common")`.
 
 For each pair of groups and each test, the printout reports in how many
 scenarios the verdict is the same and, when it changes, which choice
@@ -162,24 +172,24 @@ os
 #> - Similarity of west to east: the same verdict in all 8 scenarios (less
 #>   similar): robust to these choices.
 #> 
-#>  background space thin_km grid group1 group2 n1 n2     D     I expansion
-#>       whole   pca       0   50   east   west 54 46 0.185 0.383     0.919
-#>       whole   raw       0   50   east   west 54 46 0.185 0.383     0.919
-#>       whole   pca      30   50   east   west 49 42 0.195 0.396     0.922
-#>       whole   raw      30   50   east   west 49 42 0.195 0.396     0.922
-#>       whole   pca       0  100   east   west 54 46 0.186 0.384     0.922
-#>       whole   raw       0  100   east   west 54 46 0.186 0.384     0.922
-#>       whole   pca      30  100   east   west 49 42 0.196 0.398     0.925
-#>       whole   raw      30  100   east   west 49 42 0.196 0.398     0.925
-#>  unfilling eq_p    equivalency similarity_12 similarity_21
-#>      0.942 0.02 not equivalent  less similar  less similar
-#>      0.942 0.02 not equivalent  less similar  less similar
-#>      0.941 0.02 not equivalent  less similar  less similar
-#>      0.941 0.02 not equivalent  less similar  less similar
-#>      0.944 0.02 not equivalent  less similar  less similar
-#>      0.944 0.02 not equivalent  less similar  less similar
-#>      0.946 0.02 not equivalent  less similar  less similar
-#>      0.946 0.02 not equivalent  less similar  less similar
+#>  background space thin_km grid bandwidth group1 group2 n1 n2     D     I
+#>       whole   pca       0   50     group   east   west 54 46 0.186 0.385
+#>       whole   raw       0   50     group   east   west 54 46 0.186 0.385
+#>       whole   pca      30   50     group   east   west 49 42 0.197 0.399
+#>       whole   raw      30   50     group   east   west 49 42 0.197 0.399
+#>       whole   pca       0  100     group   east   west 54 46 0.187 0.386
+#>       whole   raw       0  100     group   east   west 54 46 0.187 0.386
+#>       whole   pca      30  100     group   east   west 49 42 0.198 0.400
+#>       whole   raw      30  100     group   east   west 49 42 0.198 0.400
+#>  expansion unfilling eq_p    equivalency similarity_12 similarity_21
+#>      0.919     0.942 0.02 not equivalent  less similar  less similar
+#>      0.919     0.942 0.02 not equivalent  less similar  less similar
+#>      0.922     0.941 0.02 not equivalent  less similar  less similar
+#>      0.922     0.941 0.02 not equivalent  less similar  less similar
+#>      0.922     0.944 0.02 not equivalent  less similar  less similar
+#>      0.922     0.944 0.02 not equivalent  less similar  less similar
+#>      0.925     0.946 0.02 not equivalent  less similar  less similar
+#>      0.925     0.946 0.02 not equivalent  less similar  less similar
 #> 
 #> Verdicts at alpha = 0.05. A conclusion that holds in every scenario does not
 #> depend on these choices; one that changes is a result of the choices as much

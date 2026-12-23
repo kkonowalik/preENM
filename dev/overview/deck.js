@@ -14,6 +14,7 @@ const fa = require("react-icons/fa");
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "dev", "overview");
 const FIG = (f) => path.join(ROOT, "man", "figures", f);
+const LOGO = path.join(ROOT, "dev", "logo_original.png");
 const D = JSON.parse(fs.readFileSync(path.join(OUT, "overview.json"), "utf8"));
 
 // Colours of the logo: dark green, grey-green, light blue, the gold dots
@@ -189,7 +190,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     { text: "kkonowalik.github.io/preENM", options: { fontSize: 16, color: C.accent3, breakLine: true } },
     { text: "doi.org/10.5281/zenodo.25007923", options: { fontSize: 14, color: C.accent3 } },
   ], { placeholder: "body" });
-  s.addImage({ path: FIG("logo.png"), x: 8.95, y: 1.05, w: 4.5 * 519 / 600, h: 4.5, altText: "preENM hex logo" });
+  s.addImage({ path: LOGO, x: 8.95, y: 1.05, w: 4.5 * 519 / 600, h: 4.5, altText: "preENM hex logo" });
   s.addNotes("preENM covers the steps before and after fitting ENM/SDM models with any software. This deck lists every function in the order of the workflow; the website holds the full manual.");
 
   // 2. the workflow around the modelling software
@@ -439,7 +440,7 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     { text: " ", options: { fontSize: 8, breakLine: true } },
     { text: "Please cite: Konowalik, K., Nosol, A. (2021) Scientific Reports 11, 1482. doi:10.1038/s41598-020-80062-1", options: { fontSize: 14 } },
   ], { placeholder: "body" });
-  s.addImage({ path: FIG("logo.png"), x: 8.95, y: 1.05, w: 4.5 * 519 / 600, h: 4.5, altText: "preENM hex logo" });
+  s.addImage({ path: LOGO, x: 8.95, y: 1.05, w: 4.5 * 519 / 600, h: 4.5, altText: "preENM hex logo" });
 
   const file = path.join(OUT, "preENM_overview.pptx");
   await pres.writeFile({ fileName: file });

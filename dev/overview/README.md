@@ -14,6 +14,8 @@ from the package itself, so it can be remade after every release:
    theme.
 3. `node dev/overview/doc.js` writes `preENM_overview.docx` (A4). Needs
    docx on `NODE_PATH`.
+   Both use `dev/logo_original.png`; `man/figures/logo.png` is the same
+   picture with 256 colours, a fifth of the size, for the package.
 4. PDFs: open the files in PowerPoint and Word and export, or
    `soffice --headless --convert-to pdf <file>`.
 5. Website: the PDF of the slides is published as

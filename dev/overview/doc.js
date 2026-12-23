@@ -13,6 +13,7 @@ const {
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "dev", "overview");
 const FIG = (f) => path.join(ROOT, "man", "figures", f);
+const LOGO = path.join(ROOT, "dev", "logo_original.png");
 const D = JSON.parse(fs.readFileSync(path.join(OUT, "overview.json"), "utf8"));
 
 const GREEN = "0F4030", BLUE = "1F6F9A", GREY = "507367", TINT = "EEF5F1", RULE = "D3DDD8";
@@ -103,7 +104,7 @@ const parts = [
 ];
 
 const children = [];
-const logo = fs.readFileSync(FIG("logo.png"));
+const logo = fs.readFileSync(LOGO);
 children.push(
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 200 }, children: [
     new ImageRun({ type: "png", data: logo, transformation: { width: 173, height: 200 },

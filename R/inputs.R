@@ -215,3 +215,117 @@ threshold_of <- function(x) {
           "; give one row of the table for another).")
   x$threshold[i]
 }
+
+# Maps of one step in the next (internal) ---------------------------------------
+#
+# as_grid(), as_model_list() and ensemble_stack() read every raster of the
+# package through map_of() and map_layers(), so that all functions take the
+# same kinds of input.
+
+# The map held by the result of another function; anything else unchanged
+map_of <- function(x) {
+  if (inherits(x, "accessibility_effort")) return(x$layer)
+  if (inherits(x, "enm_ensemble")) return(x$raster[["ensemble"]])
+  if (inherits(x, "coordinate_spread")) return(x$raster[["mean"]])
+  if (inherits(x, "recalibration")) {
+    if (!inherits(x$predictions, "SpatRaster")) {
+      stop("This result of recalibrate() holds no map: run it with the ",
+           "raster of predictions as `newdata`.", call. = FALSE)
+    }
+    return(x$predictions)
+  }
+  if (inherits(x, "maxent_results")) {
+    if (is.null(x$predictions)) {
+      stop("This result of read_maxent() holds no prediction grids.",
+           call. = FALSE)
+    }
+    return(x$predictions)
+  }
+  if (inherits(x, c("m_area", "m_minimal", "survey_area", "m_scenarios"))) {
+    stop("This is an area, not a raster: give a raster with values inside ",
+         "it, e.g. crop_to_m(env, m).", call. = FALSE)
+  }
+  x
+}
+
+legacy_rasters <- c("RasterLayer", "RasterStack", "RasterBrick")
+
+# A list of maps, and not a table or another classed result (internal)
+is_map_list <- function(x) is.list(x) && !is.object(x)
+
+# Raster files, with the folders among them replaced by the rasters they hold;
+# names are kept for files (internal)
+raster_files <- function(x, pattern, recursive) {
+  missing <- x[!file.exists(x)]
+  if (length(missing)) {
+    stop("Not found: ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  nms <- if (is.null(names(x))) rep("", length(x)) else names(x)
+  out <- lapply(seq_along(x), function(i) {
+    # (an ArcInfo grid is a folder that is one raster)
+    if (!dir.exists(x[i]) || file.exists(file.path(x[i], "hdr.adf"))) {
+      return(stats::setNames(x[[i]], nms[i]))
+    }
+    f <- list.files(x[i], pattern = pattern, full.names = TRUE,
+                    recursive = recursive, ignore.case = TRUE)
+    stats::setNames(f, rep("", length(f)))
+  })
+  out <- unlist(out)
+  if (!length(out)) stop("No raster files found.", call. = FALSE)
+  out[!duplicated(out)]
+}
+
+# Any maps as a named list of single layers (internal). One layer is named by
+# its element of the list or its file; the layers of a raster with several keep
+# their own names, with that of the element in front when they would repeat.
+map_layers <- function(x, pattern = "\\.tif{1,2}$", recursive = FALSE,
+                       what = "models") {
+  x <- map_of(x)
+  if (inherits(x, legacy_rasters)) x <- terra::rast(x)
+  split_layers <- function(r) {
+    stats::setNames(lapply(seq_len(terra::nlyr(r)), function(i) r[[i]]),
+                    names(r))
+  }
+  if (inherits(x, "SpatRaster")) return(split_layers(x))
+  if (is.character(x)) {
+    x <- raster_files(x, pattern, recursive)
+    nms <- names(x)
+    nms[nms == ""] <- tools::file_path_sans_ext(basename(x[nms == ""]))
+    parts <- lapply(unname(x), terra::rast)
+  } else if (is_map_list(x) && length(x)) {
+    parts <- lapply(unname(x), function(m) {
+      m <- map_of(m)
+      if (is.character(m) || inherits(m, legacy_rasters)) m <- terra::rast(m)
+      if (!inherits(m, "SpatRaster")) {
+        stop("Every element of `", what, "` must be a SpatRaster or a file ",
+             "path.", call. = FALSE)
+      }
+      m
+    })
+    nms <- if (is.null(names(x))) rep("", length(x)) else names(x)
+  } else {
+    stop("`", what, "` must be a SpatRaster, raster file(s) or folder(s), or ",
+         "a list of them.", call. = FALSE)
+  }
+  n <- vapply(parts, terra::nlyr, numeric(1))
+  own <- lapply(parts, names)
+  lab <- lapply(seq_along(parts), function(i) {
+    if (n[i] == 1 && nms[i] != "") nms[i] else own[[i]]
+  })
+  if (anyDuplicated(unlist(lab))) {
+    many <- n > 1 & nms != ""
+    lab[many] <- Map(paste, nms[many], lab[many], sep = "_")
+  }
+  stats::setNames(unlist(lapply(parts, split_layers), recursive = FALSE),
+                  unlist(lab))
+}
+
+# Single layers as one raster (internal)
+stack_maps <- function(l) {
+  x <- tryCatch(terra::rast(unname(l)), error = function(e) {
+    stop("The rasters cannot be stacked (do they share the same grid?): ",
+         conditionMessage(e), call. = FALSE)
+  })
+  names(x) <- names(l)
+  x
+}

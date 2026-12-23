@@ -454,31 +454,9 @@ sample_complete <- function(x, n) {
 
 # Prediction rasters as one stack with model names (internal)
 ensemble_stack <- function(models, pattern, recursive, unique_names = TRUE) {
-  if (inherits(models, "SpatRaster")) {
-    x <- models
-  } else if (is.character(models)) {
-    is_dir <- dir.exists(models)
-    missing <- models[!is_dir & !file.exists(models)]
-    if (length(missing)) {
-      stop("Not found: ", paste(missing, collapse = ", "), call. = FALSE)
-    }
-    files <- unique(c(models[!is_dir],
-                      unlist(lapply(models[is_dir], list.files,
-                                    pattern = pattern, full.names = TRUE,
-                                    recursive = recursive,
-                                    ignore.case = TRUE))))
-    if (!length(files)) stop("No raster files found.", call. = FALSE)
-    x <- tryCatch(terra::rast(files), error = function(e) {
-      stop("The rasters cannot be stacked (do they share the same grid?): ",
-           conditionMessage(e), call. = FALSE)
-    })
-    if (terra::nlyr(x) == length(files)) {
-      names(x) <- tools::file_path_sans_ext(basename(files))
-    }
-  } else {
-    stop("`models` must be a SpatRaster or raster files/folders.",
-         call. = FALSE)
-  }
+  models <- map_of(models)
+  x <- if (inherits(models, "SpatRaster")) models else
+    stack_maps(map_layers(models, pattern, recursive))
   if (!unique_names) {
     names(x) <- make.unique(names(x), sep = "_")
   } else if (anyDuplicated(names(x))) {

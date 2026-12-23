@@ -145,8 +145,8 @@ recalibrate <- function(obs, pred, newdata = NULL,
   ok <- !is.na(obs) & !is.na(pred)
   if (!all(obs[ok] %in% c(0, 1))) stop("`obs` must be 0 or 1.",
                                        call. = FALSE)
-  if (is.character(newdata) && length(newdata) == 1) {
-    newdata <- terra::rast(newdata)
+  if (!is.null(newdata) && !is.numeric(newdata) && !is.data.frame(newdata)) {
+    newdata <- as_grid(newdata)
   }
   if (!is.null(newdata) && !is.numeric(newdata) &&
       !inherits(newdata, "SpatRaster")) {
@@ -311,8 +311,8 @@ recal_apply <- function(fit, v) {
 #' @param ... Not used.
 #' @export
 predict.recalibration <- function(object, newdata, rescale = TRUE, ...) {
-  if (is.character(newdata) && length(newdata) == 1) {
-    newdata <- terra::rast(newdata)
+  if (!is.null(newdata) && !is.numeric(newdata) && !is.data.frame(newdata)) {
+    newdata <- as_grid(newdata)
   }
   d <- recal_divisor(object$settings, recal_range(newdata), rescale)
   if (inherits(newdata, "SpatRaster")) {

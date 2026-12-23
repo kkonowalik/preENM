@@ -425,8 +425,7 @@ ignorance_object <- function(ign, suitability, threshold,
   out <- ign
   suit_summary <- NULL
   if (!is.null(suitability)) {
-    if (is.character(suitability)) suitability <- terra::rast(suitability)
-    one <- one_scale(suitability[[1]])
+    one <- one_scale(as_grid(suitability)[[1]])
     s <- one$raster
     suitability_threshold <- scale_threshold(
       threshold_of(suitability_threshold), one$divisor)

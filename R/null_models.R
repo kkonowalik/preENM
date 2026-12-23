@@ -94,6 +94,7 @@ null_model_test <- function(data, pool, weight = NULL,
 
   pool_range <- matrix(NA_real_, length(models), 2,
                        dimnames = list(models, NULL))
+  if (!is.data.frame(pool) && !is.matrix(pool)) pool <- as_grid(pool)
   if (inherits(pool, "SpatRaster")) {
     miss <- setdiff(models, names(pool))
     if (length(miss)) {

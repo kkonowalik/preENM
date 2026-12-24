@@ -34,11 +34,11 @@ ensemble_models(
 
   Prediction rasters: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  with one layer per model (layer names = model names), or raster files
-  and/or folders (model names = file names without extension; with
-  `pattern` and `recursive` as in
-  [`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md)).
-  All must share the same grid.
+  with one layer per model (layer names = model names), raster files
+  and/or folders (model names = file names without extension, or the
+  names of the vector; with `pattern` and `recursive` as in
+  [`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md)),
+  or a named list of rasters and files. All must share the same grid.
 
 - evaluation:
 

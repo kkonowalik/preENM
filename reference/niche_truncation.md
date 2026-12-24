@@ -260,6 +260,12 @@ tr <- niche_truncation(sim$presence, m,
                        projections = list(whole_area = sim$env))
 tr
 #> Niche truncation: 110 records, 3360 cells of M; margin = outer 5% of M's conditions
+#> 
+#> IN SHORT
+#> - The niche is not truncated on any layer: the records become rare before
+#>   the conditions of M end.
+#> - Not clear for env1 (high end).
+#> 
 #>   Truncated: none
 #>   Possibly truncated: env1 (high end)
 #>     (records use the margin about as often as M offers it: the limit of the niche

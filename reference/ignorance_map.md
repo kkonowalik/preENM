@@ -54,7 +54,9 @@ ignorance_map(
 
 - suitability:
 
-  Optional suitability raster (or path) to annotate.
+  Optional suitability raster (or a path, or the result of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md))
+  to annotate.
 
 - threshold:
 

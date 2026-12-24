@@ -17,7 +17,7 @@ ensemble_models() and thresholds()."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ prediction grids it wrote, ready for <code><a href="evaluate_models.html">evalua
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_maxent</span><span class="op">(</span><span class="va">dir</span>, read_predictions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_maxent</span><span class="op">(</span><span class="va">dir</span>, read_predictions <span class="op">=</span> <span class="cn">TRUE</span>, crs <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -101,7 +101,15 @@ prediction grids it wrote, ready for <code><a href="evaluate_models.html">evalua
 <dt id="arg-read-predictions">read_predictions<a class="anchor" aria-label="anchor" href="#arg-read-predictions"></a></dt>
 <dd><p>Read the prediction grids (<code>.asc</code>, or <code>.tif</code>)
 that Maxent wrote next to its results, as one <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a>
-(named <code>&lt;folder&gt;_&lt;file&gt;</code>).</p></dd>
+(named <code>&lt;folder&gt;_&lt;file&gt;</code>). Its other grids are left out: the effect of
+clamping, the novelty maps and, with replicates, the summaries over the
+runs (<code>_avg</code>, <code>_stddev</code>, ...), of which <code><a href="ensemble_models.html">ensemble_models()</a></code> gives its own.</p></dd>
+
+
+<dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
+<dd><p>CRS of the grids, which Maxent does not record. Default: that of
+the grids <code><a href="sdm_software.html">to_maxent()</a></code> wrote to <code>layers/</code> beside the output folder; if
+there are none, the grids have no CRS.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -117,7 +125,7 @@ and <code>predictions</code> (a SpatRaster or <code>NULL</code>).</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Status and limits.</strong> A utility for Maxent 3.4 output
 (<code>maxentResults.csv</code>, one row per run; with replicates, also one
-<code>(average)</code> row, which is left out of the importance table). Maxent's
+<code>(average)</code> row, which only <code>results</code> keeps). Maxent's
 own AUCs use its background, not independent absences; evaluate the
 predictions with <code><a href="evaluate_models.html">evaluate_models()</a></code> on independent points where you
 have them.</p>

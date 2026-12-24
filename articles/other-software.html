@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -236,6 +236,14 @@ background sets (<code>sample_background(n_sets = )</code>), each call
 takes one set (<code>bg_set</code>): repeat it for the others. Points
 without values in all predictors are left out, as the programs
 would.</p>
+<p><strong>Functions with the same name.</strong> A package attached
+with <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code> after preENM hides functions of the same
+name. flexsdm and tidysdm have a <code><a href="../reference/sample_background.html">sample_background()</a></code>,
+tidysdm also <code><a href="../reference/thin_by_cell.html">thin_by_cell()</a></code> and
+<code><a href="../reference/niche_overlap.html">niche_overlap()</a></code>, and maxnet, which tidysdm and biomod2
+load, <code><a href="../reference/thresholds.html">thresholds()</a></code>. An error such as “unused argument” or
+“‘list’ object cannot be coerced” is the usual sign. Write
+<code><a href="../reference/sample_background.html">preENM::sample_background()</a></code> and so on, as below.</p>
 <div class="section level2">
 <h2 id="maxent-the-java-program">Maxent, the Java program<a class="anchor" aria-label="anchor" href="#maxent-the-java-program"></a>
 </h2>
@@ -273,6 +281,14 @@ command for the full model and one per fold, e.g.</li>
   environmentallayers=folds/background_1.csv
   testsamplesfile=folds/test_1.csv projectionlayers=layers
   outputdirectory=output_fold1 outputformat=cloglog ... redoifexists autorun</code></pre>
+<ul>
+<li>
+<code>output_full/</code> and <code>output_fold1/</code>, …: empty
+folders for the results, which Maxent does not make itself (it stops
+with “Output directory does not exist”). The scripts make them again
+when they are missing; if you start Maxent by hand with another
+<code>outputdirectory</code>, make that folder first.</li>
+</ul>
 <p>Put <code>maxent.jar</code> in the folder (or give its path in
 <code>maxent_jar</code>) and run the script. Maxent’s own
 <code>replicates</code> and <code>replicatetype</code> options make
@@ -290,9 +306,15 @@ folders:</p>
 <p><code>mr$importance</code> has the percent contribution and the
 permutation importance of every variable in every run,
 <code>mr$evaluation</code> the training and test AUC that Maxent
-reports, and <code>mr$predictions</code> the grids it wrote. Maxent’s
-AUCs use its own background. Where you have independent absences,
-<code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> gives the stronger test.</p>
+reports, and <code>mr$predictions</code> the prediction grids it wrote,
+in the coordinate system of <code>layers/</code>. Its other grids
+(clamping, novelty, and the summaries over Maxent’s own replicates) are
+left out. Maxent’s AUCs use its own background, to which it adds the
+training presences (unless <code>args</code> has
+<code>addsamplestobackground=false</code>), so they are slightly lower
+than those of <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code> for the same points. Where you
+have independent absences, <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> gives the
+stronger test.</p>
 </div>
 <div class="section level2">
 <h2 id="enmeval">ENMeval<a class="anchor" aria-label="anchor" href="#enmeval"></a>
@@ -307,7 +329,8 @@ takes preENM’s folds:</p>
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">en</span><span class="op">$</span><span class="va">args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>algorithm <span class="op">=</span> <span class="st">"maxnet"</span>,</span>
 <span>                              tune.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"LQ"</span>, <span class="st">"LQH"</span><span class="op">)</span>,</span>
 <span>                                               rm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">e</span><span class="op">@</span><span class="va">results</span>                        <span class="co"># ENMeval's statistics per setting</span></span></code></pre></div>
+<span><span class="va">e</span><span class="op">@</span><span class="va">results</span>                        <span class="co"># ENMeval's statistics per setting</span></span>
+<span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">e</span><span class="op">@</span><span class="va">predictions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span>     <span class="co"># ENMeval drops the coordinate system</span></span></code></pre></div>
 <p><code>en$args</code> holds <code>occs</code> and <code>bg</code>
 (coordinates in the CRS of <code>env</code>), <code>envs</code>,
 <code>partitions = "user"</code> and <code>user.grp</code>
@@ -331,11 +354,12 @@ such as <code>envelope()</code> (predicts) or <code>bioclim()</code>
 (dismo).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_predicts</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>, folds <span class="op">=</span> <span class="va">blocks</span><span class="op">)</span></span>
-<span><span class="va">m</span>  <span class="op">&lt;-</span> <span class="fu">predicts</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/predicts/man/maxent.html" class="external-link">MaxEnt</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">x</span>, <span class="va">pd</span><span class="op">$</span><span class="va">p</span>, <span class="va">pd</span><span class="op">$</span><span class="va">a</span><span class="op">)</span>          <span class="co"># or dismo::maxent()</span></span>
+<span><span class="va">mp</span> <span class="op">&lt;-</span> <span class="fu">predicts</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/predicts/man/maxent.html" class="external-link">MaxEnt</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">x</span>, <span class="va">pd</span><span class="op">$</span><span class="va">p</span>, <span class="va">pd</span><span class="op">$</span><span class="va">a</span><span class="op">)</span>          <span class="co"># or dismo::maxent()</span></span>
 <span><span class="co"># per fold: train on the other folds, predict, and test in preENM</span></span>
 <span><span class="va">k</span>  <span class="op">&lt;-</span> <span class="fl">1</span></span>
 <span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="fu">predicts</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/predicts/man/maxent.html" class="external-link">MaxEnt</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">x</span>, <span class="va">pd</span><span class="op">$</span><span class="va">p</span><span class="op">[</span><span class="va">pd</span><span class="op">$</span><span class="va">p_fold</span> <span class="op">!=</span> <span class="va">k</span>, <span class="op">]</span>, <span class="va">pd</span><span class="op">$</span><span class="va">a</span><span class="op">[</span><span class="va">pd</span><span class="op">$</span><span class="va">a_fold</span> <span class="op">!=</span> <span class="va">k</span>, <span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">pk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">x</span>, <span class="va">mk</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">pk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">pd</span><span class="op">$</span><span class="va">x</span>, <span class="va">mk</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pk</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="st">"predicts_fold1"</span>             <span class="co"># its layer has no name of its own</span></span></code></pre></div>
 <p><code>pd$p</code> and <code>pd$a</code> are the coordinates of the
 presences and background, <code>pd$p_fold</code> and
 <code>pd$a_fold</code> their folds, and <code>pd$swd</code> the same
@@ -353,13 +377,13 @@ independent test set:</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.biogeoinformatics.org" class="external-link">sdm</a></span><span class="op">)</span>                          <span class="co"># sdmData() needs sdm attached</span></span>
 <span><span class="va">sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_sdm</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>, folds <span class="op">=</span> <span class="va">blocks</span><span class="op">)</span></span>
 <span><span class="va">d</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sdmData</span>, <span class="va">sd</span><span class="op">$</span><span class="va">sdmdata</span><span class="op">)</span></span>
-<span><span class="va">m</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sdm/man/sdm.html" class="external-link">sdm</a></span><span class="op">(</span><span class="va">species</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">d</span>, methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"glm"</span>, <span class="st">"brt"</span>, <span class="st">"rf"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sdm/man/sdm.html" class="external-link">sdm</a></span><span class="op">(</span><span class="va">species</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">d</span>, methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"glm"</span>, <span class="st">"brt"</span>, <span class="st">"rf"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># preENM's folds: one model per fold, tested on the held-out fold</span></span>
 <span><span class="va">mf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sd</span><span class="op">$</span><span class="va">folds</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/sdm/man/sdm.html" class="external-link">sdm</a></span><span class="op">(</span><span class="va">species</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">sdmData</span>, <span class="va">a</span><span class="op">)</span>, methods <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"glm"</span>, <span class="st">"rf"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/sdm/man/evaluates.html" class="external-link">getEvaluation</a></span><span class="op">(</span><span class="va">mf</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, wtest <span class="op">=</span> <span class="st">"test.indep"</span>, stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AUC"</span>, <span class="st">"TSS"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">env</span><span class="op">)</span>                 <span class="co"># one layer per model</span></span></code></pre></div>
+<span><span class="va">p_sdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rspatial.github.io/terra/reference/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ms</span>, <span class="va">env</span><span class="op">)</span>             <span class="co"># one layer per model</span></span></code></pre></div>
 <p>sdm’s own <code>replication = "cv"</code> makes random folds.
 <code>sd$folds</code> gives one <code><a href="https://rdrr.io/pkg/sdm/man/sdmData.html" class="external-link">sdmData()</a></code> call per preENM
 fold instead, with the held-out presences, absences and background as
@@ -411,16 +435,14 @@ object:</p>
 <span>                                  maxent <span class="op">=</span> <span class="fu">sdm_spec_maxent</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                    cross <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">workflow_map</span><span class="op">(</span><span class="st">"tune_grid"</span>, resamples <span class="op">=</span> <span class="va">td</span><span class="op">$</span><span class="va">folds</span>, grid <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>               metrics <span class="op">=</span> <span class="fu">sdm_metric_set</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu">simple_ensemble</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">add_member</span><span class="op">(</span><span class="va">ws</span>, metric <span class="op">=</span> <span class="st">"boyce_cont"</span><span class="op">)</span></span>
-<span><span class="va">pr</span>  <span class="op">&lt;-</span> <span class="fu">predict_raster</span><span class="op">(</span><span class="va">ens</span>, <span class="va">env</span><span class="op">)</span></span></code></pre></div>
+<span>               metrics <span class="op">=</span> <span class="fu">sdm_metric_set</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>               control <span class="op">=</span> <span class="fu">control_ensemble_grid</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>      <span class="co"># keeps what the ensemble needs</span></span>
+<span><span class="va">ens_tidy</span> <span class="op">&lt;-</span> <span class="fu">simple_ensemble</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">add_member</span><span class="op">(</span><span class="va">ws</span>, metric <span class="op">=</span> <span class="st">"boyce_cont"</span><span class="op">)</span></span>
+<span><span class="va">p_tidy</span> <span class="op">&lt;-</span> <span class="fu">predict_raster</span><span class="op">(</span><span class="va">ens_tidy</span>, <span class="va">env</span><span class="op">)</span></span></code></pre></div>
 <p><code>td$folds</code> is an <code>rset</code> of rsample, one split
 per preENM fold, so it replaces
 <code>spatialsample::spatial_block_cv()</code>. The background is
-labelled <code>pseudoabs</code>, true absences <code>absence</code>.
-tidysdm has a <code><a href="../reference/sample_background.html">sample_background()</a></code> of its own, so write
-<code><a href="../reference/sample_background.html">preENM::sample_background()</a></code> when tidysdm is attached after
-preENM.</p>
+labelled <code>pseudoabs</code>, true absences <code>absence</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="enmtools">ENMTools<a class="anchor" aria-label="anchor" href="#enmtools"></a>
@@ -481,13 +503,14 @@ with <code><a href="https://hannahlowens.github.io/voluModel/reference/mSampling
 </ul>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://hannahlowens.github.io/voluModel/" class="external-link">voluModel</a></span><span class="op">)</span></span>
-<span><span class="co"># env: a named list, one SpatRaster per variable, layers = depth slices</span></span>
+<span><span class="co"># env3d: a named list, one SpatRaster per variable, layers = depth slices</span></span>
 <span><span class="co"># occs: longitude, latitude and depth of the records, thinned per slice</span></span>
-<span><span class="va">bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">mSampling3D</a></span><span class="op">(</span><span class="va">occs</span>, <span class="va">env</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, mShp <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">vm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_volumodel</a></span><span class="op">(</span><span class="va">occs</span>, <span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>,</span>
+<span><span class="va">M</span>    <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/project.html" class="external-link">project</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">m</span><span class="op">)</span>, <span class="va">env3d</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>     <span class="co"># M in the CRS of the slices</span></span>
+<span><span class="va">bg3d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">mSampling3D</a></span><span class="op">(</span><span class="va">occs</span>, <span class="va">env3d</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, mShp <span class="op">=</span> <span class="va">M</span><span class="op">)</span></span>
+<span><span class="va">vm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdm_software.html">to_volumodel</a></span><span class="op">(</span><span class="va">occs</span>, <span class="va">env3d</span>, background <span class="op">=</span> <span class="va">bg3d</span>,</span>
 <span>                   folds <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="va">p</span>, k <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>                     block_size <span class="op">=</span> <span class="fl">200</span>, coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">layers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html" class="external-link">env_stack_transform</a></span><span class="op">(</span><span class="va">env</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">layers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html" class="external-link">env_stack_transform</a></span><span class="op">(</span><span class="va">env3d</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">env3d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">maxent_3D</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vm</span><span class="op">$</span><span class="va">args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  wanted_fc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"LQ"</span><span class="op">)</span>, wanted_rm <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  projection_layers <span class="op">=</span> <span class="va">layers</span>, depth_list <span class="op">=</span> <span class="va">vm</span><span class="op">$</span><span class="va">depth_list</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -495,17 +518,18 @@ with <code><a href="https://hannahlowens.github.io/voluModel/reference/mSampling
 nearest to its depth, as voluModel does, and returns
 <code>maxent_df</code> (<code>p</code> and the values),
 <code>coord_df</code>, <code>occs</code> and the folds as
-<code>wanted_partition</code> (<code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">maxent_3D()</a></code> fits through
-predicts and needs rJava and <code>maxent.jar</code>). To evaluate the
-predictions in preENM, sample each prediction stack (one layer per depth
-slice) at held-out points with <code><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample()</a></code> and pass the
-values:</p>
+<code>wanted_partition</code>, those of the presences and of the
+background apart. <code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">maxent_3D()</a></code> came with voluModel 0.2.4; it
+fits through predicts and needs rJava and <code>maxent.jar</code>. To
+evaluate the predictions in preENM, sample each prediction stack (one
+layer per depth slice) at held-out points with <code><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample()</a></code>
+and pass the values:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/rast.html" class="external-link">rast</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">predictions</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>  <span class="co"># first model, one layer per slice</span></span>
-<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pred</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">depth_list</span></span>
+<code class="sourceCode R"><span><span class="va">pred3d</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">predictions</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>               <span class="co"># first model, a layer per slice</span></span>
+<span><span class="fu"><a href="https://rspatial.github.io/terra/reference/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pred3d</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">vm</span><span class="op">$</span><span class="va">depth_list</span></span>
 <span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">test_occs</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rspatial.github.io/terra/reference/dimensions.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">test_bg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                  maxent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample</a></span><span class="op">(</span><span class="va">test_occs</span>, <span class="va">pred</span><span class="op">)</span>,</span>
-<span>                             <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample</a></span><span class="op">(</span><span class="va">test_bg</span>, <span class="va">pred</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>                  maxent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample</a></span><span class="op">(</span><span class="va">test_occs</span>, <span class="va">pred3d</span><span class="op">)</span>,</span>
+<span>                             <span class="fu"><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample.html" class="external-link">xyzSample</a></span><span class="op">(</span><span class="va">test_bg</span>, <span class="va">pred3d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tab</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -617,7 +641,7 @@ bootstrap interval, which will be wide. As Barbosa &amp; Tarroso (2026)
 note, few presence-only records often cannot show how accurate a model
 is.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bg_eval</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">10000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>   <span class="co"># evaluation only</span></span>
+<code class="sourceCode R"><span><span class="va">bg_eval</span> <span class="op">&lt;-</span> <span class="fu">preENM</span><span class="fu">::</span><span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">10000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>   <span class="co"># evaluation only</span></span>
 <span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">p01</span>, <span class="va">pres</span>, <span class="va">bg_eval</span>, rescale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">ev</span>                                       <span class="co"># AUC, Boyce and the others</span></span>
 <span><span class="fu"><a href="../reference/boyce_index.html">boyce_index</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">p01</span><span class="op">[[</span><span class="st">"domain"</span><span class="op">]</span><span class="op">]</span>, <span class="va">pres</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -636,13 +660,14 @@ presence-absence models usually predict better (Elith et al. 2006,
 <p>Whatever the program, its predictions are rasters (or values at
 points), and the rest of the manual applies to them:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">e</span><span class="op">@</span><span class="va">predictions</span>, <span class="va">p</span>, <span class="va">pr</span><span class="op">$</span><span class="va">glm</span>, <span class="va">mr</span><span class="op">$</span><span class="va">predictions</span><span class="op">)</span>   <span class="co"># any mix of programs</span></span>
+<code class="sourceCode R"><span><span class="co"># any mix of the programs above</span></span>
+<span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">e</span><span class="op">@</span><span class="va">predictions</span>, <span class="va">pk</span>, <span class="va">p_sdm</span>, <span class="va">pr</span><span class="op">$</span><span class="va">glm</span>, <span class="va">mr</span><span class="op">$</span><span class="va">predictions</span><span class="op">)</span></span>
 <span><span class="va">ev</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_models.html">evaluate_models</a></span><span class="op">(</span><span class="va">pred</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span><span class="op">)</span></span>
 <span><span class="va">sel</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_models.html">select_models</a></span><span class="op">(</span><span class="va">ev</span>, rule <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_pareto.html">plot_pareto</a></span><span class="op">(</span><span class="va">ev</span><span class="op">)</span></span>
 <span><span class="va">ens</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ensemble_models.html">ensemble_models</a></span><span class="op">(</span><span class="va">pred</span><span class="op">[[</span><span class="va">sel</span><span class="op">$</span><span class="va">model</span><span class="op">[</span><span class="va">sel</span><span class="op">$</span><span class="va">selected</span><span class="op">]</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">thr</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">ens</span>, <span class="va">survey_presences</span>,</span>
-<span>                                       <span class="va">survey_absences</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">thr</span>  <span class="op">&lt;-</span> <span class="fu">preENM</span><span class="fu">::</span><span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">ens</span>, <span class="va">survey_presences</span>,</span>
+<span>                                               <span class="va">survey_absences</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The predictions of different programs can be compared on the same
 points. They can be combined in one ensemble when they are on one grid
 and one scale. <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> rescales the 0-1000 scale
@@ -654,14 +679,15 @@ as a long table.</p>
 <h2 id="notes">Notes<a class="anchor" aria-label="anchor" href="#notes"></a>
 </h2>
 <ul>
-<li>The formats follow Maxent 3.4, ENMeval 2.0, predicts 0.2 and dismo
-1.3, sdm 1.2, flexsdm 1.4, tidysdm 1.0, ENMTools 1.1, voluModel 0.2 and
-Wallace 2.2; proniche as described by Barbosa &amp; Tarroso (2026), not
-run in preENM’s tests (it is not on CRAN). The converters for ENMeval,
-flexsdm, sdm, tidysdm, ENMTools and voluModel were run with those
-programs in preENM’s tests (for voluModel up to the model, which needs
-Java). The Maxent files follow the program’s documented formats but were
-not run with the program itself.</li>
+<li>
+<strong>Tested with the programs.</strong> The code of this article
+was run on Windows, in order, on simulated data, from the data design to
+the predictions read back into preENM: with Maxent 3.4.4, ENMeval 2.0,
+predicts 0.2, sdm 1.2-59, flexsdm 1.4.2, tidysdm 1.0.4, ENMTools 1.1,
+voluModel 0.2.5.9000 and proniche 0.6 (both from GitHub). dismo was not
+run (its <code>maxent()</code> takes the same tables), and the files for
+Wallace 2.2 were written but not uploaded to it. Other versions may name
+their arguments differently.</li>
 <li>Each program has its own way of making folds and background. With
 preENM’s, they can be audited before modelling
 (<code><a href="../reference/fold_report.html">fold_report()</a></code>, <code><a href="../reference/plot_folds.html">plot_folds()</a></code>, <a href="validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias">section

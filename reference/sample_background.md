@@ -254,9 +254,9 @@ was sparse (Ranc et al. 2017).
   presence thinning with 25 presences and lost to it with 250 in their
   simulations, so it suits small samples.
 
-No method is best for every species and data set; compare the
-backgrounds on the same hold-out folds (and independent records, if you
-have them), with `"uniform"` as the reference.
+No method is best for every species and dataset; compare the backgrounds
+on the same held-out folds (and independent records, if you have them),
+with `"uniform"` as the reference.
 
 For `"envstrat"`, `"effort"` and `"enveffort"` the points are drawn from
 a random pool of `env_pool` valid cells (all cells if fewer), by

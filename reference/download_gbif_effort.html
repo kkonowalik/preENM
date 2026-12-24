@@ -10,8 +10,10 @@ GBIF_EMAIL=your_email
 
 and restart R. SQL downloads are marked experimental by GBIF; if your
 account is refused, download the target-group species normally and count
-records per cell instead. Large extents can take an hour or more. Cite
-the DOI written to effort_download_DOI.txt."><meta property="og:description" content="Runs the SQL query of gbif_effort_sql() as a GBIF download (package
+records per cell instead. Large extents can take an hour or more. If the
+connection is lost meanwhile, run the same call again: it goes on with the
+download that GBIF already prepares. The function stops when GBIF returns a
+table without rows. Cite the DOI written to effort_download_DOI.txt."><meta property="og:description" content="Runs the SQL query of gbif_effort_sql() as a GBIF download (package
 rgbif &amp;gt;= 3.8). A GBIF account is needed, and its credentials must be
 stored as environment variables, never in your scripts: run
 file.edit(&quot;~/.Renviron&quot;) (or usethis::edit_r_environ()), add the three
@@ -22,8 +24,10 @@ GBIF_EMAIL=your_email
 
 and restart R. SQL downloads are marked experimental by GBIF; if your
 account is refused, download the target-group species normally and count
-records per cell instead. Large extents can take an hour or more. Cite
-the DOI written to effort_download_DOI.txt."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
+records per cell instead. Large extents can take an hour or more. If the
+connection is lost meanwhile, run the same call again: it goes on with the
+download that GBIF already prepares. The function stops when GBIF returns a
+table without rows. Cite the DOI written to effort_download_DOI.txt."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -31,7 +35,7 @@ the DOI written to effort_download_DOI.txt."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,8 +104,10 @@ lines</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>GBIF_EMAIL<span class="ot">=</span>your_email</span></code></pre><p></p></div>
 <p>and restart R. SQL downloads are marked experimental by GBIF; if your
 account is refused, download the target-group species normally and count
-records per cell instead. Large extents can take an hour or more. <strong>Cite
-the DOI</strong> written to <code>effort_download_DOI.txt</code>.</p>
+records per cell instead. Large extents can take an hour or more. If the
+connection is lost meanwhile, run the same call again: it goes on with the
+download that GBIF already prepares. The function stops when GBIF returns a
+table without rows. <strong>Cite the DOI</strong> written to <code>effort_download_DOI.txt</code>.</p>
     </div>
 
     <div class="section level2">
@@ -119,17 +125,24 @@ the DOI</strong> written to <code>effort_download_DOI.txt</code>.</p>
 
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Folder for the download and the table (re-used: an existing
-<code>effort_table.csv</code> is returned without downloading again).</p></dd>
+<code>effort_table.csv</code> is returned without downloading again, unless the
+<code>effort_query.sql</code> saved beside it is another query, which stops).</p></dd>
 
 
 <dt id="arg-wait">wait<a class="anchor" aria-label="anchor" href="#arg-wait"></a></dt>
-<dd><p>Wait for GBIF to finish (status checked every minute).</p></dd>
+<dd><p>Wait for GBIF to finish (status checked every minute). With
+<code>FALSE</code>, run the same call later with <code>wait = TRUE</code> to get the table.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The path of <code>effort_table.csv</code> (or, with <code>wait = FALSE</code>, the
 download key).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Queries made with preENM before 2.95.0 ask for <code>occurrenceStatus = 'PRESENT'</code>, which GBIF renamed to <code>DETECTED</code> in November 2026, so they find
+nothing; they are sent with the new word.</p>
     </div>
 
     <div class="section level2">

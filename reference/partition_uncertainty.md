@@ -30,7 +30,8 @@ partition_uncertainty(
 
   Projection rasters: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  with one layer per projection, or raster files and/or folders (as in
+  with one layer per projection, raster files and/or folders, or a list
+  of maps (as in
   [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)).
   All on the same grid.
 

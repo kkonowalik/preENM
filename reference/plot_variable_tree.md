@@ -2,9 +2,9 @@
 
 The union tree of
 [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md):
-complete linkage on 1 - the largest \|Spearman rho\| over all data sets,
+complete linkage on 1 - the largest \|Spearman rho\| over all datasets,
 so variables joined below the dashed line (\|rho\| \>= `thr_r`) are
-collinear in at least one data set; these clusters are shaded
+collinear in at least one dataset; these clusters are shaded
 alternately. Below the tree, each row is one variable set and the dots
 mark its variables: a passing set takes at most one variable from each
 cluster. By default the rows are the best-ranked sets of each size

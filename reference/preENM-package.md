@@ -444,7 +444,7 @@ Model evaluation and selection:
   and intercept, Brier score decomposition);
   [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md),
   [`plot_recalibrate()`](https://kkonowalik.github.io/preENM/reference/plot_recalibrate.md):
-  its repair, by isotonic or Platt recalibration fitted on withheld
+  its repair, by isotonic or Platt recalibration fitted on held-out
   records.
 
 - [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
@@ -465,7 +465,8 @@ Model evaluation and selection:
 - [`pareto_rank()`](https://kkonowalik.github.io/preENM/reference/pareto_rank.md):
   generic multi-criteria Pareto ranking.
 
-- [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md):
+- [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md),
+  [`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md):
   the records, background sets, predictors and folds of preENM as
   arguments of biomod2; its predictions and variable importance go back
   into

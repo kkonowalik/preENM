@@ -15,7 +15,7 @@ the combination recommended by Konowalik &amp;amp; Nosol (2021)."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,7 +113,10 @@ the combination recommended by Konowalik &amp; Nosol (2021).</p>
 
 <dl><dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
 <dd><p>Model predictions: a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> (one layer per
-model), file path(s) to rasters, or a named list of these.</p></dd>
+model); raster files or folders with GeoTIFFs, in which every layer is a
+model, named by the file when it has one layer; a named list of these; or
+the result of <code><a href="ensemble_models.html">ensemble_models()</a></code>, <code><a href="recalibrate.html">recalibrate()</a></code> or <code><a href="read_maxent.html">read_maxent()</a></code>. The
+rasters may have different grids.</p></dd>
 
 
 <dt id="arg-presence">presence<a class="anchor" aria-label="anchor" href="#arg-presence"></a></dt>
@@ -198,7 +201,7 @@ on the points it has (also in the bootstrap), so do not drop rows with
 an <code>NA</code> in one model, which would remove those points for all models.
 With out-of-fold predictions from cross-validation (each point
 predicted by the model that did not see it), this bootstraps the pooled
-hold-out predictions.</p></dd>
+held-out predictions.</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
@@ -320,6 +323,13 @@ in species distribution model evaluation without absence data.
 <span class="r-in"><span>                       n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ENM evaluation: 7 model(s), 100 presence and 300 absence/background points</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Best trade-offs between AUC and MAE: Maxent_LQ, GLM and Maxent_H_rm4. No</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   other model is better on one of these criteria without being worse on</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   another.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - First in the ranking: Maxent_LQ (AUC 0.980, MAE 0.164).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Data: presences against background points. AUC measures how well the models</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   separate presences from the background; MAE, bias, the specificity in TSS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   and the calibration metrics treat background points as absences, so they</span>

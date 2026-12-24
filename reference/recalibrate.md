@@ -3,7 +3,7 @@
 [`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md)
 shows whether predictions match the observed frequency of occurrence;
 `recalibrate()` repairs a mismatch. It fits a mapping from the predicted
-value to the observed frequency on withheld records (observations and
+value to the observed frequency on held-out records (observations and
 predictions, from any software) and applies it to a prediction raster or
 a vector. Both methods are model-free: they use only pairs of
 observation and prediction, as in ENMTools through CalibratR (Kass et
@@ -33,7 +33,7 @@ predict(object, newdata, rescale = TRUE, ...)
 
 - obs:
 
-  Observations of the withheld records (1 presence, 0 absence or
+  Observations of the held-out records (1 presence, 0 absence or
   background).
 
 - pred:
@@ -44,8 +44,10 @@ predict(object, newdata, rescale = TRUE, ...)
 
   Predictions to recalibrate: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  (or path) or a numeric vector. `NULL` recalibrates nothing and returns
-  the mapping.
+  (or a path, or the result of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md))
+  or a numeric vector. `NULL` recalibrates nothing and returns the
+  mapping.
 
 - method:
 
@@ -53,7 +55,7 @@ predict(object, newdata, rescale = TRUE, ...)
 
 - folds:
 
-  Optional fold of each withheld record, for cross-validated
+  Optional fold of each held-out record, for cross-validated
   recalibration.
 
 - bins, binning:
@@ -95,7 +97,7 @@ An object of class `recalibration`: `predictions` (the recalibrated
 and `y` of the step function, for Platt the coefficients), `before` and
 `after`
 ([`calibration_curve()`](https://kkonowalik.github.io/preENM/reference/calibration_curve.md)
-results on the withheld records; `after` out-of-fold with `folds`),
+results on the held-out records; `after` out-of-fold with `folds`),
 `auc` (before and after), `withheld` (the observations, predictions and
 recalibrated values) and `settings`. `predict(x, newdata)` applies the
 mapping to another projection. See
@@ -117,10 +119,10 @@ mapping to another projection. See
   the two.
 
 **In plain words.** A model may rank places well yet put the wrong
-numbers on them. Suppose that, among withheld survey sites the model
+numbers on them. Suppose that, among held-out survey sites the model
 gave about 0.8, the species was found at only 4 in 10, and among sites
 it gave about 0.2, at 1 in 10. Recalibration learns this translation
-("0.8 means 0.4, 0.2 means 0.1") from the withheld records and rewrites
+("0.8 means 0.4, 0.2 means 0.1") from the held-out records and rewrites
 the map with it: a cell that showed 0.8 now shows 0.4. Which places rank
 highest does not change; only the numbers do. This matters when the
 number itself is used: an expected number of occupied sites (the sum of
@@ -128,11 +130,11 @@ the probabilities), a threshold such as "probability at least 0.5", or a
 probability combined with others (detection, cost, risk) or compared
 across species. It does not matter for ranking areas, or for a threshold
 chosen on the same predictions (e.g. maximum TSS), which moves with the
-numbers. It gives probabilities of occurrence only when the withheld
+numbers. It gives probabilities of occurrence only when the held-out
 records are presences and true absences from a representative survey
 (see below).
 
-**Withheld records.** Fit the mapping on records not used to fit the
+**Held-out records.** Fit the mapping on records not used to fit the
 model (an independent sample, or the held-out folds of
 cross-validation), and apply it to other predictions: fitting and
 applying on the same records is refused. With `folds`, the mapping is
@@ -153,7 +155,7 @@ absences, the observed frequency is not an absolute probability of
 occurrence: recalibration aligns the predictions with the share of
 presences among the records supplied, which depends on how many
 background points there are, and it inherits the sampling bias of those
-records. If the withheld data are biased, the recalibration transfers
+records. If the held-out data are biased, the recalibration transfers
 the bias. Recalibrate to absolute probabilities only with
 presence-absence data from a representative design.
 
@@ -202,10 +204,10 @@ set.seed(1)
 p <- runif(2000)                       # well-calibrated suitability
 y <- rbinom(2000, 1, p)
 q <- p^3                               # a model that predicts too low
-i <- 1:1000                            # withheld records
+i <- 1:1000                            # held-out records
 rc <- recalibrate(y[i], q[i], newdata = q[-i])
 rc
-#> Recalibration (isotonic) fitted on 1000 withheld records
+#> Recalibration (isotonic) fitted on 1000 held-out records
 #> 
 #> IN SHORT
 #> - Calibration slope 0.571 -> 1.00 (1 = calibrated), intercept 2.093 -> 0.00

@@ -17,7 +17,7 @@ checked.
 | Group | Tests (in order) | Needs |
 |----|----|----|
 | Names | `name_unmatched` (not resolved, or only above the genus), `name_synonym_conflict` (resolves to an accepted name other than the target; hybrid names), `rank_conflict` (only the genus, or an infraspecific taxon out of scope) | the columns of [`match_names()`](https://kkonowalik.github.io/preENM/reference/match_names.md), `target_taxon` |
-| Records and metadata | `invalid_coordinates`, `duplicate`, `grid_cell_centre` (atlas cell centres recognised from the uncertainty), `gbif_issue`, `basis_of_record`, `establishment_means`, `coord_uncertainty`, `coarse_decimals`, `garden_text`, `settlement_text`, `locality_is_country`, `too_old`, `manual_exclude`, `excluded_dataset` | GBIF columns |
+| Records and metadata | `invalid_coordinates`, `absence_record` (`occurrenceStatus` `ABSENT` or `NOT_DETECTED` in presence-only data), `duplicate`, `grid_cell_centre` (atlas cell centres recognised from the uncertainty), `gbif_issue`, `basis_of_record`, `establishment_means`, `coord_uncertainty`, `coarse_decimals`, `garden_text`, `settlement_text`, `locality_is_country`, `too_old`, `manual_exclude`, `excluded_dataset` | GBIF columns |
 | Gridded datasets | `grid_uncertainty_block`, `lattice_dataset`, `stacked_dataset` (atlas or grid data recognised per dataset) | `datasetKey` |
 | CoordinateCleaner | `country_mismatch`, `coordinatecleaner` (centroids, institutions, zeros, GBIF HQ, urban areas) | the CoordinateCleaner package |
 | Layers | `outside_range`, `at_sea` / `on_water`, `no_climate_data`, `built_up`, `cropland`, `ghs_dense`, `ghs_building_nearby` | range polygon, shoreline, climate, land-cover rasters |
@@ -76,7 +76,8 @@ skipped. Optional helpers download the layers:
 [`download_landcover()`](https://kkonowalik.github.io/preENM/reference/download_landcover.md)
 and
 [`aggregate_ghs()`](https://kkonowalik.github.io/preENM/reference/aggregate_ghs.md)
-(GHS-BUILT-S settlement layers). See
+(settlement layers for your region from the GHS-BUILT-S file, which you
+download once from the JRC). See
 [`?filter_occurrences`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
 and
 [`?filter_settings`](https://kkonowalik.github.io/preENM/reference/filter_settings.md)
@@ -159,6 +160,7 @@ provider and fate) and names the providers whose shares changed most.
 pv <- record_provenance(res)                      # res from filter_occurrences()
 pv                                                # composition change, lost providers
 record_provenance(res, final = th)                # with a later step: th from thin_environment()
+res$data$period <- ifelse(res$data$year < 2000, "before 2000", "from 2000")
 record_provenance(res, group = "period")          # provider turnover between periods
 ct <- cite_occurrences(res)                       # datasets of the retained records
 write_provenance(pv, "results", citations = ct)
@@ -543,7 +545,9 @@ can round the values and drop the scale and offset. In our test it gave
 errors of up to 0.95 deg C.
 [`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md)
 keeps the raw values, the data type, the scale/offset and NoData, on
-exactly the input grid (nothing is resampled). For a single raster in
-memory,
+exactly the input grid (nothing is resampled). Only a NoData value that
+the data type cannot hold, as in CHELSA’s files, is replaced (before
+2.95.0 the cells outside M then became 0: crop such files again). For a
+single raster in memory,
 [`crop_to_m()`](https://kkonowalik.github.io/preENM/reference/crop_to_m.md)
 is enough.

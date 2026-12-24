@@ -13,7 +13,7 @@ AUC, MAE, bias, TSS and the Boyce index for each run and averages them."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,6 +238,13 @@ models. <em>Methods in Ecology and Evolution</em> 10, 225-232.
 <span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">evaluate_cv</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cross-validated evaluation: 2 model(s), 4 folds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - good has the highest mean AUC on the held-out folds (0.989), followed by</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   poor (0.551).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - The difference between them is larger than the variation between runs (SD</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.118).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Data: presences against background points. AUC measures how well the models</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   separate presences from the background; MAE, bias, the specificity in TSS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   and the calibration metrics treat background points as absences, so they</span>
@@ -251,7 +258,7 @@ models. <em>Methods in Ecology and Evolution</em> 10, 225-232.
 <span class="r-out co"><span class="r-pr">#&gt;</span>    0.059  0.050    0.059        0.009</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    0.086  0.143    0.329        0.118</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean hold-out AUC per fold:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean held-out AUC per fold:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  model fold_1 fold_2 fold_3 fold_4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   good  0.993  0.977  0.989  0.998</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   poor  0.494  0.727  0.472  0.512</span>

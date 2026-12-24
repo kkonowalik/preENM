@@ -10,8 +10,8 @@ select_models(
   rule = c("threshold", "pareto", "both"),
   min_metrics = c(AUC = 0.8, TSS = 0.6),
   max_metrics = NULL,
-  criteria = c(AUC = "max", MAE = "min"),
-  tol = 0,
+  criteria = NULL,
+  tol = NULL,
   override = NULL,
   plot = interactive()
 )
@@ -44,12 +44,18 @@ select_models(
   Named character vector giving, for each Pareto criterion, `"max"`
   (larger is better), `"min"` (smaller is better), `"zero"` (closer to 0
   is better, e.g. `bias`) or `"one"` (closer to 1 is better, e.g.
-  `calibration_slope`).
+  `calibration_slope`). Default: the criteria that
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  used, so that both report the same Pareto front; for any other table
+  AUC and MAE.
 
 - tol:
 
   Tolerance for Pareto ties; see
   [`pareto_rank()`](https://kkonowalik.github.io/preENM/reference/pareto_rank.md).
+  Default: that of
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  when its criteria are used, else 0.
 
 - override:
 
@@ -110,7 +116,7 @@ Any table with a `model` column and metric columns works: the output of
 or
 [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md),
 or several of them joined with
-[`merge()`](https://rdrr.io/r/base/merge.html), e.g. hold-out metrics
+[`merge()`](https://rdrr.io/r/base/merge.html), e.g. held-out metrics
 together with fossil validation.
 
 **Assumptions and limits.** The default minimum values, AUC \>= 0.8 and
@@ -144,10 +150,14 @@ df <- data.frame(model = c("GLM", "GBM", "RF", "SRE"),
                  MAE = c(0.30, 0.27, 0.24, 0.41))
 select_models(df)                                   # minimum values
 #> Model selection (rule: threshold)
+#> 
+#> IN SHORT
+#> - SELECTED: GBM, RF, GLM (3 of 4 models).
+#> - Why: they reach the required values (AUC >= 0.8, TSS >= 0.6).
+#> 
 #>   Required values: AUC >= 0.8, TSS >= 0.6 | pass: GBM, RF, GLM
 #>   (conventional limits, not validated for distribution models; change them with min_metrics / max_metrics)
 #>   Pareto front (AUC:max, MAE:min; tol 0): GBM, RF
-#>   SELECTED: GBM, RF, GLM
 #> 
 #>  model  AUC  TSS  MAE  pass pareto rank_mean selected
 #>    GBM 0.88 0.65 0.27  TRUE   TRUE       1.5     TRUE
@@ -156,10 +166,14 @@ select_models(df)                                   # minimum values
 #>    SRE 0.71 0.38 0.41 FALSE  FALSE       4.0    FALSE
 select_models(df, max_metrics = c(MAE = 0.3))       # ... and a maximum
 #> Model selection (rule: threshold)
+#> 
+#> IN SHORT
+#> - SELECTED: GBM, RF, GLM (3 of 4 models).
+#> - Why: they reach the required values (AUC >= 0.8, TSS >= 0.6, MAE <= 0.3).
+#> 
 #>   Required values: AUC >= 0.8, TSS >= 0.6, MAE <= 0.3 | pass: GBM, RF, GLM
 #>   (conventional limits, not validated for distribution models; change them with min_metrics / max_metrics)
 #>   Pareto front (AUC:max, MAE:min; tol 0): GBM, RF
-#>   SELECTED: GBM, RF, GLM
 #> 
 #>  model  AUC  TSS  MAE  pass pareto rank_mean selected
 #>    GBM 0.88 0.65 0.27  TRUE   TRUE       1.5     TRUE
@@ -168,10 +182,15 @@ select_models(df, max_metrics = c(MAE = 0.3))       # ... and a maximum
 #>    SRE 0.71 0.38 0.41 FALSE  FALSE       4.0    FALSE
 select_models(df, rule = "pareto", tol = 0.01)      # Pareto front
 #> Model selection (rule: pareto)
+#> 
+#> IN SHORT
+#> - SELECTED: RF (1 of 4 models).
+#> - Why: they are on the Pareto front: no other model is better on one of AUC
+#>   and MAE without being worse on another.
+#> 
 #>   Required values: AUC >= 0.8, TSS >= 0.6 | pass: RF, GBM, GLM
 #>   (conventional limits, not validated for distribution models; change them with min_metrics / max_metrics)
 #>   Pareto front (AUC:max, MAE:min; tol 0.01): RF
-#>   SELECTED: RF
 #> 
 #>  model  AUC  TSS  MAE  pass pareto rank_mean selected
 #>     RF 0.87 0.66 0.24  TRUE   TRUE       1.5     TRUE

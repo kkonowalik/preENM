@@ -165,8 +165,8 @@ objects) and `comparison` (a data.frame).
 **Use it by default, not as an optional check.** The choice of
 calibration area was the most influential factor in simulations of model
 accuracy, explaining half of its variance, more than regularisation,
-collinearity treatment and spatial thinning together (Luna et al. 2024).
-Comparing several delimitations (geometric, simulated with
+collinearity treatment and thinning by distance together (Luna et al.
+2024). Comparing several delimitations (geometric, simulated with
 `method = "simulation"`, and the minimal extent of
 [`m_minimal()`](https://kkonowalik.github.io/preENM/reference/m_minimal.md))
 and reporting how much they differ is therefore part of choosing M, not

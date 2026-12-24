@@ -13,7 +13,7 @@ written with a decimal point or a decimal comma."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,10 @@ written with a decimal point or a decimal comma.</p>
 
 <dl><dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
 <dd><p>Model predictions: a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> (one layer per
-model), file path(s) to rasters, or a named list of these.</p></dd>
+model); raster files or folders with GeoTIFFs, in which every layer is a
+model, named by the file when it has one layer; a named list of these; or
+the result of <code><a href="ensemble_models.html">ensemble_models()</a></code>, <code><a href="recalibrate.html">recalibrate()</a></code> or <code><a href="read_maxent.html">read_maxent()</a></code>. The
+rasters may have different grids.</p></dd>
 
 
 <dt id="arg-presence">presence<a class="anchor" aria-label="anchor" href="#arg-presence"></a></dt>

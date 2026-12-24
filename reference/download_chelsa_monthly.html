@@ -4,12 +4,18 @@ climate_indices(). With extent, only that region is downloaded:
 GDAL reads the needed part of each global file over the internet and
 writes it locally, keeping the stored values, scale and offset exactly
 (no global 100+ MB files on disk). Files already present are skipped, so
-an interrupted download can simply be run again."><meta property="og:description" content="Downloads the 12 monthly files of each variable needed by
+an interrupted download can simply be run again; if they hold another region,
+the function stops (the log preENM_sources.csv in the folder records it).
+Regions saved by a version of preENM before 2.95.0 marked 0 mm of
+precipitation as missing; such files are downloaded again."><meta property="og:description" content="Downloads the 12 monthly files of each variable needed by
 climate_indices(). With extent, only that region is downloaded:
 GDAL reads the needed part of each global file over the internet and
 writes it locally, keeping the stored values, scale and offset exactly
 (no global 100+ MB files on disk). Files already present are skipped, so
-an interrupted download can simply be run again."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
+an interrupted download can simply be run again; if they hold another region,
+the function stops (the log preENM_sources.csv in the folder records it).
+Regions saved by a version of preENM before 2.95.0 marked 0 mm of
+precipitation as missing; such files are downloaded again."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +23,7 @@ an interrupted download can simply be run again."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +87,10 @@ an interrupted download can simply be run again."><meta property="og:image" cont
 GDAL reads the needed part of each global file over the internet and
 writes it locally, keeping the stored values, scale and offset exactly
 (no global 100+ MB files on disk). Files already present are skipped, so
-an interrupted download can simply be run again.</p>
+an interrupted download can simply be run again; if they hold another region,
+the function stops (the log <code>preENM_sources.csv</code> in the folder records it).
+Regions saved by a version of preENM before 2.95.0 marked 0 mm of
+precipitation as missing; such files are downloaded again.</p>
     </div>
 
     <div class="section level2">
@@ -139,7 +148,7 @@ longitude/latitude. <code>NULL</code> downloads the global files.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The global files are large (about 110 MB each, 48 files per period and
+    <p>The global files are large (about 110 to 240 MB each, 48 files per period and
 scenario for four variables); a region needs only its share, but at
 least the full width of the rows it covers is read. Data:
 Karger et al. (2017, 2023), CHELSA V2.1, <a href="https://chelsa-climate.org" class="external-link">https://chelsa-climate.org</a>;

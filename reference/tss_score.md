@@ -3,10 +3,10 @@
 TSS = sensitivity + specificity - 1, ranging from -1 to 1 (0 = random).
 By default the threshold that maximises TSS is used (the same as the
 maximum of Youden's J). This is the usual way TSS is reported, but it is
-slightly optimistic on hold-out data. Supply a `threshold` fixed
+slightly optimistic on held-out data. Supply a `threshold` fixed
 beforehand (e.g. from calibration data, see
 [`threshold_p10()`](https://kkonowalik.github.io/preENM/reference/threshold_p10.md))
-for a strict hold-out value.
+for a value that owes nothing to the held-out data.
 
 ## Usage
 

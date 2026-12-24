@@ -55,10 +55,10 @@ grain_sensitivity(
 
   The predictor layers at their native grain: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  (or file paths), or a named list of them, one per data set (e.g.
+  (or file paths), or a named list of them, one per dataset (e.g.
   present, LGM, 2070), as for
   [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md).
-  The first data set is used for the thinning and the uncertainty.
+  The first dataset is used for the thinning and the uncertainty.
 
 - factors:
 
@@ -83,7 +83,7 @@ grain_sensitivity(
 
 - n_sample:
 
-  Cells drawn per data set by
+  Cells drawn per dataset by
   [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md).
 
 - env_thin:
@@ -145,7 +145,7 @@ area at the records' median latitude), `records_cell`, `records_env`,
 `tied` (passing sets sharing the top rank), `jaccard`,
 `passing_jaccard`, `collinear_pairs`, `rho_change`, `stable`), `sets`
 (the passing sets of each grain), `rho` (the Spearman matrices of the
-first data set), `set_agreement`, `stable_factor`, `notes` (steps that
+first dataset), `set_agreement`, `stable_factor`, `notes` (steps that
 failed at a grain) and `settings`. See
 [`plot_grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_grain_sensitivity.md)
 and
@@ -181,12 +181,11 @@ and
 5.  [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
     and
     [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
-    on every data set in `env`: the passing variable sets, and the
+    on every dataset in `env`: the passing variable sets, and the
     *selected* set, i.e. the top-ranked set of `size` variables. With a
-    single data set the only criterion is the VIF; give the periods or
-    scenarios the model will be projected to as further data sets so
-    that novelty and gradient stability count too, as in your own
-    selection.
+    single dataset the only criterion is the VIF; give the periods or
+    scenarios the model will be projected to as further datasets so that
+    novelty and gradient stability count too, as in your own selection.
 
 **Agreement.** The selected set at each grain is compared with the one
 at the finest grain by the Jaccard index (shared variables / all
@@ -196,7 +195,7 @@ at every grain; a grain without a passing set counts as 0 against one
 with a set). The collections of passing sets are compared in the same
 way (`passing_jaccard`), which is less sensitive to near ties in the
 ranking. The correlation structure is summarised as the number of pairs
-with \|Spearman rho\| of at least `thr_r` in any data set, and the mean
+with \|Spearman rho\| of at least `thr_r` in any dataset, and the mean
 absolute change of rho from the finest grain.
 
 **Stable grain.** The coarsest grain up to which the selected set agrees
@@ -255,7 +254,7 @@ g <- grain_sensitivity(sim$presence, env, factors = c(1, 2, 4),
                        sizes = 2:3, n_sample = 2000, env_thin = FALSE,
                        uncertainty = 5000, seed = 1, verbose = FALSE)
 g
-#> Grain sensitivity: 3 grain(s), x1 to x4 the native 0.125 x 0.1 degrees; 1 data set(s)
+#> Grain sensitivity: 3 grain(s), x1 to x4 the native 0.125 x 0.1 degrees; 1 dataset(s)
 #> 
 #> IN SHORT
 #> - The selected set of 2 variables (t p) is the same at every grain tested,
@@ -266,7 +265,7 @@ g
 #> - At x1, x2, x4, 2 passing sets share the top rank, so the selected set is
 #>   only the first of equals there and its Jaccard index may change by
 #>   chance; the agreement of the passing sets is the safer measure. Giving
-#>   the data sets of the projection periods adds criteria that separate the
+#>   the datasets of the projection periods adds criteria that separate the
 #>   sets.
 #> - Cell thinning keeps 200 records at x1 (about 9.8 km) and 140, 70% of
 #>   them, at x4 (about 39 km).
@@ -294,7 +293,7 @@ g
 #> variables (select_variables(), |rho| < 0.8, VIF <= 5); tied = passing sets
 #> sharing the top rank; jaccard = shared / all variables of this and the
 #> finest grain's set; passing_jaccard = the same for the collections of
-#> passing sets; collinear_pairs = pairs with |rho| >= 0.8 in any data set;
+#> passing sets; collinear_pairs = pairs with |rho| >= 0.8 in any dataset;
 #> rho_change = mean |change| of Spearman rho from the finest grain. Stable =
 #> Jaccard >= 1 at this and every finer grain; this limit and the reading of
 #> the Jaccard index (1 the same set, 0.5 or less mostly different) are preENM

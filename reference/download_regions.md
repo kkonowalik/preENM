@@ -79,8 +79,8 @@ ecoregions (Abell et al. 2008, <https://www.feow.org>) and the marine
 ecoregions (Spalding et al. 2007); the original WWF ecoregion file sits
 behind a browser check and cannot be fetched by a script.
 
-Each download is logged in `preENM_sources.csv` in `path`. Cite the data
-set you use.
+Each download is logged in `preENM_sources.csv` in `path`. Cite the
+dataset you use.
 
 ## References
 

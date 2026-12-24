@@ -171,6 +171,4 @@ tr
 #> preENM default, not from the literature. Layers in x$raster;
 #> plot_suitability_trend(x).
 plot_suitability_trend(tr)
-#> Warning: Raster pixels are placed at uneven horizontal intervals and will be shifted
-#> ℹ Consider using `geom_tile()` instead.
 ```

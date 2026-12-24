@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,14 +141,16 @@ genus, or an infraspecific taxon out of scope)</td>
 <tr class="even">
 <td>Records and metadata</td>
 <td>
-<code>invalid_coordinates</code>, <code>duplicate</code>,
-<code>grid_cell_centre</code> (atlas cell centres recognised from the
-uncertainty), <code>gbif_issue</code>, <code>basis_of_record</code>,
-<code>establishment_means</code>, <code>coord_uncertainty</code>,
-<code>coarse_decimals</code>, <code>garden_text</code>,
-<code>settlement_text</code>, <code>locality_is_country</code>,
-<code>too_old</code>, <code>manual_exclude</code>,
-<code>excluded_dataset</code>
+<code>invalid_coordinates</code>, <code>absence_record</code>
+(<code>occurrenceStatus</code> <code>ABSENT</code> or
+<code>NOT_DETECTED</code> in presence-only data),
+<code>duplicate</code>, <code>grid_cell_centre</code> (atlas cell
+centres recognised from the uncertainty), <code>gbif_issue</code>,
+<code>basis_of_record</code>, <code>establishment_means</code>,
+<code>coord_uncertainty</code>, <code>coarse_decimals</code>,
+<code>garden_text</code>, <code>settlement_text</code>,
+<code>locality_is_country</code>, <code>too_old</code>,
+<code>manual_exclude</code>, <code>excluded_dataset</code>
 </td>
 <td>GBIF columns</td>
 </tr>
@@ -234,7 +236,8 @@ The same holds for the result of a thinning
 <p>Only tests whose data you supply are run; the others are listed as
 skipped. Optional helpers download the layers:
 <code><a href="../reference/download_shoreline.html">download_shoreline()</a></code>, <code><a href="../reference/download_landcover.html">download_landcover()</a></code> and
-<code><a href="../reference/aggregate_ghs.html">aggregate_ghs()</a></code> (GHS-BUILT-S settlement layers). See
+<code><a href="../reference/aggregate_ghs.html">aggregate_ghs()</a></code> (settlement layers for your region from the
+GHS-BUILT-S file, which you download once from the JRC). See
 <code><a href="../reference/filter_occurrences.html">?filter_occurrences</a></code> and <code><a href="../reference/filter_settings.html">?filter_settings</a></code> for
 every test and threshold.</p>
 <p><strong>Is the name right?</strong> Records arrive under synonyms,
@@ -307,6 +310,7 @@ shares changed most.</p>
 <code class="sourceCode R"><span><span class="va">pv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                      <span class="co"># res from filter_occurrences()</span></span>
 <span><span class="va">pv</span>                                                <span class="co"># composition change, lost providers</span></span>
 <span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, final <span class="op">=</span> <span class="va">th</span><span class="op">)</span>                <span class="co"># with a later step: th from thin_environment()</span></span>
+<span><span class="va">res</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">period</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">year</span> <span class="op">&lt;</span> <span class="fl">2000</span>, <span class="st">"before 2000"</span>, <span class="st">"from 2000"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/record_provenance.html">record_provenance</a></span><span class="op">(</span><span class="va">res</span>, group <span class="op">=</span> <span class="st">"period"</span><span class="op">)</span>          <span class="co"># provider turnover between periods</span></span>
 <span><span class="va">ct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cite_occurrences.html">cite_occurrences</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>                       <span class="co"># datasets of the retained records</span></span>
 <span><span class="fu"><a href="../reference/write_provenance.html">write_provenance</a></span><span class="op">(</span><span class="va">pv</span>, <span class="st">"results"</span>, citations <span class="op">=</span> <span class="va">ct</span><span class="op">)</span></span></code></pre></div>
@@ -707,8 +711,10 @@ the original integer type, e.g.
 can round the values and drop the scale and offset. In our test it gave
 errors of up to 0.95 deg C. <code><a href="../reference/crop_rasters.html">crop_rasters()</a></code> keeps the raw
 values, the data type, the scale/offset and NoData, on exactly the input
-grid (nothing is resampled). For a single raster in memory,
-<code><a href="../reference/crop_to_m.html">crop_to_m()</a></code> is enough.</p>
+grid (nothing is resampled). Only a NoData value that the data type
+cannot hold, as in CHELSA’s files, is replaced (before 2.95.0 the cells
+outside M then became 0: crop such files again). For a single raster in
+memory, <code><a href="../reference/crop_to_m.html">crop_to_m()</a></code> is enough.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

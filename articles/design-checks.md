@@ -138,7 +138,7 @@ nc                                    # results, statistics, advice
 plot_niche_coverage(nc)               # niche space and map side by side
 unfilled_records(nc)                  # records in the unfilled niche, to check
 
-# with a separate regional data set (e.g. a national survey), the usual
+# with a separate regional dataset (e.g. a national survey), the usual
 # case for nested models
 nc <- niche_coverage(occ_whole_range, env_whole_range, region = country,
                      region_points = occ_national)
@@ -212,7 +212,7 @@ region, the share of *records* in the unfilled niche can never exceed
 known from few records elsewhere would hardly count, and the advice
 would wrongly say that a regional model is enough. Counting each
 occupied cell of environmental space once removes this dependence on
-sampling effort. The printout gives both, and the plot frames the
+recording effort. The printout gives both, and the plot frames the
 unfilled niche cells in red. Per variable, the shares are smaller than
 in the niche, because a record can lie within the range of every single
 variable but in a combination of conditions that the region lacks.
@@ -392,7 +392,7 @@ from the mean of the area, or its niche is narrower than the area.
 
 It is a screen and it has limits: it looks at one layer at a time (an
 interaction can be missed), a layer correlated with a true driver passes
-too, recording bias along a layer looks like a response (use thinned
+too, sampling bias along a layer looks like a response (use thinned
 records), and a layer that is one gradient across the whole area cannot
 be told apart from geography.
 
@@ -503,9 +503,9 @@ collections of passing sets; the latter is safer when several sets share
 the top rank. The table also gives the records kept after cell and
 environmental thinning, the share of records too uncertain for the
 grain, the number of collinear pairs and the mean change of Spearman
-rho. Give the periods or scenarios of the projections as data sets, as
-in your own selection, so that novelty and gradient stability rank the
-sets too. A record that sits near the edge of a coarse cell may span two
+rho. Give the periods or scenarios of the projections as datasets, as in
+your own selection, so that novelty and gradient stability rank the sets
+too. A record that sits near the edge of a coarse cell may span two
 cells with different values, so the share of records too uncertain can
 rise as well as fall with grain.
 
@@ -667,11 +667,11 @@ rather than at the calibration area:
 
 ``` r
 
-tr <- rbind(cbind(terra::extract(env_m, occ, ID = FALSE), obs = 1),
-            cbind(terra::extract(env_m, bg, ID = FALSE), obs = 0))
-ex <- extrapolation_risk(env_m, env_2070, training = tr,
-                         folds = spatial_folds(rbind(occ, bg), k = 5,
-                                               block_size = 50),
+pts <- rbind(occ[c("lon", "lat")], bg[c("lon", "lat")])
+training <- cbind(terra::extract(env_m, pts, ID = FALSE),
+                  obs = rep(1:0, c(nrow(occ), nrow(bg))))
+ex <- extrapolation_risk(env_m, env_2070, training = training,
+                         folds = spatial_folds(pts, k = 5, block_size = 50),
                          weights = importance_stability(imp))
 ex                                  # where the methods agree and disagree
 plot_extrapolation_risk(ex)
@@ -729,10 +729,10 @@ can lie within every range but far from the presences, or outside the
 range of a variable that matters little to the model. AOA, LPD and Shape
 describe environmental support, not a validated error domain: the AOA
 threshold comes from cross-validated distances, not from an error
-cut-off, neither AOA nor LPD has been validated for presence-background
-models, and failures occur inside the AOA when responses differ at the
-same predictor distributions (Chen et al. 2026, *IEEE Transactions on
-Geoscience and Remote Sensing* 64, 4418217).
+threshold, neither AOA nor LPD has been validated for
+presence-background models, and failures occur inside the AOA when
+responses differ at the same predictor distributions (Chen et al. 2026,
+*IEEE Transactions on Geoscience and Remote Sensing* 64, 4418217).
 
 [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md)
 gives the summary in numbers, in both directions: how much of the
@@ -1005,7 +1005,8 @@ from merging to export.
     `"abundance"` or your own label) and `response` (1 for presences,
     1/0 for surveys, the count otherwise; read from `occurrenceStatus`,
     `present`, `individualCount` or a column you name). Presence-only
-    records whose `occurrenceStatus` is `ABSENT` are reported.
+    records whose `occurrenceStatus` is `ABSENT` or `NOT_DETECTED` are
+    reported, and removed in the next step.
 2.  **Filter each type with its own settings.**
     [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
     takes a list of settings named by data type: a structured survey

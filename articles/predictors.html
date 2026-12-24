@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -569,7 +569,8 @@ Choose some by name or by group (the Group column) with
 <span><span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span>table <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>           <span class="co"># group, meaning, unit, relevance, source, flag</span></span>
 <span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span><span class="st">"water"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cold"</span>, <span class="st">"gdd"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># a group and a name</span></span>
-<span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>, indices <span class="op">=</span> <span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span>drop <span class="op">=</span> <span class="st">"light"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/climate_indices.html">climate_indices</a></span><span class="op">(</span><span class="va">tmax</span>, <span class="va">tmin</span>, <span class="va">prec</span>,                   <span class="co"># all from monthly data but one group</span></span>
+<span>                indices <span class="op">=</span> <span class="fu"><a href="../reference/climate_index_names.html">climate_index_names</a></span><span class="op">(</span>drop <span class="op">=</span> <span class="st">"light"</span>, source <span class="op">=</span> <span class="st">"monthly"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The indices are computed from monthly means, so <code>gdd</code>,
 <code>lgp</code>, <code>frost_months</code>, <code>cold_stress</code>,
 <code>dry_months</code> and the day-length indices of the growing season
@@ -605,16 +606,20 @@ the internet and saved, with the original values, scale and offset:</p>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">ssp</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ssp126"</span>, <span class="st">"ssp370"</span>, <span class="st">"ssp585"</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="../reference/download_chelsa_monthly.html">download_chelsa_monthly</a></span><span class="op">(</span><span class="st">"chelsa_monthly"</span>, period <span class="op">=</span> <span class="st">"2071-2100"</span>,</span>
 <span>                            gcm <span class="op">=</span> <span class="va">gcm</span>, ssp <span class="op">=</span> <span class="va">ssp</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">170</span>, <span class="op">-</span><span class="fl">30</span>, <span class="op">-</span><span class="fl">56</span>, <span class="fl">72</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>A large region still means a large download (each global file is
-about 110 MB, and at least the full rows of the region are read; 48
-files per period and scenario). Interrupted downloads continue where
-they stopped. You can also download the files by hand from <a href="https://chelsa-climate.org" class="external-link">chelsa-climate.org</a> (<em>Downloads
-→ V2.1 → climatologies</em>: <code>tasmax</code>, <code>tasmin</code>,
-<code>tas</code>, <code>pr</code> for months 01–12), or use WorldClim
-monthly <code>tmax</code>, <code>tmin</code>, <code>tavg</code>,
-<code>prec</code>; any 12-layer monthly data in °C and mm/month work.
-Cite CHELSA (Karger et al. 2017) when you use it. Every download
-function of preENM also adds a row per file to
+<p>A large region still means a large download (each global file has 110
+to 240 MB, and at least the full rows of the region are read; 48 files
+per period and scenario). Interrupted downloads continue where they
+stopped. Regions saved by preENM before 2.95.0 marked 0 mm of
+precipitation as missing: if yours has months without rain, run the
+download again, which replaces these files, and compute the indices with
+<code>overwrite = TRUE</code>. You can also download the files by hand
+from <a href="https://chelsa-climate.org" class="external-link">chelsa-climate.org</a>
+(<em>Downloads → V2.1 → climatologies</em>: <code>tasmax</code>,
+<code>tasmin</code>, <code>tas</code>, <code>pr</code> for months
+01–12), or use WorldClim monthly <code>tmax</code>, <code>tmin</code>,
+<code>tavg</code>, <code>prec</code>; any 12-layer monthly data in °C
+and mm/month work. Cite CHELSA (Karger et al. 2017) when you use it.
+Every download function of preENM also adds a row per file to
 <code>preENM_sources.csv</code> in its folder (source, version, address,
 extent read, date and preENM version), so that the data can be cited
 exactly.</p>
@@ -1053,13 +1058,13 @@ one automatic answer.</p>
 <ol style="list-style-type: decimal">
 <li>
 <code><a href="../reference/sample_environment.html">sample_environment()</a></code> draws area-proportional random
-cells from each data set (e.g. present, LGM, future scenarios), plus
-cells common to all. It can add anomaly (“delta”) data sets at those
+cells from each dataset (e.g. present, LGM, future scenarios), plus
+cells common to all. It can add anomaly (“delta”) datasets at those
 cells, and assigns cells to regions (polygons such as mountain ranges,
 or a grid of tiles).</li>
 <li>
 <strong>Screen:</strong> a set passes when every pair has |Spearman
-rho| &lt; 0.8 and the rank-based VIF is at most 5 in every data set. A
+rho| &lt; 0.8 and the rank-based VIF is at most 5 in every dataset. A
 variable that is constant in one of them (e.g. no snow in a warm period)
 is judged from the others, and a message says so. Inside regions the
 limits are softer (0.85 and 10). Optionally, every set must contain at
@@ -1098,7 +1103,7 @@ a transparent mean rank. There is no hand-made total score.</li>
 <span>       YDS     <span class="op">=</span> <span class="st">"M_area_12ka"</span>,            <span class="co"># layers are matched by name,</span></span>
 <span>       LGM     <span class="op">=</span> <span class="st">"M_area_21ka"</span><span class="op">)</span>,           <span class="co"># e.g. ..._bio01_... -&gt; bio01</span></span>
 <span>  vars <span class="op">=</span> <span class="va">vars</span>, regions <span class="op">=</span> <span class="va">regions</span>, n <span class="op">=</span> <span class="fl">1e5</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  fix_scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># same scale in all data sets (e.g. a layer stored x 10 in one of them)</span></span>
+<span>  fix_scale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># same scale in all datasets (e.g. a layer stored x 10 in one of them)</span></span>
 <span></span>
 <span><span class="va">vs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_variables.html">select_variables</a></span><span class="op">(</span></span>
 <span>  <span class="va">es</span>, sizes <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>,</span>
@@ -1112,7 +1117,7 @@ a transparent mean rank. There is no hand-made total score.</li>
 <span><span class="fu"><a href="../reference/best_sets.html">best_sets</a></span><span class="op">(</span><span class="va">vs</span>, n <span class="op">=</span> <span class="fl">10</span>, size <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>  <span class="co"># ranked sets of one size with their scores</span></span>
 <span><span class="fu"><a href="../reference/recommend_sets.html">recommend_sets</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>               <span class="co"># the summary alone</span></span>
 <span><span class="va">vs</span><span class="op">$</span><span class="va">frequency</span>                     <span class="co"># how often each variable is in good sets</span></span>
-<span><span class="va">vs</span><span class="op">$</span><span class="va">pairs</span>                         <span class="co"># each pair: rho per data set, driver, ...</span></span>
+<span><span class="va">vs</span><span class="op">$</span><span class="va">pairs</span>                         <span class="co"># each pair: rho per dataset, driver, ...</span></span>
 <span><span class="fu"><a href="../reference/plot_variable_sets.html">plot_variable_sets</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>           <span class="co"># score card of the best sets</span></span>
 <span><span class="fu"><a href="../reference/plot_variable_tree.html">plot_variable_tree</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>           <span class="co"># tree of the variables with the best sets below</span></span>
 <span></span>
@@ -1151,14 +1156,14 @@ passing sets on two scores instead.</p>
 <img src="../reference/figures/variable_tree.png" alt="Union tree with the best sets"><div class="figcaption">Union tree with the best sets</div>
 </div>
 <p>In the tree, variables joined below the dashed line are collinear in
-at least one data set; these clusters are shaded alternately. Each row
+at least one dataset; these clusters are shaded alternately. Each row
 below the tree is one set (its size and rank on the left) and the dots
 mark its variables, so you can see that a set takes one variable from a
 cluster and which variables are interchangeable. The first row is in
 blue and its variables are in bold. Show your own choice next to the
 best set with
 <code>plot_variable_tree(vs, c(best = best_sets(vs)$set[1], mine = "bio05 bio15 bio17"))</code>.</p>
-<p><strong>Regions.</strong> Each region of each data set is reported on
+<p><strong>Regions.</strong> Each region of each dataset is reported on
 its own line, so you can see where a correlation comes from:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/correlation_by_region.html">correlation_by_region</a></span><span class="op">(</span><span class="va">vs</span><span class="op">)</span>        <span class="co"># all candidate variables</span></span>
@@ -1188,8 +1193,8 @@ every pair (<code>max_abs_regional</code>,
 usually have values under the ice sheets and over what was sea. Those
 cells are sampled like any other, and a region that was glaciated is
 screened as if it were land, which can exclude good sets for no reason.
-Leave such cells out per data set with <code>exclude</code> (polygons or
-a raster) or restrict a data set with <code>keep</code>, or leave a
+Leave such cells out per dataset with <code>exclude</code> (polygons or
+a raster) or restrict a dataset with <code>keep</code>, or leave a
 region out of the screen for one period:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
@@ -1204,7 +1209,7 @@ region out of the screen for one period:</p>
 <p>A raster mask takes every cell with a value other than
 <code>NA</code> and 0, so look at the layer first. Nothing is downloaded
 automatically: ice reconstructions differ between regions and authors,
-and the choice is yours. Without a mask, data sets whose names or files
+and the choice is yours. Without a mask, datasets whose names or files
 look like past periods (<code>LGM</code>, <code>21ka</code>, TraCE21k
 time ids, …) give a warning; if your layers are already cut to the land
 of each period, switch it off with
@@ -1216,7 +1221,7 @@ have the calibration period from two sources (e.g. an observation-based
 climatology and the present-day step of the palaeoclimate model), add
 both and name them in <code>agreement</code>: variables on which the
 sources disagree are scored down. <code>anomalies</code> builds “delta”
-data sets at the sampled cells, the high-resolution present plus the
+datasets at the sampled cells, the high-resolution present plus the
 model’s change:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_environment.html">sample_environment</a></span><span class="op">(</span></span>
@@ -1228,7 +1233,7 @@ model’s change:</p>
 <span>  ratio_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bio12"</span>, <span class="st">"bio13"</span>, <span class="st">"bio14"</span>, <span class="st">"bio16"</span>, <span class="st">"bio17"</span><span class="op">)</span><span class="op">)</span>  <span class="co"># change as a ratio</span></span>
 <span><span class="va">vs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_variables.html">select_variables</a></span><span class="op">(</span><span class="va">es</span>, sizes <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>, targets <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"LGM"</span>, <span class="st">"LGM_delta"</span><span class="op">)</span>,</span>
 <span>                       agreement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"present"</span>, <span class="st">"model_present"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>For future climate, use the scenarios as data sets, e.g.
+<p>For future climate, use the scenarios as datasets, e.g.
 <code>list(present = ..., ssp126_2070 = ..., ssp585_2070 = ...)</code>.
 Every scenario then enters the screen, and <code>novelty</code> reports
 the worst one.</p>

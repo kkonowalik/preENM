@@ -15,7 +15,7 @@ an average of different answers, not a confident prediction."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,9 +108,10 @@ an average of different answers, not a confident prediction.</p>
 
 <dl><dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
 <dd><p>Prediction rasters: a <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> with one layer
-per model (layer names = model names), or raster files and/or folders
-(model names = file names without extension; with <code>pattern</code> and
-<code>recursive</code> as in <code><a href="crop_rasters.html">crop_rasters()</a></code>). All must share the same grid.</p></dd>
+per model (layer names = model names), raster files and/or folders
+(model names = file names without extension, or the names of the vector;
+with <code>pattern</code> and <code>recursive</code> as in <code><a href="crop_rasters.html">crop_rasters()</a></code>), or a named list
+of rasters and files. All must share the same grid.</p></dd>
 
 
 <dt id="arg-evaluation">evaluation<a class="anchor" aria-label="anchor" href="#arg-evaluation"></a></dt>

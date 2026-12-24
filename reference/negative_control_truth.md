@@ -25,7 +25,8 @@ negative_control_truth(truth, region)
 
 - region:
 
-  Cells where the relationship is reversed (logical raster or vector).
+  Cells where the relationship is reversed: polygons, a logical raster,
+  or one logical value per cell.
 
 ## Value
 

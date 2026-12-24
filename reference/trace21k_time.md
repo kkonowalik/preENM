@@ -1,7 +1,7 @@
 # Time steps of CHELSA-TraCE21k
 
 CHELSA-TraCE21k (Karger et al. 2023) has one layer per century, named by
-a time id from 20 (1900-1990 CE, the present of the data set) down to
+a time id from 20 (1900-1990 CE, the present of the dataset) down to
 -200 (22,000 years before present). This function converts between time
 ids and thousands of years before present (ka BP; present = 1950).
 
@@ -26,8 +26,8 @@ trace21k_time(kyr_bp = NULL, time_id = NULL)
 ## Value
 
 A data.frame with `time_id`, `kyr_bp` and the first and last year of the
-century (`year_start`, `year_end`; negative = BCE as written in the data
-set's documentation).
+century (`year_start`, `year_end`; negative = BCE as written in the
+dataset's documentation).
 
 ## References
 

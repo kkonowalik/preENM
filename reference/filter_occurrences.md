@@ -28,9 +28,14 @@ filter_occurrences(
 
 - x:
 
-  A data.frame of occurrences (e.g. from
-  [`read_gbif()`](https://kkonowalik.github.io/preENM/reference/read_gbif.md))
-  or a path to a GBIF download.
+  Occurrence records: a data.frame (e.g. from
+  [`read_gbif()`](https://kkonowalik.github.io/preENM/reference/read_gbif.md)
+  or
+  [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md)),
+  a path to a GBIF download or a CSV file, points as `sf` or
+  [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html),
+  or the result of a thinning function (see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)).
 
 - settings:
 
@@ -127,6 +132,13 @@ skipped otherwise)
 **Records and metadata**
 
 - `invalid_coordinates` (always): missing or impossible coordinates.
+
+- `absence_record` (always): the species was looked for and not found
+  (`occurrenceStatus` `ABSENT`, or `NOT_DETECTED` in GBIF downloads
+  since November 2026) in presence-only data. The absences of surveys
+  (see `data_type` in
+  [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md))
+  stay.
 
 - `duplicate`: same species at the same location (rounded to
   `dedup_digits` decimals).
@@ -303,6 +315,13 @@ res <- filter_occurrences(occ, st)
 #> Kept 0 of 6 records
 res
 #> Occurrence filtering (preset: strict): 6 records -> 0 kept (0%)
+#> 
+#> IN SHORT
+#> - 0 of 6 records are kept (0%).
+#> - Most were removed for: basis_of_record (1), coarse_decimals (1),
+#>   coord_uncertainty (1).
+#> - 23 tests did not run, mostly because a column or layer is missing; see
+#>   the list below for what was not checked.
 #> 
 #> Removed, by the first test failed (in test order):
 #>                  reason removed

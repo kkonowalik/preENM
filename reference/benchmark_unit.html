@@ -17,7 +17,7 @@ any software), and every diagnostic computed for it."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -163,8 +163,9 @@ from <code>truth</code>, for the discrimination and achieved prevalence.</p></dd
 
 
 <dt id="arg-regions">regions<a class="anchor" aria-label="anchor" href="#arg-regions"></a></dt>
-<dd><p>Named list of logical rasters or vectors marking the
-cells of each region (default: all cells, <code>within</code>).</p></dd>
+<dd><p>Named list of the regions: polygons (<code>sf</code>,
+<a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a> or an M), logical rasters, or one logical value per
+cell (default: all cells, <code>within</code>).</p></dd>
 
 
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>

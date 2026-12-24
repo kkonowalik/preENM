@@ -7,8 +7,8 @@ uncertainty and data sparseness.
 ## 21. Ensembles and disagreement
 
 [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
-takes the prediction rasters of the models (a SpatRaster or
-files/folders, from any software) and the result of
+takes the prediction rasters of the models (a SpatRaster, files, folders
+or a list of these, from any software) and the result of
 [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
 or
 [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
@@ -177,8 +177,9 @@ computes them from the binary maps under every threshold rule:
 
 ``` r
 
-th <- thresholds(tab, rules = c("maxSSS", "p10", "maxMCC"))
-rm <- range_metrics(c(present = ens_now, future = ens_2070), th,
+th <- thresholds(extract_predictions(ens_now, presence, background),   # of this map
+                 rules = c("maxSSS", "p10", "maxMCC"))
+rm <- range_metrics(list(present = ens_now, future = ens_2070), th,
                     threat_km = 10, occurrences = records, occupied = TRUE)
 rm                                     # does the rule change the category?
 plot_range_metrics(rm, "AOO_km2", file = "aoo.pdf")
@@ -194,14 +195,15 @@ AOO under each threshold rule, present and future
   the 2 x 2 km grid cells (IUCN standard) containing suitable area; the
   **number of locations**: cells of a grid of the size of one
   threatening event (`threat_km`). All three are computed in an
-  equal-area projection (a warning or message says when one is set up),
-  and the grids are placed to give the fewest cells, as ConR does. EOO
-  is never smaller than AOO. The minimum convex polygon spans the gaps
-  of a disjunct or fragmented range and overstates it (Burgman & Fox
-  2003, *Animal Conservation* 6, 19-28); `eoo_concave = 0.3` adds a
-  concave EOO beside the IUCN one. With `occurrences`, the EOO of the
-  records themselves (the usual basis of an IUCN assessment) is reported
-  too.
+  equal-area projection: that of the raster when it has one (Lambert
+  azimuthal or Albers), else one centred on the raster (a warning or
+  message says when one is set up), and the grids are placed to give the
+  fewest cells, as ConR does. EOO is never smaller than AOO. The minimum
+  convex polygon spans the gaps of a disjunct or fragmented range and
+  overstates it (Burgman & Fox 2003, *Animal Conservation* 6, 19-28);
+  `eoo_concave = 0.3` adds a concave EOO beside the IUCN one. With
+  `occurrences`, the EOO of the records themselves (the usual basis of
+  an IUCN assessment) is reported too.
 - **Area and landscape structure** (Curd et al. 2023): total suitable
   area, number and sizes of patches, largest patch index, edge density,
   distance to the nearest other patch and, for continuous input, mean
@@ -266,7 +268,7 @@ elevational margins:
 
 ``` r
 
-bv <- biotic_velocity(c(ens_1990, ens_2050, ens_2090),
+bv <- biotic_velocity(list(ens_1990, ens_2050, ens_2090),
                       times = c(1990, 2050, 2090), thresholds = th,
                       elevation = dem)
 bv                                      # centroid, margins, acceleration
@@ -350,10 +352,10 @@ maps velocity from continuous predictions, without a threshold:
 
 ``` r
 
-sv <- suitability_velocity(c(ens_1990, ens_2090), times = c(1990, 2090))
+sv <- suitability_velocity(list(ens_1990, ens_2090), times = c(1990, 2090))
 sv                                     # weighted medians; levels chosen
 plot_suitability_velocity(sv)
-suitability_velocity(c(ens_1990, ens_2090), times = c(1990, 2090),
+suitability_velocity(list(ens_1990, ens_2090), times = c(1990, 2090),
                      method = "gradient")  # bioclimatic velocity
 ```
 
@@ -550,6 +552,7 @@ too; otherwise the test is too easy to pass (Warren et al. 2026):
 
 sets <- null_occurrences(area = env_m, points = occ, method = "bias",
                          weight = effort, n_sets = 99)
+dir.create("null", showWarnings = FALSE)
 for (i in seq_along(sets)) {
   write.csv(sets[[i]], sprintf("null/%s.csv", names(sets)[i]), row.names = FALSE)
 }
@@ -873,7 +876,7 @@ each on its own scale:
 
 ``` r
 
-rr <- reliability_report(spread = sp, ensemble = ens, novelty = ex,
+rr <- reliability_report(spread = cs, ensemble = ens, novelty = ex,
                          ignorance = ig, partition = pu, region = m)
 rr                                   # which sources, and how they correlate
 plot_reliability_report(rr)          # each component, as a percentile
@@ -1074,7 +1077,7 @@ property closes a way the experiment can flatter itself:
 
 **The truncation scenario set.**
 [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)
-crosses the remedies for a truncated niche against a common withheld
+crosses the remedies for a truncated niche against a common held-out
 projection region, with your model as `fit`: truncated records with a
 narrow and a wide background (background expansion without new
 presences), truncated and environmentally supplemented records on the
@@ -1090,9 +1093,11 @@ Internal cross-validation is not used to judge them.
 
 ``` r
 
+# your model: returns the prediction for every cell of `env`
+fit <- function(presence, background, env) my_model(presence, background, env)
 units <- truncation_scenario_set(truth, env, full = range_all,
                                  truncated = region, wide = region_buffer,
-                                 projection = elsewhere, fit = my_model,
+                                 projection = elsewhere, fit = fit,
                                  replicates = 10)
 benchmark_diagnostics(units, contrasts = truncation_contrasts())
 ```

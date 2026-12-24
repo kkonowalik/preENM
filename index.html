@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -430,7 +430,7 @@
 <td>Validation</td>
 <td><a href="https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow">19</a></td>
 <td>
-<strong>Cross-validation</strong>: spatial or environmental folds, hold-out metrics</td>
+<strong>Cross-validation</strong>: spatial or environmental folds, held-out metrics</td>
 <td>
 <code><a href="reference/suggest_block_size.html">suggest_block_size()</a></code>, <code><a href="reference/spatial_folds.html">spatial_folds()</a></code>, <code><a href="reference/environmental_folds.html">environmental_folds()</a></code>, <code><a href="reference/evaluate_cv.html">evaluate_cv()</a></code>
 </td>
@@ -633,7 +633,9 @@
 <td><a href="https://kkonowalik.github.io/preENM/articles/biomod2.html">article</a></td>
 <td>
 <strong>preENM’s records, background sets, predictors and folds as biomod2 arguments</strong>; biomod2’s predictions and variable importance back into preENM</td>
-<td><code><a href="reference/to_biomod2.html">to_biomod2()</a></code></td>
+<td>
+<code><a href="reference/to_biomod2.html">to_biomod2()</a></code>, <code><a href="reference/biomod2_cv.html">biomod2_cv()</a></code>
+</td>
 </tr>
 <tr>
 <td>With other programs</td>
@@ -656,7 +658,7 @@
 </tbody>
 </table>
 <p>Inputs can be GeoTIFF paths, <code>terra</code> rasters, CSV files or <code>sf</code> objects. Points are re-projected to each raster automatically.</p>
-<p><strong>The result of one step is the input of the next</strong>, without unpacking or retyping: thinned records, M, the linking distance, the block size, the selected predictors and the thresholds are all taken as they are (<a href="https://kkonowalik.github.io/preENM/reference/step_results.html">list</a>):</p>
+<p><strong>The result of one step is the input of the next</strong>, without unpacking or retyping: thinned records, M, the linking distance, the block size, the selected predictors, the maps of an ensemble and the thresholds are all taken as they are (<a href="https://kkonowalik.github.io/preENM/reference/step_results.html">list</a>):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occ</span>   <span class="op">&lt;-</span> <span class="fu"><a href="reference/filter_occurrences.html">filter_occurrences</a></span><span class="op">(</span><span class="fu"><a href="reference/read_gbif.html">read_gbif</a></span><span class="op">(</span><span class="st">"download.zip"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">m</span>     <span class="op">&lt;-</span> <span class="fu"><a href="reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">occ</span><span class="op">)</span>                               <span class="co"># the kept records</span></span>
@@ -816,6 +818,8 @@
 <h2 id="how-preenm-is-tested">How preENM is tested<a class="anchor" aria-label="anchor" href="#how-preenm-is-tested"></a>
 </h2>
 <p>Every function has unit tests with known answers, including the published equations of the indices and metrics. The <code>validation/</code> folder of the repository holds simulation studies of the methods with known truth (the linking-distance M, environmental thinning, extrapolation diagnostics with a clustered reference, the handling of wrong inputs) and their results, including the conditions in which the methods fail; see <code>validation/README.md</code>.</p>
+<p>The converters are also run with the modelling programs themselves, from the data design to the predictions read back, and the held-out scores of biomod2’s runs are compared with those that biomod2 reports. The versions are in the notes of the articles <a href="https://kkonowalik.github.io/preENM/articles/biomod2.html#notes">on biomod2</a>, <a href="https://kkonowalik.github.io/preENM/articles/other-software.html#notes">on other programs</a> and <a href="https://kkonowalik.github.io/preENM/articles/hmsc.html#notes">on Hmsc</a>.</p>
+<p>For version 2.95.0 all tests were also run on Windows (R 4.4.1) with these programs installed, Maxent 3.4.4 and biomod2 4.3-4-8 among them, and so were the code of the articles and the downloads (CHELSA, CHELSA-TraCE21k, SoilGrids, Neotoma, GBIF recording effort, shoreline, land cover, ecoregions) for small regions, and <code><a href="reference/aggregate_ghs.html">aggregate_ghs()</a></code> with the GHS-BUILT-S file of 2030.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>

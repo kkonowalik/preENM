@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,6 +168,14 @@ effort, target group, thickening)</td>
 <td><code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_predictions()</a></code></td>
 </tr>
 <tr class="even">
+<td>Held-out predictions</td>
+<td>
+<code><a href="../reference/biomod2_cv.html">biomod2_cv()</a></code>, <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code>,
+<code><a href="../reference/worst_fold.html">worst_fold()</a></code>, <code><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code>
+</td>
+<td><code><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_Modeling.html" class="external-link">BIOMOD_Modeling()</a></code></td>
+</tr>
+<tr class="odd">
 <td>Variable importance</td>
 <td><code><a href="../reference/importance_stability.html">importance_stability()</a></code></td>
 <td><code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance()</a></code></td>
@@ -203,13 +211,41 @@ receives.</p>
 <span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">BIOMOD_Modeling</span>,</span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bm.format <span class="op">=</span> <span class="va">dat</span>, modeling.id <span class="op">=</span> <span class="st">"preENM"</span>,</span>
 <span>                      models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GLM"</span>, <span class="st">"GAM"</span>, <span class="st">"RF"</span>, <span class="st">"MAXNET"</span><span class="op">)</span>,</span>
+<span>                      metric.eval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TSS"</span>, <span class="st">"AUCroc"</span><span class="op">)</span>,</span>
 <span>                      var.import <span class="op">=</span> <span class="fl">3</span>, CV.do.full.models <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>                 <span class="va">b2</span><span class="op">$</span><span class="va">modeling</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The pseudo-absence table holds, in each set, all presences and
-absences plus the background points of that set; the cross-validation
-table marks the calibration rows (<code>TRUE</code>) of each run, with
-column names in biomod2’s format (<code>_PA1_RUN1</code>, …). Points
-without values in all predictors are left out, as biomod2 would.</p>
+<p>The pseudo-absence table holds, in each set, all presences plus the
+background points of that set; the cross-validation table marks the
+calibration rows (<code>TRUE</code>) of each run, with column names in
+biomod2’s format (<code>_PA1_RUN1</code>, …). Points without values in
+all predictors are left out, as biomod2 would.</p>
+<ul>
+<li>
+<strong>True absences.</strong> Give them as <code>absence</code>
+instead of <code>background</code>: biomod2 refuses data that hold both
+true absences and pseudo-absences. If you model with a background, keep
+the absences to evaluate the predictions, as below.</li>
+<li>
+<strong>Full models.</strong> biomod2 fits models on all points of a
+set (<code>allRun</code>) only if the table has a column for them;
+without one it ignores <code>CV.do.full.models = TRUE</code> and says
+so. <code>to_biomod2(full_models = TRUE)</code> adds the columns.</li>
+<li>
+<strong>Scores.</strong> biomod2 evaluates its models only when
+<code>metric.eval</code> is given; without it
+<code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code> returns <code>NULL</code>.</li>
+<li>
+<strong>Another folder.</strong> biomod2 4.3-4-8 makes the folder of
+a projection in the working directory, whatever <code>dir_name</code>
+says, and then stops with “path does not exist”. Use
+<code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd()</a></code> rather than <code>dir_name</code> to write
+elsewhere.</li>
+<li>
+<strong><code><a href="../reference/thresholds.html">thresholds()</a></code>.</strong>
+<code><a href="https://biomodhub.github.io/biomod2/" class="external-link">library(biomod2)</a></code> also attaches maxnet, whose function of
+the same name then hides that of preENM. Write
+<code><a href="../reference/thresholds.html">preENM::thresholds()</a></code>, as below.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="after-biomod2-predictions-into-preenm">After biomod2: predictions into preENM<a class="anchor" aria-label="anchor" href="#after-biomod2-predictions-into-preenm"></a>
@@ -246,7 +282,26 @@ to the study design (<code><a href="../reference/transfer_bias_test.html">transf
 <span><span class="va">ens</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ensemble_models.html">ensemble_models</a></span><span class="op">(</span><span class="va">best</span>, rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="va">tab</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">best</span>, <span class="va">survey_presences</span>, <span class="va">survey_absences</span>,</span>
 <span>                            rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
-<span><span class="va">thr</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">thr</span>  <span class="op">&lt;-</span> <span class="fu">preENM</span><span class="fu">::</span><span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span>                  <span class="co"># maxnet has a thresholds() too</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="held-out-scores-of-the-runs">Held-out scores of the runs<a class="anchor" aria-label="anchor" href="#held-out-scores-of-the-runs"></a>
+</h2>
+<p>The predictions that <code>get_predictions(mod)</code> gives for the
+points of the design are numbered within each pseudo-absence set.
+<code><a href="../reference/biomod2_cv.html">biomod2_cv()</a></code> finds the points again and returns, for every
+run, the predictions at the points held out from it, with their
+coordinates:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cvd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biomod2_cv.html">biomod2_cv</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">b2</span><span class="op">)</span>                       <span class="co"># model, set, fold, point, obs, pred, x, y</span></span>
+<span><span class="va">cv</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/evaluate_cv.html">evaluate_cv</a></span><span class="op">(</span><span class="va">cvd</span>, set <span class="op">=</span> <span class="st">"set"</span>, rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">cv</span>                                               <span class="co"># do the folds tell the models apart?</span></span>
+<span><span class="fu"><a href="../reference/worst_fold.html">worst_fold</a></span><span class="op">(</span><span class="va">cvd</span><span class="op">[</span><span class="va">cvd</span><span class="op">$</span><span class="va">set</span> <span class="op">==</span> <span class="st">"PA1"</span>, <span class="op">]</span>, which_model <span class="op">=</span> <span class="st">"GLM"</span>, env <span class="op">=</span> <span class="va">env</span>,</span>
+<span>           points_crs <span class="op">=</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crs.html" class="external-link">crs</a></span><span class="op">(</span><span class="va">env</span><span class="op">)</span>, rescale <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></code></pre></div>
+<p>The AUC and TSS agree with biomod2’s own
+(<code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code>), and the other metrics, the audit of
+the folds and <code><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code> are open to the same
+predictions.</p>
 </div>
 <div class="section level2">
 <h2 id="variable-importance-across-runs">Variable importance across runs<a class="anchor" aria-label="anchor" href="#variable-importance-across-runs"></a>
@@ -255,7 +310,7 @@ to the study design (<code><a href="../reference/transfer_bias_test.html">transf
 Whether the order of the variables holds across algorithms,
 pseudo-absence sets and folds is the question of
 <code><a href="../reference/importance_stability.html">importance_stability()</a></code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/importance_stability.html">importance_stability</a></span><span class="op">(</span><span class="va">vi</span>, variable <span class="op">=</span> <span class="st">"expl.var"</span>, value <span class="op">=</span> <span class="st">"var.imp"</span>,</span>
 <span>                           algorithm <span class="op">=</span> <span class="st">"algo"</span>, run <span class="op">=</span> <span class="st">"full.name"</span><span class="op">)</span></span>
@@ -274,17 +329,19 @@ the evaluation scores (manual section <a href="design-checks.html#how-many-runs-
 It reads biomod2’s model names (<code>species_PA1_RUN2_GLM</code>) and
 the columns of <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_evaluations()</a></code> and
 <code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_variables_importance()</a></code> as they are.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># pilot: 5 pseudo-absence sets x 5 runs (here preENM's folds, repeated in</span></span>
 <span><span class="co"># every set), four algorithms</span></span>
 <span><span class="va">bg</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_background.html">sample_background</a></span><span class="op">(</span><span class="va">env</span>, n <span class="op">=</span> <span class="fl">10000</span>, n_sets <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">b2</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/to_biomod2.html">to_biomod2</a></span><span class="op">(</span><span class="va">pres</span>, <span class="va">env</span>, background <span class="op">=</span> <span class="va">bg</span>, resp_name <span class="op">=</span> <span class="st">"species"</span>,</span>
 <span>                  folds <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="va">p</span>, k <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                    block_size <span class="op">=</span> <span class="fl">100</span>, coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>                    block_size <span class="op">=</span> <span class="fl">100</span>, coords <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>                  full_models <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>    <span class="co"># also one model per set on all points</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">BIOMOD_FormatingData</span>, <span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">)</span></span>
 <span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">BIOMOD_Modeling</span>,</span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>bm.format <span class="op">=</span> <span class="va">dat</span>, modeling.id <span class="op">=</span> <span class="st">"pilot"</span>,</span>
 <span>                      models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GLM"</span>, <span class="st">"GAM"</span>, <span class="st">"RF"</span>, <span class="st">"MAXNET"</span><span class="op">)</span>,</span>
+<span>                      metric.eval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TSS"</span>, <span class="st">"AUCroc"</span><span class="op">)</span>,</span>
 <span>                      var.import <span class="op">=</span> <span class="fl">3</span>, CV.do.full.models <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>                 <span class="va">b2</span><span class="op">$</span><span class="va">modeling</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -312,7 +369,7 @@ design projects only the full model of each set and algorithm to every
 period, and uses the runs for evaluation alone. For the maps, the only
 replicates are then the sets, each costing one projection per algorithm
 and period; for the scores, the runs. Judge the two separately:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">get_predictions</a></span><span class="op">(</span><span class="va">proj</span><span class="op">)</span></span>
 <span><span class="va">full</span> <span class="op">&lt;-</span> <span class="va">full</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"_allRun_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">full</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>   <span class="co"># one map per set and algorithm</span></span>
 <span><span class="fu"><a href="../reference/replicate_sufficiency.html">replicate_sufficiency</a></span><span class="op">(</span><span class="va">full</span><span class="op">)</span>                     <span class="co"># how many sets for the maps</span></span>
@@ -341,7 +398,10 @@ absences this is the stronger test.</li>
 after it (<code><a href="../reference/cv_sensitivity.html">cv_sensitivity()</a></code>).</li>
 <li>
 <code><a href="../reference/to_biomod2.html">to_biomod2()</a></code> needs no biomod2 to run: it returns lists
-of arguments. The formats follow biomod2 4.x.</li>
+of arguments. The formats follow biomod2 4.x. The code of this article
+was run with biomod2 4.3-4-8 on Windows, and the round trip is tested
+with it on Linux too: the held-out points, predictions and AUCs of
+<code><a href="../reference/biomod2_cv.html">biomod2_cv()</a></code> are those of biomod2.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

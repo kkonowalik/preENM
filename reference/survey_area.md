@@ -237,6 +237,11 @@ m <- delimit_m(focal, link_km = 150, thin_km = 5, method = "buffer",
                buffer_km = 200, survey = sv)
 m
 #> Accessible area (M): method buffer
+#> 
+#> IN SHORT
+#> - M covers 164 502 km2 and holds all records.
+#> - Records up to 150 km apart count as linked, which gives 1 cluster.
+#> 
 #> Linking distance L = 150 km (set by hand); L2 = 150 km; 1 cluster(s) at L
 #> Records: 40 read, 0 outside the extent or excluded, 40 after thinning to 5 km
 #> Closing 0 km; holes filled: TRUE; corridors: FALSE

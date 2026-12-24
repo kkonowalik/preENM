@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -310,8 +310,8 @@ themselves, and leaves the others for you:</p>
 1912-1924) record the same workflow as named fields, such as
 <code>dataPrep$geographic$spatialThin$rule</code>, for a repository or a
 model database. <code><a href="../reference/rmm_table.html">rmm_table()</a></code> takes the same objects as
-<code><a href="../reference/odmap_table.html">odmap_table()</a></code>, plus the distance thinning, the layers and
-the thresholds, and fills the RMMS fields they decide:</p>
+<code><a href="../reference/odmap_table.html">odmap_table()</a></code>, plus the thinning by distance, the layers
+and the thresholds, and fills the RMMS fields they decide:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rmm_table.html">rmm_table</a></span><span class="op">(</span>filter <span class="op">=</span> <span class="va">res</span>, m <span class="op">=</span> <span class="va">m</span>, spatial_thinning <span class="op">=</span> <span class="va">thd</span>, thinning <span class="op">=</span> <span class="va">th</span>,</span>
 <span>                records <span class="op">=</span> <span class="va">occ_final</span>, background <span class="op">=</span> <span class="va">bg</span>, env <span class="op">=</span> <span class="va">env</span>,</span>
@@ -327,7 +327,7 @@ into the RMMS cleaning fields (duplicates, centroids, points outside the
 range, geographic and environmental outliers, names, imprecise records).
 With <code>object = TRUE</code> the result is an RMM object of the
 rangeModelMetadata package (in Suggests), with numbers as numbers. RMMS
-calls data withheld by cross-validation “testing” and independent data
+calls data held out by cross-validation “testing” and independent data
 “evaluation”, so an <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code> result goes to the first
 and an <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> result to the second. If your
 evaluation data were not independent, move the values with

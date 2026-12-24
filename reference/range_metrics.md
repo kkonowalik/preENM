@@ -35,8 +35,10 @@ range_metrics(
 - x:
 
   Binary or continuous prediction rasters
-  ([terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  or file paths): one layer per projection.
+  ([terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html),
+  file paths, or a named list with e.g. an ensemble per period; see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)):
+  one layer per projection.
 
 - thresholds:
 
@@ -83,8 +85,10 @@ range_metrics(
 
 - equal_area:
 
-  Optional equal-area CRS for EOO, AOO and locations (default: a Lambert
-  azimuthal equal-area projection centred on the raster).
+  Optional equal-area CRS for EOO, AOO and locations. Default: that of
+  the raster when it is a Lambert azimuthal or Albers conic equal-area
+  projection (e.g. EPSG:3035), else a Lambert azimuthal equal-area
+  projection centred on the raster.
 
 - rescale:
 

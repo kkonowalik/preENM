@@ -41,7 +41,9 @@ null_model_test(
   data.frame with the same model columns (e.g. from
   `terra::spatSample(models, 10000, na.rm = TRUE)` over the calibration
   area), or the model rasters themselves
-  ([terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)),
+  ([terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html),
+  files or an ensemble; see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)),
   from which up to `n_pool` cells are sampled.
 
 - weight:

@@ -1,5 +1,293 @@
 # Changelog
 
+## preENM 2.95.0
+
+A review of how the functions work together: maps are now passed from
+step to step as records and areas already were, and what one step knows
+is no longer lost in the next. **Results that can change for the same
+input** are listed first.
+
+- **Months without rain were missing in regions of CHELSA.** CHELSA’s
+  files declare a NoData value that their data type cannot hold, and
+  GDAL put 0 in its place.
+  [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md)
+  with `extent` therefore saved 0 mm of precipitation as missing, and
+  the indices were missing wherever a month is dry. Temperatures,
+  regions with rain in every month and CHELSA-TraCE21k, whose files
+  declare no NoData value, were not affected. **If your region has dry
+  months, run the download again**, which finds such files and replaces
+  them, and then the indices with `overwrite = TRUE`.
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  warns about such files.
+- **[`crop_rasters()`](https://kkonowalik.github.io/preENM/reference/crop_rasters.md)
+  wrote 0 instead of missing outside M** for files with such a NoData
+  value, that is the monthly and the bioclim files of CHELSA V2.1
+  downloaded whole: 0 mm, or -273.15 deg C for temperatures. If you
+  cropped them with `mask = TRUE`, crop them again with
+  `overwrite = TRUE`. Files with a usable NoData value, or with none,
+  such as those of CHELSA-TraCE21k, were cropped correctly.
+- **[`aggregate_ghs()`](https://kkonowalik.github.io/preENM/reference/aggregate_ghs.md)
+  took buildings from beside a cell, or missed some in it.** The GHS
+  file is in the Mollweide projection, where cells of longitude and
+  latitude are slanted. The summary of GDAL that the function used reads
+  a rectangle between two corners of such a cell. Near Greenwich this is
+  about the cell; in Siberia, eastern Asia and South America it reached
+  beside the cell (up to several times its area), and in North America
+  and Australia it left out part of it: with the real file, the maximum
+  was too low in half of the cells around Denver. So
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  could keep a record in a town (`ghs_dense`, `ghs_building_nearby`) or
+  remove one beside it. Mean and maximum now come from the cell itself.
+  Layers built before are built again when you run the function; run the
+  filter again too. Large regions take longer.
+- **[`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md)
+  with a raster of roads or settlements in another projection** marked
+  cells beside the sources in the same way. It now marks the cells that
+  hold them. Vector data, such as those of OpenStreetMap, were not
+  affected.
+- **[`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
+  ignored the criteria of the evaluation.** After
+  `evaluate_models(criteria = c(AUC = "max", MAEbal = "min"))` it still
+  built the Pareto front from AUC and MAE, so the two printouts could
+  name different best models. It now takes the criteria and the
+  tolerance of the evaluation, unless you give others. Nothing changes
+  with the default criteria.
+- **[`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md)
+  measures an equal-area raster on its own grid.** A raster in EPSG:3035
+  or another Lambert azimuthal or Albers equal-area projection was moved
+  to a second projection centred on it. Its cells then lay askew, and
+  too many AOO cells and locations touched them: a block of 50 x 50 km
+  got an AOO of 2604 instead of 2500 km2 and 32 locations instead of 25.
+  Rasters in longitude and latitude or in other projections are measured
+  as before.
+- **Merged records of other sources were lost in the filter.** After
+  `merge_occurrences(GBIF = ..., herbarium = ...)`,
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  read only GBIF’s coordinate columns, which are empty for the other
+  sources, and removed their records as “invalid_coordinates”. It now
+  uses `lon` and `lat` for these rows.
+- **Records of absence passed as presences.** GBIF downloads can hold
+  records of a species that was looked for and not found.
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  now removes them from presence-only data as `absence_record`; the
+  absences of surveys (see `data_type` in
+  [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md))
+  stay.
+- **Files with several layers.**
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  and
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  read only the first layer of each file (with a warning) or list
+  element (without one). Every layer is now a model, as in
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md);
+  biomod2 writes such files.
+- **Maxent’s output.**
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+  took every grid in the folder for a prediction, also the maps of
+  clamping and novelty that Maxent writes beside it and the summaries
+  over replicates (`_stddev`, …), so that
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  and
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  treated them as models. They are now left out, and the grids get the
+  coordinate system of the layers written by
+  [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md),
+  or that given in `crs`.
+- **[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+  with a novelty map in another coordinate system.** The points of
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  were placed on the map as if they were in its coordinates, which
+  stopped with “No points with a prediction and a novelty value”, or
+  could have read wrong cells where two systems in metres overlap. The
+  table now remembers its coordinate system.
+- **Maps go from one step to the next.** The results of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
+  [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md),
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+  and
+  [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md),
+  and named lists of maps, are taken wherever prediction maps are:
+  evaluation, range metrics, null models, niche overlap, ignorance maps,
+  trends, velocities and design bias. For example,
+  `range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)`.
+  Evaluation and ensembles take the same files, folders and lists, and
+  name the models alike.
+- [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+  takes the table of
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+  as it is, one result per model, and the thresholds of
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md).
+- [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+  takes `sf` and `SpatVector` points, any CSV file and the result of a
+  thinning function. Target groups
+  ([`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md),
+  [`collector_sensitivity()`](https://kkonowalik.github.io/preENM/reference/collector_sensitivity.md),
+  [`target_group_check()`](https://kkonowalik.github.io/preENM/reference/target_group_check.md))
+  keep the observer and count columns of `sf` points, and read thinned
+  records in the coordinates they were thinned in.
+- **[`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  and
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+  now work with the program itself.** In a first test with Maxent 3.4.4
+  the written script stopped with “Output directory does not exist”, and
+  reading the full model together with the folds, as the article does,
+  stopped because Maxent reports test records only for the folds.
+  [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  now makes the output folders (its scripts make them again when they
+  are missing) and checks the shape of the cells before it writes any
+  file, and
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+  joins the tables. Its `evaluation` no longer counts Maxent’s
+  “(average)” row as a run.
+- **biomod2.** New
+  [`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md):
+  the predictions of the runs at their held-out points, with
+  coordinates, for
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
+  [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md)
+  and
+  [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md).
+  `to_biomod2(full_models = TRUE)` adds the full models, which biomod2
+  otherwise leaves out when it is given folds.
+  `replicate_sufficiency(full_models = "only")` stops when there are
+  none instead of using the runs.
+  [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
+  stops when it gets both `absence` and `background`, which biomod2
+  itself refuses, and
+  [`replicate_sufficiency()`](https://kkonowalik.github.io/preENM/reference/replicate_sufficiency.md)
+  says what to set when biomod2 returned no scores. The article says
+  that maxnet, loaded with biomod2, hides
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md):
+  write
+  [`preENM::thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md);
+  and that biomod2 4.3-4-8 can project only when it writes to the
+  working directory.
+- **[`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)**
+  returns the folds of the presences and of the background apart, as
+  [`voluModel::maxent_3D()`](https://hannahlowens.github.io/voluModel/reference/maxent_3D.html)
+  takes them since voluModel 0.2.4. With the single vector of before it
+  fitted nothing and only warned.
+- **The other modelling programs.** The code of the articles on other
+  programs and on Hmsc was run with the programs themselves, and
+  corrected where it failed: the tuning of tidysdm keeps what its
+  ensemble needs, and the maps of voluModel are read as they are. The
+  articles and
+  [`?sdm_software`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  say which versions were used, and which functions of flexsdm, tidysdm
+  and maxnet hide functions of preENM with the same name.
+- **[`aggregate_ghs()`](https://kkonowalik.github.io/preENM/reference/aggregate_ghs.md)**
+  also returned the layers already in the folder when another region was
+  asked for, and averaged any GHS file, also the class codes of
+  GHS-SMOD. It now stops in both cases and when the file holds no values
+  in the region, warns when the cells are not 100 m, shows the region it
+  uses, and takes a raster, an `sf` object or named numbers as `extent`,
+  so that their order no longer matters. Numbers without names are read
+  as before, with a warning, because their order differs from the other
+  functions.
+- **Downloads of another region.**
+  [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md),
+  [`download_chelsa_trace21k()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_trace21k.md)
+  and
+  [`download_soilgrids()`](https://kkonowalik.github.io/preENM/reference/download_soilgrids.md)
+  keep files already in the folder, and did so also when these held
+  another region than the one now asked for. They now stop and say so,
+  as does
+  [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md)
+  when the table in the folder came from another query.
+- **GBIF’s changes of autumn 2026.** GBIF renamed the status `PRESENT`
+  to `DETECTED` and `ABSENT` to `NOT_DETECTED`, so the queries of
+  [`gbif_effort_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_sql.md)
+  and
+  [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md)
+  found nothing, and the empty table became a map without any recording
+  effort. The queries use the new word, also for saved ones,
+  [`merge_occurrences()`](https://kkonowalik.github.io/preENM/reference/merge_occurrences.md)
+  reads both,
+  [`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md)
+  stops when GBIF returns no rows, and
+  [`gbif_effort_rasters()`](https://kkonowalik.github.io/preENM/reference/gbif_effort_rasters.md)
+  warns when no row lies in the region. Names and keys now follow the
+  Catalogue of Life:
+  [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md)
+  takes its keys as text (`c(classKey = "V2")`) and the numbers of the
+  old backbone as before.
+- **[`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md)
+  goes on after an interruption.** When the connection is lost while
+  GBIF prepares the table, the same call fetches that download instead
+  of asking for a new one, also after `wait = FALSE`.
+- **The downloads were run** on small regions: CHELSA, CHELSA-TraCE21k,
+  SoilGrids, Neotoma, the GSHHG shoreline and ESA WorldCover. The log
+  `preENM_sources.csv` now names the address of the shoreline, and the
+  land cover once, in the folder you give. The second address of the
+  shoreline no longer exists at NOAA and is now its copy in the Internet
+  Archive. A region of the ecoregions is read from the saved file
+  without repairing all polygons of the world first, which took minutes.
+- **A summary first.** Twelve printouts that began with a table now open
+  with “IN SHORT”: those of
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
+  [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md),
+  [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md),
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md),
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md),
+  [`m_scenarios()`](https://kkonowalik.github.io/preENM/reference/m_scenarios.md),
+  [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md),
+  [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md),
+  [`niche_truncation()`](https://kkonowalik.github.io/preENM/reference/niche_truncation.md),
+  [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md)
+  and
+  [`environment_shift()`](https://kkonowalik.github.io/preENM/reference/environment_shift.md).
+  They say, for example, whether the folds tell two models apart.
+- **One word for one thing** in the help, the manual and the printouts:
+  dataset, held-out, recording effort, sampling bias.
+- In the articles on biomod2 and on other programs, a piece of code no
+  longer overwrites an object that a later one needs (such as `m`), and
+  the pilot asks biomod2 for the scores it uses.
+- **GBIF downloads by their path.** A GBIF table has tabs between the
+  columns although it is called `.csv`, so functions given its path,
+  such as `linking_distance("gbif.csv")` or
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md),
+  stopped with “Could not detect coordinate columns”. They now read it,
+  also still zipped.
+- The calibration intercept was a huge number (such as -4e15) for a
+  model that predicts only 0 and 1 and is wrong at some points. It is
+  now found for these too; other values stay the same.
+- The legend of
+  [`plot_climate_velocity()`](https://kkonowalik.github.io/preENM/reference/plot_climate_velocity.md)
+  lost a sign in PDF files, and maps with empty columns no longer warn
+  that their pixels “will be shifted”; they were drawn in place.
+- Clearer messages when an area is given where a raster is needed, when
+  the layers of `predictions` are not named as the groups of
+  [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
+  when rasters do not share a grid, when
+  [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
+  is asked for terrain or soil layers, when the `projection` of
+  [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md)
+  has other variables than the curves, when a table of recording effort
+  has no counts, and when the predictions given to a metric are missing
+  or of another length (a mistyped column name gave a number or an
+  obscure error).
+- **The code of the manual was run**, on simulated data and, for
+  biomod2, Maxent and the other programs, with the programs. Pieces that
+  failed because they used an object of another section, a folder that
+  did not exist or a function with other arguments are corrected.
+- The regions of
+  [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md),
+  [`truncation_scenario_set()`](https://kkonowalik.github.io/preENM/reference/truncation_scenario_set.md)
+  and
+  [`negative_control_truth()`](https://kkonowalik.github.io/preENM/reference/negative_control_truth.md)
+  can be polygons or an M, besides rasters.
+- `rmm_table(filter = , object = TRUE)` stopped with an error; it now
+  returns the object. A filter that leaves no record no longer stops at
+  its summary table.
+- The summary of
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+  left out the share of records inside M when the records are in groups;
+  it now gives it for each group.
+- [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md)
+  no longer takes a period named “present” or “0ka” for past climate
+  because the name of its palaeoclimate dataset stands beside it.
+
 ## preENM 2.94.1
 
 - The installed package is smaller, below the 5 MB above which

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -208,7 +208,7 @@ uneven recording. It is estimated through the shared latent factors as
 well. It usually improves predictions of the present, and needs care in
 projections (<a href="#projections-with-a-spatial-random-level">below</a>).</p>
 <p><strong>Do joint models predict better?</strong> Not as a rule.
-Across 33 models and 9 data sets, joint models were not consistently
+Across 33 models and 9 datasets, joint models were not consistently
 better than single-species ones at predicting species distributions
 (Norberg et al. 2019, <em>Ecological Monographs</em> 89, e01370). For
 twelve Mediterranean trees, Romera-Romera et al. (2026, <em>Journal of
@@ -466,7 +466,8 @@ did.</p>
 <li>
 <code><a href="../reference/to_hmsc.html">to_hmsc()</a></code>, <code><a href="../reference/hmsc_grid.html">hmsc_grid()</a></code> and
 <code><a href="../reference/hmsc_grid.html">hmsc_maps()</a></code> follow Hmsc 3.3. They need Hmsc only for the
-random level; the tables are plain R objects.</li>
+random level; the tables are plain R objects. The code of this article
+was run with Hmsc 3.3-7 on simulated data, with short chains.</li>
 <li>The community matrix (<code>cm$Y</code>, <code>cm$sites</code>) also
 suits other joint modelling packages, such as sjSDM, gjam or boral.</li>
 <li>A complete inventory makes a 0 likely, not certain. Detection

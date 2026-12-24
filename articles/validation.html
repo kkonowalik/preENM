@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -131,7 +131,7 @@ Auditing the folds</a> below).</li>
 algorithm, fold and, optionally, several background sets. Predict on the
 held-out fold.</li>
 <li>
-<strong>Hold-out metrics.</strong> <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code>
+<strong>Held-out metrics.</strong> <code><a href="../reference/evaluate_cv.html">evaluate_cv()</a></code>
 computes AUC, MAE, bias, TSS and the Boyce index per run and summarises
 them per algorithm (and, given the coordinates, audits the folds). It
 also shows whether background sets or folds cause more variation, and
@@ -211,9 +211,9 @@ three GLMs on 4 spatial folds and 2 background sets:</p>
 row per held-out point and run, with columns <code>model</code>,
 <code>fold</code>, <code>obs</code> (1/0), <code>pred</code> and,
 optionally, <code>set</code>. Any modelling software’s output can be put
-in this form. With biomod2, for example, project the cross-validation
-models on the evaluation points and keep, for each run, the points of
-its held-out fold.</p>
+in this form. With biomod2, <code><a href="../reference/biomod2_cv.html">biomod2_cv()</a></code> makes it from the
+fitted models and the result of <code><a href="../reference/to_biomod2.html">to_biomod2()</a></code> (see <a href="biomod2.html#held-out-scores-of-the-runs">preENM with
+biomod2</a>).</p>
 <div class="section level3">
 <h3 id="auditing-the-folds-leakage-separation-and-spatial-sorting-bias">19.1 Auditing the folds: leakage, separation and spatial sorting
 bias<a class="anchor" aria-label="anchor" href="#auditing-the-folds-leakage-separation-and-spatial-sorting-bias"></a>
@@ -420,7 +420,7 @@ reports the partition, it does not certify it.</li>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cvd</span><span class="op">$</span><span class="va">fold</span> <span class="op">&lt;-</span> <span class="va">folds</span>                       <span class="co"># held-out predictions, as for evaluate_cv()</span></span>
 <span><span class="va">wf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/worst_fold.html">worst_fold</a></span><span class="op">(</span><span class="va">cvd</span>, metric <span class="op">=</span> <span class="st">"AUC"</span>, env <span class="op">=</span> <span class="va">env_m</span>,</span>
-<span>                 strata <span class="op">=</span> <span class="va">vegetation_map</span>, aoa <span class="op">=</span> <span class="va">ex</span><span class="op">)</span>   <span class="co"># ex from extrapolation_risk()</span></span>
+<span>                 strata <span class="op">=</span> <span class="va">vegetation_map</span>, aoa <span class="op">=</span> <span class="va">ex</span><span class="op">)</span>   <span class="co"># extrapolation_risk(..., training = )</span></span>
 <span><span class="va">wf</span>                                      <span class="co"># IN SHORT: where it fails, and with what</span></span>
 <span><span class="fu"><a href="../reference/plot_worst_fold.html">plot_worst_fold</a></span><span class="op">(</span><span class="va">wf</span>, <span class="st">"profile"</span><span class="op">)</span>          <span class="co"># error against distance</span></span>
 <span><span class="fu"><a href="../reference/plot_worst_fold.html">plot_worst_fold</a></span><span class="op">(</span><span class="va">wf</span>, <span class="st">"effects"</span><span class="op">)</span>          <span class="co"># what distinguishes the worst fold</span></span>
@@ -493,10 +493,13 @@ environmental coverage</div>
 (<code>nt1</code>, <code>nt2</code>, <code>mop</code>, <code>di</code>,
 <code>shape</code>), or better supported (<code>coverage</code>,
 <code>lpd</code>), or a column of the table, e.g. the distance to the
-nearest record. Metrics are those of <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>:
-discrimination (AUC, TSS, sensitivity, specificity, MCC, F), the Boyce
-index for presence-background data, errors (MAE, bias) and calibration,
-or a function of your own; give limits for those you want to judge.</p>
+nearest record. Instead of <code>cvd</code>, the table of
+<code><a href="../reference/extract_predictions.html">extract_predictions()</a></code> can be given as it is: it remembers
+its points, and each of its models is judged. Metrics are those of
+<code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>: discrimination (AUC, TSS, sensitivity,
+specificity, MCC, F), the Boyce index for presence-background data,
+errors (MAE, bias) and calibration, or a function of your own; give
+limits for those you want to judge.</p>
 <p>It goes further than the paper in four ways:</p>
 <ul>
 <li>
@@ -586,8 +589,7 @@ values</strong>: <code>criteria</code> decides the Pareto front and the
 ranking, not which models pass. When a selected model is far worse than
 the other selected models on a criterion without a required value, the
 printout says so and suggests the limit to add:</p>
-<pre><code>  SELECTED: ANN, DNN, GLM, MARS, GBM, GAM, MAXNET, FDA, XGBOOST
-  Note: MAXNET is selected but its MAEbal (0.332) is far higher than the other
+<pre><code>  Note: MAXNET is selected but its MAEbal (0.332) is far higher than the other
   selected models (0.196-0.236), and MAEbal has no required value. To require
   one, add max_metrics = c(MAEbal = ...).</code></pre>
 <p><strong>Are the differences real? Record bootstrap.</strong> With a

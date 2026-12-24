@@ -51,6 +51,13 @@ plot_pareto(res, zoom = TRUE)               # zoom in on the best models
 ```
 
     ENM evaluation: 7 model(s), 100 presence and 300 absence/background points
+
+    IN SHORT
+    - Best trade-offs between AUC and MAE: Maxent_LQ, GLM and Maxent_H_rm4. No
+      other model is better on one of these criteria without being worse on
+      another.
+    - First in the ranking: Maxent_LQ (AUC 0.980, MAE 0.164).
+
     Bootstrap: 500 resamples, 95% percentile intervals
     Criteria: AUC (higher is better), MAE (lower is better)
     Pareto front (best trade-offs): Maxent_LQ, GLM, Maxent_H_rm4
@@ -243,13 +250,12 @@ presence-background data: `criteria = c(AUC = "max", MAEbal = "min")`. A
 custom metric is any `function(obs, pred)` that returns one number
 (`obs` is 0/1, `pred` the predicted suitability); one with a built-in
 name replaces it. The same `metrics` argument works in
-[`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md),
-and
+[`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md).
 [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md)
-/
-[`plot_selection()`](https://kkonowalik.github.io/preENM/reference/plot_selection.md)
-take the same `criteria`. The bootstrap gives confidence intervals and
-`p_pareto` for whichever criteria you choose.
+keeps the criteria and the tolerance of the evaluation, so both report
+the same Pareto front; give `criteria` there to use others. The
+bootstrap gives confidence intervals and `p_pareto` for whichever
+criteria you choose.
 
 ### 17.5 How the selection works
 
@@ -382,7 +388,7 @@ tab <- extract_predictions(models, presence, absence)
 cc <- calibration_curve(tab)                 # every model; bins = 10
 cc                                           # over- or under-confident?
 plot_calibration(cc, file = "calibration.pdf")
-brier_decompose(tab$obs, tab$GLM)            # reliability, resolution, uncertainty
+brier_decompose(tab$obs, tab$glm)            # one model: reliability, resolution, uncertainty
 ```
 
 ![Reliability diagrams of seven
@@ -433,11 +439,11 @@ measure calibration in absolute terms. Predictions must be on the 0-1
 scale (e.g. Maxent cloglog, not raw output).
 
 **Repairing miscalibration.** In plain words: a model may rank places
-well yet put the wrong numbers on them. Suppose that, among withheld
+well yet put the wrong numbers on them. Suppose that, among held-out
 survey sites the model gave about 0.8, the species was found at only 4
 in 10, and among sites it gave about 0.2, at 1 in 10. Recalibration
 learns this translation (“0.8 means 0.4, 0.2 means 0.1”) from the
-withheld records and rewrites the map with it, so a cell that showed 0.8
+held-out records and rewrites the map with it, so a cell that showed 0.8
 now shows 0.4. Which places rank highest does not change; only the
 numbers do. This matters when the number itself is used: an expected
 number of occupied sites (the sum of the probabilities), a threshold
@@ -445,12 +451,12 @@ such as “probability at least 0.5”, or a probability combined with
 others (detection, cost, risk) or compared across species. It does not
 matter for ranking areas, or for a threshold chosen on the same
 predictions (e.g. maximum TSS), which moves with the numbers. It gives
-probabilities of occurrence only when the withheld records are presences
+probabilities of occurrence only when the held-out records are presences
 and true absences from a representative survey.
 
 [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
 fits a mapping from the predicted value to the observed frequency on
-withheld records and applies it to a prediction raster or vector, as
+held-out records and applies it to a prediction raster or vector, as
 ENMTools does through CalibratR (Kass et al. 2025, *Ecography* 2025,
 e07346). Isotonic regression (Zadrozny & Elkan 2002) makes no assumption
 about the shape of the miscalibration but needs several hundred records;
@@ -482,7 +488,7 @@ AUC is not the measure of whether it worked: the calibration slope,
 intercept and the reliability term of the Brier score are. With
 background points the caveat above applies in full: the recalibration
 aligns the predictions with the share of presences among the records
-supplied and inherits their sampling bias; if the withheld records are
+supplied and inherits their sampling bias; if the held-out records are
 biased, it transfers the bias.
 
 ### 18.2 The Boyce index with few presences
@@ -500,8 +506,8 @@ of that curve are proportional to the P/E ratio.
 
 ``` r
 
-pres <- tab$GLM[tab$obs == 1]
-bg <- tab$GLM[tab$obs == 0]
+pres <- tab$glm[tab$obs == 1]                 # a model of the table, here "glm"
+bg <- tab$glm[tab$obs == 0]
 boyce_index(pres, bg)                         # moving window (default)
 b <- boyce_index(pres, bg, smooth = "spline", n_boot = 199, seed = 1)
 b                                             # index, interval, P/E curve

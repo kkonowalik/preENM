@@ -13,6 +13,7 @@ is used by biomod2 without conversion by hand.
 | Background (pseudo-absences) | [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md) with `n_sets` (uniform, effort, target group, thickening) | `PA.strategy = "user.defined"`, `PA.user.table` |
 | Folds | [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md), [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md), [`group_folds()`](https://kkonowalik.github.io/preENM/reference/group_folds.md), [`temporal_folds()`](https://kkonowalik.github.io/preENM/reference/temporal_folds.md) | `CV.strategy = "user.defined"`, `CV.user.table` |
 | Predictions | [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md), [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md), [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md), [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md), [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md), [`extrapolation_risk()`](https://kkonowalik.github.io/preENM/reference/extrapolation_risk.md) | [`get_predictions()`](https://biomodhub.github.io/biomod2/reference/getters.out.html) |
+| Held-out predictions | [`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md), [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md), [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md), [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md) | [`BIOMOD_Modeling()`](https://biomodhub.github.io/biomod2/reference/BIOMOD_Modeling.html) |
 | Variable importance | [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md) | [`get_variables_importance()`](https://biomodhub.github.io/biomod2/reference/getters.out.html) |
 
 ## Before biomod2: the data design
@@ -48,15 +49,40 @@ dat <- do.call(BIOMOD_FormatingData, b2$formating)
 mod <- do.call(BIOMOD_Modeling,
                c(list(bm.format = dat, modeling.id = "preENM",
                       models = c("GLM", "GAM", "RF", "MAXNET"),
+                      metric.eval = c("TSS", "AUCroc"),
                       var.import = 3, CV.do.full.models = FALSE),
                  b2$modeling))
 ```
 
-The pseudo-absence table holds, in each set, all presences and absences
-plus the background points of that set; the cross-validation table marks
-the calibration rows (`TRUE`) of each run, with column names in
-biomod2’s format (`_PA1_RUN1`, …). Points without values in all
-predictors are left out, as biomod2 would.
+The pseudo-absence table holds, in each set, all presences plus the
+background points of that set; the cross-validation table marks the
+calibration rows (`TRUE`) of each run, with column names in biomod2’s
+format (`_PA1_RUN1`, …). Points without values in all predictors are
+left out, as biomod2 would.
+
+- **True absences.** Give them as `absence` instead of `background`:
+  biomod2 refuses data that hold both true absences and pseudo-absences.
+  If you model with a background, keep the absences to evaluate the
+  predictions, as below.
+- **Full models.** biomod2 fits models on all points of a set (`allRun`)
+  only if the table has a column for them; without one it ignores
+  `CV.do.full.models = TRUE` and says so.
+  `to_biomod2(full_models = TRUE)` adds the columns.
+- **Scores.** biomod2 evaluates its models only when `metric.eval` is
+  given; without it
+  [`get_evaluations()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)
+  returns `NULL`.
+- **Another folder.** biomod2 4.3-4-8 makes the folder of a projection
+  in the working directory, whatever `dir_name` says, and then stops
+  with “path does not exist”. Use
+  [`setwd()`](https://rdrr.io/r/base/getwd.html) rather than `dir_name`
+  to write elsewhere.
+- **[`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md).**
+  [`library(biomod2)`](https://biomodhub.github.io/biomod2/) also
+  attaches maxnet, whose function of the same name then hides that of
+  preENM. Write
+  [`preENM::thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md),
+  as below.
 
 ## After biomod2: predictions into preENM
 
@@ -106,8 +132,31 @@ best <- pred[[sel$model[sel$selected]]]
 ens  <- ensemble_models(best, rescale = 1000)
 tab  <- extract_predictions(best, survey_presences, survey_absences,
                             rescale = 1000)
-thr  <- thresholds(tab)
+thr  <- preENM::thresholds(tab)                  # maxnet has a thresholds() too
 ```
+
+## Held-out scores of the runs
+
+The predictions that `get_predictions(mod)` gives for the points of the
+design are numbered within each pseudo-absence set.
+[`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md)
+finds the points again and returns, for every run, the predictions at
+the points held out from it, with their coordinates:
+
+``` r
+
+cvd <- biomod2_cv(mod, b2)                       # model, set, fold, point, obs, pred, x, y
+cv  <- evaluate_cv(cvd, set = "set", rescale = 1000)
+cv                                               # do the folds tell the models apart?
+worst_fold(cvd[cvd$set == "PA1", ], which_model = "GLM", env = env,
+           points_crs = terra::crs(env), rescale = 1000)
+```
+
+The AUC and TSS agree with biomod2’s own
+([`get_evaluations()`](https://biomodhub.github.io/biomod2/reference/getters.out.html)),
+and the other metrics, the audit of the folds and
+[`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
+are open to the same predictions.
 
 ## Variable importance across runs
 
@@ -148,11 +197,13 @@ as they are.
 bg  <- sample_background(env, n = 10000, n_sets = 5, seed = 1)
 b2  <- to_biomod2(pres, env, background = bg, resp_name = "species",
                   folds = function(p) spatial_folds(p, k = 5,
-                    block_size = 100, coords = c("x", "y"), seed = 1))
+                    block_size = 100, coords = c("x", "y"), seed = 1),
+                  full_models = TRUE)    # also one model per set on all points
 dat <- do.call(BIOMOD_FormatingData, b2$formating)
 mod <- do.call(BIOMOD_Modeling,
                c(list(bm.format = dat, modeling.id = "pilot",
                       models = c("GLM", "GAM", "RF", "MAXNET"),
+                      metric.eval = c("TSS", "AUCroc"),
                       var.import = 3, CV.do.full.models = TRUE),
                  b2$modeling))
 
@@ -217,4 +268,8 @@ tolerance.
   ([`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md)).
 - [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
   needs no biomod2 to run: it returns lists of arguments. The formats
-  follow biomod2 4.x.
+  follow biomod2 4.x. The code of this article was run with biomod2
+  4.3-4-8 on Windows, and the round trip is tested with it on Linux too:
+  the held-out points, predictions and AUCs of
+  [`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md)
+  are those of biomod2.

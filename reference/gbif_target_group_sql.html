@@ -19,7 +19,7 @@ target in sample_background() (method = &quot;target_group&quot;)."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,11 +114,15 @@ anything with an extent: a raster, polygons, an <code>m_area</code>.</p></dd>
 <dd><p>The target group: a named value such as <code>c(genus = "Dryas")</code>
 or <code>c(family = "Rosaceae")</code> (any of <code>kingdom</code>, <code>phylum</code>, <code>class</code>,
 <code>order</code>, <code>family</code>, <code>genus</code>, or their <code>...Key</code>), several values for one
-rank (<code>c(genus = "Salix", genus = "Betula")</code>), or an SQL condition.</p></dd>
+rank (<code>c(genus = "Salix", genus = "Betula")</code>), or an SQL condition. GBIF
+reads names by the Catalogue of Life. Its keys are text
+(<code>c(classKey = "V2")</code>); keys given as numbers (<code>c(classKey = 212)</code>) are
+those of the old GBIF backbone and are looked up there.</p></dd>
 
 
 <dt id="arg-exclude-species">exclude_species<a class="anchor" aria-label="anchor" href="#arg-exclude-species"></a></dt>
-<dd><p>Species names to leave out (your own species).</p></dd>
+<dd><p>Species names to leave out (your own species), as
+accepted by the Catalogue of Life.</p></dd>
 
 
 <dt id="arg-cell">cell<a class="anchor" aria-label="anchor" href="#arg-cell"></a></dt>
@@ -169,10 +173,10 @@ Maxent models. <em>Diversity and Distributions</em> 28, 128-141.
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu">gbif_target_group_sql</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">17</span>, <span class="fl">43</span>, <span class="fl">48</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>genus <span class="op">=</span> <span class="st">"Dryas"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                          exclude_species <span class="op">=</span> <span class="st">"Dryas octopetala"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SELECT gbifID, species, decimalLongitude, decimalLatitude, coordinateUncertaintyInMeters, "year", basisOfRecord, recordedBy FROM occurrence WHERE (genus IN ('Dryas')) AND (species IS NULL OR species NOT IN ('Dryas octopetala')) AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'PRESENT' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters &lt;= 10000) AND decimalLatitude &gt;= 43 AND decimalLatitude &lt; 48 AND decimalLongitude &gt;= 5 AND decimalLongitude &lt; 17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SELECT gbifID, species, decimalLongitude, decimalLatitude, coordinateUncertaintyInMeters, "year", basisOfRecord, recordedBy FROM occurrence WHERE (genus IN ('Dryas')) AND (species IS NULL OR species NOT IN ('Dryas octopetala')) AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters &lt;= 10000) AND decimalLatitude &gt;= 43 AND decimalLatitude &lt; 48 AND decimalLongitude &gt;= 5 AND decimalLongitude &lt; 17</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu">gbif_target_group_sql</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">17</span>, <span class="fl">43</span>, <span class="fl">48</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>family <span class="op">=</span> <span class="st">"Rosaceae"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                          cell <span class="op">=</span> <span class="fl">0.1</span>, years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1980</span>, <span class="fl">2025</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, 0 AS n_target FROM occurrence WHERE (family IN ('Rosaceae')) AND "year" &gt;= 1980 AND "year" &lt;= 2025 AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'PRESENT' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters &lt;= 10000) AND decimalLatitude &gt;= 43 AND decimalLatitude &lt; 48 AND decimalLongitude &gt;= 5 AND decimalLongitude &lt; 17 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, 0 AS n_target FROM occurrence WHERE (family IN ('Rosaceae')) AND "year" &gt;= 1980 AND "year" &lt;= 2025 AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters &lt;= 10000) AND decimalLatitude &gt;= 43 AND decimalLatitude &lt; 48 AND decimalLongitude &gt;= 5 AND decimalLongitude &lt; 17 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -13,8 +13,11 @@ never in your scripts: run `file.edit("~/.Renviron")` (or
 
 and restart R. SQL downloads are marked experimental by GBIF; if your
 account is refused, download the target-group species normally and count
-records per cell instead. Large extents can take an hour or more. **Cite
-the DOI** written to `effort_download_DOI.txt`.
+records per cell instead. Large extents can take an hour or more. If the
+connection is lost meanwhile, run the same call again: it goes on with
+the download that GBIF already prepares. The function stops when GBIF
+returns a table without rows. **Cite the DOI** written to
+`effort_download_DOI.txt`.
 
 ## Usage
 
@@ -34,16 +37,24 @@ download_gbif_effort(sql, path, wait = TRUE)
 - path:
 
   Folder for the download and the table (re-used: an existing
-  `effort_table.csv` is returned without downloading again).
+  `effort_table.csv` is returned without downloading again, unless the
+  `effort_query.sql` saved beside it is another query, which stops).
 
 - wait:
 
-  Wait for GBIF to finish (status checked every minute).
+  Wait for GBIF to finish (status checked every minute). With `FALSE`,
+  run the same call later with `wait = TRUE` to get the table.
 
 ## Value
 
 The path of `effort_table.csv` (or, with `wait = FALSE`, the download
 key).
+
+## Details
+
+Queries made with preENM before 2.95.0 ask for
+`occurrenceStatus = 'PRESENT'`, which GBIF renamed to `DETECTED` in
+November 2026, so they find nothing; they are sent with the new word.
 
 ## Examples
 

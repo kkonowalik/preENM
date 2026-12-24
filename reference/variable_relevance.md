@@ -123,7 +123,7 @@ cells for a random layer:
 are candidates for removal. The test is a screen, with three limits: it
 looks at one layer at a time, so a layer that matters only in
 combination with another can be missed; a layer correlated with a true
-driver is relevant too; and recording bias along a layer (e.g. records
+driver is relevant too; and sampling bias along a layer (e.g. records
 mostly from lowlands) looks like a response, so use thinned records. The
 test is also deliberately cautious about layers that are a single
 gradient across the whole area (e.g. temperature in a small flat
@@ -187,6 +187,12 @@ records <- as.data.frame(terra::xyFromCell(env, cells))
 names(records) <- c("lon", "lat")
 variable_relevance(records, env, n_null = 99)
 #> Relevance of the predictors: 150 occupied cells, 99 random layers each (null: field)
+#> 
+#> IN SHORT
+#> - The records are placed along temperature in a way that random layers do
+#>   not reproduce: evidence that it matters, or stands for something that
+#>   does.
+#> 
 #>   Not distinguishable from random (p > 0.05): rainfall, soil
 #> 
 #>        layer     D null_mean null_95 p_value relevant shift_sd breadth_ratio

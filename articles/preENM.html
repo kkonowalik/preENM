@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,6 +130,11 @@ example (by default it is derived from the records).</p>
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/delimit_m.html">delimit_m</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">presence</span>, link_km <span class="op">=</span> <span class="fl">120</span>, thin_km <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
 <span><span class="co">#&gt; Accessible area (M): method delaunay</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; IN SHORT</span></span>
+<span><span class="co">#&gt; - M covers 390 427 km2 and holds all records.</span></span>
+<span><span class="co">#&gt; - Records up to 120 km apart count as linked, which gives 1 cluster.</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Linking distance L = 120 km (set by hand); L2 = 120 km; 1 cluster(s) at L</span></span>
 <span><span class="co">#&gt; Records: 150 read, 0 outside the extent or excluded, 150 after thinning to 5 km</span></span>
 <span><span class="co">#&gt; Closing 60 km; holes filled: TRUE; corridors: FALSE</span></span>
@@ -162,6 +167,12 @@ space, keeping the extremes of every predictor.</p>
 <span>                       verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">th</span></span>
 <span><span class="co">#&gt; Environmental thinning: kept 130 of 150 records (86.7%)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; IN SHORT</span></span>
+<span><span class="co">#&gt; - 130 of 150 records are kept (86.7%); those removed repeat conditions that</span></span>
+<span><span class="co">#&gt;   kept records already show.</span></span>
+<span><span class="co">#&gt; - The range of every layer is unchanged.</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Space: PC1-PC2; bin widths: PC1 = 0.26, PC2 = 0.346</span></span>
 <span><span class="co">#&gt; Geographic quota: 2 per 50 km block; blocks below quota: 0</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -205,6 +216,11 @@ a table.</p>
 <code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_truncation.html">niche_truncation</a></span><span class="op">(</span><span class="va">th</span>, <span class="va">sim</span><span class="op">$</span><span class="va">env</span><span class="op">)</span></span>
 <span><span class="va">tr</span></span>
 <span><span class="co">#&gt; Niche truncation: 130 records, 4800 cells of M; margin = outer 5% of M's conditions</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; IN SHORT</span></span>
+<span><span class="co">#&gt; - The niche is not truncated on any layer: the records become rare before</span></span>
+<span><span class="co">#&gt;   the conditions of M end.</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Truncated: none</span></span>
 <span><span class="co">#&gt;   Other margins (1%, 2.5%, 5%, 10%): the same diagnosis at every margin</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -230,6 +246,13 @@ at the presence and absence points.</p>
 <span>                      data_type <span class="op">=</span> <span class="st">"absence"</span><span class="op">)</span></span>
 <span><span class="va">ev</span></span>
 <span><span class="co">#&gt; ENM evaluation: 7 model(s), 150 presence and 300 absence/background points</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; IN SHORT</span></span>
+<span><span class="co">#&gt; - Best trade-offs between AUC and MAE: Maxent_LQ, Maxent_H_rm4 and GLM. No</span></span>
+<span><span class="co">#&gt;   other model is better on one of these criteria without being worse on</span></span>
+<span><span class="co">#&gt;   another.</span></span>
+<span><span class="co">#&gt; - First in the ranking: Maxent_LQ (AUC 0.983, MAE 0.153).</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Data: presences against recorded absences. The metrics have their usual</span></span>
 <span><span class="co">#&gt;   meaning, within the sampling design of the survey that recorded the</span></span>
 <span><span class="co">#&gt;   absences.</span></span>
@@ -257,10 +280,16 @@ better; <code>criteria</code> changes them, e.g. to
 <span>                     criteria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AUC <span class="op">=</span> <span class="st">"max"</span>, MAE <span class="op">=</span> <span class="st">"min"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sel</span></span>
 <span><span class="co">#&gt; Model selection (rule: both)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; IN SHORT</span></span>
+<span><span class="co">#&gt; - SELECTED: Maxent_LQ, Maxent_H_rm4, GLM (3 of 7 models).</span></span>
+<span><span class="co">#&gt; - Why: they reach the required values (AUC &gt;= 0.8, TSS &gt;= 0.6) and they are</span></span>
+<span><span class="co">#&gt;   on the Pareto front: no other model is better on one of AUC and MAE</span></span>
+<span><span class="co">#&gt;   without being worse on another.</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Required values: AUC &gt;= 0.8, TSS &gt;= 0.6 | pass: Maxent_LQ, Maxent_H_rm4, GLM, GBM, RandomForest</span></span>
 <span><span class="co">#&gt;   (conventional limits, not validated for distribution models; change them with min_metrics / max_metrics)</span></span>
 <span><span class="co">#&gt;   Pareto front (AUC:max, MAE:min; tol 0): Maxent_LQ, Maxent_H_rm4, GLM</span></span>
-<span><span class="co">#&gt;   SELECTED: Maxent_LQ, Maxent_H_rm4, GLM</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;         model   AUC   MAE MAEbal   bias   TSS  Boyce n_presence n_absence</span></span>
 <span><span class="co">#&gt;     Maxent_LQ 0.983 0.153  0.143 -0.078 0.867  0.942        150       300</span></span>

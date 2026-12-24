@@ -156,8 +156,8 @@ database.
 [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md)
 takes the same objects as
 [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md),
-plus the distance thinning, the layers and the thresholds, and fills the
-RMMS fields they decide:
+plus the thinning by distance, the layers and the thresholds, and fills
+the RMMS fields they decide:
 
 ``` r
 
@@ -178,7 +178,7 @@ are sorted into the RMMS cleaning fields (duplicates, centroids, points
 outside the range, geographic and environmental outliers, names,
 imprecise records). With `object = TRUE` the result is an RMM object of
 the rangeModelMetadata package (in Suggests), with numbers as numbers.
-RMMS calls data withheld by cross-validation “testing” and independent
+RMMS calls data held out by cross-validation “testing” and independent
 data “evaluation”, so an
 [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
 result goes to the first and an

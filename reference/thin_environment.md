@@ -271,13 +271,14 @@ th <- thin_environment(sim$presence, sim$env, radius_km = 20,
 #> Kept 168 of 300 records (56%); occupied bins: 166; added by the block quota: 2
 th
 #> Environmental thinning: kept 168 of 300 records (56%)
+#> 
+#> IN SHORT
+#> - 168 of 300 records are kept (56%); those removed repeat conditions that
+#>   kept records already show.
+#> - The range of every layer is unchanged.
+#> 
 #> Space: PC1-PC2; bin widths: PC1 = 0.173, PC2 = 0.231
 #> Geographic quota: 2 per 100 km block; blocks below quota: 0
-#> 
-#> Records' environmental uncertainty varies 1-fold (10th to 90th percentile, 1
-#> to 1 bin widths). Kept: 59% of the third in the most uniform surroundings,
-#> 53% of the third in the most varied: varied places (e.g. mountains) are
-#> thinned more gently.
 #> 
 #>     keep_reason Freq
 #>     block_quota    2

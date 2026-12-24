@@ -280,9 +280,28 @@ flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
 `env`. Points without values in all layers of `env` are dropped, as the
 programs would. ENMTools takes no user folds (it holds out a random
 share or spatial blocks of its own), and Wallace neither user folds nor
-a user background: it samples its own within the area. The Maxent files
-were written to the documented formats but could not be run with the
-Maxent program in the tests of preENM.
+a user background: it samples its own within the area.
+
+All were run with the programs themselves, `to_maxent()` and
+[`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+with Maxent 3.4.4; for Wallace only the files were checked. By default
+Maxent adds the training presences to the background, so it reports more
+background points than the file holds and slightly lower AUCs than
+[`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
+gives for the same points; `args = "addsamplestobackground=false"` keeps
+to the file.
+
+flexsdm and tidysdm have a
+[`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+of their own, tidysdm also
+[`thin_by_cell()`](https://kkonowalik.github.io/preENM/reference/thin_by_cell.md)
+and
+[`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md),
+and maxnet
+[`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md).
+When one of them is attached after preENM, write
+[`preENM::sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md)
+and so on.
 
 `to_maxent()` writes `samples.csv` (species, x, y and the predictor
 values of the presences; Maxent's "samples with data" format) and
@@ -291,8 +310,11 @@ and with `folds` the files `folds/train_<k>.csv`, `folds/test_<k>.csv`
 (the presences in and out of fold k) and `folds/background_<k>.csv` (the
 background outside fold k). `run_maxent.sh` and `run_maxent.bat` run the
 full model and one model per fold (`samplesfile`, `testsamplesfile`,
-`environmentallayers`, `projectionlayers`, `outputdirectory`). The
-result holds the paths (`files`) and the command lines (`commands`).
+`environmentallayers`, `projectionlayers`, `outputdirectory`). Maxent
+does not make its output folders and stops with "Output directory does
+not exist"; `to_maxent()` makes them (`output_full`, `output_fold<k>`),
+and so do the scripts if they are missing. The result holds the paths
+(`files`) and the command lines (`commands`).
 
 `to_enmeval()` returns `args`: `occs` and `bg` (the coordinates,
 longitude or x first), `envs`, and with `folds` `partitions = "user"`
@@ -366,10 +388,12 @@ e.g. within the accessible area of
 [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md).
 The result holds `maxent_df` (`p` and the values), `coord_df`
 (`longitude`, `latitude`, `depth`), `occs` and, with `folds`,
-`wanted_partition`; `args` gathers them for
-[`voluModel::maxent_3D()`](https://hannahlowens.github.io/voluModel/reference/maxent_3D.html),
-to which you add the feature classes, regularization,
-`projection_layers`
+`wanted_partition` (a list with the folds of the presences,
+`occ_partitions`, and of the background, `bg_partitions`); `args`
+gathers them for
+[`voluModel::maxent_3D()`](https://hannahlowens.github.io/voluModel/reference/maxent_3D.html)
+(voluModel 0.2.4 or later), to which you add the feature classes,
+regularization, `projection_layers`
 ([`voluModel::env_stack_transform()`](https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html))
 and `depth_list`. The folds are made on the points table (`x`, `y`,
 `depth`, `resp`), e.g. spatial blocks in longitude and latitude, which
@@ -479,7 +503,7 @@ mx
 #> - 3 folds from preENM, for presences and background alike.
 #> 
 #> Use:
-#>   Files in /tmp/Rtmpf2Sj5S/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+#>   Files in /tmp/Rtmpke9aMf/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
 # \donttest{
 if (requireNamespace("ENMeval", quietly = TRUE) &&
     requireNamespace("maxnet", quietly = TRUE)) {
@@ -501,6 +525,6 @@ if (requireNamespace("ENMeval", quietly = TRUE) &&
   |                                                                            
   |======================================================================| 100%
 #> Making model prediction rasters...
-#> ENMevaluate completed in 0 minutes 1.2 seconds.
+#> ENMevaluate completed in 0 minutes 2 seconds.
 # }
 ```

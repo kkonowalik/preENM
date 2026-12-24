@@ -37,6 +37,11 @@ is derived from the records).
 m <- delimit_m(sim$presence, link_km = 120, thin_km = 5)
 m
 #> Accessible area (M): method delaunay
+#> 
+#> IN SHORT
+#> - M covers 390 427 km2 and holds all records.
+#> - Records up to 120 km apart count as linked, which gives 1 cluster.
+#> 
 #> Linking distance L = 120 km (set by hand); L2 = 120 km; 1 cluster(s) at L
 #> Records: 150 read, 0 outside the extent or excluded, 150 after thinning to 5 km
 #> Closing 60 km; holes filled: TRUE; corridors: FALSE
@@ -79,6 +84,12 @@ th <- thin_environment(sim$presence, sim$env, radius_km = 30,
                        verbose = FALSE)
 th
 #> Environmental thinning: kept 130 of 150 records (86.7%)
+#> 
+#> IN SHORT
+#> - 130 of 150 records are kept (86.7%); those removed repeat conditions that
+#>   kept records already show.
+#> - The range of every layer is unchanged.
+#> 
 #> Space: PC1-PC2; bin widths: PC1 = 0.26, PC2 = 0.346
 #> Geographic quota: 2 per 50 km block; blocks below quota: 0
 #> 
@@ -135,6 +146,11 @@ head(bg)
 tr <- niche_truncation(th, sim$env)
 tr
 #> Niche truncation: 130 records, 4800 cells of M; margin = outer 5% of M's conditions
+#> 
+#> IN SHORT
+#> - The niche is not truncated on any layer: the records become rare before
+#>   the conditions of M end.
+#> 
 #>   Truncated: none
 #>   Other margins (1%, 2.5%, 5%, 10%): the same diagnosis at every margin
 #> 
@@ -163,6 +179,13 @@ ev <- evaluate_models(sim$models, sim$presence, sim$absence,
                       data_type = "absence")
 ev
 #> ENM evaluation: 7 model(s), 150 presence and 300 absence/background points
+#> 
+#> IN SHORT
+#> - Best trade-offs between AUC and MAE: Maxent_LQ, Maxent_H_rm4 and GLM. No
+#>   other model is better on one of these criteria without being worse on
+#>   another.
+#> - First in the ranking: Maxent_LQ (AUC 0.983, MAE 0.153).
+#> 
 #> Data: presences against recorded absences. The metrics have their usual
 #>   meaning, within the sampling design of the survey that recorded the
 #>   absences.
@@ -193,10 +216,16 @@ sel <- select_models(ev, rule = "both",
                      criteria = c(AUC = "max", MAE = "min"))
 sel
 #> Model selection (rule: both)
+#> 
+#> IN SHORT
+#> - SELECTED: Maxent_LQ, Maxent_H_rm4, GLM (3 of 7 models).
+#> - Why: they reach the required values (AUC >= 0.8, TSS >= 0.6) and they are
+#>   on the Pareto front: no other model is better on one of AUC and MAE
+#>   without being worse on another.
+#> 
 #>   Required values: AUC >= 0.8, TSS >= 0.6 | pass: Maxent_LQ, Maxent_H_rm4, GLM, GBM, RandomForest
 #>   (conventional limits, not validated for distribution models; change them with min_metrics / max_metrics)
 #>   Pareto front (AUC:max, MAE:min; tol 0): Maxent_LQ, Maxent_H_rm4, GLM
-#>   SELECTED: Maxent_LQ, Maxent_H_rm4, GLM
 #> 
 #>         model   AUC   MAE MAEbal   bias   TSS  Boyce n_presence n_absence
 #>     Maxent_LQ 0.983 0.153  0.143 -0.078 0.867  0.942        150       300

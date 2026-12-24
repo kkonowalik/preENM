@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -229,7 +229,7 @@ range (e.g. GBIF) and layers covering it:</p>
 <span><span class="fu"><a href="../reference/plot_niche_coverage.html">plot_niche_coverage</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span>               <span class="co"># niche space and map side by side</span></span>
 <span><span class="fu"><a href="../reference/unfilled_records.html">unfilled_records</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span>                  <span class="co"># records in the unfilled niche, to check</span></span>
 <span></span>
-<span><span class="co"># with a separate regional data set (e.g. a national survey), the usual</span></span>
+<span><span class="co"># with a separate regional dataset (e.g. a national survey), the usual</span></span>
 <span><span class="co"># case for nested models</span></span>
 <span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/niche_coverage.html">niche_coverage</a></span><span class="op">(</span><span class="va">occ_whole_range</span>, <span class="va">env_whole_range</span>, region <span class="op">=</span> <span class="va">country</span>,</span>
 <span>                     region_points <span class="op">=</span> <span class="va">occ_national</span><span class="op">)</span></span></code></pre></div>
@@ -362,7 +362,7 @@ never exceed 7%, even if the other 7% reveal a large part of the niche:
 a broad niche known from few records elsewhere would hardly count, and
 the advice would wrongly say that a regional model is enough. Counting
 each occupied cell of environmental space once removes this dependence
-on sampling effort. The printout gives both, and the plot frames the
+on recording effort. The printout gives both, and the plot frames the
 unfilled niche cells in red. Per variable, the shares are smaller than
 in the niche, because a record can lie within the range of every single
 variable but in a combination of conditions that the region lacks.</p>
@@ -552,7 +552,7 @@ the species responds: its optimum is shifted from the mean of the area,
 or its niche is narrower than the area.</p>
 <p>It is a screen and it has limits: it looks at one layer at a time (an
 interaction can be missed), a layer correlated with a true driver passes
-too, recording bias along a layer looks like a response (use thinned
+too, sampling bias along a layer looks like a response (use thinned
 records), and a layer that is one gradient across the whole area cannot
 be told apart from geography.</p>
 <p><strong>With cross-validation, run it within the folds.</strong> The
@@ -642,9 +642,9 @@ the collections of passing sets; the latter is safer when several sets
 share the top rank. The table also gives the records kept after cell and
 environmental thinning, the share of records too uncertain for the
 grain, the number of collinear pairs and the mean change of Spearman
-rho. Give the periods or scenarios of the projections as data sets, as
-in your own selection, so that novelty and gradient stability rank the
-sets too. A record that sits near the edge of a coarse cell may span two
+rho. Give the periods or scenarios of the projections as datasets, as in
+your own selection, so that novelty and gradient stability rank the sets
+too. A record that sits near the edge of a coarse cell may span two
 cells with different values, so the share of records too uncertain can
 rise as well as fall with grain.</p>
 <div class="float">
@@ -790,11 +790,11 @@ relative to the spread of the training data, with an adjustable
 threshold (<code>shape_threshold</code>, default 50).</li>
 </ul>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">occ</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>            <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">bg</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, obs <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">env_2070</span>, training <span class="op">=</span> <span class="va">tr</span>,</span>
-<span>                         folds <span class="op">=</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">occ</span>, <span class="va">bg</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                                               block_size <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">occ</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span><span class="op">]</span>, <span class="va">bg</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">training</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/extract.html" class="external-link">extract</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">pts</span>, ID <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>                  obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">occ</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">bg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extrapolation_risk.html">extrapolation_risk</a></span><span class="op">(</span><span class="va">env_m</span>, <span class="va">env_2070</span>, training <span class="op">=</span> <span class="va">training</span>,</span>
+<span>                         folds <span class="op">=</span> <span class="fu"><a href="../reference/spatial_folds.html">spatial_folds</a></span><span class="op">(</span><span class="va">pts</span>, k <span class="op">=</span> <span class="fl">5</span>, block_size <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>,</span>
 <span>                         weights <span class="op">=</span> <span class="fu"><a href="../reference/importance_stability.html">importance_stability</a></span><span class="op">(</span><span class="va">imp</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ex</span>                                  <span class="co"># where the methods agree and disagree</span></span>
 <span><span class="fu"><a href="../reference/plot_extrapolation_risk.html">plot_extrapolation_risk</a></span><span class="op">(</span><span class="va">ex</span><span class="op">)</span></span></code></pre></div>
@@ -841,7 +841,7 @@ wrong: a cell can lie within every range but far from the presences, or
 outside the range of a variable that matters little to the model. AOA,
 LPD and Shape describe environmental support, not a validated error
 domain: the AOA threshold comes from cross-validated distances, not from
-an error cut-off, neither AOA nor LPD has been validated for
+an error threshold, neither AOA nor LPD has been validated for
 presence-background models, and failures occur inside the AOA when
 responses differ at the same predictor distributions (Chen et al. 2026,
 <em>IEEE Transactions on Geoscience and Remote Sensing</em> 64,
@@ -1122,8 +1122,9 @@ kind of data each record is from merging to export.</p>
 for presences, 1/0 for surveys, the count otherwise; read from
 <code>occurrenceStatus</code>, <code>present</code>,
 <code>individualCount</code> or a column you name). Presence-only
-records whose <code>occurrenceStatus</code> is <code>ABSENT</code> are
-reported.</li>
+records whose <code>occurrenceStatus</code> is <code>ABSENT</code> or
+<code>NOT_DETECTED</code> are reported, and removed in the next
+step.</li>
 <li>
 <strong>Filter each type with its own settings.</strong>
 <code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code> takes a list of settings named by data

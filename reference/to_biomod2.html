@@ -15,7 +15,7 @@ and folds chosen with preENM are the ones biomod2 uses:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,7 +92,8 @@ and folds chosen with preENM are the ones biomod2 uses:</p>
 <span>  resp_name <span class="op">=</span> <span class="st">"species"</span>,</span>
 <span>  dir_name <span class="op">=</span> <span class="st">"."</span>,</span>
 <span>  coords <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
+<span>  points_crs <span class="op">=</span> <span class="st">"EPSG:4326"</span>,</span>
+<span>  full_models <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -117,7 +118,10 @@ pseudo-absence set.</p></dd>
 
 
 <dt id="arg-absence">absence<a class="anchor" aria-label="anchor" href="#arg-absence"></a></dt>
-<dd><p>Optional true absences (0 in <code>resp.var</code>).</p></dd>
+<dd><p>Optional true absences (0 in <code>resp.var</code>), instead of
+<code>background</code>: biomod2 refuses data with both. With a background, true
+absences can still serve to evaluate the predictions
+(<code><a href="evaluate_models.html">evaluate_models()</a></code>).</p></dd>
 
 
 <dt id="arg-folds">folds<a class="anchor" aria-label="anchor" href="#arg-folds"></a></dt>
@@ -133,12 +137,22 @@ absences, background), or a function that takes that table (columns
 
 
 <dt id="arg-dir-name">dir_name<a class="anchor" aria-label="anchor" href="#arg-dir-name"></a></dt>
-<dd><p>Folder where biomod2 writes its files.</p></dd>
+<dd><p>Folder where biomod2 writes its files. To project the models
+with biomod2 4.3-4-8, keep <code>"."</code> and set the working directory instead:
+that version makes the folder of a projection in the working directory, so
+<code>BIOMOD_Projection()</code> stops with "path does not exist" elsewhere.</p></dd>
 
 
 <dt id="arg-coords-points-crs">coords, points_crs<a class="anchor" aria-label="anchor" href="#arg-coords-points-crs"></a></dt>
 <dd><p>Coordinate columns and their CRS when the
 points are tables.</p></dd>
+
+
+<dt id="arg-full-models">full_models<a class="anchor" aria-label="anchor" href="#arg-full-models"></a></dt>
+<dd><p>Also fit one model per pseudo-absence set on all its
+points (<code>allRun</code>), beside those of the folds. biomod2 ignores its own
+<code>CV.do.full.models = TRUE</code> when the folds are given as a table without
+columns for these models; <code>full_models = TRUE</code> adds them.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -147,7 +161,7 @@ points are tables.</p></dd>
 arguments for <code><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html" class="external-link">biomod2::BIOMOD_FormatingData()</a></code>), <code>modeling</code> (a list
 of the cross-validation arguments for <code><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_Modeling.html" class="external-link">biomod2::BIOMOD_Modeling()</a></code>,
 empty without <code>folds</code>), <code>points</code> (the points in the order of
-<code>resp.var</code>, with <code>x</code>, <code>y</code>, <code>resp</code> and <code>set</code>) and <code>summary</code>.</p>
+<code>resp.var</code>, with <code>x</code>, <code>y</code>, <code>resp</code>, <code>set</code> and <code>fold</code>) and <code>summary</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -166,7 +180,8 @@ set (<code>set</code> column), given as <code>PA.strategy = "user.defined"</code
 and <code>CV.user.table</code>, one cross-validation run per fold, repeated for
 every pseudo-absence set.</p></li>
 </ul><p>preENM fits nothing: the result is a list of arguments, passed to
-biomod2 with <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code> (see Examples). The predictions of biomod2
+biomod2 with <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code> (see Examples; <code>BIOMOD_Modeling()</code> needs biomod2
+attached with <code><a href="https://biomodhub.github.io/biomod2/" class="external-link">library(biomod2)</a></code>). The predictions of biomod2
 (<code><a href="https://biomodhub.github.io/biomod2/reference/getters.out.html" class="external-link">biomod2::get_predictions()</a></code>, on a 0-1000 scale) go back into
 <code><a href="evaluate_models.html">evaluate_models()</a></code>, <code><a href="ensemble_models.html">ensemble_models()</a></code>, <code><a href="thresholds.html">thresholds()</a></code> and
 <code><a href="range_metrics.html">range_metrics()</a></code>, which rescale them.</p>
@@ -185,7 +200,8 @@ distributions. <em>Ecography</em> 32, 369-373.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="sample_background.html">sample_background()</a></code>, <code><a href="spatial_folds.html">spatial_folds()</a></code>, <code><a href="evaluate_models.html">evaluate_models()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="biomod2_cv.html">biomod2_cv()</a></code> for the held-out predictions of the fitted models,
+<code><a href="sample_background.html">sample_background()</a></code>, <code><a href="spatial_folds.html">spatial_folds()</a></code>, <code><a href="evaluate_models.html">evaluate_models()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -206,8 +222,9 @@ distributions. <em>Ecography</em> 32, 369-373.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sets (CV.strategy = "user.defined").</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Use:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   dat &lt;- do.call(biomod2::BIOMOD_FormatingData, x$formating)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mod &lt;- do.call(biomod2::BIOMOD_Modeling, c(list(bm.format = dat,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   library(biomod2)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   dat &lt;- do.call(BIOMOD_FormatingData, x$formating)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mod &lt;- do.call(BIOMOD_Modeling, c(list(bm.format = dat,</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  modeling.id = "preENM", models = c("GLM", "RF")), x$modeling))</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "resp.name"     "resp.var"      "resp.xy"       "expl.var"     </span>
@@ -226,9 +243,11 @@ distributions. <em>Ecography</em> 32, 369-373.
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"R.utils"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">$</span><span class="va">dir.name</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="fu">biomod2</span><span class="fu">::</span><span class="va"><a href="https://biomodhub.github.io/biomod2/reference/BIOMOD_FormatingData.html" class="external-link">BIOMOD_FormatingData</a></span>, <span class="va">b2</span><span class="op">$</span><span class="va">formating</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="co"># mod &lt;- do.call(biomod2::BIOMOD_Modeling,</span></span></span>
+<span class="r-in"><span>  <span class="co"># library(biomod2)</span></span></span>
+<span class="r-in"><span>  <span class="co"># mod &lt;- do.call(BIOMOD_Modeling,</span></span></span>
 <span class="r-in"><span>  <span class="co">#                c(list(bm.format = dat, modeling.id = "preENM",</span></span></span>
-<span class="r-in"><span>  <span class="co">#                       models = c("GLM", "RF")), b2$modeling))</span></span></span>
+<span class="r-in"><span>  <span class="co">#                       models = c("GLM", "RF"),</span></span></span>
+<span class="r-in"><span>  <span class="co">#                       metric.eval = c("TSS", "AUCroc")), b2$modeling))</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -=-=-=-=-=-=-=-=-=-=-=-=-= [BIOMOD] Do Data Formating -=-=-=-=-=-=-=-=-=-=-=-=-=</span>

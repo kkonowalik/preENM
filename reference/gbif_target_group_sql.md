@@ -39,10 +39,14 @@ gbif_target_group_sql(
   `c(family = "Rosaceae")` (any of `kingdom`, `phylum`, `class`,
   `order`, `family`, `genus`, or their `...Key`), several values for one
   rank (`c(genus = "Salix", genus = "Betula")`), or an SQL condition.
+  GBIF reads names by the Catalogue of Life. Its keys are text
+  (`c(classKey = "V2")`); keys given as numbers (`c(classKey = 212)`)
+  are those of the old GBIF backbone and are looked up there.
 
 - exclude_species:
 
-  Species names to leave out (your own species).
+  Species names to leave out (your own species), as accepted by the
+  Catalogue of Life.
 
 - cell:
 
@@ -94,8 +98,8 @@ Maxent models. *Diversity and Distributions* 28, 128-141.
 ``` r
 cat(gbif_target_group_sql(c(5, 17, 43, 48), c(genus = "Dryas"),
                           exclude_species = "Dryas octopetala"))
-#> SELECT gbifID, species, decimalLongitude, decimalLatitude, coordinateUncertaintyInMeters, "year", basisOfRecord, recordedBy FROM occurrence WHERE (genus IN ('Dryas')) AND (species IS NULL OR species NOT IN ('Dryas octopetala')) AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'PRESENT' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 43 AND decimalLatitude < 48 AND decimalLongitude >= 5 AND decimalLongitude < 17
+#> SELECT gbifID, species, decimalLongitude, decimalLatitude, coordinateUncertaintyInMeters, "year", basisOfRecord, recordedBy FROM occurrence WHERE (genus IN ('Dryas')) AND (species IS NULL OR species NOT IN ('Dryas octopetala')) AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 43 AND decimalLatitude < 48 AND decimalLongitude >= 5 AND decimalLongitude < 17
 cat(gbif_target_group_sql(c(5, 17, 43, 48), c(family = "Rosaceae"),
                           cell = 0.1, years = c(1980, 2025)))
-#> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, 0 AS n_target FROM occurrence WHERE (family IN ('Rosaceae')) AND "year" >= 1980 AND "year" <= 2025 AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'PRESENT' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 43 AND decimalLatitude < 48 AND decimalLongitude >= 5 AND decimalLongitude < 17 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)
+#> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, 0 AS n_target FROM occurrence WHERE (family IN ('Rosaceae')) AND "year" >= 1980 AND "year" <= 2025 AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 43 AND decimalLatitude < 48 AND decimalLongitude >= 5 AND decimalLongitude < 17 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)
 ```

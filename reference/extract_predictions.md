@@ -26,8 +26,14 @@ extract_predictions(
 
   Model predictions: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  (one layer per model), file path(s) to rasters, or a named list of
-  these.
+  (one layer per model); raster files or folders with GeoTIFFs, in which
+  every layer is a model, named by the file when it has one layer; a
+  named list of these; or the result of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
+  [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
+  or
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md).
+  The rasters may have different grids.
 
 - presence:
 

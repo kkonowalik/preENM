@@ -29,7 +29,7 @@ the selection, the ensemble and the thresholds in sections 17, 21 and
     below).
 2.  **Fit models** on all folds but one, for each algorithm, fold and,
     optionally, several background sets. Predict on the held-out fold.
-3.  **Hold-out metrics.**
+3.  **Held-out metrics.**
     [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
     computes AUC, MAE, bias, TSS and the Boyce index per run and
     summarises them per algorithm (and, given the coordinates, audits
@@ -123,9 +123,12 @@ The input to
 [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md)
 is a simple long table: one row per held-out point and run, with columns
 `model`, `fold`, `obs` (1/0), `pred` and, optionally, `set`. Any
-modelling software’s output can be put in this form. With biomod2, for
-example, project the cross-validation models on the evaluation points
-and keep, for each run, the points of its held-out fold.
+modelling software’s output can be put in this form. With biomod2,
+[`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md)
+makes it from the fitted models and the result of
+[`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
+(see [preENM with
+biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#held-out-scores-of-the-runs)).
 
 ### 19.1 Auditing the folds: leakage, separation and spatial sorting bias
 
@@ -308,7 +311,7 @@ the folds:
 
 cvd$fold <- folds                       # held-out predictions, as for evaluate_cv()
 wf <- worst_fold(cvd, metric = "AUC", env = env_m,
-                 strata = vegetation_map, aoa = ex)   # ex from extrapolation_risk()
+                 strata = vegetation_map, aoa = ex)   # extrapolation_risk(..., training = )
 wf                                      # IN SHORT: where it fails, and with what
 plot_worst_fold(wf, "profile")          # error against distance
 plot_worst_fold(wf, "effects")          # what distinguishes the worst fold
@@ -394,7 +397,10 @@ Accuracy of one model in classes of environmental coverage
 The novelty can be any layer in which larger means more novel (`nt1`,
 `nt2`, `mop`, `di`, `shape`), or better supported (`coverage`, `lpd`),
 or a column of the table, e.g. the distance to the nearest record.
-Metrics are those of
+Instead of `cvd`, the table of
+[`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
+can be given as it is: it remembers its points, and each of its models
+is judged. Metrics are those of
 [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md):
 discrimination (AUC, TSS, sensitivity, specificity, MCC, F), the Boyce
 index for presence-background data, errors (MAE, bias) and calibration,
@@ -490,7 +496,6 @@ Pareto front and the ranking, not which models pass. When a selected
 model is far worse than the other selected models on a criterion without
 a required value, the printout says so and suggests the limit to add:
 
-      SELECTED: ANN, DNN, GLM, MARS, GBM, GAM, MAXNET, FDA, XGBOOST
       Note: MAXNET is selected but its MAEbal (0.332) is far higher than the other
       selected models (0.196-0.236), and MAEbal has no required value. To require
       one, add max_metrics = c(MAEbal = ...).

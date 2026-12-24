@@ -19,7 +19,7 @@ with coordinates: tests whose columns are missing are skipped."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,8 +107,10 @@ with coordinates: tests whose columns are missing are skipped.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A data.frame of occurrences (e.g. from <code><a href="read_gbif.html">read_gbif()</a></code>) or a path to
-a GBIF download.</p></dd>
+<dd><p>Occurrence records: a data.frame (e.g. from <code><a href="read_gbif.html">read_gbif()</a></code> or
+<code><a href="merge_occurrences.html">merge_occurrences()</a></code>), a path to a GBIF download or a CSV file, points as
+<code>sf</code> or <a href="https://rspatial.github.io/terra/reference/SpatVector-class.html" class="external-link">terra::SpatVector</a>, or the result of a thinning function (see
+<a href="step_results.html">step_results</a>).</p></dd>
 
 
 <dt id="arg-settings">settings<a class="anchor" aria-label="anchor" href="#arg-settings"></a></dt>
@@ -187,6 +189,10 @@ species), or is a hybrid name (<code>hybrid_name</code>).</p></li>
 (<code>infraspecific_excluded</code>), or, with <code>aggregates_in_scope = FALSE</code>, an
 aggregate (<code>aggregate_name</code>).</p></li>
 </ul><p><strong>Records and metadata</strong></p><ul><li><p><code>invalid_coordinates</code> (always): missing or impossible coordinates.</p></li>
+<li><p><code>absence_record</code> (always): the species was looked for and not found
+(<code>occurrenceStatus</code> <code>ABSENT</code>, or <code>NOT_DETECTED</code> in GBIF downloads since
+November 2026) in presence-only data. The absences of surveys (see
+<code>data_type</code> in <code><a href="merge_occurrences.html">merge_occurrences()</a></code>) stay.</p></li>
 <li><p><code>duplicate</code>: same species at the same location (rounded to
 <code>dedup_digits</code> decimals).</p></li>
 <li><p><code>grid_cell_centre</code>: coordinate uncertainty equal to half the diagonal of
@@ -318,6 +324,13 @@ Informatics</em> 20, 236-253. <a href="https://doi.org/10.17161/bi.v20i1.25139" 
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Kept 0 of 6 records</span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Occurrence filtering (preset: strict): 6 records -&gt; 0 kept (0%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - 0 of 6 records are kept (0%).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Most were removed for: basis_of_record (1), coarse_decimals (1),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   coord_uncertainty (1).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - 23 tests did not run, mostly because a column or layer is missing; see</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   the list below for what was not checked.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Removed, by the first test failed (in test order):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  reason removed</span>

@@ -109,7 +109,7 @@ Categories of the cell a point falls into:
 Points whose scores lie far beyond the scores of the whole-range records
 (more than `far` times their range from its centre) and variables whose
 median lies far outside the range of the whole-range records give a
-warning; a common cause is a variable in Kelvin in one data set and in
+warning; a common cause is a variable in Kelvin in one dataset and in
 degrees Celsius in the other.
 
 **Status and limits.** A preENM method on the niche space of Goicolea et

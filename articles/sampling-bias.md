@@ -273,7 +273,7 @@ No strategy is best for every species: which one gives the most
 transferable models depends on how biased the records are and on how the
 species’ niche lies in the study area. Treat the method as one more
 choice to test: fit models with two or more backgrounds and compare them
-on the same hold-out folds and, where available, on independent
+on the same held-out folds and, where available, on independent
 (e.g. fossil) records; `"uniform"` is a sound reference.
 
 On a longitude/latitude raster the cells shrink towards the poles, so if
@@ -340,12 +340,20 @@ your password in a script.** Store the credentials once in your
     GBIF_PWD=your_password
     GBIF_EMAIL=your_email
 
-save, and restart R. Cite the download DOI written to
-`gbif_effort/effort_download_DOI.txt`.
+save, and restart R. If the connection is lost while GBIF prepares the
+table, run the same call again: it goes on with that download. Cite the
+download DOI written to `gbif_effort/effort_download_DOI.txt`.
+
+In autumn 2026 GBIF changed what such queries can ask for: names and
+keys now follow the Catalogue of Life, and the status `PRESENT` became
+`DETECTED`. Queries made with preENM before 2.95.0 therefore find
+nothing;
+[`download_gbif_effort()`](https://kkonowalik.github.io/preENM/reference/download_gbif_effort.md)
+sends them with the new word.
 
 **Target-group background.** Background drawn where related species were
 recorded carries the same sampling bias as the presences. Among four
-common corrections it emulated known sampling effort best, though it
+common corrections it emulated known recording effort best, though it
 sometimes overcompensated, so check the maps for realism (Barber et al.
 2021, *Diversity and Distributions* 28, 128-141).
 [`gbif_target_group_sql()`](https://kkonowalik.github.io/preENM/reference/gbif_target_group_sql.md)
@@ -427,7 +435,7 @@ for each, and reports the per-cell spread of the density, the share of
 background probability that moves between assignments, and the share of
 target records that are up- or down-weighted alike in every assignment.
 It also runs the background with confident names only and says how the
-represented sampling effort differs (records, collectors, records per
+represented recording effort differs (records, collectors, records per
 collector, single-record collectors). Dropping unresolved names is not
 neutral: attribution was worst where collectors contributed few
 specimens (Arino et al. 2025). No published study compares

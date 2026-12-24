@@ -21,7 +21,8 @@ to_biomod2(
   resp_name = "species",
   dir_name = ".",
   coords = NULL,
-  points_crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  full_models = FALSE
 )
 ```
 
@@ -48,7 +49,10 @@ to_biomod2(
 
 - absence:
 
-  Optional true absences (0 in `resp.var`).
+  Optional true absences (0 in `resp.var`), instead of `background`:
+  biomod2 refuses data with both. With a background, true absences can
+  still serve to evaluate the predictions
+  ([`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)).
 
 - folds:
 
@@ -64,11 +68,22 @@ to_biomod2(
 
 - dir_name:
 
-  Folder where biomod2 writes its files.
+  Folder where biomod2 writes its files. To project the models with
+  biomod2 4.3-4-8, keep `"."` and set the working directory instead:
+  that version makes the folder of a projection in the working
+  directory, so `BIOMOD_Projection()` stops with "path does not exist"
+  elsewhere.
 
 - coords, points_crs:
 
   Coordinate columns and their CRS when the points are tables.
+
+- full_models:
+
+  Also fit one model per pseudo-absence set on all its points
+  (`allRun`), beside those of the folds. biomod2 ignores its own
+  `CV.do.full.models = TRUE` when the folds are given as a table without
+  columns for these models; `full_models = TRUE` adds them.
 
 ## Value
 
@@ -77,7 +92,7 @@ An object of class `biomod2_input`: `formating` (a list of arguments for
 `modeling` (a list of the cross-validation arguments for
 [`biomod2::BIOMOD_Modeling()`](https://biomodhub.github.io/biomod2/reference/BIOMOD_Modeling.html),
 empty without `folds`), `points` (the points in the order of `resp.var`,
-with `x`, `y`, `resp` and `set`) and `summary`.
+with `x`, `y`, `resp`, `set` and `fold`) and `summary`.
 
 ## Details
 
@@ -112,7 +127,9 @@ with `x`, `y`, `resp` and `set`) and `summary`.
 
 preENM fits nothing: the result is a list of arguments, passed to
 biomod2 with [`do.call()`](https://rdrr.io/r/base/do.call.html) (see
-Examples). The predictions of biomod2
+Examples; `BIOMOD_Modeling()` needs biomod2 attached with
+[`library(biomod2)`](https://biomodhub.github.io/biomod2/)). The
+predictions of biomod2
 ([`biomod2::get_predictions()`](https://biomodhub.github.io/biomod2/reference/getters.out.html),
 on a 0-1000 scale) go back into
 [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md),
@@ -137,6 +154,8 @@ platform for ensemble forecasting of species distributions. *Ecography*
 
 ## See also
 
+[`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md)
+for the held-out predictions of the fitted models,
 [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md),
 [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md),
 [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
@@ -160,8 +179,9 @@ b2
 #>   sets (CV.strategy = "user.defined").
 #> 
 #> Use:
-#>   dat <- do.call(biomod2::BIOMOD_FormatingData, x$formating)
-#>   mod <- do.call(biomod2::BIOMOD_Modeling, c(list(bm.format = dat,
+#>   library(biomod2)
+#>   dat <- do.call(BIOMOD_FormatingData, x$formating)
+#>   mod <- do.call(BIOMOD_Modeling, c(list(bm.format = dat,
 #>                  modeling.id = "preENM", models = c("GLM", "RF")), x$modeling))
 names(b2$formating)
 #> [1] "resp.name"     "resp.var"      "resp.xy"       "expl.var"     
@@ -180,9 +200,11 @@ if (requireNamespace("biomod2", quietly = TRUE) &&
     requireNamespace("R.utils", quietly = TRUE)) {
   b2$formating$dir.name <- tempdir()
   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
-  # mod <- do.call(biomod2::BIOMOD_Modeling,
+  # library(biomod2)
+  # mod <- do.call(BIOMOD_Modeling,
   #                c(list(bm.format = dat, modeling.id = "preENM",
-  #                       models = c("GLM", "RF")), b2$modeling))
+  #                       models = c("GLM", "RF"),
+  #                       metric.eval = c("TSS", "AUCroc")), b2$modeling))
 }
 #> 
 #> -=-=-=-=-=-=-=-=-=-=-=-=-= [BIOMOD] Do Data Formating -=-=-=-=-=-=-=-=-=-=-=-=-=

@@ -40,8 +40,14 @@ evaluate_models(
 
   Model predictions: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  (one layer per model), file path(s) to rasters, or a named list of
-  these.
+  (one layer per model); raster files or folders with GeoTIFFs, in which
+  every layer is a model, named by the file when it has one layer; a
+  named list of these; or the result of
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md),
+  [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md)
+  or
+  [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md).
+  The rasters may have different grids.
 
 - presence:
 
@@ -127,7 +133,7 @@ evaluate_models(
   rows with an `NA` in one model, which would remove those points for
   all models. With out-of-fold predictions from cross-validation (each
   point predicted by the model that did not see it), this bootstraps the
-  pooled hold-out predictions.
+  pooled held-out predictions.
 
 - rescale:
 
@@ -266,6 +272,13 @@ res <- evaluate_models(sim$models, sim$presence, sim$absence,
                        n_boot = 100, seed = 1)
 res
 #> ENM evaluation: 7 model(s), 100 presence and 300 absence/background points
+#> 
+#> IN SHORT
+#> - Best trade-offs between AUC and MAE: Maxent_LQ, GLM and Maxent_H_rm4. No
+#>   other model is better on one of these criteria without being worse on
+#>   another.
+#> - First in the ranking: Maxent_LQ (AUC 0.980, MAE 0.164).
+#> 
 #> Data: presences against background points. AUC measures how well the models
 #>   separate presences from the background; MAE, bias, the specificity in TSS
 #>   and the calibration metrics treat background points as absences, so they

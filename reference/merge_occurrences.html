@@ -15,7 +15,7 @@ automatically; records without valid coordinates are dropped."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,11 +147,13 @@ Both columns survive
 <code><a href="filter_occurrences.html">filter_occurrences()</a></code>, which can apply different settings to each data
 type, and are used by <code><a href="export_integrated.html">export_integrated()</a></code>.</p>
 <p>The response is read from the column named in <code>response</code>, or found
-automatically: <code>occurrenceStatus</code> (Darwin Core: <code>PRESENT</code>/<code>ABSENT</code>),
+automatically: <code>occurrenceStatus</code> (Darwin Core: <code>PRESENT</code>/<code>ABSENT</code>; in GBIF
+downloads since November 2026 <code>DETECTED</code>/<code>NOT_DETECTED</code>),
 <code>present</code>, <code>presence</code> or <code>pa</code> for presence-absence; <code>individualCount</code>,
 <code>count</code>, <code>counts</code> or <code>abundance</code> for abundance. Presence-only records
-whose <code>occurrenceStatus</code> is <code>ABSENT</code> (GBIF downloads contain some) get
-response 0 and are reported.</p>
+whose <code>occurrenceStatus</code> is <code>ABSENT</code> or <code>NOT_DETECTED</code> (GBIF downloads
+contain some) get response 0 and are reported, and <code><a href="filter_occurrences.html">filter_occurrences()</a></code>
+removes them.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

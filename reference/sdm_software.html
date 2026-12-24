@@ -21,7 +21,7 @@ software&quot;); biomod2 has its own function, to_biomod2()."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -329,8 +329,17 @@ flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
 without values in all layers of <code>env</code> are dropped, as the programs
 would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
-background: it samples its own within the area. The Maxent files were written to the documented formats but
-could not be run with the Maxent program in the tests of preENM.</p>
+background: it samples its own within the area.</p>
+<p>All were run with the programs themselves, <code>to_maxent()</code> and
+<code><a href="read_maxent.html">read_maxent()</a></code> with Maxent 3.4.4; for Wallace only the files were checked.
+By default Maxent adds the training presences to the background, so it
+reports more background points than the file holds and slightly lower AUCs
+than <code><a href="evaluate_cv.html">evaluate_cv()</a></code> gives for the same points;
+<code>args = "addsamplestobackground=false"</code> keeps to the file.</p>
+<p>flexsdm and tidysdm have a <code><a href="sample_background.html">sample_background()</a></code> of their own, tidysdm also
+<code><a href="thin_by_cell.html">thin_by_cell()</a></code> and <code><a href="niche_overlap.html">niche_overlap()</a></code>, and maxnet <code><a href="thresholds.html">thresholds()</a></code>. When one
+of them is attached after preENM, write <code><a href="sample_background.html">preENM::sample_background()</a></code> and so
+on.</p>
 <p><code>to_maxent()</code> writes <code>samples.csv</code> (species, x, y and the
 predictor values of the presences; Maxent's "samples with data"
 format) and <code>background.csv</code> (the same for the background, species
@@ -339,7 +348,10 @@ format) and <code>background.csv</code> (the same for the background, species
 of fold k) and <code>folds/background_&lt;k&gt;.csv</code> (the background outside fold
 k). <code>run_maxent.sh</code> and <code>run_maxent.bat</code> run the full model and one
 model per fold (<code>samplesfile</code>, <code>testsamplesfile</code>,
-<code>environmentallayers</code>, <code>projectionlayers</code>, <code>outputdirectory</code>). The
+<code>environmentallayers</code>, <code>projectionlayers</code>, <code>outputdirectory</code>). Maxent
+does not make its output folders and stops with "Output directory does
+not exist"; <code>to_maxent()</code> makes them (<code>output_full</code>, <code>output_fold&lt;k&gt;</code>),
+and so do the scripts if they are missing. The
 result holds the paths (<code>files</code>) and the command lines (<code>commands</code>).</p>
 <p><code>to_enmeval()</code> returns <code>args</code>: <code>occs</code> and <code>bg</code> (the
 coordinates, longitude or x first), <code>envs</code>, and with <code>folds</code>
@@ -402,8 +414,10 @@ tie (<code><a href="https://hannahlowens.github.io/voluModel/reference/xyzSample
 comes from <code><a href="https://hannahlowens.github.io/voluModel/reference/mSampling3D.html" class="external-link">voluModel::mSampling3D()</a></code>, e.g. within the accessible
 area of <code><a href="delimit_m.html">delimit_m()</a></code>. The result holds <code>maxent_df</code> (<code>p</code> and the
 values), <code>coord_df</code> (<code>longitude</code>, <code>latitude</code>, <code>depth</code>), <code>occs</code> and,
-with <code>folds</code>, <code>wanted_partition</code>; <code>args</code> gathers them for
-<code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">voluModel::maxent_3D()</a></code>, to which you add the feature classes,
+with <code>folds</code>, <code>wanted_partition</code> (a list with the folds of the
+presences, <code>occ_partitions</code>, and of the background, <code>bg_partitions</code>);
+<code>args</code> gathers them for <code><a href="https://hannahlowens.github.io/voluModel/reference/maxent_3D.html" class="external-link">voluModel::maxent_3D()</a></code> (voluModel 0.2.4 or
+later), to which you add the feature classes,
 regularization, <code>projection_layers</code>
 (<code><a href="https://hannahlowens.github.io/voluModel/reference/env_stack_transform.html" class="external-link">voluModel::env_stack_transform()</a></code>) and <code>depth_list</code>. The folds are
 made on the points table (<code>x</code>, <code>y</code>, <code>depth</code>, <code>resp</code>), e.g. spatial
@@ -498,7 +512,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
 <span class="r-out co"><span class="r-pr">#&gt;</span> - 3 folds from preENM, for presences and background alike.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Use:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/Rtmpf2Sj5S/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Files in /tmp/Rtmpke9aMf/maxent_in; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ENMeval"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"maxnet"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -520,7 +534,7 @@ comparative ecological biogeography. <em>Ecography</em> 44, 504-511.
   |                                                                            
   |======================================================================| 100%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Making model prediction rasters...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ENMevaluate completed in 0 minutes 1.2 seconds.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ENMevaluate completed in 0 minutes 2 seconds.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -1,6 +1,6 @@
 # Correlation of the variables inside every region
 
-Shows each region of each data set on its own line: how many sampled
+Shows each region of each dataset on its own line: how many sampled
 cells it has, the strongest correlation among the variables and the pair
 that has it, the number of pairs at or above the regional limit and the
 largest VIF. Without `set` the table describes all candidate variables

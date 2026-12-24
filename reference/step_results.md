@@ -15,6 +15,9 @@ This page lists what each kind of argument accepts.
 | a linking distance (`link_km`) | a number of km, or the result of [`linking_distance()`](https://kkonowalik.github.io/preENM/reference/linking_distance.md) or [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md) |
 | a block size (`block_size`) | a number of km, or the result of [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md) |
 | predictors (`vars`, `variables`, `n_predictors`) | names, or the result of [`select_variables()`](https://kkonowalik.github.io/preENM/reference/select_variables.md) or [`best_sets()`](https://kkonowalik.github.io/preENM/reference/best_sets.md), of which the best set is taken. For a raster: `env[[kept(vs)]]` |
+| prediction maps (`models`, `predictions`, `projections`, `pool`, `suitability`, `newdata`, the `x` of [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) and other functions of maps) | a [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html), raster files, a named list of maps; or the result of [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md) (the ensemble), [`recalibrate()`](https://kkonowalik.github.io/preENM/reference/recalibrate.md) with a raster (the recalibrated map), [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md) (its grids) or [`coordinate_spread()`](https://kkonowalik.github.io/preENM/reference/coordinate_spread.md) (the mean). Every layer of a file counts. Models, projections to partition and replicates may also be given as folders |
+| the evaluation of the models (`x` of [`select_models()`](https://kkonowalik.github.io/preENM/reference/select_models.md), `evaluation`) | the result of [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md), whose criteria and tolerance are kept, [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md) or [`temporal_validation()`](https://kkonowalik.github.io/preENM/reference/temporal_validation.md) |
+| evaluation points (`data`) | the table of [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md), which remembers where its points are |
 | a threshold (`threshold`, `thresholds`, `suitability_threshold`) | a number, or the result of [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md); where one number is needed and the table has several rules, `maxSSS` is taken, with a message. On 0-1 or on the scale of the model (see the section "Prediction scales" of [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)) |
 
 **Coordinates.** Columns are recognised by their names or named in
@@ -24,11 +27,15 @@ remember the columns and the CRS they were made with. When a function
 returns the records it was given as `sf` or `SpatVector`, they come back
 as a table with `lon` and `lat` in degrees.
 
-**What is not taken.**
+For example, the ranges of two ensembles are compared with
+`range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)`.
+
+**What is not taken.** An area is not a raster: where a raster is
+needed, give `crop_to_m(env, m)`.
 [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md)
 and
 [`null_occurrences()`](https://kkonowalik.github.io/preENM/reference/null_occurrences.md)
-give several data sets, not one: run the next step for each, e.g.
+give several datasets, not one: run the next step for each, e.g.
 `lapply(j$replicates, thin_by_cell, raster = env)`.
 [`m_report()`](https://kkonowalik.github.io/preENM/reference/m_report.md),
 [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md)

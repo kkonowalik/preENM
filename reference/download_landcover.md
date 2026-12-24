@@ -24,7 +24,8 @@ download_landcover(var = c("built", "cropland", "water"), path)
 
 - path:
 
-  Folder where the file is stored (and re-used next time).
+  Folder where the file is stored (and re-used next time); geodata puts
+  it into a folder `landuse` there.
 
 ## Value
 

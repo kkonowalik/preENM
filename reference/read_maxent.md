@@ -15,7 +15,7 @@ and
 ## Usage
 
 ``` r
-read_maxent(dir, read_predictions = TRUE)
+read_maxent(dir, read_predictions = TRUE, crs = NULL)
 ```
 
 ## Arguments
@@ -31,7 +31,19 @@ read_maxent(dir, read_predictions = TRUE)
   Read the prediction grids (`.asc`, or `.tif`) that Maxent wrote next
   to its results, as one
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  (named `<folder>_<file>`).
+  (named `<folder>_<file>`). Its other grids are left out: the effect of
+  clamping, the novelty maps and, with replicates, the summaries over
+  the runs (`_avg`, `_stddev`, ...), of which
+  [`ensemble_models()`](https://kkonowalik.github.io/preENM/reference/ensemble_models.md)
+  gives its own.
+
+- crs:
+
+  CRS of the grids, which Maxent does not record. Default: that of the
+  grids
+  [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  wrote to `layers/` beside the output folder; if there are none, the
+  grids have no CRS.
 
 ## Value
 
@@ -45,9 +57,8 @@ samples), and `predictions` (a SpatRaster or `NULL`).
 
 **Status and limits.** A utility for Maxent 3.4 output
 (`maxentResults.csv`, one row per run; with replicates, also one
-`(average)` row, which is left out of the importance table). Maxent's
-own AUCs use its background, not independent absences; evaluate the
-predictions with
+`(average)` row, which only `results` keeps). Maxent's own AUCs use its
+background, not independent absences; evaluate the predictions with
 [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
 on independent points where you have them.
 

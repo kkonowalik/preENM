@@ -25,7 +25,7 @@ nobody can tell because there are too few records."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,7 @@ nobody can tell because there are too few records.</p>
 <span>  layer <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  higher <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  obs <span class="op">=</span> <span class="st">"obs"</span>,</span>
-<span>  pred <span class="op">=</span> <span class="st">"pred"</span>,</span>
+<span>  pred <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"model"</span>,</span>
 <span>  taxon <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  breaks <span class="op">=</span> <span class="fl">5</span>,</span>
@@ -137,8 +137,8 @@ nobody can tell because there are too few records.</p>
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>Evaluation points: a data.frame with the observations and
 predictions, best from cross-validation. For a novelty raster it also
-needs coordinates, or must come from <code><a href="extract_predictions.html">extract_predictions()</a></code> with
-rasters on the same grid.</p></dd>
+needs coordinates, or must come from <code><a href="extract_predictions.html">extract_predictions()</a></code>, which
+remembers the points it read.</p></dd>
 
 
 <dt id="arg-novelty">novelty<a class="anchor" aria-label="anchor" href="#arg-novelty"></a></dt>
@@ -163,7 +163,8 @@ layers of preENM; otherwise taken as <code>"novel"</code>, with a message.</p></
 <dt id="arg-obs-pred">obs, pred<a class="anchor" aria-label="anchor" href="#arg-obs-pred"></a></dt>
 <dd><p>Columns with the observations (1 presence, 0 absence or
 background) and the predictions. Several names in <code>pred</code> are several
-models.</p></dd>
+models. Default of <code>pred</code>: the column <code>pred</code>, or all models of a table of
+<code><a href="extract_predictions.html">extract_predictions()</a></code>.</p></dd>
 
 
 <dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
@@ -204,8 +205,8 @@ better, e.g. <code>c(omission = "min")</code> (<code>"max"</code>, <code>"min"</
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
 <dd><p>Threshold for <code>TSS</code>, <code>sensitivity</code> and <code>specificity</code>: one
-number, or one per model or taxon, named. Default: the threshold that
-maximises TSS over all points of the model.</p></dd>
+number, one per model or taxon, named, or the result of <code><a href="thresholds.html">thresholds()</a></code>.
+Default: the threshold that maximises TSS over all points of the model.</p></dd>
 
 
 <dt id="arg-min-presence-min-absence">min_presence, min_absence<a class="anchor" aria-label="anchor" href="#arg-min-presence-min-absence"></a></dt>

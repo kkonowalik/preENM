@@ -19,7 +19,7 @@ reports how much they depend on the rule."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,8 +113,9 @@ reports how much they depend on the rule.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Binary or continuous prediction rasters (<a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a>
-or file paths): one layer per projection.</p></dd>
+<dd><p>Binary or continuous prediction rasters (<a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a>,
+file paths, or a named list with e.g. an ensemble per period; see
+<a href="step_results.html">step_results</a>): one layer per projection.</p></dd>
 
 
 <dt id="arg-thresholds">thresholds<a class="anchor" aria-label="anchor" href="#arg-thresholds"></a></dt>
@@ -158,9 +159,10 @@ computed from.</p></dd>
 
 
 <dt id="arg-equal-area">equal_area<a class="anchor" aria-label="anchor" href="#arg-equal-area"></a></dt>
-<dd><p>Optional equal-area CRS for EOO, AOO and locations
-(default: a Lambert azimuthal equal-area projection centred on the
-raster).</p></dd>
+<dd><p>Optional equal-area CRS for EOO, AOO and locations.
+Default: that of the raster when it is a Lambert azimuthal or Albers
+conic equal-area projection (e.g. EPSG:3035), else a Lambert azimuthal
+equal-area projection centred on the raster.</p></dd>
 
 
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>

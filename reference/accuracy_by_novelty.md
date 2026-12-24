@@ -20,7 +20,7 @@ accuracy_by_novelty(
   layer = NULL,
   higher = NULL,
   obs = "obs",
-  pred = "pred",
+  pred = NULL,
   model = "model",
   taxon = NULL,
   breaks = 5,
@@ -53,8 +53,8 @@ accuracy_by_novelty(
   Evaluation points: a data.frame with the observations and predictions,
   best from cross-validation. For a novelty raster it also needs
   coordinates, or must come from
-  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md)
-  with rasters on the same grid.
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md),
+  which remembers the points it read.
 
 - novelty:
 
@@ -83,6 +83,8 @@ accuracy_by_novelty(
 
   Columns with the observations (1 presence, 0 absence or background)
   and the predictions. Several names in `pred` are several models.
+  Default of `pred`: the column `pred`, or all models of a table of
+  [`extract_predictions()`](https://kkonowalik.github.io/preENM/reference/extract_predictions.md).
 
 - model:
 
@@ -122,9 +124,11 @@ accuracy_by_novelty(
 
 - threshold:
 
-  Threshold for `TSS`, `sensitivity` and `specificity`: one number, or
-  one per model or taxon, named. Default: the threshold that maximises
-  TSS over all points of the model.
+  Threshold for `TSS`, `sensitivity` and `specificity`: one number, one
+  per model or taxon, named, or the result of
+  [`thresholds()`](https://kkonowalik.github.io/preENM/reference/thresholds.md).
+  Default: the threshold that maximises TSS over all points of the
+  model.
 
 - min_presence, min_absence:
 

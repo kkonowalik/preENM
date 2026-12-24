@@ -41,12 +41,14 @@ gbif_effort_sql(
 - taxon_filter:
 
   SQL condition defining the reference group (default vascular plants:
-  `"phylum = 'Tracheophyta'"`).
+  `"phylum = 'Tracheophyta'"`). Since October 2026 GBIF reads names and
+  keys by the Catalogue of Life.
 
 - target:
 
   Optional species names of the target group (e.g. companions with the
-  same habitat and recorders, without your species itself).
+  same habitat and recorders, without your species itself), as accepted
+  by the Catalogue of Life.
 
 - max_uncertainty_m:
 
@@ -65,5 +67,5 @@ The SQL query (a single string).
 ``` r
 cat(gbif_effort_sql(c(-32, 75, 34, 82),
                     target = c("Silene acaulis", "Salix herbacea")))
-#> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, SUM(CASE WHEN species IN ('Silene acaulis', 'Salix herbacea') THEN 1 ELSE 0 END) AS n_target FROM occurrence WHERE phylum = 'Tracheophyta' AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'PRESENT' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 34 AND decimalLatitude < 82 AND decimalLongitude >= -32 AND decimalLongitude < 75 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)
+#> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, SUM(CASE WHEN species IN ('Silene acaulis', 'Salix herbacea') THEN 1 ELSE 0 END) AS n_target FROM occurrence WHERE phylum = 'Tracheophyta' AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 34 AND decimalLatitude < 82 AND decimalLongitude >= -32 AND decimalLongitude < 75 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)
 ```

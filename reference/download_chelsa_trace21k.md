@@ -68,17 +68,17 @@ The paths of the files, invisibly.
 ## Details
 
 **Units.** Check them once after downloading (`terra::rast(file)`): the
-data set stores temperatures in tenths of Kelvin, which
+dataset stores temperatures in tenths of Kelvin, which
 [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
 recognises and converts (`temp_units = "auto"`), and precipitation in kg
 m-2 per month (= mm/month). Some bioclimatic layers are stored
 multiplied by 10;
 [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
-with `fix_scale = TRUE` detects layers whose scale differs between data
-sets. The data set has no monthly mean temperature;
+with `fix_scale = TRUE` detects layers whose scale differs between
+datasets. The dataset has no monthly mean temperature;
 [`climate_indices()`](https://kkonowalik.github.io/preENM/reference/climate_indices.md)
 then uses `(tmax + tmin) / 2`. Compare past with present from the same
-source (time step 0 ka BP of this data set, or an anomaly, see
+source (time step 0 ka BP of this dataset, or an anomaly, see
 [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md))
 so that differences between sources are not read as climate change.
 

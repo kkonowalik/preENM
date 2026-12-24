@@ -25,7 +25,7 @@ the species."><meta property="og:image" content="https://kkonowalik.github.io/pr
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -199,7 +199,7 @@ background at the records far more than noise does (Fourcade et al.
 are candidates for removal. The test is a screen, with three limits: it
 looks at one layer at a time, so a layer that matters only in
 combination with another can be missed; a layer correlated with a true
-driver is relevant too; and recording bias along a layer (e.g. records
+driver is relevant too; and sampling bias along a layer (e.g. records
 mostly from lowlands) looks like a response, so use thinned records.
 The test is also deliberately cautious about layers that are a single
 gradient across the whole area (e.g. temperature in a small flat
@@ -255,6 +255,12 @@ round-leaved oxeye daisy from the Dinarides to the Carpathians.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lon"</span>, <span class="st">"lat"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">variable_relevance</span><span class="op">(</span><span class="va">records</span>, <span class="va">env</span>, n_null <span class="op">=</span> <span class="fl">99</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Relevance of the predictors: 150 occupied cells, 99 random layers each (null: field)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - The records are placed along temperature in a way that random layers do</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   not reproduce: evidence that it matters, or stands for something that</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   does.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Not distinguishable from random (p &gt; 0.05): rainfall, soil</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        layer     D null_mean null_95 p_value relevant shift_sd breadth_ratio</span>

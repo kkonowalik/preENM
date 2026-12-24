@@ -1,7 +1,7 @@
 # Heatmap of the correlations between variables
 
-`which = "union"` shows the largest \|rho\| over all data sets (what the
-screen uses); a data-set name shows its own signed rho. Variables are
+`which = "union"` shows the largest \|rho\| over all datasets (what the
+screen uses); a dataset name shows its own signed rho. Variables are
 ordered by the union tree.
 
 ## Usage
@@ -25,7 +25,7 @@ plot_correlation(
 
 - which:
 
-  `"union"` or a data-set name (see `names(x$rho)`).
+  `"union"` or a dataset name (see `names(x$rho)`).
 
 - base_size:
 

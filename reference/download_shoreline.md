@@ -11,12 +11,7 @@ land polygons) works too.
 ## Usage
 
 ``` r
-download_shoreline(
-  path,
-  resolution = c("h", "f", "i", "l", "c"),
-  urls = c("https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-    "https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")
-)
+download_shoreline(path, resolution = c("h", "f", "i", "l", "c"), urls = NULL)
 ```
 
 ## Arguments
@@ -32,7 +27,8 @@ download_shoreline(
 
 - urls:
 
-  Download addresses tried in turn.
+  Download addresses tried in turn; by default that of the authors and a
+  copy in the Internet Archive.
 
 ## Value
 

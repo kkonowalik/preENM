@@ -101,7 +101,7 @@ be used on its own.
 | Evaluation | [18.3](https://kkonowalik.github.io/preENM/articles/evaluation.html#response-curves-are-they-ecologically-plausible) | **Plausibility of response curves** | [`response_check()`](https://kkonowalik.github.io/preENM/reference/response_check.md), [`plot_response_check()`](https://kkonowalik.github.io/preENM/reference/plot_response_check.md) |
 | Evaluation | [18.4](https://kkonowalik.github.io/preENM/articles/evaluation.html#is-variable-importance-stable) | **Stability of variable importance** across algorithms, runs and regions | [`importance_stability()`](https://kkonowalik.github.io/preENM/reference/importance_stability.md), [`plot_importance_stability()`](https://kkonowalik.github.io/preENM/reference/plot_importance_stability.md) |
 | Evaluation | [18.5](https://kkonowalik.github.io/preENM/articles/evaluation.html#do-the-responses-agree-between-regions-periods-or-folds) | **Stability of response curves** between regions, periods or folds, within their shared support | [`response_stability()`](https://kkonowalik.github.io/preENM/reference/response_stability.md), [`plot_response_stability()`](https://kkonowalik.github.io/preENM/reference/plot_response_stability.md) |
-| Validation | [19](https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, hold-out metrics | [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md), [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md), [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md), [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md) |
+| Validation | [19](https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, held-out metrics | [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md), [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md), [`environmental_folds()`](https://kkonowalik.github.io/preENM/reference/environmental_folds.md), [`evaluate_cv()`](https://kkonowalik.github.io/preENM/reference/evaluate_cv.md) |
 | Validation | [19.1](https://kkonowalik.github.io/preENM/articles/validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing the folds** (leakage, separation, spatial sorting bias) | [`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md), [`plot_folds()`](https://kkonowalik.github.io/preENM/reference/plot_folds.md), [`spatial_sorting_bias()`](https://kkonowalik.github.io/preENM/reference/spatial_sorting_bias.md) |
 | Validation | [19.2](https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result) | **Other fold designs** (buffered, groups, periods, shifted blocks), how much the evaluation depends on the design, geographic-distance null | [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md), [`group_folds()`](https://kkonowalik.github.io/preENM/reference/group_folds.md), [`temporal_folds()`](https://kkonowalik.github.io/preENM/reference/temporal_folds.md), [`cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/cv_sensitivity.md), [`plot_cv_sensitivity()`](https://kkonowalik.github.io/preENM/reference/plot_cv_sensitivity.md), [`geographic_null()`](https://kkonowalik.github.io/preENM/reference/geographic_null.md) |
 | Validation | [19.3](https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance) | **Where the model fails**: the worst fold, discrimination and calibration per fold, error against distance, errors by stratum | [`worst_fold()`](https://kkonowalik.github.io/preENM/reference/worst_fold.md), [`plot_worst_fold()`](https://kkonowalik.github.io/preENM/reference/plot_worst_fold.md), `plot_folds(highlight = )` |
@@ -124,7 +124,7 @@ be used on its own.
 | Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, how reliable each niche is, which is broader (also with unequal numbers of records), and the sensitivity to methodological choices | [`niche_overlap()`](https://kkonowalik.github.io/preENM/reference/niche_overlap.md), [`overlap_scenarios()`](https://kkonowalik.github.io/preENM/reference/overlap_scenarios.md), [`plot_niche_overlap()`](https://kkonowalik.github.io/preENM/reference/plot_niche_overlap.md), [`prediction_overlap()`](https://kkonowalik.github.io/preENM/reference/prediction_overlap.md) |
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md), [`rmm_table()`](https://kkonowalik.github.io/preENM/reference/rmm_table.md) |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | [`odmap_table()`](https://kkonowalik.github.io/preENM/reference/odmap_table.md) and the functions listed there |
-| With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md) |
+| With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM’s records, background sets, predictors and folds as biomod2 arguments**; biomod2’s predictions and variable importance back into preENM | [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md), [`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md) |
 | With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program’s format, with preENM’s folds; Maxent’s results read back | [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md), [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_predicts()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_tidysdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_volumodel()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md), [`to_wallace()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md) |
 | Joint models (Hmsc) | [article](https://kkonowalik.github.io/preENM/articles/hmsc.html) | **Joint species distribution models**: a site x species matrix from opportunistic records (one or several GBIF downloads), keeping cells with a complete inventory; the arguments of Hmsc with preENM’s folds; Hmsc predictions back as maps for evaluation | [`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md), [`plot_community_matrix()`](https://kkonowalik.github.io/preENM/reference/plot_community_matrix.md), [`write_community_matrix()`](https://kkonowalik.github.io/preENM/reference/write_community_matrix.md), [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md), [`hmsc_grid()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md), [`hmsc_maps()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md) |
 
@@ -133,7 +133,8 @@ Points are re-projected to each raster automatically.
 
 **The result of one step is the input of the next**, without unpacking
 or retyping: thinned records, M, the linking distance, the block size,
-the selected predictors and the thresholds are all taken as they are
+the selected predictors, the maps of an ensemble and the thresholds are
+all taken as they are
 ([list](https://kkonowalik.github.io/preENM/reference/step_results.html)):
 
 ``` r
@@ -202,6 +203,24 @@ truth (the linking-distance M, environmental thinning, extrapolation
 diagnostics with a clustered reference, the handling of wrong inputs)
 and their results, including the conditions in which the methods fail;
 see `validation/README.md`.
+
+The converters are also run with the modelling programs themselves, from
+the data design to the predictions read back, and the held-out scores of
+biomod2’s runs are compared with those that biomod2 reports. The
+versions are in the notes of the articles [on
+biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#notes),
+[on other
+programs](https://kkonowalik.github.io/preENM/articles/other-software.html#notes)
+and [on
+Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.html#notes).
+
+For version 2.95.0 all tests were also run on Windows (R 4.4.1) with
+these programs installed, Maxent 3.4.4 and biomod2 4.3-4-8 among them,
+and so were the code of the articles and the downloads (CHELSA,
+CHELSA-TraCE21k, SoilGrids, Neotoma, GBIF recording effort, shoreline,
+land cover, ecoregions) for small regions, and
+[`aggregate_ghs()`](https://kkonowalik.github.io/preENM/reference/aggregate_ghs.md)
+with the GHS-BUILT-S file of 2030.
 
 ## Citation
 

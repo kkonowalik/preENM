@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,10 +109,10 @@ uncertainty and data sparseness.</p>
 <h2 id="ensembles-and-disagreement">21. Ensembles and disagreement<a class="anchor" aria-label="anchor" href="#ensembles-and-disagreement"></a>
 </h2>
 <p><code><a href="../reference/ensemble_models.html">ensemble_models()</a></code> takes the prediction rasters of the
-models (a SpatRaster or files/folders, from any software) and the result
-of <code><a href="../reference/select_models.html">select_models()</a></code> or <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>, and
-returns the ensemble together with the disagreement between the models
-in every cell:</p>
+models (a SpatRaster, files, folders or a list of these, from any
+software) and the result of <code><a href="../reference/select_models.html">select_models()</a></code> or
+<code><a href="../reference/evaluate_models.html">evaluate_models()</a></code>, and returns the ensemble together with
+the disagreement between the models in every cell:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ensemble_models.html">ensemble_models</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">models</span>, <span class="va">sel</span><span class="op">)</span>          <span class="co"># PCAm of the selected models</span></span>
 <span><span class="va">ens</span>                                              <span class="co"># where do the models disagree?</span></span>
@@ -329,8 +329,9 @@ structure of the range (Curd et al. 2023, <em>Global Change Biology</em>
 29, 631-647). <code><a href="../reference/range_metrics.html">range_metrics()</a></code> computes them from the binary
 maps under every threshold rule:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="va">tab</span>, rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"maxSSS"</span>, <span class="st">"p10"</span>, <span class="st">"maxMCC"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>present <span class="op">=</span> <span class="va">ens_now</span>, future <span class="op">=</span> <span class="va">ens_2070</span><span class="op">)</span>, <span class="va">th</span>,</span>
+<code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/thresholds.html">thresholds</a></span><span class="op">(</span><span class="fu"><a href="../reference/extract_predictions.html">extract_predictions</a></span><span class="op">(</span><span class="va">ens_now</span>, <span class="va">presence</span>, <span class="va">background</span><span class="op">)</span>,   <span class="co"># of this map</span></span>
+<span>                 rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"maxSSS"</span>, <span class="st">"p10"</span>, <span class="st">"maxMCC"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/range_metrics.html">range_metrics</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>present <span class="op">=</span> <span class="va">ens_now</span>, future <span class="op">=</span> <span class="va">ens_2070</span><span class="op">)</span>, <span class="va">th</span>,</span>
 <span>                    threat_km <span class="op">=</span> <span class="fl">10</span>, occurrences <span class="op">=</span> <span class="va">records</span>, occupied <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">rm</span>                                     <span class="co"># does the rule change the category?</span></span>
 <span><span class="fu"><a href="../reference/plot_range_metrics.html">plot_range_metrics</a></span><span class="op">(</span><span class="va">rm</span>, <span class="st">"AOO_km2"</span>, file <span class="op">=</span> <span class="st">"aoo.pdf"</span><span class="op">)</span></span>
@@ -346,14 +347,15 @@ cells; <strong>AOO</strong>: the 2 x 2 km grid cells (IUCN standard)
 containing suitable area; the <strong>number of locations</strong>:
 cells of a grid of the size of one threatening event
 (<code>threat_km</code>). All three are computed in an equal-area
-projection (a warning or message says when one is set up), and the grids
-are placed to give the fewest cells, as ConR does. EOO is never smaller
-than AOO. The minimum convex polygon spans the gaps of a disjunct or
-fragmented range and overstates it (Burgman &amp; Fox 2003, <em>Animal
-Conservation</em> 6, 19-28); <code>eoo_concave = 0.3</code> adds a
-concave EOO beside the IUCN one. With <code>occurrences</code>, the EOO
-of the records themselves (the usual basis of an IUCN assessment) is
-reported too.</li>
+projection: that of the raster when it has one (Lambert azimuthal or
+Albers), else one centred on the raster (a warning or message says when
+one is set up), and the grids are placed to give the fewest cells, as
+ConR does. EOO is never smaller than AOO. The minimum convex polygon
+spans the gaps of a disjunct or fragmented range and overstates it
+(Burgman &amp; Fox 2003, <em>Animal Conservation</em> 6, 19-28);
+<code>eoo_concave = 0.3</code> adds a concave EOO beside the IUCN one.
+With <code>occurrences</code>, the EOO of the records themselves (the
+usual basis of an IUCN assessment) is reported too.</li>
 <li>
 <strong>Area and landscape structure</strong> (Curd et al. 2023):
 total suitable area, number and sizes of patches, largest patch index,
@@ -421,7 +423,7 @@ the centroid in km per year with its bearing, the velocities of the two
 margins separately, and, with a digital elevation model, the velocity of
 the mean elevation and of the lower and upper elevational margins:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biotic_velocity.html">biotic_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2050</span>, <span class="va">ens_2090</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">bv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/biotic_velocity.html">biotic_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2050</span>, <span class="va">ens_2090</span><span class="op">)</span>,</span>
 <span>                      times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2050</span>, <span class="fl">2090</span><span class="op">)</span>, thresholds <span class="op">=</span> <span class="va">th</span>,</span>
 <span>                      elevation <span class="op">=</span> <span class="va">dem</span><span class="op">)</span></span>
 <span><span class="va">bv</span>                                      <span class="co"># centroid, margins, acceleration</span></span>
@@ -512,10 +514,10 @@ positions are resolved to its spacing, which the printout gives.</li>
 <code><a href="../reference/suitability_velocity.html">suitability_velocity()</a></code> maps velocity from continuous
 predictions, without a threshold:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suitability_velocity.html">suitability_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2090</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2090</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">sv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/suitability_velocity.html">suitability_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2090</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2090</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sv</span>                                     <span class="co"># weighted medians; levels chosen</span></span>
 <span><span class="fu"><a href="../reference/plot_suitability_velocity.html">plot_suitability_velocity</a></span><span class="op">(</span><span class="va">sv</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/suitability_velocity.html">suitability_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2090</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2090</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="../reference/suitability_velocity.html">suitability_velocity</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">ens_1990</span>, <span class="va">ens_2090</span><span class="op">)</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1990</span>, <span class="fl">2090</span><span class="op">)</span>,</span>
 <span>                     method <span class="op">=</span> <span class="st">"gradient"</span><span class="op">)</span>  <span class="co"># bioclimatic velocity</span></span></code></pre></div>
 <div class="float">
 <img src="../reference/figures/suitability_velocity.png" alt="Forward and backward suitability velocity of a range that retreats north while a new suitable area appears in the north-east"><div class="figcaption">Forward and backward suitability velocity of a
@@ -708,6 +710,7 @@ random points should be too; otherwise the test is too easy to pass
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/null_occurrences.html">null_occurrences</a></span><span class="op">(</span>area <span class="op">=</span> <span class="va">env_m</span>, points <span class="op">=</span> <span class="va">occ</span>, method <span class="op">=</span> <span class="st">"bias"</span>,</span>
 <span>                         weight <span class="op">=</span> <span class="va">effort</span>, n_sets <span class="op">=</span> <span class="fl">99</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="st">"null"</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sets</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">sets</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"null/%s.csv"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sets</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -1048,7 +1051,7 @@ the sparseness of the data (26) and the variance between projections
 brings the results you have onto one grid and reports them side by side,
 each on its own scale:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_report.html">reliability_report</a></span><span class="op">(</span>spread <span class="op">=</span> <span class="va">sp</span>, ensemble <span class="op">=</span> <span class="va">ens</span>, novelty <span class="op">=</span> <span class="va">ex</span>,</span>
+<code class="sourceCode R"><span><span class="va">rr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_report.html">reliability_report</a></span><span class="op">(</span>spread <span class="op">=</span> <span class="va">cs</span>, ensemble <span class="op">=</span> <span class="va">ens</span>, novelty <span class="op">=</span> <span class="va">ex</span>,</span>
 <span>                         ignorance <span class="op">=</span> <span class="va">ig</span>, partition <span class="op">=</span> <span class="va">pu</span>, region <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">rr</span>                                   <span class="co"># which sources, and how they correlate</span></span>
 <span><span class="fu"><a href="../reference/plot_reliability_report.html">plot_reliability_report</a></span><span class="op">(</span><span class="va">rr</span><span class="op">)</span>          <span class="co"># each component, as a percentile</span></span></code></pre></div>
@@ -1248,7 +1251,7 @@ answers whether a less stable scenario is also a less accurate one
 </ul>
 <p><strong>The truncation scenario set.</strong>
 <code><a href="../reference/truncation_scenario_set.html">truncation_scenario_set()</a></code> crosses the remedies for a
-truncated niche against a common withheld projection region, with your
+truncated niche against a common held-out projection region, with your
 model as <code>fit</code>: truncated records with a narrow and a wide
 background (background expansion without new presences), truncated and
 environmentally supplemented records on the same wide background
@@ -1262,9 +1265,11 @@ environmental segment and the response apart from the whole projection
 region, since a whole-map gain can coexist with failure where truncation
 mattered. Internal cross-validation is not used to judge them.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truncation_scenario_set.html">truncation_scenario_set</a></span><span class="op">(</span><span class="va">truth</span>, <span class="va">env</span>, full <span class="op">=</span> <span class="va">range_all</span>,</span>
+<code class="sourceCode R"><span><span class="co"># your model: returns the prediction for every cell of `env`</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">presence</span>, <span class="va">background</span>, <span class="va">env</span><span class="op">)</span> <span class="fu">my_model</span><span class="op">(</span><span class="va">presence</span>, <span class="va">background</span>, <span class="va">env</span><span class="op">)</span></span>
+<span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/truncation_scenario_set.html">truncation_scenario_set</a></span><span class="op">(</span><span class="va">truth</span>, <span class="va">env</span>, full <span class="op">=</span> <span class="va">range_all</span>,</span>
 <span>                                 truncated <span class="op">=</span> <span class="va">region</span>, wide <span class="op">=</span> <span class="va">region_buffer</span>,</span>
-<span>                                 projection <span class="op">=</span> <span class="va">elsewhere</span>, fit <span class="op">=</span> <span class="va">my_model</span>,</span>
+<span>                                 projection <span class="op">=</span> <span class="va">elsewhere</span>, fit <span class="op">=</span> <span class="va">fit</span>,</span>
 <span>                                 replicates <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/benchmark_diagnostics.html">benchmark_diagnostics</a></span><span class="op">(</span><span class="va">units</span>, contrasts <span class="op">=</span> <span class="fu"><a href="../reference/truncation_contrasts.html">truncation_contrasts</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>The bundle</strong> (<code>bundle =</code>, or

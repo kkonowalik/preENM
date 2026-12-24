@@ -174,6 +174,11 @@ sim <- simulate_enm_data(seed = 1, n_presence = 150)
 lk <- linking_distance(sim$presence, thin_km = 5, link_search = c(20, 200))
 lk
 #> Linking distance L = 67 km (derived from the records, searched in 20-200 km)
+#> 
+#> IN SHORT
+#> - Records up to 67 km apart count as linked: the 150 records form 2
+#>   clusters.
+#> 
 #> Second linking distance L2 = 107 km
 #> 150 thinned records form 2 cluster(s) at L
 #> Longest spanning-tree links (km): 107 67 66 57 57 56 54 53 52 52 52 52

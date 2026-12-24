@@ -171,6 +171,13 @@ d$pred <- ifelse(d$model == "good", plogis(3 * d$obs - 1.5 +
                  rnorm(400)), runif(400))
 evaluate_cv(d)
 #> Cross-validated evaluation: 2 model(s), 4 folds
+#> 
+#> IN SHORT
+#> - good has the highest mean AUC on the held-out folds (0.989), followed by
+#>   poor (0.551).
+#> - The difference between them is larger than the variation between runs (SD
+#>   0.118).
+#> 
 #> Data: presences against background points. AUC measures how well the models
 #>   separate presences from the background; MAE, bias, the specificity in TSS
 #>   and the calibration metrics treat background points as absences, so they
@@ -184,7 +191,7 @@ evaluate_cv(d)
 #>    0.059  0.050    0.059        0.009
 #>    0.086  0.143    0.329        0.118
 #> 
-#> Mean hold-out AUC per fold:
+#> Mean held-out AUC per fold:
 #>  model fold_1 fold_2 fold_3 fold_4
 #>   good  0.993  0.977  0.989  0.998
 #>   poor  0.494  0.727  0.472  0.512

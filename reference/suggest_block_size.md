@@ -144,6 +144,12 @@ sim <- simulate_enm_data(seed = 1)
 b <- suggest_block_size(sim$env, n = 1000)
 b
 #> Suggested block size: 395 km
+#> 
+#> IN SHORT
+#> - Use blocks of about 395 km, so that training and test records are
+#>   independent.
+#> - This size is set by the predictors.
+#> 
 #> Predictors: median range 395 km over 2 layers (1000 cells, distances up to 464 km)
 #>  layer range_km reached
 #>   env1      395    TRUE

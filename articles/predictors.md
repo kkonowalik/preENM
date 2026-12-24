@@ -93,7 +93,8 @@ climate_index_names(flagged = TRUE)         # with bio8, bio9, bio18, bio19, pre
 climate_index_names(table = TRUE)           # group, meaning, unit, relevance, source, flag
 climate_indices(tmax, tmin, prec, indices = climate_index_names("water"))
 climate_indices(tmax, tmin, prec, indices = c("cold", "gdd"))   # a group and a name
-climate_indices(tmax, tmin, prec, indices = climate_index_names(drop = "light"))
+climate_indices(tmax, tmin, prec,                   # all from monthly data but one group
+                indices = climate_index_names(drop = "light", source = "monthly"))
 ```
 
 The indices are computed from monthly means, so `gdd`, `lgp`,
@@ -136,9 +137,12 @@ for (gcm in c("IPSL-CM6A-LR", "MPI-ESM1-2-HR", "UKESM1-0-LL"))
                             gcm = gcm, ssp = ssp, extent = c(-170, -30, -56, 72))
 ```
 
-A large region still means a large download (each global file is about
-110 MB, and at least the full rows of the region are read; 48 files per
+A large region still means a large download (each global file has 110 to
+240 MB, and at least the full rows of the region are read; 48 files per
 period and scenario). Interrupted downloads continue where they stopped.
+Regions saved by preENM before 2.95.0 marked 0 mm of precipitation as
+missing: if yours has months without rain, run the download again, which
+replaces these files, and compute the indices with `overwrite = TRUE`.
 You can also download the files by hand from
 [chelsa-climate.org](https://chelsa-climate.org) (*Downloads → V2.1 →
 climatologies*: `tasmax`, `tasmin`, `tas`, `pr` for months 01–12), or
@@ -578,13 +582,12 @@ them on transferability, and returns a **ranked list of sets** for you
 to choose from on ecological grounds, instead of one automatic answer.
 
 1.  [`sample_environment()`](https://kkonowalik.github.io/preENM/reference/sample_environment.md)
-    draws area-proportional random cells from each data set
+    draws area-proportional random cells from each dataset
     (e.g. present, LGM, future scenarios), plus cells common to all. It
-    can add anomaly (“delta”) data sets at those cells, and assigns
-    cells to regions (polygons such as mountain ranges, or a grid of
-    tiles).
+    can add anomaly (“delta”) datasets at those cells, and assigns cells
+    to regions (polygons such as mountain ranges, or a grid of tiles).
 2.  **Screen:** a set passes when every pair has \|Spearman rho\| \< 0.8
-    and the rank-based VIF is at most 5 in every data set. A variable
+    and the rank-based VIF is at most 5 in every dataset. A variable
     that is constant in one of them (e.g. no snow in a warm period) is
     judged from the others, and a message says so. Inside regions the
     limits are softer (0.85 and 10). Optionally, every set must contain
@@ -615,7 +618,7 @@ es <- sample_environment(
        YDS     = "M_area_12ka",            # layers are matched by name,
        LGM     = "M_area_21ka"),           # e.g. ..._bio01_... -> bio01
   vars = vars, regions = regions, n = 1e5, seed = 1,
-  fix_scale = TRUE)    # same scale in all data sets (e.g. a layer stored x 10 in one of them)
+  fix_scale = TRUE)    # same scale in all datasets (e.g. a layer stored x 10 in one of them)
 
 vs <- select_variables(
   es, sizes = 3:6,
@@ -629,7 +632,7 @@ vs                               # best sets, a summary in words, then the detai
 best_sets(vs, n = 10, size = 4)  # ranked sets of one size with their scores
 recommend_sets(vs)               # the summary alone
 vs$frequency                     # how often each variable is in good sets
-vs$pairs                         # each pair: rho per data set, driver, ...
+vs$pairs                         # each pair: rho per dataset, driver, ...
 plot_variable_sets(vs)           # score card of the best sets
 plot_variable_tree(vs)           # tree of the variables with the best sets below
 
@@ -676,16 +679,16 @@ scores instead.
 Union tree with the best sets
 
 In the tree, variables joined below the dashed line are collinear in at
-least one data set; these clusters are shaded alternately. Each row
-below the tree is one set (its size and rank on the left) and the dots
-mark its variables, so you can see that a set takes one variable from a
+least one dataset; these clusters are shaded alternately. Each row below
+the tree is one set (its size and rank on the left) and the dots mark
+its variables, so you can see that a set takes one variable from a
 cluster and which variables are interchangeable. The first row is in
 blue and its variables are in bold. Show your own choice next to the
 best set with
 `plot_variable_tree(vs, c(best = best_sets(vs)$set[1], mine = "bio05 bio15 bio17"))`.
 
-**Regions.** Each region of each data set is reported on its own line,
-so you can see where a correlation comes from:
+**Regions.** Each region of each dataset is reported on its own line, so
+you can see where a correlation comes from:
 
 ``` r
 
@@ -718,8 +721,8 @@ limit to include them.
 values under the ice sheets and over what was sea. Those cells are
 sampled like any other, and a region that was glaciated is screened as
 if it were land, which can exclude good sets for no reason. Leave such
-cells out per data set with `exclude` (polygons or a raster) or restrict
-a data set with `keep`, or leave a region out of the screen for one
+cells out per dataset with `exclude` (polygons or a raster) or restrict
+a dataset with `keep`, or leave a region out of the screen for one
 period:
 
 ``` r
@@ -738,7 +741,7 @@ vs <- select_variables(es, sizes = 3:6,
 A raster mask takes every cell with a value other than `NA` and 0, so
 look at the layer first. Nothing is downloaded automatically: ice
 reconstructions differ between regions and authors, and the choice is
-yours. Without a mask, data sets whose names or files look like past
+yours. Without a mask, datasets whose names or files look like past
 periods (`LGM`, `21ka`, TraCE21k time ids, …) give a warning; if your
 layers are already cut to the land of each period, switch it off with
 `options(preENM.past_warning = FALSE)`. The summary also names the
@@ -749,7 +752,7 @@ is where to look first.
 calibration period from two sources (e.g. an observation-based
 climatology and the present-day step of the palaeoclimate model), add
 both and name them in `agreement`: variables on which the sources
-disagree are scored down. `anomalies` builds “delta” data sets at the
+disagree are scored down. `anomalies` builds “delta” datasets at the
 sampled cells, the high-resolution present plus the model’s change:
 
 ``` r
@@ -765,7 +768,7 @@ vs <- select_variables(es, sizes = 3:6, targets = c("LGM", "LGM_delta"),
                        agreement = c("present", "model_present"))
 ```
 
-For future climate, use the scenarios as data sets, e.g.
+For future climate, use the scenarios as datasets, e.g.
 `list(present = ..., ssp126_2070 = ..., ssp585_2070 = ...)`. Every
 scenario then enters the screen, and `novelty` reports the worst one.
 

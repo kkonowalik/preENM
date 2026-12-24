@@ -4,7 +4,7 @@ Builds the
 [`benchmark_unit()`](https://kkonowalik.github.io/preENM/reference/benchmark_unit.md)s
 of a truncation experiment for
 [`benchmark_diagnostics()`](https://kkonowalik.github.io/preENM/reference/benchmark_diagnostics.md),
-crossing treatments against a common withheld projection region, since
+crossing treatments against a common held-out projection region, since
 no published experiment separates them. The truth is yours (e.g. from
 [`benchmark_truth()`](https://kkonowalik.github.io/preENM/reference/benchmark_truth.md));
 the models are fitted by your `fit` function, so preENM fits nothing.
@@ -49,9 +49,10 @@ truncation_scenario_set(
 
 - full, truncated, wide, projection:
 
-  Regions (logical rasters or vectors): the whole range sampled by the
-  full-information fit, the truncated sampling region, the wide
-  background domain, and the withheld projection region.
+  Regions (polygons, logical rasters or one logical value per cell): the
+  whole range sampled by the full-information fit, the truncated
+  sampling region, the wide background domain, and the held-out
+  projection region.
 
 - fit:
 
@@ -67,8 +68,8 @@ truncation_scenario_set(
 
 - polygons:
 
-  Optional named list of regions (logical rasters or vectors) to draw
-  the background from, e.g.
+  Optional named list of regions (given in the same ways) to draw the
+  background from, e.g.
   `list(proposed = ..., area_matched = ..., environment_matched = ...)`.
 
 - diagnose:

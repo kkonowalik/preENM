@@ -17,7 +17,7 @@ al. (2019), see the manual (section 30)."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -315,7 +315,7 @@ where the groups share data, and which predictor is unstable.</p></li>
 calibration of the predictions (reliability diagram, calibration slope
 and intercept, Brier score decomposition); <code><a href="recalibrate.html">recalibrate()</a></code>,
 <code><a href="plot_recalibrate.html">plot_recalibrate()</a></code>: its repair, by isotonic or Platt recalibration
-fitted on withheld records.</p></li>
+fitted on held-out records.</p></li>
 <li><p><code><a href="thresholds.html">thresholds()</a></code>, <code><a href="threshold_agreement.html">threshold_agreement()</a></code>, <code><a href="plot_thresholds.html">plot_thresholds()</a></code>: the
 threshold of a prediction under several rules, and the cells on which
 they agree.</p></li>
@@ -324,7 +324,7 @@ minimum values or Pareto front; any two or three metrics, zoom, static
 or interactive 3-D plots.</p></li>
 <li><p><code><a href="extract_predictions.html">extract_predictions()</a></code>: model predictions at evaluation points.</p></li>
 <li><p><code><a href="pareto_rank.html">pareto_rank()</a></code>: generic multi-criteria Pareto ranking.</p></li>
-<li><p><code><a href="to_biomod2.html">to_biomod2()</a></code>: the records, background sets, predictors and folds of
+<li><p><code><a href="to_biomod2.html">to_biomod2()</a></code>, <code><a href="biomod2_cv.html">biomod2_cv()</a></code>: the records, background sets, predictors and folds of
 preENM as arguments of biomod2; its predictions and variable
 importance go back into <code><a href="evaluate_models.html">evaluate_models()</a></code> and
 <code><a href="importance_stability.html">importance_stability()</a></code> (article "preENM with biomod2").</p></li>

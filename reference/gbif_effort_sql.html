@@ -23,7 +23,7 @@ effort in sample_background()."><meta property="og:image" content="https://kkono
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,12 +121,14 @@ anything with an extent: a raster, polygons, an <code>m_area</code>.</p></dd>
 
 <dt id="arg-taxon-filter">taxon_filter<a class="anchor" aria-label="anchor" href="#arg-taxon-filter"></a></dt>
 <dd><p>SQL condition defining the reference group (default
-vascular plants: <code>"phylum = 'Tracheophyta'"</code>).</p></dd>
+vascular plants: <code>"phylum = 'Tracheophyta'"</code>). Since October 2026 GBIF
+reads names and keys by the Catalogue of Life.</p></dd>
 
 
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
 <dd><p>Optional species names of the target group (e.g. companions
-with the same habitat and recorders, without your species itself).</p></dd>
+with the same habitat and recorders, without your species itself), as
+accepted by the Catalogue of Life.</p></dd>
 
 
 <dt id="arg-max-uncertainty-m">max_uncertainty_m<a class="anchor" aria-label="anchor" href="#arg-max-uncertainty-m"></a></dt>
@@ -147,7 +149,7 @@ left out.</p></dd>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu">gbif_effort_sql</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">32</span>, <span class="fl">75</span>, <span class="fl">34</span>, <span class="fl">82</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                    target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Silene acaulis"</span>, <span class="st">"Salix herbacea"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, SUM(CASE WHEN species IN ('Silene acaulis', 'Salix herbacea') THEN 1 ELSE 0 END) AS n_target FROM occurrence WHERE phylum = 'Tracheophyta' AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'PRESENT' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters &lt;= 10000) AND decimalLatitude &gt;= 34 AND decimalLatitude &lt; 82 AND decimalLongitude &gt;= -32 AND decimalLongitude &lt; 75 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> SELECT FLOOR(decimalLatitude * 10) AS lat_bin, FLOOR(decimalLongitude * 10) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, SUM(CASE WHEN species IN ('Silene acaulis', 'Salix herbacea') THEN 1 ELSE 0 END) AS n_target FROM occurrence WHERE phylum = 'Tracheophyta' AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters &lt;= 10000) AND decimalLatitude &gt;= 34 AND decimalLatitude &lt; 82 AND decimalLongitude &gt;= -32 AND decimalLongitude &lt; 75 GROUP BY FLOOR(decimalLatitude * 10), FLOOR(decimalLongitude * 10)</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

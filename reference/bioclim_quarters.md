@@ -163,7 +163,7 @@ reflect the ordinary gradient of the climate. A cell is on a
 **Status and limits.** The measurements (selected quarter, margin, share
 of switching neighbours, shift and jump) are a preENM method; the
 problem they measure is established (Booth 2022), and its dependence on
-the calculation scheme, the data set and the period is documented by
+the calculation scheme, the dataset and the period is documented by
 Merkenschlager et al. (2023) and Bede-Fazekas & Somodi (2020, 2024). The
 shares depend on the resolution: finer grids have more cells between two
 seasons, so fewer of their pairs switch but the jumps stay as large.

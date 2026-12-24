@@ -23,7 +23,7 @@ continues when run again."><meta property="og:image" content="https://kkonowalik
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,13 +149,13 @@ the mid-Holocene); rounded to the century.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Units.</strong> Check them once after downloading (<code>terra::rast(file)</code>): the
-data set stores temperatures in tenths of Kelvin, which
+dataset stores temperatures in tenths of Kelvin, which
 <code><a href="climate_indices.html">climate_indices()</a></code> recognises and converts (<code>temp_units = "auto"</code>), and
 precipitation in kg m-2 per month (= mm/month). Some bioclimatic layers
-are stored multiplied by 10; <code><a href="sample_environment.html">sample_environment()</a></code> with <code>fix_scale = TRUE</code> detects layers whose scale differs between data sets. The data set
+are stored multiplied by 10; <code><a href="sample_environment.html">sample_environment()</a></code> with <code>fix_scale = TRUE</code> detects layers whose scale differs between datasets. The dataset
 has no monthly mean temperature; <code><a href="climate_indices.html">climate_indices()</a></code> then uses
 <code>(tmax + tmin) / 2</code>. Compare past with present from the same source
-(time step 0 ka BP of this data set, or an anomaly, see
+(time step 0 ka BP of this dataset, or an anomaly, see
 <code><a href="sample_environment.html">sample_environment()</a></code>) so that differences between sources are not
 read as climate change.</p>
     </div>

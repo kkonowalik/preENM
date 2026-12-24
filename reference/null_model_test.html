@@ -23,7 +23,7 @@ good as the observed one."><meta property="og:image" content="https://kkonowalik
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -122,8 +122,8 @@ predictions per model.</p></dd>
 <dd><p>Predictions at the candidate cells for the random
 presences: a data.frame with the same model columns (e.g. from
 <code>terra::spatSample(models, 10000, na.rm = TRUE)</code> over the calibration
-area), or the model rasters themselves (<a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a>), from
-which up to <code>n_pool</code> cells are sampled.</p></dd>
+area), or the model rasters themselves (<a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a>, files or an
+ensemble; see <a href="step_results.html">step_results</a>), from which up to <code>n_pool</code> cells are sampled.</p></dd>
 
 
 <dt id="arg-weight">weight<a class="anchor" aria-label="anchor" href="#arg-weight"></a></dt>

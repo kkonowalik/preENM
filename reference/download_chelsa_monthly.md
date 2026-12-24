@@ -6,7 +6,10 @@ With `extent`, only that region is downloaded: GDAL reads the needed
 part of each global file over the internet and writes it locally,
 keeping the stored values, scale and offset exactly (no global 100+ MB
 files on disk). Files already present are skipped, so an interrupted
-download can simply be run again.
+download can simply be run again; if they hold another region, the
+function stops (the log `preENM_sources.csv` in the folder records it).
+Regions saved by a version of preENM before 2.95.0 marked 0 mm of
+precipitation as missing; such files are downloaded again.
 
 ## Usage
 
@@ -65,11 +68,11 @@ The paths of the files, invisibly.
 
 ## Details
 
-The global files are large (about 110 MB each, 48 files per period and
-scenario for four variables); a region needs only its share, but at
-least the full width of the rows it covers is read. Data: Karger et al.
-(2017, 2023), CHELSA V2.1, <https://chelsa-climate.org>; please cite
-them.
+The global files are large (about 110 to 240 MB each, 48 files per
+period and scenario for four variables); a region needs only its share,
+but at least the full width of the rows it covers is read. Data: Karger
+et al. (2017, 2023), CHELSA V2.1, <https://chelsa-climate.org>; please
+cite them.
 
 ## References
 

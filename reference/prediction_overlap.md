@@ -21,8 +21,10 @@ prediction_overlap(x, n_sample = 1e+05, seed = 1)
 - x:
 
   Suitability rasters
-  ([terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
-  or files), two or more layers.
+  ([terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html),
+  files, or a named list of maps; see
+  [step_results](https://kkonowalik.github.io/preENM/reference/step_results.md)),
+  two or more layers.
 
 - n_sample:
 

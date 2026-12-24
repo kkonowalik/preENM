@@ -181,7 +181,7 @@ et al. 2019; the fields of rangeModelMetadata 0.1.5, without the
 algorithm-specific and Wallace fields, which you can still give in
 `fields`). The table is filled only from the objects given, and an
 automatic entry is only as accurate as the object it comes from. RMMS
-names the evaluation on data withheld by cross-validation "testing" and
+names the evaluation on data held out by cross-validation "testing" and
 on independent data "evaluation": an `enm_cv` goes to
 `assessment$testingDataStats`, an `enm_evaluation` to
 `assessment$evaluationDataStats`; move it with `fields` if your
@@ -251,7 +251,7 @@ rm[rm$filled_by != "", ]
 #> 163                                                                                                 AUC, MAE, MAEbal, bias, TSS, Boyce
 #> 167                 Models (in this order): Maxent_LQ, Maxent_H_rm4, GLM, GBM, RandomForest, BIOCLIM, Random (preENM::evaluate_models)
 #> 168                                                                                                       R version 4.6.2 (2026-10-29)
-#> 169                                                                                                                      preENM 2.94.1
+#> 169                                                                                                                      preENM 2.95.0
 #>     filled_by
 #> 17       user
 #> 23     preENM

@@ -79,11 +79,14 @@ which can apply different settings to each data type, and are used by
 [`export_integrated()`](https://kkonowalik.github.io/preENM/reference/export_integrated.md).
 
 The response is read from the column named in `response`, or found
-automatically: `occurrenceStatus` (Darwin Core: `PRESENT`/`ABSENT`),
+automatically: `occurrenceStatus` (Darwin Core: `PRESENT`/`ABSENT`; in
+GBIF downloads since November 2026 `DETECTED`/`NOT_DETECTED`),
 `present`, `presence` or `pa` for presence-absence; `individualCount`,
 `count`, `counts` or `abundance` for abundance. Presence-only records
-whose `occurrenceStatus` is `ABSENT` (GBIF downloads contain some) get
-response 0 and are reported.
+whose `occurrenceStatus` is `ABSENT` or `NOT_DETECTED` (GBIF downloads
+contain some) get response 0 and are reported, and
+[`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md)
+removes them.
 
 ## References
 

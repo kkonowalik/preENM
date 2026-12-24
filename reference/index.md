@@ -6,6 +6,8 @@ The package, simulated data and the sensitivity analyses
 
 - [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
   : Arguments for biomod2 from a preENM data design
+- [`biomod2_cv()`](https://kkonowalik.github.io/preENM/reference/biomod2_cv.md)
+  : Held-out predictions of biomod2 for preENM
 - [`to_maxent()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
   [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)

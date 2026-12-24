@@ -88,13 +88,14 @@ warmer[[1]] <- warmer[[1]] + 0.3
 environment_shift(sim$env, list(warmer = warmer))
 #> Change of the available environment
 #> 
+#> IN SHORT
+#> - warmer: 30% of present cells have conditions that disappear and 30% of
+#>   projected cells have new ones. Expect a predicted decline that does not
+#>   depend on the records; predictions in the new conditions are extrapolated
+#>   and depend on the algorithm. Check with transfer_bias_test().
+#> 
 #>  projection       variable shift_sd disappearing novel
 #>      warmer           env1     1.04          0.3   0.3
 #>      warmer           env2     0.00          0.0   0.0
 #>      warmer (any variable)       NA          0.3   0.3
-#> 
-#> - warmer: 30% of present cells have conditions that disappear and 30% of
-#>     projected cells have new ones. Expect a predicted decline that does not
-#>     depend on the records; predictions in the new conditions are extrapolated
-#>     and depend on the algorithm. Check with transfer_bias_test().
 ```

@@ -523,6 +523,11 @@ sim <- simulate_enm_data(seed = 1, n_presence = 150)
 m <- delimit_m(sim$presence, link_km = 120, thin_km = 5)
 m
 #> Accessible area (M): method delaunay
+#> 
+#> IN SHORT
+#> - M covers 390 427 km2 and holds all records.
+#> - Records up to 120 km apart count as linked, which gives 1 cluster.
+#> 
 #> Linking distance L = 120 km (set by hand); L2 = 120 km; 1 cluster(s) at L
 #> Records: 150 read, 0 outside the extent or excluded, 150 after thinning to 5 km
 #> Closing 60 km; holes filled: TRUE; corridors: FALSE

@@ -23,7 +23,7 @@ reported, knowingly. It fits no model."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -136,8 +136,8 @@ as they are (see <a href="step_results.html">step_results</a>).</p></dd>
 <dt id="arg-env">env<a class="anchor" aria-label="anchor" href="#arg-env"></a></dt>
 <dd><p>The predictor layers at their native grain: a
 <a href="https://rspatial.github.io/terra/reference/SpatRaster-class.html" class="external-link">terra::SpatRaster</a> (or file paths), or a named list of them, one per
-data set (e.g. present, LGM, 2070), as for <code><a href="sample_environment.html">sample_environment()</a></code>. The
-first data set is used for the thinning and the uncertainty.</p></dd>
+dataset (e.g. present, LGM, 2070), as for <code><a href="sample_environment.html">sample_environment()</a></code>. The
+first dataset is used for the thinning and the uncertainty.</p></dd>
 
 
 <dt id="arg-factors">factors<a class="anchor" aria-label="anchor" href="#arg-factors"></a></dt>
@@ -161,7 +161,7 @@ size with a passing set at the finest grain).</p></dd>
 
 
 <dt id="arg-n-sample">n_sample<a class="anchor" aria-label="anchor" href="#arg-n-sample"></a></dt>
-<dd><p>Cells drawn per data set by <code><a href="sample_environment.html">sample_environment()</a></code>.</p></dd>
+<dd><p>Cells drawn per dataset by <code><a href="sample_environment.html">sample_environment()</a></code>.</p></dd>
 
 
 <dt id="arg-env-thin">env_thin<a class="anchor" aria-label="anchor" href="#arg-env-thin"></a></dt>
@@ -217,7 +217,7 @@ the same area at the records' median latitude), <code>records_cell</code>,
 <code>n_passing</code>, <code>selected</code>, <code>tied</code> (passing sets sharing the top rank),
 <code>jaccard</code>, <code>passing_jaccard</code>,
 <code>collinear_pairs</code>, <code>rho_change</code>, <code>stable</code>), <code>sets</code> (the passing sets of
-each grain), <code>rho</code> (the Spearman matrices of the first data set),
+each grain), <code>rho</code> (the Spearman matrices of the first dataset),
 <code>set_agreement</code>, <code>stable_factor</code>, <code>notes</code> (steps that failed at a
 grain) and <code>settings</code>. See
 <code><a href="plot_grain_sensitivity.html">plot_grain_sensitivity()</a></code> and <code><a href="write_grain_sensitivity.html">write_grain_sensitivity()</a></code>.</p>
@@ -240,11 +240,11 @@ uncertainty: the share of records whose uncertainty circle spans too
 much of the niche. The share can go either way: a coarse cell
 contains the circle more often, but a circle that crosses the edge of
 a coarse cell spans two cells whose values differ more.</p></li>
-<li><p><code><a href="sample_environment.html">sample_environment()</a></code> and <code><a href="select_variables.html">select_variables()</a></code> on every data set in
+<li><p><code><a href="sample_environment.html">sample_environment()</a></code> and <code><a href="select_variables.html">select_variables()</a></code> on every dataset in
 <code>env</code>: the passing variable sets, and the <em>selected</em> set, i.e. the
-top-ranked set of <code>size</code> variables. With a single data set the only
+top-ranked set of <code>size</code> variables. With a single dataset the only
 criterion is the VIF; give the periods or scenarios the model will be
-projected to as further data sets so that novelty and gradient
+projected to as further datasets so that novelty and gradient
 stability count too, as in your own selection.</p></li>
 </ol><p><strong>Agreement.</strong> The selected set at each grain is compared with the one at
 the finest grain by the Jaccard index (shared variables / all variables
@@ -254,7 +254,7 @@ grain; a grain without a passing set counts as 0 against one with a
 set). The collections of passing sets are compared in the same way
 (<code>passing_jaccard</code>), which is less sensitive to near ties in the
 ranking. The correlation structure is summarised as the number of pairs
-with |Spearman rho| of at least <code>thr_r</code> in any data set, and the mean
+with |Spearman rho| of at least <code>thr_r</code> in any dataset, and the mean
 absolute change of rho from the finest grain.</p>
 <p><strong>Stable grain.</strong> The coarsest grain up to which the selected set agrees
 with the finest grain at every grain, with a Jaccard of at least
@@ -300,7 +300,7 @@ across grains (Lu &amp; Jetz 2026); <code><a href="thin_by_cell.html">thin_by_ce
 <span class="r-in"><span>                       sizes <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, n_sample <span class="op">=</span> <span class="fl">2000</span>, env_thin <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>                       uncertainty <span class="op">=</span> <span class="fl">5000</span>, seed <span class="op">=</span> <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Grain sensitivity: 3 grain(s), x1 to x4 the native 0.125 x 0.1 degrees; 1 data set(s)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Grain sensitivity: 3 grain(s), x1 to x4 the native 0.125 x 0.1 degrees; 1 dataset(s)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> IN SHORT</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - The selected set of 2 variables (t p) is the same at every grain tested,</span>
@@ -311,7 +311,7 @@ across grains (Lu &amp; Jetz 2026); <code><a href="thin_by_cell.html">thin_by_ce
 <span class="r-out co"><span class="r-pr">#&gt;</span> - At x1, x2, x4, 2 passing sets share the top rank, so the selected set is</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   only the first of equals there and its Jaccard index may change by</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   chance; the agreement of the passing sets is the safer measure. Giving</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   the data sets of the projection periods adds criteria that separate the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   the datasets of the projection periods adds criteria that separate the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sets.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Cell thinning keeps 200 records at x1 (about 9.8 km) and 140, 70% of</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   them, at x4 (about 39 km).</span>
@@ -339,7 +339,7 @@ across grains (Lu &amp; Jetz 2026); <code><a href="thin_by_cell.html">thin_by_ce
 <span class="r-out co"><span class="r-pr">#&gt;</span> variables (select_variables(), |rho| &lt; 0.8, VIF &lt;= 5); tied = passing sets</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sharing the top rank; jaccard = shared / all variables of this and the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> finest grain's set; passing_jaccard = the same for the collections of</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> passing sets; collinear_pairs = pairs with |rho| &gt;= 0.8 in any data set;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> passing sets; collinear_pairs = pairs with |rho| &gt;= 0.8 in any dataset;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rho_change = mean |change| of Spearman rho from the finest grain. Stable =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Jaccard &gt;= 1 at this and every finer grain; this limit and the reading of</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> the Jaccard index (1 the same set, 0.5 or less mostly different) are preENM</span>

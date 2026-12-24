@@ -89,8 +89,10 @@ benchmark_unit(
 
 - regions:
 
-  Named list of logical rasters or vectors marking the cells of each
-  region (default: all cells, `within`).
+  Named list of the regions: polygons (`sf`,
+  [terra::SpatVector](https://rspatial.github.io/terra/reference/SpatVector-class.html)
+  or an M), logical rasters, or one logical value per cell (default: all
+  cells, `within`).
 
 - env:
 

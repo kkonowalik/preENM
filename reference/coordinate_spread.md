@@ -37,7 +37,7 @@ coordinate_spread(
 
   One prediction raster per replicate: a
   [terra::SpatRaster](https://rspatial.github.io/terra/reference/SpatRaster-class.html),
-  raster files or a folder.
+  raster files, a folder or a list of maps.
 
 - ensemble:
 

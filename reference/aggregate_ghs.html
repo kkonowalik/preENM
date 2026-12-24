@@ -7,7 +7,8 @@ builds, once, two ~1 km (30 arc-second) layers in longitude/latitude:
 the mean built-up m2 per 100 m cell (settlement density; divided by
 100 it is the built-up %) and the maximum (the most built 100 m cell,
 i.e. a building nearby). Use them as ghs_mean and ghs_max in
-filter_layers(). Needs the sf package (GDAL); takes several minutes."><meta property="og:description" content="The JRC Global Human Settlement Layer GHS-BUILT-S (built-up surface, m2
+filter_layers(). A country takes seconds, an area as large as Europe about
+ten minutes, the whole world hours, so give the extent you need."><meta property="og:description" content="The JRC Global Human Settlement Layer GHS-BUILT-S (built-up surface, m2
 per 100 m cell; e.g.
 GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif, ~2.8 GB, from
 https://ghsl.jrc.ec.europa.eu) is too large to query directly. This
@@ -15,7 +16,8 @@ builds, once, two ~1 km (30 arc-second) layers in longitude/latitude:
 the mean built-up m2 per 100 m cell (settlement density; divided by
 100 it is the built-up %) and the maximum (the most built 100 m cell,
 i.e. a building nearby). Use them as ghs_mean and ghs_max in
-filter_layers(). Needs the sf package (GDAL); takes several minutes."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
+filter_layers(). A country takes seconds, an area as large as Europe about
+ten minutes, the whole world hours, so give the extent you need."><meta property="og:image" content="https://kkonowalik.github.io/preENM/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +25,7 @@ filter_layers(). Needs the sf package (GDAL); takes several minutes."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.94.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,12 +92,18 @@ builds, once, two ~1 km (30 arc-second) layers in longitude/latitude:
 the <strong>mean</strong> built-up m2 per 100 m cell (settlement density; divided by
 100 it is the built-up %) and the <strong>maximum</strong> (the most built 100 m cell,
 i.e. a building nearby). Use them as <code>ghs_mean</code> and <code>ghs_max</code> in
-<code><a href="filter_layers.html">filter_layers()</a></code>. Needs the <code>sf</code> package (GDAL); takes several minutes.</p>
+<code><a href="filter_layers.html">filter_layers()</a></code>. A country takes seconds, an area as large as Europe about
+ten minutes, the whole world hours, so give the <code>extent</code> you need.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">aggregate_ghs</span><span class="op">(</span><span class="va">ghs_file</span>, <span class="va">path</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">180</span>, <span class="op">-</span><span class="fl">60</span>, <span class="fl">180</span>, <span class="fl">85</span><span class="op">)</span>, res <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">120</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">aggregate_ghs</span><span class="op">(</span></span>
+<span>  <span class="va">ghs_file</span>,</span>
+<span>  <span class="va">path</span>,</span>
+<span>  extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="op">-</span><span class="fl">180</span>, ymin <span class="op">=</span> <span class="op">-</span><span class="fl">60</span>, xmax <span class="op">=</span> <span class="fl">180</span>, ymax <span class="op">=</span> <span class="fl">85</span><span class="op">)</span>,</span>
+<span>  res <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">120</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -103,16 +111,21 @@ i.e. a building nearby). Use them as <code>ghs_mean</code> and <code>ghs_max</co
 
 
 <dl><dt id="arg-ghs-file">ghs_file<a class="anchor" aria-label="anchor" href="#arg-ghs-file"></a></dt>
-<dd><p>Path to the GHS-BUILT-S GeoTIFF.</p></dd>
+<dd><p>Path to the GHS-BUILT-S GeoTIFF (the global file, or a tile
+that covers the region).</p></dd>
 
 
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
-<dd><p>Output folder.</p></dd>
+<dd><p>Output folder. Layers of the same region already there are used
+again; layers of another region stop the function.</p></dd>
 
 
 <dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
-<dd><p>Output extent <code>c(xmin, ymin, xmax, ymax)</code> in degrees;
-restrict it to your region to save time and space.</p></dd>
+<dd><p>Region to cover; restrict it to yours to save time and space.
+A raster, <code>sf</code> object or <code><a href="https://rspatial.github.io/terra/reference/ext.html" class="external-link">terra::ext()</a></code> in degrees, or four numbers in
+degrees by name (<code>xmin</code>, <code>xmax</code>, <code>ymin</code>, <code>ymax</code>). Numbers without names are
+read in the order <code>c(xmin, ymin, xmax, ymax)</code>, which differs from the other
+functions of preENM, with a warning.</p></dd>
 
 
 <dt id="arg-res">res<a class="anchor" aria-label="anchor" href="#arg-res"></a></dt>
@@ -124,12 +137,41 @@ restrict it to your region to save time and space.</p></dd>
     <p>A named character vector with the paths of the <code>mean</code> and <code>max</code>
 layers.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><strong>Method.</strong> The file is in the Mollweide projection, in which cells of
+longitude and latitude are slanted, the more the farther they lie from
+Greenwich. The file is therefore read at a dense grid of points in degrees, at
+most half a cell (50 m) apart, and the points inside each output cell are
+summarised (preENM's implementation of a zonal mean and maximum). The mean
+differs a little from the exact share of the area, because a 100 m cell that
+lies across an edge is counted by its points (in six regions tested with the
+file of 2030 the median difference was 4 to 7%, without a bias). Before preENM
+2.95.0 the summary of GDAL was used, which reads a rectangle between two
+corners of the cell: in Siberia, eastern Asia and South America it reached
+beside the cell, and in North America and Australia it left out part of it.
+Layers built then are built again.</p>
+<p><strong>Limits.</strong> Only the built-up surface makes sense here: other products of the
+Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
+(GHS-SMOD), whose mean is not a density of buildings, and are refused. The
+values are per cell of the file, so take the file of 100 m cells: with
+another cell size the limits of <code><a href="filter_settings.html">filter_settings()</a></code> do not apply, and a
+warning says so.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Pesaresi, M., Politis, P. (2023) GHS-BUILT-S R2023A - GHS
+built-up surface grid, derived from Sentinel2 composite and Landsat,
+multitemporal (1975-2030). European Commission, Joint Research Centre
+(JRC). <a href="https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA" class="external-link">doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA</a></p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="va">ghs</span> <span class="op">&lt;-</span> <span class="fu">aggregate_ghs</span><span class="op">(</span><span class="st">"GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif"</span>,</span></span>
-<span class="r-in"><span>                     <span class="st">"data"</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">25</span>, <span class="fl">35</span>, <span class="fl">45</span>, <span class="fl">72</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                     <span class="st">"data"</span>, extent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="op">-</span><span class="fl">25</span>, xmax <span class="op">=</span> <span class="fl">45</span>,</span></span>
+<span class="r-in"><span>                                        ymin <span class="op">=</span> <span class="fl">35</span>, ymax <span class="op">=</span> <span class="fl">72</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lay</span> <span class="op">&lt;-</span> <span class="fu"><a href="filter_layers.html">filter_layers</a></span><span class="op">(</span>ghs_mean <span class="op">=</span> <span class="va">ghs</span><span class="op">[[</span><span class="st">"mean"</span><span class="op">]</span><span class="op">]</span>, ghs_max <span class="op">=</span> <span class="va">ghs</span><span class="op">[[</span><span class="st">"max"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>

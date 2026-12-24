@@ -50,7 +50,7 @@ predictions of the present, and needs care in projections
 ([below](#projections-with-a-spatial-random-level)).
 
 **Do joint models predict better?** Not as a rule. Across 33 models and
-9 data sets, joint models were not consistently better than
+9 datasets, joint models were not consistently better than
 single-species ones at predicting species distributions (Norberg et
 al. 2019, *Ecological Monographs* 89, e01370). For twelve Mediterranean
 trees, Romera-Romera et al. (2026, *Journal of Biogeography* 53, e70440)
@@ -337,7 +337,8 @@ before the records are scored, as Romera-Romera et al. (2026) did.
   and
   [`hmsc_maps()`](https://kkonowalik.github.io/preENM/reference/hmsc_grid.md)
   follow Hmsc 3.3. They need Hmsc only for the random level; the tables
-  are plain R objects.
+  are plain R objects. The code of this article was run with Hmsc 3.3-7
+  on simulated data, with short chains.
 - The community matrix (`cm$Y`, `cm$sites`) also suits other joint
   modelling packages, such as sjSDM, gjam or boral.
 - A complete inventory makes a 0 likely, not certain. Detection differs

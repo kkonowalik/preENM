@@ -1645,6 +1645,22 @@ accessibility_effort <- function(env, roads = NULL, settlements = NULL,
             class = "accessibility_effort")
 }
 
+# The maximum of a raster within each cell of a grid in another projection
+# (internal). GDAL's "max" reads a rectangle between two corners of a cell that is
+# slanted in the raster's projection, so it takes values from beside the cell or
+# misses some in it; here points twice as dense as the raster are read. A much
+# finer raster is first brought to a fifth of the cell in its own projection.
+project_max <- function(x, r) {
+  metres <- function(z) terra::res(z)[1] * if (isTRUE(terra::is.lonlat(z)))
+    111320 else 1
+  a <- floor(metres(r) / (5 * metres(x)))
+  if (a > 1) x <- terra::aggregate(x, a, "max", na.rm = TRUE)
+  k <- max(1, ceiling(2 * metres(r) / metres(x)))
+  if (k == 1) return(terra::project(x, r, method = "near"))
+  y <- terra::project(x, terra::disagg(terra::rast(r), k), method = "near")
+  terra::aggregate(y, k, "max", na.rm = TRUE)
+}
+
 # Cells of the grid holding a source of access, 1, else NA (internal)
 access_sources <- function(x, r, source_min) {
   if (is.character(x) && length(x) == 1 &&
@@ -1653,7 +1669,7 @@ access_sources <- function(x, r, source_min) {
   }
   if (inherits(x, "SpatRaster")) {
     x <- x[[1]]
-    if (!terra::same.crs(x, r)) x <- terra::project(x, r, method = "max")
+    if (!terra::same.crs(x, r)) x <- project_max(x, r)
     if (!terra::compareGeom(x, r, stopOnError = FALSE)) {
       fine <- prod(terra::res(x)) < prod(terra::res(r))
       x <- terra::resample(x, r, method = if (fine) "max" else "near")

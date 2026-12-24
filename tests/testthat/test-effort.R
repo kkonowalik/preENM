@@ -516,3 +516,22 @@ test_that("a GBIF download goes on after an interruption", {
   expect_error(suppressMessages(download_gbif_effort(q, d)), "no rows")
   expect_length(list.files(d), 0)
 })
+
+test_that("a raster of sources in another projection keeps every source", {
+  # single built cells of 100 m in Mollweide, where cells of longitude and
+  # latitude are slanted: each must mark the one cell of the grid it lies in
+  for (lon in c(-100, 10, 140)) {
+    r <- terra::rast(xmin = lon - 0.05, xmax = lon + 0.05, ymin = 49.95,
+                     ymax = 50.05, resolution = 0.01, vals = 1)
+    at <- cbind(lon + c(-0.035, 0.005, 0.025), 50 + c(0.015, -0.005, 0.035))
+    m <- terra::project(at, "EPSG:4326", "ESRI:54009")
+    e <- round(range(m[, 1]) / 100) * 100 + c(-1e4, 1e4)
+    n <- round(range(m[, 2]) / 100) * 100 + c(-1e4, 1e4)
+    x <- terra::rast(xmin = e[1], xmax = e[2], ymin = n[1], ymax = n[2],
+                     resolution = 100, crs = "ESRI:54009", vals = 0)
+    x[terra::cellFromXY(x, m)] <- 1
+    s <- access_sources(x, r, 0)
+    expect_setequal(which(!is.na(terra::values(s)[, 1])),
+                    terra::cellFromXY(r, at))
+  }
+})

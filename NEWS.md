@@ -29,6 +29,10 @@ first.
   `ghs_building_nearby`) or remove one far from any building. Mean and maximum
   now come from the cell itself. Layers built before are built again when you
   run the function; run the filter again too. Large regions take longer.
+* **`accessibility_effort()` with a raster of roads or settlements in another
+  projection** marked cells beside the sources in the same way. It now marks the
+  cells that hold them. Vector data, such as those of OpenStreetMap, were not
+  affected.
 * **`select_models()` ignored the criteria of the evaluation.** After
   `evaluate_models(criteria = c(AUC = "max", MAEbal = "min"))` it still built
   the Pareto front from AUC and MAE, so the two printouts could name

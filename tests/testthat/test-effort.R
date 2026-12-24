@@ -5,6 +5,9 @@ test_that("gbif_effort_sql builds a valid aggregation query", {
   expect_match(q, "decimalLongitude >= -32 AND decimalLongitude < 75")
   expect_match(q, "'O''Brien'", fixed = TRUE)
   expect_match(q, "phylum = 'Tracheophyta'", fixed = TRUE)
+  # GBIF renamed PRESENT in November 2026; the old value matches nothing
+  expect_match(q, "occurrenceStatus = 'DETECTED'", fixed = TRUE)
+  expect_false(grepl("PRESENT", q))
   expect_match(gbif_effort_sql(c(0, 1, 0, 1), cell = 0.25), "\\* 4\\)")
   expect_match(gbif_effort_sql(c(0, 1, 0, 1)), "0 AS n_target")
   expect_error(gbif_effort_sql(c(1, 0, 0, 1)), "extent")
@@ -209,8 +212,13 @@ test_that("gbif_target_group_sql() builds record and cell queries", {
                               cell = 0.1)
   expect_match(q2, "\"order\" IN \\('Rosales'\\)")
   expect_match(q2, "GROUP BY")
-  q3 <- gbif_target_group_sql(c(5, 17, 43, 48), c(familyKey = 5015))
-  expect_match(q3, "familyKey IN \\(5015\\)")
+  expect_match(q2, "occurrenceStatus = 'DETECTED'", fixed = TRUE)
+  # keys of the Catalogue of Life are text, those of the old backbone numbers
+  q3 <- gbif_target_group_sql(c(5, 17, 43, 48), c(classKey = "V2"))
+  expect_match(q3, "classKey IN ('V2')", fixed = TRUE)
+  q4 <- gbif_target_group_sql(c(5, 17, 43, 48), c(familyKey = 5015))
+  expect_match(q4, "occurrence.gbif_classification.familykey IN ('5015')",
+               fixed = TRUE)
   expect_error(gbif_target_group_sql(c(5, 17, 43, 48), c(tribe = "X")),
                "Unknown rank")
 })
@@ -442,4 +450,69 @@ test_that("an empty result of GBIF is not taken for no recording effort", {
   expect_false(has_rows(file.path(d, "effort_table.csv")))
   utils::write.csv(full, file.path(d, "effort_table.csv"), row.names = FALSE)
   expect_true(has_rows(file.path(d, "effort_table.csv")))
+})
+
+test_that("a GBIF download goes on after an interruption", {
+  skip_if_not_installed("rgbif", "3.8")
+  old <- Sys.getenv(c("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL"), unset = NA)
+  Sys.setenv(GBIF_USER = "u", GBIF_PWD = "p", GBIF_EMAIL = "e")
+  on.exit({
+    Sys.unsetenv(names(old))
+    if (any(!is.na(old))) do.call(Sys.setenv, as.list(old[!is.na(old)]))
+  })
+  sent <- character(0)
+  asked <- character(0)
+  online <- FALSE
+  rows <- data.frame(LAT_BIN = 450, LON_BIN = 100, N_RECORDS = 3)
+  local_mocked_bindings(
+    occ_download_sql_prep = function(q, ...) NULL,
+    occ_download_sql = function(q, ...) {
+      sent <<- c(sent, q)
+      paste0("000", length(sent), "-26")
+    },
+    occ_download_wait = function(x, ...) {
+      if (!online) stop("Could not resolve host")
+      list(status = "SUCCEEDED")
+    },
+    occ_download_get = function(key, ...) {
+      asked <<- c(asked, as.character(key))
+      "zip"
+    },
+    occ_download_import = function(x, ...) rows,
+    occ_download_meta = function(key, ...) list(doi = "10.15468/dl.x"),
+    .package = "rgbif")
+  d <- tempfile("gbif")
+  q <- gbif_effort_sql(c(9.5, 10.5, 44.5, 45.5))
+  # the connection is lost: the same call goes on with the same download
+  expect_error(suppressMessages(download_gbif_effort(q, d)), "resolve host")
+  online <- TRUE
+  expect_message(f <- download_gbif_effort(q, d), "0001-26")
+  expect_length(sent, 1)
+  expect_equal(asked, "0001-26")
+  expect_equal(utils::read.csv(f)$n_records, 3)
+  log <- utils::read.csv(file.path(d, "preENM_sources.csv"))
+  expect_equal(log$version, "0001-26")
+  # a table made with GBIF's old word for a presence is the same table
+  writeLines(sub("DETECTED", "PRESENT", q), file.path(d, "effort_query.sql"))
+  expect_equal(download_gbif_effort(q, d), f)
+
+  # without waiting, the next call fetches the result
+  d <- tempfile("gbif")
+  key <- suppressMessages(download_gbif_effort(q, d, wait = FALSE))
+  expect_equal(key, "0002-26")
+  suppressMessages(download_gbif_effort(q, d))
+  expect_length(sent, 2)
+  expect_equal(asked[2], "0002-26")
+
+  # an old query is sent with GBIF's new word
+  d <- tempfile("gbif")
+  expect_message(download_gbif_effort(sub("DETECTED", "PRESENT", q), d),
+                 "DETECTED")
+  expect_equal(sent[3], q)
+
+  # an empty result leaves nothing behind and is asked for anew
+  rows <- rows[0, ]
+  d <- tempfile("gbif")
+  expect_error(suppressMessages(download_gbif_effort(q, d)), "no rows")
+  expect_length(list.files(d), 0)
 })

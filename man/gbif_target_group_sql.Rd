@@ -22,9 +22,13 @@ anything with an extent: a raster, polygons, an \code{m_area}.}
 \item{group}{The target group: a named value such as \code{c(genus = "Dryas")}
 or \code{c(family = "Rosaceae")} (any of \code{kingdom}, \code{phylum}, \code{class},
 \code{order}, \code{family}, \code{genus}, or their \code{...Key}), several values for one
-rank (\code{c(genus = "Salix", genus = "Betula")}), or an SQL condition.}
+rank (\code{c(genus = "Salix", genus = "Betula")}), or an SQL condition. GBIF
+reads names by the Catalogue of Life. Its keys are text
+(\code{c(classKey = "V2")}); keys given as numbers (\code{c(classKey = 212)}) are
+those of the old GBIF backbone and are looked up there.}
 
-\item{exclude_species}{Species names to leave out (your own species).}
+\item{exclude_species}{Species names to leave out (your own species), as
+accepted by the Catalogue of Life.}
 
 \item{cell}{Optional cell size (degrees) to count records per cell.}
 

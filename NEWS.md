@@ -36,6 +36,10 @@ first.
   only GBIF's coordinate columns, which are empty for the other sources, and
   removed their records as "invalid_coordinates". It now uses `lon` and `lat` for
   these rows.
+* **Records of absence passed as presences.** GBIF downloads can hold records of
+  a species that was looked for and not found. `filter_occurrences()` now removes
+  them from presence-only data as `absence_record`; the absences of surveys (see
+  `data_type` in `merge_occurrences()`) stay.
 * **Files with several layers.** `evaluate_models()` and
   `extract_predictions()` read only the first layer of each file (with a
   warning) or list element (without one). Every layer is now a model, as in
@@ -105,14 +109,25 @@ first.
   the folder, and did so also when these held another region than the one now
   asked for. They now stop and say so, as does `download_gbif_effort()` when the
   table in the folder came from another query.
-* **An empty table from GBIF** became a map without any recording effort.
-  `download_gbif_effort()` now stops when GBIF returns no rows, and
-  `gbif_effort_rasters()` warns when no row of the table lies in the region.
+* **GBIF's changes of autumn 2026.** GBIF renamed the status `PRESENT` to
+  `DETECTED` and `ABSENT` to `NOT_DETECTED`, so the queries of
+  `gbif_effort_sql()` and `gbif_target_group_sql()` found nothing, and the empty
+  table became a map without any recording effort. The queries use the new word,
+  also for saved ones, `merge_occurrences()` reads both, `download_gbif_effort()`
+  stops when GBIF returns no rows, and `gbif_effort_rasters()` warns when no row
+  lies in the region. Names and keys now follow the Catalogue of Life:
+  `gbif_target_group_sql()` takes its keys as text (`c(classKey = "V2")`) and the
+  numbers of the old backbone as before.
+* **`download_gbif_effort()` goes on after an interruption.** When the connection
+  is lost while GBIF prepares the table, the same call fetches that download
+  instead of asking for a new one, also after `wait = FALSE`.
 * **The downloads were run** on small regions: CHELSA, CHELSA-TraCE21k,
   SoilGrids, Neotoma, the GSHHG shoreline and ESA WorldCover. The log
   `preENM_sources.csv` now names the address of the shoreline, and the land cover
   once, in the folder you give. The second address of the shoreline no longer
-  exists at NOAA; it is now the FTP address given on the page of the data.
+  exists at NOAA and is now its copy in the Internet Archive. A region of the
+  ecoregions is read from the saved file without repairing all polygons of the
+  world first, which took minutes.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
   `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,

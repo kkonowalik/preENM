@@ -66,7 +66,7 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
 download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
                                urls = c(
   "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-  "ftp://ftp.soest.hawaii.edu/gshhg/gshhg-shp-2.3.7.zip")) {
+  "https://web.archive.org/web/20241211222937/https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")) {
   resolution <- match.arg(resolution)
   shp <- file.path(path, "GSHHS_shp", resolution,
                    paste0("GSHHS_", resolution, "_L1.shp"))
@@ -416,9 +416,17 @@ download_regions <- function(set = c("ecoregions", "biomes", "realms",
   x <- sf::st_transform(x, 4326)
   old_s2 <- suppressMessages(sf::sf_use_s2(FALSE))
   on.exit(suppressMessages(sf::sf_use_s2(old_s2)), add = TRUE)
-  x <- suppressWarnings(sf::st_make_valid(x))
   if (!is.null(extent)) {
     e <- unname(lonlat_window(extent))
+    # only polygons whose box touches the region: repairing and cropping those
+    # of the whole world takes minutes
+    b <- vapply(sf::st_geometry(x), function(g) as.numeric(sf::st_bbox(g)),
+                numeric(4))
+    x <- x[which(b[1, ] <= e[2] & b[3, ] >= e[1] & b[2, ] <= e[4] &
+                   b[4, ] >= e[3]), ]
+  }
+  x <- suppressWarnings(sf::st_make_valid(x))
+  if (!is.null(extent)) {
     x <- suppressMessages(suppressWarnings(sf::st_crop(
       x, c(xmin = e[1], xmax = e[2], ymin = e[3], ymax = e[4]))))
     x <- x[!sf::st_is_empty(x), ]

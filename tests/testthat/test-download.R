@@ -101,9 +101,9 @@ test_that("download_shoreline reuses its file and explains a failure", {
   dir.create(dirname(shp), recursive = TRUE)
   file.create(shp)
   expect_equal(download_shoreline(d, "l", urls = gone), shp)
-  # NOAA's copy is gone: only addresses of the page of the data
-  expect_match(unlist(as.list(formals(download_shoreline)$urls)[-1]),
-               "^(https|ftp)://(www|ftp)[.]soest[.]hawaii[.]edu/.*[.]zip$")
+  # NOAA's copy is gone; the Internet Archive has it
+  expect_match(formals(download_shoreline)$urls[[3]],
+               "^https://web[.]archive[.]org/web/[0-9]{14}/.*[.]zip$")
 })
 
 test_that("download_landcover asks geodata and logs the source", {
@@ -187,4 +187,22 @@ test_that("aggregate_ghs asks for names when the order of `extent` is open", {
   expect_no_warning(suppressMessages(aggregate_ghs(
     f, new_dir(), extent = c(xmin = 12, ymin = 41, xmax = 12.1,
                              ymax = 41.1))))
+})
+
+test_that("download_regions crops a saved file to the polygons of the region", {
+  d <- tempfile("eco")
+  ex <- file.path(d, "Ecoregions2017")
+  dir.create(ex, recursive = TRUE)
+  file.create(file.path(d, "Ecoregions2017.zip"))        # already there
+  box <- function(x0, y0, x1, y1) sf::st_polygon(list(rbind(
+    c(x0, y0), c(x1, y0), c(x1, y1), c(x0, y1), c(x0, y0))))
+  g <- sf::st_sf(ECO_NAME = c("around", "beside", "far", "crossing"),
+                 geometry = sf::st_sfc(
+                   box(0, 40, 20, 60), box(20, 40, 30, 60),
+                   box(100, 0, 110, 10), box(10.5, 46.5, 40, 70), crs = 4326))
+  sf::st_write(g, file.path(ex, "Ecoregions2017.shp"), quiet = TRUE)
+  x <- download_regions("ecoregions", d, extent = c(9, 11, 46, 47))
+  expect_setequal(x$ECO_NAME, c("around", "crossing"))
+  expect_equal(as.numeric(sf::st_bbox(x)), c(9, 46, 11, 47))
+  expect_equal(nrow(download_regions("ecoregions", d)), 4)
 })

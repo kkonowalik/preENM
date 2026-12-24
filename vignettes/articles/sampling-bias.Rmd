@@ -296,8 +296,14 @@ GBIF_PWD=your_password
 GBIF_EMAIL=your_email
 ```
 
-save, and restart R. Cite the download DOI written to
-`gbif_effort/effort_download_DOI.txt`.
+save, and restart R. If the connection is lost while GBIF prepares the table,
+run the same call again: it goes on with that download. Cite the download DOI
+written to `gbif_effort/effort_download_DOI.txt`.
+
+In autumn 2026 GBIF changed what such queries can ask for: names and keys now
+follow the Catalogue of Life, and the status `PRESENT` became `DETECTED`.
+Queries made with preENM before 2.95.0 therefore find nothing;
+`download_gbif_effort()` sends them with the new word.
 
 **Target-group background.** Background drawn where related species were
 recorded carries the same sampling bias as the presences. Among four

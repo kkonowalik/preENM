@@ -16,9 +16,11 @@
 #'   anything with an extent: a raster, polygons, an `m_area`.
 #' @param cell Cell size in degrees (default 0.1).
 #' @param taxon_filter SQL condition defining the reference group (default
-#'   vascular plants: `"phylum = 'Tracheophyta'"`).
+#'   vascular plants: `"phylum = 'Tracheophyta'"`). Since October 2026 GBIF
+#'   reads names and keys by the Catalogue of Life.
 #' @param target Optional species names of the target group (e.g. companions
-#'   with the same habitat and recorders, without your species itself).
+#'   with the same habitat and recorders, without your species itself), as
+#'   accepted by the Catalogue of Life.
 #' @param max_uncertainty_m Records with a larger stated uncertainty are
 #'   left out.
 #' @param basis Accepted `basisOfRecord` values.
@@ -54,7 +56,7 @@ gbif_effort_sql <- function(extent, cell = 0.1,
     "FROM occurrence",
     "WHERE", taxon_filter,
     "AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE",
-    "AND occurrenceStatus = 'PRESENT'",
+    "AND occurrenceStatus = 'DETECTED'",
     sprintf("AND basisOfRecord IN (%s)", quote_sql(basis)),
     sprintf(paste("AND (coordinateUncertaintyInMeters IS NULL OR",
                   "coordinateUncertaintyInMeters <= %d)"),
@@ -89,8 +91,12 @@ gbif_effort_sql <- function(extent, cell = 0.1,
 #' @param group The target group: a named value such as `c(genus = "Dryas")`
 #'   or `c(family = "Rosaceae")` (any of `kingdom`, `phylum`, `class`,
 #'   `order`, `family`, `genus`, or their `...Key`), several values for one
-#'   rank (`c(genus = "Salix", genus = "Betula")`), or an SQL condition.
-#' @param exclude_species Species names to leave out (your own species).
+#'   rank (`c(genus = "Salix", genus = "Betula")`), or an SQL condition. GBIF
+#'   reads names by the Catalogue of Life. Its keys are text
+#'   (`c(classKey = "V2")`); keys given as numbers (`c(classKey = 212)`) are
+#'   those of the old GBIF backbone and are looked up there.
+#' @param exclude_species Species names to leave out (your own species), as
+#'   accepted by the Catalogue of Life.
 #' @param cell Optional cell size (degrees) to count records per cell.
 #' @param years Optional range of years, e.g. `c(1980, 2025)`.
 #' @inheritParams gbif_effort_sql
@@ -139,8 +145,10 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
                                                        tolower(k)), "Key")
       else tolower(k)
       if (col == "order") col <- "\"order\""
-      if (grepl("Key$", col)) {
-        sprintf("%s IN (%s)", col, paste(as.integer(v), collapse = ", "))
+      if (grepl("Key$", col) && is.numeric(v)) {
+        # keys of the old backbone, which GBIF keeps in columns of their own
+        sprintf("occurrence.gbif_classification.%s IN (%s)", tolower(col),
+                quote_sql(sprintf("%.0f", v)))
       } else sprintf("%s IN (%s)", col, quote_sql(v))
     }, character(1))
     paste0("(", paste(parts, collapse = " OR "), ")")
@@ -164,7 +172,7 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
     "FROM occurrence",
     "WHERE", cond,
     "AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE",
-    "AND occurrenceStatus = 'PRESENT'",
+    "AND occurrenceStatus = 'DETECTED'",
     sprintf("AND basisOfRecord IN (%s)", quote_sql(basis)),
     sprintf(paste("AND (coordinateUncertaintyInMeters IS NULL OR",
                   "coordinateUncertaintyInMeters <= %d)"),
@@ -188,15 +196,21 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 #' ```
 #' and restart R. SQL downloads are marked experimental by GBIF; if your
 #' account is refused, download the target-group species normally and count
-#' records per cell instead. Large extents can take an hour or more. The
-#' function stops when GBIF returns a table without rows. **Cite the DOI**
-#' written to `effort_download_DOI.txt`.
+#' records per cell instead. Large extents can take an hour or more. If the
+#' connection is lost meanwhile, run the same call again: it goes on with the
+#' download that GBIF already prepares. The function stops when GBIF returns a
+#' table without rows. **Cite the DOI** written to `effort_download_DOI.txt`.
+#'
+#' Queries made with preENM before 2.95.0 ask for `occurrenceStatus =
+#' 'PRESENT'`, which GBIF renamed to `DETECTED` in November 2026, so they find
+#' nothing; they are sent with the new word.
 #'
 #' @param sql Query from [gbif_effort_sql()] or [gbif_target_group_sql()].
 #' @param path Folder for the download and the table (re-used: an existing
 #'   `effort_table.csv` is returned without downloading again, unless the
 #'   `effort_query.sql` saved beside it is another query, which stops).
-#' @param wait Wait for GBIF to finish (status checked every minute).
+#' @param wait Wait for GBIF to finish (status checked every minute). With
+#'   `FALSE`, run the same call later with `wait = TRUE` to get the table.
 #' @return The path of `effort_table.csv` (or, with `wait = FALSE`, the
 #'   download key).
 #' @export
@@ -209,10 +223,14 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 download_gbif_effort <- function(sql, path, wait = TRUE) {
   f_tab <- file.path(path, "effort_table.csv")
   f_sql <- file.path(path, "effort_query.sql")
+  f_key <- file.path(path, "effort_download_key.txt")
+  asked <- sql
+  sql <- current_status(paste(sql, collapse = "\n"))
+  is_query <- function(lines) {
+    identical(current_status(paste(lines, collapse = "\n")), sql)
+  }
   if (file.exists(f_tab) && has_rows(f_tab)) {
-    if (file.exists(f_sql) &&
-        !identical(paste(readLines(f_sql, warn = FALSE), collapse = "\n"),
-                   paste(sql, collapse = "\n"))) {
+    if (file.exists(f_sql) && !is_query(readLines(f_sql, warn = FALSE))) {
       stop(f_tab, " is the result of another query (", basename(f_sql),
            " beside it). Give another `path`, or delete the table to ",
            "download again.", call. = FALSE)
@@ -231,18 +249,36 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
          call. = FALSE)
   }
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
-  rgbif::occ_download_sql_prep(sql)        # validation: stops if GBIF rejects it
-  dl <- rgbif::occ_download_sql(sql)
-  message("GBIF download key: ", as.character(dl))
-  if (!dir.exists(path)) dir.create(path, recursive = TRUE)
-  log_source(file.path(path, "effort_table.csv"), "GBIF SQL download",
-             as.character(dl), paste0("https://www.gbif.org/occurrence/download/",
-                                      as.character(dl)),
-             "cite the download DOI from gbif.org")
-  if (!wait) return(as.character(dl))
-  rgbif::occ_download_wait(dl, status_ping = 60)
+  # a download that GBIF already prepares for this query (key, then query)
+  begun <- if (file.exists(f_key)) readLines(f_key, warn = FALSE)
+  if (length(begun) > 1 && is_query(begun[-1])) {
+    dl <- begun[1]
+    message("Going on with GBIF download ", dl)
+  } else {
+    if (!identical(paste(asked, collapse = "\n"), sql)) {
+      message("GBIF renamed the status PRESENT to DETECTED in November 2026; ",
+              "the query is sent with the new word.")
+    }
+    rgbif::occ_download_sql_prep(sql)      # validation: stops if GBIF rejects it
+    dl <- as.character(rgbif::occ_download_sql(sql))
+    writeLines(c(dl, sql), f_key)
+    message("GBIF download key: ", dl)
+  }
+  if (!wait) return(dl)
+  st <- rgbif::occ_download_wait(dl, status_ping = 60)$status
+  if (isTRUE(toupper(st) %in% c("KILLED", "CANCELLED", "FAILED"))) {
+    unlink(f_key)
+    stop("GBIF ended the download ", dl, " with the status ", st, ": see ",
+         "https://www.gbif.org/occurrence/download/", dl, call. = FALSE)
+  }
   z <- rgbif::occ_download_get(dl, path = path, overwrite = TRUE)
-  tab <- effort_rows(as.data.frame(rgbif::occ_download_import(z)), dl)
+  tab <- as.data.frame(rgbif::occ_download_import(z))
+  unlink(f_key)
+  if (!nrow(tab)) unlink(file.path(path, paste0(dl, ".zip")))
+  tab <- effort_rows(tab, dl)
+  log_source(f_tab, "GBIF SQL download", dl,
+             paste0("https://www.gbif.org/occurrence/download/", dl),
+             "cite the download DOI from gbif.org")
   utils::write.csv(tab, f_tab, row.names = FALSE)
   writeLines(sql, f_sql)
   doi <- tryCatch(rgbif::occ_download_meta(dl)$doi, error = function(e) NA)
@@ -250,6 +286,13 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
              file.path(path, "effort_download_DOI.txt"))
   message("Cite this download: https://doi.org/", doi)
   f_tab
+}
+
+# A query with GBIF's present word for a presence (internal): PRESENT became
+# DETECTED in November 2026 and matches nothing since then
+current_status <- function(sql) {
+  gsub("(occurrenceStatus *= *)'PRESENT'", "\\1'DETECTED'", sql,
+       ignore.case = TRUE)
 }
 
 # Does a saved table have rows? (internal)
@@ -263,10 +306,10 @@ has_rows <- function(f) {
 effort_rows <- function(tab, key) {
   if (!nrow(tab)) {
     stop("GBIF returned a table with no rows (download ", as.character(key),
-         "), and nothing was saved. Either no record matches the query, or ",
-         "the SQL service of GBIF had a fault, which has happened for regions ",
-         "with millions of records: check the region on gbif.org and run this ",
-         "again later.", call. = FALSE)
+         "), and nothing was saved: no record matches the query. Check the ",
+         "region on gbif.org. Names and keys follow the Catalogue of Life ",
+         "since October 2026, and a value that GBIF no longer uses matches ",
+         "nothing.", call. = FALSE)
   }
   names(tab) <- tolower(names(tab))
   tab

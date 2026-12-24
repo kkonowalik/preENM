@@ -484,3 +484,25 @@ test_that("a table without any valid record is filtered, not an error", {
   r <- filter_occurrences(d, verbose = FALSE)
   expect_equal(r$data$reason, rep("invalid_coordinates", 2))
 })
+
+test_that("records of absence do not pass as presences", {
+  x <- data.frame(species = "Aus bus", decimalLongitude = c(10.123, 11.234,
+                                                            12.345),
+                  decimalLatitude = 50.123,
+                  occurrenceStatus = c("DETECTED", "NOT_DETECTED", "PRESENT"))
+  st <- filter_settings("lenient")
+  r <- filter_occurrences(x, st, verbose = FALSE)
+  expect_equal(r$data$reason, c(NA, "absence_record", NA))
+  # merged as presence-only records: the same
+  m <- suppressMessages(merge_occurrences(GBIF = x))
+  r <- filter_occurrences(m, st, verbose = FALSE)
+  expect_equal(r$data$reason, c(NA, "absence_record", NA))
+  # the absences of a survey are data
+  m <- suppressMessages(merge_occurrences(survey = x, data_type =
+                                            "presence_absence"))
+  r <- filter_occurrences(m, st, verbose = FALSE)
+  expect_equal(r$data$reason, rep(NA_character_, 3))
+  # no line in the log when there is none
+  r <- filter_occurrences(x[c(1, 3), ], st, verbose = FALSE)
+  expect_false("absence_record" %in% r$log$reason)
+})

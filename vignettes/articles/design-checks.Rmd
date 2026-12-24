@@ -872,7 +872,8 @@ export.
    your own label) and `response` (1 for presences, 1/0 for surveys, the
    count otherwise; read from `occurrenceStatus`, `present`,
    `individualCount` or a column you name). Presence-only records whose
-   `occurrenceStatus` is `ABSENT` are reported.
+   `occurrenceStatus` is `ABSENT` or `NOT_DETECTED` are reported, and removed
+   in the next step.
 2. **Filter each type with its own settings.** `filter_occurrences()`
    takes a list of settings named by data type: a structured survey need
    not pass the coordinate-precision tests meant for herbarium records.

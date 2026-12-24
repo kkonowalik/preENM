@@ -32,6 +32,10 @@
 #'
 #' **Records and metadata**
 #' * `invalid_coordinates` (always): missing or impossible coordinates.
+#' * `absence_record` (always): the species was looked for and not found
+#'   (`occurrenceStatus` `ABSENT`, or `NOT_DETECTED` in GBIF downloads since
+#'   November 2026) in presence-only data. The absences of surveys (see
+#'   `data_type` in [merge_occurrences()]) stay.
 #' * `duplicate`: same species at the same location (rounded to
 #'   `dedup_digits` decimals).
 #' * `grid_cell_centre`: coordinate uncertainty equal to half the diagonal of
@@ -215,6 +219,14 @@ filter_occurrences <- function(x, settings = filter_settings(),
     suppressWarnings(as.numeric(x$response))
   } else rep(NA_real_, n)
   absent <- !is.na(resp) & resp == 0
+  # among presence-only records an absence is removed; the absences of surveys
+  # are data
+  no_find <- if ("data_type" %in% names(x)) {
+    absent & x$data_type %in% "presence_only"
+  } else if (!"response" %in% names(x) &&
+             !is.na(k <- find_column(names(x), "occurrenceStatus"))) {
+    status_to01(x[[k]]) %in% 0
+  } else rep(FALSE, n)
   presence_tests <- c("outside_range", "isolated_climate_outlier",
                       "small_isolated_cluster", "climate_limit",
                       "climate_soft_limit")
@@ -270,6 +282,7 @@ filter_occurrences <- function(x, settings = filter_settings(),
 
   say("Filtering ", n, " records (preset: ", st$preset, ")")
   flag(!valid, "invalid_coordinates")
+  if (any(no_find)) flag(no_find, "absence_record")
 
   # --- dataset diagnostics (before duplicates are removed) -------------------
   digits <- if (is.na(st$dedup_digits)) 4 else st$dedup_digits

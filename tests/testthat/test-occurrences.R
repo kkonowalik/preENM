@@ -143,7 +143,7 @@ test_that("the multiplication sign marks a hybrid", {
 
 test_that("merge_occurrences() records data type and response per source", {
   a <- data.frame(lon = 1:3, lat = 50,
-                  occurrenceStatus = c("PRESENT", "ABSENT", "PRESENT"))
+                  occurrenceStatus = c("PRESENT", "ABSENT", "DETECTED"))
   b <- data.frame(x = 4:6, y = 50, present = c(1, 0, 1))
   cc <- data.frame(lon = 7:8, lat = 50, individualCount = c("3", "0"))
   m <- suppressMessages(merge_occurrences(
@@ -169,4 +169,16 @@ test_that("merge_occurrences() records data type and response per source", {
                "0/1")
   expect_error(merge_occurrences(s = b, data_type = c(other = "abundance")),
                "unknown source")
+})
+
+test_that("absence is read in the old and the new words of GBIF", {
+  # since November 2026: DETECTED and NOT_DETECTED (vocabulary: NotDetected)
+  st <- c("PRESENT", "DETECTED", "Detected", "ABSENT", "NOT_DETECTED",
+          "NotDetected", "not detected", "", NA)
+  expect_equal(status_to01(st), c(1, 1, 1, 0, 0, 0, 0, NA, NA))
+  survey <- data.frame(lon = 1:2, lat = 50,
+                       occurrenceStatus = c("DETECTED", "NOT_DETECTED"))
+  m <- suppressMessages(merge_occurrences(s = survey, data_type =
+                                            "presence_absence"))
+  expect_equal(m$response, c(1, 0))
 })

@@ -111,7 +111,20 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' the **mean** built-up m2 per 100 m cell (settlement density; divided by
 #' 100 it is the built-up %) and the **maximum** (the most built 100 m cell,
 #' i.e. a building nearby). Use them as `ghs_mean` and `ghs_max` in
-#' [filter_layers()]. Needs the `sf` package (GDAL); takes several minutes.
+#' [filter_layers()]. Needs the `sf` package (GDAL). A country takes seconds, an
+#' area as large as Europe some minutes, the whole world hours, so give the
+#' `extent` you need.
+#'
+#' **Method.** The file is in the Mollweide projection, in which cells of
+#' longitude and latitude are slanted, the more the farther they lie from
+#' Greenwich. The file is therefore read at a dense grid of points in degrees, at
+#' most half a cell (50 m) apart, and the points inside each output cell are
+#' summarised (preENM's implementation of a zonal mean and maximum). The mean
+#' differs a little from the exact share of the area, because a 100 m cell that
+#' lies across an edge is counted by its points. Before preENM 2.95.0 the summary
+#' of GDAL was used, which reads a rectangle between two corners of the cell: in
+#' eastern Asia this held several times the area of the cell, and in the
+#' Americas it left out part of it. Layers built then are built again.
 #'
 #' **Limits.** Only the built-up surface makes sense here: other products of the
 #' Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
@@ -120,7 +133,8 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' another cell size the limits of [filter_settings()] do not apply, and a
 #' warning says so.
 #'
-#' @param ghs_file Path to the GHS-BUILT-S GeoTIFF.
+#' @param ghs_file Path to the GHS-BUILT-S GeoTIFF (the global file, or a tile
+#'   that covers the region).
 #' @param path Output folder. Layers of the same region already there are used
 #'   again; layers of another region stop the function.
 #' @param extent Region to cover; restrict it to yours to save time and space.
@@ -131,6 +145,10 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' @param res Output resolution in degrees (default 30 arc-seconds).
 #' @return A named character vector with the paths of the `mean` and `max`
 #'   layers.
+#' @references Pesaresi, M., Politis, P. (2023) GHS-BUILT-S R2023A - GHS
+#'   built-up surface grid, derived from Sentinel2 composite and Landsat,
+#'   multitemporal (1975-2030). European Commission, Joint Research Centre
+#'   (JRC). \doi{10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA}
 #' @export
 #' @examples
 #' \dontrun{
@@ -160,25 +178,55 @@ aggregate_ghs <- function(ghs_file, path,
              "another `path`, or delete the file to build it again.",
              call. = FALSE)
       }
-      next
+      if (names(r)[1] == paste0("ghs_built_", k)) next
+      message(basename(out[[k]]), " was built by an earlier version of preENM, ",
+              "which took buildings outside a cell for those inside; ",
+              "building it again.")
     }
     message("Building ", basename(out[[k]]), " for longitude ", extent[1],
             " to ", extent[3], ", latitude ", extent[2], " to ", extent[4],
             " (once; may take minutes) ...")
-    tryCatch(
-      sf::gdal_utils("warp", source = ghs_file, destination = out[[k]],
-        options = c("-overwrite", "-t_srs", "EPSG:4326",
-                    "-te", as.character(extent),
-                    "-tr", as.character(res), as.character(res),
-                    "-r", if (k == "mean") "average" else "max",
-                    "-ovr", "NONE", "-ot", "Float32",
-                    "-co", "COMPRESS=LZW", "-co", "TILED=YES",
-                    "-multi", "-wo", "NUM_THREADS=ALL_CPUS")),
-      error = function(e) {
-        unlink(out[[k]])
-        stop("GDAL warp failed: ", conditionMessage(e), call. = FALSE)
-      })
+    tryCatch(ghs_aggregate(ghs_file, out[[k]], extent, res, k),
+             error = function(e) {
+      stop("Aggregating ", basename(ghs_file), " failed: ", conditionMessage(e),
+           call. = FALSE)
+    })
   }
+  out
+}
+
+# Mean or maximum of the GHS cells within each cell in degrees (internal). The
+# file is in Mollweide, where cells of longitude and latitude are slanted, the
+# more the farther from Greenwich. GDAL's own mean and maximum read a rectangle
+# drawn through two corners of such a cell, which holds much of its
+# surroundings in the east and misses part of the cell in the west. So the file
+# is read at a grid of points in degrees, twice as dense as its cells, and the
+# points of each cell are summarised.
+ghs_aggregate <- function(f, out, extent, res, fun) {
+  m <- terra::res(terra::rast(f))[1]
+  step <- if (isTRUE(terra::is.lonlat(terra::rast(f)))) m else m / 111320
+  k <- max(1, ceiling(2 * res / step))
+  n <- pmax(1, round(c(extent[3] - extent[1], extent[4] - extent[2]) / res))
+  vrt <- tempfile(fileext = ".vrt")
+  part <- paste0(out, ".part.tif")
+  on.exit(unlink(c(vrt, part)), add = TRUE)
+  sf::gdal_utils("warp", source = normalizePath(f, winslash = "/"),
+                 destination = vrt, quiet = TRUE,
+                 options = c("-of", "VRT", "-t_srs", "EPSG:4326",
+                             "-te", num_arg(c(extent[1], extent[4] - n[2] * res,
+                                              extent[1] + n[1] * res,
+                                              extent[4])),
+                             "-ts", num_arg(n * k), "-r", "near",
+                             "-ovr", "NONE"))
+  r <- terra::aggregate(terra::rast(vrt), k, fun, na.rm = TRUE)
+  if (!is.finite(terra::global(r, "max", na.rm = TRUE)[1, 1])) {
+    stop("it holds no values in this region (is it a tile of another place?).")
+  }
+  names(r) <- paste0("ghs_built_", fun)
+  terra::writeRaster(r, part, overwrite = TRUE, datatype = "FLT4S",
+                     gdal = c("COMPRESS=LZW", "TILED=YES"))
+  if (file.exists(out)) unlink(out)
+  if (!file.rename(part, out)) stop("cannot write ", out)
   out
 }
 

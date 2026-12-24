@@ -15,7 +15,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 | Section | Function | Method | Status | Origin | References | Limits | What to vary | Gap |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `aggregate_ghs()` | GHS aggregation | utility | - | **no** | - | - | - |
+| 1 | `aggregate_ghs()` | GHS aggregation | utility | zonal mean and maximum of a grid of points | yes | yes | - | - |
 | 1 | `download_landcover()` | Land cover download | utility | - | yes | - | - | - |
 | 1 | `download_shoreline()` | Shoreline download | utility | Wessel & Smith (1996) | yes | - | - | - |
 | 1 | `filter_layers()` | Layers for spatial filters | utility | - | **no** | - | - | - |

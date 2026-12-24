@@ -73,7 +73,8 @@ the kept records from it. The same holds for the result of a thinning
 
 Only tests whose data you supply are run; the others are listed as
 skipped. Optional helpers download the layers: `download_shoreline()`,
-`download_landcover()` and `aggregate_ghs()` (GHS-BUILT-S settlement layers).
+`download_landcover()` and `aggregate_ghs()` (settlement layers for your region
+from the GHS-BUILT-S file, which you download once from the JRC).
 See `?filter_occurrences` and `?filter_settings` for every test and
 threshold.
 

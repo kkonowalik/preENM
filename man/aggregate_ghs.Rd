@@ -12,7 +12,8 @@ aggregate_ghs(
 )
 }
 \arguments{
-\item{ghs_file}{Path to the GHS-BUILT-S GeoTIFF.}
+\item{ghs_file}{Path to the GHS-BUILT-S GeoTIFF (the global file, or a tile
+that covers the region).}
 
 \item{path}{Output folder. Layers of the same region already there are used
 again; layers of another region stop the function.}
@@ -38,9 +39,22 @@ builds, once, two ~1 km (30 arc-second) layers in longitude/latitude:
 the \strong{mean} built-up m2 per 100 m cell (settlement density; divided by
 100 it is the built-up \%) and the \strong{maximum} (the most built 100 m cell,
 i.e. a building nearby). Use them as \code{ghs_mean} and \code{ghs_max} in
-\code{\link[=filter_layers]{filter_layers()}}. Needs the \code{sf} package (GDAL); takes several minutes.
+\code{\link[=filter_layers]{filter_layers()}}. Needs the \code{sf} package (GDAL). A country takes seconds, an
+area as large as Europe some minutes, the whole world hours, so give the
+\code{extent} you need.
 }
 \details{
+\strong{Method.} The file is in the Mollweide projection, in which cells of
+longitude and latitude are slanted, the more the farther they lie from
+Greenwich. The file is therefore read at a dense grid of points in degrees, at
+most half a cell (50 m) apart, and the points inside each output cell are
+summarised (preENM's implementation of a zonal mean and maximum). The mean
+differs a little from the exact share of the area, because a 100 m cell that
+lies across an edge is counted by its points. Before preENM 2.95.0 the summary
+of GDAL was used, which reads a rectangle between two corners of the cell: in
+eastern Asia this held several times the area of the cell, and in the
+Americas it left out part of it. Layers built then are built again.
+
 \strong{Limits.} Only the built-up surface makes sense here: other products of the
 Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
 (GHS-SMOD), whose mean is not a density of buildings, and are refused. The
@@ -55,4 +69,10 @@ ghs <- aggregate_ghs("GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif",
                                         ymin = 35, ymax = 72))
 lay <- filter_layers(ghs_mean = ghs[["mean"]], ghs_max = ghs[["max"]])
 }
+}
+\references{
+Pesaresi, M., Politis, P. (2023) GHS-BUILT-S R2023A - GHS
+built-up surface grid, derived from Sentinel2 composite and Landsat,
+multitemporal (1975-2030). European Commission, Joint Research Centre
+(JRC). \doi{10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA}
 }

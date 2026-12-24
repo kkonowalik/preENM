@@ -49,8 +49,8 @@ test_that("aggregate_ghs gives the mean and the maximum of the fine cells", {
 # a small raster as the GHS files are: Mollweide, 100 m cells
 fake_ghs <- function(d, name, res = 100) {
   f <- file.path(d, name)
-  terra::writeRaster(terra::rast(xmin = 1e6, xmax = 1.02e6, ymin = 5e6,
-                                 ymax = 5.02e6, resolution = res,
+  terra::writeRaster(terra::rast(xmin = 1.005e6, xmax = 1.025e6, ymin = 4.89e6,
+                                 ymax = 4.92e6, resolution = res,
                                  crs = "ESRI:54009", vals = 50), f)
   f
 }
@@ -65,6 +65,49 @@ test_that("aggregate_ghs takes only the built-up surface", {
   km <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_1000_V1_0.tif", 1000)
   expect_warning(suppressMessages(aggregate_ghs(km, d, extent = e)),
                  "1000 m")
+})
+
+test_that("aggregate_ghs keeps to the cell far east and west in Mollweide", {
+  # there the cells of longitude and latitude are slanted: a town that fills
+  # one of them belongs to this cell alone
+  for (lon in c(-100, 10, 140)) {
+    at <- terra::project(cbind(lon, 50), "EPSG:4326", "ESRI:54009")
+    at <- round(at / 100) * 100
+    g <- terra::rast(xmin = at[1] - 1e4, xmax = at[1] + 1e4,
+                     ymin = at[2] - 1e4, ymax = at[2] + 1e4,
+                     resolution = 100, crs = "ESRI:54009")
+    ll <- terra::project(terra::crds(g, na.rm = FALSE), "ESRI:54009",
+                         "EPSG:4326")
+    # the cell in the middle of 5 x 5 cells of 0.01 degrees
+    terra::values(g) <- ifelse(abs(ll[, 1] - lon) < 0.005 &
+                                 abs(ll[, 2] - 50) < 0.005, 5000, 0)
+    f <- tempfile(fileext = ".tif")
+    terra::writeRaster(g, f, datatype = "INT2U")
+    out <- suppressMessages(aggregate_ghs(f, new_dir(), extent = c(
+      xmin = lon - 0.025, xmax = lon + 0.025, ymin = 49.975, ymax = 50.025),
+      res = 0.01))
+    mn <- terra::as.matrix(terra::rast(out[["mean"]]), wide = TRUE)
+    mx <- terra::as.matrix(terra::rast(out[["max"]]), wide = TRUE)
+    expect_equal(dim(mn), c(5, 5))
+    expect_gt(mn[3, 3], 4500)
+    expect_equal(mx[3, 3], 5000)
+    expect_lt(max(mn[-3, ], mn[, -3]), 500)        # shared cells at the edge
+    expect_equal(max(mx[c(1, 5), ], mx[, c(1, 5)]), 0)
+  }
+})
+
+test_that("aggregate_ghs builds layers of an earlier version again", {
+  d <- new_dir()
+  f <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif")
+  e <- c(xmin = 12, ymin = 41, xmax = 12.1, ymax = 41.1)
+  # as gdalwarp wrote them: no name of the layer
+  r <- terra::rast(xmin = 12, xmax = 12.1, ymin = 41, ymax = 41.1,
+                   resolution = 1 / 120, vals = 7)
+  old <- file.path(d, c("ghs_built_mean_30as.tif", "ghs_built_max_30as.tif"))
+  for (o in old) terra::writeRaster(stats::setNames(r, basename(o)), o)
+  expect_message(a <- aggregate_ghs(f, d, extent = e), "earlier version")
+  expect_equal(unique(terra::values(terra::rast(a[["mean"]]))[, 1]), 50)
+  expect_no_message(aggregate_ghs(f, d, extent = e))
 })
 
 test_that("aggregate_ghs does not return layers of another region", {
@@ -90,6 +133,14 @@ test_that("aggregate_ghs does not return layers of another region", {
                terra::values(terra::rast(a[["mean"]])))
   expect_error(aggregate_ghs(f, new_dir(), extent = c(12, 41, 5, 45)),
                "xmin, ymin, xmax, ymax")
+})
+
+test_that("aggregate_ghs says when the file does not cover the region", {
+  d <- new_dir()
+  f <- fake_ghs(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0_R5_C20.tif")
+  expect_error(suppressMessages(aggregate_ghs(f, d, extent = c(
+    xmin = 30, ymin = 41, xmax = 30.1, ymax = 41.1))), "no values in this region")
+  expect_false(any(grepl("ghs_built", list.files(d))))
 })
 
 test_that("download_shoreline reuses its file and explains a failure", {

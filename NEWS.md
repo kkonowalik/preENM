@@ -19,6 +19,16 @@ first.
   with `mask = TRUE`, crop them again with `overwrite = TRUE`. Files with a
   usable NoData value, or with none, such as those of CHELSA-TraCE21k, were
   cropped correctly.
+* **`aggregate_ghs()` took buildings from beside a cell, or missed some in it.**
+  The GHS file is in the Mollweide projection, where cells of longitude and
+  latitude are slanted. The summary of GDAL that the function used reads a
+  rectangle between two corners of such a cell. In Europe and Africa this is
+  slightly larger than the cell; in Siberia and eastern Asia it held several times
+  the area of the cell, and in the Americas it left out part of the cell, so
+  that `filter_occurrences()` could keep a record in a town (`ghs_dense`,
+  `ghs_building_nearby`) or remove one far from any building. Mean and maximum
+  now come from the cell itself. Layers built before are built again when you
+  run the function; run the filter again too. Large regions take longer.
 * **`select_models()` ignored the criteria of the evaluation.** After
   `evaluate_models(criteria = c(AUC = "max", MAEbal = "min"))` it still built
   the Pareto front from AUC and MAE, so the two printouts could name
@@ -97,13 +107,13 @@ first.
   voluModel are read as they are. The articles and `?sdm_software` say which
   versions were used, and which functions of flexsdm, tidysdm and maxnet hide
   functions of preENM with the same name.
-* **`aggregate_ghs()`** returned the layers already in the folder even when
+* **`aggregate_ghs()`** also returned the layers already in the folder when
   another region was asked for, and averaged any GHS file, also the class codes
-  of GHS-SMOD. It now stops in both cases, warns when the cells are not 100 m,
-  shows the region it uses, and takes a raster, an `sf` object or named numbers
-  as `extent`, so that their order no longer matters. Numbers without names are
-  read as before, with a warning, because their order differs from the other
-  functions.
+  of GHS-SMOD. It now stops in both cases and when the file holds no values in
+  the region, warns when the cells are not 100 m, shows the region it uses, and
+  takes a raster, an `sf` object or named numbers as `extent`, so that their
+  order no longer matters. Numbers without names are read as before, with a
+  warning, because their order differs from the other functions.
 * **Downloads of another region.** `download_chelsa_monthly()`,
   `download_chelsa_trace21k()` and `download_soilgrids()` keep files already in
   the folder, and did so also when these held another region than the one now

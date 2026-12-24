@@ -66,7 +66,7 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
 download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
                                urls = c(
   "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-  "https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")) {
+  "ftp://ftp.soest.hawaii.edu/gshhg/gshhg-shp-2.3.7.zip")) {
   resolution <- match.arg(resolution)
   shp <- file.path(path, "GSHHS_shp", resolution,
                    paste0("GSHHS_", resolution, "_L1.shp"))

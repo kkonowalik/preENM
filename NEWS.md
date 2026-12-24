@@ -110,7 +110,8 @@ first.
 * **The downloads were run** on small regions: CHELSA, CHELSA-TraCE21k,
   SoilGrids, Neotoma, the GSHHG shoreline and ESA WorldCover. The log
   `preENM_sources.csv` now names the address of the shoreline, and the land cover
-  once, in the folder you give.
+  once, in the folder you give. The second address of the shoreline no longer
+  exists at NOAA; it is now the FTP address given on the page of the data.
 * **A summary first.** Twelve printouts that began with a table now open with
   "IN SHORT": those of `evaluate_models()`, `select_models()`, `evaluate_cv()`,
   `filter_occurrences()`, `thin_environment()`, `delimit_m()`, `m_scenarios()`,

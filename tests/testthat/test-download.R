@@ -101,7 +101,9 @@ test_that("download_shoreline reuses its file and explains a failure", {
   dir.create(dirname(shp), recursive = TRUE)
   file.create(shp)
   expect_equal(download_shoreline(d, "l", urls = gone), shp)
-  expect_match(formals(download_shoreline)$urls[[2]], "^https://.*[.]zip$")
+  # NOAA's copy is gone: only addresses of the page of the data
+  expect_match(unlist(as.list(formals(download_shoreline)$urls)[-1]),
+               "^(https|ftp)://(www|ftp)[.]soest[.]hawaii[.]edu/.*[.]zip$")
 })
 
 test_that("download_landcover asks geodata and logs the source", {

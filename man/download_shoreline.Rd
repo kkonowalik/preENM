@@ -8,7 +8,7 @@ download_shoreline(
   path,
   resolution = c("h", "f", "i", "l", "c"),
   urls = c("https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-    "https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")
+    "ftp://ftp.soest.hawaii.edu/gshhg/gshhg-shp-2.3.7.zip")
 )
 }
 \arguments{

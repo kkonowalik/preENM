@@ -215,6 +215,12 @@ of the articles [on biomod2](https://kkonowalik.github.io/preENM/articles/biomod
 [on other programs](https://kkonowalik.github.io/preENM/articles/other-software.html#notes)
 and [on Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.html#notes).
 
+For version 2.95.0 all tests were also run on Windows (R 4.4.1) with these
+programs installed, Maxent 3.4.4 and biomod2 4.3-4-8 among them, and so were the
+code of the articles and the downloads (CHELSA, CHELSA-TraCE21k, SoilGrids,
+Neotoma, GBIF recording effort, shoreline, land cover, ecoregions) for small
+regions. Only `aggregate_ghs()` has not yet met a real GHS file.
+
 ## Citation
 
 The package is still under development. You can use it but some functions may be upgraded or added in the near future, so there is no formal publication describing it yet. If you use it, please cite the software, archived on Zenodo, and, especially if you use the model-selection method, the paper

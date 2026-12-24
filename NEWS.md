@@ -22,11 +22,12 @@ first.
 * **`aggregate_ghs()` took buildings from beside a cell, or missed some in it.**
   The GHS file is in the Mollweide projection, where cells of longitude and
   latitude are slanted. The summary of GDAL that the function used reads a
-  rectangle between two corners of such a cell. In Europe and Africa this is
-  slightly larger than the cell; in Siberia and eastern Asia it held several times
-  the area of the cell, and in the Americas it left out part of the cell, so
-  that `filter_occurrences()` could keep a record in a town (`ghs_dense`,
-  `ghs_building_nearby`) or remove one far from any building. Mean and maximum
+  rectangle between two corners of such a cell. Near Greenwich this is about the
+  cell; in Siberia, eastern Asia and South America it reached beside the cell
+  (up to several times its area), and in North America and Australia it left out
+  part of it: with the real file, the maximum was too low in half of the cells
+  around Denver. So `filter_occurrences()` could keep a record in a town
+  (`ghs_dense`, `ghs_building_nearby`) or remove one beside it. Mean and maximum
   now come from the cell itself. Layers built before are built again when you
   run the function; run the filter again too. Large regions take longer.
 * **`accessibility_effort()` with a raster of roads or settlements in another

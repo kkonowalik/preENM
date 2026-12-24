@@ -120,10 +120,12 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' most half a cell (50 m) apart, and the points inside each output cell are
 #' summarised (preENM's implementation of a zonal mean and maximum). The mean
 #' differs a little from the exact share of the area, because a 100 m cell that
-#' lies across an edge is counted by its points. Before preENM 2.95.0 the summary
-#' of GDAL was used, which reads a rectangle between two corners of the cell: in
-#' eastern Asia this held several times the area of the cell, and in the
-#' Americas it left out part of it. Layers built then are built again.
+#' lies across an edge is counted by its points (in six regions tested with the
+#' file of 2030 the median difference was 4 to 7%, without a bias). Before preENM
+#' 2.95.0 the summary of GDAL was used, which reads a rectangle between two
+#' corners of the cell: in Siberia, eastern Asia and South America it reached
+#' beside the cell, and in North America and Australia it left out part of it.
+#' Layers built then are built again.
 #'
 #' **Limits.** Only the built-up surface makes sense here: other products of the
 #' Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
@@ -195,8 +197,8 @@ aggregate_ghs <- function(ghs_file, path,
 # `out`: the files, named by the function. The file is in Mollweide, where cells
 # of longitude and latitude are slanted, the more the farther from Greenwich.
 # GDAL's own mean and maximum read a rectangle drawn through two corners of such
-# a cell, which holds much of its surroundings in the east and misses part of
-# the cell in the west. So the file is read at a grid of points in degrees,
+# a cell: too wide in the north-east and south-west of the map, too narrow in the
+# north-west and south-east. So the file is read at a grid of points in degrees,
 # twice as dense as its cells, and the points of each cell are summarised, some
 # rows at a time. GDAL reads the points into a temporary file, much faster than
 # terra::project(); a virtual raster instead crashes R on macOS.

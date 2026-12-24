@@ -49,10 +49,12 @@ Greenwich. The file is therefore read at a dense grid of points in degrees, at
 most half a cell (50 m) apart, and the points inside each output cell are
 summarised (preENM's implementation of a zonal mean and maximum). The mean
 differs a little from the exact share of the area, because a 100 m cell that
-lies across an edge is counted by its points. Before preENM 2.95.0 the summary
-of GDAL was used, which reads a rectangle between two corners of the cell: in
-eastern Asia this held several times the area of the cell, and in the
-Americas it left out part of it. Layers built then are built again.
+lies across an edge is counted by its points (in six regions tested with the
+file of 2030 the median difference was 4 to 7\%, without a bias). Before preENM
+2.95.0 the summary of GDAL was used, which reads a rectangle between two
+corners of the cell: in Siberia, eastern Asia and South America it reached
+beside the cell, and in North America and Australia it left out part of it.
+Layers built then are built again.
 
 \strong{Limits.} Only the built-up surface makes sense here: other products of the
 Global Human Settlement Layer hold people per cell (GHS-POP) or class codes

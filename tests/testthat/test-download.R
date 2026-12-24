@@ -102,7 +102,7 @@ test_that("download_shoreline reuses its file and explains a failure", {
   file.create(shp)
   expect_equal(download_shoreline(d, "l", urls = gone), shp)
   # NOAA's copy is gone; the Internet Archive has it
-  expect_match(formals(download_shoreline)$urls[[3]],
+  expect_match(gshhg_urls[2],
                "^https://web[.]archive[.]org/web/[0-9]{14}/.*[.]zip$")
 })
 

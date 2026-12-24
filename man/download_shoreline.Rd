@@ -4,12 +4,7 @@
 \alias{download_shoreline}
 \title{Download a detailed shoreline (GSHHG land polygons)}
 \usage{
-download_shoreline(
-  path,
-  resolution = c("h", "f", "i", "l", "c"),
-  urls = c("https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-    "https://web.archive.org/web/20241211222937/https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")
-)
+download_shoreline(path, resolution = c("h", "f", "i", "l", "c"), urls = NULL)
 }
 \arguments{
 \item{path}{Folder for the download (re-used next time).}
@@ -17,7 +12,8 @@ download_shoreline(
 \item{resolution}{\code{"h"} high (~200 m, default), \code{"f"} full, \code{"i"}
 intermediate, \code{"l"} low or \code{"c"} crude.}
 
-\item{urls}{Download addresses tried in turn.}
+\item{urls}{Download addresses tried in turn; by default that of the
+authors and a copy in the Internet Archive.}
 }
 \value{
 The path of the land-polygon shapefile.

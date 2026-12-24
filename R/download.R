@@ -52,7 +52,8 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
 #' @param path Folder for the download (re-used next time).
 #' @param resolution `"h"` high (~200 m, default), `"f"` full, `"i"`
 #'   intermediate, `"l"` low or `"c"` crude.
-#' @param urls Download addresses tried in turn.
+#' @param urls Download addresses tried in turn; by default that of the
+#'   authors and a copy in the Internet Archive.
 #' @return The path of the land-polygon shapefile.
 #' @references Wessel, P., Smith, W.H.F. (1996) A global, self-consistent,
 #'   hierarchical, high-resolution shoreline database. *Journal of
@@ -64,10 +65,9 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
 #' lay <- filter_layers(land = land)
 #' }
 download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
-                               urls = c(
-  "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-  "https://web.archive.org/web/20241211222937/https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")) {
+                               urls = NULL) {
   resolution <- match.arg(resolution)
+  if (is.null(urls)) urls <- gshhg_urls
   shp <- file.path(path, "GSHHS_shp", resolution,
                    paste0("GSHHS_", resolution, "_L1.shp"))
   if (file.exists(shp)) return(shp)
@@ -181,6 +181,12 @@ aggregate_ghs <- function(ghs_file, path,
   }
   out
 }
+
+# Addresses of the shoreline (internal): NOAA's copy is gone
+gshhg_urls <- c(
+  "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
+  paste0("https://web.archive.org/web/20241211222937/https://www.ngdc.noaa.",
+         "gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip"))
 
 # The last note log_source() wrote for a file, NA without one (internal)
 source_note <- function(file) {

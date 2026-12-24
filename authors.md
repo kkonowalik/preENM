@@ -9,7 +9,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/kkonowalik/preENM/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/kkonowalik/preENM/blob/v2.95.0/inst/CITATION)
 
 Konowalik, K. (2026). preENM: Data Preparation, Diagnostics and
 Evaluation for Ecological Niche and Species Distribution Models. R

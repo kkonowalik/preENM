@@ -39,9 +39,8 @@ builds, once, two ~1 km (30 arc-second) layers in longitude/latitude:
 the \strong{mean} built-up m2 per 100 m cell (settlement density; divided by
 100 it is the built-up \%) and the \strong{maximum} (the most built 100 m cell,
 i.e. a building nearby). Use them as \code{ghs_mean} and \code{ghs_max} in
-\code{\link[=filter_layers]{filter_layers()}}. Needs the \code{sf} package (GDAL). A country takes seconds, an
-area as large as Europe some minutes, the whole world hours, so give the
-\code{extent} you need.
+\code{\link[=filter_layers]{filter_layers()}}. A country takes seconds, an area as large as Europe about
+ten minutes, the whole world hours, so give the \code{extent} you need.
 }
 \details{
 \strong{Method.} The file is in the Mollweide projection, in which cells of

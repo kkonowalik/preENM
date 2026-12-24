@@ -111,9 +111,8 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' the **mean** built-up m2 per 100 m cell (settlement density; divided by
 #' 100 it is the built-up %) and the **maximum** (the most built 100 m cell,
 #' i.e. a building nearby). Use them as `ghs_mean` and `ghs_max` in
-#' [filter_layers()]. Needs the `sf` package (GDAL). A country takes seconds, an
-#' area as large as Europe some minutes, the whole world hours, so give the
-#' `extent` you need.
+#' [filter_layers()]. A country takes seconds, an area as large as Europe about
+#' ten minutes, the whole world hours, so give the `extent` you need.
 #'
 #' **Method.** The file is in the Mollweide projection, in which cells of
 #' longitude and latitude are slanted, the more the farther they lie from
@@ -160,15 +159,13 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 aggregate_ghs <- function(ghs_file, path,
                           extent = c(xmin = -180, ymin = -60, xmax = 180,
                                      ymax = 85), res = 1 / 120) {
-  if (!requireNamespace("sf", quietly = TRUE)) {
-    stop("Install the sf package: install.packages(\"sf\")", call. = FALSE)
-  }
   if (!file.exists(ghs_file)) stop("File not found: ", ghs_file, call. = FALSE)
   extent <- ghs_extent(extent)
   check_ghs(ghs_file)
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   out <- c(mean = file.path(path, "ghs_built_mean_30as.tif"),
            max = file.path(path, "ghs_built_max_30as.tif"))
+  todo <- character(0)
   for (k in names(out)) {
     if (file.exists(out[[k]])) {
       r <- terra::rast(out[[k]])
@@ -183,51 +180,86 @@ aggregate_ghs <- function(ghs_file, path,
               "which took buildings outside a cell for those inside; ",
               "building it again.")
     }
-    message("Building ", basename(out[[k]]), " for longitude ", extent[1],
-            " to ", extent[3], ", latitude ", extent[2], " to ", extent[4],
-            " (once; may take minutes) ...")
-    tryCatch(ghs_aggregate(ghs_file, out[[k]], extent, res, k),
-             error = function(e) {
-      stop("Aggregating ", basename(ghs_file), " failed: ", conditionMessage(e),
-           call. = FALSE)
-    })
+    todo <- c(todo, k)
+  }
+  if (length(todo)) {
+    message("Building ", paste(basename(out[todo]), collapse = " and "),
+            " for longitude ", extent[1], " to ", extent[3], ", latitude ",
+            extent[2], " to ", extent[4], " (once; may take minutes) ...")
+    ghs_aggregate(ghs_file, out[todo], extent, res)
   }
   out
 }
 
-# Mean or maximum of the GHS cells within each cell in degrees (internal). The
-# file is in Mollweide, where cells of longitude and latitude are slanted, the
-# more the farther from Greenwich. GDAL's own mean and maximum read a rectangle
-# drawn through two corners of such a cell, which holds much of its
-# surroundings in the east and misses part of the cell in the west. So the file
-# is read at a grid of points in degrees, twice as dense as its cells, and the
-# points of each cell are summarised.
-ghs_aggregate <- function(f, out, extent, res, fun) {
-  m <- terra::res(terra::rast(f))[1]
-  step <- if (isTRUE(terra::is.lonlat(terra::rast(f)))) m else m / 111320
+# Mean and maximum of the GHS cells within each cell in degrees (internal);
+# `out`: the files, named by the function. The file is in Mollweide, where cells
+# of longitude and latitude are slanted, the more the farther from Greenwich.
+# GDAL's own mean and maximum read a rectangle drawn through two corners of such
+# a cell, which holds much of its surroundings in the east and misses part of
+# the cell in the west. So the file is read at a grid of points in degrees,
+# twice as dense as its cells, and the points of each cell are summarised, some
+# rows at a time. GDAL reads the points into a temporary file, much faster than
+# terra::project(); a virtual raster instead crashes R on macOS.
+ghs_aggregate <- function(f, out, extent, res) {
+  x <- terra::rast(f)[[1]]
+  step <- terra::res(x)[1]
+  if (!isTRUE(terra::is.lonlat(x))) step <- step / 111320
   k <- max(1, ceiling(2 * res / step))
   n <- pmax(1, round(c(extent[3] - extent[1], extent[4] - extent[2]) / res))
-  vrt <- tempfile(fileext = ".vrt")
-  part <- paste0(out, ".part.tif")
-  on.exit(unlink(c(vrt, part)), add = TRUE)
-  sf::gdal_utils("warp", source = normalizePath(f, winslash = "/"),
-                 destination = vrt, quiet = TRUE,
-                 options = c("-of", "VRT", "-t_srs", "EPSG:4326",
-                             "-te", num_arg(c(extent[1], extent[4] - n[2] * res,
-                                              extent[1] + n[1] * res,
-                                              extent[4])),
-                             "-ts", num_arg(n * k), "-r", "near",
-                             "-ovr", "NONE"))
-  r <- terra::aggregate(terra::rast(vrt), k, fun, na.rm = TRUE)
-  if (!is.finite(terra::global(r, "max", na.rm = TRUE)[1, 1])) {
-    stop("it holds no values in this region (is it a tile of another place?).")
+  part <- stats::setNames(paste0(out, ".part.tif"), names(out))
+  r <- lapply(names(out), function(i) {
+    terra::rast(xmin = extent[1], xmax = extent[1] + n[1] * res,
+                ymin = extent[4] - n[2] * res, ymax = extent[4],
+                ncols = n[1], nrows = n[2], crs = "EPSG:4326",
+                names = paste0("ghs_built_", i))
+  })
+  names(r) <- names(out)
+  points <- NULL
+  writing <- TRUE
+  on.exit({
+    if (writing) for (i in names(out)) try(terra::writeStop(r[[i]]), silent = TRUE)
+    unlink(c(part, points))
+  }, add = TRUE)
+  for (i in names(out)) {
+    terra::writeStart(r[[i]], part[[i]], overwrite = TRUE, datatype = "FLT4S",
+                      gdal = c("COMPRESS=LZW", "TILED=YES"))
   }
-  names(r) <- paste0("ghs_built_", fun)
-  terra::writeRaster(r, part, overwrite = TRUE, datatype = "FLT4S",
-                     gdal = c("COMPRESS=LZW", "TILED=YES"))
-  if (file.exists(out)) unlink(out)
-  if (!file.rename(part, out)) stop("cannot write ", out)
-  out
+  rows <- max(1, floor(2e7 / (n[1] * k^2)))
+  any_value <- FALSE
+  for (top in seq(0, n[2] - 1, by = rows)) {
+    m <- min(rows, n[2] - top)
+    points <- tempfile(fileext = ".tif")
+    sf::gdal_utils("warp", source = f, destination = points, quiet = TRUE,
+                   options = c("-t_srs", "EPSG:4326",
+                               "-te", num_arg(c(extent[1],
+                                                extent[4] - (top + m) * res,
+                                                extent[1] + n[1] * res,
+                                                extent[4] - top * res)),
+                               "-ts", num_arg(c(n[1], m) * k), "-r", "near",
+                               "-ovr", "NONE", "-ot", "Float32",
+                               "-dstnodata", "nan"))
+    y <- terra::rast(points)[[1]]
+    for (i in names(out)) {
+      v <- terra::values(terra::aggregate(y, k, i, na.rm = TRUE), mat = FALSE)
+      v[!is.finite(v)] <- NA
+      any_value <- any_value || !all(is.na(v))
+      terra::writeValues(r[[i]], v, top + 1, m)
+    }
+    unlink(points)
+  }
+  for (i in names(out)) terra::writeStop(r[[i]])
+  writing <- FALSE
+  if (!any_value) {
+    stop(basename(f), " holds no values in this region (is it a tile of ",
+         "another place?).", call. = FALSE)
+  }
+  for (i in names(out)) {
+    if (file.exists(out[[i]])) unlink(out[[i]])
+    if (!file.rename(part[[i]], out[[i]])) {
+      stop("Cannot write ", out[[i]], ".", call. = FALSE)
+    }
+  }
+  invisible(out)
 }
 
 # Addresses of the shoreline (internal): NOAA's copy is gone

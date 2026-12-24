@@ -141,6 +141,14 @@ test_that("aggregate_ghs says when the file does not cover the region", {
   expect_error(suppressMessages(aggregate_ghs(f, d, extent = c(
     xmin = 30, ymin = 41, xmax = 30.1, ymax = 41.1))), "no values in this region")
   expect_false(any(grepl("ghs_built", list.files(d))))
+  # beside a tile without a NoData value there is no value, not 0 m2
+  g <- file.path(d, "GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0_R5_C21.tif")
+  sf::gdal_utils("translate", f, g, options = c("-ot", "UInt16", "-a_nodata",
+                                                "none"))
+  a <- suppressMessages(aggregate_ghs(g, d, extent = c(
+    xmin = 12, ymin = 41, xmax = 14, ymax = 41.1)))
+  mn <- terra::rast(a[["mean"]])
+  expect_equal(terra::extract(mn, cbind(c(12.05, 13.9), 41.05))[[1]], c(50, NA))
 })
 
 test_that("download_shoreline reuses its file and explains a failure", {

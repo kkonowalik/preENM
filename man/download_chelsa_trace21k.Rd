@@ -49,13 +49,13 @@ continues when run again.
 }
 \details{
 \strong{Units.} Check them once after downloading (\code{terra::rast(file)}): the
-data set stores temperatures in tenths of Kelvin, which
+dataset stores temperatures in tenths of Kelvin, which
 \code{\link[=climate_indices]{climate_indices()}} recognises and converts (\code{temp_units = "auto"}), and
 precipitation in kg m-2 per month (= mm/month). Some bioclimatic layers
-are stored multiplied by 10; \code{\link[=sample_environment]{sample_environment()}} with \code{fix_scale = TRUE} detects layers whose scale differs between data sets. The data set
+are stored multiplied by 10; \code{\link[=sample_environment]{sample_environment()}} with \code{fix_scale = TRUE} detects layers whose scale differs between datasets. The dataset
 has no monthly mean temperature; \code{\link[=climate_indices]{climate_indices()}} then uses
 \code{(tmax + tmin) / 2}. Compare past with present from the same source
-(time step 0 ka BP of this data set, or an anomaly, see
+(time step 0 ka BP of this dataset, or an anomaly, see
 \code{\link[=sample_environment]{sample_environment()}}) so that differences between sources are not
 read as climate change.
 }

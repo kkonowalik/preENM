@@ -32,6 +32,10 @@
 #'
 #' **Records and metadata**
 #' * `invalid_coordinates` (always): missing or impossible coordinates.
+#' * `absence_record` (always): the species was looked for and not found
+#'   (`occurrenceStatus` `ABSENT`, or `NOT_DETECTED` in GBIF downloads since
+#'   November 2026) in presence-only data. The absences of surveys (see
+#'   `data_type` in [merge_occurrences()]) stay.
 #' * `duplicate`: same species at the same location (rounded to
 #'   `dedup_digits` decimals).
 #' * `grid_cell_centre`: coordinate uncertainty equal to half the diagonal of
@@ -112,8 +116,10 @@
 #' [jitter_uncertainty()] shows what the error does to the models. This is no
 #' licence for inaccurate data; keep the error as low as the sample allows.
 #'
-#' @param x A data.frame of occurrences (e.g. from [read_gbif()]) or a path to
-#'   a GBIF download.
+#' @param x Occurrence records: a data.frame (e.g. from [read_gbif()] or
+#'   [merge_occurrences()]), a path to a GBIF download or a CSV file, points as
+#'   `sf` or [terra::SpatVector], or the result of a thinning function (see
+#'   [step_results]).
 #' @param settings A [filter_settings()] object (default: the strict
 #'   preset), or a list of them named by data type (the `data_type` column
 #'   of [merge_occurrences()]), e.g. `list(presence_only =
@@ -189,8 +195,9 @@ filter_occurrences <- function(x, settings = filter_settings(),
   if (!inherits(layers, "filter_layers")) {
     stop("`layers` must come from filter_layers().", call. = FALSE)
   }
-  if (is.character(x) && length(x) == 1) x <- read_gbif(x)
-  x <- as.data.frame(x, stringsAsFactors = FALSE)
+  src <- filter_source(x, cols)
+  x <- src$data
+  cols <- src$cols
   st <- settings
   cn <- resolve_columns(x, cols)
   if (is.na(cn[["lon"]]) || is.na(cn[["lat"]])) {
@@ -212,6 +219,14 @@ filter_occurrences <- function(x, settings = filter_settings(),
     suppressWarnings(as.numeric(x$response))
   } else rep(NA_real_, n)
   absent <- !is.na(resp) & resp == 0
+  # among presence-only records an absence is removed; the absences of surveys
+  # are data
+  no_find <- if ("data_type" %in% names(x)) {
+    absent & x$data_type %in% "presence_only"
+  } else if (!"response" %in% names(x) &&
+             !is.na(k <- find_column(names(x), "occurrenceStatus"))) {
+    status_to01(x[[k]]) %in% 0
+  } else rep(FALSE, n)
   presence_tests <- c("outside_range", "isolated_climate_outlier",
                       "small_isolated_cluster", "climate_limit",
                       "climate_soft_limit")
@@ -253,12 +268,21 @@ filter_occurrences <- function(x, settings = filter_settings(),
     t[is.na(t)] <- ""
     ifelse(grepl("\\.", t), nchar(sub("^[^.]*\\.", "", t)), 0L)
   }
+  # decimals as written: numbers have lost the zeros at their end, which GBIF's
+  # own columns, kept beside `lon` and `lat` in merged records, still have
+  as_written <- function(txt, v, nm) {
+    k <- find_column(names(x), nm)
+    if (is.na(k)) return(txt)
+    t <- sub(",", ".", trimws(as.character(x[[k]])), fixed = TRUE)
+    ifelse((as_number(t) == v) %in% TRUE, t, txt)
+  }
   out <- x
-  out$lat_decimals <- n_dec(lat_txt)
-  out$lon_decimals <- n_dec(lon_txt)
+  out$lat_decimals <- n_dec(as_written(lat_txt, lat, "decimalLatitude"))
+  out$lon_decimals <- n_dec(as_written(lon_txt, lon, "decimalLongitude"))
 
   say("Filtering ", n, " records (preset: ", st$preset, ")")
   flag(!valid, "invalid_coordinates")
+  if (any(no_find)) flag(no_find, "absence_record")
 
   # --- dataset diagnostics (before duplicates are removed) -------------------
   digits <- if (is.na(st$dedup_digits)) 4 else st$dedup_digits
@@ -279,10 +303,11 @@ filter_occurrences <- function(x, settings = filter_settings(),
     out$block_n <- as.integer(stats::ave(seq_len(n), ds_key, unc_key,
                                          FUN = length))
     basis <- get_chr("basis")
-    ds_stats <- dataset_diagnostics(ds_key[valid], out$dataset_label[valid],
-                                    lat_r[valid], lon_r[valid], unc[valid],
-                                    if (is.null(basis)) NULL else basis[valid],
-                                    st)
+    if (any(valid)) {
+      ds_stats <- dataset_diagnostics(
+        ds_key[valid], out$dataset_label[valid], lat_r[valid], lon_r[valid],
+        unc[valid], if (is.null(basis)) NULL else basis[valid], st)
+    }
     out$lattice_dataset <- ds_stats$lattice[match(ds_key, ds_stats$dataset)]
     out$stacked_dataset <- ds_stats$stacked[match(ds_key, ds_stats$dataset)]
   }
@@ -584,8 +609,9 @@ filter_occurrences <- function(x, settings = filter_settings(),
 filter_by_type <- function(x, settings, layers, exclude_ids, keep_ids,
                            exclude_datasets, exclude_label_regex, cols,
                            verbose) {
-  if (is.character(x) && length(x) == 1) x <- read_gbif(x)
-  x <- as.data.frame(x, stringsAsFactors = FALSE)
+  src <- filter_source(x, cols)
+  x <- src$data
+  cols <- src$cols
   if (!"data_type" %in% names(x)) {
     stop("Settings per data type need a `data_type` column (see ",
          "merge_occurrences()).", call. = FALSE)
@@ -597,6 +623,9 @@ filter_by_type <- function(x, settings, layers, exclude_ids, keep_ids,
     warning("Settings for data type(s) not in the data: ",
             paste(unknown, collapse = ", "), call. = FALSE)
   }
+  # the coordinates in the same columns for every type
+  xy <- resolve_columns(x, cols)[c("lon", "lat")]
+  if (!anyNA(xy)) cols[c("lon", "lat")] <- xy
   x$.row <- seq_len(nrow(x))
   parts <- lapply(types, function(k) {
     st <- if (k %in% names(settings)) settings[[k]] else
@@ -707,6 +736,38 @@ name_filter <- function(x, st, on, flag, skip) {
   }
 }
 
+# Records in any form as a table with longitude and latitude, and the roles of
+# its columns (internal). Points that are not a table in degrees get the
+# columns `lon` and `lat`, which are then the ones used.
+filter_source <- function(x, cols) {
+  if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
+  s <- records_in(x)
+  own <- !is.null(s$crs) && !terra::same.crs(terra::rast(crs = s$crs),
+                                             "EPSG:4326")
+  if (inherits(s$data, c("sf", "sfc", "SpatVector"))) {
+    d <- record_table(s$data)
+    new <- TRUE
+  } else if (own) {
+    # a thinned table with coordinates in another CRS
+    d <- as.data.frame(s$data, stringsAsFactors = FALSE)
+    rp <- read_points(d, s$coords, s$crs)
+    xy <- lonlat_of(rp$points)
+    d$lon <- per_row(xy[, 1], rp)
+    d$lat <- per_row(xy[, 2], rp)
+    new <- TRUE
+  } else {
+    d <- as.data.frame(s$data, stringsAsFactors = FALSE)
+    new <- FALSE
+    if (!is.null(s$coords)) {
+      cols <- c(cols, stats::setNames(s$coords, c("lon", "lat"))[
+        setdiff(c("lon", "lat"), names(cols))])
+    }
+  }
+  if (new) cols <- c(cols[setdiff(names(cols), c("lon", "lat"))],
+                     lon = "lon", lat = "lat")
+  list(data = d, cols = cols)
+}
+
 # GBIF default column names and user overrides -> actual column names
 resolve_columns <- function(x, cols = NULL) {
   roles <- c(id = "gbifID", dataset = "datasetKey",
@@ -730,6 +791,16 @@ resolve_columns <- function(x, cols = NULL) {
   if (is.na(out[["lon"]]) || is.na(out[["lat"]])) {
     xy <- tryCatch(guess_coords(names(x)), error = function(e) NULL)
     if (!is.null(xy)) out[c("lon", "lat")] <- xy
+  } else if (!any(c("lon", "lat") %in% names(cols))) {
+    # merged records keep GBIF's columns, which are empty for the other
+    # sources: then `lon` and `lat` hold the coordinates of all of them
+    all_xy <- vapply(c("lon", "lat"), function(k) find_column(names(x), k), "")
+    num <- function(k) as_number(sub(",", ".", x[[k]], fixed = TRUE))
+    if (!anyNA(all_xy) &&
+        any((is.na(num(out[["lon"]])) | is.na(num(out[["lat"]]))) &
+              !is.na(num(all_xy[["lon"]])) & !is.na(num(all_xy[["lat"]])))) {
+      out[c("lon", "lat")] <- all_xy
+    }
   }
   out
 }

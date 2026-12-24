@@ -10,7 +10,7 @@ accuracy_by_novelty(
   layer = NULL,
   higher = NULL,
   obs = "obs",
-  pred = "pred",
+  pred = NULL,
   model = "model",
   taxon = NULL,
   breaks = 5,
@@ -38,8 +38,8 @@ accuracy_by_novelty(
 \arguments{
 \item{data}{Evaluation points: a data.frame with the observations and
 predictions, best from cross-validation. For a novelty raster it also
-needs coordinates, or must come from \code{\link[=extract_predictions]{extract_predictions()}} with
-rasters on the same grid.}
+needs coordinates, or must come from \code{\link[=extract_predictions]{extract_predictions()}}, which
+remembers the points it read.}
 
 \item{novelty}{The measure that defines the classes: an
 \code{\link[=extrapolation_risk]{extrapolation_risk()}} or \code{\link[=ignorance_map]{ignorance_map()}} result, a raster or file, the
@@ -56,7 +56,8 @@ layers of preENM; otherwise taken as \code{"novel"}, with a message.}
 
 \item{obs, pred}{Columns with the observations (1 presence, 0 absence or
 background) and the predictions. Several names in \code{pred} are several
-models.}
+models. Default of \code{pred}: the column \code{pred}, or all models of a table of
+\code{\link[=extract_predictions]{extract_predictions()}}.}
 
 \item{model}{Column that names the model, used when \code{data} has it.}
 
@@ -81,8 +82,8 @@ calibration metrics the largest distance from their ideal value.}
 better, e.g. \code{c(omission = "min")} (\code{"max"}, \code{"min"}, \code{"zero"}, \code{"one"}).}
 
 \item{threshold}{Threshold for \code{TSS}, \code{sensitivity} and \code{specificity}: one
-number, or one per model or taxon, named. Default: the threshold that
-maximises TSS over all points of the model.}
+number, one per model or taxon, named, or the result of \code{\link[=thresholds]{thresholds()}}.
+Default: the threshold that maximises TSS over all points of the model.}
 
 \item{min_presence, min_absence}{Smallest numbers in a class to judge it.}
 

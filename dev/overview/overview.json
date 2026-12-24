@@ -1,6 +1,6 @@
 {
-  "version": "2.94.1",
-  "n_functions": 254,
+  "version": "2.95.0",
+  "n_functions": 255,
   "groups": [
     {
       "title": "Overview",
@@ -9,6 +9,10 @@
         {
           "name": "to_biomod2",
           "title": "Arguments for biomod2 from a preENM data design"
+        },
+        {
+          "name": "biomod2_cv",
+          "title": "Held-out predictions of biomod2 for preENM"
         },
         {
           "name": "to_maxent",
@@ -1308,7 +1312,7 @@
       "stage": "Validation",
       "section": "19",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow",
-      "what": "**Cross-validation**: spatial or environmental folds, hold-out metrics",
+      "what": "**Cross-validation**: spatial or environmental folds, held-out metrics",
       "functions": ["`suggest_block_size()`", "`spatial_folds()`", "`environmental_folds()`", "`evaluate_cv()`"]
     },
     {
@@ -1470,7 +1474,7 @@
       "section": "article",
       "url": "https://kkonowalik.github.io/preENM/articles/biomod2.html",
       "what": "**preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM",
-      "functions": "`to_biomod2()`"
+      "functions": ["`to_biomod2()`", "`biomod2_cv()`"]
     },
     {
       "stage": "With other programs",

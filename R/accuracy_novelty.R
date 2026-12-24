@@ -87,8 +87,8 @@
 #'
 #' @param data Evaluation points: a data.frame with the observations and
 #'   predictions, best from cross-validation. For a novelty raster it also
-#'   needs coordinates, or must come from [extract_predictions()] with
-#'   rasters on the same grid.
+#'   needs coordinates, or must come from [extract_predictions()], which
+#'   remembers the points it read.
 #' @param novelty The measure that defines the classes: an
 #'   [extrapolation_risk()] or [ignorance_map()] result, a raster or file, the
 #'   name of a column of `data`, or one value per row of `data`. With a raster
@@ -101,7 +101,8 @@
 #'   layers of preENM; otherwise taken as `"novel"`, with a message.
 #' @param obs,pred Columns with the observations (1 presence, 0 absence or
 #'   background) and the predictions. Several names in `pred` are several
-#'   models.
+#'   models. Default of `pred`: the column `pred`, or all models of a table of
+#'   [extract_predictions()].
 #' @param model Column that names the model, used when `data` has it.
 #' @param taxon Optional column that names the taxon, for several taxa (one
 #'   model each).
@@ -118,8 +119,8 @@
 #' @param criteria For your own metrics in `limits`: which direction is
 #'   better, e.g. `c(omission = "min")` (`"max"`, `"min"`, `"zero"`, `"one"`).
 #' @param threshold Threshold for `TSS`, `sensitivity` and `specificity`: one
-#'   number, or one per model or taxon, named. Default: the threshold that
-#'   maximises TSS over all points of the model.
+#'   number, one per model or taxon, named, or the result of [thresholds()].
+#'   Default: the threshold that maximises TSS over all points of the model.
 #' @param min_presence,min_absence Smallest numbers in a class to judge it.
 #' @param n_boot Bootstrap replicates (0 = no intervals).
 #' @param conf Confidence level.
@@ -189,7 +190,7 @@
 #' # keep the predictions where the AUC limit is met
 #' ok <- terra::ifel(a2$raster$status_AUC <= 2, sim$models[["GLM"]], NA)
 accuracy_by_novelty <- function(data, novelty, layer = NULL, higher = NULL,
-                                obs = "obs", pred = "pred", model = "model",
+                                obs = "obs", pred = NULL, model = "model",
                                 taxon = NULL, breaks = 5,
                                 style = c("auto", "quantile", "equal"),
                                 metrics = c("AUC", "TSS", "sensitivity",
@@ -208,7 +209,13 @@ accuracy_by_novelty <- function(data, novelty, layer = NULL, higher = NULL,
   data_type <- match.arg(data_type)
   xy <- attr(data, "xy")
   lonlat <- isTRUE(attr(data, "lonlat"))
+  xy_crs <- attr(data, "crs")
   data <- as.data.frame(data, stringsAsFactors = FALSE)
+  if (is.null(pred)) {
+    # one column `pred`, or the models of extract_predictions()
+    pred <- if ("pred" %in% names(data) || is.null(xy)) "pred" else
+      setdiff(names(data), obs)
+  }
   miss <- setdiff(c(obs, pred, taxon), names(data))
   if (length(miss)) {
     stop("Columns not found in `data`: ", paste(miss, collapse = ", "), ".",
@@ -222,7 +229,7 @@ accuracy_by_novelty <- function(data, novelty, layer = NULL, higher = NULL,
 
   # novelty of the points, and its direction
   nv <- novelty_source(novelty, layer, higher, data, xy, novelty_values,
-                       coords, points_crs)
+                       coords, points_crs, xy_crs)
   if (is.null(xy)) {
     xy <- nv$xy
     lonlat <- nv$lonlat
@@ -433,7 +440,7 @@ novel_layers <- c("nt2", "mop", "n_outside", "di", "shape", "ignorance",
 
 # Novelty at the points, its raster and direction (internal)
 novelty_source <- function(novelty, layer, higher, data, xy, values, coords,
-                           points_crs) {
+                           points_crs, xy_crs = NULL) {
   r <- NULL
   if (inherits(novelty, c("extrapolation_risk", "ignorance_map"))) {
     r <- novelty$raster
@@ -488,8 +495,12 @@ novelty_source <- function(novelty, layer, higher, data, xy, values, coords,
       values <- per_row(terra::extract(r, pts)[, 1], rp)
       if (length(rp$kept) < rp$n) pts <- NULL
     } else {
-      # points of extract_predictions(): coordinates of its raster grid
-      values <- terra::extract(r, as.matrix(xy))[, 1]
+      # points of extract_predictions(): coordinates in the CRS of the points
+      p <- terra::vect(as.matrix(xy), crs = if (is.null(xy_crs)) "" else
+        xy_crs)
+      if (nzchar(terra::crs(p)) && nzchar(terra::crs(r)) &&
+          !terra::same.crs(p, r)) p <- terra::project(p, terra::crs(r))
+      values <- terra::extract(r, terra::crds(p))[, 1]
     }
   } else if (length(values) != nrow(data)) {
     stop("`novelty_values` must have one value per row of `data` (",
@@ -571,10 +582,14 @@ novelty_threshold <- function(threshold, d, group, groups, div) {
       if (is.null(t)) NA_real_ else as.numeric(t)
     }, numeric(1)), groups))
   }
+  threshold <- thresholds_of(threshold)
   if (!is.numeric(threshold) || anyNA(threshold)) {
-    stop("`threshold` must be numeric.", call. = FALSE)
+    stop("`threshold` must be numeric, or the result of thresholds().",
+         call. = FALSE)
   }
-  if (length(threshold) == 1) {
+  # one threshold for all, unless it is named as that of one of several models
+  if (length(threshold) == 1 &&
+      !(length(groups) > 1 && any(names(threshold) %in% groups))) {
     threshold <- stats::setNames(rep(unname(threshold), length(groups)),
                                  groups)
   }

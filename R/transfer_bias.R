@@ -980,33 +980,12 @@ environment_shift <- function(reference, projections, trim = 0.005,
 
 #' @export
 print.environment_shift <- function(x, digits = 2, ...) {
-  cat("Change of the available environment\n\n")
+  cat("Change of the available environment\n")
+  in_short(short_shift(x))
   show <- as.data.frame(x)
   show$shift_sd <- round(show$shift_sd, digits)
   show$disappearing <- round(show$disappearing, 3)
   show$novel <- round(show$novel, 3)
   print(show, row.names = FALSE)
-  any_row <- x[x$variable == "(any variable)", , drop = FALSE]
-  cat("\n")
-  for (i in seq_len(nrow(any_row))) {
-    r <- any_row[i, ]
-    txt <- if (r$disappearing < 0.05 && r$novel < 0.05) {
-      "little change of the available conditions; little design bias expected."
-    } else {
-      paste0(
-        round(100 * r$disappearing), "% of present cells have conditions ",
-        "that disappear and ", round(100 * r$novel), "% of projected cells ",
-        "have new ones. ",
-        if (r$disappearing >= 0.05) paste0(
-          "Expect a predicted decline that does not depend on the records",
-          if (r$novel >= 0.05) "; " else "."),
-        if (r$novel >= 0.05) paste0(
-          "predictions in the new conditions are extrapolated and depend ",
-          "on the algorithm."),
-        " Check with transfer_bias_test().")
-    }
-    cat(strwrap(paste0(r$projection, ": ", txt), width = 78, exdent = 2,
-                prefix = "  ", initial = "- "), sep = "\n")
-  }
   invisible(x)
 }

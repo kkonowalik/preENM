@@ -72,11 +72,13 @@ read_gbif <- function(file) {
 #' type, and are used by [export_integrated()].
 #'
 #' The response is read from the column named in `response`, or found
-#' automatically: `occurrenceStatus` (Darwin Core: `PRESENT`/`ABSENT`),
+#' automatically: `occurrenceStatus` (Darwin Core: `PRESENT`/`ABSENT`; in GBIF
+#' downloads since November 2026 `DETECTED`/`NOT_DETECTED`),
 #' `present`, `presence` or `pa` for presence-absence; `individualCount`,
 #' `count`, `counts` or `abundance` for abundance. Presence-only records
-#' whose `occurrenceStatus` is `ABSENT` (GBIF downloads contain some) get
-#' response 0 and are reported.
+#' whose `occurrenceStatus` is `ABSENT` or `NOT_DETECTED` (GBIF downloads
+#' contain some) get response 0 and are reported, and [filter_occurrences()]
+#' removes them.
 #'
 #' @param ... Named data.frames or paths to CSV files (comma-separated, or
 #'   semicolon-separated with decimal commas), e.g. `merge_occurrences(sNMF = "samples.csv",
@@ -202,18 +204,22 @@ merge_occurrences <- function(..., species = NULL, data_type = NULL,
   out
 }
 
+# A status in words as 1 (found), 0 (not found) or NA (internal). GBIF renamed
+# PRESENT and ABSENT to DETECTED and NOT_DETECTED in November 2026.
+status_to01 <- function(v) {
+  v <- toupper(trimws(as.character(v)))
+  out <- suppressWarnings(as.numeric(v))
+  v <- gsub("[ _-]", "", v)
+  out[v %in% c("PRESENT", "PRESENCE", "DETECTED", "TRUE", "YES", "P")] <- 1
+  out[v %in% c("ABSENT", "ABSENCE", "NOTDETECTED", "FALSE", "NO", "A")] <- 0
+  out
+}
+
 # The response of one source (internal): 1 for presence-only records (0 for
 # Darwin Core ABSENT records), 1/0 for presence-absence, numbers for
 # abundance
 source_response <- function(x, dt, col, src) {
   n <- nrow(x)
-  status_to01 <- function(v) {
-    v <- toupper(trimws(as.character(v)))
-    out <- suppressWarnings(as.numeric(v))
-    out[v %in% c("PRESENT", "PRESENCE", "TRUE", "YES", "P")] <- 1
-    out[v %in% c("ABSENT", "ABSENCE", "FALSE", "NO", "A")] <- 0
-    out
-  }
   if (!is.null(col) && !col %in% names(x)) {
     stop(src, ": response column `", col, "` not found.", call. = FALSE)
   }
@@ -226,7 +232,7 @@ source_response <- function(x, dt, col, src) {
       v <- status_to01(x[[st]])
       ab <- !is.na(v) & v == 0
       if (any(ab)) {
-        message(src, ": ", sum(ab), " record(s) with status ABSENT in ",
+        message(src, ": ", sum(ab), " record(s) of absence (occurrenceStatus) in ",
                 "presence-only data (response 0)")
         r[ab] <- 0
       }
@@ -256,10 +262,13 @@ source_response <- function(x, dt, col, src) {
   r
 }
 
-# Read a CSV that may be comma- or semicolon-separated (internal)
+# Read a table with commas, semicolons or tabs between the columns; a GBIF
+# download has tabs, also as .csv, and may still be zipped (internal)
 read_any_csv <- function(f) {
   if (!file.exists(f)) stop("File not found: ", f, call. = FALSE)
+  if (grepl("\\.zip$", f, ignore.case = TRUE)) return(read_gbif(f))
   first <- readLines(f, n = 1, warn = FALSE)
+  if (any(grepl("\t", first, fixed = TRUE))) return(read_gbif(f))
   semi <- lengths(regmatches(first, gregexpr(";", first))) >
     lengths(regmatches(first, gregexpr(",", first)))
   if (semi) {

@@ -73,3 +73,14 @@ test_that("a small raster with one size left is reported as such", {
   expect_output(print(x), "cannot be judged")
   expect_s3_class(plot_background_sufficiency(x), "ggplot")
 })
+
+test_that("a GBIF effort table as target group is recognised, also as a file", {
+  sim <- simulate_enm_data(seed = 1)
+  tab <- data.frame(lat_bin = 450:455, lon_bin = 100:105, n_records = 1:6)
+  f <- tempfile(fileext = ".csv")
+  utils::write.csv(tab, f, row.names = FALSE)
+  for (x in list(tab, f)) {
+    expect_error(sample_background(sim$env, n = 50, method = "target_group",
+                                   target = x), "gbif_effort_rasters")
+  }
+})

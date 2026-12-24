@@ -217,3 +217,19 @@ test_that("a raster in metres without CRS is measured in its own metres", {
   z <- suppressWarnings(range_metrics(r, equal_area = "EPSG:3035"))
   expect_equal(z$metrics$area_km2, 240000, tolerance = 1e-3)
 })
+
+test_that("a raster in an equal-area projection keeps its own grid", {
+  r <- terra::rast(xmin = 2600000, xmax = 5800000, ymin = 1500000,
+                   ymax = 4500000, res = 10000, crs = "EPSG:3035", vals = 0)
+  # a block of 50 x 50 km in the far south-west of the projection
+  r[terra::cellFromXY(r, as.matrix(expand.grid(2705000 + 1e4 * (1:5),
+                                               1705000 + 1e4 * (1:5))))] <- 1
+  m <- range_metrics(r)$metrics
+  expect_equal(m$AOO_km2, 2500)
+  expect_equal(m$locations, 25)
+  expect_equal(m$EOO_km2, 2500, tolerance = 1e-6)
+  # another projection only when asked for
+  m2 <- range_metrics(r, equal_area = paste(
+    "+proj=laea +lat_0=50 +lon_0=20 +datum=WGS84 +units=m"))$metrics
+  expect_gt(m2$AOO_km2, 2500)
+})

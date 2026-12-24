@@ -294,3 +294,42 @@ test_that("results are written", {
   expect_true(all(file.exists(f)))
   expect_equal(nrow(utils::read.csv(f[1])), nrow(a$classes))
 })
+
+test_that("points in degrees are read from a novelty map in metres", {
+  sim <- simulate_enm_data(seed = 3)
+  m <- sim$models[[c("GLM", "GBM")]]
+  tab <- extract_predictions(m, sim$presence, sim$absence)
+  nov <- m[["GLM"]]
+  terra::values(nov) <- terra::xFromCell(nov, seq_len(terra::ncell(nov)))
+  names(nov) <- "novelty"
+  novp <- terra::project(nov, "EPSG:3035", method = "bilinear")
+  f <- function(r) accuracy_by_novelty(tab, r, pred = "GLM", breaks = 3,
+                                       n_boot = 0)
+  a <- f(nov)
+  b <- f(novp)
+  # the same points in the same classes, but for those on a boundary
+  expect_equal(b$classes$n_presence, a$classes$n_presence, tolerance = 0.05)
+  expect_equal(b$classes$AUC, a$classes$AUC, tolerance = 0.03)
+})
+
+test_that("the table of extract_predictions() and thresholds() go in as they are", {
+  sim <- simulate_enm_data(seed = 3)
+  m <- sim$models[[c("GLM", "GBM")]]
+  tab <- extract_predictions(m, sim$presence, sim$absence)
+  nov <- seq_len(nrow(tab)) %% 7
+  a <- accuracy_by_novelty(tab, nov, breaks = 2, n_boot = 0)
+  expect_equal(a, accuracy_by_novelty(tab, nov, breaks = 2, n_boot = 0,
+                                      pred = c("GLM", "GBM")))
+  th <- thresholds(tab, rules = "maxSSS")
+  t2 <- stats::setNames(th$threshold, th$model)
+  expect_equal(
+    accuracy_by_novelty(tab, nov, breaks = 2, n_boot = 0, threshold = th),
+    accuracy_by_novelty(tab, nov, breaks = 2, n_boot = 0, threshold = t2))
+  # several rules: maxSSS, with a message
+  expect_message(b <- accuracy_by_novelty(tab, nov, breaks = 2, n_boot = 0,
+                                          threshold = thresholds(tab)),
+                 "maxSSS")
+  expect_equal(b$settings$threshold[["GLM"]], t2[["GLM"]])
+  expect_error(accuracy_by_novelty(tab, nov, threshold = th[th$model == "GLM", ],
+                                   n_boot = 0), "GBM")
+})

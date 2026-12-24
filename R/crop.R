@@ -16,12 +16,14 @@
 #' and drop the scale and offset (we found errors of up to 0.95 deg C with
 #' `terra::crop(..., datatype = datatype(r))`). Here the raw values, the data
 #' type, the scale, offset and NoData value are kept, and the output grid is
-#' aligned exactly to the input grid, so no cell is resampled.
+#' aligned exactly to the input grid, so no cell is resampled. Only a NoData
+#' value that the data type cannot hold is replaced (CHELSA declares
+#' -2147483647 for unsigned 16-bit integers).
 #'
 #' A cell is kept when its centre lies inside the polygon (`all_touched =
 #' FALSE`, the usual rule) or when the polygon touches it at all
 #' (`all_touched = TRUE`). Cells outside are set to NoData; if a file has no
-#' NoData value, the extreme value of its data type is used (e.g. 65535 for
+#' usable NoData value, the extreme value of its data type is used (e.g. 65535 for
 #' unsigned 16-bit integers, NaN for floating point).
 #'
 #' @param files Raster files and/or folders to search.
@@ -148,8 +150,11 @@ crop_rasters <- function(files, m, out_dir, variables = NULL,
         if (mask) {
           opts <- c(opts, "-cutline", cl$file)
           if (all_touched) opts <- c(opts, "-wo", "CUTLINE_ALL_TOUCHED=TRUE")
-          if (is.na(source_nodata(f))) {
-            opts <- c(opts, "-dstnodata", default_nodata(terra::datatype(r)[1]))
+          nd <- gdal_band(f)
+          odd <- !nodata_fits(nd)
+          if (is.na(nd$nodata) || odd) {
+            opts <- c(opts, if (odd) c("-srcnodata", "none"),
+                      "-dstnodata", default_nodata(terra::datatype(r)[1]))
           }
         }
         if (file.exists(out)) unlink(out)
@@ -178,12 +183,32 @@ crop_rasters <- function(files, m, out_dir, variables = NULL,
   invisible(res)
 }
 
-# NoData value of the first band of a raster file, or NA (internal)
-source_nodata <- function(f) {
-  info <- sf::gdal_utils("info", f, quiet = TRUE)
-  m <- regmatches(info, regexpr("NoData Value=[^\n]*", info))
-  if (!length(m)) return(NA_character_)
-  sub("NoData Value=", "", m)
+# Data type and NoData value of the first band of a raster file as GDAL gives
+# them (internal); NA without NoData
+gdal_band <- function(f, config = character(0)) {
+  info <- sf::gdal_utils("info", f, quiet = TRUE, config_options = config)
+  get <- function(rx) {
+    m <- regmatches(info, regexpr(paste0(rx, "[^,\r\n]*"), info))
+    if (length(m)) sub(rx, "", m) else NA_character_
+  }
+  nd <- get("NoData Value=")
+  list(type = get("Type="), text = nd,
+       nodata = suppressWarnings(as.numeric(nd)))
+}
+
+# Can the data type hold the NoData value? (internal) Files of CHELSA declare
+# -2147483647 for unsigned 16-bit integers: no cell has it, and GDAL writes 0
+# in its place. TRUE without NoData.
+nodata_fits <- function(band) {
+  lim <- switch(band$type, Byte = c(0, 255), Int8 = c(-128, 127),
+                UInt16 = c(0, 65535), Int16 = c(-32768, 32767),
+                UInt32 = c(0, 4294967295),
+                Int32 = c(-2147483648, 2147483647), NULL)
+  if (is.null(lim) || is.na(band$text)) return(TRUE)
+  isTRUE(band$nodata >= lim[1] && band$nodata <= lim[2])
+}
+odd_nodata <- function(f, config = character(0)) {
+  !nodata_fits(gdal_band(f, config))
 }
 
 # NoData used when a file has none: the extreme of its data type (internal)

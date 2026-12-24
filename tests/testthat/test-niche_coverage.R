@@ -61,7 +61,7 @@ test_that("records outside the layers are reported; separate regional data", {
   expect_equal(bad$summary$advice, "cannot be judged")
   expect_gt(bad$summary$records_dropped, 0)
   expect_output(print(bad), "left out")
-  # a national data set from the west of the region only
+  # a national dataset from the west of the region only
   natl <- f$pts[f$pts$lat > 45 & f$pts$lat < 55 & f$pts$lon < 10, ]
   d <- tempfile()
   nc <- niche_coverage(f$pts, f$env, region, region_points = natl,

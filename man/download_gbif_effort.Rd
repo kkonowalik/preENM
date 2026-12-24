@@ -10,9 +10,11 @@ download_gbif_effort(sql, path, wait = TRUE)
 \item{sql}{Query from \code{\link[=gbif_effort_sql]{gbif_effort_sql()}} or \code{\link[=gbif_target_group_sql]{gbif_target_group_sql()}}.}
 
 \item{path}{Folder for the download and the table (re-used: an existing
-\code{effort_table.csv} is returned without downloading again).}
+\code{effort_table.csv} is returned without downloading again, unless the
+\code{effort_query.sql} saved beside it is another query, which stops).}
 
-\item{wait}{Wait for GBIF to finish (status checked every minute).}
+\item{wait}{Wait for GBIF to finish (status checked every minute). With
+\code{FALSE}, run the same call later with \code{wait = TRUE} to get the table.}
 }
 \value{
 The path of \code{effort_table.csv} (or, with \code{wait = FALSE}, the
@@ -32,8 +34,14 @@ GBIF_EMAIL=your_email
 
 and restart R. SQL downloads are marked experimental by GBIF; if your
 account is refused, download the target-group species normally and count
-records per cell instead. Large extents can take an hour or more. \strong{Cite
-the DOI} written to \code{effort_download_DOI.txt}.
+records per cell instead. Large extents can take an hour or more. If the
+connection is lost meanwhile, run the same call again: it goes on with the
+download that GBIF already prepares. The function stops when GBIF returns a
+table without rows. \strong{Cite the DOI} written to \code{effort_download_DOI.txt}.
+}
+\details{
+Queries made with preENM before 2.95.0 ask for \code{occurrenceStatus = 'PRESENT'}, which GBIF renamed to \code{DETECTED} in November 2026, so they find
+nothing; they are sent with the new word.
 }
 \examples{
 \dontrun{

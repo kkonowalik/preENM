@@ -321,13 +321,7 @@ community_matrix <- function(records, template, species = NULL,
 # result of a filter or thinning, or a file (GBIF download or CSV). Returns
 # the table, its coordinate columns and their CRS.
 cm_read_one <- function(x, coords, points_crs) {
-  if (is.character(x) && length(x) == 1) {
-    if (!file.exists(x)) stop("File not found: ", x, call. = FALSE)
-    x <- if (grepl("\\.zip$", x, ignore.case = TRUE) ||
-             grepl("\t", readLines(x, n = 1, warn = FALSE))) {
-      read_gbif(x)
-    } else read_any_csv(x)
-  }
+  if (is.character(x) && length(x) == 1) x <- read_any_csv(x)
   if (!is.data.frame(x) && !inherits(x, c("SpatVector", record_results))) {
     stop("Records must be data.frames, sf, SpatVector or file paths.",
          call. = FALSE)

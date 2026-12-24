@@ -207,7 +207,7 @@ odmap_table <- function(filter = NULL, uncertainty = NULL, m = NULL,
         kv(as.list(st$criteria)), ".")
     add("Multicollinearity", "Multicollinearity",
         "Sets were required to have |Spearman r| < ", st$thr_r,
-        " and VIF <= ", st$thr_vif, " in every data set (",
+        " and VIF <= ", st$thr_vif, " in every dataset (",
         paste(names(variables$rho), collapse = ", "), ")",
         if (length(variables$regional_rho)) paste0(
           " and |r| < ", st$thr_r_regional, ", VIF <= ", st$thr_vif_regional,

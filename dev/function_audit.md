@@ -15,7 +15,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 
 | Section | Function | Method | Status | Origin | References | Limits | What to vary | Gap |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `aggregate_ghs()` | GHS aggregation | utility | - | **no** | - | - | - |
+| 1 | `aggregate_ghs()` | GHS aggregation | utility | zonal mean and maximum of a grid of points | yes | yes | - | - |
 | 1 | `download_landcover()` | Land cover download | utility | - | yes | - | - | - |
 | 1 | `download_shoreline()` | Shoreline download | utility | Wessel & Smith (1996) | yes | - | - | - |
 | 1 | `filter_layers()` | Layers for spatial filters | utility | - | **no** | - | - | - |
@@ -187,6 +187,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 30 | `odmap_table()` | ODMAP protocol | established | Zurell et al. (2020) | yes | yes | yes | - |
 | 30 | `rmm_table()` | RMMS metadata from the workflow objects | utility | Merow et al. (2019) | yes | yes | - | - |
 | - | `simulate_enm_data()` | Example data | utility | - | **no** | - | - | - |
+| - | `biomod2_cv()` | biomod2's held-out predictions with their points, folds and observations | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
 | - | `to_biomod2()` | Records, background sets, predictors and folds as biomod2 arguments | utility | biomod2 4.x formats (Thuiller et al. 2009) | yes | - | - | - |
 | - | `to_maxent()` | Presences, background and folds as Maxent SWD files, ASCII grids and command lines | utility | Maxent 3.4 formats (Phillips et al. 2006, 2017) | yes | yes | - | - |
 | - | `read_maxent()` | Maxent results, importance and prediction grids into R | utility | Maxent 3.4 output | yes | yes | - | - |
@@ -196,7 +197,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | - | `to_flexsdm()` | Data design as flexsdm tables with partitions | utility | flexsdm 1.4 (Velazco et al. 2022) | yes | yes | - | - |
 | - | `to_tidysdm()` | Data design as tidysdm sf table and rset | utility | tidysdm 1.0 (Leonardi et al. 2024) | yes | yes | - | - |
 | - | `to_enmtools()` | Data design as an enmtools.species with M as the range | utility | ENMTools 1.1 (Warren et al. 2021) | yes | yes | - | - |
-| - | `to_volumodel()` | Presences and background in 3D with values per depth slice and folds, for voluModel | utility | voluModel 0.2 (Owens & Rahbek 2023) | yes | yes | - | - |
+| - | `to_volumodel()` | Presences and background in 3D with values per depth slice and folds, for voluModel | utility | voluModel 0.2.4 or later (Owens & Rahbek 2023) | yes | yes | - | - |
 | - | `community_matrix()` | Site x species matrix from opportunistic records, cells with a complete inventory | adapted | Romera-Romera & Nieto-Lugilde (2025), Romera-Romera et al. (2026), Chao2 (Chao 1987) as in bdvis; slope option, two-visit rule, sensitivity and merging preENM | yes | yes | yes | - |
 | - | `to_hmsc()` | Community matrix and predictors as Hmsc arguments, spatial level in km, preENM folds | utility | Hmsc 3.3 (Tikhonov et al. 2020) | yes | yes | - | - |
 | - | `hmsc_grid()` | Prediction grid for Hmsc and predictions back to rasters (with hmsc_maps()) | utility | Hmsc 3.3 | yes | yes | - | - |

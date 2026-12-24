@@ -9,8 +9,8 @@ negative_control_truth(truth, region)
 \arguments{
 \item{truth}{The occurrence probability (\link[terra:SpatRaster-class]{terra::SpatRaster} or vector).}
 
-\item{region}{Cells where the relationship is reversed (logical raster
-or vector).}
+\item{region}{Cells where the relationship is reversed: polygons, a logical
+raster, or one logical value per cell.}
 }
 \value{
 The modified truth, of the class of \code{truth}.

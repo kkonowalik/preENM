@@ -104,6 +104,11 @@ test_that("corridors join isolated parts within L2", {
   expect_true(inside_ll(m, hollow[1], hollow[2]))
   expect_true(all(c("records_inside_pct_modern", "records_inside_pct_fossil")
                   %in% names(m$report)))
+  # the summary counts the records of all groups, and names the groups
+  expect_match(short_m(m)[1], "holds all records\\.$")
+  m$report$records_inside_pct_fossil <- 50
+  expect_match(short_m(m)[1],
+               "holds 100% of the records of modern and 50% of fossil; look")
 })
 
 test_that("holes are filled unless switched off", {

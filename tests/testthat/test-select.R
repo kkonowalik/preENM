@@ -93,7 +93,27 @@ test_that("a single model can be selected", {
   x <- select_models(d[1, ], plot = FALSE)
   expect_equal(x$rank_mean, 1)
   expect_true(x$selected && x$pareto && x$pass)
-  expect_output(print(x), "SELECTED: A")
+  expect_output(print(x), "SELECTED: A (1 of 1 models)", fixed = TRUE)
   expect_warning(y <- select_models(d[2, ], plot = FALSE), "Pareto front")
   expect_true(y$selected)
+})
+
+test_that("the criteria of the evaluation are kept", {
+  tab <- data.frame(obs = rep(1:0, each = 50))
+  set.seed(4)
+  for (k in c("a", "b", "c", "d")) {
+    tab[[k]] <- stats::plogis(stats::rnorm(1, 0, 1) + 2 * (tab$obs - 0.5) +
+                                stats::rnorm(100, 0, stats::runif(1, 0.5, 2)))
+  }
+  crit <- c(Boyce = "max", MAEbal = "min")
+  ev <- evaluate_models(data = tab, criteria = crit, tol = 0.02)
+  s <- select_models(ev, rule = "pareto", plot = FALSE)
+  expect_equal(attr(s, "criteria"), crit)
+  expect_setequal(s$model[s$pareto], ev$model[ev$pareto_front == 1])
+  # given criteria win, and a plain table has the usual ones
+  s <- select_models(ev, rule = "pareto", criteria = c(AUC = "max"),
+                     plot = FALSE)
+  expect_equal(names(attr(s, "criteria")), "AUC")
+  s <- select_models(as.data.frame(unclass(ev)), plot = FALSE)
+  expect_equal(attr(s, "criteria"), c(AUC = "max", MAE = "min"))
 })

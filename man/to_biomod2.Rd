@@ -13,7 +13,8 @@ to_biomod2(
   resp_name = "species",
   dir_name = ".",
   coords = NULL,
-  points_crs = "EPSG:4326"
+  points_crs = "EPSG:4326",
+  full_models = FALSE
 )
 }
 \arguments{
@@ -27,7 +28,10 @@ as they are (see \link{step_results}).}
 \code{\link[=sample_background]{sample_background()}}; with a \code{set} column, each set becomes one
 pseudo-absence set.}
 
-\item{absence}{Optional true absences (0 in \code{resp.var}).}
+\item{absence}{Optional true absences (0 in \code{resp.var}), instead of
+\code{background}: biomod2 refuses data with both. With a background, true
+absences can still serve to evaluate the predictions
+(\code{\link[=evaluate_models]{evaluate_models()}}).}
 
 \item{folds}{Optional cross-validation folds: an integer vector with one
 fold per point in the order of \code{points} in the result (presences,
@@ -37,17 +41,25 @@ absences, background), or a function that takes that table (columns
 
 \item{resp_name}{Name of the species for biomod2.}
 
-\item{dir_name}{Folder where biomod2 writes its files.}
+\item{dir_name}{Folder where biomod2 writes its files. To project the models
+with biomod2 4.3-4-8, keep \code{"."} and set the working directory instead:
+that version makes the folder of a projection in the working directory, so
+\code{BIOMOD_Projection()} stops with "path does not exist" elsewhere.}
 
 \item{coords, points_crs}{Coordinate columns and their CRS when the
 points are tables.}
+
+\item{full_models}{Also fit one model per pseudo-absence set on all its
+points (\code{allRun}), beside those of the folds. biomod2 ignores its own
+\code{CV.do.full.models = TRUE} when the folds are given as a table without
+columns for these models; \code{full_models = TRUE} adds them.}
 }
 \value{
 An object of class \code{biomod2_input}: \code{formating} (a list of
 arguments for \code{biomod2::BIOMOD_FormatingData()}), \code{modeling} (a list
 of the cross-validation arguments for \code{biomod2::BIOMOD_Modeling()},
 empty without \code{folds}), \code{points} (the points in the order of
-\code{resp.var}, with \code{x}, \code{y}, \code{resp} and \code{set}) and \code{summary}.
+\code{resp.var}, with \code{x}, \code{y}, \code{resp}, \code{set} and \code{fold}) and \code{summary}.
 }
 \description{
 biomod2 (Thuiller et al. 2009) fits and projects the models; preENM
@@ -74,7 +86,8 @@ every pseudo-absence set.
 }
 
 preENM fits nothing: the result is a list of arguments, passed to
-biomod2 with \code{do.call()} (see Examples). The predictions of biomod2
+biomod2 with \code{do.call()} (see Examples; \code{BIOMOD_Modeling()} needs biomod2
+attached with \code{library(biomod2)}). The predictions of biomod2
 (\code{biomod2::get_predictions()}, on a 0-1000 scale) go back into
 \code{\link[=evaluate_models]{evaluate_models()}}, \code{\link[=ensemble_models]{ensemble_models()}}, \code{\link[=thresholds]{thresholds()}} and
 \code{\link[=range_metrics]{range_metrics()}}, which rescale them.
@@ -100,9 +113,11 @@ if (requireNamespace("biomod2", quietly = TRUE) &&
     requireNamespace("R.utils", quietly = TRUE)) {
   b2$formating$dir.name <- tempdir()
   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
-  # mod <- do.call(biomod2::BIOMOD_Modeling,
+  # library(biomod2)
+  # mod <- do.call(BIOMOD_Modeling,
   #                c(list(bm.format = dat, modeling.id = "preENM",
-  #                       models = c("GLM", "RF")), b2$modeling))
+  #                       models = c("GLM", "RF"),
+  #                       metric.eval = c("TSS", "AUCroc")), b2$modeling))
 }
 }
 }
@@ -113,5 +128,6 @@ distributions. \emph{Ecography} 32, 369-373.
 \doi{10.1111/j.1600-0587.2008.05742.x}
 }
 \seealso{
+\code{\link[=biomod2_cv]{biomod2_cv()}} for the held-out predictions of the fitted models,
 \code{\link[=sample_background]{sample_background()}}, \code{\link[=spatial_folds]{spatial_folds()}}, \code{\link[=evaluate_models]{evaluate_models()}}
 }

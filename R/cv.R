@@ -360,6 +360,7 @@ print.enm_cv <- function(x, digits = 3, ...) {
       if (isTRUE(attr(x, "has_sets"))) {
         paste0(", ", length(unique(runs$set)), " background sets")
       }, "\n", sep = "")
+  if (all(c("AUC", "AUC_sd") %in% names(x))) in_short(short_cv(x))
   dt <- attr(x, "data_type")
   if (!is.null(dt)) {
     cat(strwrap(paste0("Data: ", data_type_note(dt)), width = 78,
@@ -372,7 +373,7 @@ print.enm_cv <- function(x, digits = 3, ...) {
   print(df, row.names = FALSE, ...)
   bf <- attr(x, "by_fold")
   if (!is.null(bf)) {
-    cat("\nMean hold-out AUC per fold:\n")
+    cat("\nMean held-out AUC per fold:\n")
     bf[-1] <- lapply(bf[-1], round, digits = digits)
     print(bf, row.names = FALSE)
   }

@@ -436,3 +436,46 @@ test_that("thresholds() brings 0-100 predictions to 0-1", {
                                   rescale = FALSE), "not on the 0-1 scale")
   expect_equal(t3$threshold, 100 * t1$threshold[1])
 })
+
+test_that("the calibration intercept is found for predictions of 0 and 1", {
+  set.seed(1)
+  o <- rbinom(200, 1, 0.4)
+  p <- plogis(rnorm(200))
+  # the usual case: the logistic regression with an offset
+  g <- glm(o ~ 1, family = binomial, offset = qlogis(p))
+  f <- calibration_fit(o, p)
+  expect_equal(f[["intercept"]], unname(coef(g)), tolerance = 1e-6)
+  expect_equal(f[["intercept_se"]], unname(sqrt(vcov(g)[1])), tolerance = 1e-5)
+  # a classifier wrong in both directions: glm() diverges (-6e14), the
+  # solution is where the expected number of presences equals the observed
+  h <- o
+  h[1:10] <- 1 - h[1:10]
+  a <- calibration_fit(o, h)[["intercept"]]
+  expect_lt(abs(a), 20)
+  expect_equal(sum(plogis(a + qlogis(pmin(pmax(h, 1e-6), 1 - 1e-6)))), sum(o),
+               tolerance = 1e-6)
+  # constant predictions have an intercept but no slope
+  k <- calibration_fit(o, rep(0.5, 200))
+  expect_true(is.na(k[["slope"]]) && is.na(k[["slope_se"]]))
+  expect_equal(k[["intercept"]], qlogis(mean(o)), tolerance = 1e-6)
+})
+
+test_that("predictions that are missing or do not match are named", {
+  o <- c(1, 0, 1, 0)
+  for (f in list(auc_score, mae_score, mae_balanced, bias_score, tss_score,
+                 brier_score, brier_decompose, calibration_curve)) {
+    expect_error(f(o, c(0.2, 0.4)), "`pred` has 2 values and `obs` 4")
+  }
+  # a column that does not exist is NULL
+  for (f in list(auc_score, mae_score, mae_balanced, bias_score, tss_score,
+                 brier_score, brier_decompose)) {
+    expect_error(f(o, data.frame(a = 1:4)$b), "`pred` is empty")
+  }
+})
+
+test_that("boyce_index() says when the predictions are missing", {
+  tab <- data.frame(obs = rep(1:0, each = 20), glm = stats::runif(40))
+  expect_error(boyce_index(tab$gam[tab$obs == 1], tab$gam[tab$obs == 0]),
+               "does the column with the predictions exist")
+  expect_error(boyce_index(tab$glm, NULL), "`background` is empty")
+})

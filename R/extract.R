@@ -8,55 +8,16 @@
 #' @param models One of:
 #'   * a [terra::SpatRaster] (each layer is treated as one model),
 #'   * a character vector of file paths (e.g. GeoTIFF / ASCII grids exported
-#'     from Maxent, biomod2, ENMeval, QGIS, ...),
+#'     from Maxent, biomod2, ENMeval, QGIS, ...), or folders with GeoTIFFs,
 #'   * a (named) list mixing `SpatRaster` objects and file paths,
+#'   * the result of `ensemble_models()`, `recalibrate()` or `read_maxent()`,
 #'   * a legacy `raster::RasterLayer`/`RasterStack` (converted with
 #'     [terra::rast()]).
 #' @return A named list of single-layer `SpatRaster`s.
 #' @keywords internal
 #' @noRd
 as_model_list <- function(models) {
-  if (inherits(models, c("RasterLayer", "RasterStack", "RasterBrick"))) {
-    models <- terra::rast(models)
-  }
-  if (inherits(models, "SpatRaster")) {
-    out <- lapply(seq_len(terra::nlyr(models)), function(i) models[[i]])
-    names(out) <- names(models)
-  } else if (is.character(models)) {
-    nms <- names(models)
-    if (is.null(nms)) nms <- sub("\\.[^.]*$", "", basename(models))
-    out <- lapply(models, terra::rast)
-    out <- lapply(out, function(r) {
-      if (terra::nlyr(r) > 1) {
-        warning("A file has several layers; only the first one is used.",
-                call. = FALSE)
-        r <- r[[1]]
-      }
-      r
-    })
-    names(out) <- nms
-  } else if (is.list(models)) {
-    out <- lapply(models, function(m) {
-      if (is.character(m)) m <- terra::rast(m)
-      if (inherits(m, c("RasterLayer", "RasterStack", "RasterBrick"))) {
-        m <- terra::rast(m)
-      }
-      if (!inherits(m, "SpatRaster")) {
-        stop("Every element of `models` must be a SpatRaster or a file path.",
-             call. = FALSE)
-      }
-      m[[1]]
-    })
-    nms <- names(models)
-    if (is.null(nms) || any(nms == "")) {
-      auto <- vapply(out, function(r) names(r)[1], character(1))
-      nms <- if (is.null(nms)) auto else ifelse(nms == "", auto, nms)
-    }
-    names(out) <- nms
-  } else {
-    stop("`models` must be a SpatRaster, file path(s) or a list of them.",
-         call. = FALSE)
-  }
+  out <- map_layers(models)
   if (anyDuplicated(names(out))) names(out) <- make.unique(names(out))
   out
 }
@@ -262,7 +223,10 @@ guess_coords <- function(nms) {
 #' which scale was used, and `rescale = 1000` (or 100, or 1) settles it.
 #'
 #' @param models Model predictions: a [terra::SpatRaster] (one layer per
-#'   model), file path(s) to rasters, or a named list of these.
+#'   model); raster files or folders with GeoTIFFs, in which every layer is a
+#'   model, named by the file when it has one layer; a named list of these; or
+#'   the result of [ensemble_models()], [recalibrate()] or [read_maxent()]. The
+#'   rasters may have different grids.
 #' @param presence Presence points (data.frame, CSV path, `sf` or
 #'   `SpatVector`). Results of a filter or thinning are taken as they are (see
 #'   [step_results]).
@@ -362,6 +326,7 @@ predictions_at <- function(mods, presence, absence, coords, points_crs,
   attr(tab, "n_no_coords") <- rp$n - nrow(pres) + ra$n - nrow(abs)
   attr(tab, "xy") <- xy
   attr(tab, "lonlat") <- lonlat
+  attr(tab, "crs") <- terra::crs(pts)
   tab
 }
 

@@ -36,7 +36,7 @@ test_that("sampling: own and common cells, anomalies, regions, weighting", {
   expect_s3_class(es, "env_sample")
   expect_equal(names(es$sets), c("CHELSA", "TraCE", "LGM", "LGM_delta"))
   expect_true(all(vapply(es$sets[1:3], nrow, 1L) == 1500))
-  # common cells hold the same places in every data set
+  # common cells hold the same places in every dataset
   expect_equal(es$common$CHELSA[c(".x", ".y")], es$common$LGM[c(".x", ".y")])
   # LGM ice sheet: no own LGM cell there
   expect_false(any(es$sets$LGM$.y > 62 & es$sets$LGM$.x < 20))
@@ -184,7 +184,7 @@ test_that("pair table and frequencies", {
   expect_equal(sum(f$in_passing_sets), 3)        # each set has 3 variables
 })
 
-test_that("works with one data set, different grids and impossible screens", {
+test_that("works with one dataset, different grids and impossible screens", {
   one <- sample_environment(list(now = cl$present), n = 1000, seed = 1,
                             verbose = FALSE)
   expect_message(vs1 <- select_variables(one, sizes = 2:3), "left out")
@@ -201,7 +201,7 @@ test_that("works with one data set, different grids and impossible screens", {
   expect_null(vs3$sets)
   expect_error(select_variables(es2, sizes = 3, max_subsets = 10), "too many")
   expect_error(select_variables(es2, sizes = 20), "exceeds")
-  expect_error(select_variables(es2, targets = "zz"), "Unknown data set")
+  expect_error(select_variables(es2, targets = "zz"), "Unknown dataset")
   expect_error(sample_environment(list(cl$present, cl$lgm)), "named list")
 })
 
@@ -319,7 +319,7 @@ test_that("score card: sizes, all sets and saving", {
                                               "variables_tree.pdf")))))
 })
 
-test_that("regions are assigned in the CRS of each data set", {
+test_that("regions are assigned in the CRS of each dataset", {
   sim <- simulate_enm_data(seed = 1)
   e <- as.vector(terra::ext(sim$env))
   mid <- mean(e[1:2])
@@ -339,7 +339,7 @@ test_that("regions are assigned in the CRS of each data set", {
     expect_gt(mean(inside), 0.95)
     expect_equal(d$.region[inside], ifelse(lon < mid, "W", "E")[inside])
   }
-  # tiles given by breaks are in the CRS of the reference data set
+  # tiles given by breaks are in the CRS of the reference dataset
   tl <- sample_environment(both, n = 400, seed = 1, verbose = FALSE,
                            regions = list(x = c(e[[1]], mid, e[[2]]),
                                           y = e[3:4]))

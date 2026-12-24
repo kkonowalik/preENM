@@ -144,6 +144,9 @@ test_that("map styles: continuous with zero and no-analogue cells apart, or clas
   p <- plot_climate_velocity(cv)
   expect_s3_class(p, "ggplot")
   expect_match(p$labels$caption, "Black: no analogue in the extent")
+  # every sign of the legend exists in the fonts of a PDF
+  f <- tempfile(fileext = ".pdf")
+  expect_no_warning(plot_climate_velocity(cv, file = f))
   pc <- plot_climate_velocity(cv, style = "classes")
   expect_s3_class(pc, "ggplot")
   same <- climate_velocity(now, now, interval = 50, width = 0.1)

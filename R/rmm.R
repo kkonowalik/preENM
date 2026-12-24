@@ -32,7 +32,7 @@
 #' algorithm-specific and Wallace fields, which you can still give in
 #' `fields`). The table is filled only from the objects given, and an
 #' automatic entry is only as accurate as the object it comes from. RMMS
-#' names the evaluation on data withheld by cross-validation "testing" and
+#' names the evaluation on data held out by cross-validation "testing" and
 #' on independent data "evaluation": an `enm_cv` goes to
 #' `assessment$testingDataStats`, an `enm_evaluation` to
 #' `assessment$evaluationDataStats`; move it with `fields` if your
@@ -223,7 +223,7 @@ rmm_table <- function(filter = NULL, uncertainty = NULL, m = NULL,
       "Predictors pre-selected with preENM::select_variables: all subsets ",
       "of ", paste(range(st$sizes), collapse = " to "), " of ",
       nrow(variables$variables), " candidates with |Spearman r| < ",
-      st$thr_r, " and VIF <= ", st$thr_vif, " in every data set, ranked on ",
+      st$thr_r, " and VIF <= ", st$thr_vif, " in every dataset, ranked on ",
       kv(as.list(st$criteria))))
   }
   if (!is.null(truncation)) {
@@ -373,9 +373,20 @@ rmm_object <- function(rm) {
       n <- suppressWarnings(as.numeric(strsplit(v, ",\\s*")[[1]]))
       if (!anyNA(n)) v <- n
     }
-    out[[path]] <- v
+    out <- set_in(out, path, v)
   }
   out
+}
+
+# A value at a path of a nested list, making the levels that the template
+# lacks (internal)
+set_in <- function(x, path, v) {
+  if (length(path) > 1) {
+    sub <- x[[path[1]]]
+    v <- set_in(if (is.list(sub)) sub else list(), path[-1], v)
+  }
+  x[[path[1]]] <- v
+  x
 }
 
 # The fields of the RMMS dictionary (rangeModelMetadata 0.1.5) without the

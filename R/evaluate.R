@@ -96,7 +96,7 @@
 #'   an `NA` in one model, which would remove those points for all models.
 #'   With out-of-fold predictions from cross-validation (each point
 #'   predicted by the model that did not see it), this bootstraps the pooled
-#'   hold-out predictions.
+#'   held-out predictions.
 #'
 #' @param data_type What the zeros are: `"background"` (default; background
 #'   points), `"absence"` (recorded absences) or `"pseudo_absence"`. It does
@@ -383,6 +383,11 @@ print.enm_evaluation <- function(x, digits = 3, ...) {
         paste0(x$model[few], " ", x$n_presence[few], "/", x$n_absence[few],
                collapse = ", "), "\n", sep = "")
   }
+  crit <- attr(x, "criteria")
+  if (is.null(crit)) crit <- c(AUC = "max", MAE = "min")
+  if (all(c("rank", names(crit)) %in% names(x))) {
+    in_short(short_evaluation(as.data.frame(x), crit))
+  }
   dt <- attr(x, "data_type")
   if (!is.null(dt)) {
     cat(strwrap(paste0("Data: ", data_type_note(dt)), width = 78,
@@ -399,8 +404,6 @@ print.enm_evaluation <- function(x, digits = 3, ...) {
           "records use boot_blocks)\n", sep = "")
     }
   }
-  crit <- attr(x, "criteria")
-  if (is.null(crit)) crit <- c(AUC = "max", MAE = "min")
   cat("Criteria: ", paste0(names(crit), " (", vapply(crit, direction_label,
                                                      character(1)), ")",
                            collapse = ", "), "\n", sep = "")

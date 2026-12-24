@@ -95,6 +95,7 @@ reference:
     The package, simulated data and the sensitivity analyses
   contents:
   - 'to_biomod2'
+  - 'biomod2_cv'
   - 'sdm_software'
   - 'community_matrix'
   - 'plot_community_matrix'

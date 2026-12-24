@@ -2,42 +2,42 @@
 #'
 #' A systematic, transparent alternative to picking predictors by hand from a
 #' correlation dendrogram. Every subset of the candidate variables is screened
-#' for collinearity in *all* data sets (e.g. the present and the past or
+#' for collinearity in *all* datasets (e.g. the present and the past or
 #' future periods the model will be projected to) and, more leniently, inside
 #' regions; the sets that pass are scored on transferability, and the best
 #' trade-offs are reported, ranked, for you to choose from on ecological
 #' grounds.
 #'
 #' **Screen.** A pair of variables is *compatible* when its |Spearman rho| is
-#' below `thr_r` in every data set (own cells and, for the non-reference data
-#' sets, the common cells) and below `thr_r_regional` in every region. A set
+#' below `thr_r` in every dataset (own cells and, for the non-reference
+#' datasets, the common cells) and below `thr_r_regional` in every region. A set
 #' passes when all its pairs are compatible, its rank-based VIF is at most
-#' `thr_vif` in every data set and `thr_vif_regional` in every region, and it
+#' `thr_vif` in every dataset and `thr_vif_regional` in every region, and it
 #' contains at least one variable of each group in `require_one_of` (e.g. a
 #' temperature and a moisture variable). Because the dendrogram ("union tree"
-#' of the largest |rho| over the data sets, complete linkage) puts every pair
+#' of the largest |rho| over the datasets, complete linkage) puts every pair
 #' with |rho| >= `thr_r` in one cluster, a passing set never holds two
 #' variables of one cluster: choosing "one variable per cluster" is contained
 #' in this search, but the pair check that cutting the tree alone does not
-#' guarantee is enforced. A variable that is constant in one data set or
+#' guarantee is enforced. A variable that is constant in one dataset or
 #' region (e.g. snow in a warm one) is not collinear with anything there and is
 #' judged from the others, with a message; one that is constant in all of them
 #' stops the search.
 #'
 #' **Scores** (for each passing set):
-#' * `novelty`: the share of cells of the target data sets (default: all but
+#' * `novelty`: the share of cells of the target datasets (default: all but
 #'   the reference) outside the reference conditions, by the multivariate
 #'   environmental similarity surface (MESS < 0; Elith et al. 2010); the
 #'   worst target counts, the others are in `novelty_<target>`. Lower is
 #'   better: less extrapolation.
-#' * `gradient_min`: the weakest rank correlation, between the paired data
-#'   sets on the same cells, of any member: does each variable keep its
+#' * `gradient_min`: the weakest rank correlation, between the paired
+#'   datasets on the same cells, of any member: does each variable keep its
 #'   spatial pattern through time? Higher is better.
 #' * `agreement_min`: with `agreement = c(a, b)` (two data sources for the
 #'   same period, e.g. CHELSA and TraCE21k present), the weakest agreement of
 #'   any member. Higher is better.
-#' * `worst_vif`, `regional_vif`: the largest rank-based VIF over the data
-#'   sets and over the regions. Lower is better.
+#' * `worst_vif`, `regional_vif`: the largest rank-based VIF over the
+#'   datasets and over the regions. Lower is better.
 #'
 #' There is no hand-made total score: within each set size the Pareto front
 #' (sets no other set beats on all criteria) is marked and a transparent mean
@@ -47,9 +47,9 @@
 #' limits; its variables are not statistically independent, and no limit
 #' marks the point where collinearity starts to matter: that depends on the
 #' algorithm and on whether coefficients are interpreted. The VIF is computed
-#' on ranks (Spearman), separately in every data set (period, scenario) and
+#' on ranks (Spearman), separately in every dataset (period, scenario) and
 #' in every region, and the worst value counts; it is not the VIF of the raw
-#' variables in one data set. `gradient_min` and `agreement_min` describe the
+#' variables in one dataset. `gradient_min` and `agreement_min` describe the
 #' environmental data, not the species: a variable that keeps its spatial
 #' pattern may still matter less to the species elsewhere or later. The
 #' ranking is a shortlist; choose among the sets on ecological grounds, and
@@ -61,24 +61,24 @@
 #'
 #' @param x An `env_sample` from [sample_environment()].
 #' @param sizes Set sizes to search.
-#' @param thr_r,thr_vif Collinearity limits in the data sets.
+#' @param thr_r,thr_vif Collinearity limits in the datasets.
 #' @param regional Use the regions (if the sample has them) in the screen.
 #' @param thr_r_regional,thr_vif_regional Softer limits inside regions.
 #' @param min_region_n Regions with fewer sampled cells are ignored.
 #' @param skip_regions Regions to leave out of the regional screen: region
-#'   names (skipped in every data set) and/or `"data set | region"` (as in
+#'   names (skipped in every dataset) and/or `"dataset | region"` (as in
 #'   the `regions` table), e.g. `"LGM | Scandes"` for a region that was
 #'   under the ice at the Last Glacial Maximum.
-#' @param screen_sets Data sets used in the screen (default: all).
+#' @param screen_sets Datasets used in the screen (default: all).
 #' @param require_one_of Optional named list of variable groups; every set
 #'   must contain at least one variable of each group. A group of a single
 #'   variable forces that variable into every set, e.g.
 #'   `list(heat = "gdd")` for a predictor known to limit the species.
-#' @param targets Data sets whose novelty is scored (default: all but the
+#' @param targets Datasets whose novelty is scored (default: all but the
 #'   reference).
-#' @param gradient_pairs List of data-set pairs compared on common cells for
+#' @param gradient_pairs List of dataset pairs compared on common cells for
 #'   gradient stability (default: the reference with each target).
-#' @param agreement Optional pair of data sets of the same period from
+#' @param agreement Optional pair of datasets of the same period from
 #'   different sources.
 #' @param criteria Named vector of the scores used for the Pareto front and
 #'   the mean rank, with `"min"` or `"max"`. Default: `novelty`,
@@ -88,7 +88,7 @@
 #' @param reference_sets Optional named list of sets (e.g. your earlier
 #'   choice) scored for comparison even if they fail the screen.
 #' @param n_mess Target cells used for the novelty scores.
-#' @param use_common Also screen the non-reference data sets on the common
+#' @param use_common Also screen the non-reference datasets on the common
 #'   cells.
 #' @param seed Seed for the subsample of cells (`n_mess`) used for novelty.
 #' @param max_subsets Safety limit on the number of sets of one size that
@@ -102,15 +102,15 @@
 #'   their scores, `pareto`, `mean_rank` and `rank` within the size; with
 #'   regions also `regional_maxr`, the largest |rho| of the set inside a
 #'   region, and `worst_region`, where it occurs),
-#'   `counts` (sets surviving each filter), `pairs` (each pair: rho per data
-#'   set, largest and smallest |rho|, the data set driving it, sign changes,
+#'   `counts` (sets surviving each filter), `pairs` (each pair: rho per
+#'   dataset, largest and smallest |rho|, the dataset driving it, sign changes,
 #'   regional maximum and the region where it occurs (`regional_driver`),
-#'   `compatible`), `regions` (one row per data set and region, see
+#'   `compatible`), `regions` (one row per dataset and region, see
 #'   [correlation_by_region()]), `variables` (single-variable
 #'   properties and cluster), `frequency` (how often each variable appears in
 #'   passing, Pareto and top sets), `reference_sets`, `consistency` (the two
-#'   `agreement` data sets compared per variable), `structure_agreement`
-#'   (similarity of the correlation structure between data sets), `tree`,
+#'   `agreement` datasets compared per variable), `structure_agreement`
+#'   (similarity of the correlation structure between datasets), `tree`,
 #'   `rho` and `regional_rho`.
 #' **Flagged variables.** A top-ranked set containing a composite
 #' variable flagged in [climate_index_names()] (bio8, bio9, bio18, bio19,
@@ -164,7 +164,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   bad <- setdiff(c(screen_sets, targets, unlist(gradient_pairs), agreement),
                  names(x$sets))
   if (length(bad)) {
-    stop("Unknown data set(s): ", paste(bad, collapse = ", "), call. = FALSE)
+    stop("Unknown dataset(s): ", paste(bad, collapse = ", "), call. = FALSE)
   }
   if (max(sizes) > nV) stop("A set size exceeds the number of variables.",
                             call. = FALSE)
@@ -172,7 +172,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
     if (!all(g %in% V)) stop("`require_one_of` contains unknown variables.",
                              call. = FALSE)
   }
-  # a variable that is constant in a data set or region (e.g. snow in a warm
+  # a variable that is constant in a dataset or region (e.g. snow in a warm
   # one) is not collinear with anything there: its correlations are 0, and the
   # other pairs are judged as usual
   spear <- function(d) {
@@ -186,7 +186,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
     R
   }
 
-  # correlation matrices: data sets (own cells, + common cells) and regions
+  # correlation matrices: datasets (own cells, + common cells) and regions
   rho <- lapply(x$sets[screen_sets], spear)
   if (use_common && !is.null(x$common)) {
     extra <- setdiff(intersect(screen_sets, names(x$common)),
@@ -196,20 +196,20 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   flat <- lapply(rho, attr, "constant")
   always <- Reduce(intersect, flat)
   if (length(always)) {
-    stop("Constant in every data set, so of no use as predictor(s): ",
+    stop("Constant in every dataset, so of no use as predictor(s): ",
          paste(always, collapse = ", "), ". Leave them out in ",
          "sample_environment().", call. = FALSE)
   }
   for (k in names(flat)[lengths(flat) > 0]) {
     message("Constant in ", k, ": ", paste(flat[[k]], collapse = ", "),
-            " (judged from the other data sets).")
+            " (judged from the other datasets).")
   }
   rho <- lapply(rho, function(R) {
     attr(R, "constant") <- NULL
     R
   })
   reg_rho <- list()
-  # every region of every data set, also those too small to be screened
+  # every region of every dataset, also those too small to be screened
   reg_info <- NULL
   if (regional && x$regions) {
     for (k in screen_sets) {
@@ -249,7 +249,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   A <- absmax(rho)
   A_reg <- if (length(reg_rho)) absmax(reg_rho) else NULL
 
-  # union tree: one cluster = variables collinear in at least one data set
+  # union tree: one cluster = variables collinear in at least one dataset
   tree <- stats::hclust(stats::as.dist(1 - A), method = "complete")
   cl <- stats::cutree(tree, h = 1 - thr_r)
 
@@ -266,7 +266,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
   pairs$collinear_only_in_some <- pairs$max_abs >= thr_r &
     pairs$min_abs < thr_r
   pairs$max_abs_regional <- if (is.null(A_reg)) NA_real_ else A_reg[pr]
-  # the data set and region in which the pair is most correlated
+  # the dataset and region in which the pair is most correlated
   pairs$regional_driver <- if (is.null(A_reg)) NA_character_ else {
     rg <- vapply(reg_rho, function(R) abs(R[pr]), numeric(nrow(pr)))
     rg <- matrix(rg, nrow = nrow(pr))
@@ -513,7 +513,7 @@ select_variables <- function(x, sizes = 3:6, thr_r = 0.8, thr_vif = 5,
       (is.na(refs$regional_vif) | refs$regional_vif <= thr_vif_regional)
   }
 
-  # similarity of the correlation structure between data sets
+  # similarity of the correlation structure between datasets
   lt <- lower.tri(rho[[1]])
   agree <- outer(names(rho), names(rho), Vectorize(function(a, b) {
     stats::cor(abs(rho[[a]][lt]), abs(rho[[b]][lt]))
@@ -567,7 +567,7 @@ why_no_sets <- function(x, sizes) {
   if (all(cn$pairs_compatible == 0)) {
     return(paste0(
       "Every combination of that size contains a pair with |rho| >= ",
-      s$thr_r, " in a data set", if (length(x$regional_rho))
+      s$thr_r, " in a dataset", if (length(x$regional_rho))
         paste0(" or >= ", s$thr_r_regional, " in a region"),
       " (the variables form ", k, " cluster", if (k != 1) "s",
       " of collinear variables", if (length(x$regional_rho))
@@ -595,7 +595,7 @@ worst_region <- function(idx, Rl) {
   names(Rl)[which.max(m)]
 }
 
-# One row per data set and region: the strongest correlation among the
+# One row per dataset and region: the strongest correlation among the
 # variables `vars`, the pair, and the largest VIF (internal)
 region_rows <- function(info, Rl, vars, thr_r, thr_vif) {
   key <- paste(info$data_set, info$region, sep = " | ")
@@ -623,7 +623,7 @@ region_rows <- function(info, Rl, vars, thr_r, thr_vif) {
 
 #' Correlation of the variables inside every region
 #'
-#' Shows each region of each data set on its own line: how many sampled
+#' Shows each region of each dataset on its own line: how many sampled
 #' cells it has, the strongest correlation among the variables and the
 #' pair that has it, the number of pairs at or above the regional limit and
 #' the largest VIF. Without `set` the table describes all candidate

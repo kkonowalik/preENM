@@ -50,8 +50,8 @@
 #' memory work.
 #'
 #' @param projections Projection rasters: a [terra::SpatRaster] with one
-#'   layer per projection, or raster files and/or folders (as in
-#'   [ensemble_models()]). All on the same grid.
+#'   layer per projection, raster files and/or folders, or a list of maps (as
+#'   in [ensemble_models()]). All on the same grid.
 #' @param design A data.frame with one row per projection (in the order of
 #'   the layers, or with a column `layer` naming them) and one column per
 #'   factor, e.g. `gcm`, `scenario`, `algorithm`, `run`.
@@ -426,7 +426,7 @@ plot_partition <- function(x, type = c("both", "map", "bar"),
   d$source <- factor(as.character(d$source), src)
   p_map <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                            fill = .data$source)) +
-    ggplot2::geom_raster() +
+    geom_cells() +
     ggplot2::scale_fill_manual(values = pal, labels = lab, drop = FALSE,
                                name = "Dominant source") +
     (if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else

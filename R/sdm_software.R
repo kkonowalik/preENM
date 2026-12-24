@@ -159,8 +159,19 @@ design_summary <- function(dp, f, tool) {
 #' without values in all layers of `env` are dropped, as the programs
 #' would. ENMTools takes no user folds (it holds out a random share or
 #' spatial blocks of its own), and Wallace neither user folds nor a user
-#' background: it samples its own within the area. The Maxent files were written to the documented formats but
-#' could not be run with the Maxent program in the tests of preENM.
+#' background: it samples its own within the area.
+#'
+#' All were run with the programs themselves, `to_maxent()` and
+#' [read_maxent()] with Maxent 3.4.4; for Wallace only the files were checked.
+#' By default Maxent adds the training presences to the background, so it
+#' reports more background points than the file holds and slightly lower AUCs
+#' than [evaluate_cv()] gives for the same points;
+#' `args = "addsamplestobackground=false"` keeps to the file.
+#'
+#' flexsdm and tidysdm have a `sample_background()` of their own, tidysdm also
+#' `thin_by_cell()` and `niche_overlap()`, and maxnet `thresholds()`. When one
+#' of them is attached after preENM, write `preENM::sample_background()` and so
+#' on.
 #'
 #' @param presence Presence records: a data.frame with coordinates, an `sf`
 #'   object or a [terra::SpatVector].
@@ -273,7 +284,10 @@ NULL
 #'   of fold k) and `folds/background_<k>.csv` (the background outside fold
 #'   k). `run_maxent.sh` and `run_maxent.bat` run the full model and one
 #'   model per fold (`samplesfile`, `testsamplesfile`,
-#'   `environmentallayers`, `projectionlayers`, `outputdirectory`). The
+#'   `environmentallayers`, `projectionlayers`, `outputdirectory`). Maxent
+#'   does not make its output folders and stops with "Output directory does
+#'   not exist"; `to_maxent()` makes them (`output_full`, `output_fold<k>`),
+#'   and so do the scripts if they are missing. The
 #'   result holds the paths (`files`) and the command lines (`commands`).
 #' @export
 to_maxent <- function(presence, env, background = NULL, folds = NULL,
@@ -285,6 +299,15 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
   if (is.null(background)) {
     stop("Maxent needs background points: give `background`, e.g. from ",
          "sample_background().", call. = FALSE)
+  }
+  # (checked before anything is written)
+  if (layers) {
+    rs <- terra::res(env)
+    if (abs(rs[1] - rs[2]) > 1e-9 * max(rs)) {
+      stop("ESRI ASCII grids need square cells (the layers have ",
+           paste(signif(rs, 6), collapse = " x "), "): resample the layers, ",
+           "or set `layers = FALSE`.", call. = FALSE)
+    }
   }
   dp <- design(presence, env, background, NULL, folds, bg_set, coords,
                points_crs)
@@ -308,12 +331,6 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
              background = write(swd(ibg, "background"),
                                 file.path(dir, "background.csv")))
   if (layers) {
-    rs <- terra::res(env)
-    if (abs(rs[1] - rs[2]) > 1e-9 * max(rs)) {
-      stop("ESRI ASCII grids need square cells (the layers have ",
-           paste(signif(rs, 6), collapse = " x "), "): resample the layers, ",
-           "or set `layers = FALSE`.", call. = FALSE)
-    }
     ld <- file.path(dir, "layers")
     dir.create(ld, showWarnings = FALSE)
     for (k in names(env)) {
@@ -354,12 +371,19 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
                                           test = nm("test"))
     }
   }
+  # Maxent stops when the folder for its results does not exist; the scripts
+  # make it too, as empty folders are lost when `dir` is zipped or synchronised
+  out <- c("output_full", if (!is.null(f)) paste0(
+    "output_fold", sort(unique(f[!is.na(f)]))))
+  for (o in file.path(dir, out)) dir.create(o, showWarnings = FALSE)
   sh <- file.path(dir, "run_maxent.sh")
   writeLines(c("#!/bin/sh", "# Written by preENM::to_maxent(); run from this folder.",
-               "cd \"$(dirname \"$0\")\"", commands), sh)
+               "cd \"$(dirname \"$0\")\"", paste("mkdir -p", out),
+               commands), sh)
   bat <- file.path(dir, "run_maxent.bat")
   writeLines(c("REM Written by preENM::to_maxent(); run from this folder.",
-               "cd /d %~dp0", commands), bat)
+               "cd /d %~dp0", paste("if not exist", out, "mkdir", out),
+               commands), bat)
   files <- c(files, script_sh = sh, script_bat = bat)
   p$fold <- if (is.null(f)) NA_integer_ else f
   structure(list(tool = "maxent", files = files, commands = commands,
@@ -616,7 +640,7 @@ to_wallace <- function(presence, dir, species, m = NULL, env = NULL,
     poly <- sf::st_transform(sf::st_union(as_sfc(m, "m")), 4326)
     poly <- sf::st_sf(id = 1L, geometry = sf::st_sfc(poly))
     shp <- chk(file.path(dir, "m.shp"))
-    sf::st_write(poly, shp, quiet = TRUE, delete_dsn = TRUE)
+    sf::st_write(poly, shp, quiet = TRUE, delete_dsn = file.exists(shp))
     parts <- sf::st_cast(sf::st_geometry(poly), "POLYGON")
     big <- parts[[which.max(as.numeric(sf::st_area(parts)))]]
     ring <- big[[1]]
@@ -709,8 +733,10 @@ to_enmtools <- function(presence, env, species, background = NULL,
 #'   comes from `voluModel::mSampling3D()`, e.g. within the accessible
 #'   area of [delimit_m()]. The result holds `maxent_df` (`p` and the
 #'   values), `coord_df` (`longitude`, `latitude`, `depth`), `occs` and,
-#'   with `folds`, `wanted_partition`; `args` gathers them for
-#'   `voluModel::maxent_3D()`, to which you add the feature classes,
+#'   with `folds`, `wanted_partition` (a list with the folds of the
+#'   presences, `occ_partitions`, and of the background, `bg_partitions`);
+#'   `args` gathers them for `voluModel::maxent_3D()` (voluModel 0.2.4 or
+#'   later), to which you add the feature classes,
 #'   regularization, `projection_layers`
 #'   (`voluModel::env_stack_transform()`) and `depth_list`. The folds are
 #'   made on the points table (`x`, `y`, `depth`, `resp`), e.g. spatial
@@ -782,7 +808,12 @@ to_volumodel <- function(presence, env, background, folds = NULL,
   occs <- cd[md$p == 1, , drop = FALSE]
   rownames(occs) <- NULL
   a <- list(maxent_df = md, occs = occs)
-  if (!is.null(f)) a$wanted_partition <- as.integer(f)
+  # maxent_3D() takes the folds of presences and background apart, as
+  # partition_3D() returns them (voluModel 0.2.4 and later)
+  if (!is.null(f)) {
+    a$wanted_partition <- list(occ_partitions = as.integer(f[md$p == 1]),
+                               bg_partitions = as.integer(f[md$p == 0]))
+  }
   p$fold <- if (is.null(f)) NA_integer_ else f
   structure(list(tool = "volumodel", maxent_df = md, coord_df = cd,
                  occs = occs, wanted_partition = a$wanted_partition,
@@ -882,7 +913,7 @@ print.sdm_input <- function(x, ...) {
 #'
 #' **Status and limits.** A utility for Maxent 3.4 output
 #' (`maxentResults.csv`, one row per run; with replicates, also one
-#' `(average)` row, which is left out of the importance table). Maxent's
+#' `(average)` row, which only `results` keeps). Maxent's
 #' own AUCs use its background, not independent absences; evaluate the
 #' predictions with [evaluate_models()] on independent points where you
 #' have them.
@@ -891,7 +922,12 @@ print.sdm_input <- function(x, ...) {
 #'   `output_fold1`, ... of [to_maxent()]).
 #' @param read_predictions Read the prediction grids (`.asc`, or `.tif`)
 #'   that Maxent wrote next to its results, as one [terra::SpatRaster]
-#'   (named `<folder>_<file>`).
+#'   (named `<folder>_<file>`). Its other grids are left out: the effect of
+#'   clamping, the novelty maps and, with replicates, the summaries over the
+#'   runs (`_avg`, `_stddev`, ...), of which [ensemble_models()] gives its own.
+#' @param crs CRS of the grids, which Maxent does not record. Default: that of
+#'   the grids [to_maxent()] wrote to `layers/` beside the output folder; if
+#'   there are none, the grids have no CRS.
 #' @return A list of class `maxent_results`: `results` (the summary table,
 #'   with a column `folder`), `importance` (long: `folder`, `run`, `model`
 #'   (folder and run), `variable`, `contribution`,
@@ -915,7 +951,7 @@ print.sdm_input <- function(x, ...) {
 #'            file.path(d, "maxentResults.csv"))
 #' mr <- read_maxent(d, read_predictions = FALSE)
 #' mr$importance
-read_maxent <- function(dir, read_predictions = TRUE) {
+read_maxent <- function(dir, read_predictions = TRUE, crs = NULL) {
   res <- list()
   imp <- list()
   ev <- list()
@@ -948,11 +984,18 @@ read_maxent <- function(dir, read_predictions = TRUE) {
                           training_auc = col("Training AUC"),
                           test_samples = col("#Test samples"),
                           test_auc = col("Test AUC"),
-                          stringsAsFactors = FALSE)
+                          stringsAsFactors = FALSE)[one, , drop = FALSE]
     if (read_predictions) {
       g <- list.files(d, pattern = "\\.(asc|tif)$", full.names = TRUE)
+      g <- g[is_maxent_prediction(tools::file_path_sans_ext(basename(g)))]
+      cr <- if (is.null(crs)) maxent_crs(d) else crs
       for (k in g) {
         r1 <- terra::rast(k)
+        # (terra takes a grid without a CRS for degrees if it could be)
+        if (!is.null(cr) && !file.exists(sub("\\.[^.]*$", ".prj", k)) &&
+            (grepl("asc$", k) || !nzchar(terra::crs(r1)))) {
+          suppressWarnings(terra::crs(r1) <- cr)
+        }
         names(r1) <- paste0(folder, "_", tools::file_path_sans_ext(
           basename(k)))
         preds[[length(preds) + 1]] <- r1
@@ -961,6 +1004,12 @@ read_maxent <- function(dir, read_predictions = TRUE) {
   }
   bind <- function(z) {
     if (!length(z)) return(NULL)
+    # the full model has no columns on test records, the folds do
+    all <- unique(unlist(lapply(z, names)))
+    z <- lapply(z, function(d) {
+      d[setdiff(all, names(d))] <- NA
+      d[all]
+    })
     o <- do.call(rbind, unname(z))
     rownames(o) <- NULL
     o
@@ -975,6 +1024,30 @@ read_maxent <- function(dir, read_predictions = TRUE) {
             class = "maxent_results")
 }
 
+# Which grids of a Maxent output folder are predictions? (internal) `x`: file
+# names without extension. Maxent adds a suffix to the name of the prediction
+# for its other grids, so a name counts as one of these only beside that
+# prediction; the summaries over replicates always come together.
+is_maxent_prediction <- function(x) {
+  extra <- "_(clamping|novel|novel_limiting)$"
+  extra <- grepl(extra, x) & sub(extra, "", x) %in% c(
+    x, sub("_avg$", "", x))
+  stats <- "_(avg|max|median|min|stddev)$"
+  base <- sub(stats, "", x)
+  stats <- grepl(stats, x) & paste0(base, "_avg") %in% x &
+    paste0(base, "_stddev") %in% x
+  !extra & !stats
+}
+
+# CRS of the layers written by to_maxent() beside an output folder (internal)
+maxent_crs <- function(d) {
+  l <- list.files(file.path(dirname(normalizePath(d, mustWork = FALSE)),
+                            "layers"), pattern = "\\.asc$", full.names = TRUE)
+  if (!length(l)) return(NULL)
+  cr <- terra::crs(terra::rast(l[1]))
+  if (nzchar(cr)) cr
+}
+
 #' @export
 print.maxent_results <- function(x, ...) {
   say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
@@ -982,13 +1055,10 @@ print.maxent_results <- function(x, ...) {
   e <- x$evaluation
   cat("Maxent results: ", length(unique(e$folder)), " folder(s), ",
       nrow(e), " run(s)\n\nIN SHORT\n", sep = "")
-  one <- !grepl("\\(average\\)$", e$run)
-  if (any(!is.na(e$test_auc[one]))) {
+  if (any(!is.na(e$test_auc))) {
     say(paste0("Test AUC reported by Maxent: ",
-               formatC(min(e$test_auc[one], na.rm = TRUE), digits = 3,
-                       format = "f"), " to ",
-               formatC(max(e$test_auc[one], na.rm = TRUE), digits = 3,
-                       format = "f"), " (against Maxent's background, not ",
+               paste(unique(fmt3(range(e$test_auc, na.rm = TRUE))),
+                     collapse = " to "), " (against Maxent's background, not ",
                "independent absences)."))
   }
   if (!is.null(x$importance)) {

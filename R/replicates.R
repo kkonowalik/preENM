@@ -243,6 +243,15 @@ replicate_sufficiency <- function(x, design = NULL,
     stop("`quantile` must be in (0, 1].", call. = FALSE)
   }
   cost <- rs_cost(cost)
+  if (is.null(x)) {
+    stop("`x` is NULL", switch(what,
+      evaluation = paste0(": it holds no evaluation scores. biomod2 computes ",
+                          "them only when BIOMOD_Modeling() gets ",
+                          "`metric.eval`, e.g. c(\"TSS\", \"AUCroc\")"),
+      importance = paste0(": it holds no variable importance. biomod2 ",
+                          "computes it only when BIOMOD_Modeling() gets ",
+                          "`var.import`, e.g. 3")), ".", call. = FALSE)
+  }
   if (!is.null(threshold) && what != "map") {
     stop("`threshold` applies to maps (what = \"map\").", call. = FALSE)
   }
@@ -254,6 +263,11 @@ replicate_sufficiency <- function(x, design = NULL,
   D <- inp$D
   # full models against runs
   full <- grepl("^(allrun|full|all)$", tolower(D$run))
+  if (full_models == "only" && !any(full)) {
+    stop("No full models among the predictions (biomod2 calls their run ",
+         "allRun): leave out `full_models = \"only\"` to judge the runs.",
+         call. = FALSE)
+  }
   if (any(full) && !all(full)) {
     keep <- if (full_models == "drop") !full else full
     message(sum(!keep), " ", if (full_models == "drop") "full models" else
@@ -527,6 +541,11 @@ rs_input <- function(x, design, what, set, run, algorithm, id, value, model,
                      n_cells) {
   unit <- switch(what, map = "cell", importance = "variable",
                  evaluation = "metric")
+  if (inherits(x, "enm_ensemble")) {
+    stop("An ensemble has already averaged its replicates: give the maps of ",
+         "the single models.", call. = FALSE)
+  }
+  if (is_map_list(x) && length(x) && what == "map") x <- as_grid(x)
   if (inherits(x, c("SpatRaster", "RasterLayer", "RasterStack",
                     "RasterBrick")) || is.character(x)) {
     if (what != "map") stop("Rasters are predictions: use what = \"map\".",
@@ -1060,7 +1079,8 @@ print.replicate_sufficiency <- function(x, digits = 3, ...) {
     iv <- x$interval
     say(paste0("Resampling the ", p$sets, " sets, the number of sets needed ",
                "at ", iv$runs, " run", if (iv$runs != 1) "s",
-               " per set ranges from ", iv$lower, " to ", iv$upper,
+               " per set ", if (iv$lower == iv$upper) paste("is", iv$lower)
+               else paste("ranges from", iv$lower, "to", iv$upper),
                " (90% of ", iv$n, " bootstrap resamples)",
                if (p$sets < 10) paste0(": with ", p$sets, " sets the ",
                                        "variation between sets is ",

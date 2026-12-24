@@ -48,7 +48,7 @@
 #' are candidates for removal. The test is a screen, with three limits: it
 #' looks at one layer at a time, so a layer that matters only in
 #' combination with another can be missed; a layer correlated with a true
-#' driver is relevant too; and recording bias along a layer (e.g. records
+#' driver is relevant too; and sampling bias along a layer (e.g. records
 #' mostly from lowlands) looks like a response, so use thinned records.
 #' The test is also deliberately cautious about layers that are a single
 #' gradient across the whole area (e.g. temperature in a small flat
@@ -201,6 +201,7 @@ print.variable_relevance <- function(x, digits = 3, ...) {
   if (!is.null(st)) {
     cat("Relevance of the predictors: ", st$n_records, " occupied cells, ",
         st$n_null, " random layers each (null: ", st$null, ")\n", sep = "")
+    in_short(short_relevance(df))
     cat("  Not distinguishable from random (p > ", st$alpha, "): ",
         if (any(!df$relevant)) paste(df$layer[!df$relevant], collapse = ", ")
         else "none", "\n\n", sep = "")

@@ -3,7 +3,7 @@
 #' A crossed scenario set for testing truncation remedies
 #'
 #' Builds the [benchmark_unit()]s of a truncation experiment for
-#' [benchmark_diagnostics()], crossing treatments against a common withheld
+#' [benchmark_diagnostics()], crossing treatments against a common held-out
 #' projection region, since no published experiment separates them. The
 #' truth is yours (e.g. from [benchmark_truth()]); the models are fitted by
 #' your `fit` function, so preENM fits nothing.
@@ -54,18 +54,18 @@
 #'
 #' @param truth Occurrence probability ([terra::SpatRaster], 0-1).
 #' @param env Predictors ([terra::SpatRaster]) on the grid of `truth`.
-#' @param full,truncated,wide,projection Regions (logical rasters or
-#'   vectors): the whole range sampled by the full-information fit, the
-#'   truncated sampling region, the wide background domain, and the
-#'   withheld projection region.
+#' @param full,truncated,wide,projection Regions (polygons, logical rasters
+#'   or one logical value per cell): the whole range sampled by the
+#'   full-information fit, the truncated sampling region, the wide background
+#'   domain, and the held-out projection region.
 #' @param fit Your model: `function(presence, background, env)` returning
 #'   a prediction (raster or vector over the cells of `truth`, 0-1).
 #'   `presence` and `background` are data.frames with `x`, `y` and the
 #'   predictor values.
 #' @param correct Optional `function(records, env)` returning the rows of
 #'   `records` to keep (see Details).
-#' @param polygons Optional named list of regions (logical rasters or
-#'   vectors) to draw the background from, e.g. `list(proposed = ...,
+#' @param polygons Optional named list of regions (given in the same ways) to
+#'   draw the background from, e.g. `list(proposed = ...,
 #'   area_matched = ..., environment_matched = ...)`.
 #' @param diagnose Optional `function(presence, background, env,
 #'   prediction)` returning a named list of diagnostic rasters or vectors,
@@ -136,7 +136,7 @@ truncation_scenario_set <- function(truth, env, full, truncated, wide,
   ev <- terra::values(e)
   xy <- terra::xyFromCell(truth, seq_len(n))
   reg <- function(r, what) {
-    v <- bench_values(r, truth[[1]], what, n)
+    v <- bench_region(r, truth[[1]], what, n)
     !is.na(v) & v != 0 & !is.na(tv) & stats::complete.cases(ev)
   }
   R_full <- reg(full, "full")

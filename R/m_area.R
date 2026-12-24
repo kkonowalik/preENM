@@ -462,7 +462,7 @@ linking_distance <- function(points, link_km = NULL,
 #' **Use it by default, not as an optional check.** The choice of
 #' calibration area was the most influential factor in simulations of model
 #' accuracy, explaining half of its variance, more than regularisation,
-#' collinearity treatment and spatial thinning together (Luna et al. 2024).
+#' collinearity treatment and thinning by distance together (Luna et al. 2024).
 #' Comparing several delimitations (geometric, simulated with
 #' `method = "simulation"`, and the minimal extent of [m_minimal()]) and
 #' reporting how much they differ is therefore part of choosing M, not a
@@ -1083,6 +1083,7 @@ m_linking <- function(prep, link_km, link_search, link2_max_km,
 print.m_linking <- function(x, ...) {
   cat("Linking distance L = ", round(x$L), " km",
       l_source_label(x), "\n", sep = "")
+  in_short(short_linking(x))
   if (!is.null(x$effort_gaps)) {
     g <- x$effort_gaps[x$effort_gaps$surveyed_gap, , drop = FALSE]
     cat("Recording effort: ", nrow(g), " of ",
@@ -2023,8 +2024,8 @@ plot.m_simulation <- function(x, base_size = 11, file = NULL, width = 2100,
   d <- d[d$access > 0, , drop = FALSE]
   lonlat <- terra::is.lonlat(a)
   ggplot2::ggplot() +
-    ggplot2::geom_raster(data = d, ggplot2::aes(.data$x, .data$y,
-                                                fill = .data$access)) +
+    geom_cells(data = d, ggplot2::aes(.data$x, .data$y,
+                                      fill = .data$access)) +
     ggplot2::scale_fill_distiller(palette = "YlGnBu", direction = 1,
                                   trans = "log10",
                                   name = "Mean accesses\nper cell") +

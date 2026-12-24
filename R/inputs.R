@@ -12,6 +12,9 @@
 #' | a linking distance (`link_km`) | a number of km, or the result of [linking_distance()] or [delimit_m()] |
 #' | a block size (`block_size`) | a number of km, or the result of [suggest_block_size()] |
 #' | predictors (`vars`, `variables`, `n_predictors`) | names, or the result of [select_variables()] or [best_sets()], of which the best set is taken. For a raster: `env[[kept(vs)]]` |
+#' | prediction maps (`models`, `predictions`, `projections`, `pool`, `suitability`, `newdata`, the `x` of [range_metrics()], [prediction_overlap()] and other functions of maps) | a [terra::SpatRaster], raster files, a named list of maps; or the result of [ensemble_models()] (the ensemble), [recalibrate()] with a raster (the recalibrated map), [read_maxent()] (its grids) or [coordinate_spread()] (the mean). Every layer of a file counts. Models, projections to partition and replicates may also be given as folders |
+#' | the evaluation of the models (`x` of [select_models()], `evaluation`) | the result of [evaluate_models()], whose criteria and tolerance are kept, [evaluate_cv()] or [temporal_validation()] |
+#' | evaluation points (`data`) | the table of [extract_predictions()], which remembers where its points are |
 #' | a threshold (`threshold`, `thresholds`, `suitability_threshold`) | a number, or the result of [thresholds()]; where one number is needed and the table has several rules, `maxSSS` is taken, with a message. On 0-1 or on the scale of the model (see the section "Prediction scales" of [extract_predictions()]) |
 #'
 #' **Coordinates.** Columns are recognised by their names or named in
@@ -21,8 +24,12 @@
 #' returns the records it was given as `sf` or `SpatVector`, they come back
 #' as a table with `lon` and `lat` in degrees.
 #'
-#' **What is not taken.** [jitter_uncertainty()] and [null_occurrences()]
-#' give several data sets, not one: run the next step for each, e.g.
+#' For example, the ranges of two ensembles are compared with
+#' `range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)`.
+#'
+#' **What is not taken.** An area is not a raster: where a raster is needed,
+#' give `crop_to_m(env, m)`. [jitter_uncertainty()] and [null_occurrences()]
+#' give several datasets, not one: run the next step for each, e.g.
 #' `lapply(j$replicates, thin_by_cell, raster = env)`. [m_report()],
 #' [odmap_table()] and [rmm_table()] describe how M was delimited, so their
 #' `m` must come from [delimit_m()].
@@ -42,7 +49,7 @@ NULL
 
 # The result of one step as the input of the next (internal) --------------------
 #
-# Every function that takes records, an area, an extent, a linking distance, a
+# Every function that takes records, maps, an area, an extent, a linking distance, a
 # block size, a set of variables or a threshold reads it through one of the
 # helpers below, so that the result of the function that made it can be given
 # as it is.
@@ -214,4 +221,142 @@ threshold_of <- function(x) {
   message("Threshold: ", signif(x$threshold[i], 3), " (rule ", x$rule[i],
           "; give one row of the table for another).")
   x$threshold[i]
+}
+
+# Thresholds of several models as a named vector: numbers unchanged, or a
+# table of thresholds(), one rule for all models as in threshold_of() (internal)
+thresholds_of <- function(x) {
+  if (!inherits(x, "enm_thresholds")) return(x)
+  if (!"model" %in% names(x)) return(threshold_of(x))
+  mods <- unique(as.character(x$model))
+  if (anyDuplicated(x$model)) {
+    rules <- Reduce(intersect, split(as.character(x$rule), x$model))
+    r <- c(intersect(c("maxSSS", "maxTSS"), rules), rules)[1]
+    if (is.na(r)) {
+      stop("The threshold table has no rule that all its models share.",
+           call. = FALSE)
+    }
+    message("Thresholds: rule ", r, " (give the rows of one rule for ",
+            "another).")
+    x <- x[x$rule == r, , drop = FALSE]
+  }
+  stats::setNames(x$threshold[match(mods, x$model)], mods)
+}
+
+# Maps of one step in the next (internal) ---------------------------------------
+#
+# as_grid(), as_model_list() and ensemble_stack() read every raster of the
+# package through map_of() and map_layers(), so that all functions take the
+# same kinds of input.
+
+# The map held by the result of another function; anything else unchanged
+map_of <- function(x) {
+  if (inherits(x, "accessibility_effort")) return(x$layer)
+  if (inherits(x, "enm_ensemble")) return(x$raster[["ensemble"]])
+  if (inherits(x, "coordinate_spread")) return(x$raster[["mean"]])
+  if (inherits(x, "recalibration")) {
+    if (!inherits(x$predictions, "SpatRaster")) {
+      stop("This result of recalibrate() holds no map: run it with the ",
+           "raster of predictions as `newdata`.", call. = FALSE)
+    }
+    return(x$predictions)
+  }
+  if (inherits(x, "maxent_results")) {
+    if (is.null(x$predictions)) {
+      stop("This result of read_maxent() holds no prediction grids.",
+           call. = FALSE)
+    }
+    return(x$predictions)
+  }
+  if (inherits(x, c("m_area", "m_minimal", "survey_area", "m_scenarios"))) {
+    stop("This is an area, not a raster: give a raster with values inside ",
+         "it, e.g. crop_to_m(env, m).", call. = FALSE)
+  }
+  x
+}
+
+legacy_rasters <- c("RasterLayer", "RasterStack", "RasterBrick")
+
+# A list of maps, and not a table or another classed result (internal)
+is_map_list <- function(x) is.list(x) && !is.object(x)
+
+# Raster files, with the folders among them replaced by the rasters they hold;
+# names are kept for files (internal)
+raster_files <- function(x, pattern, recursive) {
+  # GDAL also reads names that are no files, e.g. /vsizip/a.zip/b.tif or
+  # NETCDF:a.nc:var
+  special <- grepl("^/vsi|^[A-Za-z0-9_]{2,}:", x)
+  missing <- x[!file.exists(x) & !special]
+  if (length(missing)) {
+    stop("Not found: ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  nms <- if (is.null(names(x))) rep("", length(x)) else names(x)
+  out <- lapply(seq_along(x), function(i) {
+    # (an ArcInfo grid is a folder that is one raster)
+    if (!dir.exists(x[i]) || file.exists(file.path(x[i], "hdr.adf"))) {
+      return(stats::setNames(x[[i]], nms[i]))
+    }
+    f <- list.files(x[i], pattern = pattern, full.names = TRUE,
+                    recursive = recursive, ignore.case = TRUE)
+    stats::setNames(f, rep("", length(f)))
+  })
+  out <- unlist(out)
+  if (!length(out)) stop("No raster files found.", call. = FALSE)
+  # (a file given beside its folder counts once)
+  out[!duplicated(paste(names(out), out))]
+}
+
+# Any maps as a named list of single layers (internal). One layer is named by
+# its element of the list or its file; the layers of a raster with several keep
+# their own names, with that of the element in front when they would repeat.
+map_layers <- function(x, pattern = "\\.tif{1,2}$", recursive = FALSE,
+                       what = "models") {
+  x <- map_of(x)
+  if (inherits(x, legacy_rasters)) x <- terra::rast(x)
+  split_layers <- function(r) {
+    stats::setNames(lapply(seq_len(terra::nlyr(r)), function(i) r[[i]]),
+                    names(r))
+  }
+  if (inherits(x, "SpatRaster")) return(split_layers(x))
+  if (is.character(x)) {
+    x <- raster_files(x, pattern, recursive)
+    nms <- names(x)
+    nms[nms == ""] <- tools::file_path_sans_ext(basename(x[nms == ""]))
+    parts <- lapply(unname(x), terra::rast)
+  } else if (is_map_list(x) && length(x)) {
+    parts <- lapply(unname(x), function(m) {
+      m <- map_of(m)
+      if (is.character(m) || inherits(m, legacy_rasters)) m <- terra::rast(m)
+      if (!inherits(m, "SpatRaster")) {
+        stop("Every element of `", what, "` must be a SpatRaster or a file ",
+             "path.", call. = FALSE)
+      }
+      m
+    })
+    nms <- if (is.null(names(x))) rep("", length(x)) else names(x)
+  } else {
+    stop("`", what, "` must be a SpatRaster, raster file(s) or folder(s), or ",
+         "a list of them.", call. = FALSE)
+  }
+  n <- vapply(parts, terra::nlyr, numeric(1))
+  own <- lapply(parts, names)
+  lab <- lapply(seq_along(parts), function(i) {
+    if (n[i] == 1 && nms[i] != "") nms[i] else own[[i]]
+  })
+  if (anyDuplicated(unlist(lab))) {
+    many <- n > 1 & nms != ""
+    lab[many] <- Map(paste, nms[many], lab[many], sep = "_")
+  }
+  stats::setNames(unlist(lapply(parts, split_layers), recursive = FALSE),
+                  unlist(lab))
+}
+
+# Single layers as one raster (internal)
+stack_maps <- function(l) {
+  x <- tryCatch(terra::rast(unname(l)), error = function(e) {
+    stop("The rasters cannot be stacked (do they share the same grid?): ",
+         conditionMessage(e), call. = FALSE)
+  })
+  names(x) <- names(l)
+  x
 }

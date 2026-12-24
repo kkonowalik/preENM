@@ -21,7 +21,7 @@ extension, a name without extension is saved as PNG and PDF.}
 A ggplot object.
 }
 \description{
-The calibration curve of the withheld records before and after
+The calibration curve of the held-out records before and after
 recalibration (observed frequency per bin against the mean prediction,
 with the line of perfect calibration) and the fitted mapping from the
 original to the recalibrated prediction.

@@ -6,6 +6,7 @@ print.m_area <- function(x, ...) {
   cat("Accessible area (M): method ", s$method,
       if (s$link_mult != 1) paste0(" at ", s$link_mult, " x L"), "\n",
       sep = "")
+  in_short(short_m(x))
   cat("Linking distance L = ", round(x$linking$L), " km",
       l_source_label(x$linking),
       "; L2 = ", round(s$L2), " km; ", x$linking$n_clusters,
@@ -50,7 +51,8 @@ print.m_area <- function(x, ...) {
 #' @export
 print.m_scenarios <- function(x, ...) {
   cat("M scenarios (reference: ", x$reference, "); L = ", round(x$linking$L),
-      " km, L2 = ", round(x$linking$L2), " km\n\n", sep = "")
+      " km, L2 = ", round(x$linking$L2), " km\n", sep = "")
+  in_short(short_scenarios(x))
   print(x$comparison, row.names = FALSE)
   sensitivity_footer("how M is delimited")
   invisible(x)

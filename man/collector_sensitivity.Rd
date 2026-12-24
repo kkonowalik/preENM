@@ -51,7 +51,7 @@ An object of class \code{collector_sensitivity}: \code{raster} (layers
 \code{mean}, \code{sd} and \code{cv} of the scaled density over the replicates,
 \code{confident} and \code{difference} = confident minus mean), \code{summary} (the
 spread over the cells, the share of probability that moves, the
-agreement on records), \code{effort} (represented sampling effort of the full
+agreement on records), \code{effort} (represented recording effort of the full
 and the confident set), \code{records} (per target record: share of
 replicates in which it is up-weighted), \code{backgrounds}, \code{resolution} and
 \code{settings}. See \code{\link[=plot_collector_sensitivity]{plot_collector_sensitivity()}}.
@@ -93,7 +93,7 @@ its collector's weight gives it more than an even share of the density
 share of target records classified alike in every replicate.
 \item \strong{Confident only.} One further scenario keeps only the records whose
 principal collector reached \code{confident} (default \code{"medium"}): how much
-the represented sampling effort differs from the full set (records,
+the represented recording effort differs from the full set (records,
 collectors, records per collector, single-record collectors) and how
 far its background moves. Dropping unresolved names is not neutral:
 attribution was worst where collectors contributed few specimens

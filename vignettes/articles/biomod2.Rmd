@@ -19,6 +19,7 @@ by biomod2 without conversion by hand.
 | Background (pseudo-absences) | `sample_background()` with `n_sets` (uniform, effort, target group, thickening) | `PA.strategy = "user.defined"`, `PA.user.table` |
 | Folds | `spatial_folds()`, `environmental_folds()`, `group_folds()`, `temporal_folds()` | `CV.strategy = "user.defined"`, `CV.user.table` |
 | Predictions | `evaluate_models()`, `select_models()`, `ensemble_models()`, `thresholds()`, `range_metrics()`, `extrapolation_risk()` | `get_predictions()` |
+| Held-out predictions | `biomod2_cv()`, `evaluate_cv()`, `worst_fold()`, `accuracy_by_novelty()` | `BIOMOD_Modeling()` |
 | Variable importance | `importance_stability()` | `get_variables_importance()` |
 
 ## Before biomod2: the data design {#before-biomod2-the-data-design}
@@ -48,15 +49,32 @@ dat <- do.call(BIOMOD_FormatingData, b2$formating)
 mod <- do.call(BIOMOD_Modeling,
                c(list(bm.format = dat, modeling.id = "preENM",
                       models = c("GLM", "GAM", "RF", "MAXNET"),
+                      metric.eval = c("TSS", "AUCroc"),
                       var.import = 3, CV.do.full.models = FALSE),
                  b2$modeling))
 ```
 
-The pseudo-absence table holds, in each set, all presences and absences
-plus the background points of that set; the cross-validation table marks
+The pseudo-absence table holds, in each set, all presences plus the
+background points of that set; the cross-validation table marks
 the calibration rows (`TRUE`) of each run, with column names in biomod2's
 format (`_PA1_RUN1`, ...). Points without values in all predictors are
 left out, as biomod2 would.
+
+- **True absences.** Give them as `absence` instead of `background`: biomod2
+  refuses data that hold both true absences and pseudo-absences. If you model
+  with a background, keep the absences to evaluate the predictions, as below.
+- **Full models.** biomod2 fits models on all points of a set (`allRun`) only
+  if the table has a column for them; without one it ignores
+  `CV.do.full.models = TRUE` and says so. `to_biomod2(full_models = TRUE)` adds
+  the columns.
+- **Scores.** biomod2 evaluates its models only when `metric.eval` is given;
+  without it `get_evaluations()` returns `NULL`.
+- **Another folder.** biomod2 4.3-4-8 makes the folder of a projection in the
+  working directory, whatever `dir_name` says, and then stops with "path does
+  not exist". Use `setwd()` rather than `dir_name` to write elsewhere.
+- **`thresholds()`.** `library(biomod2)` also attaches maxnet, whose function
+  of the same name then hides that of preENM. Write `preENM::thresholds()`, as
+  below.
 
 ## After biomod2: predictions into preENM {#after-biomod2-predictions-into-preenm}
 
@@ -93,8 +111,27 @@ best <- pred[[sel$model[sel$selected]]]
 ens  <- ensemble_models(best, rescale = 1000)
 tab  <- extract_predictions(best, survey_presences, survey_absences,
                             rescale = 1000)
-thr  <- thresholds(tab)
+thr  <- preENM::thresholds(tab)                  # maxnet has a thresholds() too
 ```
+
+## Held-out scores of the runs {#held-out-scores-of-the-runs}
+
+The predictions that `get_predictions(mod)` gives for the points of the design
+are numbered within each pseudo-absence set. `biomod2_cv()` finds the points
+again and returns, for every run, the predictions at the points held out from
+it, with their coordinates:
+
+```r
+cvd <- biomod2_cv(mod, b2)                       # model, set, fold, point, obs, pred, x, y
+cv  <- evaluate_cv(cvd, set = "set", rescale = 1000)
+cv                                               # do the folds tell the models apart?
+worst_fold(cvd[cvd$set == "PA1", ], which_model = "GLM", env = env,
+           points_crs = terra::crs(env), rescale = 1000)
+```
+
+The AUC and TSS agree with biomod2's own (`get_evaluations()`), and the other
+metrics, the audit of the folds and `accuracy_by_novelty()` are open to the same
+predictions.
 
 ## Variable importance across runs {#variable-importance-across-runs}
 
@@ -127,11 +164,13 @@ It reads biomod2's model names (`species_PA1_RUN2_GLM`) and the columns of
 bg  <- sample_background(env, n = 10000, n_sets = 5, seed = 1)
 b2  <- to_biomod2(pres, env, background = bg, resp_name = "species",
                   folds = function(p) spatial_folds(p, k = 5,
-                    block_size = 100, coords = c("x", "y"), seed = 1))
+                    block_size = 100, coords = c("x", "y"), seed = 1),
+                  full_models = TRUE)    # also one model per set on all points
 dat <- do.call(BIOMOD_FormatingData, b2$formating)
 mod <- do.call(BIOMOD_Modeling,
                c(list(bm.format = dat, modeling.id = "pilot",
                       models = c("GLM", "GAM", "RF", "MAXNET"),
+                      metric.eval = c("TSS", "AUCroc"),
                       var.import = 3, CV.do.full.models = TRUE),
                  b2$modeling))
 
@@ -189,4 +228,6 @@ the number of sets that brings it below the tolerance.
 - The folds of preENM can be audited before modelling (`fold_report()`,
   `plot_folds()`) and compared after it (`cv_sensitivity()`).
 - `to_biomod2()` needs no biomod2 to run: it returns lists of arguments.
-  The formats follow biomod2 4.x.
+  The formats follow biomod2 4.x. The code of this article was run with biomod2
+  4.3-4-8 on Windows, and the round trip is tested with it on Linux too: the
+  held-out points, predictions and AUCs of `biomod2_cv()` are those of biomod2.

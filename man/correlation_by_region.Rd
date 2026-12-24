@@ -20,7 +20,7 @@ not used), \code{max_abs_rho}, \code{pair}, \code{pairs_above}, \code{max_vif} a
 \code{passes}; \code{NULL} when the selection has no regions.
 }
 \description{
-Shows each region of each data set on its own line: how many sampled
+Shows each region of each dataset on its own line: how many sampled
 cells it has, the strongest correlation among the variables and the
 pair that has it, the number of pairs at or above the regional limit and
 the largest VIF. Without \code{set} the table describes all candidate

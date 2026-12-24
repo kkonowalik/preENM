@@ -4,7 +4,7 @@
 #'
 #' [calibration_curve()] shows whether predictions match the observed
 #' frequency of occurrence; `recalibrate()` repairs a mismatch. It fits a
-#' mapping from the predicted value to the observed frequency on withheld
+#' mapping from the predicted value to the observed frequency on held-out
 #' records (observations and predictions, from any software) and applies it
 #' to a prediction raster or a vector. Both methods are model-free: they use
 #' only pairs of observation and prediction, as in ENMTools through CalibratR
@@ -23,10 +23,10 @@
 #'   Niculescu-Mizil & Caruana (2005) compare the two.
 #'
 #' **In plain words.** A model may rank places well yet put the wrong
-#' numbers on them. Suppose that, among withheld survey sites the model
+#' numbers on them. Suppose that, among held-out survey sites the model
 #' gave about 0.8, the species was found at only 4 in 10, and among sites
 #' it gave about 0.2, at 1 in 10. Recalibration learns this translation
-#' ("0.8 means 0.4, 0.2 means 0.1") from the withheld records and rewrites
+#' ("0.8 means 0.4, 0.2 means 0.1") from the held-out records and rewrites
 #' the map with it: a cell that showed 0.8 now shows 0.4. Which places
 #' rank highest does not change; only the numbers do. This matters when
 #' the number itself is used: an expected number of occupied sites (the
@@ -35,10 +35,10 @@
 #' compared across species. It does not matter for ranking areas, or for a
 #' threshold chosen on the same predictions (e.g. maximum TSS), which
 #' moves with the numbers. It gives probabilities of occurrence only when
-#' the withheld records are presences and true absences from a
+#' the held-out records are presences and true absences from a
 #' representative survey (see below).
 #'
-#' **Withheld records.** Fit the mapping on records not used to fit the
+#' **Held-out records.** Fit the mapping on records not used to fit the
 #' model (an independent sample, or the held-out folds of cross-validation),
 #' and apply it to other predictions: fitting and applying on the same
 #' records is refused. With `folds`, the mapping is fitted by
@@ -59,7 +59,7 @@
 #' occurrence: recalibration aligns the predictions with the share of
 #' presences among the records supplied, which depends on how many
 #' background points there are, and it inherits the sampling bias of those
-#' records. If the withheld data are biased, the recalibration transfers
+#' records. If the held-out data are biased, the recalibration transfers
 #' the bias. Recalibrate to absolute probabilities only with presence-absence
 #' data from a representative design.
 #'
@@ -67,14 +67,14 @@
 #' & Elkan 2002); preENM applies them to prediction rasters. Compare the two
 #' methods, and the folds.
 #'
-#' @param obs Observations of the withheld records (1 presence, 0 absence or
+#' @param obs Observations of the held-out records (1 presence, 0 absence or
 #'   background).
 #' @param pred Predictions at those records (0-1).
-#' @param newdata Predictions to recalibrate: a [terra::SpatRaster] (or
-#'   path) or a numeric vector. `NULL` recalibrates nothing and returns the
+#' @param newdata Predictions to recalibrate: a [terra::SpatRaster] (or a
+#'   path, or the result of [ensemble_models()]) or a numeric vector. `NULL` recalibrates nothing and returns the
 #'   mapping.
 #' @param method `"isotonic"` or `"platt"`.
-#' @param folds Optional fold of each withheld record, for cross-validated
+#' @param folds Optional fold of each held-out record, for cross-validated
 #'   recalibration.
 #' @param bins,binning Bins of [calibration_curve()] for the metrics.
 #' @param filename Optional GeoTIFF for a recalibrated raster.
@@ -88,7 +88,7 @@
 #' @return An object of class `recalibration`: `predictions` (the
 #'   recalibrated `newdata`), `mapping` (the fitted mapping: for isotonic the
 #'   knots `x` and `y` of the step function, for Platt the coefficients),
-#'   `before` and `after` ([calibration_curve()] results on the withheld
+#'   `before` and `after` ([calibration_curve()] results on the held-out
 #'   records; `after` out-of-fold with `folds`), `auc` (before and after),
 #'   `withheld` (the observations, predictions and recalibrated values) and
 #'   `settings`. `predict(x, newdata)` applies the mapping to another
@@ -123,7 +123,7 @@
 #' p <- runif(2000)                       # well-calibrated suitability
 #' y <- rbinom(2000, 1, p)
 #' q <- p^3                               # a model that predicts too low
-#' i <- 1:1000                            # withheld records
+#' i <- 1:1000                            # held-out records
 #' rc <- recalibrate(y[i], q[i], newdata = q[-i])
 #' rc
 #' plot_recalibrate(rc)
@@ -145,8 +145,8 @@ recalibrate <- function(obs, pred, newdata = NULL,
   ok <- !is.na(obs) & !is.na(pred)
   if (!all(obs[ok] %in% c(0, 1))) stop("`obs` must be 0 or 1.",
                                        call. = FALSE)
-  if (is.character(newdata) && length(newdata) == 1) {
-    newdata <- terra::rast(newdata)
+  if (!is.null(newdata) && !is.numeric(newdata) && !is.data.frame(newdata)) {
+    newdata <- as_grid(newdata)
   }
   if (!is.null(newdata) && !is.numeric(newdata) &&
       !inherits(newdata, "SpatRaster")) {
@@ -168,7 +168,7 @@ recalibrate <- function(obs, pred, newdata = NULL,
          call. = FALSE)
   }
   if (length(unique(y)) < 2) {
-    stop("The withheld records need both presences and zeros.",
+    stop("The held-out records need both presences and zeros.",
          call. = FALSE)
   }
   # the records to recalibrate must not be the fitting records themselves
@@ -177,12 +177,12 @@ recalibrate <- function(obs, pred, newdata = NULL,
       isTRUE(all.equal(as.numeric(newdata), as.numeric(pred)))) {
     stop("`newdata` are the records the mapping is fitted on: fitting and ",
          "applying on the same records gives an optimistic, circular ",
-         "result. Fit on withheld records and apply to other predictions, ",
+         "result. Fit on held-out records and apply to other predictions, ",
          "or give `folds` and leave `newdata` out to recalibrate the ",
-         "withheld records out-of-fold.", call. = FALSE)
+         "held-out records out-of-fold.", call. = FALSE)
   }
   fit <- recal_fit(y, p, method)
-  # recalibrated withheld values: out-of-fold with folds, else in-sample
+  # recalibrated held-out values: out-of-fold with folds, else in-sample
   if (!is.null(fo)) {
     r_in <- numeric(length(y))
     for (k in unique(fo)) {
@@ -236,7 +236,7 @@ recal_fit <- function(y, p, method) {
     cf <- unname(g$coefficients)
     if (!is.finite(cf[2]) || cf[2] <= 0) {
       warning("The fitted Platt slope is not positive: the predictions do ",
-              "not rank the withheld records, and recalibration would ",
+              "not rank the held-out records, and recalibration would ",
               "reverse or flatten them.", call. = FALSE)
     }
     return(list(method = "platt", intercept = cf[1], slope = cf[2]))
@@ -311,8 +311,8 @@ recal_apply <- function(fit, v) {
 #' @param ... Not used.
 #' @export
 predict.recalibration <- function(object, newdata, rescale = TRUE, ...) {
-  if (is.character(newdata) && length(newdata) == 1) {
-    newdata <- terra::rast(newdata)
+  if (!is.null(newdata) && !is.numeric(newdata) && !is.data.frame(newdata)) {
+    newdata <- as_grid(newdata)
   }
   d <- recal_divisor(object$settings, recal_range(newdata), rescale)
   if (inherits(newdata, "SpatRaster")) {
@@ -358,7 +358,7 @@ print.recalibration <- function(x, digits = 3, ...) {
   f <- function(v) format(round(v, digits), nsmall = 2)
   say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
                                    exdent = 2), sep = "\n")
-  cat("Recalibration (", s$method, ") fitted on ", s$n, " withheld records",
+  cat("Recalibration (", s$method, ") fitted on ", s$n, " held-out records",
       if (s$cv) paste0(", ", s$n_folds, "-fold cross-validated"),
       "\n\nIN SHORT\n", sep = "")
   say(paste0("Calibration slope ", f(b$slope), " -> ", f(a$slope),
@@ -393,7 +393,7 @@ print.recalibration <- function(x, digits = 3, ...) {
 
 #' Plot a recalibration
 #'
-#' The calibration curve of the withheld records before and after
+#' The calibration curve of the held-out records before and after
 #' recalibration (observed frequency per bin against the mean prediction,
 #' with the line of perfect calibration) and the fitted mapping from the
 #' original to the recalibrated prediction.

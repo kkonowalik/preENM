@@ -279,7 +279,7 @@ plot_suitability_trend <- function(x, layer = c("change", "slope",
                                                                   "s"))
   p <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y))
   if (any(never) && !is.null(s$threshold)) {
-    p <- p + ggplot2::geom_raster(data = d[never, ], fill = "#d9d9d9")
+    p <- p + geom_cells(data = d[never, ], fill = "#d9d9d9")
   }
   dd <- if (is.null(s$threshold)) d else d[!never, , drop = FALSE]
   if (layer == "class") {
@@ -287,13 +287,13 @@ plot_suitability_trend <- function(x, layer = c("change", "slope",
     lab <- paste0(c("Loss", "Little change", "Gain"), " (", sm$cells,
                   " cells, ", pct(sm$share), "% of the area)")
     dd$k <- factor(lv[dd$class], lv, lab)
-    p <- p + ggplot2::geom_raster(data = dd, ggplot2::aes(fill = .data$k)) +
+    p <- p + geom_cells(data = dd, ggplot2::aes(fill = .data$k)) +
       ggplot2::scale_fill_manual(values = stats::setNames(
         c("#a6611a", "#fee08b", "#018571"), lab), name = NULL, drop = FALSE)
     sub <- paste0("Change over the period beyond +/-", s$stable,
                   " counts as gain or loss")
   } else if (layer == "r2") {
-    p <- p + ggplot2::geom_raster(data = dd, ggplot2::aes(fill = .data$r2)) +
+    p <- p + geom_cells(data = dd, ggplot2::aes(fill = .data$r2)) +
       ggplot2::scale_fill_distiller(palette = "YlGnBu", direction = 1,
                                     limits = c(0, 1), name = "R2")
     sub <- "Share of the variance of each series explained by a straight line"
@@ -304,8 +304,7 @@ plot_suitability_trend <- function(x, layer = c("change", "slope",
     nm <- switch(layer, change = "Change over\nthe period",
                  difference = "Last minus\nfirst",
                  slope = paste0("Slope per\n", per_lab))
-    p <- p + ggplot2::geom_raster(data = dd,
-                                  ggplot2::aes(fill = .data[[layer]])) +
+    p <- p + geom_cells(data = dd, ggplot2::aes(fill = .data[[layer]])) +
       ggplot2::scale_fill_distiller(palette = "BrBG", direction = 1,
                                     limits = c(-lim, lim), name = nm)
     sub <- switch(layer,

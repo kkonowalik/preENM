@@ -4,7 +4,7 @@
 \alias{read_maxent}
 \title{Read the results of the Maxent Java program}
 \usage{
-read_maxent(dir, read_predictions = TRUE)
+read_maxent(dir, read_predictions = TRUE, crs = NULL)
 }
 \arguments{
 \item{dir}{One or more Maxent output folders (e.g. \code{output_full},
@@ -12,7 +12,13 @@ read_maxent(dir, read_predictions = TRUE)
 
 \item{read_predictions}{Read the prediction grids (\code{.asc}, or \code{.tif})
 that Maxent wrote next to its results, as one \link[terra:SpatRaster-class]{terra::SpatRaster}
-(named \verb{<folder>_<file>}).}
+(named \verb{<folder>_<file>}). Its other grids are left out: the effect of
+clamping, the novelty maps and, with replicates, the summaries over the
+runs (\verb{_avg}, \verb{_stddev}, ...), of which \code{\link[=ensemble_models]{ensemble_models()}} gives its own.}
+
+\item{crs}{CRS of the grids, which Maxent does not record. Default: that of
+the grids \code{\link[=to_maxent]{to_maxent()}} wrote to \verb{layers/} beside the output folder; if
+there are none, the grids have no CRS.}
 }
 \value{
 A list of class \code{maxent_results}: \code{results} (the summary table,
@@ -33,7 +39,7 @@ prediction grids it wrote, ready for \code{\link[=evaluate_models]{evaluate_mode
 \details{
 \strong{Status and limits.} A utility for Maxent 3.4 output
 (\code{maxentResults.csv}, one row per run; with replicates, also one
-\code{(average)} row, which is left out of the importance table). Maxent's
+\code{(average)} row, which only \code{results} keeps). Maxent's
 own AUCs use its background, not independent absences; evaluate the
 predictions with \code{\link[=evaluate_models]{evaluate_models()}} on independent points where you
 have them.

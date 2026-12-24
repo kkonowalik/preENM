@@ -16,9 +16,11 @@
 #'   anything with an extent: a raster, polygons, an `m_area`.
 #' @param cell Cell size in degrees (default 0.1).
 #' @param taxon_filter SQL condition defining the reference group (default
-#'   vascular plants: `"phylum = 'Tracheophyta'"`).
+#'   vascular plants: `"phylum = 'Tracheophyta'"`). Since October 2026 GBIF
+#'   reads names and keys by the Catalogue of Life.
 #' @param target Optional species names of the target group (e.g. companions
-#'   with the same habitat and recorders, without your species itself).
+#'   with the same habitat and recorders, without your species itself), as
+#'   accepted by the Catalogue of Life.
 #' @param max_uncertainty_m Records with a larger stated uncertainty are
 #'   left out.
 #' @param basis Accepted `basisOfRecord` values.
@@ -54,7 +56,7 @@ gbif_effort_sql <- function(extent, cell = 0.1,
     "FROM occurrence",
     "WHERE", taxon_filter,
     "AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE",
-    "AND occurrenceStatus = 'PRESENT'",
+    "AND occurrenceStatus = 'DETECTED'",
     sprintf("AND basisOfRecord IN (%s)", quote_sql(basis)),
     sprintf(paste("AND (coordinateUncertaintyInMeters IS NULL OR",
                   "coordinateUncertaintyInMeters <= %d)"),
@@ -89,8 +91,12 @@ gbif_effort_sql <- function(extent, cell = 0.1,
 #' @param group The target group: a named value such as `c(genus = "Dryas")`
 #'   or `c(family = "Rosaceae")` (any of `kingdom`, `phylum`, `class`,
 #'   `order`, `family`, `genus`, or their `...Key`), several values for one
-#'   rank (`c(genus = "Salix", genus = "Betula")`), or an SQL condition.
-#' @param exclude_species Species names to leave out (your own species).
+#'   rank (`c(genus = "Salix", genus = "Betula")`), or an SQL condition. GBIF
+#'   reads names by the Catalogue of Life. Its keys are text
+#'   (`c(classKey = "V2")`); keys given as numbers (`c(classKey = 212)`) are
+#'   those of the old GBIF backbone and are looked up there.
+#' @param exclude_species Species names to leave out (your own species), as
+#'   accepted by the Catalogue of Life.
 #' @param cell Optional cell size (degrees) to count records per cell.
 #' @param years Optional range of years, e.g. `c(1980, 2025)`.
 #' @inheritParams gbif_effort_sql
@@ -139,8 +145,10 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
                                                        tolower(k)), "Key")
       else tolower(k)
       if (col == "order") col <- "\"order\""
-      if (grepl("Key$", col)) {
-        sprintf("%s IN (%s)", col, paste(as.integer(v), collapse = ", "))
+      if (grepl("Key$", col) && is.numeric(v)) {
+        # keys of the old backbone, which GBIF keeps in columns of their own
+        sprintf("occurrence.gbif_classification.%s IN (%s)", tolower(col),
+                quote_sql(sprintf("%.0f", v)))
       } else sprintf("%s IN (%s)", col, quote_sql(v))
     }, character(1))
     paste0("(", paste(parts, collapse = " OR "), ")")
@@ -164,7 +172,7 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
     "FROM occurrence",
     "WHERE", cond,
     "AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE",
-    "AND occurrenceStatus = 'PRESENT'",
+    "AND occurrenceStatus = 'DETECTED'",
     sprintf("AND basisOfRecord IN (%s)", quote_sql(basis)),
     sprintf(paste("AND (coordinateUncertaintyInMeters IS NULL OR",
                   "coordinateUncertaintyInMeters <= %d)"),
@@ -188,13 +196,21 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 #' ```
 #' and restart R. SQL downloads are marked experimental by GBIF; if your
 #' account is refused, download the target-group species normally and count
-#' records per cell instead. Large extents can take an hour or more. **Cite
-#' the DOI** written to `effort_download_DOI.txt`.
+#' records per cell instead. Large extents can take an hour or more. If the
+#' connection is lost meanwhile, run the same call again: it goes on with the
+#' download that GBIF already prepares. The function stops when GBIF returns a
+#' table without rows. **Cite the DOI** written to `effort_download_DOI.txt`.
+#'
+#' Queries made with preENM before 2.95.0 ask for `occurrenceStatus =
+#' 'PRESENT'`, which GBIF renamed to `DETECTED` in November 2026, so they find
+#' nothing; they are sent with the new word.
 #'
 #' @param sql Query from [gbif_effort_sql()] or [gbif_target_group_sql()].
 #' @param path Folder for the download and the table (re-used: an existing
-#'   `effort_table.csv` is returned without downloading again).
-#' @param wait Wait for GBIF to finish (status checked every minute).
+#'   `effort_table.csv` is returned without downloading again, unless the
+#'   `effort_query.sql` saved beside it is another query, which stops).
+#' @param wait Wait for GBIF to finish (status checked every minute). With
+#'   `FALSE`, run the same call later with `wait = TRUE` to get the table.
 #' @return The path of `effort_table.csv` (or, with `wait = FALSE`, the
 #'   download key).
 #' @export
@@ -206,7 +222,21 @@ gbif_target_group_sql <- function(extent, group, exclude_species = NULL,
 #' }
 download_gbif_effort <- function(sql, path, wait = TRUE) {
   f_tab <- file.path(path, "effort_table.csv")
-  if (file.exists(f_tab)) return(f_tab)
+  f_sql <- file.path(path, "effort_query.sql")
+  f_key <- file.path(path, "effort_download_key.txt")
+  asked <- sql
+  sql <- current_status(paste(sql, collapse = "\n"))
+  is_query <- function(lines) {
+    identical(current_status(paste(lines, collapse = "\n")), sql)
+  }
+  if (file.exists(f_tab) && has_rows(f_tab)) {
+    if (file.exists(f_sql) && !is_query(readLines(f_sql, warn = FALSE))) {
+      stop(f_tab, " is the result of another query (", basename(f_sql),
+           " beside it). Give another `path`, or delete the table to ",
+           "download again.", call. = FALSE)
+    }
+    return(f_tab)
+  }
   if (!requireNamespace("rgbif", quietly = TRUE) ||
       utils::packageVersion("rgbif") < "3.8") {
     stop("Install rgbif >= 3.8: install.packages(\"rgbif\")", call. = FALSE)
@@ -219,25 +249,70 @@ download_gbif_effort <- function(sql, path, wait = TRUE) {
          call. = FALSE)
   }
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
-  rgbif::occ_download_sql_prep(sql)        # validation: stops if GBIF rejects it
-  dl <- rgbif::occ_download_sql(sql)
-  message("GBIF download key: ", as.character(dl))
-  if (!dir.exists(path)) dir.create(path, recursive = TRUE)
-  log_source(file.path(path, "effort_table.csv"), "GBIF SQL download",
-             as.character(dl), paste0("https://www.gbif.org/occurrence/download/",
-                                      as.character(dl)),
-             "cite the download DOI from gbif.org")
-  if (!wait) return(as.character(dl))
-  rgbif::occ_download_wait(dl, status_ping = 60)
+  # a download that GBIF already prepares for this query (key, then query)
+  begun <- if (file.exists(f_key)) readLines(f_key, warn = FALSE)
+  if (length(begun) > 1 && is_query(begun[-1])) {
+    dl <- begun[1]
+    message("Going on with GBIF download ", dl)
+  } else {
+    if (!identical(paste(asked, collapse = "\n"), sql)) {
+      message("GBIF renamed the status PRESENT to DETECTED in November 2026; ",
+              "the query is sent with the new word.")
+    }
+    rgbif::occ_download_sql_prep(sql)      # validation: stops if GBIF rejects it
+    dl <- as.character(rgbif::occ_download_sql(sql))
+    writeLines(c(dl, sql), f_key)
+    message("GBIF download key: ", dl)
+  }
+  if (!wait) return(dl)
+  st <- rgbif::occ_download_wait(dl, status_ping = 60)$status
+  if (isTRUE(toupper(st) %in% c("KILLED", "CANCELLED", "FAILED"))) {
+    unlink(f_key)
+    stop("GBIF ended the download ", dl, " with the status ", st, ": see ",
+         "https://www.gbif.org/occurrence/download/", dl, call. = FALSE)
+  }
   z <- rgbif::occ_download_get(dl, path = path, overwrite = TRUE)
   tab <- as.data.frame(rgbif::occ_download_import(z))
-  names(tab) <- tolower(names(tab))
+  unlink(f_key)
+  if (!nrow(tab)) unlink(file.path(path, paste0(dl, ".zip")))
+  tab <- effort_rows(tab, dl)
+  log_source(f_tab, "GBIF SQL download", dl,
+             paste0("https://www.gbif.org/occurrence/download/", dl),
+             "cite the download DOI from gbif.org")
   utils::write.csv(tab, f_tab, row.names = FALSE)
+  writeLines(sql, f_sql)
   doi <- tryCatch(rgbif::occ_download_meta(dl)$doi, error = function(e) NA)
   writeLines(paste0("https://doi.org/", doi),
              file.path(path, "effort_download_DOI.txt"))
   message("Cite this download: https://doi.org/", doi)
   f_tab
+}
+
+# A query with GBIF's present word for a presence (internal): PRESENT became
+# DETECTED in November 2026 and matches nothing since then
+current_status <- function(sql) {
+  gsub("(occurrenceStatus *= *)'PRESENT'", "\\1'DETECTED'", sql,
+       ignore.case = TRUE)
+}
+
+# Does a saved table have rows? (internal)
+has_rows <- function(f) {
+  nrow(tryCatch(utils::read.csv(f, nrows = 1),
+                error = function(e) data.frame())) > 0
+}
+
+# The table of a GBIF download; stops when it is empty (internal), because an
+# empty table would become a map without any recording effort
+effort_rows <- function(tab, key) {
+  if (!nrow(tab)) {
+    stop("GBIF returned a table with no rows (download ", as.character(key),
+         "), and nothing was saved: no record matches the query. Check the ",
+         "region on gbif.org. Names and keys follow the Catalogue of Life ",
+         "since October 2026, and a value that GBIF no longer uses matches ",
+         "nothing.", call. = FALSE)
+  }
+  names(tab) <- tolower(names(tab))
+  tab
 }
 
 #' Recording-effort rasters from a GBIF effort table
@@ -268,7 +343,16 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
   cl <- terra::cellFromXY(r0, cbind((table$lon_bin + 0.5) / k,
                                     (table$lat_bin + 0.5) / k))
   ok <- !is.na(cl)
+  if (!any(ok)) {
+    warning(if (!length(cl)) "The table has no rows" else
+      "No row of the table lies in `extent`", ": the effort is 0 everywhere.",
+      call. = FALSE)
+  }
   lays <- intersect(c("n_records", "n_species", "n_target"), names(table))
+  if (!length(lays)) {
+    stop("The table needs at least one column of counts: n_records, ",
+         "n_species or n_target.", call. = FALSE)
+  }
   out <- lapply(lays, function(v) {
     r <- r0
     vv <- terra::values(r, mat = FALSE)
@@ -341,7 +425,8 @@ gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
 #'   (needs both layers).
 #' @param radius_km Optional distance (km) within which effort counts for
 #'   neighbouring cells.
-#' @param suitability Optional suitability raster (or path) to annotate.
+#' @param suitability Optional suitability raster (or a path, or the result of
+#'   [ensemble_models()]) to annotate.
 #' @param threshold Ignorance above which a cell counts as not known.
 #' @param suitability_threshold Suitability at or above which a cell counts
 #'   as suitable (for `class`): a number, or a [thresholds()] result. Maps on
@@ -425,8 +510,7 @@ ignorance_object <- function(ign, suitability, threshold,
   out <- ign
   suit_summary <- NULL
   if (!is.null(suitability)) {
-    if (is.character(suitability)) suitability <- terra::rast(suitability)
-    one <- one_scale(suitability[[1]])
+    one <- one_scale(as_grid(suitability)[[1]])
     s <- one$raster
     suitability_threshold <- scale_threshold(
       threshold_of(suitability_threshold), one$divisor)
@@ -739,7 +823,7 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
   pal <- c("#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3")[seq_along(lv$limiting)]
   p_l <- ggplot2::ggplot(dl, ggplot2::aes(.data$x, .data$y,
                                           fill = .data$limiting)) +
-    ggplot2::geom_raster() +
+    geom_cells() +
     ggplot2::scale_fill_manual(values = stats::setNames(pal, lv$limiting),
                                labels = lab, drop = FALSE, name = NULL) +
     crd +
@@ -1561,6 +1645,22 @@ accessibility_effort <- function(env, roads = NULL, settlements = NULL,
             class = "accessibility_effort")
 }
 
+# The maximum of a raster within each cell of a grid in another projection
+# (internal). GDAL's "max" reads a rectangle between two corners of a cell that is
+# slanted in the raster's projection, so it takes values from beside the cell or
+# misses some in it; here points twice as dense as the raster are read. A much
+# finer raster is first brought to a fifth of the cell in its own projection.
+project_max <- function(x, r) {
+  metres <- function(z) terra::res(z)[1] * if (isTRUE(terra::is.lonlat(z)))
+    111320 else 1
+  a <- floor(metres(r) / (5 * metres(x)))
+  if (a > 1) x <- terra::aggregate(x, a, "max", na.rm = TRUE)
+  k <- max(1, ceiling(2 * metres(r) / metres(x)))
+  if (k == 1) return(terra::project(x, r, method = "near"))
+  y <- terra::project(x, terra::disagg(terra::rast(r), k), method = "near")
+  terra::aggregate(y, k, "max", na.rm = TRUE)
+}
+
 # Cells of the grid holding a source of access, 1, else NA (internal)
 access_sources <- function(x, r, source_min) {
   if (is.character(x) && length(x) == 1 &&
@@ -1569,7 +1669,7 @@ access_sources <- function(x, r, source_min) {
   }
   if (inherits(x, "SpatRaster")) {
     x <- x[[1]]
-    if (!terra::same.crs(x, r)) x <- terra::project(x, r, method = "max")
+    if (!terra::same.crs(x, r)) x <- project_max(x, r)
     if (!terra::compareGeom(x, r, stopOnError = FALSE)) {
       fine <- prod(terra::res(x)) < prod(terra::res(r))
       x <- terra::resample(x, r, method = if (fine) "max" else "near")

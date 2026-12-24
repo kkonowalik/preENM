@@ -17,8 +17,10 @@ filter_occurrences(
 )
 }
 \arguments{
-\item{x}{A data.frame of occurrences (e.g. from \code{\link[=read_gbif]{read_gbif()}}) or a path to
-a GBIF download.}
+\item{x}{Occurrence records: a data.frame (e.g. from \code{\link[=read_gbif]{read_gbif()}} or
+\code{\link[=merge_occurrences]{merge_occurrences()}}), a path to a GBIF download or a CSV file, points as
+\code{sf} or \link[terra:SpatVector-class]{terra::SpatVector}, or the result of a thinning function (see
+\link{step_results}).}
 
 \item{settings}{A \code{\link[=filter_settings]{filter_settings()}} object (default: the strict
 preset), or a list of them named by data type (the \code{data_type} column
@@ -93,6 +95,10 @@ aggregate (\code{aggregate_name}).
 \strong{Records and metadata}
 \itemize{
 \item \code{invalid_coordinates} (always): missing or impossible coordinates.
+\item \code{absence_record} (always): the species was looked for and not found
+(\code{occurrenceStatus} \code{ABSENT}, or \code{NOT_DETECTED} in GBIF downloads since
+November 2026) in presence-only data. The absences of surveys (see
+\code{data_type} in \code{\link[=merge_occurrences]{merge_occurrences()}}) stay.
 \item \code{duplicate}: same species at the same location (rounded to
 \code{dedup_digits} decimals).
 \item \code{grid_cell_centre}: coordinate uncertainty equal to half the diagonal of

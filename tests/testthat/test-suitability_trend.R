@@ -75,3 +75,18 @@ test_that("shares of gain and loss are shares of the area", {
                tolerance = 0.01)
   expect_equal(sum(s$share), 1)
 })
+
+test_that("maps with empty columns are drawn in place and without a warning", {
+  r <- terra::rast(nrows = 6, ncols = 10, xmin = 0, xmax = 10, ymin = 40,
+                   ymax = 46, crs = "EPSG:4326", vals = 0.2)
+  x <- terra::init(r, "x")
+  r <- terra::mask(r, x > 3 & x < 6, maskvalues = 1)        # columns 4 to 6
+  tr <- suitability_trend(c(r, r + 0.2, r + 0.4), times = c(1, 2, 3))
+  p <- plot_suitability_trend(tr, "change")
+  expect_no_warning(b <- ggplot2::ggplot_build(p))
+  d <- ggplot2::layer_data(p, length(p$layers))
+  expect_equal(sort(unique(round(d$x, 6))), c(1:3, 7:10) - 0.5)
+  expect_equal(unique(round(d$xmax - d$xmin, 6)), 1)
+  g <- ggplot2::layer_grob(p, length(p$layers))[[1]]
+  expect_equal(colSums(!is.na(as.matrix(g$raster))), c(6, 6, 6, 0, 0, 0, 6, 6, 6, 6))
+})

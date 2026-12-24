@@ -27,7 +27,7 @@ selection, the ensemble and the thresholds in sections 17, 21 and 22.
    `fold_report()` (see [19.1 Auditing the folds](#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) below).
 2. **Fit models** on all folds but one, for each algorithm, fold and,
    optionally, several background sets. Predict on the held-out fold.
-3. **Hold-out metrics.** `evaluate_cv()` computes AUC, MAE, bias, TSS and the
+3. **Held-out metrics.** `evaluate_cv()` computes AUC, MAE, bias, TSS and the
    Boyce index per run and summarises them per algorithm (and, given the
    coordinates, audits the folds). It also shows whether background sets or
    folds cause more variation, and AUC per fold. `worst_fold()` then says
@@ -97,8 +97,9 @@ plot(sel)                                 # full view + zoom on the best models
 The input to `evaluate_cv()` is a simple long table: one row per held-out
 point and run, with columns `model`, `fold`, `obs` (1/0), `pred` and,
 optionally, `set`. Any modelling software's output can be put in this form.
-With biomod2, for example, project the cross-validation models on the
-evaluation points and keep, for each run, the points of its held-out fold.
+With biomod2, `biomod2_cv()` makes it from the fitted models and the result of
+`to_biomod2()` (see
+[preENM with biomod2](biomod2.html#held-out-scores-of-the-runs)).
 
 ### 19.1 Auditing the folds: leakage, separation and spatial sorting bias {#auditing-the-folds-leakage-separation-and-spatial-sorting-bias}
 
@@ -250,7 +251,7 @@ and the predictor values (`env` or `vars`), and audits the folds:
 ```r
 cvd$fold <- folds                       # held-out predictions, as for evaluate_cv()
 wf <- worst_fold(cvd, metric = "AUC", env = env_m,
-                 strata = vegetation_map, aoa = ex)   # ex from extrapolation_risk()
+                 strata = vegetation_map, aoa = ex)   # extrapolation_risk(..., training = )
 wf                                      # IN SHORT: where it fails, and with what
 plot_worst_fold(wf, "profile")          # error against distance
 plot_worst_fold(wf, "effects")          # what distinguishes the worst fold
@@ -322,7 +323,9 @@ kept <- terra::ifel(a$raster$status_AUC <= 2, prediction, NA)
 
 The novelty can be any layer in which larger means more novel (`nt1`,
 `nt2`, `mop`, `di`, `shape`), or better supported (`coverage`, `lpd`), or a
-column of the table, e.g. the distance to the nearest record. Metrics are
+column of the table, e.g. the distance to the nearest record. Instead of
+`cvd`, the table of `extract_predictions()` can be given as it is: it
+remembers its points, and each of its models is judged. Metrics are
 those of `evaluate_models()`: discrimination (AUC, TSS, sensitivity,
 specificity, MCC, F), the Boyce index for presence-background data, errors
 (MAE, bias) and calibration, or a function of your own; give limits for
@@ -410,7 +413,6 @@ the other selected models on a criterion without a required value, the
 printout says so and suggests the limit to add:
 
 ```
-  SELECTED: ANN, DNN, GLM, MARS, GBM, GAM, MAXNET, FDA, XGBOOST
   Note: MAXNET is selected but its MAEbal (0.332) is far higher than the other
   selected models (0.196-0.236), and MAEbal has no required value. To require
   one, add max_metrics = c(MAEbal = ...).

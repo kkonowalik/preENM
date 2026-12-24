@@ -21,7 +21,7 @@
 #' @examples
 #' \dontrun{
 #' smp <- download_neotoma(c(1435, 1436), cache = "neotoma_downloads.rds")
-#' rec <- neotoma_records(smp, taxon_regex = "^Dryas")
+#' rec <- neotoma_records(smp, taxon_regex = "^Pinus")
 #' }
 download_neotoma <- function(dataset_ids, chunk = 25, cache = NULL) {
   ids <- sort(unique(as.integer(dataset_ids)))

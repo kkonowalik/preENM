@@ -23,8 +23,9 @@ range_metrics(
 )
 }
 \arguments{
-\item{x}{Binary or continuous prediction rasters (\link[terra:SpatRaster-class]{terra::SpatRaster}
-or file paths): one layer per projection.}
+\item{x}{Binary or continuous prediction rasters (\link[terra:SpatRaster-class]{terra::SpatRaster},
+file paths, or a named list with e.g. an ensemble per period; see
+\link{step_results}): one layer per projection.}
 
 \item{thresholds}{For continuous input: a \code{\link[=thresholds]{thresholds()}} result or a
 named numeric vector (names = rules), on 0-1 or on the scale of \code{x}.}
@@ -50,9 +51,10 @@ thinning are taken as they are (see \link{step_results}).}
 \item{baseline}{The projection (layer name or number) changes are
 computed from.}
 
-\item{equal_area}{Optional equal-area CRS for EOO, AOO and locations
-(default: a Lambert azimuthal equal-area projection centred on the
-raster).}
+\item{equal_area}{Optional equal-area CRS for EOO, AOO and locations.
+Default: that of the raster when it is a Lambert azimuthal or Albers
+conic equal-area projection (e.g. EPSG:3035), else a Lambert azimuthal
+equal-area projection centred on the raster.}
 
 \item{rescale}{For continuous input, bring the predictions to the 0-1
 scale of the thresholds, with one scale for all projections (\code{TRUE},

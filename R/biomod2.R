@@ -23,7 +23,8 @@
 #'   every pseudo-absence set.
 #'
 #' preENM fits nothing: the result is a list of arguments, passed to
-#' biomod2 with `do.call()` (see Examples). The predictions of biomod2
+#' biomod2 with `do.call()` (see Examples; `BIOMOD_Modeling()` needs biomod2
+#' attached with `library(biomod2)`). The predictions of biomod2
 #' (`biomod2::get_predictions()`, on a 0-1000 scale) go back into
 #' [evaluate_models()], [ensemble_models()], [thresholds()] and
 #' [range_metrics()], which rescale them.
@@ -41,7 +42,10 @@
 #' @param background Optional background points, e.g. from
 #'   [sample_background()]; with a `set` column, each set becomes one
 #'   pseudo-absence set.
-#' @param absence Optional true absences (0 in `resp.var`).
+#' @param absence Optional true absences (0 in `resp.var`), instead of
+#'   `background`: biomod2 refuses data with both. With a background, true
+#'   absences can still serve to evaluate the predictions
+#'   ([evaluate_models()]).
 #' @param folds Optional cross-validation folds: an integer vector with one
 #'   fold per point in the order of `points` in the result (presences,
 #'   absences, background), or a function that takes that table (columns
@@ -49,15 +53,23 @@
 #'   `function(p) spatial_folds(p, k = 4, block_size = 100,
 #'   coords = c("x", "y"), points_crs = terra::crs(env))`.
 #' @param resp_name Name of the species for biomod2.
-#' @param dir_name Folder where biomod2 writes its files.
+#' @param dir_name Folder where biomod2 writes its files. To project the models
+#'   with biomod2 4.3-4-8, keep `"."` and set the working directory instead:
+#'   that version makes the folder of a projection in the working directory, so
+#'   `BIOMOD_Projection()` stops with "path does not exist" elsewhere.
 #' @param coords,points_crs Coordinate columns and their CRS when the
 #'   points are tables.
+#' @param full_models Also fit one model per pseudo-absence set on all its
+#'   points (`allRun`), beside those of the folds. biomod2 ignores its own
+#'   `CV.do.full.models = TRUE` when the folds are given as a table without
+#'   columns for these models; `full_models = TRUE` adds them.
 #' @return An object of class `biomod2_input`: `formating` (a list of
 #'   arguments for `biomod2::BIOMOD_FormatingData()`), `modeling` (a list
 #'   of the cross-validation arguments for `biomod2::BIOMOD_Modeling()`,
 #'   empty without `folds`), `points` (the points in the order of
-#'   `resp.var`, with `x`, `y`, `resp` and `set`) and `summary`.
-#' @seealso [sample_background()], [spatial_folds()], [evaluate_models()]
+#'   `resp.var`, with `x`, `y`, `resp`, `set` and `fold`) and `summary`.
+#' @seealso [biomod2_cv()] for the held-out predictions of the fitted models,
+#'   [sample_background()], [spatial_folds()], [evaluate_models()]
 #' @references Thuiller, W., Lafourcade, B., Engler, R., Araujo, M.B.
 #'   (2009) BIOMOD - a platform for ensemble forecasting of species
 #'   distributions. *Ecography* 32, 369-373.
@@ -77,15 +89,24 @@
 #'     requireNamespace("R.utils", quietly = TRUE)) {
 #'   b2$formating$dir.name <- tempdir()
 #'   dat <- do.call(biomod2::BIOMOD_FormatingData, b2$formating)
-#'   # mod <- do.call(biomod2::BIOMOD_Modeling,
+#'   # library(biomod2)
+#'   # mod <- do.call(BIOMOD_Modeling,
 #'   #                c(list(bm.format = dat, modeling.id = "preENM",
-#'   #                       models = c("GLM", "RF")), b2$modeling))
+#'   #                       models = c("GLM", "RF"),
+#'   #                       metric.eval = c("TSS", "AUCroc")), b2$modeling))
 #' }
 #' }
 #' @export
 to_biomod2 <- function(presence, env, background = NULL, absence = NULL,
                        folds = NULL, resp_name = "species", dir_name = ".",
-                       coords = NULL, points_crs = "EPSG:4326") {
+                       coords = NULL, points_crs = "EPSG:4326",
+                       full_models = FALSE) {
+  if (!is.null(absence) && !is.null(background)) {
+    stop("biomod2 does not take true absences together with pseudo-absences. ",
+         "Give either `absence` or `background`; with a background, keep the ",
+         "absences to evaluate the predictions (see ?evaluate_models).",
+         call. = FALSE)
+  }
   env <- as_grid(env)
   dp <- design_points(presence, env, background, absence, coords,
                       points_crs)
@@ -115,11 +136,18 @@ to_biomod2 <- function(presence, env, background = NULL, absence = NULL,
       m <- vapply(ks, function(k) !(f %in% k), logical(nrow(pts)))
       m <- matrix(m, nrow = nrow(pts))
       colnames(m) <- paste0("_", g, "_RUN", seq_along(ks))
+      # with a table of the user, biomod2 fits full models only when they have
+      # a column too
+      if (full_models) {
+        m <- cbind(m, TRUE)
+        colnames(m)[ncol(m)] <- paste0("_", g, "_allRun")
+      }
       m
     }))
     modeling <- list(CV.strategy = "user.defined",
                      CV.user.table = as.data.frame(cv))
   }
+  pts$fold <- if (is.null(folds)) NA_integer_ else match(f, ks)
   structure(list(formating = formating, modeling = modeling, points = pts,
                  summary = data.frame(
                    presences = sum(pts$resp %in% 1),
@@ -156,9 +184,111 @@ print.biomod2_input <- function(x, ...) {
                "were dropped."))
   }
   cat("\nUse:\n",
-      "  dat <- do.call(biomod2::BIOMOD_FormatingData, x$formating)\n",
-      "  mod <- do.call(biomod2::BIOMOD_Modeling, c(list(bm.format = dat,\n",
+      "  library(biomod2)\n",
+      "  dat <- do.call(BIOMOD_FormatingData, x$formating)\n",
+      "  mod <- do.call(BIOMOD_Modeling, c(list(bm.format = dat,\n",
       "                 modeling.id = \"preENM\", models = c(\"GLM\", \"RF\")),",
       " x$modeling))\n", sep = "")
   invisible(x)
+}
+
+#' Held-out predictions of biomod2 for preENM
+#'
+#' In plain words: biomod2 keeps, for every model, the predictions at the
+#' points it was given, but numbers those points within each pseudo-absence
+#' set. `biomod2_cv()` finds the points again and returns the predictions of
+#' every cross-validation run at the points held out from it, as one table
+#' that preENM's evaluation takes: [evaluate_cv()], [worst_fold()] and
+#' [accuracy_by_novelty()].
+#'
+#' Background points (pseudo-absences) get `obs` 0, like true absences. Full
+#' models (`allRun`) hold nothing out and are left out.
+#'
+#' **Status and limits.** A utility for biomod2 4.x. It needs the result of
+#' [to_biomod2()] the models were fitted with, unchanged and with `folds`.
+#' preENM fits nothing.
+#'
+#' @param predictions The result of `biomod2::BIOMOD_Modeling()`, or the table
+#'   of its predictions, `biomod2::get_predictions(mod)` (columns `PA`, `run`,
+#'   `algo`, `points` and `pred`).
+#' @param x The result of [to_biomod2()].
+#' @return A data.frame with one row per model, set and held-out point:
+#'   `model` (the algorithm), `set`, `fold`, `obs`, `pred` (on the 0-1000 scale
+#'   of biomod2, which preENM recognises), the coordinates `x` and `y` in the
+#'   CRS of the predictors, and `point`, the row of `x$points`.
+#' @seealso [to_biomod2()], [evaluate_cv()]
+#' @references Thuiller, W., Lafourcade, B., Engler, R., Araujo, M.B.
+#'   (2009) BIOMOD - a platform for ensemble forecasting of species
+#'   distributions. *Ecography* 32, 369-373.
+#'   \doi{10.1111/j.1600-0587.2008.05742.x}
+#' @export
+#' @examples
+#' sim <- simulate_enm_data(seed = 1, n_presence = 60)
+#' bg <- sample_background(sim$env, n = 200, seed = 1)
+#' b2 <- to_biomod2(sim$presence, sim$env, background = bg,
+#'                  folds = function(p) rep(1:3, length.out = nrow(p)))
+#' # mod <- do.call(biomod2::BIOMOD_Modeling, ...)   # see ?to_biomod2
+#' # d <- biomod2_cv(mod, b2)
+#'
+#' # the same with made-up predictions, in the format of get_predictions(mod)
+#' p <- expand.grid(points = seq_len(nrow(b2$points)),
+#'                  run = paste0("RUN", 1:3))
+#' p <- data.frame(p, PA = "PA1", algo = "GLM", pred = runif(nrow(p), 0, 1000))
+#' d <- biomod2_cv(p, b2)
+#' head(d)
+#' evaluate_cv(d, set = "set")
+biomod2_cv <- function(predictions, x) {
+  if (!inherits(x, "biomod2_input")) {
+    stop("`x` must come from to_biomod2().", call. = FALSE)
+  }
+  cv <- x$modeling$CV.user.table
+  if (is.null(cv)) {
+    stop("These data were given to biomod2 without `folds`, so it is not ",
+         "known which points were held out.", call. = FALSE)
+  }
+  if (inherits(predictions, "BIOMOD.models.out")) {
+    if (!requireNamespace("biomod2", quietly = TRUE)) {
+      stop("Install biomod2: install.packages(\"biomod2\")", call. = FALSE)
+    }
+    predictions <- biomod2::get_predictions(predictions)
+  }
+  need <- c("PA", "run", "algo", "points", "pred")
+  p <- if (is.data.frame(predictions)) as.data.frame(predictions) else NULL
+  miss <- setdiff(need, names(p))
+  if (length(miss)) {
+    stop("`predictions` must be the fitted models of biomod2 or their ",
+         "get_predictions(); missing: ", paste(miss, collapse = ", "), ".",
+         call. = FALSE)
+  }
+  p <- p[!grepl("^allrun$", p$run, ignore.case = TRUE), , drop = FALSE]
+  p[c("PA", "run", "algo")] <- lapply(p[c("PA", "run", "algo")], as.character)
+  key <- paste0("_", p$PA, "_", p$run)
+  unknown <- setdiff(key, names(cv))
+  if (length(unknown) || !nrow(p)) {
+    stop("The predictions do not belong to `x`: ", if (nrow(p)) paste0(
+      "no run ", paste(unknown, collapse = ", ")) else
+        "no cross-validation runs", ".", call. = FALSE)
+  }
+  pa <- x$formating$PA.user.table
+  rows <- integer(nrow(p))
+  for (s in unique(p$PA)) {
+    # the points of the set, in the order in which biomod2 numbers them
+    of_set <- if (s %in% names(pa)) which(pa[[s]]) else seq_len(nrow(x$points))
+    i <- p$PA == s
+    rows[i] <- of_set[as.integer(p$points[i])]
+  }
+  if (anyNA(rows)) {
+    stop("The predictions do not belong to `x`: they have more points than ",
+         "its sets.", call. = FALSE)
+  }
+  used <- as.matrix(cv)[cbind(rows, match(key, names(cv)))]
+  keep <- !used & !is.na(p$pred)
+  p <- p[keep, , drop = FALSE]
+  rows <- rows[keep]
+  q <- x$points[rows, , drop = FALSE]
+  out <- data.frame(model = p$algo, set = p$PA, fold = q$fold,
+                    obs = as.integer(q$resp %in% 1), pred = as.numeric(p$pred),
+                    x = q$x, y = q$y, point = rows, stringsAsFactors = FALSE)
+  rownames(out) <- NULL
+  out
 }

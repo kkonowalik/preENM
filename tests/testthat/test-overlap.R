@@ -456,3 +456,10 @@ test_that("overlap_scenarios can vary the bandwidth", {
   expect_equal(os$results$bandwidth, c("group", "common"))
   expect_output(print(os), "bandwidth")
 })
+
+test_that("background points without their group are refused by name", {
+  sim <- simulate_enm_data(seed = 1)
+  p <- data.frame(sim$presence, group = rep(c("a", "b"), 50))
+  expect_error(suppressMessages(niche_overlap(
+    p, sim$env, background = sim$absence, n_rep = 2)), "column `group`")
+})

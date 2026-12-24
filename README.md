@@ -107,7 +107,7 @@ own.
 | Evaluation | [18.3](https://kkonowalik.github.io/preENM/articles/evaluation.html#response-curves-are-they-ecologically-plausible) | **Plausibility of response curves** | `response_check()`, `plot_response_check()` |
 | Evaluation | [18.4](https://kkonowalik.github.io/preENM/articles/evaluation.html#is-variable-importance-stable) | **Stability of variable importance** across algorithms, runs and regions | `importance_stability()`, `plot_importance_stability()` |
 | Evaluation | [18.5](https://kkonowalik.github.io/preENM/articles/evaluation.html#do-the-responses-agree-between-regions-periods-or-folds) | **Stability of response curves** between regions, periods or folds, within their shared support | `response_stability()`, `plot_response_stability()` |
-| Validation | [19](https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, hold-out metrics | `suggest_block_size()`, `spatial_folds()`, `environmental_folds()`, `evaluate_cv()` |
+| Validation | [19](https://kkonowalik.github.io/preENM/articles/validation.html#cross-validation-and-temporal-validation-the-full-workflow) | **Cross-validation**: spatial or environmental folds, held-out metrics | `suggest_block_size()`, `spatial_folds()`, `environmental_folds()`, `evaluate_cv()` |
 | Validation | [19.1](https://kkonowalik.github.io/preENM/articles/validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) | **Auditing the folds** (leakage, separation, spatial sorting bias) | `fold_report()`, `plot_folds()`, `spatial_sorting_bias()` |
 | Validation | [19.2](https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result) | **Other fold designs** (buffered, groups, periods, shifted blocks), how much the evaluation depends on the design, geographic-distance null | `buffer_exclusion()`, `group_folds()`, `temporal_folds()`, `cv_sensitivity()`, `plot_cv_sensitivity()`, `geographic_null()` |
 | Validation | [19.3](https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance) | **Where the model fails**: the worst fold, discrimination and calibration per fold, error against distance, errors by stratum | `worst_fold()`, `plot_worst_fold()`, `plot_folds(highlight = )` |
@@ -130,7 +130,7 @@ own.
 | Comparison | [29](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#how-different-are-the-niches-of-two-groups) | **Niche overlap** between species, lineages or cytotypes, how reliable each niche is, which is broader (also with unequal numbers of records), and the sensitivity to methodological choices | `niche_overlap()`, `overlap_scenarios()`, `plot_niche_overlap()`, `prediction_overlap()` |
 | Reporting | [30](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#reporting-with-odmap-and-rmms) | **Reporting** (ODMAP protocol and RMMS metadata filled from the workflow) | `odmap_table()`, `rmm_table()` |
 | Reporting | [30.1](https://kkonowalik.github.io/preENM/articles/niches-and-reporting.html#scoring-a-study-against-the-standards-for-biodiversity-assessments) | **Scoring a study against the standards** for biodiversity assessments (Araujo et al. 2019): which functions supply the evidence for each aspect | `odmap_table()` and the functions listed there |
-| With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()` |
+| With biomod2 | [article](https://kkonowalik.github.io/preENM/articles/biomod2.html) | **preENM's records, background sets, predictors and folds as biomod2 arguments**; biomod2's predictions and variable importance back into preENM | `to_biomod2()`, `biomod2_cv()` |
 | With other programs | [article](https://kkonowalik.github.io/preENM/articles/other-software.html) | **The same design for Maxent (Java), ENMeval, predicts and dismo, sdm, flexsdm, tidysdm, ENMTools, voluModel (3D) and Wallace**: files or arguments in each program's format, with preENM's folds; Maxent's results read back | `to_maxent()`, `read_maxent()`, `to_enmeval()`, `to_predicts()`, `to_sdm()`, `to_flexsdm()`, `to_tidysdm()`, `to_enmtools()`, `to_volumodel()`, `to_wallace()` |
 | Joint models (Hmsc) | [article](https://kkonowalik.github.io/preENM/articles/hmsc.html) | **Joint species distribution models**: a site x species matrix from opportunistic records (one or several GBIF downloads), keeping cells with a complete inventory; the arguments of Hmsc with preENM's folds; Hmsc predictions back as maps for evaluation | `community_matrix()`, `plot_community_matrix()`, `write_community_matrix()`, `to_hmsc()`, `hmsc_grid()`, `hmsc_maps()` |
 
@@ -139,7 +139,8 @@ Points are re-projected to each raster automatically.
 
 **The result of one step is the input of the next**, without unpacking or
 retyping: thinned records, M, the linking distance, the block size, the
-selected predictors and the thresholds are all taken as they are
+selected predictors, the maps of an ensemble and the thresholds are all taken
+as they are
 ([list](https://kkonowalik.github.io/preENM/reference/step_results.html)):
 
 ```r
@@ -206,6 +207,19 @@ linking-distance M, environmental thinning, extrapolation diagnostics with
 a clustered reference, the handling of wrong inputs) and their results,
 including the conditions in which the methods fail; see
 `validation/README.md`.
+
+The converters are also run with the modelling programs themselves, from the
+data design to the predictions read back, and the held-out scores of biomod2's
+runs are compared with those that biomod2 reports. The versions are in the notes
+of the articles [on biomod2](https://kkonowalik.github.io/preENM/articles/biomod2.html#notes),
+[on other programs](https://kkonowalik.github.io/preENM/articles/other-software.html#notes)
+and [on Hmsc](https://kkonowalik.github.io/preENM/articles/hmsc.html#notes).
+
+For version 2.95.0 all tests were also run on Windows (R 4.4.1) with these
+programs installed, Maxent 3.4.4 and biomod2 4.3-4-8 among them, and so were the
+code of the articles and the downloads (CHELSA, CHELSA-TraCE21k, SoilGrids,
+Neotoma, GBIF recording effort, shoreline, land cover, ecoregions) for small
+regions, and `aggregate_ghs()` with the GHS-BUILT-S file of 2030.
 
 ## Citation
 

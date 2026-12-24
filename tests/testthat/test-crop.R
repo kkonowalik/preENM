@@ -118,3 +118,23 @@ test_that("safety checks", {
                c("2", "42.25", "-180", "0.00833333333333333"))
   expect_equal(default_nodata("FLT4S"), "nan")
 })
+
+test_that("cells outside the polygon are missing when NoData does not fit", {
+  # as in CHELSA: NoData -2147483647 in a file of unsigned 16-bit integers
+  src <- tempfile("src")
+  dir.create(src)
+  f <- file.path(src, "CHELSA_pr_07.tif")
+  v <- matrix(rep(c(0, 5, 10), length.out = 100), 10, 10)
+  write_odd_nodata(f, v)
+  box <- sf::st_sfc(sf::st_polygon(list(rbind(
+    c(2.1, 2.1), c(6.3, 2.1), c(6.3, 5.4), c(2.1, 2.1)))), crs = 4326)
+  out <- tempfile("out")
+  crop_rasters(f, box, out, verbose = FALSE)
+  r <- terra::rast(file.path(out, basename(f)))
+  a <- terra::crop(terra::rast(f), terra::vect(box), snap = "out")
+  ref <- terra::mask(a, terra::vect(box), touches = FALSE)
+  expect_equal(terra::values(r), terra::values(ref), ignore_attr = TRUE)
+  expect_true(any(terra::values(r) == 0, na.rm = TRUE))
+  expect_true(anyNA(terra::values(r)))
+  expect_equal(terra::datatype(r), "INT2U")
+})

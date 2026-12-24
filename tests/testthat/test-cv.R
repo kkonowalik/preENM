@@ -33,7 +33,7 @@ test_that("spatial_folds accepts projected points", {
   expect_length(f, nrow(pts))
 })
 
-# hold-out predictions of two GLMs on spatial folds, two background sets
+# held-out predictions of two GLMs on spatial folds, two background sets
 make_holdout <- function() {
   pts$fold <- spatial_folds(pts, k = 4, block_size = 100, occ = pts$occ,
                             seed = 1)

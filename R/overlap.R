@@ -289,6 +289,14 @@ niche_overlap <- function(records, env, group = "group", background = NULL,
   groups <- unique(occ$group)
   if (length(groups) < 2) stop("At least two groups are needed.",
                                call. = FALSE)
+  if (!is.null(predictions)) {
+    predictions <- as_grid(predictions)
+    miss <- setdiff(groups, names(predictions))
+    if (length(miss)) {
+      stop("`predictions` needs one layer per group, named as the groups; no ",
+           "layer for: ", paste(miss, collapse = ", "), ".", call. = FALSE)
+    }
+  }
   bg <- with_seed(seed, overlap_background(background, groups, r,
                                            n_background, coords, points_crs,
                                            group))
@@ -517,6 +525,11 @@ overlap_background <- function(background, groups, r, n, coords, crs,
       as.matrix(terra::extract(r, p[which(rp$data[[group]] == g)],
                                ID = FALSE))
     })
+  } else if ((is.data.frame(background) && !inherits(background, "sf")) ||
+             inherits(background, record_results[1:3])) {
+    stop("Background points need the column `", group, "`, which says whose ",
+         "background each is. For one background give an area or a raster.",
+         call. = FALSE)
   } else if (is.list(background) &&
              !inherits(background, c("sf", "sfc", "m_area", "m_minimal",
                                      "survey_area")) &&
@@ -815,8 +828,8 @@ test_columns <- function(obs, null, prefix) {
 #' they respond in the same direction. They depend on the extent mapped;
 #' to compare niches, use [niche_overlap()] in environmental space.
 #'
-#' @param x Suitability rasters ([terra::SpatRaster] or files), two or more
-#'   layers.
+#' @param x Suitability rasters ([terra::SpatRaster], files, or a named list
+#'   of maps; see [step_results]), two or more layers.
 #' @param n_sample Cells sampled for the correlation.
 #' @param seed Seed for the cell sample of the rank correlation.
 #' @return A data.frame with one row per pair of layers: `layer1`,

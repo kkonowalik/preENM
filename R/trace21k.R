@@ -5,7 +5,7 @@ trace21k_base <- "https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace"
 #' Time steps of CHELSA-TraCE21k
 #'
 #' CHELSA-TraCE21k (Karger et al. 2023) has one layer per century, named
-#' by a time id from 20 (1900-1990 CE, the present of the data set) down to
+#' by a time id from 20 (1900-1990 CE, the present of the dataset) down to
 #' -200 (22,000 years before present). This function converts between
 #' time ids and thousands of years before present (ka BP; present = 1950).
 #'
@@ -16,7 +16,7 @@ trace21k_base <- "https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace"
 #'   `time_id`.
 #' @return A data.frame with `time_id`, `kyr_bp` and the first and last
 #'   year of the century (`year_start`, `year_end`; negative = BCE as
-#'   written in the data set's documentation).
+#'   written in the dataset's documentation).
 #' @references Karger, D.N., Nobis, M.P., Normand, S., Graham, C.H.,
 #'   Zimmermann, N.E. (2023) CHELSA-TraCE21k: high-resolution (1 km)
 #'   downscaled transient temperature and precipitation data since the Last
@@ -111,14 +111,14 @@ trace21k_urls <- function(vars = c("tasmax", "tasmin", "pr"), kyr_bp = NULL,
 #' continues when run again.
 #'
 #' **Units.** Check them once after downloading (`terra::rast(file)`): the
-#' data set stores temperatures in tenths of Kelvin, which
+#' dataset stores temperatures in tenths of Kelvin, which
 #' [climate_indices()] recognises and converts (`temp_units = "auto"`), and
 #' precipitation in kg m-2 per month (= mm/month). Some bioclimatic layers
 #' are stored multiplied by 10; [sample_environment()] with `fix_scale =
-#' TRUE` detects layers whose scale differs between data sets. The data set
+#' TRUE` detects layers whose scale differs between datasets. The dataset
 #' has no monthly mean temperature; [climate_indices()] then uses
 #' `(tmax + tmin) / 2`. Compare past with present from the same source
-#' (time step 0 ka BP of this data set, or an anomaly, see
+#' (time step 0 ka BP of this dataset, or an anomaly, see
 #' [sample_environment()]) so that differences between sources are not
 #' read as climate change.
 #'

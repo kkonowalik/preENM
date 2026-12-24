@@ -325,9 +325,9 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
   s.addText("With biomod2: the round trip", { placeholder: "title" });
   const steps = [
     ["preENM", "Records thinned, M, predictors, background sets (sample_background(n_sets = )), folds (spatial_folds() and others)", C.accent1, C.background2],
-    ["to_biomod2()", "The design as arguments: PA.strategy = \"user.defined\", CV.strategy = \"user.defined\"", C.accent3, C.background2],
+    ["to_biomod2()", "The design as arguments: PA.strategy = \"user.defined\", CV.strategy = \"user.defined\"; full_models = TRUE adds models of all records", C.accent3, C.background2],
     ["biomod2", "BIOMOD_FormatingData(), BIOMOD_Modeling(), BIOMOD_Projection(); preENM fits nothing", C.text2, C.accent6],
-    ["preENM", "get_predictions() into evaluate_models(), select_models(), ensemble_models(), thresholds(); get_variables_importance() into importance_stability()", C.accent2, C.accent6],
+    ["preENM", "biomod2_cv() for the held-out scores, into evaluate_cv() and worst_fold(); projections into evaluate_models(), select_models(), ensemble_models(), thresholds(); get_variables_importance() into importance_stability()", C.accent2, C.accent6],
   ];
   steps.forEach(([h, t, fill, tint], i) => {
     const y = 1.4 + i * 1.33;
@@ -339,31 +339,34 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
       line: { color: C.accent4, width: 2, endArrowType: "triangle" } });
   });
   figures(s, [["biomod2_pareto.png", "18 biomod2 models evaluated by preENM"]]);
+  s.addText("Tested with biomod2 4.3-4-8: the held-out AUC of every run equals biomod2's own.",
+    { x: 0.5, y: 6.62, w: 8.15, h: 0.3, fontSize: 12, italic: true, color: C.accent4, margin: 0, isTextBox: true });
   s.addNotes("Article: https://kkonowalik.github.io/preENM/articles/biomod2.html");
 
   s = slide("Content", sec);
   s.addText("With other modelling programs", { placeholder: "title" });
-  const ohead = ["Program", "preENM", "What the program gets", "Back into preENM"].map((t) => ({ text: t,
+  const ohead = ["Program", "preENM", "What the program gets", "Back into preENM", "Tested version"].map((t) => ({ text: t,
     options: { bold: true, fontSize: 11, color: C.accent4, border: [NONE, NONE, RULE, NONE] } }));
   const orows = [
-    ["Maxent (Java)", "to_maxent(), read_maxent()", "SWD files, ASCII grids, a training and test file per fold, a script", "importance, AUCs, prediction grids"],
-    ["ENMeval", "to_enmeval()", "occs, bg, envs, partitions = \"user\", user.grp", "e@predictions"],
-    ["predicts, dismo", "to_predicts()", "x, p, a and fold vectors; a values table", "predict()"],
-    ["sdm", "to_sdm()", "sdmData() arguments; one set per fold, held-out fold as test data", "predict(), getVarImp()"],
-    ["flexsdm", "to_flexsdm()", "pr_ab tables with .part, background apart", "sdm_predict()"],
-    ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()"],
-    ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability"],
-    ["voluModel (3D)", "to_volumodel()", "maxent_df, occs and folds in three dimensions", "slices sampled with xyzSample()"],
-    ["Hmsc (joint)", "community_matrix(), to_hmsc()", "site x species matrix of complete cells; Y, XData, spatial level, folds", "hmsc_maps(): one raster per species"],
-    ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps"],
-    ["proniche (presence-only)", "terra::extract()", "predictor values at the records; no background", "predict(), rescaled to 0-1 first"],
+    ["Maxent (Java)", "to_maxent(), read_maxent()", "SWD files, ASCII grids, a training and test file per fold, a script", "importance, AUCs, prediction grids", "3.4.4"],
+    ["ENMeval", "to_enmeval()", "occs, bg, envs, partitions = \"user\", user.grp", "e@predictions", "2.0"],
+    ["predicts, dismo", "to_predicts()", "x, p, a and fold vectors; a values table", "predict()", "0.2 (predicts)"],
+    ["sdm", "to_sdm()", "sdmData() arguments; one set per fold, held-out fold as test data", "predict(), getVarImp()", "1.2-59"],
+    ["flexsdm", "to_flexsdm()", "pr_ab tables with .part, background apart", "sdm_predict()", "1.4.2"],
+    ["tidysdm", "to_tidysdm()", "sf table with class, folds as an rset", "predict_raster()", "1.0.4"],
+    ["ENMTools", "to_enmtools()", "enmtools.species with background and M as range", "m$suitability", "1.1"],
+    ["voluModel (3D)", "to_volumodel()", "maxent_df, occs and folds in three dimensions", "slices sampled with xyzSample()", "0.2.5"],
+    ["Hmsc (joint)", "community_matrix(), to_hmsc()", "site x species matrix of complete cells; Y, XData, spatial level, folds", "hmsc_maps(): one raster per species", "3.3-7"],
+    ["Wallace", "to_wallace()", "records CSV, M polygon, GeoTIFF layers", "downloaded maps", "files only"],
+    ["proniche (presence-only)", "terra::extract()", "predictor values at the records; no background", "predict(), rescaled to 0-1 first", "0.6"],
   ].map((r) => [
     { text: r[0], options: { fontSize: 12.5, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },
     { text: fnText(r[1]), options: { fontFace: MONO, fontSize: 11, color: C.text2, fill: { color: HEX.lt2 }, border: [NONE, NONE, RULE, NONE] } },
     { text: r[2], options: { fontSize: 12, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
     { text: r[3], options: { fontSize: 12, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
+    { text: r[4], options: { fontSize: 12, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
   ]);
-  s.addTable([ohead, ...orows], { x: 0.5, y: 1.3, w: 12.33, colW: [1.9, 3.1, 4.53, 2.8], margin: [0.04, 0.08, 0.04, 0.08],
+  s.addTable([ohead, ...orows], { x: 0.5, y: 1.3, w: 12.33, colW: [1.85, 3.0, 3.93, 2.35, 1.2], margin: [0.04, 0.08, 0.04, 0.08],
     fontFace: THEME.bodyFontFace, valign: "middle", objectName: "other programs" });
   s.addText("Each takes the records and predictors prepared with preENM, and the background and folds where the program uses them; the folds cover presences and background alike.",
     { x: 0.5, y: 6.35, w: 12.33, h: 0.5, fontSize: 13, italic: true, color: C.accent4, margin: 0, isTextBox: true });

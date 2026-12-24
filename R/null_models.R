@@ -44,8 +44,8 @@
 #' @param pool Predictions at the candidate cells for the random
 #'   presences: a data.frame with the same model columns (e.g. from
 #'   `terra::spatSample(models, 10000, na.rm = TRUE)` over the calibration
-#'   area), or the model rasters themselves ([terra::SpatRaster]), from
-#'   which up to `n_pool` cells are sampled.
+#'   area), or the model rasters themselves ([terra::SpatRaster], files or an
+#'   ensemble; see [step_results]), from which up to `n_pool` cells are sampled.
 #' @param weight Sampling weight of the pool cells: a column name of
 #'   `pool`, one value per row, or (with rasters) a raster of recording
 #'   effort, see [gbif_effort_rasters()]. `NULL` = uniform.
@@ -94,6 +94,7 @@ null_model_test <- function(data, pool, weight = NULL,
 
   pool_range <- matrix(NA_real_, length(models), 2,
                        dimnames = list(models, NULL))
+  if (!is.data.frame(pool) && !is.matrix(pool)) pool <- as_grid(pool)
   if (inherits(pool, "SpatRaster")) {
     miss <- setdiff(models, names(pool))
     if (length(miss)) {

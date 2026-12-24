@@ -98,7 +98,7 @@ background at the records far more than noise does (Fourcade et al.
 are candidates for removal. The test is a screen, with three limits: it
 looks at one layer at a time, so a layer that matters only in
 combination with another can be missed; a layer correlated with a true
-driver is relevant too; and recording bias along a layer (e.g. records
+driver is relevant too; and sampling bias along a layer (e.g. records
 mostly from lowlands) looks like a response, so use thinned records.
 The test is also deliberately cautious about layers that are a single
 gradient across the whole area (e.g. temperature in a small flat

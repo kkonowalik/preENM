@@ -657,3 +657,33 @@ test_that("monthly_files finds WorldClim names", {
   expect_equal(basename(monthly_files(d2, "tas")),
                sprintf("x_tas_%d.tif", 1:12))
 })
+
+test_that("names of layers from other sources point to the way to leave them", {
+  d <- make_months()
+  expect_error(climate_indices(d$tmax, d$tmin, d$prec,
+                               indices = climate_index_names(drop = "light")),
+               'topo_indices.*source = "monthly"')
+  ci <- climate_indices(d$tmax, d$tmin, d$prec, indices = climate_index_names(
+    drop = "light", source = "monthly"))
+  expect_false(any(names(ci) %in% climate_index_names("light")))
+  expect_true("gdd" %in% names(ci))
+})
+
+test_that("precipitation files that mark 0 mm as missing are reported", {
+  d <- tempfile("pr")
+  dir.create(d)
+  f <- file.path(d, sprintf("CHELSA_pr_%02d_1981-2010.tif", 1:12))
+  for (i in 1:12) {
+    odd <- file.path(d, "odd.tif")
+    write_odd_nodata(odd, matrix(if (i == 7) c(0, 300) else 300, 4, 4))
+    # as cut by preENM before 2.95.0
+    suppressWarnings(sf::gdal_utils("translate", odd, f[i],
+                                    options = c("-a_nodata", "0")))
+  }
+  pr <- terra::rast(f)
+  tmin <- terra::rast(lapply(1:12, function(i) pr[[1]] * 0 + 5))
+  expect_warning(climate_indices(tmin + 10, tmin, pr, indices = "bio12"),
+                 "1 of the 12 .*0 mm as missing")
+  expect_no_warning(climate_indices(tmin + 10, tmin, terra::subst(pr, NA, 0),
+                                    indices = "bio12"))
+})

@@ -33,7 +33,7 @@
 #'
 #' Any table with a `model` column and metric columns works: the output of
 #' [evaluate_cv()], [evaluate_models()] or [temporal_validation()], or
-#' several of them joined with [merge()], e.g. hold-out metrics together with
+#' several of them joined with [merge()], e.g. held-out metrics together with
 #' fossil validation.
 #'
 #' **Assumptions and limits.** The default minimum values, AUC >= 0.8 and
@@ -55,8 +55,11 @@
 #' @param criteria Named character vector giving, for each Pareto criterion,
 #'   `"max"` (larger is better), `"min"` (smaller is better), `"zero"`
 #'   (closer to 0 is better, e.g. `bias`) or `"one"` (closer to 1 is
-#'   better, e.g. `calibration_slope`).
-#' @param tol Tolerance for Pareto ties; see [pareto_rank()].
+#'   better, e.g. `calibration_slope`). Default: the criteria that
+#'   [evaluate_models()] used, so that both report the same Pareto front;
+#'   for any other table AUC and MAE.
+#' @param tol Tolerance for Pareto ties; see [pareto_rank()]. Default: that of
+#'   [evaluate_models()] when its criteria are used, else 0.
 #' @param override Optional character vector of model names to select by
 #'   hand. The rules are still computed and reported.
 #' @param plot Draw the selection (the first two criteria, full view and
@@ -91,10 +94,16 @@
 select_models <- function(x, rule = c("threshold", "pareto", "both"),
                           min_metrics = c(AUC = 0.8, TSS = 0.6),
                           max_metrics = NULL,
-                          criteria = c(AUC = "max", MAE = "min"),
-                          tol = 0, override = NULL,
+                          criteria = NULL, tol = NULL, override = NULL,
                           plot = interactive()) {
   rule <- match.arg(rule)
+  # the criteria (and tolerance) of an evaluation, unless others are given
+  if (is.null(criteria)) {
+    criteria <- attr(x, "criteria")
+    if (is.null(tol)) tol <- attr(x, "tol")
+  }
+  if (is.null(criteria)) criteria <- c(AUC = "max", MAE = "min")
+  if (is.null(tol)) tol <- 0
   x <- as.data.frame(x)
   if (!"model" %in% names(x)) {
     stop("`x` needs a `model` column.", call. = FALSE)
@@ -181,6 +190,7 @@ print.enm_selection <- function(x, digits = 3, ...) {
   cat("Model selection (rule: ", attr(x, "rule"), ")\n", sep = "")
   rt <- c(if (length(mins)) paste(names(mins), mins, sep = " >= "),
           if (length(maxs)) paste(names(maxs), maxs, sep = " <= "))
+  in_short(short_selection(x, rt))
   if (length(rt)) {
     cat("  Required values: ", paste(rt, collapse = ", "),
         " | pass: ", paste(x$model[x$pass], collapse = ", "), "\n", sep = "")
@@ -190,8 +200,6 @@ print.enm_selection <- function(x, digits = 3, ...) {
   cat("  Pareto front (", paste(names(crit), crit, sep = ":", collapse = ", "),
       "; tol ", paste(attr(x, "tol"), collapse = "/"), "): ",
       paste(x$model[x$pareto], collapse = ", "), "\n", sep = "")
-  cat("  SELECTED: ", paste(x$model[x$selected], collapse = ", "), "\n",
-      sep = "")
   ol <- attr(x, "outliers")
   if (!is.null(ol) && nrow(ol)) {
     for (i in seq_len(nrow(ol))) {

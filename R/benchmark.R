@@ -46,8 +46,9 @@
 #'   bundle.
 #' @param occurrence The realised occurrence (0/1) of every cell, drawn
 #'   from `truth`, for the discrimination and achieved prevalence.
-#' @param regions Named list of logical rasters or vectors marking the
-#'   cells of each region (default: all cells, `within`).
+#' @param regions Named list of the regions: polygons (`sf`,
+#'   [terra::SpatVector] or an M), logical rasters, or one logical value per
+#'   cell (default: all cells, `within`).
 #' @param env Predictor values of the cells (raster or matrix), for the
 #'   response recovery.
 #' @param prevalence_target The target ecological prevalence of the
@@ -132,7 +133,7 @@ benchmark_unit <- function(scenario, truth, prediction, diagnostics = NULL,
     stop("`regions` must be a named list.", call. = FALSE)
   }
   rv <- lapply(names(rg), function(k) {
-    v <- bench_values(rg[[k]], ref, k, n)
+    v <- bench_region(rg[[k]], ref, k, n)
     !is.na(v) & v != 0
   })
   names(rv) <- names(rg)
@@ -179,6 +180,23 @@ benchmark_unit <- function(scenario, truth, prediction, diagnostics = NULL,
     control = isTRUE(control),
     fingerprint = c(realisation = fp_real, evaluation = fp_eval)),
     class = "benchmark_unit")
+}
+
+# A region given as polygons, an M or cells, as one value per cell of the truth
+# (internal): polygons mark the cells whose centre they hold
+bench_region <- function(x, ref, what, n = NULL) {
+  x <- area_in(x, what)
+  if (inherits(x, c("sf", "sfc", "SpatVector"))) {
+    if (is.null(ref)) {
+      stop("`", what, "` can be polygons only when `truth` is a raster.",
+           call. = FALSE)
+    }
+    x <- region_mask(x, ref)
+  } else if (!inherits(x, "SpatRaster") && !is.numeric(x) && !is.logical(x)) {
+    stop("`", what, "` must be polygons, a SpatRaster or a numeric vector.",
+         call. = FALSE)
+  }
+  bench_values(x, ref, what, n)
 }
 
 # Values of a raster or vector over all cells (internal)
@@ -283,8 +301,8 @@ benchmark_truth <- function(x) {
 #' credits the region with reliability.
 #'
 #' @param truth The occurrence probability ([terra::SpatRaster] or vector).
-#' @param region Cells where the relationship is reversed (logical raster
-#'   or vector).
+#' @param region Cells where the relationship is reversed: polygons, a logical
+#'   raster, or one logical value per cell.
 #' @return The modified truth, of the class of `truth`.
 #' @references Chen, X., Zhu, X., Ouyang, G., Ma, L., Liu, W., Yuan, X.
 #'   (2026) Inside the area of applicability: feature-space reliability
@@ -298,7 +316,7 @@ benchmark_truth <- function(x) {
 #' nc <- negative_control_truth(sim$truth, east)
 negative_control_truth <- function(truth, region) {
   if (inherits(truth, "SpatRaster")) {
-    rv <- bench_values(region, truth[[1]], "region",
+    rv <- bench_region(region, truth[[1]], "region",
                        terra::ncell(truth))
     v <- terra::values(truth[[1]])[, 1]
     flip <- !is.na(rv) & rv != 0

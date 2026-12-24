@@ -83,9 +83,12 @@ chelsa_list <- function(prefix) {
 #' GDAL reads the needed part of each global file over the internet and
 #' writes it locally, keeping the stored values, scale and offset exactly
 #' (no global 100+ MB files on disk). Files already present are skipped, so
-#' an interrupted download can simply be run again.
+#' an interrupted download can simply be run again; if they hold another region,
+#' the function stops (the log `preENM_sources.csv` in the folder records it).
+#' Regions saved by a version of preENM before 2.95.0 marked 0 mm of
+#' precipitation as missing; such files are downloaded again.
 #'
-#' The global files are large (about 110 MB each, 48 files per period and
+#' The global files are large (about 110 to 240 MB each, 48 files per period and
 #' scenario for four variables); a region needs only its share, but at
 #' least the full width of the rows it covers is read. Data:
 #' Karger et al. (2017, 2023), CHELSA V2.1, <https://chelsa-climate.org>;
@@ -129,22 +132,42 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
                              source = NA_character_,
                              version = NA_character_) {
   win <- if (is.null(extent)) NULL else lonlat_window(extent)
+  note <- if (is.null(win)) "whole file" else
+    paste0("extent ", paste(signif(win, 6), collapse = ", "))
+  again <- rep(overwrite, length(out))
+  if (!overwrite) {
+    # a file kept from an earlier download must hold the region asked for
+    had <- vapply(out[file.exists(out)], source_note, "")
+    bad <- which(!is.na(had) & grepl("^extent ", had) & had != note)
+    if (length(bad)) other_region(names(had)[bad], had[bad])
+    again <- !is.null(win) & file.exists(out)
+    again[again] <- vapply(out[again], zero_is_missing, logical(1))
+    if (any(again)) {
+      message(sum(again), " file(s) saved by an earlier version of preENM ",
+              "mark 0 as missing (e.g. months without rain); downloading ",
+              "them again.")
+    }
+  }
   for (i in seq_along(url)) {
-    if (file.exists(out[i]) && !overwrite) next
+    if (file.exists(out[i]) && !again[i]) next
     message("Downloading ", basename(out[i]), " (", i, "/", length(url), ")")
     tmp <- paste0(out[i], ".part")
     ok <- tryCatch({
       if (is.null(win)) {
         utils::download.file(url[i], tmp, mode = "wb", quiet = TRUE)
       } else {
-        sf::gdal_utils("translate", paste0("/vsicurl/", url[i]), tmp,
+        retry <- c(GDAL_HTTP_MAX_RETRY = "5", GDAL_HTTP_RETRY_DELAY = "5")
+        from <- gdal_path(url[i])
+        # CHELSA declares a NoData value that its data type cannot hold; GDAL
+        # would write 0 instead, and make every 0 (no rain) missing
+        sf::gdal_utils("translate", from, tmp,
                        options = c("-of", "GTiff",
                                    "-projwin", num_arg(win[c(1, 4, 2, 3)]),
+                                   if (odd_nodata(from, retry))
+                                     c("-a_nodata", "none"),
                                    "-co", "COMPRESS=DEFLATE",
                                    "-co", "TILED=YES"),
-                       config_options = c(GDAL_HTTP_MAX_RETRY = "5",
-                                          GDAL_HTTP_RETRY_DELAY = "5"),
-                       quiet = TRUE)
+                       config_options = retry, quiet = TRUE)
       }
       TRUE
     }, error = function(e) {
@@ -154,14 +177,28 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
     })
     if (ok) {
       file.rename(tmp, out[i])
-      log_source(out[i], source, version, url[i],
-                 if (is.null(win)) "whole file" else
-                   paste0("extent ", paste(signif(win, 6), collapse = ", ")))
+      log_source(out[i], source, version, url[i], note)
     } else {
       unlink(tmp)
     }
   }
   invisible(out[file.exists(out)])
+}
+
+# A web address for GDAL: read over the internet, or a file:// address as its
+# file (internal)
+gdal_path <- function(url) {
+  if (!grepl("^file://", url)) return(paste0("/vsicurl/", url))
+  sub("^/([A-Za-z]:)", "\\1", sub("^file://", "", url))
+}
+
+# Does a file of integers mark 0 as missing, and miss cells because of it?
+# (internal) So were regions of CHELSA saved before preENM 2.95.0.
+zero_is_missing <- function(f) {
+  i <- gdal_band(f)
+  if (!isTRUE(i$nodata == 0) || !grepl("^(U?Int|Byte)", i$type)) return(FALSE)
+  r <- terra::rast(f)[[1]]
+  terra::global(is.na(r), "max")[1, 1] == 1
 }
 
 # Extent as lon/lat c(xmin, xmax, ymin, ymax) (internal)
@@ -608,12 +645,16 @@ climate_indices <- function(tmax, tmin, prec, tmean = NULL,
   dem <- intersect(indices, tab$index[tab$source == "dem"])
   if (length(dem)) {
     stop("Terrain indices (", paste(dem, collapse = ", "), ") come from an ",
-         "elevation raster: use topo_indices().", call. = FALSE)
+         "elevation raster: use topo_indices(). For the names of the indices ",
+         "from monthly data only, use climate_index_names(source = ",
+         "\"monthly\").", call. = FALSE)
   }
   soil <- intersect(indices, tab$index[tab$source == "soilgrids"])
   if (length(soil)) {
     stop("Soil layers (", paste(soil, collapse = ", "), ") come from ",
-         "SoilGrids: use download_soilgrids().", call. = FALSE)
+         "SoilGrids: use download_soilgrids(). For the names of the indices ",
+         "from monthly data only, use climate_index_names(source = ",
+         "\"monthly\").", call. = FALSE)
   }
   fl <- intersect(indices, tab$index[nzchar(tab$flag)])
   if (length(fl)) {
@@ -1485,6 +1526,18 @@ temperature_converter <- function(x, units) {
 }
 
 check_precipitation <- function(prec) {
+  f <- unique(terra::sources(prec))
+  f <- f[file.exists(f)]
+  dry <- vapply(f, function(x) isTRUE(tryCatch(zero_is_missing(x), error =
+                                                 function(e) FALSE)),
+                logical(1))
+  if (any(dry)) {
+    warning(sum(dry), " of the ", length(f), " precipitation files mark 0 mm ",
+            "as missing (e.g. ", basename(f[dry][1]), "), so the indices are ",
+            "missing where a month has no rain. Regions of CHELSA were saved ",
+            "in this way by preENM before version 2.95.0: run the download ",
+            "again, which replaces these files.", call. = FALSE)
+  }
   v <- as.vector(terra::spatSample(prec, 2000, method = "regular",
                                    na.rm = TRUE, as.df = FALSE))
   v <- v[is.finite(v)]

@@ -102,7 +102,7 @@
 #' environmental coverage of Bennion et al. (2027), who estimate it with a
 #' boosted regression tree of sampled against random sites; here no model is
 #' fitted (a preENM adaptation), so the values are comparable but not
-#' identical. It measures survey effort, not the data on one species, and is
+#' identical. It measures recording effort, not the data on one species, and is
 #' the natural classification for [accuracy_by_novelty()]: does the model
 #' still work where little was surveyed? Give the predictors of the model and
 #' no others: every predictor in `reference` weighs the same. With few sites
@@ -123,7 +123,7 @@
 #'
 #' **Support, not a validated error domain.** Meyer & Pebesma derived the
 #' AOA threshold from cross-validated distances in predictor space, not from
-#' an error cut-off, and neither the AOA nor LPD has been validated for
+#' an error threshold, and neither the AOA nor LPD has been validated for
 #' presence-background models: without true absences, the cross-validated
 #' error that the threshold stands for is not the same quantity. Failures
 #' also occur inside the AOA, when responses differ although the

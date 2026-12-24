@@ -72,11 +72,13 @@ writing them back in the original integer type can silently round them
 and drop the scale and offset (we found errors of up to 0.95 deg C with
 \code{terra::crop(..., datatype = datatype(r))}). Here the raw values, the data
 type, the scale, offset and NoData value are kept, and the output grid is
-aligned exactly to the input grid, so no cell is resampled.
+aligned exactly to the input grid, so no cell is resampled. Only a NoData
+value that the data type cannot hold is replaced (CHELSA declares
+-2147483647 for unsigned 16-bit integers).
 
 A cell is kept when its centre lies inside the polygon (\code{all_touched = FALSE}, the usual rule) or when the polygon touches it at all
 (\code{all_touched = TRUE}). Cells outside are set to NoData; if a file has no
-NoData value, the extreme value of its data type is used (e.g. 65535 for
+usable NoData value, the extreme value of its data type is used (e.g. 65535 for
 unsigned 16-bit integers, NaN for floating point).
 }
 \examples{

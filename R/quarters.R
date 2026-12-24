@@ -61,7 +61,7 @@
 #' **Status and limits.** The measurements (selected quarter, margin, share
 #' of switching neighbours, shift and jump) are a preENM method; the
 #' problem they measure is established (Booth 2022), and its dependence on
-#' the calculation scheme, the data set and the period is documented by
+#' the calculation scheme, the dataset and the period is documented by
 #' Merkenschlager et al. (2023) and Bede-Fazekas & Somodi (2020, 2024).
 #' The shares depend on the resolution: finer grids have more cells
 #' between two seasons, so fewer of their pairs switch but the jumps stay
@@ -593,7 +593,7 @@ plot_bioclim_quarters <- function(x, index = NULL,
                                   "quarter (", nb, " drawn).") else ""
   p_q <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                          fill = .data$quarter)) +
-    ggplot2::geom_raster() + bnd_layer +
+    geom_cells() + bnd_layer +
     ggplot2::scale_fill_manual(values = stats::setNames(pal, lv),
                                labels = leg, name = "Quarter (cells)",
                                drop = FALSE) +
@@ -605,7 +605,7 @@ plot_bioclim_quarters <- function(x, index = NULL,
     theme_enm(base_size, ink, muted)
   p_m <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                          fill = .data$margin)) +
-    ggplot2::geom_raster() +
+    geom_cells() +
     ggplot2::scale_fill_viridis_c(limits = c(0, 1),
                                   name = "Relative\nmargin") +
     crd +

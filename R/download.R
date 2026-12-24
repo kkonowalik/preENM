@@ -10,7 +10,8 @@
 #'
 #' @param var One of `"built"`, `"cropland"`, `"water"` (or any other
 #'   `geodata::landcover()` variable).
-#' @param path Folder where the file is stored (and re-used next time).
+#' @param path Folder where the file is stored (and re-used next time); geodata
+#'   puts it into a folder `landuse` there.
 #' @return A [terra::SpatRaster].
 #' @references Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022) ESA
 #'   WorldCover 10 m 2021 v200. Zenodo. \doi{10.5281/zenodo.7254221}
@@ -28,9 +29,15 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
   var <- var[1]
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   out <- geodata::landcover(var, path = path)
-  f <- terra::sources(out)
-  log_source(f[nzchar(f)][1], "ESA WorldCover land cover via geodata",
-             NA_character_, NA_character_, paste("variable", var))
+  # logged in `path` (geodata keeps the file in a folder of its own there),
+  # once and not each time the file is used again
+  f <- basename(terra::sources(out)[1])
+  f <- file.path(path, if (nzchar(f)) f else paste0("WorldCover_", var,
+                                                    "_30s.tif"))
+  if (is.na(source_note(f))) {
+    log_source(f, "ESA WorldCover land cover via geodata",
+               NA_character_, NA_character_, paste("variable", var))
+  }
   out
 }
 
@@ -45,7 +52,8 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
 #' @param path Folder for the download (re-used next time).
 #' @param resolution `"h"` high (~200 m, default), `"f"` full, `"i"`
 #'   intermediate, `"l"` low or `"c"` crude.
-#' @param urls Download addresses tried in turn.
+#' @param urls Download addresses tried in turn; by default that of the
+#'   authors and a copy in the Internet Archive.
 #' @return The path of the land-polygon shapefile.
 #' @references Wessel, P., Smith, W.H.F. (1996) A global, self-consistent,
 #'   hierarchical, high-resolution shoreline database. *Journal of
@@ -57,16 +65,16 @@ download_landcover <- function(var = c("built", "cropland", "water"), path) {
 #' lay <- filter_layers(land = land)
 #' }
 download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
-                               urls = c(
-  "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
-  "https://www.ngdc.noaa.gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip")) {
+                               urls = NULL) {
   resolution <- match.arg(resolution)
+  if (is.null(urls)) urls <- gshhg_urls
   shp <- file.path(path, "GSHHS_shp", resolution,
                    paste0("GSHHS_", resolution, "_L1.shp"))
   if (file.exists(shp)) return(shp)
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   zip <- file.path(path, "gshhg-shp-2.3.7.zip")
   ok <- file.exists(zip) && file.size(zip) > 1e6
+  from <- NA_character_                       # downloaded by hand
   old <- options(timeout = max(3600, getOption("timeout")))
   on.exit(options(old), add = TRUE)
   for (u in urls) {
@@ -76,6 +84,7 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
       utils::download.file(u, zip, mode = "wb", quiet = TRUE)
       file.exists(zip) && file.size(zip) > 1e6
     }, error = function(e) FALSE, warning = function(w) FALSE)
+    if (ok) from <- u
   }
   if (!ok) {
     stop("Download failed. Download gshhg-shp-2.3.7.zip by hand from one of ",
@@ -87,7 +96,7 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
                                  value = TRUE), exdir = path)
   if (!file.exists(shp)) stop("Unexpected archive content in ", zip,
                               call. = FALSE)
-  log_source(zip, "GSHHG shoreline", "2.3.7", NA_character_,
+  log_source(zip, "GSHHG shoreline", "2.3.7", from,
              paste("resolution", resolution))
   shp
 }
@@ -102,49 +111,225 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
 #' the **mean** built-up m2 per 100 m cell (settlement density; divided by
 #' 100 it is the built-up %) and the **maximum** (the most built 100 m cell,
 #' i.e. a building nearby). Use them as `ghs_mean` and `ghs_max` in
-#' [filter_layers()]. Needs the `sf` package (GDAL); takes several minutes.
+#' [filter_layers()]. A country takes seconds, an area as large as Europe about
+#' ten minutes, the whole world hours, so give the `extent` you need.
 #'
-#' @param ghs_file Path to the GHS-BUILT-S GeoTIFF.
-#' @param path Output folder.
-#' @param extent Output extent `c(xmin, ymin, xmax, ymax)` in degrees;
-#'   restrict it to your region to save time and space.
+#' **Method.** The file is in the Mollweide projection, in which cells of
+#' longitude and latitude are slanted, the more the farther they lie from
+#' Greenwich. The file is therefore read at a dense grid of points in degrees, at
+#' most half a cell (50 m) apart, and the points inside each output cell are
+#' summarised (preENM's implementation of a zonal mean and maximum). The mean
+#' differs a little from the exact share of the area, because a 100 m cell that
+#' lies across an edge is counted by its points (in six regions tested with the
+#' file of 2030 the median difference was 4 to 7%, without a bias). Before preENM
+#' 2.95.0 the summary of GDAL was used, which reads a rectangle between two
+#' corners of the cell: in Siberia, eastern Asia and South America it reached
+#' beside the cell, and in North America and Australia it left out part of it.
+#' Layers built then are built again.
+#'
+#' **Limits.** Only the built-up surface makes sense here: other products of the
+#' Global Human Settlement Layer hold people per cell (GHS-POP) or class codes
+#' (GHS-SMOD), whose mean is not a density of buildings, and are refused. The
+#' values are per cell of the file, so take the file of 100 m cells: with
+#' another cell size the limits of [filter_settings()] do not apply, and a
+#' warning says so.
+#'
+#' @param ghs_file Path to the GHS-BUILT-S GeoTIFF (the global file, or a tile
+#'   that covers the region).
+#' @param path Output folder. Layers of the same region already there are used
+#'   again; layers of another region stop the function.
+#' @param extent Region to cover; restrict it to yours to save time and space.
+#'   A raster, `sf` object or [terra::ext()] in degrees, or four numbers in
+#'   degrees by name (`xmin`, `xmax`, `ymin`, `ymax`). Numbers without names are
+#'   read in the order `c(xmin, ymin, xmax, ymax)`, which differs from the other
+#'   functions of preENM, with a warning.
 #' @param res Output resolution in degrees (default 30 arc-seconds).
 #' @return A named character vector with the paths of the `mean` and `max`
 #'   layers.
+#' @references Pesaresi, M., Politis, P. (2023) GHS-BUILT-S R2023A - GHS
+#'   built-up surface grid, derived from Sentinel2 composite and Landsat,
+#'   multitemporal (1975-2030). European Commission, Joint Research Centre
+#'   (JRC). \doi{10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA}
 #' @export
 #' @examples
 #' \dontrun{
 #' ghs <- aggregate_ghs("GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif",
-#'                      "data", extent = c(-25, 35, 45, 72))
+#'                      "data", extent = c(xmin = -25, xmax = 45,
+#'                                         ymin = 35, ymax = 72))
 #' lay <- filter_layers(ghs_mean = ghs[["mean"]], ghs_max = ghs[["max"]])
 #' }
-aggregate_ghs <- function(ghs_file, path, extent = c(-180, -60, 180, 85),
-                          res = 1 / 120) {
-  if (!requireNamespace("sf", quietly = TRUE)) {
-    stop("Install the sf package: install.packages(\"sf\")", call. = FALSE)
-  }
+aggregate_ghs <- function(ghs_file, path,
+                          extent = c(xmin = -180, ymin = -60, xmax = 180,
+                                     ymax = 85), res = 1 / 120) {
   if (!file.exists(ghs_file)) stop("File not found: ", ghs_file, call. = FALSE)
+  extent <- ghs_extent(extent)
+  check_ghs(ghs_file)
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   out <- c(mean = file.path(path, "ghs_built_mean_30as.tif"),
            max = file.path(path, "ghs_built_max_30as.tif"))
+  todo <- character(0)
   for (k in names(out)) {
-    if (file.exists(out[[k]])) next
-    message("Building ", basename(out[[k]]), " (once; may take minutes) ...")
-    tryCatch(
-      sf::gdal_utils("warp", source = ghs_file, destination = out[[k]],
-        options = c("-overwrite", "-t_srs", "EPSG:4326",
-                    "-te", as.character(extent),
-                    "-tr", as.character(res), as.character(res),
-                    "-r", if (k == "mean") "average" else "max",
-                    "-ovr", "NONE", "-ot", "Float32",
-                    "-co", "COMPRESS=LZW", "-co", "TILED=YES",
-                    "-multi", "-wo", "NUM_THREADS=ALL_CPUS")),
-      error = function(e) {
-        unlink(out[[k]])
-        stop("GDAL warp failed: ", conditionMessage(e), call. = FALSE)
-      })
+    if (file.exists(out[[k]])) {
+      r <- terra::rast(out[[k]])
+      if (any(abs(as.vector(terra::ext(r))[c(1, 3, 2, 4)] - extent) > res) ||
+          abs(terra::res(r)[1] - res) > res / 100) {
+        stop(out[[k]], " covers another region or has other cells. Give ",
+             "another `path`, or delete the file to build it again.",
+             call. = FALSE)
+      }
+      if (names(r)[1] == paste0("ghs_built_", k)) next
+      message(basename(out[[k]]), " was built by an earlier version of preENM, ",
+              "which took buildings outside a cell for those inside; ",
+              "building it again.")
+    }
+    todo <- c(todo, k)
+  }
+  if (length(todo)) {
+    message("Building ", paste(basename(out[todo]), collapse = " and "),
+            " for longitude ", extent[1], " to ", extent[3], ", latitude ",
+            extent[2], " to ", extent[4], " (once; may take minutes) ...")
+    ghs_aggregate(ghs_file, out[todo], extent, res)
   }
   out
+}
+
+# Mean and maximum of the GHS cells within each cell in degrees (internal);
+# `out`: the files, named by the function. The file is in Mollweide, where cells
+# of longitude and latitude are slanted, the more the farther from Greenwich.
+# GDAL's own mean and maximum read a rectangle drawn through two corners of such
+# a cell: too wide in the north-east and south-west of the map, too narrow in the
+# north-west and south-east. So the file is read at a grid of points in degrees,
+# twice as dense as its cells, and the points of each cell are summarised, some
+# rows at a time. GDAL reads the points into a temporary file, much faster than
+# terra::project(); a virtual raster instead crashes R on macOS.
+ghs_aggregate <- function(f, out, extent, res) {
+  x <- terra::rast(f)[[1]]
+  step <- terra::res(x)[1]
+  if (!isTRUE(terra::is.lonlat(x))) step <- step / 111320
+  k <- max(1, ceiling(2 * res / step))
+  n <- pmax(1, round(c(extent[3] - extent[1], extent[4] - extent[2]) / res))
+  part <- stats::setNames(paste0(out, ".part.tif"), names(out))
+  r <- lapply(names(out), function(i) {
+    terra::rast(xmin = extent[1], xmax = extent[1] + n[1] * res,
+                ymin = extent[4] - n[2] * res, ymax = extent[4],
+                ncols = n[1], nrows = n[2], crs = "EPSG:4326",
+                names = paste0("ghs_built_", i))
+  })
+  names(r) <- names(out)
+  points <- NULL
+  writing <- TRUE
+  on.exit({
+    if (writing) for (i in names(out)) try(terra::writeStop(r[[i]]), silent = TRUE)
+    unlink(c(part, points))
+  }, add = TRUE)
+  for (i in names(out)) {
+    terra::writeStart(r[[i]], part[[i]], overwrite = TRUE, datatype = "FLT4S",
+                      gdal = c("COMPRESS=LZW", "TILED=YES"))
+  }
+  rows <- max(1, floor(2e7 / (n[1] * k^2)))
+  any_value <- FALSE
+  for (top in seq(0, n[2] - 1, by = rows)) {
+    m <- min(rows, n[2] - top)
+    points <- tempfile(fileext = ".tif")
+    sf::gdal_utils("warp", source = f, destination = points, quiet = TRUE,
+                   options = c("-t_srs", "EPSG:4326",
+                               "-te", num_arg(c(extent[1],
+                                                extent[4] - (top + m) * res,
+                                                extent[1] + n[1] * res,
+                                                extent[4] - top * res)),
+                               "-ts", num_arg(c(n[1], m) * k), "-r", "near",
+                               "-ovr", "NONE", "-ot", "Float32",
+                               "-dstnodata", "nan"))
+    y <- terra::rast(points)[[1]]
+    for (i in names(out)) {
+      v <- terra::values(terra::aggregate(y, k, i, na.rm = TRUE), mat = FALSE)
+      v[!is.finite(v)] <- NA
+      any_value <- any_value || !all(is.na(v))
+      terra::writeValues(r[[i]], v, top + 1, m)
+    }
+    unlink(points)
+  }
+  for (i in names(out)) terra::writeStop(r[[i]])
+  writing <- FALSE
+  if (!any_value) {
+    stop(basename(f), " holds no values in this region (is it a tile of ",
+         "another place?).", call. = FALSE)
+  }
+  for (i in names(out)) {
+    if (file.exists(out[[i]])) unlink(out[[i]])
+    if (!file.rename(part[[i]], out[[i]])) {
+      stop("Cannot write ", out[[i]], ".", call. = FALSE)
+    }
+  }
+  invisible(out)
+}
+
+# Addresses of the shoreline (internal): NOAA's copy is gone
+gshhg_urls <- c(
+  "https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip",
+  paste0("https://web.archive.org/web/20241211222937/https://www.ngdc.noaa.",
+         "gov/mgg/shorelines/data/gshhg/latest/gshhg-shp-2.3.7.zip"))
+
+# The last note log_source() wrote for a file, NA without one (internal)
+source_note <- function(file) {
+  log <- file.path(dirname(file), "preENM_sources.csv")
+  if (!file.exists(log)) return(NA_character_)
+  d <- tryCatch(utils::read.csv(log, colClasses = "character"),
+                error = function(e) NULL)
+  d <- d$note[d$file %in% basename(file)]
+  if (length(d)) d[length(d)] else NA_character_
+}
+
+# Stop because kept files hold another region (internal)
+other_region <- function(files, note = NULL) {
+  stop(basename(files[1]), if (length(files) > 1) paste0(
+    " and ", length(files) - 1, " more"), " in ", dirname(files[1]),
+    " hold another region", if (length(note)) paste0(" (", note[1], ")"),
+    ". Give another `path`, or `overwrite = TRUE` to download them again.",
+    call. = FALSE)
+}
+
+# Region of aggregate_ghs() as c(xmin, ymin, xmax, ymax) (internal)
+ghs_extent <- function(extent) {
+  sides <- c("xmin", "ymin", "xmax", "ymax")
+  if (is.numeric(extent) && !inherits(extent, "SpatExtent")) {
+    e <- if (all(sides %in% names(extent))) extent[sides] else extent
+    if (length(e) != 4 || anyNA(e) || e[1] >= e[3] || e[2] >= e[4]) {
+      stop("`extent` must be c(xmin, ymin, xmax, ymax), in degrees.",
+           call. = FALSE)
+    }
+    if (!all(sides %in% names(extent))) {
+      warning("`extent` is read as c(", paste(sides, "=", e, collapse = ", "),
+              "), an order that differs from other functions: name the numbers ",
+              "to be sure.", call. = FALSE)
+    }
+    return(unname(e))
+  }
+  unname(lonlat_window(extent))[c(1, 3, 2, 4)]
+}
+
+# Is the file the built-up surface, in cells of 100 m? (internal) The JRC
+# files carry the product in their name; a renamed file is not judged by it.
+check_ghs <- function(f) {
+  n <- basename(f)
+  what <- if (grepl("GHS_SMOD", n, ignore.case = TRUE)) {
+    "settlement classes (codes, which have no mean)"
+  } else if (grepl("GHS_POP", n, ignore.case = TRUE)) {
+    "people per cell"
+  }
+  if (!is.null(what)) {
+    stop(n, " holds ", what, ", not the built-up surface. Download ",
+         "GHS-BUILT-S (GHS_BUILT_S_..., 100 m) from ",
+         "https://ghsl.jrc.ec.europa.eu.", call. = FALSE)
+  }
+  r <- terra::rast(f)
+  m <- terra::res(r)[1] * if (isTRUE(terra::is.lonlat(r))) 111320 else 1
+  if (m < 50 || m > 150) {
+    warning("The cells of ", n, " are ", signif(m, 3), " m wide, not 100 m. ",
+            "The values are m2 per cell of the file, so the limits of ",
+            "filter_settings() for `ghs_mean` and `ghs_max` do not apply.",
+            call. = FALSE)
+  }
 }
 
 # Provenance of downloaded data (internal): one row per file in
@@ -197,7 +382,7 @@ log_source <- function(file, source, version = NA_character_,
 #' behind a browser check and cannot be fetched by a script.
 #'
 #' Each download is logged in `preENM_sources.csv` in `path`. Cite the
-#' data set you use.
+#' dataset you use.
 #'
 #' @param set Which regions (see Details).
 #' @param path Folder for the downloaded files.
@@ -319,9 +504,17 @@ download_regions <- function(set = c("ecoregions", "biomes", "realms",
   x <- sf::st_transform(x, 4326)
   old_s2 <- suppressMessages(sf::sf_use_s2(FALSE))
   on.exit(suppressMessages(sf::sf_use_s2(old_s2)), add = TRUE)
-  x <- suppressWarnings(sf::st_make_valid(x))
   if (!is.null(extent)) {
     e <- unname(lonlat_window(extent))
+    # only polygons whose box touches the region: repairing and cropping those
+    # of the whole world takes minutes
+    b <- vapply(sf::st_geometry(x), function(g) as.numeric(sf::st_bbox(g)),
+                numeric(4))
+    x <- x[which(b[1, ] <= e[2] & b[3, ] >= e[1] & b[2, ] <= e[4] &
+                   b[4, ] >= e[3]), ]
+  }
+  x <- suppressWarnings(sf::st_make_valid(x))
+  if (!is.null(extent)) {
     x <- suppressMessages(suppressWarnings(sf::st_crop(
       x, c(xmin = e[1], xmax = e[2], ymin = e[3], ymax = e[4]))))
     x <- x[!sf::st_is_empty(x), ]

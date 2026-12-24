@@ -188,7 +188,7 @@ test_that("read_maxent reads results, importance and grids", {
                "sp_1,80,1.1,0.84,20,0.79,60,40,55,45",
                "sp (average),80,1.15,0.845,20,0.80,65.25,34.75,60.1,39.9"),
              file.path(d, "maxentResults.csv"))
-  r <- terra::rast(nrows = 5, ncols = 5, vals = 1:25)
+  r <- terra::rast(nrows = 5, ncols = 10, vals = 1:50)
   terra::writeRaster(r, file.path(d, "sp_0.asc"), filetype = "AAIGrid")
   mr <- read_maxent(d)
   expect_equal(nrow(mr$importance), 4)                  # average left out
@@ -196,13 +196,115 @@ test_that("read_maxent reads results, importance and grids", {
                                             mr$importance$variable == "bio1"],
                60)
   expect_equal(mr$importance$permutation_importance[1], 65.2)
-  expect_equal(mr$evaluation$test_auc, c(0.81, 0.79, 0.80))
-  expect_equal(terra::values(mr$predictions)[, 1], 1:25)
+  # the row "(average)" is no run
+  expect_equal(mr$evaluation$test_auc, c(0.81, 0.79))
+  expect_equal(nrow(mr$results), 3)
+  expect_equal(terra::values(mr$predictions)[, 1], 1:50)
   expect_output(print(mr), "IN SHORT")
   st <- importance_stability(mr$importance, value = "contribution",
                              run = "model")
   expect_s3_class(st, "importance_stability")
   expect_error(read_maxent(tempdir()), "No maxentResults")
+})
+
+# a Maxent output folder with the grids `g` (values = position in `g`)
+fake_maxent <- function(d, g) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("Species,Training AUC,a contribution", "sp,0.8,100"),
+             file.path(d, "maxentResults.csv"))
+  for (i in seq_along(g)) {
+    r <- terra::rast(nrows = 4, ncols = 4, xmin = 0, xmax = 40, ymin = 0,
+                     ymax = 40, crs = "", vals = i)
+    terra::writeRaster(r, file.path(d, paste0(g[i], ".asc")),
+                       filetype = "AAIGrid")
+  }
+}
+
+test_that("read_maxent takes only predictions, not Maxent's other grids", {
+  d <- file.path(new_dir(), "out")
+  fake_maxent(d, c("sp_layers", "sp_layers_clamping", "sp_layers_novel",
+                   "sp_layers_novel_limiting"))
+  expect_equal(names(read_maxent(d)$predictions), "out_sp_layers")
+  # replicates: the runs, not their summaries
+  d <- file.path(new_dir(), "out")
+  fake_maxent(d, c("sp_0_layers", "sp_1_layers",
+                   paste0("sp_layers_", c("avg", "max", "median", "min",
+                                          "stddev"))))
+  expect_equal(names(read_maxent(d)$predictions),
+               c("out_sp_0_layers", "out_sp_1_layers"))
+  # a species or layer folder that is merely called so
+  d <- file.path(new_dir(), "out")
+  fake_maxent(d, c("sp_max", "sp_novel"))
+  expect_equal(terra::nlyr(read_maxent(d)$predictions), 2)
+})
+
+test_that("read_maxent gives the grids the CRS of the layers", {
+  b <- new_dir()
+  fake_maxent(file.path(b, "out"), "sp_layers")
+  dir.create(file.path(b, "layers"))
+  r <- terra::rast(nrows = 4, ncols = 4, xmin = 0, xmax = 40, ymin = 0,
+                   ymax = 40, crs = "EPSG:3035", vals = 1)
+  terra::writeRaster(r, file.path(b, "layers", "a.asc"), filetype = "AAIGrid")
+  p <- read_maxent(file.path(b, "out"))$predictions
+  # (a .prj file holds the projection without its EPSG code)
+  expect_match(terra::crs(p, proj = TRUE), "proj=laea +lat_0=52 +lon_0=10",
+               fixed = TRUE)
+  p <- read_maxent(file.path(b, "out"), crs = "EPSG:2180")$predictions
+  expect_true(terra::same.crs(p, "EPSG:2180"))
+})
+
+test_that("read_maxent joins the full model and the folds", {
+  # Maxent writes the columns of the test records only for runs that have them
+  b <- new_dir()
+  w <- function(f, head, row) {
+    dir.create(file.path(b, f))
+    writeLines(c(head, row), file.path(b, f, "maxentResults.csv"))
+  }
+  w("output_full", "Species,#Training samples,Training AUC,a contribution",
+    "sp,100,0.71,100")
+  w("output_fold1", paste0("Species,#Training samples,Training AUC,",
+                           "#Test samples,Test AUC,a contribution"),
+    "sp,74,0.69,26,0.66,100")
+  mr <- read_maxent(file.path(b, c("output_full", "output_fold1")))
+  expect_equal(mr$evaluation$training_samples, c(100, 74))
+  expect_equal(mr$evaluation$test_auc, c(NA, 0.66))
+  expect_equal(mr$results[["Test AUC"]], c(NA, 0.66))
+  expect_equal(mr$results$folder, c("output_full", "output_fold1"))
+  expect_output(print(mr), "Test AUC reported by Maxent: 0.660")
+})
+
+test_that("to_maxent writes nothing when the cells are not square", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  d <- new_dir()
+  expect_error(to_maxent(sim$presence, sim$env, background = bg, dir = d),
+               "square cells")
+  expect_length(list.files(d), 0)
+})
+
+test_that("to_maxent makes the output folders, which Maxent does not", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  d <- new_dir()
+  mx <- to_maxent(sim$presence, sim$env, background = bg, dir = d,
+                  folds = rep(1:2, length.out = 140), layers = FALSE)
+  o <- sub(".*outputdirectory=(\\S+).*", "\\1", mx$commands)
+  expect_length(o, 3)
+  expect_true(all(dir.exists(file.path(d, o))))
+})
+
+test_that("to_wallace writes a new shapefile without a GDAL message", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 10)
+  m <- sf::st_buffer(sf::st_sfc(sf::st_point(c(0, 45)), crs = 4326), 1e5)
+  d <- new_dir()
+  expect_no_warning(to_wallace(sim$presence, d, "Genus species", m = m))
+  # and replaces it on request
+  to_wallace(sim$presence, d, "Genus species", m = sf::st_buffer(m, 1e5),
+             overwrite = TRUE)
+  a <- as.numeric(sf::st_area(sf::st_read(file.path(d, "m.shp"),
+                                          quiet = TRUE)))
+  expect_equal(a, as.numeric(sf::st_area(sf::st_buffer(m, 1e5))),
+               tolerance = 0.01)
 })
 
 test_that("to_wallace writes the files Wallace reads", {
@@ -280,7 +382,13 @@ test_that("to_volumodel samples each point in its depth slice", {
   # the slice of the nearest depth, the shallower on a tie (5 -> 0, 30 -> 10)
   expect_equal(md$temp, c(1, 2, 3, 1, 2, 1, 3, 2, 1, 3))
   expect_equal(md$sal, c(1, 3, 5, 7, 2, 4, 6, 8, 10, 9))
-  expect_equal(v$wanted_partition, c(1, 1, 1, 2, 1, 1, 2, 2, 2, 2))
+  # the folds of presences and background apart, as maxent_3D() takes them
+  # since voluModel 0.2.4
+  expect_equal(v$wanted_partition,
+               list(occ_partitions = c(1, 1, 1, 2),
+                    bg_partitions = c(1, 1, 2, 2, 2, 2)))
+  expect_identical(v$args$wanted_partition, v$wanted_partition)
+  expect_equal(v$points$fold, c(1, 1, 1, 2, 1, 1, 2, 2, 2, 2))
   expect_equal(v$depth_list, c(0, 10, 50))
   expect_equal(nrow(v$occs), 4)
   expect_equal(names(v$coord_df), c("longitude", "latitude", "depth"))
@@ -302,4 +410,27 @@ test_that("folds given per record stay with their record", {
   x <- suppressMessages(to_enmeval(p, sim$env, g, folds = f))
   y <- to_enmeval(p[-3, ], sim$env, g, folds = f[-3])
   expect_equal(x$args, y$args)
+})
+
+test_that("the Maxent scripts make a missing output folder before the run", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 40)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  d <- new_dir()
+  to_maxent(sim$presence, sim$env, background = bg, dir = d,
+            folds = rep(1:2, length.out = 140), layers = FALSE)
+  # empty folders are lost when the folder is zipped or synchronised
+  out <- file.path(d, c("output_full", "output_fold1", "output_fold2"))
+  unlink(out, recursive = TRUE)
+  bat <- readLines(file.path(d, "run_maxent.bat"))
+  for (o in basename(out)) {
+    made <- which(bat == paste0("if not exist ", o, " mkdir ", o))
+    run <- grep(paste0("outputdirectory=", o, " "), bat)
+    expect_length(made, 1)
+    expect_lt(made, run)
+  }
+  skip_on_os("windows")
+  sh <- readLines(file.path(d, "run_maxent.sh"))
+  writeLines(sub("^java .*", "true", sh), file.path(d, "dry.sh"))
+  expect_equal(system2("sh", file.path(d, "dry.sh")), 0)
+  expect_true(all(dir.exists(out)))
 })

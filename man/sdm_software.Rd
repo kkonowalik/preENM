@@ -225,8 +225,19 @@ flexsdm 1.4, predicts 0.2 and dismo 1.3, sdm 1.2, tidysdm 1.0, ENMTools
 without values in all layers of \code{env} are dropped, as the programs
 would. ENMTools takes no user folds (it holds out a random share or
 spatial blocks of its own), and Wallace neither user folds nor a user
-background: it samples its own within the area. The Maxent files were written to the documented formats but
-could not be run with the Maxent program in the tests of preENM.
+background: it samples its own within the area.
+
+All were run with the programs themselves, \code{to_maxent()} and
+\code{\link[=read_maxent]{read_maxent()}} with Maxent 3.4.4; for Wallace only the files were checked.
+By default Maxent adds the training presences to the background, so it
+reports more background points than the file holds and slightly lower AUCs
+than \code{\link[=evaluate_cv]{evaluate_cv()}} gives for the same points;
+\code{args = "addsamplestobackground=false"} keeps to the file.
+
+flexsdm and tidysdm have a \code{sample_background()} of their own, tidysdm also
+\code{thin_by_cell()} and \code{niche_overlap()}, and maxnet \code{thresholds()}. When one
+of them is attached after preENM, write \code{preENM::sample_background()} and so
+on.
 
 \code{to_maxent()} writes \code{samples.csv} (species, x, y and the
 predictor values of the presences; Maxent's "samples with data"
@@ -236,7 +247,10 @@ format) and \code{background.csv} (the same for the background, species
 of fold k) and \verb{folds/background_<k>.csv} (the background outside fold
 k). \code{run_maxent.sh} and \code{run_maxent.bat} run the full model and one
 model per fold (\code{samplesfile}, \code{testsamplesfile},
-\code{environmentallayers}, \code{projectionlayers}, \code{outputdirectory}). The
+\code{environmentallayers}, \code{projectionlayers}, \code{outputdirectory}). Maxent
+does not make its output folders and stops with "Output directory does
+not exist"; \code{to_maxent()} makes them (\code{output_full}, \verb{output_fold<k>}),
+and so do the scripts if they are missing. The
 result holds the paths (\code{files}) and the command lines (\code{commands}).
 
 \code{to_enmeval()} returns \code{args}: \code{occs} and \code{bg} (the
@@ -307,8 +321,10 @@ tie (\code{voluModel::xyzSample()}, so voluModel is needed). The background
 comes from \code{voluModel::mSampling3D()}, e.g. within the accessible
 area of \code{\link[=delimit_m]{delimit_m()}}. The result holds \code{maxent_df} (\code{p} and the
 values), \code{coord_df} (\code{longitude}, \code{latitude}, \code{depth}), \code{occs} and,
-with \code{folds}, \code{wanted_partition}; \code{args} gathers them for
-\code{voluModel::maxent_3D()}, to which you add the feature classes,
+with \code{folds}, \code{wanted_partition} (a list with the folds of the
+presences, \code{occ_partitions}, and of the background, \code{bg_partitions});
+\code{args} gathers them for \code{voluModel::maxent_3D()} (voluModel 0.2.4 or
+later), to which you add the feature classes,
 regularization, \code{projection_layers}
 (\code{voluModel::env_stack_transform()}) and \code{depth_list}. The folds are
 made on the points table (\code{x}, \code{y}, \code{depth}, \code{resp}), e.g. spatial

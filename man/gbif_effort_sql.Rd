@@ -21,10 +21,12 @@ anything with an extent: a raster, polygons, an \code{m_area}.}
 \item{cell}{Cell size in degrees (default 0.1).}
 
 \item{taxon_filter}{SQL condition defining the reference group (default
-vascular plants: \code{"phylum = 'Tracheophyta'"}).}
+vascular plants: \code{"phylum = 'Tracheophyta'"}). Since October 2026 GBIF
+reads names and keys by the Catalogue of Life.}
 
 \item{target}{Optional species names of the target group (e.g. companions
-with the same habitat and recorders, without your species itself).}
+with the same habitat and recorders, without your species itself), as
+accepted by the Catalogue of Life.}
 
 \item{max_uncertainty_m}{Records with a larger stated uncertainty are
 left out.}

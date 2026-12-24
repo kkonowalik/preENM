@@ -10,7 +10,8 @@ download_landcover(var = c("built", "cropland", "water"), path)
 \item{var}{One of \code{"built"}, \code{"cropland"}, \code{"water"} (or any other
 \code{geodata::landcover()} variable).}
 
-\item{path}{Folder where the file is stored (and re-used next time).}
+\item{path}{Folder where the file is stored (and re-used next time); geodata
+puts it into a folder \code{landuse} there.}
 }
 \value{
 A \link[terra:SpatRaster-class]{terra::SpatRaster}.

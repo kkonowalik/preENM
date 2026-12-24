@@ -141,7 +141,7 @@ Merow et al. 2019, *Global Ecology and Biogeography* 28, 1912-1924) record
 the same workflow as named fields, such as
 `dataPrep$geographic$spatialThin$rule`, for a repository or a model
 database. `rmm_table()` takes the same objects as `odmap_table()`, plus the
-distance thinning, the layers and the thresholds, and fills the RMMS fields
+thinning by distance, the layers and the thresholds, and fills the RMMS fields
 they decide:
 
 ```r
@@ -160,7 +160,7 @@ The cleaning tests of `filter_occurrences()` are sorted into the RMMS
 cleaning fields (duplicates, centroids, points outside the range,
 geographic and environmental outliers, names, imprecise records). With
 `object = TRUE` the result is an RMM object of the rangeModelMetadata
-package (in Suggests), with numbers as numbers. RMMS calls data withheld
+package (in Suggests), with numbers as numbers. RMMS calls data held out
 by cross-validation "testing" and independent data "evaluation", so an
 `evaluate_cv()` result goes to the first and an `evaluate_models()` result
 to the second. If your evaluation data were not independent, move the

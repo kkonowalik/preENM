@@ -382,6 +382,7 @@ print.niche_truncation <- function(x, digits = 3, ...) {
       " cells of M; margin = outer ", 100 * st$edge, "% of M's conditions\n",
       sep = "")
   v <- x$variables
+  in_short(short_truncation(v, st$n_places))
   if (isTRUE(st$n_places < 10)) {
     cat("  Warning: the records lie in only ", st$n_places, " cell(s), too ",
         "few to judge where the niche ends\n", sep = "")

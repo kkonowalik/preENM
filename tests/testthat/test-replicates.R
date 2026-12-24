@@ -231,3 +231,19 @@ test_that("identical replicates are flagged", {
   expect_warning(r <- replicate_sufficiency(Y, d, n_boot = 0), "agree")
   expect_output(print(r), "agree exactly")
 })
+
+test_that("asking for full models that are not there is an error", {
+  x <- matrix(stats::runif(60), 10,
+              dimnames = list(NULL, paste0("sp_PA1_RUN", 1:6, "_GLM")))
+  expect_error(replicate_sufficiency(x, full_models = "only"),
+               "No full models")
+})
+
+test_that("missing evaluation scores are named as the cause", {
+  # get_evaluations() returns NULL when biomod2 got no `metric.eval`
+  expect_error(replicate_sufficiency(NULL, what = "evaluation"),
+               "no evaluation scores.*metric.eval")
+  expect_error(replicate_sufficiency(NULL, what = "importance"),
+               "no variable importance.*var.import")
+  expect_error(replicate_sufficiency(NULL), "NULL")
+})

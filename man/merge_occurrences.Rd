@@ -61,11 +61,13 @@ Both columns survive
 type, and are used by \code{\link[=export_integrated]{export_integrated()}}.
 
 The response is read from the column named in \code{response}, or found
-automatically: \code{occurrenceStatus} (Darwin Core: \code{PRESENT}/\code{ABSENT}),
+automatically: \code{occurrenceStatus} (Darwin Core: \code{PRESENT}/\code{ABSENT}; in GBIF
+downloads since November 2026 \code{DETECTED}/\code{NOT_DETECTED}),
 \code{present}, \code{presence} or \code{pa} for presence-absence; \code{individualCount},
 \code{count}, \code{counts} or \code{abundance} for abundance. Presence-only records
-whose \code{occurrenceStatus} is \code{ABSENT} (GBIF downloads contain some) get
-response 0 and are reported.
+whose \code{occurrenceStatus} is \code{ABSENT} or \code{NOT_DETECTED} (GBIF downloads
+contain some) get response 0 and are reported, and \code{\link[=filter_occurrences]{filter_occurrences()}}
+removes them.
 }
 \examples{
 a <- data.frame(Longitude = c(10.1, 10.2), Latitude = c(46.1, 46.2))

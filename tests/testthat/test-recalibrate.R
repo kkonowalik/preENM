@@ -53,7 +53,7 @@ test_that("discrimination is kept: exactly by Platt, up to ties by isotonic", {
 test_that("fitting and applying on the same records is refused", {
   d <- recal_data(n = 500)
   expect_error(recalibrate(d$y, d$p, newdata = d$p), "same records")
-  # with folds, the withheld records are recalibrated out-of-fold
+  # with folds, the held-out records are recalibrated out-of-fold
   rc <- recalibrate(d$y, d$p^2, folds = rep(1:5, 100))
   expect_true(rc$settings$cv)
   ins <- recalibrate(d$y, d$p^2)

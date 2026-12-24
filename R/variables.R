@@ -3,17 +3,17 @@
 #' Sample environmental values across periods, scenarios and regions
 #'
 #' The first step of the variable selection in [select_variables()]. Draws
-#' random cells from each data set, i.e. the same predictors for different
+#' random cells from each dataset, i.e. the same predictors for different
 #' periods (present, Last Glacial Maximum, ...) or climate scenarios (e.g.
 #' 2070 SSP5-8.5), and reads their values. Collinearity among predictors can
 #' change between periods; a set chosen only on present-day data may be
 #' collinear, or extrapolated, in the period a model is projected to.
 #'
 #' **Cells.** Cells with values in all variables are drawn at random from
-#' each data set ("own" cells). For longitude/latitude rasters the sample is
+#' each dataset ("own" cells). For longitude/latitude rasters the sample is
 #' area-proportional (cells are accepted with probability proportional to
 #' cos(latitude)), so correlations are not dominated by the many small cells
-#' of high latitudes. When all data sets share one grid, cells valid in all of
+#' of high latitudes. When all datasets share one grid, cells valid in all of
 #' them ("common" cells) are drawn too: they compare the same places between
 #' periods (gradient stability, agreement between data sources, anomalies).
 #'
@@ -21,7 +21,7 @@
 #' stays low and compressed files are not decompressed once per cell. Clip
 #' them to the accessible area first (e.g. [crop_rasters()]).
 #'
-#' **Anomaly ("delta") data sets** combine a high-resolution present
+#' **Anomaly ("delta") datasets** combine a high-resolution present
 #' climate with a climate model's change, at the common cells only (no maps
 #' needed): `anomalies = list(LGM_delta = c(current = "CHELSA", past = "LGM",
 #' model_present = "TraCE_present"))` (see [anomaly_climate()]).
@@ -34,47 +34,47 @@
 #' was sea, and those cells are sampled like any other. They do not belong
 #' to the area a species could live in, and a region that was under the ice
 #' is then screened as if it were land. `exclude` and `keep` leave such
-#' cells out, per data set: for example the ice extent of each period as
+#' cells out, per dataset: for example the ice extent of each period as
 #' polygons (such as the DATED-1 reconstruction of the Eurasian ice sheets,
 #' Hughes et al. 2016) or as a raster (such as the glacier layer `glz` that comes
 #' with CHELSA-TraCE21k; look at it first, a raster mask takes every cell
 #' with a value other than `NA` and 0), and a land raster of the period for `keep`. The
-#' common cells are then those unmasked in every data set. Without a mask,
-#' data sets whose names or files look like past periods give a warning
+#' common cells are then those unmasked in every dataset. Without a mask,
+#' datasets whose names or files look like past periods give a warning
 #' (switch it off with `options(preENM.past_warning = FALSE)` when the
 #' layers are already cut to the land of each period).
 #'
-#' @param datasets Named list of data sets; each a [terra::SpatRaster] with
+#' @param datasets Named list of datasets; each a [terra::SpatRaster] with
 #'   one layer per variable, a vector of raster files or a folder. The first is
 #'   the reference (the calibration period) unless `reference` says otherwise.
 #' @param vars Variables to use. Layers are matched by name: exactly, or as a
 #'   whole part of the layer name between `_`, `-` or `.` (so `bio01` finds
 #'   `CHELSA_TraCE21k_bio01_-100_V1.0`). Default: the layer names of the
 #'   reference. The result of [select_variables()] stands for its best set.
-#' @param n Number of cells drawn per data set (and for the common cells).
-#' @param reference Name of the reference data set (default: the first).
+#' @param n Number of cells drawn per dataset (and for the common cells).
+#' @param reference Name of the reference dataset (default: the first).
 #' @param regions Optional regions: polygons (`sf`, [terra::SpatVector] or a
 #'   path) with names in `region_col`, or a list of tile breaks in the raster
 #'   coordinates, e.g. `list(x = c(-30, 5, 30, 90), y = c(30, 60, 90))`.
 #' @param region_col Column with the region names (default: the first text
 #'   column).
-#' @param anomalies Optional named list of anomaly data sets, each
-#'   `c(current = , past = , model_present = )` naming data sets.
+#' @param anomalies Optional named list of anomaly datasets, each
+#'   `c(current = , past = , model_present = )` naming datasets.
 #' @param ratio_vars,ratio_limits Variables that use a ratio anomaly (e.g.
 #'   precipitation) and its limits; see [anomaly_climate()].
 #' @param bounds Optional limits per variable applied to anomaly values, e.g.
 #'   `list(scd = c(0, 365))` for snow-cover days.
 #' @param check_scale Warn about variables whose spread (interquartile
 #'   range) differs from the reference by a factor of about 10, i.e. stored
-#'   x 10 in one data set (as bio07 in some CHELSA-TraCE21k files).
+#'   x 10 in one dataset (as bio07 in some CHELSA-TraCE21k files).
 #' @param fix_scale Divide or multiply such variables by 10 to match the
 #'   reference.
 #' @param area_weighted Area-proportional sampling for longitude/latitude
 #'   rasters.
-#' @param exclude,keep Optional masks, to leave cells out of a data set
+#' @param exclude,keep Optional masks, to leave cells out of a dataset
 #'   (`exclude`, e.g. the ice sheet of that period) or to restrict it to
 #'   some cells (`keep`, e.g. the land of that period). One mask for all
-#'   data sets, or a list named by data set, e.g. `exclude = list(LGM =
+#'   datasets, or a list named by dataset, e.g. `exclude = list(LGM =
 #'   "ice_21ka.gpkg")`. A mask is polygons (`sf`, [terra::SpatVector] or a
 #'   file; the cells whose centre is inside) or a raster (object or file;
 #'   the cells with a value other than `NA` and 0), in any CRS.
@@ -113,7 +113,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
   ds <- lapply(datasets, as_dataset)
   if (is.null(reference)) reference <- names(ds)[1]
   if (!reference %in% names(ds)) {
-    stop("`reference` must be one of the data sets.", call. = FALSE)
+    stop("`reference` must be one of the datasets.", call. = FALSE)
   }
   vars <- vars_of(vars, names(ds[[reference]]))
   if (is.null(vars)) vars <- names(ds[[reference]])
@@ -133,11 +133,11 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
                                       "`bounds`."), call. = FALSE)
     }
     if (is.null(anomalies) && length(setdiff(names(bounds), odd))) {
-      say("`bounds` only applies to anomaly data sets; none was requested.")
+      say("`bounds` only applies to anomaly datasets; none was requested.")
     }
   }
   if (is.null(anomalies) && !is.null(ratio_vars)) {
-    say("`ratio_vars` only applies to anomaly data sets; none was requested.")
+    say("`ratio_vars` only applies to anomaly datasets; none was requested.")
   }
   ds <- lapply(names(ds), function(k) match_layers(ds[[k]], vars, k))
   names(ds) <- names(datasets)
@@ -147,7 +147,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
 
   say("Finding cells with values in all ", length(vars), " variables ...")
   valid <- lapply(ds, valid_cells)
-  # cells to leave out of a data set (ice, sea) or to restrict it to (land)
+  # cells to leave out of a dataset (ice, sea) or to restrict it to (land)
   exclude <- mask_list(exclude, names(ds), "exclude")
   keep <- mask_list(keep, names(ds), "keep")
   masked <- stats::setNames(rep(NA_real_, length(ds)), names(ds))
@@ -173,7 +173,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
   past <- setdiff(names(ds)[is.na(masked) & looks_past(names(ds), datasets)],
                   reference)
   if (length(past) && !isFALSE(getOption("preENM.past_warning"))) {
-    warning("Data set(s) ", paste(past, collapse = ", "), " look like past ",
+    warning("Dataset(s) ", paste(past, collapse = ", "), " look like past ",
             "periods and are sampled without a mask. Palaeoclimate layers ",
             "usually have values under the ice sheets and over the sea, so ",
             "such cells enter the correlations", if (!is.null(regions))
@@ -195,11 +195,11 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
       if (length(cc)) {
         common <- draw_cells(ds[[reference]], sort(cc), n, area_weighted)
       } else {
-        warning("No cells have values in all data sets: comparisons on the ",
+        warning("No cells have values in all datasets: comparisons on the ",
                 "same cells are skipped.", call. = FALSE)
       }
     } else if (length(ds) > 1) {
-      say("Data sets are on different grids: comparisons on the same cells ",
+      say("Datasets are on different grids: comparisons on the same cells ",
           "(gradient stability, anomalies) are skipped.")
     }
     list(own = own, common = common)
@@ -223,7 +223,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
     com <- lapply(com, function(d) d[ok, , drop = FALSE])
   }
 
-  # data sets stored in other units (e.g. x 10)
+  # datasets stored in other units (e.g. x 10)
   if (check_scale && length(ds) > 1) {
     # x 10 storage multiplies the spread by 10, while a change of climate
     # shifts the values but barely changes their spread (a ratio of medians
@@ -252,10 +252,10 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
     }
   }
 
-  # anomaly data sets on the common cells
+  # anomaly datasets on the common cells
   for (nm in names(anomalies)) {
     a <- anomalies[[nm]]
-    if (!length(com)) stop("Anomalies need data sets on one grid.",
+    if (!length(com)) stop("Anomalies need datasets on one grid.",
                            call. = FALSE)
     if (!all(c("current", "past", "model_present") %in% names(a)) ||
         !all(a %in% names(ds))) {
@@ -276,7 +276,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
 
   # regions
   if (!is.null(regions)) {
-    # each data set has its own CRS; anomalies are on the reference grid
+    # each dataset has its own CRS; anomalies are on the reference grid
     for (k in names(sets)) {
       own <- if (k %in% names(ds)) ds[[k]] else ds[[reference]]
       d <- sets[[k]][c(".x", ".y")]
@@ -308,7 +308,7 @@ sample_environment <- function(datasets, vars = NULL, n = 1e5,
 print.env_sample <- function(x, ...) {
   cat("Environmental sample: ", length(x$vars), " variables (",
       paste(x$vars, collapse = ", "), ")\n", sep = "")
-  cat("Data sets (reference: ", x$reference, "): ",
+  cat("Datasets (reference: ", x$reference, "): ",
       paste(names(x$sets), vapply(x$sets, nrow, 1L), sep = " = ",
             collapse = ", "), " cells\n", sep = "")
   cat("Common cells: ", if (is.null(x$common)) "none" else nrow(x$common[[1]]),
@@ -327,7 +327,7 @@ print.env_sample <- function(x, ...) {
   invisible(x)
 }
 
-# `exclude` / `keep` as a list with one entry per data set (internal)
+# `exclude` / `keep` as a list with one entry per dataset (internal)
 mask_list <- function(m, sets, what) {
   if (is.null(m)) return(list())
   m <- area_in(m, what)
@@ -335,8 +335,8 @@ mask_list <- function(m, sets, what) {
     return(stats::setNames(rep(list(m), length(sets)), sets))
   }
   if (is.null(names(m)) || any(!names(m) %in% sets)) {
-    stop("`", what, "` must be one mask for all data sets or a list named ",
-         "by data set (", paste(sets, collapse = ", "), ").", call. = FALSE)
+    stop("`", what, "` must be one mask for all datasets or a list named ",
+         "by dataset (", paste(sets, collapse = ", "), ").", call. = FALSE)
   }
   m
 }
@@ -375,7 +375,7 @@ in_mask <- function(r, cells, m) {
   !is.na(v) & v != 0
 }
 
-# Do the names (or the files) of the data sets suggest a past period?
+# Do the names (or the files) of the datasets suggest a past period?
 # (internal)
 looks_past <- function(nm, datasets) {
   pat <- paste0("lgm|glaci|stadial|dryas|holocene|pleistocene|trace21k|",
@@ -383,7 +383,10 @@ looks_past <- function(nm, datasets) {
                 "[0-9]bp|_-[0-9]+")
   vapply(seq_along(nm), function(i) {
     src <- datasets[[i]]
+    # the present of a palaeoclimate model: "model_present", "0ka"
+    if (grepl("present|current", nm[i], ignore.case = TRUE)) return(FALSE)
     txt <- c(nm[i], if (is.character(src)) utils::head(basename(src), 3))
+    txt <- gsub("(^|[^0-9.])0 ?(ka|kyr|kya|bp)", "\\1", txt, ignore.case = TRUE)
     any(grepl(pat, txt, ignore.case = TRUE))
   }, logical(1))
 }
@@ -401,7 +404,7 @@ as_dataset <- function(x) {
     names(r) <- sub("\\.tif{1,2}$", "", basename(x), ignore.case = TRUE)
     return(r)
   }
-  stop("Each data set must be a SpatRaster, raster files or a folder.",
+  stop("Each dataset must be a SpatRaster, raster files or a folder.",
        call. = FALSE)
 }
 

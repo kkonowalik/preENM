@@ -442,3 +442,67 @@ test_that("records near little built-up land or water keep their values", {
   expect_false(any(res$data$reason %in% c("built_up", "at_sea", "on_water")))
   expect_equal(res$data$water_near_max[2], 0.9)
 })
+
+test_that("merged records keep their coordinates, also beside GBIF's columns", {
+  gbif <- data.frame(gbifID = 1:4, species = "Aus bus", datasetKey = "k1",
+                     decimalLongitude = c("10.12000", "10.23456", "10.5", "0"),
+                     decimalLatitude = c("46.12000", "46.23456", "46.5", "95"),
+                     year = "2000")
+  own <- data.frame(species = "Aus bus", lon = 11 + 1:4 / 7, lat = 47 + 1:4 / 7)
+  plots <- data.frame(species = "Aus bus", lon = 12 + 1:4 / 7,
+                      lat = 47 + 1:4 / 7, present = c(1, 0, 1, 0))
+  occ <- suppressMessages(merge_occurrences(
+    GBIF = gbif, own = own, survey = plots,
+    data_type = c(survey = "presence_absence")))
+  st <- filter_settings("strict", min_coord_decimals = 4,
+                        drop_tests = "small_isolated_cluster")
+  r <- suppressMessages(filter_occurrences(occ, st, verbose = FALSE))
+  # only GBIF's record with one decimal goes; its impossible one was dropped
+  # when merging, and the trailing zeros of 10.12000 count as decimals
+  expect_equal(which(!is.na(r$data$reason)), 3)
+  expect_equal(r$data$reason[3], "coarse_decimals")
+  expect_equal(unname(r$columns[c("lon", "lat")]), c("lon", "lat"))
+  # each data type on its own: the same records, read from the same columns
+  r2 <- suppressMessages(filter_occurrences(
+    occ, list(presence_only = st, presence_absence = st), verbose = FALSE))
+  expect_equal(r2$data$reason, r$data$reason)
+  expect_equal(r2$columns[["lon"]], "lon")
+  # and the next step reads the coordinates of every source
+  expect_equal(nrow(thin_distance(r, dist_km = 0.001, seed = 1)$data), 10)
+})
+
+test_that("GBIF's columns stay in use when they are complete", {
+  d <- data.frame(decimalLongitude = c("10.12345", "11.12345"),
+                  decimalLatitude = "46.12345", lon = c(1, 2), lat = 3)
+  r <- filter_occurrences(d, verbose = FALSE)
+  expect_equal(r$columns[["lon"]], "decimalLongitude")
+})
+
+test_that("a table without any valid record is filtered, not an error", {
+  d <- data.frame(decimalLongitude = c(NA, "200"), decimalLatitude = "46.1",
+                  datasetKey = "k")
+  r <- filter_occurrences(d, verbose = FALSE)
+  expect_equal(r$data$reason, rep("invalid_coordinates", 2))
+})
+
+test_that("records of absence do not pass as presences", {
+  x <- data.frame(species = "Aus bus", decimalLongitude = c(10.123, 11.234,
+                                                            12.345),
+                  decimalLatitude = 50.123,
+                  occurrenceStatus = c("DETECTED", "NOT_DETECTED", "PRESENT"))
+  st <- filter_settings("lenient")
+  r <- filter_occurrences(x, st, verbose = FALSE)
+  expect_equal(r$data$reason, c(NA, "absence_record", NA))
+  # merged as presence-only records: the same
+  m <- suppressMessages(merge_occurrences(GBIF = x))
+  r <- filter_occurrences(m, st, verbose = FALSE)
+  expect_equal(r$data$reason, c(NA, "absence_record", NA))
+  # the absences of a survey are data
+  m <- suppressMessages(merge_occurrences(survey = x, data_type =
+                                            "presence_absence"))
+  r <- filter_occurrences(m, st, verbose = FALSE)
+  expect_equal(r$data$reason, rep(NA_character_, 3))
+  # no line in the log when there is none
+  r <- filter_occurrences(x[c(1, 3), ], st, verbose = FALSE)
+  expect_false("absence_record" %in% r$log$reason)
+})

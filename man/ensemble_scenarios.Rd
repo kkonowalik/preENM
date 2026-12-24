@@ -25,9 +25,10 @@ ensemble_scenarios(
 }
 \arguments{
 \item{models}{Prediction rasters: a \link[terra:SpatRaster-class]{terra::SpatRaster} with one layer
-per model (layer names = model names), or raster files and/or folders
-(model names = file names without extension; with \code{pattern} and
-\code{recursive} as in \code{\link[=crop_rasters]{crop_rasters()}}). All must share the same grid.}
+per model (layer names = model names), raster files and/or folders
+(model names = file names without extension, or the names of the vector;
+with \code{pattern} and \code{recursive} as in \code{\link[=crop_rasters]{crop_rasters()}}), or a named list
+of rasters and files. All must share the same grid.}
 
 \item{evaluation}{Optional result of \code{\link[=select_models]{select_models()}} or
 \code{\link[=evaluate_models]{evaluate_models()}} (or \code{\link[=evaluate_cv]{evaluate_cv()}} passed through

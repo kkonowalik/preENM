@@ -274,6 +274,11 @@ response_check <- function(x, variable = "variable", value = "value",
   # projection values
   proj <- NULL
   if (!is.null(projection)) {
+    if (!any(vars %in% names(projection))) {
+      stop("`projection` has none of the variables of the curves (",
+           paste(vars, collapse = ", "), "); it has ",
+           paste(names(projection), collapse = ", "), ".", call. = FALSE)
+    }
     proj <- if (inherits(projection, "SpatRaster")) {
       as.data.frame(with_seed(seed, sample_complete(
         projection[[intersect(vars, names(projection))]], 1e5)))

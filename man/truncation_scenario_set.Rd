@@ -29,10 +29,10 @@ truncation_scenario_set(
 
 \item{env}{Predictors (\link[terra:SpatRaster-class]{terra::SpatRaster}) on the grid of \code{truth}.}
 
-\item{full, truncated, wide, projection}{Regions (logical rasters or
-vectors): the whole range sampled by the full-information fit, the
-truncated sampling region, the wide background domain, and the
-withheld projection region.}
+\item{full, truncated, wide, projection}{Regions (polygons, logical rasters
+or one logical value per cell): the whole range sampled by the
+full-information fit, the truncated sampling region, the wide background
+domain, and the held-out projection region.}
 
 \item{fit}{Your model: \verb{function(presence, background, env)} returning
 a prediction (raster or vector over the cells of \code{truth}, 0-1).
@@ -42,8 +42,8 @@ predictor values.}
 \item{correct}{Optional \verb{function(records, env)} returning the rows of
 \code{records} to keep (see Details).}
 
-\item{polygons}{Optional named list of regions (logical rasters or
-vectors) to draw the background from, e.g. \code{list(proposed = ..., area_matched = ..., environment_matched = ...)}.}
+\item{polygons}{Optional named list of regions (given in the same ways) to
+draw the background from, e.g. \code{list(proposed = ..., area_matched = ..., environment_matched = ...)}.}
 
 \item{diagnose}{Optional \verb{function(presence, background, env, prediction)} returning a named list of diagnostic rasters or vectors,
 with optional attributes \code{direction} and \code{support} (as in
@@ -70,7 +70,7 @@ A list of \code{\link[=benchmark_unit]{benchmark_unit()}}s, with attribute \code
 }
 \description{
 Builds the \code{\link[=benchmark_unit]{benchmark_unit()}}s of a truncation experiment for
-\code{\link[=benchmark_diagnostics]{benchmark_diagnostics()}}, crossing treatments against a common withheld
+\code{\link[=benchmark_diagnostics]{benchmark_diagnostics()}}, crossing treatments against a common held-out
 projection region, since no published experiment separates them. The
 truth is yours (e.g. from \code{\link[=benchmark_truth]{benchmark_truth()}}); the models are fitted by
 your \code{fit} function, so preENM fits nothing.

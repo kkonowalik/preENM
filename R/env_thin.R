@@ -429,6 +429,7 @@ print.env_thinning <- function(x, ...) {
   k <- sum(x$data$kept)
   cat("Environmental thinning: kept ", k, " of ", s$n_input, " records (",
       round(100 * k / s$n_input, 1), "%)\n", sep = "")
+  in_short(short_thinning(x))
   cat("Space: ", if (s$axes == "pca") paste0("PC1-PC", s$n_axes) else
     "standardised layers", "; bin widths: ",
     paste(names(x$bin_widths), signif(x$bin_widths, 3), sep = " = ",
@@ -450,15 +451,15 @@ print.env_thinning <- function(x, ...) {
   u <- x$report$uncertainty
   if (!is.null(u)) {
     q <- stats::quantile(x$data$env_uncertainty, c(0.1, 0.9), na.rm = TRUE)
-    cat(strwrap(paste0(
+    # (nothing to report where all records are equally certain)
+    if (isTRUE(q[2] / q[1] >= 1.1)) cat(strwrap(paste0(
       "Records' environmental uncertainty varies ",
       format(signif(q[2] / q[1], 2)), "-fold (10th to 90th percentile, ",
       signif(q[1], 2), " to ", signif(q[2], 2), " bin widths). Kept: ",
       round(100 * u$kept_share[1]), "% of the third in the most uniform ",
       "surroundings, ", round(100 * u$kept_share[3]), "% of the third in the ",
       "most varied: varied places (e.g. mountains) are thinned more gently."),
-      width = 78), sep = "\n")
-    cat("\n")
+      width = 78), "", sep = "\n")
   }
   r <- x$report$reasons
   r$keep_reason <- ifelse(is.na(r$keep_reason), "removed",

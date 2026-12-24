@@ -29,11 +29,11 @@
 #'    much of the niche. The share can go either way: a coarse cell
 #'    contains the circle more often, but a circle that crosses the edge of
 #'    a coarse cell spans two cells whose values differ more.
-#' 5. [sample_environment()] and [select_variables()] on every data set in
+#' 5. [sample_environment()] and [select_variables()] on every dataset in
 #'    `env`: the passing variable sets, and the *selected* set, i.e. the
-#'    top-ranked set of `size` variables. With a single data set the only
+#'    top-ranked set of `size` variables. With a single dataset the only
 #'    criterion is the VIF; give the periods or scenarios the model will be
-#'    projected to as further data sets so that novelty and gradient
+#'    projected to as further datasets so that novelty and gradient
 #'    stability count too, as in your own selection.
 #'
 #' **Agreement.** The selected set at each grain is compared with the one at
@@ -44,7 +44,7 @@
 #' set). The collections of passing sets are compared in the same way
 #' (`passing_jaccard`), which is less sensitive to near ties in the
 #' ranking. The correlation structure is summarised as the number of pairs
-#' with |Spearman rho| of at least `thr_r` in any data set, and the mean
+#' with |Spearman rho| of at least `thr_r` in any dataset, and the mean
 #' absolute change of rho from the finest grain.
 #'
 #' **Stable grain.** The coarsest grain up to which the selected set agrees
@@ -67,8 +67,8 @@
 #'   as they are (see [step_results]).
 #' @param env The predictor layers at their native grain: a
 #'   [terra::SpatRaster] (or file paths), or a named list of them, one per
-#'   data set (e.g. present, LGM, 2070), as for [sample_environment()]. The
-#'   first data set is used for the thinning and the uncertainty.
+#'   dataset (e.g. present, LGM, 2070), as for [sample_environment()]. The
+#'   first dataset is used for the thinning and the uncertainty.
 #' @param factors Aggregation factors (whole numbers, 1 = native grain).
 #' @param method GDAL resampling method for aggregation: `"average"`
 #'   (default), `"med"` (median), `"mode"` (for categorical layers) or
@@ -77,7 +77,7 @@
 #'   size of the selected set compared between grains (default: the largest
 #'   size with a passing set at the finest grain).
 #' @param thr_r,thr_vif Collinearity limits of [select_variables()].
-#' @param n_sample Cells drawn per data set by [sample_environment()].
+#' @param n_sample Cells drawn per dataset by [sample_environment()].
 #' @param env_thin Run [thin_environment()] at every grain.
 #' @param uncertainty Coordinate uncertainty for [uncertainty_environment()]:
 #'   a column name (default: detected), one value per record or a single
@@ -102,7 +102,7 @@
 #'   `n_passing`, `selected`, `tied` (passing sets sharing the top rank),
 #'   `jaccard`, `passing_jaccard`,
 #'   `collinear_pairs`, `rho_change`, `stable`), `sets` (the passing sets of
-#'   each grain), `rho` (the Spearman matrices of the first data set),
+#'   each grain), `rho` (the Spearman matrices of the first dataset),
 #'   `set_agreement`, `stable_factor`, `notes` (steps that failed at a
 #'   grain) and `settings`. See
 #'   [plot_grain_sensitivity()] and [write_grain_sensitivity()].
@@ -413,7 +413,7 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
       t$factor[n], " the native ", paste(signif(s$native_res, 3),
                                          collapse = " x "),
       if (s$lonlat) " degrees" else " map units", "; ",
-      length(s$data_sets), " data set(s)\n\nIN SHORT\n", sep = "")
+      length(s$data_sets), " dataset(s)\n\nIN SHORT\n", sep = "")
   if (n < 2) {
     say("Only one grain was examined: nothing to compare. Give several `factors`.")
   }
@@ -457,7 +457,7 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
                  "several", " passing sets share the top rank, so the ",
                "selected set is only the first of equals there and its ",
                "Jaccard index may change by chance; the agreement of the ",
-               "passing sets is the safer measure. Giving the data sets of ",
+               "passing sets is the safer measure. Giving the datasets of ",
                "the projection periods adds criteria that separate the ",
                "sets."))
   }
@@ -506,7 +506,7 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
     "sharing the top rank; jaccard = shared / all ",
     "variables of this and the finest grain's set; passing_jaccard = the ",
     "same for the collections of passing sets; collinear_pairs = pairs with ",
-    "|rho| >= ", s$thr_r, " in any data set; rho_change = mean |change| of ",
+    "|rho| >= ", s$thr_r, " in any dataset; rho_change = mean |change| of ",
     "Spearman rho from the finest grain. Stable = Jaccard >= ", s$stable,
     " at this and every finer grain; this limit and the reading of the ",
     "Jaccard index (1 the same set, 0.5 or less mostly different) are ",

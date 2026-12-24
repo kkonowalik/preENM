@@ -9,8 +9,8 @@ select_models(
   rule = c("threshold", "pareto", "both"),
   min_metrics = c(AUC = 0.8, TSS = 0.6),
   max_metrics = NULL,
-  criteria = c(AUC = "max", MAE = "min"),
-  tol = 0,
+  criteria = NULL,
+  tol = NULL,
   override = NULL,
   plot = interactive()
 )
@@ -31,9 +31,12 @@ both discrimination (AUC, TSS) and calibration (MAE, MAEbal).}
 \item{criteria}{Named character vector giving, for each Pareto criterion,
 \code{"max"} (larger is better), \code{"min"} (smaller is better), \code{"zero"}
 (closer to 0 is better, e.g. \code{bias}) or \code{"one"} (closer to 1 is
-better, e.g. \code{calibration_slope}).}
+better, e.g. \code{calibration_slope}). Default: the criteria that
+\code{\link[=evaluate_models]{evaluate_models()}} used, so that both report the same Pareto front;
+for any other table AUC and MAE.}
 
-\item{tol}{Tolerance for Pareto ties; see \code{\link[=pareto_rank]{pareto_rank()}}.}
+\item{tol}{Tolerance for Pareto ties; see \code{\link[=pareto_rank]{pareto_rank()}}. Default: that of
+\code{\link[=evaluate_models]{evaluate_models()}} when its criteria are used, else 0.}
 
 \item{override}{Optional character vector of model names to select by
 hand. The rules are still computed and reported.}
@@ -86,7 +89,7 @@ output.
 
 Any table with a \code{model} column and metric columns works: the output of
 \code{\link[=evaluate_cv]{evaluate_cv()}}, \code{\link[=evaluate_models]{evaluate_models()}} or \code{\link[=temporal_validation]{temporal_validation()}}, or
-several of them joined with \code{\link[=merge]{merge()}}, e.g. hold-out metrics together with
+several of them joined with \code{\link[=merge]{merge()}}, e.g. held-out metrics together with
 fossil validation.
 
 \strong{Assumptions and limits.} The default minimum values, AUC >= 0.8 and

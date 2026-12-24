@@ -25,7 +25,7 @@ sample_environment(
 )
 }
 \arguments{
-\item{datasets}{Named list of data sets; each a \link[terra:SpatRaster-class]{terra::SpatRaster} with
+\item{datasets}{Named list of datasets; each a \link[terra:SpatRaster-class]{terra::SpatRaster} with
 one layer per variable, a vector of raster files or a folder. The first is
 the reference (the calibration period) unless \code{reference} says otherwise.}
 
@@ -34,9 +34,9 @@ whole part of the layer name between \verb{_}, \code{-} or \code{.} (so \code{bi
 \verb{CHELSA_TraCE21k_bio01_-100_V1.0}). Default: the layer names of the
 reference. The result of \code{\link[=select_variables]{select_variables()}} stands for its best set.}
 
-\item{n}{Number of cells drawn per data set (and for the common cells).}
+\item{n}{Number of cells drawn per dataset (and for the common cells).}
 
-\item{reference}{Name of the reference data set (default: the first).}
+\item{reference}{Name of the reference dataset (default: the first).}
 
 \item{regions}{Optional regions: polygons (\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a
 path) with names in \code{region_col}, or a list of tile breaks in the raster
@@ -45,8 +45,8 @@ coordinates, e.g. \code{list(x = c(-30, 5, 30, 90), y = c(30, 60, 90))}.}
 \item{region_col}{Column with the region names (default: the first text
 column).}
 
-\item{anomalies}{Optional named list of anomaly data sets, each
-\code{c(current = , past = , model_present = )} naming data sets.}
+\item{anomalies}{Optional named list of anomaly datasets, each
+\code{c(current = , past = , model_present = )} naming datasets.}
 
 \item{ratio_vars, ratio_limits}{Variables that use a ratio anomaly (e.g.
 precipitation) and its limits; see \code{\link[=anomaly_climate]{anomaly_climate()}}.}
@@ -56,7 +56,7 @@ precipitation) and its limits; see \code{\link[=anomaly_climate]{anomaly_climate
 
 \item{check_scale}{Warn about variables whose spread (interquartile
 range) differs from the reference by a factor of about 10, i.e. stored
-x 10 in one data set (as bio07 in some CHELSA-TraCE21k files).}
+x 10 in one dataset (as bio07 in some CHELSA-TraCE21k files).}
 
 \item{fix_scale}{Divide or multiply such variables by 10 to match the
 reference.}
@@ -64,10 +64,10 @@ reference.}
 \item{area_weighted}{Area-proportional sampling for longitude/latitude
 rasters.}
 
-\item{exclude, keep}{Optional masks, to leave cells out of a data set
+\item{exclude, keep}{Optional masks, to leave cells out of a dataset
 (\code{exclude}, e.g. the ice sheet of that period) or to restrict it to
 some cells (\code{keep}, e.g. the land of that period). One mask for all
-data sets, or a list named by data set, e.g. \code{exclude = list(LGM = "ice_21ka.gpkg")}. A mask is polygons (\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a
+datasets, or a list named by dataset, e.g. \code{exclude = list(LGM = "ice_21ka.gpkg")}. A mask is polygons (\code{sf}, \link[terra:SpatVector-class]{terra::SpatVector} or a
 file; the cells whose centre is inside) or a raster (object or file;
 the cells with a value other than \code{NA} and 0), in any CRS.}
 
@@ -80,7 +80,7 @@ An object of class \code{env_sample} for \code{\link[=select_variables]{select_v
 }
 \description{
 The first step of the variable selection in \code{\link[=select_variables]{select_variables()}}. Draws
-random cells from each data set, i.e. the same predictors for different
+random cells from each dataset, i.e. the same predictors for different
 periods (present, Last Glacial Maximum, ...) or climate scenarios (e.g.
 2070 SSP5-8.5), and reads their values. Collinearity among predictors can
 change between periods; a set chosen only on present-day data may be
@@ -88,10 +88,10 @@ collinear, or extrapolated, in the period a model is projected to.
 }
 \details{
 \strong{Cells.} Cells with values in all variables are drawn at random from
-each data set ("own" cells). For longitude/latitude rasters the sample is
+each dataset ("own" cells). For longitude/latitude rasters the sample is
 area-proportional (cells are accepted with probability proportional to
 cos(latitude)), so correlations are not dominated by the many small cells
-of high latitudes. When all data sets share one grid, cells valid in all of
+of high latitudes. When all datasets share one grid, cells valid in all of
 them ("common" cells) are drawn too: they compare the same places between
 periods (gradient stability, agreement between data sources, anomalies).
 
@@ -99,7 +99,7 @@ periods (gradient stability, agreement between data sources, anomalies).
 stays low and compressed files are not decompressed once per cell. Clip
 them to the accessible area first (e.g. \code{\link[=crop_rasters]{crop_rasters()}}).
 
-\strong{Anomaly ("delta") data sets} combine a high-resolution present
+\strong{Anomaly ("delta") datasets} combine a high-resolution present
 climate with a climate model's change, at the common cells only (no maps
 needed): \code{anomalies = list(LGM_delta = c(current = "CHELSA", past = "LGM", model_present = "TraCE_present"))} (see \code{\link[=anomaly_climate]{anomaly_climate()}}).
 
@@ -111,13 +111,13 @@ CHELSA-TraCE21k) usually have values under the ice sheets and over what
 was sea, and those cells are sampled like any other. They do not belong
 to the area a species could live in, and a region that was under the ice
 is then screened as if it were land. \code{exclude} and \code{keep} leave such
-cells out, per data set: for example the ice extent of each period as
+cells out, per dataset: for example the ice extent of each period as
 polygons (such as the DATED-1 reconstruction of the Eurasian ice sheets,
 Hughes et al. 2016) or as a raster (such as the glacier layer \code{glz} that comes
 with CHELSA-TraCE21k; look at it first, a raster mask takes every cell
 with a value other than \code{NA} and 0), and a land raster of the period for \code{keep}. The
-common cells are then those unmasked in every data set. Without a mask,
-data sets whose names or files look like past periods give a warning
+common cells are then those unmasked in every dataset. Without a mask,
+datasets whose names or files look like past periods give a warning
 (switch it off with \code{options(preENM.past_warning = FALSE)} when the
 layers are already cut to the land of each period).
 }

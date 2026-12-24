@@ -424,3 +424,75 @@ test_that("an input without records is left out or named", {
                                          w$env[[1]]))
   expect_equal(a$inputs$records$with_coordinates[2], 0)
 })
+
+test_that("target records keep their columns and coordinates in any form", {
+  w <- wf()
+  set.seed(1)
+  n <- 300
+  tg <- data.frame(lon = stats::runif(n, 12, 20), lat = stats::runif(n, 48, 55),
+                   count = rep(c(1, 9), n / 2), year = 2000,
+                   basisOfRecord = "HUMAN_OBSERVATION")
+  f <- function(x) sample_background(w$env, n = 50, method = "target_group",
+                                     target = x, seed = 1)
+  s <- sf::st_as_sf(tg, coords = c("lon", "lat"), crs = 4326)
+  expect_equal(f(s), f(tg))
+  # a thinned table in metres, with column names of its own
+  p <- sf::st_transform(s, 3035)
+  d <- data.frame(sf::st_drop_geometry(p), sf::st_coordinates(p))
+  names(d)[names(d) %in% c("X", "Y")] <- c("east_m", "north_m")
+  th <- suppressMessages(thin_distance(d, 0.001, coords = c("east_m", "north_m"),
+                                       points_crs = "EPSG:3035"))
+  expect_equal(nrow(f(th)), 50)
+  a <- target_group_check(tg[1:60, ], tg)
+  b <- target_group_check(tg[1:60, ], th)
+  expect_equal(b$summary$value, a$summary$value, tolerance = 1e-6)
+})
+
+test_that("records can be filtered in any form", {
+  w <- wf()
+  st <- filter_settings(cc_tests = "zeros")
+  f <- function(x) suppressWarnings(suppressMessages(
+    filter_occurrences(x, st, verbose = FALSE)))
+  n <- nrow(kept(w$filter))
+  s <- sf::st_as_sf(w$raw, coords = c("decimalLongitude", "decimalLatitude"),
+                    crs = 4326)
+  expect_equal(nrow(kept(f(s))), n)
+  expect_equal(nrow(kept(f(sf::st_transform(s, 3035)))), n)
+  csv <- tempfile(fileext = ".csv")
+  utils::write.csv(w$raw, csv, row.names = FALSE)
+  expect_equal(nrow(kept(f(csv))), n)
+  tsv <- tempfile(fileext = ".csv")                # as GBIF writes them
+  utils::write.table(w$raw, tsv, sep = "\t", row.names = FALSE, quote = FALSE)
+  expect_equal(nrow(kept(f(tsv))), n)
+  expect_lte(nrow(kept(f(w$dist_thin))), nrow(kept(w$dist_thin)))
+  expect_error(f(w$jitter), "replicates")
+})
+
+test_that("predictions of another pair of groups are named", {
+  w <- wf()
+  g <- transform(w$raw, group = rep(c("a", "b"), 60))
+  m <- w$sim$models[[1:2]]
+  expect_error(suppressMessages(niche_overlap(g, w$env, n_rep = 2,
+                                              n_stability = 0,
+                                              predictions = m)),
+               "layer.*a, b")
+})
+
+test_that("a GBIF download is read by its path, as .csv with tabs or .zip", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 20)
+  d <- data.frame(gbifID = 1:20, species = "Aus bus",
+                  decimalLongitude = sim$presence$lon,
+                  decimalLatitude = sim$presence$lat,
+                  locality = rep(c("a, b", "it's \"x\""), 10))
+  dir <- new_dir()
+  f <- file.path(dir, "gbif.csv")
+  write.table(d, f, sep = "\t", row.names = FALSE, quote = FALSE)
+  expect_equal(nrow(read_any_csv(f)), 20)
+  expect_equal(read_any_csv(f)$locality, d$locality)
+  ref <- thin_distance(d, dist_km = 5, seed = 1)$data$kept
+  expect_equal(thin_distance(f, dist_km = 5, seed = 1)$data$kept, ref)
+  old <- setwd(dir)
+  on.exit(setwd(old))
+  skip_if(utils::zip("gbif.zip", "gbif.csv", flags = "-q") != 0, "no zip")
+  expect_equal(thin_distance("gbif.zip", dist_km = 5, seed = 1)$data$kept, ref)
+})

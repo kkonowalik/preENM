@@ -703,6 +703,7 @@ target_points <- function(target, r) {
     if (!terra::same.crs(p, r)) p <- terra::project(p, r)
     return(list(xy = terra::crds(p), n = v[i], data = NULL))
   }
+  if (is.character(target) && length(target) == 1) target <- read_any_csv(target)
   if (is.data.frame(target) &&
       all(c("lat_bin", "lon_bin") %in% tolower(names(target)))) {
     stop("An aggregated GBIF table: turn it into a raster with ",

@@ -7,17 +7,18 @@ first.
 
 * **Months without rain were missing in regions of CHELSA.** CHELSA's files
   declare a NoData value that their data type cannot hold, and GDAL put 0 in its
-  place. `download_chelsa_monthly()` and `download_chelsa_trace21k()` with
-  `extent` therefore saved 0 mm of precipitation as missing, and the indices
-  were missing wherever a month is dry. Temperatures and regions with rain in
-  every month were not affected. **If your region has dry months, run the
+  place. `download_chelsa_monthly()` with `extent` therefore saved 0 mm of
+  precipitation as missing, and the indices were missing wherever a month is dry.
+  Temperatures, regions with rain in every month and CHELSA-TraCE21k, whose files
+  declare no NoData value, were not affected. **If your region has dry months, run the
   download again**, which finds such files and replaces them, and then the indices
   with `overwrite = TRUE`. `climate_indices()` warns about such files.
 * **`crop_rasters()` wrote 0 instead of missing outside M** for files with such a
-  NoData value (the same CHELSA files when downloaded whole): 0 mm, or absolute
-  zero for temperatures. If you cropped CHELSA files with `mask = TRUE`, crop
-  them again with `overwrite = TRUE`. Files with a usable NoData value, or with
-  none, were cropped correctly.
+  NoData value, that is the monthly and the bioclim files of CHELSA V2.1
+  downloaded whole: 0 mm, or -273.15 deg C for temperatures. If you cropped them
+  with `mask = TRUE`, crop them again with `overwrite = TRUE`. Files with a
+  usable NoData value, or with none, such as those of CHELSA-TraCE21k, were
+  cropped correctly.
 * **`select_models()` ignored the criteria of the evaluation.** After
   `evaluate_models(criteria = c(AUC = "max", MAEbal = "min"))` it still built
   the Pareto front from AUC and MAE, so the two printouts could name

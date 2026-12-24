@@ -88,7 +88,7 @@ chelsa_list <- function(prefix) {
 #' Regions saved by a version of preENM before 2.95.0 marked 0 mm of
 #' precipitation as missing; such files are downloaded again.
 #'
-#' The global files are large (about 110 MB each, 48 files per period and
+#' The global files are large (about 110 to 240 MB each, 48 files per period and
 #' scenario for four variables); a region needs only its share, but at
 #' least the full width of the rows it covers is read. Data:
 #' Karger et al. (2017, 2023), CHELSA V2.1, <https://chelsa-climate.org>;
@@ -1534,9 +1534,9 @@ check_precipitation <- function(prec) {
   if (any(dry)) {
     warning(sum(dry), " of the ", length(f), " precipitation files mark 0 mm ",
             "as missing (e.g. ", basename(f[dry][1]), "), so the indices are ",
-            "missing where a month has no rain. preENM saved regions of CHELSA ",
-            "so before version 2.95.0: run the download again, which replaces ",
-            "these files.", call. = FALSE)
+            "missing where a month has no rain. Regions of CHELSA were saved ",
+            "in this way by preENM before version 2.95.0: run the download ",
+            "again, which replaces these files.", call. = FALSE)
   }
   v <- as.vector(terra::spatSample(prec, 2000, method = "regular",
                                    na.rm = TRUE, as.df = FALSE))

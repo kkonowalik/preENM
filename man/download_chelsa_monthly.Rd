@@ -50,7 +50,7 @@ Regions saved by a version of preENM before 2.95.0 marked 0 mm of
 precipitation as missing; such files are downloaded again.
 }
 \details{
-The global files are large (about 110 MB each, 48 files per period and
+The global files are large (about 110 to 240 MB each, 48 files per period and
 scenario for four variables); a region needs only its share, but at
 least the full width of the rows it covers is read. Data:
 Karger et al. (2017, 2023), CHELSA V2.1, \url{https://chelsa-climate.org};

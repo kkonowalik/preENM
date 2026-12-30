@@ -109,7 +109,8 @@ range_membership <- function(lon, lat, valid, rng, st) {
   rp <- terra::makeValid(terra::project(terra::makeValid(rng), crs))
   rp <- terra::aggregate(rp)
   zp <- if (st$range_buffer_km > 0) {
-    terra::aggregate(terra::buffer(rp, st$range_buffer_km * 1000))
+    terra::aggregate(terra::buffer(rp, st$range_buffer_km * 1000 /
+                                     unit_m(rp)))
   } else rp
   p <- terra::project(terra::vect(cbind(lon[valid], lat[valid]),
                                   crs = "EPSG:4326"), crs)
@@ -225,10 +226,10 @@ window_extreme <- function(r, lon, lat, radius_km, fun = min) {
     }
   } else {
     xy <- terra::crds(terra::project(p, r))
-    rm <- radius_km * 1000
+    rm <- radius_km * 1000 / unit_m(r)
     e <- terra::ext(xy[1] - rm, xy[1] + rm, xy[2] - rm, xy[2] + rm)
     dist_fun <- function(cc) {
-      sqrt((cc[, 1] - xy[1])^2 + (cc[, 2] - xy[2])^2) / 1000
+      sqrt((cc[, 1] - xy[1])^2 + (cc[, 2] - xy[2])^2) * unit_m(r) / 1000
     }
   }
   w <- tryCatch(terra::crop(r, e), error = function(err) NULL)

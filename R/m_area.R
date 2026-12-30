@@ -258,7 +258,7 @@
 #'   reported separately.
 #' @param priority,priority_col Sources preferred when thinning (see
 #'   [thin_by_cell()]).
-#' @param crs Equal-area projection used for all geometry. `"auto"`: Lambert
+#' @param crs Equal-area projection in metres used for all geometry. `"auto"`: Lambert
 #'   azimuthal equal-area centred on the data (polar for records all around
 #'   a pole, beyond 60 degrees). Such a map distorts distances away from its
 #'   centre: when records lie more than 30 degrees (about 3300 km) from it,
@@ -644,6 +644,10 @@ m_prepare <- function(points, extent, exclude, thin_km, group, priority,
               if (far > 60) "; consider separate areas for separate regions",
               ".")
     }
+  }
+  if (abs(unit_m(crs) - 1) > 1e-6) {
+    stop("`crs` must be a projection in metres; its unit is ",
+         signif(unit_m(crs), 4), " m.", call. = FALSE)
   }
   ex <- NULL
   if (!is.null(exclude)) {

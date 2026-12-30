@@ -293,7 +293,7 @@ suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
       "+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 +y_0=0 +datum=WGS84 ",
       "+units=m +no_defs"), mean(ll[, 2]), mean(ll[, 1])))
   }
-  d <- as.vector(stats::dist(terra::crds(p))) / 1000
+  d <- as.vector(stats::dist(terra::crds(p))) * unit_m(p) / 1000
   if (is.null(max_km)) max_km <- max(d) / 2
   use <- d <= max_km
   breaks <- seq(0, max_km, length.out = n_bins + 1)
@@ -331,7 +331,8 @@ suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
     }
     if (!terra::same.crs(pt, r)) pt <- terra::project(pt, r)
     keep <- with_seed(seed, sort(sample.int(nrow(pt), min(nrow(pt), 1000))))
-    pxy <- to_km(terra::crds(pt)[keep, , drop = FALSE], terra::is.lonlat(r))
+    pxy <- to_km(terra::crds(pt)[keep, , drop = FALSE], terra::is.lonlat(r),
+                 unit_m(r))
     if (!is.null(value)) {
       vr <- variogram_range(pxy, vals[keep], n_bins, max_km, sill_share)
       dist_tab <- rbind(dist_tab, data.frame(
@@ -360,8 +361,8 @@ suggest_block_size <- function(env, n = 2000, max_km = NULL, n_bins = 30,
 }
 
 # Coordinates in km (internal): equal-area projection centred on the
-# points when they are longitude/latitude
-to_km <- function(xy, lonlat) {
+# points when they are longitude/latitude; `unit` = metres per map unit
+to_km <- function(xy, lonlat, unit = 1) {
   xy <- as.matrix(xy)
   if (lonlat) {
     laea <- sprintf(paste0("+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 ",
@@ -369,8 +370,9 @@ to_km <- function(xy, lonlat) {
                     mean(xy[, 2]), mean(xy[, 1]))
     xy <- terra::crds(terra::project(terra::vect(xy, crs = "EPSG:4326"),
                                      laea))
+    unit <- 1
   }
-  xy / 1000
+  xy * unit / 1000
 }
 
 # Range of the semivariogram of z at points (internal)
@@ -408,7 +410,7 @@ clustering_range <- function(pxy, r, valid, n_bins, max_km, n_null) {
   obs <- share(pxy)
   null <- vapply(seq_len(n_null), function(i) {
     cells <- valid[sample_by_area(r, valid, n)]
-    share(to_km(terra::xyFromCell(r, cells), terra::is.lonlat(r)))
+    share(to_km(terra::xyFromCell(r, cells), terra::is.lonlat(r), unit_m(r)))
   }, numeric(length(breaks)))
   above <- obs > apply(null, 1, max)
   if (!above[1]) return(0)

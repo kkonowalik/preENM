@@ -327,7 +327,9 @@ boot_block_ids <- function(boot_blocks, data) {
            "row of `data` (e.g. attr(spatial_folds(...), \"block\")).",
            call. = FALSE)
     }
-    ids <- block_index(xy, isTRUE(attr(data, "lonlat")), boot_blocks)
+    unit <- attr(data, "unit_m")
+    ids <- block_index(xy, isTRUE(attr(data, "lonlat")), boot_blocks,
+                       unit = if (is.null(unit)) 1 else unit)
   } else {
     if (length(boot_blocks) != n) {
       stop("`boot_blocks` must be a block size in km or one block id per ",

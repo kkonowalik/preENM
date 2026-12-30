@@ -144,7 +144,7 @@ reported separately.}
 \item{priority, priority_col}{Sources preferred when thinning (see
 \code{\link[=thin_by_cell]{thin_by_cell()}}).}
 
-\item{crs}{Equal-area projection used for all geometry. \code{"auto"}: Lambert
+\item{crs}{Equal-area projection in metres used for all geometry. \code{"auto"}: Lambert
 azimuthal equal-area centred on the data (polar for records all around
 a pole, beyond 60 degrees). Such a map distorts distances away from its
 centre: when records lie more than 30 degrees (about 3300 km) from it,

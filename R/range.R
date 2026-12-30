@@ -311,7 +311,7 @@ range_metrics <- function(x, thresholds = NULL, model = NULL,
     # the EOO of the records themselves, as IUCN assessments usually do
     po <- as_points(occurrences, coords, points_crs)
     pe <- terra::crds(terra::project(po, equal_area))
-    pe <- unique(pe / 1000)
+    pe <- unique(pe * unit_m(equal_area) / 1000)
     eoo_rec <- if (nrow(pe) >= 3) {
       h <- grDevices::chull(pe)
       abs(sum(pe[h, 1] * c(pe[h[-1], 2], pe[h[1], 2]) -
@@ -436,7 +436,7 @@ binary_range_metrics <- function(b, cont, ea, aoo_km, threat_km, shifts,
   # coordinates in the equal-area projection (km)
   xy <- terra::xyFromCell(b, cells)
   pxy <- terra::crds(terra::project(terra::vect(xy, crs = terra::crs(b)),
-                                    ea)) / 1000
+                                    ea)) * unit_m(ea) / 1000
   side <- sqrt(cs)
   # EOO: hull of the cells (their corners)
   eoo <- if (length(cells) >= 1) {
@@ -503,8 +503,7 @@ binary_range_metrics <- function(b, cont, ea, aoo_km, threat_km, shifts,
     edge_km <- terra::global(eh, "sum", na.rm = TRUE)[1, 1] * h_km +
       terra::global(ev * w_km, "sum", na.rm = TRUE)[1, 1]
   } else {
-    u <- terra::linearUnits(b)
-    if (!is.finite(u) || u <= 0) u <- 1
+    u <- unit_m(b)
     edge_km <- (terra::global(eh, "sum", na.rm = TRUE)[1, 1] * res[2] +
                   terra::global(ev, "sum", na.rm = TRUE)[1, 1] * res[1]) *
       u / 1000

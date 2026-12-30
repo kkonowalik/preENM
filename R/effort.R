@@ -554,11 +554,11 @@ radius_kernel <- function(r, radius_km) {
     dx <- res[1] * 111.32 * cos(lat)
     dy <- res[2] * 110.57
   } else {
-    u <- terra::linearUnits(r)
-    if (!is.finite(u) || u <= 0) u <- 1
-    dx <- res[1] * u / 1000
-    dy <- res[2] * u / 1000
+    dx <- res[1] * unit_m(r) / 1000
+    dy <- res[2] * unit_m(r) / 1000
   }
+  # a radius of whole cells stays whole in spite of rounding
+  radius_km <- radius_km * (1 + 1e-6)
   nx <- floor(radius_km / dx)
   ny <- floor(radius_km / dy)
   if (2 * nx + 1 > 1001 || 2 * ny + 1 > 1001) {
@@ -1206,7 +1206,8 @@ record_ignorance <- function(records, template, species = NULL,
     }
     d <- matrix(nn$dist, nrow = length(empty))
     if (Xc$lonlat) d[] <- 2 * 6371.0088 * asin(pmin(d / (2 * 6371.0088), 1))
-    inside <- d <= radius_km
+    # cells at the radius itself count, in spite of rounding
+    inside <- d <= radius_km * (1 + 1e-6)
     if (!is.null(E)) {
       # both distances rescaled to 0-1 by their largest value in the area,
       # combined as space^0.5 * environment^0.5
@@ -1619,7 +1620,8 @@ accessibility_effort <- function(env, roads = NULL, settlements = NULL,
               call. = FALSE)
       return(list(d = terra::mask(terra::init(r, Inf), r), n = 0))
     }
-    list(d = terra::mask(terra::distance(g) / 1000, r), n = n_src)
+    d <- on_grid(terra::distance(in_metres(g)) / 1000, r)
+    list(d = terra::mask(d, r), n = n_src)
   })
   names(dists) <- names(srcs)
   comp <- terra::rast(lapply(names(srcs), function(nm) {
@@ -1645,20 +1647,48 @@ accessibility_effort <- function(env, roads = NULL, settlements = NULL,
             class = "accessibility_effort")
 }
 
-# The maximum of a raster within each cell of a grid in another projection
-# (internal). GDAL's "max" reads a rectangle between two corners of a cell that is
-# slanted in the raster's projection, so it takes values from beside the cell or
-# misses some in it; here points twice as dense as the raster are read. A much
-# finer raster is first brought to a fifth of the cell in its own projection.
-project_max <- function(x, r) {
-  metres <- function(z) terra::res(z)[1] * if (isTRUE(terra::is.lonlat(z)))
-    111320 else 1
-  a <- floor(metres(r) / (5 * metres(x)))
-  if (a > 1) x <- terra::aggregate(x, a, "max", na.rm = TRUE)
-  k <- max(1, ceiling(2 * metres(r) / metres(x)))
-  if (k == 1) return(terra::project(x, r, method = "near"))
-  y <- terra::project(x, terra::disagg(terra::rast(r), k), method = "near")
-  terra::aggregate(y, k, "max", na.rm = TRUE)
+# Cells of the grid `r` that hold a source of a raster in another projection,
+# 1, else NA (internal): those with the centre of a source cell in them, and
+# those whose own centre lies in a source cell (a coarse raster). GDAL's "max"
+# reads a rectangle between two corners of a cell that is slanted in the
+# projection of the raster, so it takes values from beside the cell or misses
+# some in it. Only the part of the raster under the grid is read, by blocks.
+project_sources <- function(x, r, source_min) {
+  hit <- which(terra::values(terra::project(x, r, method = "near"),
+                             mat = FALSE) > source_min)
+  # the grid on the map of the raster
+  e <- as.vector(terra::ext(r))
+  p <- terra::project(as.matrix(expand.grid(
+    x = seq(e[1], e[2], length.out = 101),
+    y = seq(e[3], e[4], length.out = 101))),
+    from = terra::crs(r), to = terra::crs(x))
+  p <- p[is.finite(p[, 1]) & is.finite(p[, 2]), , drop = FALSE]
+  span <- function(v, size) range(v) + c(-1, 1) * (diff(range(v)) / 50 + size)
+  bx <- span(p[, 1], terra::xres(x))
+  by <- span(p[, 2], terra::yres(x))
+  cols <- which(abs(terra::xFromCol(x, seq_len(terra::ncol(x))) -
+                      mean(bx)) <= diff(bx) / 2)
+  rows <- which(abs(terra::yFromRow(x, seq_len(terra::nrow(x))) -
+                      mean(by)) <= diff(by) / 2)
+  if (length(cols) && length(rows)) {
+    nc <- length(cols)
+    step <- max(1, floor(4e6 / nc))
+    terra::readStart(x)
+    on.exit(terra::readStop(x))
+    for (r0 in seq(rows[1], rows[length(rows)], by = step)) {
+      v <- terra::readValues(x, r0, min(step, rows[length(rows)] - r0 + 1),
+                             cols[1], nc)
+      w <- which(v > source_min)
+      if (!length(w)) next
+      xy <- cbind(terra::xFromCol(x, cols[1] + (w - 1) %% nc),
+                  terra::yFromRow(x, r0 + (w - 1) %/% nc))
+      xy <- terra::project(xy, from = terra::crs(x), to = terra::crs(r))
+      hit <- unique(c(hit, stats::na.omit(terra::cellFromXY(r, xy))))
+    }
+  }
+  v <- rep(NA_real_, terra::ncell(r))
+  v[hit] <- 1
+  terra::setValues(terra::rast(r[[1]]), v)
 }
 
 # Cells of the grid holding a source of access, 1, else NA (internal)
@@ -1669,7 +1699,7 @@ access_sources <- function(x, r, source_min) {
   }
   if (inherits(x, "SpatRaster")) {
     x <- x[[1]]
-    if (!terra::same.crs(x, r)) x <- project_max(x, r)
+    if (!terra::same.crs(x, r)) return(project_sources(x, r, source_min))
     if (!terra::compareGeom(x, r, stopOnError = FALSE)) {
       fine <- prod(terra::res(x)) < prod(terra::res(r))
       x <- terra::resample(x, r, method = if (fine) "max" else "near")

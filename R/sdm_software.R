@@ -392,6 +392,21 @@ to_maxent <- function(presence, env, background = NULL, folds = NULL,
             class = "sdm_input")
 }
 
+# Layer names that are not R names, such as those of the files of CHELSA
+# ("CHELSA_bio1_1981-2010_V.2.1"), break the formula that a program builds from
+# them, with an error that does not say so (internal)
+check_layer_names <- function(env, tool, signal) {
+  nms <- names(env)
+  odd <- nms[nms != make.names(nms)]
+  if (length(odd)) {
+    signal(tool, " cannot read these layer names: ",
+           paste(utils::head(odd, 3), collapse = ", "),
+           if (length(odd) > 3) paste0(" and ", length(odd) - 3, " more"),
+           ". Change them first, also in the rasters you will predict to: ",
+           "names(env) <- make.names(names(env)).", call. = FALSE)
+  }
+}
+
 #' @rdname sdm_software
 #' @details `to_enmeval()` returns `args`: `occs` and `bg` (the
 #'   coordinates, longitude or x first), `envs`, and with `folds`
@@ -403,6 +418,7 @@ to_enmeval <- function(presence, env, background = NULL, folds = NULL,
                        bg_set = 1, coords = NULL,
                        points_crs = "EPSG:4326") {
   env <- as_grid(env)
+  check_layer_names(env, "The maxnet models of ENMeval", warning)
   dp <- design(presence, env, background, NULL, folds, bg_set, coords,
                points_crs)
   f <- dp$folds
@@ -441,6 +457,7 @@ to_flexsdm <- function(presence, env, background = NULL, absence = NULL,
                        folds = NULL, bg_set = 1, coords = NULL,
                        points_crs = "EPSG:4326") {
   env <- as_grid(env)
+  check_layer_names(env, "flexsdm", stop)
   dp <- design(presence, env, background, absence, folds, bg_set, coords,
                points_crs)
   f <- dp$folds
@@ -517,6 +534,7 @@ to_sdm <- function(presence, env, background = NULL, absence = NULL,
                    folds = NULL, bg_set = 1, species = "species",
                    coords = NULL, points_crs = "EPSG:4326") {
   env <- as_grid(env)
+  check_layer_names(env, "sdm", stop)
   dp <- design(presence, env, background, absence, folds, bg_set, coords,
                points_crs)
   f <- dp$folds
@@ -526,7 +544,7 @@ to_sdm <- function(presence, env, background = NULL, absence = NULL,
   names(tab)[1] <- species
   isbg <- is.na(p$resp)
   fo <- stats::as.formula(paste0(
-    species, " ~ ", paste(names(dp$values), collapse = " + "),
+    formula_name(species), " ~ ", paste(names(dp$values), collapse = " + "),
     " + coords(x + y)"))
   args_of <- function(train, bg, test = NULL) {
     # the values are in the tables: sdmData() refuses rasters as well
@@ -689,6 +707,7 @@ to_enmtools <- function(presence, env, species, background = NULL,
                         m = NULL, bg_set = 1, coords = NULL,
                         points_crs = "EPSG:4326") {
   env <- as_grid(env)
+  check_layer_names(env, "The models of ENMTools", warning)
   if (missing(species) || !nzchar(species)) {
     stop("Give the name of the species in `species`.", call. = FALSE)
   }

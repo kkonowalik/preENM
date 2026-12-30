@@ -250,7 +250,7 @@ bias_sensitivity <- function(records, env,
       ea$radius_km <- if (geo) {
         sqrt(rs[1] * 111.32 * cos(stats::median(base$lat) * pi / 180) *
                rs[2] * 111.32)
-      } else sqrt(prod(rs)) / 1000
+      } else sqrt(prod(rs)) * unit_m(r) / 1000
     }
     for (k in env_mult) {
       th <- tryCatch(quiet(do.call(thin_environment, c(list(

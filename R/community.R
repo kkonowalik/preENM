@@ -467,7 +467,11 @@ print.community_matrix <- function(x, digits = 2, ...) {
              if (s$n_absence_sites) paste0(", ", s$n_absence_sites,
                                            " where all species are assumed ",
                                            "absent"), "."))
-  if (s$threshold >= 0.75) {
+  if (!nrow(Y)) {
+    say(paste0("The matrix is empty, so there is nothing to model. Use a ",
+               "coarser grid, a lower `threshold` or fewer `min_records`; ",
+               "x$sensitivity shows how many sites other thresholds keep."))
+  } else if (s$threshold >= 0.75) {
     say(paste0("At this completeness Hmsc recovered niches, distributions ",
                "and residual co-occurrences in the tests of Romera-Romera ",
                "& Nieto-Lugilde (2025), which needed at least 50% for the ",
@@ -484,7 +488,7 @@ print.community_matrix <- function(x, digits = 2, ...) {
                "missed."))
   }
   sp <- x$species
-  low <- sp[sp$presences < s$min_presences, , drop = FALSE]
+  low <- sp[nrow(Y) > 0 & sp$presences < s$min_presences, , drop = FALSE]
   if (nrow(low)) {
     say(paste0("Warning: fewer than ", s$min_presences, " presences in ",
                "the matrix for ", paste0(low$species, " (", low$presences,

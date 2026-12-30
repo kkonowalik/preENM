@@ -67,7 +67,8 @@
 #' (2002), fitted for latitudes of 30 to 60 degrees.
 #'
 #' @param dem Elevation raster (`SpatRaster` or file path), one layer, in
-#'   metres. A projected CRS in metres or longitude/latitude.
+#'   metres, whatever the unit of the map (longitude/latitude or any
+#'   projected CRS).
 #' @param indices Which indices: any of `"slope"`, `"northness"`,
 #'   `"eastness"`, `"tri"`, `"tpi"`, `"dev"`, `"twi"`, `"hli"`, or `"all"`.
 #' @param radius Radii of the TPI and DEV windows (one layer each).
@@ -157,8 +158,12 @@ topo_indices <- function(dem, indices = "all", radius = c(3, 10),
          "aggregate it, or raise max_cells.", call. = FALSE)
   }
   if (!is.null(path) && !dir.exists(path)) dir.create(path, recursive = TRUE)
+  # slopes and distances are measured on axes in metres, as the elevation
+  map <- dem
+  dem <- in_metres(dem)
   out <- list()
   make <- function(name, r) {
+    r <- on_grid(r, map)
     names(r) <- name
     if (!is.null(path)) {
       f <- file.path(path, paste0(prefix, name, ".tif"))
@@ -205,7 +210,11 @@ topo_indices <- function(dem, indices = "all", radius = c(3, 10),
   }
   if ("twi" %in% indices) make("twi", topo_twi(dem, slp, min_slope))
   if ("hli" %in% indices) {
-    lat <- topo_latitude(dem)
+    lat <- topo_latitude(map)
+    if (unit_m(map) != 1) {
+      terra::ext(lat) <- terra::ext(dem)
+      terra::crs(lat) <- terra::crs(dem)
+    }
     north <- lat >= 0
     fold <- terra::ifel(north, abs(180 - abs(asp - 225)),
                         abs(180 - abs(asp - 315)))
@@ -236,15 +245,16 @@ topo_window <- function(dem, r, unit) {
       ry <- r / (rs[2] * 111.32)
       rx <- r / (rs[1] * 111.32 * max(cos(lat), 0.01))
     } else {
-      ry <- r * 1000 / rs[2]
-      rx <- r * 1000 / rs[1]
+      ry <- r * 1000 / (rs[2] * unit_m(dem))
+      rx <- r * 1000 / (rs[1] * unit_m(dem))
     }
   }
-  nx <- max(1, floor(rx))
-  ny <- max(1, floor(ry))
+  # a radius of whole cells stays whole in spite of rounding
+  nx <- max(1, floor(rx + 1e-6))
+  ny <- max(1, floor(ry + 1e-6))
   gx <- matrix(rep(-nx:nx, each = 2 * ny + 1), 2 * ny + 1)
   gy <- matrix(rep(-ny:ny, times = 2 * nx + 1), 2 * ny + 1)
-  w <- ifelse((gx / max(rx, 1))^2 + (gy / max(ry, 1))^2 <= 1 + 1e-9, 1, NA)
+  w <- ifelse((gx / max(rx, 1))^2 + (gy / max(ry, 1))^2 <= 1 + 1e-6, 1, NA)
   w[ny + 1, nx + 1] <- NA
   w
 }

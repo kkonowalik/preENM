@@ -202,10 +202,7 @@ cv_prepare <- function(present, future, pca, n_axes, n_sample) {
   terra::crs(f) <- terra::crs(p)
   lonlat <- isTRUE(terra::is.lonlat(p))
   km_per_unit <- NA_real_
-  if (!lonlat) {
-    lu <- terra::linearUnits(p)
-    km_per_unit <- (if (is.na(lu) || lu == 0) 1 else lu) / 1000
-  }
+  if (!lonlat) km_per_unit <- unit_m(p) / 1000
   grid <- regular_cells(p, n_sample)
   step <- attr(grid, "step")
   cells <- as.vector(grid)

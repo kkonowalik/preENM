@@ -90,3 +90,15 @@ test_that("the arguments build an Hmsc model", {
   expect_equal(m$ny, 100)
   expect_equal(names(m$ranLevels), "site")
 })
+
+test_that("layer names that are not R names make a valid formula", {
+  h <- hm_case()
+  # names as in the files of CHELSA
+  names(h$env) <- c("CHELSA_bio1_1981-2010_V.2.1", "2")
+  hm <- to_hmsc(h$cm, h$env, spatial = "none")
+  expect_equal(all.vars(hm$XFormula), names(h$env))
+  X <- stats::model.matrix(hm$XFormula, hm$XData)
+  expect_equal(unname(X[, 2]), h$cm$sites$x)
+  skip_if_not_installed("Hmsc")
+  expect_s3_class(do.call(Hmsc::Hmsc, hm$args), "Hmsc")
+})

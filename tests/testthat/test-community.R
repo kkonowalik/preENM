@@ -120,3 +120,16 @@ test_that("plots and files of a community matrix", {
   expect_equal(names(y), c("site", "A", "B"))
   expect_equal(nrow(y), 2)
 })
+
+test_that("a matrix without sites says so and is not handed on", {
+  r <- cm_grid()
+  one <- cm_visits(0.5, 0.5, list("a", "b"))
+  cm <- community_matrix(one, r)
+  expect_equal(nrow(cm$Y), 0)
+  txt <- paste(utils::capture.output(print(cm)), collapse = " ")
+  expect_match(txt, "The matrix is empty")
+  expect_no_match(txt, "Hmsc recovered niches")
+  env <- terra::init(r, "x")
+  names(env) <- "east"
+  expect_error(to_hmsc(cm, env), "no sites")
+})

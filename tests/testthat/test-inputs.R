@@ -496,3 +496,163 @@ test_that("a GBIF download is read by its path, as .csv with tabs or .zip", {
   skip_if(utils::zip("gbif.zip", "gbif.csv", flags = "-q") != 0, "no zip")
   expect_equal(thin_distance("gbif.zip", dist_km = 5, seed = 1)$data$kept, ref)
 })
+
+# The same map in metres, kilometres and US survey feet: only the numbers on
+# its axes differ
+in_units <- function(r) {
+  lapply(c(m = "m", km = "km", ft = "us-ft"), function(u) {
+    per <- c(m = 1, km = 1000, "us-ft" = 1200 / 3937)[[u]]
+    out <- terra::rast(terra::ext(as.vector(terra::ext(r)) / per),
+                       nrows = terra::nrow(r), ncols = terra::ncol(r),
+                       nlyrs = terra::nlyr(r),
+                       crs = paste0("+proj=laea +lat_0=52 +lon_0=18 ",
+                                    "+datum=WGS84 +units=", u))
+    terra::values(out) <- terra::values(r)
+    names(out) <- names(r)
+    out
+  })
+}
+
+test_that("the unit of a projected map is read from its CRS", {
+  r <- terra::rast(nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0,
+                   ymax = 2, crs = "EPSG:3035", vals = 1)
+  expect_equal(unname(vapply(in_units(r), unit_m, numeric(1))),
+               c(1, 1000, 1200 / 3937))
+  # longitude/latitude and no CRS: nothing to convert
+  expect_equal(unit_m(terra::rast(crs = "EPSG:4326")), 1)
+  expect_equal(unit_m(terra::rast(crs = "")), 1)
+  expect_equal(unit_m("+proj=laea +units=km"), 1000)
+})
+
+# The same result on the three maps; returns that of the map in metres
+same_in_units <- function(maps, f, tolerance = 1e-4) {
+  out <- lapply(maps, function(e) suppressMessages(suppressWarnings(f(e))))
+  expect_equal(out$km, out$m, tolerance = tolerance)
+  expect_equal(out$ft, out$m, tolerance = tolerance)
+  invisible(out$m)
+}
+unit_maps <- function() {
+  in_units(terra::project(wf()$sim$env, paste(
+    "+proj=laea +lat_0=52 +lon_0=18 +datum=WGS84 +units=m"), res = 20000))
+}
+
+test_that("cell sizes in km hold for a map in kilometres or feet", {
+  maps <- unit_maps()
+  rec <- wf()$raw[1:60, ]
+  # cells of 20 km, then of 40 km
+  expect_equal(same_in_units(maps, function(e) grain_sensitivity(
+    rec, e, factors = c(1, 2), sizes = 1:2, size = 2, env_thin = FALSE,
+    verbose = FALSE)$table$cell_km), c(20, 40))
+  expect_equal(unique(same_in_units(maps, function(e) niche_scaling(
+    rec, e, factors = c(1, 2), min_records = 5,
+    verbose = FALSE)$table$cell_km)), c(20, 40))
+  # 500 m of uncertainty touch at most the four cells around a corner
+  expect_lte(max(same_in_units(maps, function(e) uncertainty_environment(
+    rec, e, verbose = FALSE)$unc_cells), na.rm = TRUE), 4)
+  same_in_units(maps, function(e) suggest_block_size(e, n = 200,
+                                                     seed = 1)$block_size_km)
+  same_in_units(maps, function(e) sampling_aggregation(rec, e,
+                                                       n_null = 5)$table$cells)
+})
+
+test_that("environmental thinning works on a map in kilometres or feet", {
+  maps <- unit_maps()
+  rec <- wf()$raw[1:60, ]
+  x_of <- function(...) kept(thin_environment(rec, ..., seed = 1,
+                                              verbose = FALSE))[[2]]
+  same_in_units(maps, function(e) x_of(e, radius_km = 20))
+  same_in_units(maps, function(e) x_of(wf()$env, radius_km = 20,
+                                       block_crs = terra::crs(e)))
+})
+
+test_that("proximity and topography hold for a map in kilometres or feet", {
+  maps <- unit_maps()
+  # a town in the middle: exp(-d / 50) at d km from the cell that holds it
+  town <- terra::vect("POINT (18.1 52.1)", crs = "EPSG:4326")
+  acc <- same_in_units(maps, function(e) terra::values(accessibility_effort(
+    e, settlements = town, scale_km = 50)$layer)[, 1])
+  xy <- terra::crds(maps$km, na.rm = FALSE)
+  at <- xy[which.max(acc), ]
+  d <- sqrt((xy[, 1] - at[1])^2 + (xy[, 2] - at[2])^2)
+  ok <- !is.na(acc)
+  expect_equal(acc[ok], exp(-d[ok] / 50), tolerance = 1e-6)
+  # a radius of 60 km covers 28 cells of 20 km beside the one in the middle
+  for (m in maps) expect_equal(sum(topo_window(m, 60, "km"), na.rm = TRUE), 28)
+  # and 29 with it, where records are counted
+  for (m in maps) expect_equal(sum(radius_kernel(m, 60)), 29)
+  same_in_units(maps, function(e) terra::values(topo_indices(
+    e[[1]] * 100, c("slope", "tri", "twi", "tpi"), radius = 60,
+    radius_unit = "km")))
+})
+
+test_that("points in kilometres or feet keep their distances", {
+  # a line of points 10 km apart: thinning to 15 km keeps every second one
+  pts <- function(u, per) terra::vect(cbind(0:10 * 10000 / per, 0),
+                                      crs = paste0("+proj=laea +lat_0=52 ",
+                                                   "+lon_0=18 +units=", u))
+  p <- list(pts("m", 1), pts("km", 1000), pts("us-ft", 1200 / 3937))
+  for (v in p) {
+    expect_equal(max(thin_distance(v, 15, n_rep = 20, seed = 1)$summary$kept),
+                 6)
+    # blocks of 25 km hold 2 or 3 of the points
+    f <- suppressWarnings(spatial_folds(v, block_size = 25, k = 2, seed = 1))
+    expect_equal(length(unique(attr(f, "block"))), 5)
+  }
+  jit <- lapply(p, function(v) {
+    j <- jitter_uncertainty(v, uncertainty = 5000, n = 1, seed = 1,
+                            verbose = FALSE)$replicates[[1]]
+    terra::crds(terra::project(terra::vect(as.matrix(lonlat_of(j)[, 1:2]),
+                                           crs = "EPSG:4326"), p[[1]]))
+  })
+  off <- sqrt((jit[[1]][, 1] - 0:10 * 10000)^2 + jit[[1]][, 2]^2)
+  expect_true(all(off <= 5001) && max(off) > 500)
+  expect_equal(jit[[2]], jit[[1]], tolerance = 1e-4)
+  expect_equal(jit[[3]], jit[[1]], tolerance = 1e-4)
+})
+
+test_that("densities, windows and blocks hold for a map in kilometres or feet", {
+  maps <- unit_maps()
+  rec <- wf()$raw[1:60, ]
+  p <- lapply(maps, function(e) terra::project(as_points(rec), e))
+  pool <- valid_cells(maps$m)
+  at <- function(f, ...) {
+    out <- lapply(names(maps), function(u) f(maps[[u]], terra::crds(p[[u]])))
+    expect_equal(out[[2]], out[[1]], ...)
+    expect_equal(out[[3]], out[[1]], ...)
+    out[[1]]
+  }
+  # records per km2, which sum to the number of records over a large area
+  k <- at(function(e, xy) kernel_at(terra::crds(e, na.rm = FALSE), xy,
+                                    rep(1, 60), 60, FALSE, unit_m(e)),
+          tolerance = 1e-4)
+  expect_equal(sum(k) * 400, 60, tolerance = 0.2)
+  # the same share of cells lies within 100 km of a presence
+  w <- at(function(e, xy) thickening_weights(e, pool, rec, 100)$w,
+          tolerance = 1e-4)
+  expect_true(any(w > 0))
+  at(function(e, xy) with_seed(1, noise_at(e, 200, xy)), tolerance = 1e-3)
+  at(function(e, xy) block_index(xy, FALSE, 100, unit = unit_m(e)))
+  at(function(e, xy) window_extreme(e[[1]], 18, 52, 50), tolerance = 1e-6)
+  at(function(e, xy) boot_block_ids(100, suppressMessages(
+    extract_predictions(e[[1]], terra::vect(xy[1:30, ], crs = terra::crs(e)),
+                        terra::vect(xy[31:60, ], crs = terra::crs(e)),
+                        rescale = FALSE))))
+  at(function(e, xy) terra::values(record_ignorance(
+    rec, e, radius_km = 60)$raster)[, 1], tolerance = 1e-6)
+  # 30 km beyond a polygon, whatever the projection for the buffer is
+  poly <- terra::vect("POLYGON ((17 51, 19 51, 19 53, 17 53, 17 51))",
+                      crs = "EPSG:4326")
+  lon <- 19 + c(10, 25, 35, 60) / (111.32 * cos(52 * pi / 180))
+  for (e in maps) {
+    z <- range_membership(lon, rep(52, 4), rep(TRUE, 4), poly,
+                          list(range_crs = terra::crs(e),
+                               range_buffer_km = 30))
+    expect_equal(z$zone, c(TRUE, TRUE, FALSE, FALSE))
+  }
+  # M is drawn in metres, so its projection must be
+  expect_s3_class(suppressMessages(delimit_m(rec, link_km = 100,
+                                             crs = terra::crs(maps$m))),
+                  "m_area")
+  expect_error(delimit_m(rec, link_km = 100, crs = terra::crs(maps$km)),
+               "projection in metres; its unit is 1000 m")
+})

@@ -233,3 +233,28 @@ test_that("a raster in an equal-area projection keeps its own grid", {
     "+proj=laea +lat_0=50 +lon_0=20 +datum=WGS84 +units=m"))$metrics
   expect_gt(m2$AOO_km2, 2500)
 })
+
+test_that("an equal-area raster in kilometres or feet gives the same range", {
+  # the block of 50 x 50 km above, on axes in other units
+  for (u in list(c("km", 1000), c("us-ft", 1200 / 3937))) {
+    per <- as.numeric(u[2])
+    r <- terra::rast(xmin = -1e6 / per, xmax = 1e6 / per, ymin = -1e6 / per,
+                     ymax = 1e6 / per, res = 1e4 / per, vals = 0,
+                     crs = paste0("+proj=laea +lat_0=52 +lon_0=10 ",
+                                  "+datum=WGS84 +units=", u[1]))
+    at <- as.matrix(expand.grid((5000 + 1e4 * (-60:-56)) / per,
+                                (5000 + 1e4 * (30:34)) / per))
+    r[terra::cellFromXY(r, at)] <- 1
+    rec <- terra::vect(at, crs = terra::crs(r))
+    m <- range_metrics(r, occurrences = rec)
+    expect_equal(m$metrics$AOO_km2, 2500)
+    expect_equal(m$metrics$EOO_km2, 2500, tolerance = 1e-6)
+    expect_equal(m$metrics$locations, 25)
+    expect_equal(m$metrics$area_km2, 2500, tolerance = 1e-2)
+    # the polygon around the centres of the outer cells: 40 x 40 km
+    z <- range_metrics(r, occurrences = rec,
+                       equal_area = paste("+proj=laea +lat_0=52 +lon_0=10",
+                                          "+datum=WGS84 +units=m"))
+    expect_equal(m$metrics, z$metrics, tolerance = 1e-6)
+  }
+})

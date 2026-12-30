@@ -18,7 +18,8 @@ topo_indices(
 }
 \arguments{
 \item{dem}{Elevation raster (\code{SpatRaster} or file path), one layer, in
-metres. A projected CRS in metres or longitude/latitude.}
+metres, whatever the unit of the map (longitude/latitude or any
+projected CRS).}
 
 \item{indices}{Which indices: any of \code{"slope"}, \code{"northness"},
 \code{"eastness"}, \code{"tri"}, \code{"tpi"}, \code{"dev"}, \code{"twi"}, \code{"hli"}, or \code{"all"}.}

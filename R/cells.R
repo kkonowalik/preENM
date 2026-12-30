@@ -546,7 +546,7 @@ target_density <- function(r, pool, target, bw_km, observer, presences) {
   res <- terra::res(r)
   cell_km2 <- if (geo) {
     (res[1] * 111.32 * cos(pxy[, 2] * pi / 180)) * (res[2] * 111.32)
-  } else rep(prod(res) / 1e6 * (terra::linearUnits(r)^2), length(pool))
+  } else rep(prod(res) / 1e6 * unit_m(r)^2, length(pool))
   group <- if (is.null(obs)) rep("all", nrow(xy)) else obs
   keep_g <- if (is.null(w_obs)) "all" else names(w_obs)
   dens <- numeric(length(pool))
@@ -560,8 +560,8 @@ target_density <- function(r, pool, target, bw_km, observer, presences) {
       v <- as.numeric(d[match(pool, as.numeric(names(d)))])
       v[is.na(v)] <- 0
     } else {
-      v <- kernel_at(pxy, xy[j, , drop = FALSE], cnt[j], bw_km, geo) *
-        cell_km2
+      v <- kernel_at(pxy, xy[j, , drop = FALSE], cnt[j], bw_km, geo,
+                     unit_m(r)) * cell_km2
     }
     if (!is.null(w_obs)) {
       s <- sum(v)
@@ -609,14 +609,17 @@ aggregation_weights <- function(r, pool, presences, k, r_km, log_vars) {
   geo <- terra::is.lonlat(r)
   pxy <- terra::xyFromCell(r, pool)
   exy <- terra::xyFromCell(r, pc[ok])
-  to_km <- function(xy) if (geo) km_space(xy[, 1], xy[, 2]) else xy / 1000
+  u <- unit_m(r)
+  to_km <- function(xy) {
+    if (geo) km_space(xy[, 1], xy[, 2]) else xy * u / 1000
+  }
   Pk <- to_km(pxy)
   Ek <- to_km(exy)
   if (is.null(r_km)) {
     rs <- terra::res(r)
     r_km <- if (geo) sqrt(rs[1] * 111.32 * cos(stats::median(exy[, 2]) *
                                                  pi / 180) *
-                            rs[2] * 111.32) else sqrt(prod(rs)) / 1000
+                            rs[2] * 111.32) else sqrt(prod(rs)) * u / 1000
   }
   w <- numeric(length(pool))
   step <- max(1, floor(2e6 / n))
@@ -658,7 +661,7 @@ thickening_weights <- function(r, pool, presences, radius_km,
   ranges <- NULL
   if (is.null(radius_km)) {
     s <- pool[sample.int(length(pool), min(n_vario, length(pool)))]
-    sxy <- to_km(terra::xyFromCell(r, s), geo)
+    sxy <- to_km(terra::xyFromCell(r, s), geo, unit_m(r))
     vals <- read_cells(r, s)
     max_km <- max(stats::dist(sxy)) / 2
     ranges <- vapply(seq_len(ncol(vals)), function(j) {
@@ -672,7 +675,9 @@ thickening_weights <- function(r, pool, presences, radius_km,
            call. = FALSE)
     }
   }
-  km <- function(xy) if (geo) km_space(xy[, 1], xy[, 2]) else xy / 1000
+  km <- function(xy) {
+    if (geo) km_space(xy[, 1], xy[, 2]) else xy * unit_m(r) / 1000
+  }
   Pk <- km(pxy)
   w <- numeric(length(pool))
   step <- 20000
@@ -725,14 +730,14 @@ target_points <- function(target, r) {
 
 # Gaussian kernel density (records per km2) at query points Q from points
 # X with weights w and standard deviation h km, summed over neighbours
-# within 4 h (internal); processed in chunks
-kernel_at <- function(Q, X, w, h, geo) {
+# within 4 h (internal); processed in chunks; `unit` = metres per map unit
+kernel_at <- function(Q, X, w, h, geo, unit = 1) {
   to_space <- function(xy) {
     if (geo) {
       lon <- xy[, 1] * pi / 180
       lat <- xy[, 2] * pi / 180
       cbind(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat)) * 6371.0088
-    } else xy / 1000
+    } else xy * unit / 1000
   }
   Xs <- to_space(X)
   Qs <- to_space(Q)

@@ -24,6 +24,10 @@
 #' returns the records it was given as `sf` or `SpatVector`, they come back
 #' as a table with `lon` and `lat` in degrees.
 #'
+#' **Units.** A projected map may be in metres, kilometres or feet: the unit
+#' is read from its CRS, and distances and areas are given in km and km2. A
+#' map without a CRS is read as metres where a function accepts one.
+#'
 #' For example, the ranges of two ensembles are compared with
 #' `range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)`.
 #'
@@ -359,4 +363,38 @@ stack_maps <- function(l) {
   })
   names(x) <- names(l)
   x
+}
+
+# Metres per unit of the coordinates of a map, of points or of a CRS (internal):
+# projected maps may be in kilometres or feet. 1 for longitude/latitude, where
+# distances are not taken from the coordinates, and without a CRS, which is
+# read as metres.
+unit_m <- function(x) {
+  if (is.character(x)) x <- terra::rast(crs = x)
+  u <- suppressWarnings(terra::linearUnits(x))
+  if (length(u) == 1 && is.finite(u) && u > 0) u else 1
+}
+
+# A projected raster on axes in metres (internal): terra measures the slope and
+# the distance between cells in the units of the map. on_grid() takes the result
+# back to the grid it came from.
+in_metres <- function(r) {
+  u <- unit_m(r)
+  if (u == 1) return(r)
+  e <- as.vector(terra::ext(r)) * u
+  terra::ext(r) <- e
+  terra::crs(r) <- "+proj=laea +datum=WGS84 +units=m"
+  r
+}
+on_grid <- function(x, r) {
+  if (unit_m(r) == 1) return(x)
+  terra::crs(x) <- terra::crs(r)
+  terra::ext(x) <- terra::ext(r)
+  x
+}
+
+# Names as a formula takes them (internal): those that are not R names, such as
+# the file names of CHELSA, in backticks
+formula_name <- function(x) {
+  ifelse(x == make.names(x), x, paste0("`", x, "`"))
 }

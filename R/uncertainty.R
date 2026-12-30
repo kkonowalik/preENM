@@ -214,8 +214,8 @@ uncertainty_environment <- function(points, env, uncertainty = NULL,
     ns <- rs[2] * 111.32
     ew <- rs[1] * 111.32 * pmax(cos(lat * pi / 180), 0.01)
   } else {
-    ns <- rs[2] / 1000
-    ew <- rep(rs[1] / 1000, n)
+    ns <- rs[2] * unit_m(r) / 1000
+    ew <- rep(rs[1] * unit_m(r) / 1000, n)
   }
   rad <- u / 1000
   too_far <- !is.na(rad) & rad > max_radius_km
@@ -665,6 +665,7 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
     }
     ok
   }
+  unit <- unit_m(points_crs)
   offset <- function(i, k) {
     rad <- u[i] * sqrt(stats::runif(k))
     ang <- stats::runif(k, 0, 2 * pi)
@@ -673,7 +674,7 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
     if (geo) {
       cbind(x0[i] + dx / (111320 * pmax(cos(y0[i] * pi / 180), 0.01)),
             y0[i] + dy / 111320)
-    } else cbind(x0[i] + dx, y0[i] + dy)
+    } else cbind(x0[i] + dx / unit, y0[i] + dy / unit)
   }
 
   # draw all replicates at once; re-draw the invalid ones
@@ -699,7 +700,7 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
   dist_m <- if (geo) {
     sqrt(((X - rep(x0, n)) * 111320 * cos(rep(y0, n) * pi / 180))^2 +
            ((Y - rep(y0, n)) * 111320)^2)
-  } else sqrt((X - rep(x0, n))^2 + (Y - rep(y0, n))^2)
+  } else sqrt((X - rep(x0, n))^2 + (Y - rep(y0, n))^2) * unit
 
   reps <- lapply(seq_len(n), function(k) {
     j <- (k - 1) * N + seq_len(N)

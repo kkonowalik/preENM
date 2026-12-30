@@ -164,6 +164,11 @@ to_hmsc <- function(x, env, folds = NULL,
   spatial <- match.arg(spatial)
   env <- as_grid(env)
   sites <- x$sites
+  if (!nrow(sites)) {
+    stop("The community matrix has no sites: no cell is complete enough. Use ",
+         "a coarser grid, a lower `threshold` or fewer `min_records` in ",
+         "community_matrix().", call. = FALSE)
+  }
   if (!terra::same.crs(env, x$settings$crs)) {
     v <- terra::project(terra::vect(as.matrix(sites[c("x", "y")]),
                                     crs = x$settings$crs), env)
@@ -199,7 +204,8 @@ to_hmsc <- function(x, env, folds = NULL,
   sxy <- hmsc_km(as.matrix(sites[c("x", "y")]), x$settings$crs, kmp)
   sData <- data.frame(x = sxy[, 1], y = sxy[, 2], row.names = sites$site)
   XFormula <- if (is.null(formula)) {
-    stats::as.formula(paste("~", paste(names(XData), collapse = " + ")))
+    stats::as.formula(paste("~", paste(formula_name(names(XData)),
+                                       collapse = " + ")))
   } else formula
   sd <- data.frame(site = factor(sites$site, levels = sites$site))
   rl <- NULL
@@ -243,7 +249,7 @@ hmsc_km_crs <- function(crs, sites) {
 
 # Coordinates in km (internal)
 hmsc_km <- function(xy, crs, km_crs) {
-  if (is.na(km_crs)) return(xy / 1000)
+  if (is.na(km_crs)) return(xy * unit_m(crs) / 1000)
   terra::crds(terra::project(terra::vect(xy, crs = crs), km_crs))
 }
 

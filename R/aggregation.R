@@ -79,7 +79,7 @@ sampling_aggregation <- function(points, area, target = NULL,
   txy <- if (is.null(target)) NULL else getp(target)
   # one projection for all, centred on the area
   all <- rbind(axy, fxy, if (!is.null(txy)) txy)
-  km <- to_km(all, terra::is.lonlat(r))
+  km <- to_km(all, terra::is.lonlat(r), unit_m(r))
   ia <- seq_len(nrow(axy))
   ifc <- nrow(axy) + seq_len(nrow(fxy))
   it <- if (is.null(txy)) integer(0) else

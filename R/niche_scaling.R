@@ -213,7 +213,7 @@ niche_scaling <- function(records, env, vars = NULL,
     if (terra::is.lonlat(r)) {
       sqrt(rs[1] * 111.32 * cos(lat0 * pi / 180) * rs[2] * 111.32)
     } else {
-      sqrt(prod(rs)) / 1000
+      sqrt(prod(rs)) * unit_m(r) / 1000
     }
   }
   tmp <- tempfile("preENM_scaling")

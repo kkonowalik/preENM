@@ -50,7 +50,8 @@ read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
   x <- src$data
   coords <- src$coords
   crs <- src$crs
-  if (inherits(x, c("sf", "SpatialPointsDataFrame", "SpatialPoints"))) {
+  if (inherits(x, c("sf", "sfc", "SpatialPointsDataFrame",
+                    "SpatialPoints"))) {
     x <- terra::vect(x)
   }
   if (inherits(x, "SpatVector")) {
@@ -65,7 +66,9 @@ read_points <- function(x, coords = NULL, crs = "EPSG:4326") {
       x <- x[kept]
     }
     x <- points_with_crs(x, crs)
-    return(list(points = x, data = as.data.frame(x), kept = kept, n = n,
+    d <- as.data.frame(x)
+    if (!ncol(d)) d <- data.frame(row.names = seq_len(nrow(x)))
+    return(list(points = x, data = d, kept = kept, n = n,
                 coords = NULL, crs = terra::crs(x)))
   }
   if (is.character(x) && length(x) == 1) {
@@ -326,6 +329,7 @@ predictions_at <- function(mods, presence, absence, coords, points_crs,
   attr(tab, "n_no_coords") <- rp$n - nrow(pres) + ra$n - nrow(abs)
   attr(tab, "xy") <- xy
   attr(tab, "lonlat") <- lonlat
+  attr(tab, "unit_m") <- unit_m(pts)
   attr(tab, "crs") <- terra::crs(pts)
   tab
 }

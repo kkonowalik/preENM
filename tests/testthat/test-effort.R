@@ -535,3 +535,30 @@ test_that("a raster of sources in another projection keeps every source", {
                     terra::cellFromXY(r, at))
   }
 })
+
+test_that("a source marks the cell that holds it and not its neighbours", {
+  # built cells of 100 m near the edges of cells of 1/60 degree
+  r <- terra::rast(xmin = 9, xmax = 10, ymin = 49, ymax = 50,
+                   resolution = 1 / 60, vals = 1)
+  x <- terra::rast(xmin = 6e5, xmax = 8e5, ymin = 57e5, ymax = 59e5,
+                   resolution = 100, crs = "ESRI:54009", vals = 0)
+  set.seed(1)
+  at <- cbind(stats::runif(60, 9.02, 9.98), stats::runif(60, 49.02, 49.98))
+  cl <- terra::cellFromXY(x, terra::project(at, "EPSG:4326", "ESRI:54009"))
+  expect_false(anyNA(cl))
+  x[cl] <- 1
+  centre <- terra::project(terra::xyFromCell(x, cl), "ESRI:54009",
+                           "EPSG:4326")
+  s <- access_sources(x, r, 0)
+  expect_setequal(which(!is.na(terra::values(s)[, 1])),
+                  terra::cellFromXY(r, centre))
+  # a coarse raster: every cell whose centre lies in a source cell
+  z <- terra::rast(xmin = 6e5, xmax = 8e5, ymin = 57e5, ymax = 59e5,
+                   resolution = 2e4, crs = "ESRI:54009", vals = 0)
+  z[terra::cellFromXY(z, cbind(7e5 + 1, 58e5 + 1))] <- 1
+  s <- access_sources(z, r, 0)
+  v <- terra::extract(z, terra::project(terra::crds(r), "EPSG:4326",
+                                        "ESRI:54009"))[, 1]
+  expect_equal(which(!is.na(terra::values(s)[, 1])), which(v == 1))
+  expect_gt(sum(v == 1, na.rm = TRUE), 50)
+})

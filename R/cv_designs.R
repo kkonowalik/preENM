@@ -164,7 +164,7 @@ buffer_exclusion <- function(points, fold, buffer_km, coords = NULL,
   rp <- read_points(points, coords, points_crs)
   pts <- rp$points
   fold <- per_point(fold, rp, "fold")
-  km <- to_km(terra::crds(pts), terra::is.lonlat(pts))
+  km <- to_km(terra::crds(pts), terra::is.lonlat(pts), unit_m(pts))
   folds <- sort(unique(fold))
   out <- vapply(folds, function(f) {
     test <- which(fold == f)
@@ -443,7 +443,7 @@ geographic_null <- function(points, fold, occ, cv = NULL, coords = NULL,
   pts <- rp$points
   fold <- per_point(fold, rp, "fold")
   occ <- per_point(occ, rp, "occ")
-  km <- to_km(terra::crds(pts), terra::is.lonlat(pts))
+  km <- to_km(terra::crds(pts), terra::is.lonlat(pts), unit_m(pts))
   folds <- sort(unique(fold))
   by_fold <- do.call(rbind, lapply(folds, function(f) {
     train <- which(fold != f & occ == 1)

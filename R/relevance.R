@@ -239,7 +239,7 @@ noise_at <- function(r, range_km, xy) {
     hx <- range_km / (111.32 * max(cos(mid * pi / 180), 0.05))
     hy <- range_km / 111.32
   } else {
-    hx <- hy <- range_km * 1000
+    hx <- hy <- range_km * 1000 / unit_m(r)
   }
   # at least a few grid cells, at most a few hundred along each side
   rs <- terra::res(r)

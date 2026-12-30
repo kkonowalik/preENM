@@ -313,7 +313,7 @@ thin_environment <- function(points, env, axes = c("pca", "raw"),
   }
   P <- terra::crds(terra::project(terra::vect(cbind(df$lon, df$lat),
                                               crs = "EPSG:4326"), block_crs))
-  bs <- block_km * 1000
+  bs <- block_km * 1000 / unit_m(block_crs)
   BLOCK <- paste(floor(P[, 1] / bs), floor(P[, 2] / bs), sep = "_")
   n_blk <- stats::ave(rep(1, n), BLOCK, FUN = sum)
   quota <- pmin(n_blk, block_min)
@@ -604,8 +604,8 @@ window_ranges <- function(r, cell, lat, radius_km, window, to_axes, geo) {
       ns <- terra::res(r)[2] * 111.32
       ew <- terra::res(r)[1] * 111.32 * cos(lat * pi / 180)
     } else {
-      ns <- terra::res(r)[2] / 1000
-      ew <- rep(terra::res(r)[1] / 1000, n)
+      ns <- terra::res(r)[2] * unit_m(r) / 1000
+      ew <- rep(terra::res(r)[1] * unit_m(r) / 1000, n)
     }
     # a record's position within its cell is unknown: the window reaches
     # at least the eight neighbouring cells

@@ -261,10 +261,7 @@ biotic_velocity <- function(x, times, thresholds = NULL, model = NULL,
   r <- velocity_crs(r)
   lonlat <- isTRUE(terra::is.lonlat(r))
   km_per_unit <- NA_real_
-  if (!lonlat) {
-    lu <- terra::linearUnits(r)
-    km_per_unit <- (if (is.na(lu) || lu == 0) 1 else lu) / 1000
-  }
+  if (!lonlat) km_per_unit <- unit_m(r) / 1000
 
   # cells: a regular grid, the same in every period
   grid <- regular_cells(r, n_sample)

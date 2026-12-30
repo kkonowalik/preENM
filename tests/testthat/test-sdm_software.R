@@ -434,3 +434,21 @@ test_that("the Maxent scripts make a missing output folder before the run", {
   expect_equal(system2("sh", file.path(d, "dry.sh")), 0)
   expect_true(all(dir.exists(out)))
 })
+
+test_that("layer names that a program cannot read are named beforehand", {
+  d <- sw_design()
+  env <- d$sim$env
+  # as the files of CHELSA are called
+  names(env) <- c("CHELSA_bio1_1981-2010_V.2.1", "bio12")
+  p <- d$sim$presence
+  says <- "CHELSA_bio1_1981-2010_V.2.1.*make.names"
+  # these always stop with such names
+  expect_error(to_sdm(p, env, background = d$bg), says)
+  expect_error(to_flexsdm(p, env, background = d$bg), says)
+  # these stop in the models that use a formula
+  expect_warning(to_enmeval(p, env, background = d$bg), says)
+  skip_on_cran()
+  expect_warning(to_enmtools(p, env, species = "a", background = d$bg), says)
+  # and nothing is said about names that R can read
+  expect_no_warning(to_enmeval(p, d$sim$env, background = d$bg))
+})

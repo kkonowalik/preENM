@@ -72,8 +72,7 @@ thin_distance <- function(points, dist_km, n_rep = 10, seed = 1,
   rp <- read_points(points, coords, points_crs)
   v <- rp$points
   df <- rp$data
-  xy <- terra::crds(v)
-  X <- if (terra::is.lonlat(v)) km_space(xy[, 1], xy[, 2]) else xy / 1000
+  X <- dist_space(v)$X
   runs <- with_seed(seed, lapply(seq_len(n_rep), function(i) {
     sort(thin_dist_idx(X, dist_km))
   }))
@@ -233,8 +232,7 @@ record_weights <- function(points, dist_km, kernel = c("uniform", "gaussian"),
   rp <- read_points(points, coords, points_crs)
   v <- rp$points
   df <- rp$data
-  xy <- terra::crds(v)
-  X <- if (terra::is.lonlat(v)) km_space(xy[, 1], xy[, 2]) else xy / 1000
+  X <- dist_space(v)$X
   if (kernel == "uniform") {
     dens <- 1 + lengths(dbscan::frNN(X, eps = dist_km)$id)
   } else {

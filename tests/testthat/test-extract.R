@@ -85,3 +85,17 @@ test_that("extract_predictions counts points without coordinates", {
   expect_equal(attr(x, "n_no_coords"), 20)
   expect_equal(sum(x$obs), nrow(p) - 20)
 })
+
+test_that("points without any attribute are read as rows without columns", {
+  v <- terra::vect(cbind(10:14, 50), crs = "EPSG:4326")
+  rp <- read_points(v)
+  expect_equal(nrow(rp$data), 5)
+  expect_equal(nrow(read_points(sf::st_geometry(sf::st_as_sf(v)))$data), 5)
+  # about 72 km apart: thinning to 100 km keeps every second one
+  th <- thin_distance(v, 100, n_rep = 20, seed = 1)
+  expect_equal(max(th$summary$kept), 3)
+  expect_equal(nrow(kept(th)), 3)
+  e <- terra::rast(xmin = 9, xmax = 15, ymin = 48, ymax = 52, res = 0.5,
+                   vals = seq_len(96), names = "a")
+  expect_equal(nrow(suppressMessages(thin_by_cell(v, e))), 5)
+})

@@ -1,3 +1,52 @@
+# preENM 2.95.1
+
+A second review of version 2.95.0, with all tests, the downloads and the
+modelling programs run again. **Results that can change for the same input** are
+listed first.
+
+* **CHELSA moved to another server.** Its former address refuses every request
+  ("403 Forbidden"), so `chelsa_monthly_urls()`, `download_chelsa_monthly()` and
+  `download_chelsa_trace21k()` of all earlier versions no longer work. They now
+  use the address given in the data records of EnviDat. Files that you have
+  already are kept and are not downloaded again. If a server refuses a request
+  in future, the message says so instead of pointing to your connection.
+* **Maps in kilometres or feet were read as if they were in metres.** Projected
+  maps are mostly in metres, but some national and state grids are in US feet.
+  Cell sizes, radii and distances were then wrong by the factor between the
+  units (3.3 for feet) in `uncertainty_environment()`, `jitter_uncertainty()`,
+  `thin_distance()`, `thin_environment()`, `spatial_folds()`,
+  `buffer_exclusion()`, `geographic_null()`, `suggest_block_size()`,
+  `sampling_aggregation()`, `accessibility_effort()`, `topo_indices()`,
+  `grain_sensitivity()`, `niche_scaling()`, `variable_relevance()`,
+  `range_metrics()`, the range buffer and the climate window of
+  `filter_occurrences()`, the block bootstrap of `evaluate_models()` and the
+  `"thickening"`, `"aggregation"` and target-group backgrounds of
+  `sample_background()`. The unit is now read from the CRS. **Maps in metres and in
+  longitude and latitude give the same results as before**, but for the two
+  points below. `delimit_m()` says so
+  when the `crs` you give is not in metres.
+* **`accessibility_effort()` with a raster of roads or settlements in another
+  projection** still marked some cells next to a source and could miss one. A
+  cell is now marked when the centre of a source cell lies in it (or, for a coarse
+  raster, when its own centre lies in a source cell). Only the part of the raster
+  under your grid is read, so a global file no longer takes long.
+* A radius that is a whole number of cells could lose its outer ring to rounding
+  in `topo_indices()` with `radius_unit = "km"`, `ignorance_map()` and
+  `record_ignorance()`.
+* **An interrupted download was taken for the whole file** by
+  `download_shoreline()` and `download_regions()`, which then failed each time
+  until the file was deleted by hand. A file now gets its name only when it is
+  complete, and a damaged one is downloaded again.
+* **Layer names such as those of CHELSA's files**
+  (`CHELSA_bio1_1981-2010_V.2.1`) are not valid names in R, and several programs
+  stop at them with an error that does not say so. `to_sdm()` and `to_flexsdm()`
+  now name the layers and how to change them, `to_enmeval()` and `to_enmtools()`
+  warn, and `to_hmsc()` writes a formula that works with them.
+* Points given as `SpatVector` or `sf` without any other column are read
+  (`thin_distance()` and others stopped).
+* `community_matrix()` says when no cell is complete enough and the matrix is
+  empty, and `to_hmsc()` stops there with the reason.
+
 # preENM 2.95.0
 
 A review of how the functions work together: maps are now passed from step to
@@ -186,8 +235,8 @@ first.
 
 # preENM 2.94.1
 
-* The installed package is smaller, below the 5 MB above which `R CMD check`
-  reports the size. The logo in the help is now stored with 256 colours, a
+* The installed package is smaller: on Linux and Windows below the 5 MB above
+  which `R CMD check` reports the size, on macOS 5.4 MB. The logo in the help is now stored with 256 colours, a
   fifth of its former size; it looks the same. "Get started" shows two of the
   simulated models instead of four.
 * The example of `accuracy_by_novelty()` is faster; it was close to the 5

@@ -1,8 +1,9 @@
 # Spatial cross-validation ------------------------------------------------------
 
 # Square blocks of `block_km` for coordinates `xy` (internal): an
-# equal-area projection centred on the points when they are longitude/latitude
-block_index <- function(xy, lonlat, block_km, offset = c(0, 0)) {
+# equal-area projection centred on the points when they are
+# longitude/latitude; `unit` = metres per map unit
+block_index <- function(xy, lonlat, block_km, offset = c(0, 0), unit = 1) {
   xy <- as.matrix(xy)
   if (lonlat) {
     laea <- sprintf(paste0("+proj=laea +lat_0=%.4f +lon_0=%.4f +x_0=0 ",
@@ -10,8 +11,9 @@ block_index <- function(xy, lonlat, block_km, offset = c(0, 0)) {
                     mean(xy[, 2]), mean(xy[, 1]))
     xy <- terra::crds(terra::project(terra::vect(xy, crs = "EPSG:4326"),
                                      laea))
+    unit <- 1
   }
-  size <- block_km * 1000
+  size <- block_km * 1000 / unit
   block <- paste(floor((xy[, 1] + offset[1] * size) / size),
                  floor((xy[, 2] + offset[2] * size) / size))
   match(block, unique(block))
@@ -96,7 +98,7 @@ spatial_folds <- function(points, k = 5, block_size, occ = NULL,
   occ <- if (is.null(occ)) rep(1L, n) else per_point(occ, rp, "occ")
   off <- if (isTRUE(shift)) with_seed(seed, stats::runif(2)) else c(0, 0)
   bi <- block_index(terra::crds(pts), terra::is.lonlat(pts), block_size,
-                    offset = off)
+                    offset = off, unit = unit_m(pts))
   ub <- unique(bi)
   if (length(ub) < k) {
     stop("Only ", length(ub), " blocks contain points, fewer than k = ", k,
@@ -440,9 +442,7 @@ dist_space <- function(pts) {
     list(X = cbind(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat)) *
            6371.0088, lonlat = TRUE)
   } else {
-    u <- terra::linearUnits(pts)
-    list(X = xy * (if (is.finite(u) && u > 0) u else 1) / 1000,
-         lonlat = FALSE)
+    list(X = xy * unit_m(pts) / 1000, lonlat = FALSE)
   }
 }
 

@@ -73,17 +73,12 @@ download_shoreline <- function(path, resolution = c("h", "f", "i", "l", "c"),
   if (file.exists(shp)) return(shp)
   if (!dir.exists(path)) dir.create(path, recursive = TRUE)
   zip <- file.path(path, "gshhg-shp-2.3.7.zip")
-  ok <- file.exists(zip) && file.size(zip) > 1e6
+  ok <- is_whole(zip)
   from <- NA_character_                       # downloaded by hand
-  old <- options(timeout = max(3600, getOption("timeout")))
-  on.exit(options(old), add = TRUE)
   for (u in urls) {
     if (ok) break
     message("Downloading the GSHHG shoreline (~150 MB, once) from ", u)
-    ok <- tryCatch({
-      utils::download.file(u, zip, mode = "wb", quiet = TRUE)
-      file.exists(zip) && file.size(zip) > 1e6
-    }, error = function(e) FALSE, warning = function(w) FALSE)
+    ok <- fetch_file(u, zip)
     if (ok) from <- u
   }
   if (!ok) {
@@ -332,6 +327,36 @@ check_ghs <- function(f) {
   }
 }
 
+ecoregions_url <- "https://storage.googleapis.com/teow2016/Ecoregions2017.zip"
+
+# Download a file; it gets its name only when it is complete, so an interrupted
+# download is not taken for the file the next time (internal). TRUE when it
+# arrived.
+fetch_file <- function(url, dest) {
+  old <- options(timeout = max(3600, getOption("timeout")))
+  part <- paste0(dest, ".part")
+  on.exit({
+    options(old)
+    unlink(part)
+  })
+  no <- function(e) FALSE
+  ok <- tryCatch(utils::download.file(url, part, mode = "wb",
+                                      quiet = TRUE) == 0,
+                 error = no, warning = no)
+  if (!ok || !is_whole(part, zip = grepl("[.]zip$", dest))) return(FALSE)
+  unlink(dest)
+  file.rename(part, dest)
+}
+
+# Is the file there and, if a zip, complete (its table of contents is at the
+# end)? (internal)
+is_whole <- function(file, zip = grepl("[.]zip$", file)) {
+  if (!file.exists(file) || !file.size(file)) return(FALSE)
+  no <- function(e) FALSE
+  !zip || tryCatch(nrow(utils::unzip(file, list = TRUE)) > 0, error = no,
+                   warning = no)
+}
+
 # Provenance of downloaded data (internal): one row per file in
 # <dir>/preENM_sources.csv, so that a study can state exactly which data
 # (source, version, address, date) it used. Rows are appended; a file
@@ -459,15 +484,9 @@ download_regions <- function(set = c("ecoregions", "biomes", "realms",
   dir.create(path, recursive = TRUE, showWarnings = FALSE)
   fetch <- function(url, file, source, version) {
     dest <- file.path(path, file)
-    if (overwrite || !file.exists(dest)) {
-      old <- options(timeout = max(3600, getOption("timeout")))
-      on.exit(options(old), add = TRUE)
+    if (overwrite || !is_whole(dest)) {
       message("Downloading ", url)
-      ok <- tryCatch(utils::download.file(url, dest, mode = "wb",
-                                          quiet = TRUE) == 0,
-                     error = function(e) FALSE)
-      if (!ok) {
-        unlink(dest)
+      if (!fetch_file(url, dest)) {
         stop("Download failed: ", url, call. = FALSE)
       }
       log_source(dest, source, version, url)
@@ -476,7 +495,12 @@ download_regions <- function(set = c("ecoregions", "biomes", "realms",
   }
   read_zip <- function(zip) {
     ex <- file.path(path, sub("\\.zip$", "", basename(zip)))
-    if (overwrite || !dir.exists(ex)) utils::unzip(zip, exdir = ex)
+    if (overwrite || !dir.exists(ex)) {
+      part <- paste0(ex, ".part")
+      unlink(c(part, ex), recursive = TRUE)
+      utils::unzip(zip, exdir = part)
+      file.rename(part, ex)
+    }
     shp <- list.files(ex, pattern = "\\.shp$", recursive = TRUE,
                       full.names = TRUE)
     if (!length(shp)) stop("No shapefile in ", zip, call. = FALSE)
@@ -484,7 +508,7 @@ download_regions <- function(set = c("ecoregions", "biomes", "realms",
   }
   x <- switch(set,
     ecoregions = , biomes = , realms = read_zip(fetch(
-      "https://storage.googleapis.com/teow2016/Ecoregions2017.zip",
+      ecoregions_url,
       "Ecoregions2017.zip", "RESOLVE Ecoregions 2017", "2017")),
     hydrobasins = read_zip(fetch(
       sprintf(paste0("https://data.hydrosheds.org/file/hydrobasins/",

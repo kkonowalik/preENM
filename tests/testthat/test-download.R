@@ -265,3 +265,52 @@ test_that("download_regions crops a saved file to the polygons of the region", {
   expect_equal(as.numeric(sf::st_bbox(x)), c(9, 46, 11, 47))
   expect_equal(nrow(download_regions("ecoregions", d)), 4)
 })
+
+# a small zip that holds the coarse shoreline and a region shapefile
+small_zip <- function(name) {
+  d <- tempfile("zip")
+  dir.create(file.path(d, "GSHHS_shp", "l"), recursive = TRUE)
+  p <- sf::st_sf(ECO_NAME = "a", BIOME_NAME = "b", REALM = "c",
+                 geometry = sf::st_as_sfc(sf::st_bbox(
+                   c(xmin = 0, ymin = 0, xmax = 2, ymax = 2), crs = 4326)))
+  sf::st_write(p, file.path(d, "GSHHS_shp", "l", "GSHHS_l_L1.shp"),
+               quiet = TRUE)
+  old <- setwd(d)
+  on.exit(setwd(old))
+  utils::zip(name, "GSHHS_shp", flags = "-r9Xq")
+  file.path(d, name)
+}
+
+test_that("a download that was cut off is not taken for the whole file", {
+  skip_if(!nzchar(Sys.which("zip")), "no zip program")
+  good <- small_zip("gshhg-shp-2.3.7.zip")
+  url <- paste0("file:///", sub("^/", "", normalizePath(good, "/")))
+  cut_off <- readBin(good, "raw", 300)
+  # what an interrupted run left behind is downloaded again
+  d <- tempfile("coast")
+  dir.create(d)
+  writeBin(cut_off, file.path(d, basename(good)))
+  expect_message(shp <- download_shoreline(d, "l", urls = url),
+                 "Downloading")
+  expect_equal(nrow(sf::st_read(shp, quiet = TRUE)), 1)
+  expect_length(list.files(d, "part$"), 0)
+  # a source that gives only a part of the file is not kept, the next is used
+  bad <- tempfile(fileext = ".zip")
+  writeBin(cut_off, bad)
+  bad <- paste0("file:///", sub("^/", "", normalizePath(bad, "/")))
+  d <- tempfile("coast")
+  expect_error(suppressMessages(download_shoreline(d, "l", urls = bad)),
+               "by hand")
+  expect_length(list.files(d), 0)
+  shp <- suppressMessages(download_shoreline(d, "l", urls = c(bad, url)))
+  expect_true(file.exists(shp))
+  # the same for regions
+  d <- tempfile("regions")
+  dir.create(d)
+  writeBin(cut_off, file.path(d, "Ecoregions2017.zip"))
+  local_mocked_bindings(ecoregions_url = url)
+  x <- suppressMessages(download_regions("ecoregions", path = d))
+  expect_equal(nrow(x), 1)
+  # kept and not downloaded again
+  expect_no_message(download_regions("ecoregions", path = d))
+})

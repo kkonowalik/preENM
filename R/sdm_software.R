@@ -977,8 +977,13 @@ read_maxent <- function(dir, read_predictions = TRUE, crs = NULL) {
   preds <- list()
   for (d in dir) {
     f <- file.path(d, "maxentResults.csv")
-    if (!file.exists(f)) stop("No maxentResults.csv in ", d, ".",
-                              call. = FALSE)
+    if (!file.exists(f)) {
+      below <- list.dirs(d, full.names = FALSE, recursive = FALSE)
+      below <- below[file.exists(file.path(d, below, "maxentResults.csv"))]
+      stop("No maxentResults.csv in ", d, ".", if (length(below)) paste0(
+        " Give the output folder(s) in it: ", paste(below, collapse = ", "),
+        "."), call. = FALSE)
+    }
     r <- utils::read.csv(f, check.names = FALSE, stringsAsFactors = FALSE)
     folder <- basename(normalizePath(d, mustWork = FALSE))
     run <- as.character(r[[1]])

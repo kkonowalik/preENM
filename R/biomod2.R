@@ -108,6 +108,7 @@ to_biomod2 <- function(presence, env, background = NULL, absence = NULL,
          call. = FALSE)
   }
   env <- as_grid(env)
+  check_layer_names(env, "The models of biomod2", warning)
   dp <- design_points(presence, env, background, absence, coords,
                       points_crs)
   pts <- dp$points

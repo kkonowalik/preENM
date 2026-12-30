@@ -219,7 +219,9 @@ For version 2.95.0 all tests were also run on Windows (R 4.4.1) with these
 programs installed, Maxent 3.4.4 and biomod2 4.3-4-8 among them, and so were the
 code of the articles and the downloads (CHELSA, CHELSA-TraCE21k, SoilGrids,
 Neotoma, GBIF recording effort, shoreline, land cover, ecoregions) for small
-regions, and `aggregate_ghs()` with the GHS-BUILT-S file of 2030.
+regions, and `aggregate_ghs()` with the GHS-BUILT-S file of 2030. For version
+2.95.1 all tests, Maxent, biomod2 and the downloads of CHELSA, CHELSA-TraCE21k,
+SoilGrids, Neotoma and the regions were run there again.
 
 ## Citation
 

@@ -168,3 +168,17 @@ test_that("models of biomod2 come back with the right points and scores", {
     to_biomod2(sim$presence, sim$env, absence = sim$absence, folds = f3,
                full_models = TRUE), sim$env, 1)
 })
+
+test_that("to_biomod2 names the layers that biomod2's models cannot read", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 30)
+  bg <- suppressMessages(sample_background(sim$env, n = 100, seed = 1))
+  env <- sim$env
+  # as the files of CHELSA are called, and a number
+  names(env) <- c("CHELSA_bio1_1981-2010_V.2.1", "2")
+  expect_warning(to_biomod2(sim$presence, env, background = bg),
+                 "biomod2.*CHELSA_bio1_1981-2010_V.2.1, 2.*make.names")
+  names(env) <- make.names(names(env))
+  expect_no_warning(b2 <- to_biomod2(sim$presence, env, background = bg))
+  expect_equal(names(b2$formating$expl.var),
+               c("CHELSA_bio1_1981.2010_V.2.1", "X2"))
+})

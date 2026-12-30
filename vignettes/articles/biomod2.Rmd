@@ -225,6 +225,10 @@ the number of sets that brings it below the tolerance.
   evaluates the same predictions on any points you give, with any metrics,
   and selects by the trade-off between them; with independent absences
   this is the stronger test.
+- **Layer names** such as `CHELSA_bio1_1981-2010_V.2.1` (with a hyphen) or `1` are
+  not valid names in R, and the models of biomod2 stop at them.
+  `to_biomod2()` warns; change them once, before anything else:
+  `names(env) <- make.names(names(env))`.
 - The folds of preENM can be audited before modelling (`fold_report()`,
   `plot_folds()`) and compared after it (`cv_sensitivity()`).
 - `to_biomod2()` needs no biomod2 to run: it returns lists of arguments.

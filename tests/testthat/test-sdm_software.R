@@ -452,3 +452,13 @@ test_that("layer names that a program cannot read are named beforehand", {
   # and nothing is said about names that R can read
   expect_no_warning(to_enmeval(p, d$sim$env, background = d$bg))
 })
+
+test_that("read_maxent says which folders below hold the results", {
+  d <- tempfile("mx")
+  for (k in c("output_fold1", "output_full")) {
+    dir.create(file.path(d, k), recursive = TRUE)
+    file.create(file.path(d, k, "maxentResults.csv"))
+  }
+  expect_error(read_maxent(d), "output folder.*output_fold1, output_full")
+  expect_error(read_maxent(tempfile("none")), "No maxentResults.csv")
+})

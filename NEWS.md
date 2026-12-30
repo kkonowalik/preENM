@@ -40,8 +40,10 @@ listed first.
 * **Layer names such as those of CHELSA's files**
   (`CHELSA_bio1_1981-2010_V.2.1`) are not valid names in R, and several programs
   stop at them with an error that does not say so. `to_sdm()` and `to_flexsdm()`
-  now name the layers and how to change them, `to_enmeval()` and `to_enmtools()`
-  warn, and `to_hmsc()` writes a formula that works with them.
+  now name the layers and how to change them, `to_biomod2()`, `to_enmeval()` and
+  `to_enmtools()` warn, and `to_hmsc()` writes a formula that works with them.
+  Maxent takes such names as they are.
+* `read_maxent()` names the output folders when it is given the folder above them.
 * Points given as `SpatVector` or `sf` without any other column are read
   (`thin_distance()` and others stopped).
 * `community_matrix()` says when no cell is complete enough and the matrix is

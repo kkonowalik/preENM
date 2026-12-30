@@ -114,6 +114,20 @@ test_that("monthly files are found and ordered", {
   expect_error(monthly_files(dir, "tas", must_contain = "ssp585"), "Missing")
 })
 
+test_that("a refusing CHELSA server is not taken for a missing connection", {
+  # the files moved in 2026 and the old address answered 403 to everyone
+  local_mocked_bindings(chelsa_read = function(u) {
+    warning("cannot open URL '", u, "': HTTP status was '403 Forbidden'")
+    stop("cannot open the connection")
+  })
+  expect_error(chelsa_monthly_urls("tas"), "refused.*may have moved")
+  local_mocked_bindings(chelsa_read = function(u) {
+    warning("Could not resolve host")
+    stop("cannot open the connection")
+  })
+  expect_error(chelsa_monthly_urls("tas"), "internet connection")
+})
+
 test_that("CHELSA file lookup", {
   expect_error(chelsa_monthly_urls("tas", "2071-2100"), "gcm")
   expect_equal(lonlat_window(c(1, 2, 3, 4)), c(1, 2, 3, 4))
@@ -123,7 +137,7 @@ test_that("CHELSA file lookup", {
   expect_true(all(abs(w) <= 180))
   skip_on_cran()
   skip_on_ci()
-  skip_if_offline("os.zhdk.cloud.switch.ch")
+  skip_if_offline("zhc-c.s3.cloud.switch.ch")
   u <- chelsa_monthly_urls("pr", "2071-2100", gcm = "UKESM1-0-LL",
                            ssp = "ssp370", months = 1:2)
   expect_equal(nrow(u), 2)

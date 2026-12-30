@@ -1,6 +1,10 @@
 # Derived climate variables from monthly climatologies ---------------------------
 
-chelsa_base <- "https://os.zhdk.cloud.switch.ch/chelsav2"
+# the address in the EnviDat records of the data (doi:10.16904/envidat.332 and
+# envidat.211 for TraCE21k); the former one, os.zhdk.cloud.switch.ch, refuses
+# every request since 2026
+chelsa_server <- "https://zhc-c.s3.cloud.switch.ch"
+chelsa_base <- paste0(chelsa_server, "/chelsav2")
 
 #' URLs of CHELSA V2.1 monthly climatologies
 #'
@@ -62,16 +66,28 @@ chelsa_monthly_urls <- function(vars = c("tasmax", "tasmin", "tas", "pr"),
   do.call(rbind, rows)
 }
 
+# The answer of the CHELSA storage to a listing request (internal)
+chelsa_read <- function(u) paste(readLines(u, warn = FALSE), collapse = "")
+
 # List the CHELSA storage under a prefix (S3 listing) (internal)
 chelsa_list <- function(prefix) {
   u <- paste0(chelsa_base, "/?prefix=", prefix, "&max-keys=1000")
-  txt <- tryCatch(paste(readLines(u, warn = FALSE), collapse = ""),
-                  error = function(e) {
-                    stop("Cannot reach the CHELSA server (", conditionMessage(e),
-                         "). Check your internet connection or download the ",
-                         "files by hand from chelsa-climate.org.",
-                         call. = FALSE)
-                  })
+  why <- NULL
+  txt <- tryCatch(withCallingHandlers(chelsa_read(u), warning = function(w) {
+    # the warning holds the answer of the server, the error does not
+    why <<- conditionMessage(w)
+    invokeRestart("muffleWarning")
+  }), error = function(e) {
+    msg <- if (is.null(why)) conditionMessage(e) else why
+    if (grepl("HTTP status was '4", msg, fixed = TRUE)) {
+      stop("The CHELSA server refused the request (", msg, "). Its address ",
+           "may have moved: update preENM, or download the files by hand ",
+           "from chelsa-climate.org.", call. = FALSE)
+    }
+    stop("Cannot reach the CHELSA server (", msg, "). Check your internet ",
+         "connection or download the files by hand from chelsa-climate.org.",
+         call. = FALSE)
+  })
   keys <- regmatches(txt, gregexpr("<Key>[^<]+</Key>", txt))[[1]]
   gsub("</?Key>", "", keys)
 }

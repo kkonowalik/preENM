@@ -1,6 +1,6 @@
 # CHELSA-TraCE21k: climate of the last 22,000 years ---------------------------------
 
-trace21k_base <- "https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace"
+trace21k_base <- paste0(chelsa_server, "/chelsav1/chelsa_trace")
 
 #' Time steps of CHELSA-TraCE21k
 #'

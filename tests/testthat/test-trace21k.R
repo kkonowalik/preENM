@@ -15,7 +15,7 @@ test_that("trace21k_urls builds the file names of the dataset", {
   expect_equal(nrow(u), 36)
   expect_equal(u$file[1], "CHELSA_TraCE21k_tasmax_1_-190_V1.0.tif")
   expect_equal(u$url[36], paste0(
-    "https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/pr/",
+    "https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/pr/",
     "CHELSA_TraCE21k_pr_12_-190_V1.0.tif"))
   b <- trace21k_urls(c("bio1", "bio12"), kyr_bp = c(0, 21))
   expect_equal(b$file, c("CHELSA_TraCE21k_bio01_20_V1.0.tif",

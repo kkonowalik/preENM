@@ -600,7 +600,7 @@ plot_community_matrix <- function(x, type = c("map", "threshold"),
                                     limits = c(min(0, min(cl$completeness)),
                                                1),
                                     name = paste0("Completeness\n(",
-                                                  nrow(cl), " cells judged, ",
+                                                  nrow(cl), " cells judged,\n",
                                                   share(nrow(cl)), "%)")) +
       ggplot2::scale_colour_manual(
         values = stats::setNames(c("#cb181d", "#bdbdbd"),
@@ -608,15 +608,16 @@ plot_community_matrix <- function(x, type = c("map", "threshold"),
         breaks = c(lab_kept, if (nrow(nj)) lab_nj), name = NULL,
         guide = ggplot2::guide_legend(override.aes = list(
           fill = c(NA, if (nrow(nj)) "#d9d9d9"),
-          linewidth = c(0.6, if (nrow(nj)) 0)))) +
+          linewidth = c(0.6, if (nrow(nj)) 0)), ncol = 1)) +
       ggplot2::coord_equal() +
       ggplot2::labs(x = NULL, y = NULL,
                     title = "Completeness of the inventory per cell",
                     subtitle = paste0(n_all, " cells with records; judged ",
                                       "with at least ", s$min_records,
-                                      " records and 2 visits; threshold ",
+                                      " records and 2 visits;\nthreshold ",
                                       s$threshold)) +
-      theme_enm(base_size, ink, muted)
+      theme_enm(base_size, ink, muted) +
+      ggplot2::theme(legend.position = "bottom")
     return(p)
   }
   sv <- x$sensitivity

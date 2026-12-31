@@ -773,12 +773,14 @@ temporal_bootstrap <- function(out, recs, record_metrics, n_boot, conf,
   higher <- !grepl("_area$", compare)
   reps <- with_seed(seed, lapply(seq_len(n_boot), function(b) {
     cnt <- tabulate(sample.int(length(ids), replace = TRUE), length(ids))
-    t(vapply(by_model, function(d) {
+    # one row per model, one column per metric (also with a single metric)
+    matrix(unlist(lapply(by_model, function(d) {
       m <- record_metrics(d, w = cnt[d$id], periods = periods)
       vapply(mets, function(k) {
         if (is.null(m[[k]])) NA_real_ else m[[k]]
       }, numeric(1))
-    }, numeric(length(mets))))
+    })), nrow = length(by_model), byrow = TRUE,
+    dimnames = list(names(by_model), mets))
   }))
   boot <- do.call(rbind, lapply(seq_along(reps), function(b) {
     data.frame(replicate = b, model = names(by_model), reps[[b]],

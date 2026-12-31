@@ -325,3 +325,19 @@ test_that("temporal_validation scores records against their own type", {
                                    record_type = "found",
                                    thresholds = c(m = 0.5)), "per type")
 })
+
+test_that("the bootstrap works when the AUC is the only metric", {
+  set.seed(1)
+  mods <- c("good", "useless")
+  sites <- expand.grid(record = 1:40, model = mods, stringsAsFactors = FALSE)
+  sites$slice <- 1
+  sites$pred <- ifelse(sites$model == "good", runif(80, 0.7, 1), runif(80))
+  bg <- expand.grid(cell = 1:300, model = mods, stringsAsFactors = FALSE)
+  bg$slice <- 1
+  bg$pred <- ifelse(bg$model == "good", runif(600, 0, 0.6), runif(600))
+  tv <- temporal_validation(sites, bg, n_boot = 50, seed = 1)
+  rownames(tv) <- tv$model
+  expect_equal(tv["good", "temporal_AUC_lower"], 1)
+  expect_lt(tv["useless", "temporal_AUC_lower"], 0.55)
+  expect_gt(tv["useless", "temporal_AUC_upper"], 0.45)
+})

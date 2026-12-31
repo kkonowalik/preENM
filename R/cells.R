@@ -279,7 +279,10 @@ warn_no_species <- function(nms, arg) {
 #'   with coordinates, or a vector of cell numbers.
 #' @param seed Optional random seed.
 #' @param crs CRS of the output coordinates (default WGS84 longitude/latitude).
-#' @param method `"uniform"`, `"envstrat"`, `"effort"` or `"enveffort"`.
+#' @param method `"uniform"`, `"envstrat"`, `"effort"`, `"enveffort"`,
+#'   `"target_group"`, `"aggregation"` or `"thickening"`. When it is left out,
+#'   a given `effort` means `"effort"` and a given `target`
+#'   `"target_group"`; otherwise `"uniform"`.
 #' @param effort Recording-effort raster for `"effort"` and `"enveffort"`
 #'   (any resolution and CRS; `NA` counts as 0), e.g. `effort_n_species`
 #'   from [gbif_effort_rasters()].
@@ -376,7 +379,10 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
                               env_cumvar = 0.95, env_axes = NULL,
                               env_total_bins = 3000, env_min_bin = 5,
                               log_vars = NULL, area_weighted = TRUE) {
-  method <- match.arg(method)
+  method <- method_from_args(
+    if (missing(method)) NULL else match.arg(method), "uniform",
+    given = c(effort = !is.null(effort), target = !is.null(target)),
+    uses = list(effort = c("effort", "enveffort"), target = "target_group"))
   if (!is.numeric(n) || length(n) != 1 || !(n >= 1)) {
     stop("`n` must be a positive number of background points.",
          call. = FALSE)
@@ -847,4 +853,29 @@ cell_coords <- function(xy, r, crs) {
   if (!nrow(xy)) return(xy)
   if (terra::same.crs(r, crs)) return(xy)
   terra::crds(terra::project(terra::vect(xy, crs = terra::crs(r)), crs))
+}
+
+# The method when an argument that belongs to some methods only is given.
+# Without a stated method the argument chooses it (its first method), with a
+# message; with a method that cannot use it there is a warning, so that no
+# argument is ignored silently. `given`: named logical; `uses`: named list of
+# the methods that use each argument.
+method_from_args <- function(method, default, given, uses) {
+  given <- names(given)[given]
+  if (is.null(method)) {
+    if (!length(given)) return(default)
+    first <- vapply(uses[given], `[`, "", 1)
+    if (length(given) > 1) {
+      stop("`", paste(given, collapse = "` and `"), "` are given. Choose ",
+           "`method`: \"", paste(first, collapse = "\" or \""), "\".",
+           call. = FALSE)
+    }
+    message("`", given, "` is given: using method = \"", first, "\".")
+    return(unname(first))
+  }
+  for (a in given[!vapply(uses[given], function(u) method %in% u, NA)]) {
+    warning("`", a, "` is not used by method = \"", method, "\", only by \"",
+            paste(uses[[a]], collapse = "\", \""), "\".", call. = FALSE)
+  }
+  method
 }

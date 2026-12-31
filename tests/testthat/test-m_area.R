@@ -703,3 +703,20 @@ test_that("records on both sides of the 180th meridian share one map", {
   expect_equal(sqrt(sum((xy[1, 1:2] - xy[2, 1:2])^2)) / 1000,
                arc_km(175, 15, -175, 15), tolerance = 5e-3)
 })
+
+test_that("arguments of one method are not ignored silently by delimit_m()", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 80)
+  d <- function(...) {
+    suppressMessages(delimit_m(sim$presence, link_km = 100, thin_km = 5, ...))
+  }
+  area <- function(m) m$report$area_km2
+  expect_message(delimit_m(sim$presence, link_km = 100, thin_km = 5,
+                           buffer_km = 150), 'method = "buffer"', fixed = TRUE)
+  expect_equal(area(d(buffer_km = 150)),
+               area(d(buffer_km = 150, method = "buffer")))
+  expect_false(isTRUE(all.equal(area(d(buffer_km = 150)), area(d()))))
+  expect_warning(d(buffer_km = 150, method = "convex_hull"),
+                 "`buffer_km` is not used")
+  expect_warning(d(env = sim$env), "`env` is not used")
+  expect_no_warning(d())
+})

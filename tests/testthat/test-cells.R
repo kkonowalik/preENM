@@ -308,3 +308,42 @@ test_that("a uniform background follows the area of the cells", {
     suppressMessages(sample_background(p, 100, seed = 1,
                                        area_weighted = FALSE))$cell)
 })
+
+test_that("an effort raster or target group is never ignored silently", {
+  sim <- simulate_enm_data(seed = 1)
+  west <- terra::init(sim$truth, "x") < 17
+  effort <- west * 1000
+  share <- function(b) mean(b$lon < 17)
+  draw <- function(...) {
+    suppressMessages(sample_background(sim$env, n = 500, seed = 1, ...))
+  }
+  # without `method`, the effort raster decides; all of it lies in the west
+  expect_message(sample_background(sim$env, n = 500, effort = effort, seed = 1),
+                 'method = "effort"', fixed = TRUE)
+  expect_equal(draw(effort = effort), draw(effort = effort, method = "effort"))
+  expect_gt(share(draw(effort = effort)), 0.95)
+  expect_lt(share(draw()), 0.4)
+  # the same for a target group
+  target <- data.frame(lon = runif(300, 14.1, 16.9), lat = runif(300, 49.1, 54.9))
+  expect_equal(draw(target = target),
+               draw(target = target, method = "target_group"))
+  # stated methods that cannot use what is given
+  expect_warning(draw(effort = effort, method = "uniform"), "`effort` is not used")
+  expect_warning(draw(target = target, method = "envstrat"),
+                 "`target` is not used")
+  expect_error(draw(effort = effort, target = target), "Choose `method`")
+  expect_no_warning(draw(effort = effort, method = "enveffort"))
+})
+
+test_that("bias_sensitivity() reports the shift of an effort background", {
+  sim <- simulate_enm_data(seed = 1)
+  effort <- (terra::init(sim$truth, "x") < 17) * 1000
+  bs <- bias_sensitivity(sim$presence, sim$env, thin = "none", bg_n = 500,
+                         background = list(uniform = list(),
+                                           effort = list(effort = effort)),
+                         n_null = 0, total_bins = 400, seed = 1,
+                         verbose = FALSE)
+  b <- bs$backgrounds
+  expect_equal(b$bg_shift[b$bg_method == "uniform"], 0)
+  expect_gt(b$bg_shift[b$bg_method == "effort"], 0.4)
+})

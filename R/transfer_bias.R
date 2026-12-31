@@ -68,7 +68,8 @@ weight_values <- function(weight, r) {
 #'   cells of the area) and, for `"pattern"`, the pattern.
 #' @param n Number of points per set, instead of `points`.
 #' @param method `"uniform"`, `"bias"` or `"pattern"`, see above.
-#' @param weight Raster of relative recording effort, for `"bias"`.
+#' @param weight Raster of relative recording effort, for `"bias"`; given
+#'   without `method`, it chooses that method.
 #' @param n_sets Number of point sets.
 #' @param coords,points_crs Coordinate columns and CRS of `points`.
 #' @param seed Seed.
@@ -109,7 +110,10 @@ null_occurrences <- function(area, points = NULL, n = NULL,
                              weight = NULL, n_sets = 99, coords = NULL,
                              points_crs = "EPSG:4326", seed = 1,
                              area_weighted = TRUE) {
-  method <- match.arg(method)
+  method <- method_from_args(
+    if (missing(method)) NULL else match.arg(method), "uniform",
+    given = c(weight = !is.null(weight)),
+    uses = list(weight = c("bias", "pattern")))
   r <- as_grid(area)[[1]]
   valid <- which(!is.na(terra::values(r)[, 1]))
   if (!length(valid)) stop("`area` has no cells with values.", call. = FALSE)

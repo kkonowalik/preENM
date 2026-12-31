@@ -294,3 +294,17 @@ test_that("random points and changes of area follow the area of the cells", {
   expect_equal(m$value[m$metric == "share_declining"], 1 - truth,
                tolerance = 1e-3)
 })
+
+test_that("null_occurrences() uses a weight given without a method", {
+  sim <- simulate_enm_data(seed = 1)
+  w <- (terra::init(sim$truth, "x") < 17) * 1
+  west <- function(...) {
+    s <- suppressMessages(null_occurrences(sim$env, n = 100, n_sets = 5, ...))
+    mean(do.call(rbind, s)$x < 17)
+  }
+  expect_message(null_occurrences(sim$env, n = 100, n_sets = 5, weight = w),
+                 'method = "bias"', fixed = TRUE)
+  expect_equal(west(weight = w), 1)
+  expect_warning(west(weight = w, method = "uniform"), "`weight` is not used")
+  expect_lt(west(), 0.5)
+})

@@ -209,6 +209,7 @@
 #' @param link_mult Multiplier of L for the method (sensitivity analyses, e.g.
 #'   0.5 or 2).
 #' @param buffer_km Buffer radius for `method = "buffer"` (default L/2).
+#'   Given without `method`, it chooses that method; `regions` likewise.
 #' @param adaptive_mult,adaptive_weight,adaptive_min_km For the adaptive
 #'   methods: multiplier of the radii, scaling by cluster size (not for
 #'   `"adaptive_invdist"`), and the smallest radius (km), that of
@@ -352,7 +353,14 @@ delimit_m <- function(points, method = c("delaunay", "buffer", "cluster_hull",
                       survey_method = c("spacing", "adaptive",
                                         "adaptive_width",
                                         "adaptive_invdist")) {
-  method <- match.arg(method)
+  method <- method_from_args(
+    if (missing(method)) NULL else match.arg(method), "delaunay",
+    given = c(buffer_km = !is.null(buffer_km), regions = !is.null(regions)),
+    uses = list(buffer_km = "buffer", regions = "regions"))
+  if (!is.null(env) && method != "simulation") {
+    warning("`env` is not used by method = \"", method, "\", only by ",
+            "\"simulation\".", call. = FALSE)
+  }
   survey_method <- match.arg(survey_method)
   prep <- m_prepare(points, extent = extent, exclude = exclude,
                     thin_km = thin_km, group = group, priority = priority,

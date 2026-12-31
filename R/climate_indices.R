@@ -172,7 +172,7 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
       if (is.null(win)) {
         utils::download.file(url[i], tmp, mode = "wb", quiet = TRUE)
       } else {
-        retry <- c(GDAL_HTTP_MAX_RETRY = "5", GDAL_HTTP_RETRY_DELAY = "5")
+        retry <- gdal_http()
         from <- gdal_path(url[i])
         # CHELSA declares a NoData value that its data type cannot hold; GDAL
         # would write 0 instead, and make every 0 (no rain) missing
@@ -199,6 +199,15 @@ download_rasters <- function(url, out, extent = NULL, overwrite = FALSE,
     }
   }
   invisible(out[file.exists(out)])
+}
+
+# Settings of GDAL for reading over the internet (internal): try again after an
+# error, and give up on a server that sends almost nothing for a minute. There
+# is no limit to the whole download, which may be long on a slow connection.
+gdal_http <- function() {
+  c(GDAL_HTTP_MAX_RETRY = "5", GDAL_HTTP_RETRY_DELAY = "5",
+    GDAL_HTTP_CONNECTTIMEOUT = "30", GDAL_HTTP_LOW_SPEED_TIME = "60",
+    GDAL_HTTP_LOW_SPEED_LIMIT = "100")
 }
 
 # A web address for GDAL: read over the internet, or a file:// address as its

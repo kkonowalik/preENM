@@ -701,3 +701,27 @@ test_that("precipitation files that mark 0 mm as missing are reported", {
   expect_no_warning(climate_indices(tmin + 10, tmin, terra::subst(pr, NA, 0),
                                     indices = "bio12"))
 })
+
+test_that("a server that stops answering cannot hold a download forever", {
+  seen <- list()
+  local_mocked_bindings(gdal_utils = function(..., config_options) {
+    seen[[length(seen) + 1]] <<- config_options
+    stop("no server")
+  }, .package = "sf")
+  local_mocked_bindings(soilgrids_reachable = function(...) TRUE)
+  dir <- tempfile("stall")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  suppressMessages(suppressWarnings(
+    download_rasters("https://example.org/a.tif", file.path(dir, "a.tif"),
+                     extent = c(0, 1, 50, 51))))
+  suppressMessages(suppressWarnings(try(
+    download_soilgrids(dir, vars = "phh2o", depth = "0-5cm",
+                       extent = c(0, 1, 50, 51)), silent = TRUE)))
+  expect_gte(length(seen), 2)
+  for (o in seen) {
+    expect_gt(as.numeric(o[["GDAL_HTTP_CONNECTTIMEOUT"]]), 0)
+    expect_gt(as.numeric(o[["GDAL_HTTP_LOW_SPEED_TIME"]]), 0)
+    expect_gt(as.numeric(o[["GDAL_HTTP_LOW_SPEED_LIMIT"]]), 0)
+  }
+})

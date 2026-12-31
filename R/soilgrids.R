@@ -268,8 +268,7 @@ soilgrids_get <- function(src, out, win, template, resolution, remote,
                    tmp,
                    options = c(grid, "-ot", "Float32", "-co",
                                "COMPRESS=DEFLATE", "-co", "TILED=YES"),
-                   config_options = c(GDAL_HTTP_MAX_RETRY = "5",
-                                      GDAL_HTTP_RETRY_DELAY = "5"),
+                   config_options = gdal_http(),
                    quiet = TRUE)
     TRUE
   }, error = function(e) {

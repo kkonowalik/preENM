@@ -113,13 +113,17 @@ short_truncation <- function(v, places) {
   ends <- function(k) c(paste0(v$layer, " (low end)")[v$verdict_low %in% k],
                         paste0(v$layer, " (high end)")[v$verdict_high %in% k])
   yes <- ends("truncated")
+  maybe <- ends("possibly truncated")
   c(if (length(yes)) paste0(
       "The records reach the edge of the conditions in M for ",
       and_list(yes), ": the niche may continue beyond, and a model cannot ",
-      "know where it ends.") else
+      "know where it ends.") else if (length(maybe)) paste0(
+        "The niche is not clearly truncated on any layer, but it may be for ",
+        and_list(maybe), ": the records are still common where the ",
+        "conditions of M end.") else
         paste0("The niche is not truncated on any layer: the records become ",
                "rare before the conditions of M end."),
-    if (length(maybe <- ends("possibly truncated"))) paste0(
+    if (length(yes) && length(maybe)) paste0(
       "Not clear for ", and_list(maybe), "."))
 }
 

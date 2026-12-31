@@ -717,6 +717,14 @@ print.transfer_bias <- function(x, digits = 3, ...) {
                 width = 78, exdent = 2, prefix = "  ", initial = "- "),
         sep = "\n")
   }
+  gone <- s$metric == "area_change" & is.na(s$observed)
+  if (any(gone)) {
+    cat(strwrap(paste0(
+      "The area change cannot be given: in the present prediction of the ",
+      "real model no cell reaches the threshold. Choose a lower one, e.g. ",
+      "threshold = \"p10\" with `points` and `null_points`."),
+      width = 78, exdent = 2, prefix = "  ", initial = "- "), sep = "\n")
+  }
   cat("\nSES: distance from the random-point models in their SDs. ",
       "design share: part of\nthe change that random points reproduce ",
       "(1 = all of it).\n", sep = "")

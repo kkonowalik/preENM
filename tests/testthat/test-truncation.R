@@ -253,3 +253,22 @@ test_that("verdicts say how sure a truncated end is", {
   }, numeric(1)))
   expect_lt(mean(sure), 0.1)
 })
+
+test_that("a possible truncation is not denied by the first sentence", {
+  v <- data.frame(layer = c("a", "b"), rec_min = 0, rec_max = 1,
+                  verdict_low = "inside M",
+                  verdict_high = c("possibly truncated", "inside M"))
+  s <- paste(preENM:::short_truncation(v, 100), collapse = " ")
+  expect_no_match(s, "not truncated on any layer")
+  expect_match(s, "not clearly truncated")
+  expect_match(s, "a (high end)", fixed = TRUE)
+  v$verdict_high <- "inside M"
+  expect_match(preENM:::short_truncation(v, 100), "not truncated on any layer")
+  # the simulated optimum (env1 0.55) lies just outside this western area
+  sim <- simulate_enm_data(seed = 1, n_presence = 400)
+  west <- sim$presence[sim$presence$lon < 19, ]
+  tr <- niche_truncation(west, terra::crop(sim$env, terra::ext(14, 19, 49, 55)))
+  out <- paste(utils::capture.output(print(tr)), collapse = "\n")
+  expect_false(grepl("not truncated on any layer", out) &&
+                 grepl("at every margin: env1", out))
+})

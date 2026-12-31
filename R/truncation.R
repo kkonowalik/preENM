@@ -438,7 +438,7 @@ print.niche_truncation <- function(x, digits = 3, ...) {
           "; read these with care\n", sep = "")
     }
     if (nrow(all)) {
-      cat("  Truncated at every margin: ",
+      cat("  Records common up to the end at every margin: ",
           paste0(all$layer, " (", all$end, " end)", collapse = ", "),
           "\n", sep = "")
     }

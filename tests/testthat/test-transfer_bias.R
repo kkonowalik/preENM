@@ -308,3 +308,13 @@ test_that("null_occurrences() uses a weight given without a method", {
   expect_warning(west(weight = w, method = "uniform"), "`weight` is not used")
   expect_lt(west(), 0.5)
 })
+
+test_that("an area change that cannot be computed is explained", {
+  r <- terra::rast(nrows = 10, ncols = 10, vals = 0.2)
+  low <- c(r, r * 1.1)
+  names(low) <- c("present", "future")
+  null <- lapply(1:5, function(i) low * (1 + i / 100))
+  tb <- transfer_bias_test(low, null, threshold = 0.5, rescale = FALSE)
+  expect_true(is.na(tb$summary$observed[tb$summary$metric == "area_change"][1]))
+  expect_output(print(tb), "no cell reaches the threshold")
+})

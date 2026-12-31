@@ -14,6 +14,22 @@ build and are rerun by hand when the methods change.
 Run a study from the package root, e.g. `Rscript validation/validate_m.R`;
 the result is written to `validation/results/<name>.md`.
 
+## Everything at once, on a computer with the modelling programs
+
+`R CMD check` skips tests of programs that are not installed and examples marked
+as slow. After an update of preENM, R or the programs, run
+
+```
+Rscript validation/run_all.R tests
+Rscript validation/run_all.R examples
+Rscript validation/run_programs.R
+```
+
+The first two run all tests and all examples and list the exported functions that
+were really executed. The third fits models with sdm, flexsdm and Hmsc from
+preENM's data design and reads the predictions back; for Hmsc the maps are
+compared with the known truth. Results go to `dev/run_all/` (not kept in git).
+
 ## Simulation studies and what they showed
 
 | Script | Review item | Question | Result (see `results/`) |

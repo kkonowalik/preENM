@@ -289,3 +289,23 @@ test_that("the predictor error can be a map, and wrong input is refused", {
   expect_error(f(1), "named")
   expect_error(f(c(a = -1)), "predictor_error")
 })
+
+test_that("jittered records without values at their own place are named", {
+  r <- terra::rast(nrows = 20, ncols = 40, xmin = 10, xmax = 12, ymin = 49,
+                   ymax = 50, crs = "EPSG:4326")
+  r <- terra::init(r, "x")
+  names(r) <- "a"
+  r[terra::init(r, "x") > 11] <- NA              # no data in the east
+  occ <- data.frame(lon = c(10.3, 10.6, 11.5, 11.7), lat = 49.5,
+                    coordinateUncertaintyInMeters = 1000)
+  j <- jitter_uncertainty(occ, r, n = 3, seed = 1, verbose = FALSE)
+  expect_equal(j$records$failed_replicates, c(0, 0, 3, 3))
+  out <- gsub("\\s+", " ", paste(capture.output(print(j)), collapse = " "))
+  expect_match(out, "2 of the records have no values in `env` at their own")
+  # with values everywhere nothing is said
+  r2 <- terra::init(r, "x")
+  names(r2) <- "a"
+  out2 <- capture.output(print(jitter_uncertainty(occ, r2, n = 3, seed = 1,
+                                                  verbose = FALSE)))
+  expect_false(any(grepl("no values in", out2)))
+})

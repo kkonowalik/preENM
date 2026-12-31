@@ -58,3 +58,22 @@ test_that("assess_enm_data takes named slots and further results in dots", {
   expect_true(all(x$table$area == "sample size"))
   expect_true("truncation" %in% names(formals(assess_enm_data)))
 })
+
+test_that("the result of filter_occurrences() is understood as documented", {
+  occ <- data.frame(decimalLongitude = c(10.1234, 10.2345, 0, NA),
+                    decimalLatitude = c(50.1234, 50.2345, 0, 50),
+                    basisOfRecord = "HUMAN_OBSERVATION")
+  st <- filter_settings("lenient", cc_tests = c("zeros"))
+  res <- suppressWarnings(filter_occurrences(occ, st, verbose = FALSE))
+  kept_share <- nrow(kept(res)) / 4
+  a <- assess_enm_data(records = res)
+  expect_equal(a$table$area, "records")
+  expect_equal(a$table$status, "info")
+  expect_match(a$table$finding, paste0(round(100 * kept_share), "% of 4"))
+  expect_equal(assess_enm_data(records = res$data)$table$finding,
+               a$table$finding)
+  sim <- simulate_enm_data(seed = 1, n_presence = 30)
+  sim$presence$coordinateUncertaintyInMeters <- 500
+  u <- uncertainty_environment(sim$presence, sim$env, verbose = FALSE)
+  expect_equal(assess_enm_data(uncertainty = u)$table$status, "info")
+})

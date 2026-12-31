@@ -722,6 +722,10 @@ jitter_uncertainty <- function(points, env = NULL, n = 10, uncertainty = NULL,
                                                             nbins = N)),
                     stringsAsFactors = FALSE)
   if (propagate == "variable") rec$unc_ok <- unc_ok
+  if (require_values && !is.null(r)) {
+    rec$no_values <- !stats::complete.cases(
+      values_xy(r, cbind(x0, y0), points_crs))
+  }
 
   # how much the environment at each record varies over the replicates
   vars_tab <- NULL
@@ -837,6 +841,11 @@ print.jittered_records <- function(x, digits = 2, ...) {
                "in some replicates (constraints: ",
                paste(names(s$constraints)[s$constraints], collapse = ", "),
                ") and stayed at their original position there."))
+    nv <- sum(rec$no_values & rec$failed_replicates > 0)
+    if (nv) {
+      say(paste0(nv, " of the records have no values in `env` at their own ",
+                 "position either: check that every layer covers all records."))
+    }
   }
   if (!is.null(x$variables)) {
     cat("\n")

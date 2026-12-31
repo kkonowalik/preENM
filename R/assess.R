@@ -245,6 +245,7 @@ assess_one <- function(x) {
                       ")"),
                if (g != "strong") "interpret importance with care" else ""))
   }
+  if (inherits(x, "occ_filter")) x <- x$data
   if (is.data.frame(x) && "unc_action" %in% names(x)) {
     tb <- table(x$unc_action)
     return(row("coordinate uncertainty", "info",

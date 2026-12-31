@@ -198,6 +198,28 @@ short_thinning <- function(x) {
       "The range of every layer is unchanged.")
 }
 
+# Datasets on a projected grid that the lattice test removed records from
+short_grids <- function(d, ds) {
+  if (is.null(ds$grid) || !any(ds$grid) || is.null(d$lattice_dataset)) {
+    return(NULL)
+  }
+  hit <- d$reason %in% "lattice_dataset"
+  g <- ds[ds$grid, ]
+  key <- find_column(names(d), "datasetKey")
+  if (is.na(key)) return(NULL)
+  g$removed <- vapply(g$dataset, function(k) sum(hit & d[[key]] %in% k), 0)
+  g <- g[g$removed > 0, ]
+  g <- g[order(-g$removed), ]
+  vapply(seq_len(min(3, nrow(g))), function(i) {
+    stated <- if (is.na(g$modal_unc[i])) "no uncertainty" else
+      paste0("an uncertainty of ", signif(g$modal_unc[i], 3), " m")
+    paste0("The places of dataset ", g$dataset[i], " (", g$removed[i],
+           " records) lie on a regular grid of about ",
+           signif(g$grid_km[i], 2), " km: they can be ",
+           signif(g$grid_km[i] / sqrt(2), 2), " km off, although the data ",
+           "state ", stated, ".")
+  }, "")
+}
 short_filter <- function(x) {
   d <- x$data
   n <- nrow(d)
@@ -210,6 +232,7 @@ short_filter <- function(x) {
     if (length(t)) paste0("Most were removed for: ",
                           paste0(names(t), " (", t, ")", collapse = ", "),
                           "."),
+    short_grids(d, x$datasets),
     if (length(sk)) paste0(
       length(sk), " test", if (length(sk) > 1) "s", " did not run, mostly ",
       "because a column or layer is missing; see the list below for what ",

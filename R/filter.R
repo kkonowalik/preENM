@@ -58,6 +58,10 @@
 #' * `grid_uncertainty_block`, `lattice_dataset`, `stacked_dataset`: atlas or
 #'   grid data recognised from a block of identical large uncertainties, a
 #'   regular mesh of coordinates, or many records stacked on few locations.
+#'   A mesh is recognised in longitude and latitude and, from the constant
+#'   distance between neighbouring places, in any projection. This finds
+#'   portals that move sensitive records to the centres of a coarse grid but
+#'   still state a small uncertainty.
 #'
 #' **CoordinateCleaner** (needs the `CoordinateCleaner` package; please cite
 #' Zizka et al. 2019)
@@ -305,7 +309,8 @@ filter_occurrences <- function(x, settings = filter_settings(),
     if (any(valid)) {
       ds_stats <- dataset_diagnostics(
         ds_key[valid], out$dataset_label[valid], lat_r[valid], lon_r[valid],
-        unc[valid], if (is.null(basis)) NULL else basis[valid], st)
+        unc[valid], if (is.null(basis)) NULL else basis[valid], st,
+        lat = lat[valid], lon = lon[valid])
     }
     out$lattice_dataset <- ds_stats$lattice[match(ds_key, ds_stats$dataset)]
     out$stacked_dataset <- ds_stats$stacked[match(ds_key, ds_stats$dataset)]
@@ -805,31 +810,42 @@ resolve_columns <- function(x, cols = NULL) {
 }
 
 # Per-dataset statistics for the gridded-data tests (internal)
-dataset_diagnostics <- function(ds, label, lat_r, lon_r, unc, basis, st) {
+dataset_diagnostics <- function(ds, label, lat_r, lon_r, unc, basis, st,
+                                lat = lat_r, lon = lon_r) {
   idx <- split(seq_along(ds), ds)
   rows <- lapply(names(idx), function(k) {
     i <- idx[[k]]
     u <- unc[i]
     tu <- table(u)
+    g <- grid_spacing(lon[i], lat[i], st$lattice_min_coords)
+    # at full precision: rounded coordinates repeat in any dense local survey
+    p <- unique(round(cbind(lat[i], lon[i]), 5))
     data.frame(
       dataset = k,
       label = label[i][!is.na(label[i])][1],
       n_records = length(i),
       n_coords = nrow(unique(cbind(lat_r[i], lon_r[i]))),
-      n_lat = length(unique(lat_r[i])),
-      n_lon = length(unique(lon_r[i])),
+      n_lat = length(unique(p[, 1])),
+      n_lon = length(unique(p[, 2])),
+      n_places = nrow(p),
       coarse_share = mean(is.na(u) | u >= st$grid_min_unc_m),
       specimen_share = if (is.null(basis)) NA_real_ else
         mean(basis[i] %in% "PRESERVED_SPECIMEN"),
       modal_unc = if (length(tu)) as.numeric(names(tu)[which.max(tu)]) else
         NA_real_,
       modal_unc_share = if (length(tu)) max(tu) / length(i) else NA_real_,
+      grid_km = g[["km"]], grid_share = g[["share"]],
       stringsAsFactors = FALSE)
   })
   d <- do.call(rbind, rows)
   d$lattice <- d$n_coords >= st$lattice_min_coords &
-    d$n_lat / d$n_coords <= st$lattice_ratio &
-    d$n_lon / d$n_coords <= st$lattice_ratio
+    d$n_lat / d$n_places <= st$lattice_ratio &
+    d$n_lon / d$n_places <= st$lattice_ratio
+  # a projected grid: places at a constant distance, in cells too large for
+  # the accepted uncertainty (half the diagonal of a cell)
+  d$grid <- (d$grid_share >= st$lattice_share &
+               d$grid_km * 1000 * sqrt(2) / 2 > st$max_coord_unc_m) %in% TRUE
+  d$lattice <- d$lattice | d$grid
   spec_ok <- is.na(d$specimen_share) |
     d$specimen_share < st$stack_max_specimen_share
   d$stacked <- d$n_records >= st$stack_min_records &
@@ -902,4 +918,25 @@ group_size <- function(...) {
   key <- paste(..., sep = "\r")
   k <- match(key, unique(key))
   tabulate(k)[k]
+}
+
+# Spacing of a dataset that lies on a regular grid: the distance (km) that
+# most places have to their nearest neighbour, and the share of places at that
+# distance (within 1%). Atlas grids reach 0.3 to 1, other data stay below 0.25.
+grid_spacing <- function(lon, lat, min_coords) {
+  none <- c(km = NA_real_, share = NA_real_)
+  p <- unique(round(cbind(lon, lat), 5))
+  p <- p[stats::complete.cases(p), , drop = FALSE]
+  if (nrow(p) < max(min_coords, 3)) return(none)
+  rad <- pi / 180
+  xyz <- 6371 * cbind(cos(p[, 2] * rad) * cos(p[, 1] * rad),
+                      cos(p[, 2] * rad) * sin(p[, 1] * rad),
+                      sin(p[, 2] * rad))
+  nn <- sort(dbscan::kNN(xyz, k = 1)$dist[, 1])
+  last <- findInterval(nn * 1.02, nn)
+  k <- last - seq_along(nn) + 1
+  k[nn < 0.9] <- 0                   # rounded coordinates, not a grid
+  i <- which.max(k)
+  if (!k[i]) return(c(km = NA_real_, share = 0))
+  c(km = stats::median(nn[i:last[i]]), share = k[i] / length(nn))
 }

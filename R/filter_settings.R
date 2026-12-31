@@ -105,6 +105,15 @@ filter_tests <- function() {
 #'     at least `lattice_min_coords` locations whose distinct latitudes and
 #'     longitudes are each at most `lattice_ratio` of the locations lies on a
 #'     regular mesh.}
+#'   \item{`lattice_share`}{Grid rule, for grids that are not aligned with
+#'     longitude and latitude: the share of the locations of a dataset that lie
+#'     at one and the same distance (within 1%) from their nearest neighbour.
+#'     A dataset at or above it lies on a grid; it is removed when half the
+#'     diagonal of a grid cell exceeds `max_coord_unc_m`, whatever uncertainty
+#'     it states. Fine sampling grids, such as the plots of a forest inventory
+#'     1 km apart, therefore stay. 0.25 is a preENM default, not from the
+#'     literature: in five GBIF downloads, datasets on a grid reached 0.29
+#'     to 1 (one with a partial grid 0.24), the others at most 0.19.}
 #'   \item{`stack_min_records`, `stack_ratio`, `stack_coarse_share`,
 #'     `stack_max_specimen_share`}{Stacked rule: a dataset of at least
 #'     `stack_min_records` records with at least `stack_ratio` records per
@@ -184,7 +193,7 @@ filter_settings <- function(preset = c("strict", "lenient"), ...,
       "picnic (site|area)|service station"),
     min_year = NA,
     grid_min_unc_m = 1500, grid_block_n = 20,
-    lattice_min_coords = 30, lattice_ratio = 0.3,
+    lattice_min_coords = 30, lattice_ratio = 0.3, lattice_share = 0.25,
     stack_min_records = 100, stack_coarse_share = 0.5,
     stack_max_specimen_share = 0.5,
     country_check_skip = "SJ",

@@ -26,6 +26,15 @@ it passes every active test, so every decision can be checked.
 | Layers | `outside_range`, `at_sea` / `on_water`, `no_climate_data`, `built_up`, `cropland`, `ghs_dense`, `ghs_building_nearby` | range polygon, shoreline, climate, land-cover rasters |
 | Isolation and climate | `isolated_climate_outlier`, `small_isolated_cluster`, `climate_limit`, `climate_soft_limit` (beyond a soft limit, kept only with a climatic refuge nearby, e.g. a valley below cold mountains) | climate raster, thresholds |
 
+**Grids that are not declared.** Some portals move sensitive records to the
+centre of a coarse grid cell but still state an uncertainty of a few metres,
+so no uncertainty limit can catch them. `lattice_dataset` recognises such a
+dataset from the constant distance between neighbouring places, in any
+projection, and removes it when half the diagonal of a grid cell exceeds
+`max_coord_unc_m`; the printed summary names the dataset, the size of the
+grid and the uncertainty it states. Fine sampling grids, such as forest
+inventory plots 1 km apart, stay.
+
 **You choose the tests and thresholds.** Two presets give sensible defaults:
 `"strict"` for presence records used in modelling, and `"lenient"` for
 delimiting the accessible area (M). Climate thresholds depend on the species,

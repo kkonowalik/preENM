@@ -603,3 +603,62 @@ test_that("group_size() counts the rows of each combination", {
   i <- rep(seq_len(40000), 2)
   expect_equal(group_size(i, rev(i) * 0 + i), rep(2L, 80000))
 })
+
+# records of a portal that moved them to the centres of a projected grid
+projected_grid <- function(size, n = 8) {
+  g <- expand.grid(x = 5e5 + (0:(n - 1)) * size, y = 5.4e6 + (0:(n - 1)) * size)
+  xy <- terra::crds(terra::project(
+    terra::vect(as.matrix(g), crs = "EPSG:25832"), "EPSG:4326"))
+  data.frame(gbifID = seq_len(nrow(xy)), decimalLongitude = xy[, 1],
+             decimalLatitude = xy[, 2], coordinateUncertaintyInMeters = 250,
+             datasetKey = "portal")
+}
+lattice_only <- function(occ, ...) {
+  st <- filter_settings(...)
+  st$tests <- c("lattice_dataset")
+  filter_occurrences(occ, st, verbose = FALSE)
+}
+
+test_that("an undeclared grid is recognised from the spacing of its places", {
+  occ <- projected_grid(25000)
+  # tilted in longitude/latitude: hardly any coordinate repeats
+  expect_gt(length(unique(round(occ$decimalLatitude, 4))), 0.3 * nrow(occ))
+  res <- lattice_only(occ, "strict", max_coord_unc_m = 10000)
+  expect_equal(nrow(kept(res)), 0)
+  ds <- res$datasets
+  expect_equal(ds$grid_km, 25, tolerance = 0.01)
+  expect_equal(ds$grid_share, 1)
+  out <- gsub("\\s+", " ", paste(capture.output(print(res)), collapse = " "))
+  expect_match(out, "regular grid of about 25 km")
+  # a 1 km sampling grid is precise enough for the limit: it stays
+  plots <- lattice_only(projected_grid(1000), "strict",
+                        max_coord_unc_m = 10000)
+  expect_equal(nrow(kept(plots)), 64)
+  expect_equal(plots$datasets$grid_km, 1, tolerance = 0.01)
+  # half the diagonal of 25 km cells is 17.7 km: a limit of 20 km allows it
+  expect_equal(nrow(kept(lattice_only(occ, "strict",
+                                      max_coord_unc_m = 20000))), 64)
+  # scattered places are no grid
+  set.seed(1)
+  occ$decimalLongitude <- runif(64, 8, 12)
+  occ$decimalLatitude <- runif(64, 48, 51)
+  free <- lattice_only(occ, "strict", max_coord_unc_m = 10000)
+  expect_equal(nrow(kept(free)), 64)
+  expect_lt(free$datasets$grid_share, 0.25)
+})
+
+test_that("a dense local survey is not taken for a lattice", {
+  set.seed(1)
+  # 10 000 trees mapped one by one in a town of 10 x 10 km: rounded to four
+  # decimals their coordinates repeat, exactly they hardly do
+  occ <- data.frame(gbifID = 1:10000, decimalLongitude = runif(10000, 21, 21.14),
+                    decimalLatitude = runif(10000, 52.2, 52.29),
+                    coordinateUncertaintyInMeters = 5, datasetKey = "trees")
+  res <- lattice_only(occ, "strict")
+  expect_false(res$datasets$lattice)
+  expect_equal(nrow(kept(res)), 10000)
+  # the same number of records on a mesh of 0.05 degrees is one
+  occ$decimalLongitude <- round(runif(10000, 15, 20) * 20) / 20
+  occ$decimalLatitude <- round(runif(10000, 50, 54) * 20) / 20
+  expect_true(lattice_only(occ, "strict")$datasets$lattice)
+})

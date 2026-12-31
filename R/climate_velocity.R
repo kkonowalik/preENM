@@ -491,6 +491,15 @@ velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
     z <- 100 * k / max(n_all, 1)
     formatC(z, digits = if (z > 0 && z < 1) 1 else 0, format = "f")
   }
+  # a tall map leaves narrow panels: wrap the headings and the subtitle
+  e <- as.vector(terra::ext(r))
+  shape <- (e[2] - e[1]) / (e[4] - e[3])
+  if (lonlat) shape <- shape * cos(mean(e[3:4]) * pi / 180)
+  narrow <- shape < 1
+  if (narrow) {
+    subtitle <- paste(strwrap(gsub("\n", " ", subtitle), 56),
+                      collapse = "\n")
+  }
   ink <- "#3a3a38"
   muted <- "#8a8a86"
   base <- function(p) {
@@ -504,7 +513,10 @@ velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
                      panel.spacing = ggplot2::unit(1.5, "lines"))
     p <- p + if (lonlat) ggplot2::coord_quickmap(expand = FALSE) else
       ggplot2::coord_equal(expand = FALSE)
-    if (terra::nlyr(r) > 1) p <- p + ggplot2::facet_wrap(~layer)
+    if (terra::nlyr(r) > 1) {
+      p <- p + ggplot2::facet_wrap(
+        ~layer, labeller = ggplot2::label_wrap_gen(if (narrow) 17 else 34))
+    }
     p
   }
   if (style == "continuous") {

@@ -152,3 +152,15 @@ test_that("map styles: continuous with zero and no-analogue cells apart, or clas
   same <- climate_velocity(now, now, interval = 50, width = 0.1)
   expect_match(plot_climate_velocity(same)$labels$caption, "Light grey")
 })
+
+test_that("headings and subtitle of narrow maps are wrapped to fit", {
+  tall <- terra::rast(nrows = 60, ncols = 30, xmin = 0, xmax = 3e5, ymin = 0,
+                      ymax = 6e5, crs = "EPSG:32633")
+  a <- terra::init(tall, "y") / 1e5
+  names(a) <- "t"
+  p <- plot_climate_velocity(climate_velocity(a, a + 0.5, interval = 100))
+  longest <- function(x) max(nchar(strsplit(x, "\n")[[1]]))
+  lab <- p$facet$params$labeller(data.frame(layer = levels(p$data$layer)))
+  expect_lte(max(vapply(unlist(lab), longest, 1)), 24)
+  expect_lte(longest(p$labels$subtitle), 60)
+})

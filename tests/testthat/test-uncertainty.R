@@ -309,3 +309,13 @@ test_that("jittered records without values at their own place are named", {
                                                   verbose = FALSE)))
   expect_false(any(grepl("no values in", out2)))
 })
+
+test_that("subtitles of the coordinate spread fit half a figure", {
+  sim <- simulate_enm_data(seed = 1)
+  m <- sim$models[[1]]
+  cs <- coordinate_spread(c(m, m * 0.9, m * 0.95))
+  p <- plot_coordinate_spread(cs, "spread")
+  expect_lte(nchar(p$labels$subtitle), 42)
+  p <- plot_coordinate_spread(cs, "spread", spread = "cv")
+  expect_lte(nchar(p$labels$subtitle), 42)
+})

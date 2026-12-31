@@ -717,7 +717,7 @@ plot_env_thinning <- function(x, base_size = 10,
                        "extreme / hull",
                        d$keep_reason))
   lev <- c("removed", "env_bin", "block_quota", "protected", "extreme / hull")
-  grp <- factor(grp, levels = lev)
+  grp <- droplevels(factor(grp, levels = lev))
   lab <- c(removed = "removed", env_bin = "kept: one per bin",
            block_quota = "kept: block quota", protected = "kept: protected",
            `extreme / hull` = "kept: extreme / hull")
@@ -739,11 +739,11 @@ plot_env_thinning <- function(x, base_size = 10,
                                             block_quota = "#e5822e",
                                             protected = "#0f7b5f",
                                             `extreme / hull` = "#1f1f1d"),
-                                 labels = lab, drop = FALSE, name = NULL) +
+                                 labels = lab, name = NULL) +
     ggplot2::scale_shape_manual(values = c(removed = 16, env_bin = 16,
                                            block_quota = 16, protected = 17,
                                            `extreme / hull` = 1),
-                                labels = lab, drop = FALSE, name = NULL) +
+                                labels = lab, name = NULL) +
     ggplot2::facet_wrap(~panel, scales = "free") +
     ggplot2::labs(x = NULL, y = NULL,
                   title = paste0("Environmental thinning: kept ",

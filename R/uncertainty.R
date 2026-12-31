@@ -1168,9 +1168,7 @@ plot_coordinate_spread <- function(x, type = c("both", "mean", "spread"),
   pm <- function(q) relabel(q, "Mean prediction",
                             paste0("Mean of ", n, " replicate predictions."))
   ps <- function(q) relabel(q, "Spread due to coordinate error",
-                            paste0(if (spread == "sd") "Standard deviation"
-                                   else "Coefficient of variation",
-                                   " of the ", n,
+                            paste0(toupper(spread), " of ", n,
                                    " replicate predictions per cell."))
   if (type == "both") {
     p <- list(mean = pm(one("ensemble")), spread = ps(one("disagreement")))

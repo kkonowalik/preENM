@@ -174,3 +174,11 @@ test_that("coarse rasters, few records and identical records are handled", {
   expect_lt(sum(th2$data$kept), 20)
   expect_gte(sum(th2$data$kept), 1)
 })
+
+test_that("the legend of the thinning plot names only groups that exist", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 200)
+  th <- thin_environment(sim$presence, sim$env, radius_km = 15, seed = 1)
+  p <- plot_env_thinning(th)
+  shown <- ggplot2::ggplot_build(p)$plot$scales$get_scales("colour")$get_limits()
+  expect_setequal(shown, as.character(unique(p$data$group)))
+})

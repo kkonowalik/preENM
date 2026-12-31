@@ -22,7 +22,7 @@ precision, and at which cell size should we work?**
 `climate_source_compare()`, `variable_relevance()`, `select_variables()`,
 `grain_sensitivity()`, `niche_scaling()`, `gbif_effort_rasters()`,
 `ignorance_map()`, `random_variables()`, `compare_to_random()`,
-`importance_stability()` `range_metrics()` and `plot_range_metrics()`.
+`importance_stability()`, `range_metrics()` and `plot_range_metrics()`.
 
 ## Records {#records}
 
@@ -424,9 +424,9 @@ points(pres$lon, pres$lat, pch = 16, cex = 0.4)
 ```
 
 ```{r range, fig.height = 4, fig.cap = "Area of occupancy by threshold rule"}
-rm <- range_metrics(suit, th, occurrences = sol, aoo_km = 2)
-rm
-plot_range_metrics(rm)
+ranges <- range_metrics(suit, th, occurrences = sol, aoo_km = 2)
+ranges
+plot_range_metrics(ranges)
 ```
 
 For an endemic, the numbers used in Red List assessments are of interest. Two

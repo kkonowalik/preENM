@@ -1,0 +1,674 @@
+---
+title: "Tutorial 10: exchange with other programs and files"
+---
+
+<!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-exchange.Rmd: edit that file, not this one. -->
+
+
+
+preENM does not fit models. It prepares the data for the program that you like,
+and reads the results of that program. This tutorial has two parts:
+
+- **Part 1.** One study design is given to ten programs. The species is
+  simulated, so we can also ask which program found the truth.
+- **Part 2.** Records from several sources, climate files, dated fossils, and
+  how to save everything for a paper.
+
+**You will use:** `to_biomod2()`, `biomod2_cv()`, `to_maxent()`,
+`read_maxent()`, `to_enmeval()`, `to_flexsdm()`, `to_sdm()`, `to_tidysdm()`,
+`to_predicts()`, `to_enmtools()`, `to_wallace()`, `to_volumodel()`,
+`merge_occurrences()`, `match_climate_period()`, `filter_tests()`,
+`record_fate()`, `record_provenance()`, `export_integrated()`,
+`taxon_complexity()`, `chelsa_monthly_urls()`, `trace21k_urls()`,
+`trace21k_id()`, `climate_index_names()`, `crop_rasters()`,
+`class_polygons()`, `koppen_geiger_labels()`, `gbif_effort_sql()`,
+`calibrate_radiocarbon()`, `age_to_period()`, `combine_taxa()`,
+`rmm_table()` and the `write_*()` functions.
+
+## One design {#one-design}
+
+Records, background and folds are made once.
+
+
+```r
+library(preENM)
+library(terra)
+sim <- simulate_enm_data(seed = 1, n_presence = 200)
+env <- sim$env
+records <- thin_by_cell(sim$presence, env)
+#> No column `species`: all records are treated as one species.
+#> Outside the raster: 0; inside but without values in all layers: 0; remaining: 200
+#> Records in a cell already taken (dropped): 0
+#> Largest shift to a cell centre: ~6.65 km
+#> Thinned records: 200
+background <- sample_background(env, n = 1000, seed = 1)
+#> Cells available for background: 4800
+folds <- function(p) spatial_folds(p, k = 4, block_size = 100,
+                                   coords = c("x", "y"), seed = 1)
+```
+
+The folds are a *function*, not a vector. In this way each program gets the same
+folds for exactly the points that it receives.
+
+## Six programs in R {#six-programs-in-r}
+
+Each `to_*()` function gives the design in the form that the program expects.
+Most of them print what they made. We look at one:
+
+
+```r
+fx <- to_flexsdm(records, env, background = background, folds = folds)
+fx
+#> Input for flexsdm
+#> 
+#> IN SHORT
+#> - 200 presences, 1000 background points; 2 predictors.
+#> - 4 folds from preENM, for presences and background alike.
+#> 
+#> Use:
+#>   m <- flexsdm::fit_max(x$data, response = x$response,
+#>          predictors = x$predictors, partition = x$partition,
+#>          background = x$background)
+#>   g <- flexsdm::fit_glm(x$pseudo_absences, response = x$response,
+#>          predictors = x$predictors, partition = x$partition)
+```
+
+
+```r
+flex <- flexsdm::fit_gam(fx$pseudo_absences, response = fx$response,
+                         predictors = fx$predictors, partition = fx$partition)
+maps <- list(flexsdm_gam = flexsdm::sdm_predict(flex, pred = env)[[1]])
+```
+
+The others work in the same way. Look at the pattern: *convert, fit with the
+program, take the map.*
+
+
+```r
+# predicts (and dismo, which takes the same tables)
+pd <- to_predicts(records, env, background = background, folds = folds)
+present <- pd$swd$x[pd$swd$p == 1, ]
+maps$predicts_envelope <- predict(predicts::envelope(present), pd$x)
+
+# ENMeval, with preENM's folds as its "user" partition
+en <- to_enmeval(records, env, background = background, folds = folds)
+tuned <- do.call(ENMeval::ENMevaluate, c(en$args, list(
+  algorithm = "maxnet", tune.args = list(fc = c("L", "LQ"), rm = c(1, 2)))))
+maps$enmeval_LQ <- tuned@predictions[["fc.LQ_rm.1"]]
+
+# sdm
+library(sdm)
+sd <- to_sdm(records, env, background = background, folds = folds)
+sdm_fit <- sdm(species ~ ., data = do.call(sdmData, sd$sdmdata),
+               methods = "brt")
+maps$sdm_brt <- predict(sdm_fit, env)[[1]]
+
+# ENMTools
+et <- to_enmtools(records, env, species = "Aus bus", background = background)
+et_fit <- ENMTools::enmtools.glm(et$species, env, bg.source = "points",
+                                 f = pres ~ poly(env1, 2) + poly(env2, 2))
+maps$enmtools_glm <- predict(env, et_fit$model, type = "response")
+```
+
+
+```r
+# tidysdm: a table with the folds as a resampling object
+loadNamespace("tidysdm")          # so that recipe() understands coordinates
+td <- to_tidysdm(records, env, background = background, folds = folds)
+rec <- recipes::recipe(td$data, formula = class ~ .)
+wf <- workflows::workflow(rec, tidysdm::sdm_spec_rf(tune = "none"))
+tidy_fit <- parsnip::fit(wf, td$data)
+v <- as.data.frame(env, xy = TRUE)
+v$p <- predict(tidy_fit, sf::st_as_sf(v, coords = c("x", "y"), crs = 4326),
+               type = "prob")$.pred_presence
+maps$tidysdm_rf <- rast(v[c("x", "y", "p")], type = "xyz", crs = crs(env))
+```
+
+A map from any program goes back into preENM as it is. And because this species
+is simulated, we can add the agreement with the truth:
+
+
+```r
+maps <- rast(lapply(maps, function(m) resample(m, env[[1]])))
+judged <- evaluate_models(maps, sim$presence, sim$absence, rescale = FALSE)
+truth <- values(sim$truth)[, 1]
+data.frame(model = judged$model, AUC = round(judged$AUC, 3),
+           truth = round(sapply(judged$model, function(k)
+             cor(values(maps[[k]])[, 1], truth, method = "spearman",
+                 use = "complete.obs")), 2), row.names = NULL)
+#>               model   AUC truth
+#> 1        tidysdm_rf 0.999  0.69
+#> 2      enmtools_glm 0.986  0.98
+#> 3 predicts_envelope 0.971  0.94
+#> 4        enmeval_LQ 0.979  0.96
+#> 5       flexsdm_gam 0.981  0.93
+#> 6           sdm_brt 0.981  0.89
+plot(c(rast(list(TRUTH = sim$truth)), maps), nc = 4,
+     col = hcl.colors(100, "Greens 3", rev = TRUE))
+```
+
+![The same design in six programs, and the truth](../reference/figures/tutorial-exchange-judge-1.png)
+
+All six had the same records, background and folds, so every difference between
+the maps comes from the model.
+
+**Look at the random forest (`tidysdm_rf`).** It has the highest AUC and the worst
+map. The reason is our own mistake, and a very common one: the presences used for
+this AUC are the same ones that the models were fitted to. A forest with its
+default settings can remember single records, and its map shows them as small
+spots. This is why the design has folds. Judge models with held-out data
+(`evaluate_cv()`, [tutorial 1](tutorial-first-workflow.html)) and always look at
+the map.
+
+Do not read the table as a ranking of the programs. We chose one method in each,
+with simple settings. And the species was made with a quadratic formula, so the
+two models with quadratic terms (`enmtools_glm`, `enmeval_LQ`) had an
+advantage.
+
+## Programs outside R {#programs-outside-r}
+
+**Maxent (Java).** `to_maxent()` writes the tables, the grids and a script that
+runs the full model and one model per fold. The grids of Maxent need square
+cells, so we first resample our layers:
+
+
+```r
+square <- resample(env, rast(ext(env), res = 0.1, crs = crs(env)))
+mx <- to_maxent(records, square, background = background, folds = folds,
+                dir = "maxent", species = "Aus_bus",
+                args = c("outputformat=cloglog", "responsecurves"))
+mx
+#> Input for Maxent
+#> 
+#> IN SHORT
+#> - 200 presences, 1000 background points; 2 predictors.
+#> - 4 folds from preENM, for presences and background alike.
+#> 
+#> Use:
+#>   Files in maxent; run run_maxent.sh (or .bat) with maxent.jar, then read_maxent() on each output folder.
+```
+
+Put `maxent.jar` into the folder and start `run_maxent.bat` (Windows) or
+`run_maxent.sh`. Then read the results. This page was made without Java, so
+the next lines are only shown:
+
+
+```r
+mr <- read_maxent(c("maxent/output_full", paste0("maxent/output_fold", 1:4)))
+importance_stability(mr$importance, value = "permutation_importance",
+                     run = "model")
+evaluate_models(mr$predictions, sim$presence, sim$absence)
+```
+
+**Wallace** runs in the browser and takes files. `to_wallace()` writes them,
+ready for upload:
+
+
+```r
+area <- delimit_m(records, link_km = 100, buffer_km = 50)
+#> `buffer_km` is given: using method = "buffer".
+to_wallace(records, dir = "wallace", species = "Aus bus", m = area, env = env)
+#> Input for Wallace
+#> 
+#> IN SHORT
+#> - 200 presences; 2 predictors.
+#> - Wallace takes no user folds or background: it samples its own background
+#>   within the uploaded area.
+#> 
+#> Use:
+#>   Files in wallace: upload the CSV in Occ Data, envs/ in Env Data, m.shp (or m.csv) in Process Envs.
+```
+
+## biomod2 {#biomod2}
+
+`to_biomod2()` returns the arguments of the two functions of biomod2:
+
+
+```r
+b2 <- to_biomod2(records, env, background = background, folds = folds,
+                 resp_name = "Aus.bus")
+b2
+#> Input for biomod2 (Aus.bus)
+#> 
+#> IN SHORT
+#> - 200 presences, 1000 background points in 1 pseudo-absence set(s)
+#>   (PA.strategy = "user.defined"); 2 predictors.
+#> - 4 cross-validation folds from preENM, for each of the 1 pseudo-absence
+#>   sets (CV.strategy = "user.defined").
+#> 
+#> Use:
+#>   library(biomod2)
+#>   dat <- do.call(BIOMOD_FormatingData, x$formating)
+#>   mod <- do.call(BIOMOD_Modeling, c(list(bm.format = dat,
+#>                  modeling.id = "preENM", models = c("GLM", "RF")), x$modeling))
+```
+
+
+```r
+library(biomod2)
+data <- do.call(BIOMOD_FormatingData, b2$formating)
+fit <- do.call(BIOMOD_Modeling, c(list(bm.format = data, modeling.id = "one",
+                                       models = c("GLM", "RF", "MAXNET")),
+                                  b2$modeling))
+held_out <- biomod2_cv(fit, b2)          # predictions for the held-out folds
+evaluate_cv(held_out, set = "set")
+```
+
+`biomod2_cv()` takes from biomod2 only the predictions of points that a model
+did not see. Its result has this form (the numbers are made up here, because
+biomod2 is not installed where this page is built):
+
+
+```r
+made_up <- expand.grid(points = seq_len(nrow(b2$points)),
+                       run = paste0("RUN", 1:4))
+set.seed(1)
+made_up <- data.frame(made_up, PA = "PA1", algo = "GLM",
+                      pred = round(runif(nrow(made_up), 0, 1000)))
+held_out <- biomod2_cv(made_up, b2)
+head(held_out, 3)
+#>   model set fold obs pred    x    y point
+#> 1   GLM PA1    1   1  372 17.8 50.5     2
+#> 2   GLM PA1    1   1  908 17.9 51.1     4
+#> 3   GLM PA1    1   1  945 18.2 51.5     7
+```
+
+More about it is in [preENM with biomod2](biomod2.html).
+
+## Species in the water column {#species-in-the-water-column}
+
+A fish has a depth. For voluModel each predictor is a stack of depth layers, and
+`to_volumodel()` takes the value from the layer of the right depth. A small
+example with three depths, where temperature falls by 4 degrees per layer:
+
+
+```r
+sea <- rast(nrows = 20, ncols = 20, xmin = 0, xmax = 10, ymin = 40, ymax = 50,
+            crs = "EPSG:4326")
+temperature <- rast(lapply(0:2, function(k) 18 - 4 * k + init(sea, "x") / 10))
+salinity <- rast(lapply(0:2, function(k) 35 + 0.5 * k + init(sea, "y") / 100))
+names(temperature) <- names(salinity) <- c(0, 50, 200)     # depth in metres
+set.seed(1)
+place <- function(n, depths) data.frame(
+  longitude = runif(n, 1, 9), latitude = runif(n, 41, 49),
+  depth = sample(depths, n, replace = TRUE))
+vm <- to_volumodel(place(30, c(40, 60)),
+                   list(temperature = temperature, salinity = salinity),
+                   background = place(100, c(0, 50, 200)))
+vm
+#> Input for voluModel
+#> 
+#> IN SHORT
+#> - 30 presences, 100 background points; 2 predictors.
+#> - No folds given: the program will make its own partition.
+#> 
+#> Use:
+#>   layers <- voluModel::env_stack_transform(env, names(env))
+#>   m <- do.call(voluModel::maxent_3D, c(x$args,
+#>          list(wanted_fc = c("L", "LQ"), wanted_rm = 1:3,
+#>               projection_layers = layers,
+#>               depth_list = x$depth_list)))
+aggregate(temperature ~ p, vm$args$maxent_df, mean)
+#>   p temperature
+#> 1 0        15.1
+#> 2 1        14.5
+```
+
+The presences were at 40 to 60 metres, so they got the value of the layer at 50
+metres. The background came from all three layers and has another mean.
+
+## Records from several sources {#records-from-several-sources}
+
+Your own list, a GBIF download and a survey have different column names.
+`merge_occurrences()` brings them together, with the source of each record and
+its type: a survey also knows where the species was *not* found.
+
+
+```r
+own <- data.frame(Longitude = c(15.1, 15.2, 16.4), Latitude = c(50.1, 50.2, 51),
+                  Year = c(2001, 2015, 1978))
+set.seed(1)
+near <- function(x) round(x + runif(length(x), -0.02, 0.02), 4)
+gbif <- data.frame(gbifID = as.character(1:200), species = "Aus bus",
+                   decimalLongitude = near(records$lon),
+                   decimalLatitude = near(records$lat),
+                   year = sample(1970:2024, 200, replace = TRUE),
+                   datasetKey = rep(c("museum", "app"), c(80, 120)))
+gbif[1, 3:4] <- c(15.1, 50.1)                  # only one decimal
+gbif[2, 3:4] <- c(0, 0)                        # a broken record
+survey <- data.frame(lon = c(16, 17, 18, 19), lat = c(50.5, 51.5, 52, 52.5),
+                     species = "Aus bus", present = c(1, 0, 0, 1), year = 2012)
+merged <- merge_occurrences(own = own, GBIF = gbif, survey = survey,
+                            species = "Aus bus",
+                            data_type = c(survey = "presence_absence"))
+#> Merged records: GBIF = 200, own = 3, survey = 4
+#> Data types: presence_absence = 4, presence_only = 203
+merged[c(1, 4, 204, 205), 1:6]
+#>     species  lon  lat source        data_type response
+#> 1   Aus bus 15.1 50.1    own    presence_only        1
+#> 4   Aus bus 15.1 50.1   GBIF    presence_only        1
+#> 204 Aus bus 16.0 50.5 survey presence_absence        1
+#> 205 Aus bus 17.0 51.5 survey presence_absence        0
+```
+
+The record at 15.1, 50.1 is there twice, from two sources. This is intended:
+`filter_occurrences()` finds such doubles later and reports them.
+
+Do the records come from the years of the climate data? For a climate of
+1981-2010:
+
+
+```r
+in_period <- match_climate_period(gbif, period = c(1981, 2010))
+#> Climate period 1981-2010: 106 within, 38 before, 56 after, 0 unknown; median year of the records: 1998.5
+head(in_period[c("gbifID", "year", "period_match")], 4)
+#>   gbifID year period_match
+#> 1      1 2014        after
+#> 2      2 2002       within
+#> 3      3 1988       within
+#> 4      4 1995       within
+```
+
+And what happened to one record in the filter? `filter_tests()` lists the tests,
+and `record_fate()` follows single records through them. This is useful when a
+colleague asks "why is my record not on the map?"
+
+
+```r
+head(filter_tests(), 4)
+#> [1] "name_unmatched"        "name_synonym_conflict" "rank_conflict"        
+#> [4] "duplicate"
+clean <- filter_occurrences(gbif, filter_settings(cc_tests = "zeros"),
+                            verbose = FALSE)
+record_fate(clean, c("1", "2", "3"))
+#>   id            fate reason_overridden
+#> 1  1 coarse_decimals              <NA>
+#> 2  2 coarse_decimals              <NA>
+#> 3  3            KEPT              <NA>
+record_provenance(clean)
+#> Provenance of the records: 200 submitted by 2 provider(s) (datasetKey); 198 retained
+#> 
+#> IN SHORT
+#> - Filtering changed the composition of the providers by 0.6% (negligible):
+#>   the share of the retained records that would have to come from other
+#>   providers to match the raw data. Provider and fate are associated with
+#>   Cramer's V = 0.12 (small).
+#> - Shares that changed most: app 60% -> 61% (retention 100%); museum 40% ->
+#>   39% (retention 98%, lost mostly at coarse_decimals).
+#> 
+#>  provider submitted retained retention share_raw share_retained  lost_mostly_at
+#>       app       120      120     1.000       0.6          0.606            <NA>
+#>    museum        80       78     0.975       0.4          0.394 coarse_decimals
+#> 
+#> retention = retained / submitted; share_raw and share_retained = the
+#> provider's share of all and of the retained records; lost_mostly_at = the
+#> test that removed most of its records (stages per provider in x$stages).
+#> Grades of the change and of Cramer's V: negligible < 0.05, small < 0.15,
+#> large above (preENM defaults, not from the literature).
+```
+
+The table names the first test that a record failed. Record 1 has only one decimal
+in its coordinates, which means an error of up to several kilometres. Record 2
+has none at all: it lies at 0, 0, where many broken records end up.
+
+A model of a new kind, the **integrated SDM**, uses presence-only records and
+surveys together. `export_integrated()` keeps them apart, in the form of the
+packages that fit such models:
+
+
+```r
+integrated <- export_integrated(merged, "PointedSDMs")
+integrated
+#> Input for integrated SDMs (PointedSDMs): 2 dataset(s), 207 records
+#> 
+#> IN SHORT
+#> - 1 presence-only, 1 presence-absence dataset(s).
+#> - presence_only: 203 presence-only records.
+#> - presence_absence: 4 presence-absence records (2 with presence, 2
+#>   absences; prevalence 50%).
+#> - presence_absence has fewer than 30 records: the parameters that belong to
+#>   it alone (its intercept and observation process, or a separate model)
+#>   will be poorly estimated.
+#> 
+#>           dataset        data_type records presences absences prevalence
+#>     presence_only    presence_only     203       203        0         NA
+#>  presence_absence presence_absence       4         2        2        0.5
+#>  species
+#>        1
+#>        1
+#> 
+#> prevalence = share of records with presence (or a count above 0). The
+#> limits (fewer than 30 records, prevalence below 5% or above 95%) are preENM
+#> defaults, not from the literature. Coordinates are in EPSG:4326.
+write_integrated(integrated, "integrated")
+```
+
+Names can be a trap too. `taxon_complexity()` counts how many synonyms and lower
+taxa a name has in a taxonomic backbone. A high number means: check
+what the old records really refer to.
+
+
+```r
+backbone <- data.frame(
+  taxonID = c("t1", "t2", "t3", "t4", "t5"),
+  scientificName = c("Aus bus", "Aus cus", "Aus bus var. dus", "Xus bus",
+                     "Yus bus"),
+  taxonRank = c("species", "species", "variety", "species", "species"),
+  taxonomicStatus = c("Accepted", "Accepted", "Accepted", "Synonym", "Synonym"),
+  acceptedNameUsageID = c("", "", "", "t1", "t1"),
+  parentNameUsageID = c("", "", "t1", "", ""))
+taxon_complexity(c("Aus bus", "Aus cus"), backbone)
+#>      name matched n_synonyms n_infraspecific reliability
+#> 1 Aus bus Aus bus          2               1       0.419
+#> 2 Aus cus Aus cus          0               0       1.000
+```
+
+For real names use the backbone of World Flora Online
+([section 1](records-and-m.html)).
+
+## Climate and land files {#climate-and-land-files}
+
+These functions only make the addresses. You can check them, or give them to a
+download program:
+
+
+```r
+chelsa_monthly_urls("tas", period = "1981-2010", months = 1)
+#>   var month
+#> 1 tas     1
+#>                                                                                                              url
+#> 1 https://zhc-c.s3.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/tas/CHELSA_tas_01_1981-2010_V.2.1.tif
+#>                                file
+#> 1 CHELSA_tas_01_1981-2010_V.2.1.tif
+trace21k_id(c(6000, 21000))                  # number of the time slice
+#> [1]  -40 -190
+trace21k_urls("pr", kyr_bp = 6, months = 7)
+#>   var month time_id kyr_bp
+#> 1  pr     7     -40      6
+#>                                                                                           url
+#> 1 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/pr/CHELSA_TraCE21k_pr_7_-40_V1.0.tif
+#>                                file
+#> 1 CHELSA_TraCE21k_pr_7_-40_V1.0.tif
+climate_index_names("season")
+#> Left out: prec_warm_share, heat_rain_sync. They combine temperature and precipitation over the warmest, coldest, wettest or driest quarter (or month), which can switch between neighbouring cells and create spatial artefacts (Booth 2022). flagged = TRUE includes them; the smooth temp_wet_weighted, temp_dry_weighted, prec_warm_weighted, prec_cold_weighted and temp_prec_corr measure the same contrasts without switching. (Shown once per session.)
+#>  [1] "lgp"                 "temp_wet_weighted"   "temp_dry_weighted"  
+#>  [4] "prec_warm_weighted"  "prec_cold_weighted"  "temp_wet_departure" 
+#>  [7] "temp_dry_departure"  "prec_warm_departure" "prec_cold_departure"
+#> [10] "temp_prec_corr"      "temp_prec_angle"     "pet_wet_weighted"   
+#> [13] "pet_dry_weighted"    "pet_warm_weighted"   "pet_cold_weighted"
+```
+
+`crop_rasters()` cuts a whole folder of large files to your area, one file at a
+time, so that it also works when the files do not fit into the memory:
+
+
+```r
+dir.create("world")
+writeRaster(env$env1, "world/CHELSA_bio01.tif")
+writeRaster(env$env2, "world/CHELSA_bio12.tif")
+crop_rasters("world", area, "cropped", verbose = FALSE)
+```
+
+Climate zones can be used as regions, for example to define the accessible area.
+`class_polygons()` makes polygons from the classes of a raster. The labels are
+those of the Koppen-Geiger map of CHELSA:
+
+
+```r
+kg <- classify(env$env1, cbind(c(-Inf, 0.4, 0.7), c(0.4, 0.7, Inf),
+                               c(9, 10, 12)))       # an invented climate map
+koppen_geiger_labels()[c(9, 10, 12)]
+#> [1] "Cfa" "Cfb" "Csa"
+class_polygons(kg, c("Cfb", "Csa"), labels = koppen_geiger_labels())
+#> Simple feature collection with 1 feature and 0 fields
+#> Geometry type: POLYGON
+#> Dimension:     XY
+#> Bounding box:  xmin: 18 ymin: 49 xmax: 24 ymax: 55
+#> Geodetic CRS:  WGS 84
+#>                         geometry
+#> 1 POLYGON ((18 55, 18 49, 24 ...
+```
+
+The larger downloads are not run here. Each of them writes the files into the
+folder that you give, and `aggregate_ghs()` needs a file from the web page of
+the Global Human Settlement Layer:
+
+
+```r
+download_shoreline("data", resolution = "h")
+download_regions("ecoregions", path = "data", extent = ext(env))
+download_landcover("built", path = "data")
+aggregate_ghs("GHS_BUILT_S_E2030_GLOBE_R2023A_54009_100_V1_0.tif", "data")
+```
+
+How many records did *all* plants have in each cell? GBIF can count them for you.
+`gbif_effort_sql()` writes the query; `download_gbif_effort()` sends it with
+your GBIF account:
+
+
+```r
+cat(gbif_effort_sql(ext(env), cell = 0.5))
+#> SELECT FLOOR(decimalLatitude * 2) AS lat_bin, FLOOR(decimalLongitude * 2) AS lon_bin, COUNT(*) AS n_records, COUNT(DISTINCT speciesKey) AS n_species, 0 AS n_target FROM occurrence WHERE phylum = 'Tracheophyta' AND hasCoordinate = TRUE AND hasGeospatialIssues = FALSE AND occurrenceStatus = 'DETECTED' AND basisOfRecord IN ('HUMAN_OBSERVATION', 'PRESERVED_SPECIMEN', 'OBSERVATION', 'OCCURRENCE', 'MATERIAL_SAMPLE') AND (coordinateUncertaintyInMeters IS NULL OR coordinateUncertaintyInMeters <= 10000) AND decimalLatitude >= 49 AND decimalLatitude < 55 AND decimalLongitude >= 14 AND decimalLongitude < 24 GROUP BY FLOOR(decimalLatitude * 2), FLOOR(decimalLongitude * 2)
+```
+
+## Fossils and their ages {#fossils-and-their-ages}
+
+A radiocarbon age is not a calendar age. `calibrate_radiocarbon()` converts it,
+by default with the curve IntCal20, which it downloads. To stay offline we use
+a curve that we invent, in which radiocarbon ages are 10% too young:
+
+
+```r
+toy_curve <- cbind(0:20000, 0:20000 * 0.9, 20)
+ages <- calibrate_radiocarbon(c(9000, 10800), c(50, 100), curve = toy_curve)
+ages
+#>     age older younger
+#> 1 10000 10115    9885
+#> 2 12000 12220   11780
+age_to_period(c(500, 12000, 20000))
+#> [1] "Holocene"    "Lateglacial" "Glacial"
+```
+
+Pollen can often be named only to a group of species. When you compare models of
+single species with pollen, combine their predictions first:
+
+
+```r
+predicted <- data.frame(record = c(1, 1, 2, 2),
+                        taxon = c("Quercus ilex", "Quercus coccifera"),
+                        pred = c(0.6, 0.5, 0.1, 0.2))
+combine_taxa(predicted, c("Quercus ilex" = "Q. ilex-type",
+                          "Quercus coccifera" = "Q. ilex-type"))
+#>   record         type pred n_taxa
+#> 1      1 Q. ilex-type  0.6      2
+#> 2      2 Q. ilex-type  0.2      2
+```
+
+[Tutorial 5](tutorial-past-climates.html) shows the whole way with real pollen
+data.
+
+## Saving everything {#saving-everything}
+
+Most results have a `write_*()` function. It writes the tables, the maps and
+the figures of one step into a folder. All of them work in the same way: the
+result, then the folder.
+
+
+```r
+write_filter_results(clean, "results")
+write_provenance(record_provenance(clean), "results")
+write_m_area(area, "results")
+write_range_metrics(range_metrics(maps$enmeval_LQ, thresholds = 0.5,
+                                  occurrences = records), "results")
+list.files("results", recursive = TRUE)
+#>  [1] "M.gpkg"                         "M_connectivity.csv"            
+#>  [3] "M_links.csv"                    "M_links.png"                   
+#>  [5] "M_map.png"                      "M_report.csv"                  
+#>  [7] "occurrences_datasets.csv"       "occurrences_kept.csv"          
+#>  [9] "occurrences_log.csv"            "occurrences_removed.csv"       
+#> [11] "provenance_derived_dataset.csv" "provenance_providers.csv"      
+#> [13] "provenance_stages.csv"          "range_metrics.csv"             
+#> [15] "range_metrics_AOO.png"          "range_metrics_categories.csv"  
+#> [17] "range_metrics_patches.csv"
+```
+
+The others are `write_variable_selection()`, `write_env_thinning()`, `write_jitter()`,
+`write_climate_sources()`, `write_grain_sensitivity()`, `write_niche_scaling()`,
+`write_truncation_remedy()`, `write_replicate_sufficiency()`,
+`write_community_matrix()`, `write_accuracy_by_novelty()`,
+`write_climate_velocity()`, `write_biotic_velocity()`,
+`write_suitability_trend()` and `write_benchmark_bundle()`.
+
+Every figure can be saved too, with `file`. Without an ending you get a PNG and
+a PDF:
+
+
+```r
+plot_m_area(area, file = "results/figure_1")
+#> Saved: results/figure_1.png
+#> Saved: results/figure_1.pdf
+```
+
+For the paper itself, `rmm_table()` fills the range model metadata standard
+(RMMS) from the objects that you already have. `odmap_table()` does the same for
+the ODMAP protocol ([tutorial 1](tutorial-first-workflow.html)):
+
+
+```r
+metadata <- rmm_table(filter = clean, m = area, records = records,
+                      background = background, env = env, evaluation = judged,
+                      fields = list("data$occurrence$taxon" = "Aus bus"))
+nrow(metadata)
+#> [1] 176
+head(metadata[metadata$filled_by != "", ], 8)
+#>                                       field
+#> 17                    data$occurrence$taxon
+#> 23       data$occurrence$presenceSampleSize
+#> 25  data$occurrence$backgroundSampleSizeSet
+#> 26 data$occurrence$backgroundSampleSizeRule
+#> 28           data$environment$variableNames
+#> 29                  data$environment$minVal
+#> 30                  data$environment$maxVal
+#> 33               data$environment$extentSet
+#>                                        value filled_by
+#> 17                                   Aus bus      user
+#> 23                                       200    preENM
+#> 25                                      1000    preENM
+#> 26 preENM::sample_background, method uniform    preENM
+#> 28                                env1, env2    preENM
+#> 29                       0.00625, 0.00833333    preENM
+#> 30                         0.99375, 0.991667    preENM
+#> 33    14.21687, 24.67608, 48.60051, 54.79909    preENM
+```
+
+## What to remember {#what-to-remember}
+
+- Make the design once and give it to every program. Then differences between
+  the maps come from the models, not from the data.
+- Any raster can come back: `evaluate_models()` does not ask which program made
+  it.
+- Write the results of each step into a folder while you work. The supplement of
+  the paper is then almost ready.
+
+**Back to:** [tutorial 1, a first workflow](tutorial-first-workflow.html), or
+the [overview of all functions](overview.html).

@@ -33,7 +33,7 @@ and reads the results of that program. This tutorial has two parts:
 `trace21k_id()`, `climate_index_names()`, `crop_rasters()`,
 `class_polygons()`, `koppen_geiger_labels()`, `gbif_effort_sql()`,
 `calibrate_radiocarbon()`, `age_to_period()`, `combine_taxa()`,
-`coordinate_layers()`, `rmm_table()` and the `write_*()` functions.
+`rmm_table()` and the `write_*()` functions.
 
 ## One design {#one-design}
 

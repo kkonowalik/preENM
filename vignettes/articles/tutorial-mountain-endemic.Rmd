@@ -1,0 +1,1006 @@
+---
+title: "Tutorial 4: a mountain endemic"
+---
+
+<!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-mountain-endemic.Rmd: edit that file, not this one. -->
+
+
+
+*Soldanella carpatica*, the Carpathian snowbell, grows only in the Western
+Carpathians. In the Tatra Mountains it covers almost 1500 m of elevation
+(Kie<U+0142>tyk 2024), and over such slopes the climate changes within a few
+hundred metres. For a species like this the usual question "which model?"
+matters less than two others: **do the records and the maps have the same
+precision, and at which cell size should we work?**
+
+**You will use:** `filter_occurrences()`, `download_chelsa_monthly()`,
+`download_soilgrids()`, `climate_indices()`, `weight_sensitivity()`,
+`bioclim_quarters()`, `plot_bioclim_quarters()`, `topo_indices()`, `uncertainty_environment()`,
+`jitter_uncertainty()`, `linking_distance()`, `delimit_m()`,
+`climate_source_compare()`, `variable_relevance()`, `select_variables()`,
+`grain_sensitivity()`, `niche_scaling()`, `gbif_effort_rasters()`,
+`ignorance_map()`, `random_variables()`, `compare_to_random()`,
+`importance_stability()`, `range_metrics()` and `plot_range_metrics()`.
+
+## Records {#records}
+
+The records are the GBIF download
+[10.15468/dl.pphs5s](https://doi.org/10.15468/dl.pphs5s).
+
+
+```r
+library(preENM)
+library(terra)
+rgbif::occ_download_get("0028975-261214114630708")
+occ <- read_gbif("0028975-261214114630708.zip")
+```
+
+
+```r
+occ <- read_gbif(file.path(d_gbif, "0028975-261214114630708.zip"))
+occ <- match_names(occ, kingdom = "Plantae", verbose = FALSE)
+table(occ$countryCode)
+#> 
+#>   CH   HU   NO   PL   SK 
+#>    1    1    4  914 4240
+summary(as.numeric(occ$coordinateUncertaintyInMeters))
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+#>       2      10      31    3068     500  265000    4774
+```
+
+The first thing to notice is the number of `NA` values: most records do not
+state how precise their coordinates are. The `"lenient"` settings keep such
+records, because removing them would leave very little. We deal with their
+precision below instead.
+
+
+```r
+land <- geodata::world(resolution = 3, path = ".")
+rules <- filter_settings("lenient", target_taxon = "Soldanella carpatica")
+res <- filter_occurrences(occ, rules, filter_layers(land = land),
+                          verbose = FALSE)
+#> Reading 'ne_10m_urban_areas.zip' from naturalearth...
+res
+#> Occurrence filtering (preset: lenient): 5160 records -> 763 kept (14.8%)
+#> 
+#> IN SHORT
+#> - 763 of 5160 records are kept (14.8%).
+#> - Most were removed for: duplicate (3488), coarse_decimals (863),
+#>   coord_uncertainty (42).
+#> - 9 tests did not run, mostly because a column or layer is missing; see the
+#>   list below for what was not checked.
+#> 
+#> Removed, by the first test failed (in test order):
+#>             reason removed
+#>          duplicate    3488
+#>   grid_cell_centre       2
+#>    basis_of_record       1
+#>  coord_uncertainty      42
+#>    coarse_decimals     863
+#>  coordinatecleaner       1
+#> 
+#> Skipped tests:
+#>  test                note                      
+#>  too_old             min_year is NA            
+#>  outside_range       no range polygon in layers
+#>  no_climate_data     no climate layer          
+#>  built_up            no built layer            
+#>  cropland            no cropland layer         
+#>  ghs_dense           no ghs_mean layer         
+#>  ghs_building_nearby no ghs_max layer          
+#>  climate_limit       no climate layer          
+#>  climate_soft_limit  no climate layer
+```
+
+Most of the 5 160 records are duplicates: two data sets repeat the same
+atlas grid cells many times. Before using the rest, look for records that lie
+far from the mountains:
+
+
+```r
+sol <- kept(res)
+sol$lat <- as.numeric(sol$decimalLatitude)
+sol$lon <- as.numeric(sol$decimalLongitude)
+inside <- sol$lon > 18 & sol$lon < 22 & sol$lat > 48.2 & sol$lat < 49.95
+sol[!inside, c("countryCode", "lon", "lat", "year", "locality")]
+#>     countryCode   lon  lat year               locality
+#> 300          PL 19.13 52.2 2013 gm. Kro<U+015B>niewice
+#> 732          CH  7.53 46.3 1925                   <NA>
+#> 754          PL 19.44 52.1 <NA>                   <NA>
+sol <- sol[inside & sol$countryCode %in% c("PL", "SK"), ]
+nrow(sol)
+#> [1] 760
+```
+
+A plant of the Western Carpathians does not grow in Switzerland or in the
+lowlands of central Poland. One of the Polish points is close to the
+geographical centre of the country, a typical position for a record without
+a known locality. No test of the filter could be sure about them; a look at
+the map is. We leave them out.
+
+How much do two wrong points matter? With a common species hardly at all.
+With an endemic, compare the extent of occurrence with and without the two
+Polish records:
+
+
+```r
+eoo <- function(d) {
+  v <- vect(d, geom = c("lon", "lat"), crs = "EPSG:4326")
+  round(expanse(convHull(v), unit = "km"))
+}
+all_records <- kept(res)
+all_records$lon <- as.numeric(all_records$decimalLongitude)
+all_records$lat <- as.numeric(all_records$decimalLatitude)
+all_records <- subset(all_records, countryCode %in% c("PL", "SK"))
+c(with = eoo(all_records), without = eoo(sol))
+#>    with without 
+#>   41983   14830
+```
+
+The limit of the IUCN category Vulnerable under criterion B1 is 20 000
+km<sup>2</sup>. Two misplaced points are enough to move the species across
+it.
+
+## Climate from monthly data {#climate-from-monthly-data}
+
+`download_chelsa_monthly()` reads only the area needed from the CHELSA
+server (about 1 km cells), and `download_soilgrids()` does the same for soil:
+
+
+```r
+area <- ext(18, 22, 48.2, 50)
+download_chelsa_monthly("chelsa_carp", vars = c("tasmax", "tasmin", "pr"),
+                        extent = area)
+download_soilgrids("soil_carp", vars = c("phh2o", "soc", "clay"),
+                   extent = area)
+```
+
+`climate_indices()` computes the standard bioclimatic variables and further
+ones, such as growing degree days and the climatic moisture deficit:
+
+
+```r
+monthly <- function(v) rast(file.path("chelsa_carp", sprintf(
+  "CHELSA_%s_%02d_1981-2010_V.2.1.tif", v, 1:12)))
+tmax <- monthly("tasmax")
+tmin <- monthly("tasmin")
+prec <- monthly("pr")
+clim <- climate_indices(tmax, tmin, prec)
+nlyr(clim)
+#> [1] 52
+```
+
+Some of the indices combine temperature with the season of rain, and there
+is more than one way to weight the months. `weight_sensitivity()` shows for
+which of them this choice matters:
+
+
+```r
+ws <- weight_sensitivity(tmax, tmin, prec)
+ws
+#> Weight functions of the seasonal indices: 8 indices, 3 alternative(s) to the linear weights (rank, inverse, threshold), 20000 cells
+#> 
+#> IN SHORT
+#> - Robust to the choice of weights: temp_dry_weighted, prec_warm_weighted,
+#>   prec_warm_departure, prec_cold_weighted, prec_cold_departure.
+#> - Moderately robust: temp_wet_weighted.
+#> - Sensitive to the choice of weights: temp_wet_departure,
+#>   temp_dry_departure.
+#> - The order of the cells changes most for temp_wet_departure under the
+#>   threshold weights (rank correlation with the linear weights 0.42).
+#> - temp_dry_weighted looks robust only because the annual mean dominates;
+#>   the seasonal term in the departure depends on the weights.
+#> 
+#>                index cells min_spearman worst_scheme max_rel_mad
+#>    temp_wet_weighted 20000         0.88    threshold        2.08
+#>   temp_wet_departure 20000         0.42    threshold        6.05
+#>    temp_dry_weighted 20000         0.94    threshold        0.93
+#>   temp_dry_departure 20000         0.60    threshold        4.30
+#>   prec_warm_weighted 20000         0.99      inverse        0.32
+#>  prec_warm_departure 20000         0.97    threshold        1.14
+#>   prec_cold_weighted 20000         0.99    threshold        0.25
+#>  prec_cold_departure 20000         0.98    threshold        0.56
+#>              grade
+#>  moderately robust
+#>          sensitive
+#>             robust
+#>          sensitive
+#>             robust
+#>             robust
+#>             robust
+#>             robust
+#> 
+#> min_spearman = lowest rank correlation over the cells between an
+#> alternative and the linear weights of climate_indices(), and worst_scheme
+#> the alternative behind it; max_rel_mad = largest median absolute difference
+#> to the linear weights, divided by the interquartile range of the linear
+#> values. Grades: robust at least 0.9, moderately robust at least 0.7,
+#> sensitive below: preENM defaults, not from the literature. Judge the
+#> departures: the absolute forms follow bio1 or bio12 whatever the weights.
+#> Every scheme against the linear one: $summary.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the weight
+#> function of the seasonal indices. The others are listed in
+#> ?sensitivity_analyses.
+plot_weight_sensitivity(ws)
+```
+
+![Indices that depend on how months are weighted](../reference/figures/tutorial-mountain-endemic-weights-1.png)
+
+The indices based on precipitation are safe. The two that describe how the
+temperature of the wet or dry season departs from the annual mean depend on
+the weights, so we do not use them here.
+
+The classic variables bio8 and bio9 have another weakness. They take the
+temperature of the wettest or driest quarter, and where that quarter changes
+from one cell to the next, the map jumps:
+
+
+```r
+bq <- bioclim_quarters((tmax + tmin) / 2, prec, indices = c("bio8", "bio9"))
+bq
+#> Quarters selected by bio8, bio9: 100000 cells (a sample)
+#> 
+#> IN SHORT
+#> - bio8: 4% of the cells lie on a boundary where the quarter changes
+#>   (noticeable); 1% of neighbouring pairs use different quarters, most often
+#>   1 month apart. Across a boundary the value jumps by a median of 1.5, 8.4
+#>   times the step between neighbours on the same quarter. 0% of the cells
+#>   are near ties. Check the map of bio8 there, or use temp_wet_weighted,
+#>   which chooses no quarter.
+#> - bio9: 3% of the cells lie on a boundary where the quarter changes
+#>   (noticeable); 0.7% of neighbouring pairs use different quarters, most
+#>   often 1 month apart. Across a boundary the value jumps by a median of
+#>   1.7, 16 times the step between neighbours on the same quarter. 4% of the
+#>   cells are near ties. Check the map of bio9 there, or use
+#>   temp_dry_weighted, which chooses no quarter.
+#> 
+#>  index  cells boundary switch_rook near_tie shift_median jump_median
+#>   bio8 100000       4%          1%       0%            1         1.5
+#>   bio9 100000       3%        0.7%       4%            1         1.7
+#>  same_median jump_ratio      grade
+#>         0.18        8.4 noticeable
+#>          0.1         16 noticeable
+#> 
+#> boundary = share of cells with a queen neighbour on another quarter;
+#> switch_rook = share of neighbour pairs (4 neighbours) on different quarters
+#> (8 neighbours: switch_queen in $summary); near_tie = relative margin below
+#> 0.1 (the best non-overlapping quarter within that share of the range of the
+#> 12 quarters); shift_median = months between the quarters of switching pairs
+#> (1-6); jump = absolute difference of the variable across a switch, in its
+#> units; same_median = the same between neighbours on the same quarter;
+#> jump_ratio = jump_median / same_median. Grades of the boundary share: none,
+#> negligible (below 0.1%), local (below 1%), noticeable (below 5%),
+#> widespread: preENM defaults, not from the literature. Shares depend on the
+#> resolution; see ?bioclim_quarters.
+plot_bioclim_quarters(bq, index = "bio8", type = "quarter")
+```
+
+![The wettest quarter (bio8) of each cell](../reference/figures/tutorial-mountain-endemic-quarters-1.png)
+
+Here only a few per cent of the cells lie on such a boundary, but the jump
+is many times larger than the normal difference between neighbours. We leave
+bio8 and bio9 out as well.
+
+## Terrain and soil {#terrain-and-soil}
+
+In mountains, much of what a plant experiences is decided by slope and
+aspect. `topo_indices()` computes them from an elevation model with 90 m
+cells:
+
+
+```r
+tiles <- file.path("elevation", c("srtm_40_03.tif", "srtm_41_03.tif"))
+dem <- merge(crop(rast(tiles[1]), ext(tmax)), crop(rast(tiles[2]), ext(tmax)))
+topo <- topo_indices(dem, indices = c("slope", "northness", "tpi", "hli"),
+                     radius = 10)
+names(topo)
+#> [1] "slope"     "northness" "tpi_10"    "hli"
+plot(topo)
+```
+
+![Terrain indices of the 90 m elevation model](../reference/figures/tutorial-mountain-endemic-terrain-1.png)
+
+The indices are computed on the fine grid first and averaged to the climate
+grid afterwards. The other order, an elevation averaged to 1 km and then its
+slope, would flatten the mountains.
+
+
+```r
+to_grid <- function(x) resample(x, tmax[[1]], method = "average")
+soil <- rast(file.path("soil_carp", c("phh2o_0_5cm.tif", "soc_0_5cm.tif",
+                                      "bedrock_depth.tif")))
+names(soil) <- c("ph", "carbon", "bedrock")
+env <- c(clim, to_grid(topo), to_grid(soil))
+```
+
+## Are the records precise enough? {#are-the-records-precise-enough}
+
+`uncertainty_environment()` compares the environment within the uncertainty
+circle of a record with the breadth of the whole niche. A record is usable
+for a variable when the first is a small part of the second. For records
+without a stated uncertainty we assume 1 km:
+
+
+```r
+use <- c("bio1", "bio12", "slope", "ph")
+u <- uncertainty_environment(sol, env[[use]], max_radius_km = 5,
+                             na_uncertainty = 1000)
+#> Records: 760; usable (range within the uncertainty <= 0.1 of the niche breadth on every layer): 206; too uncertain: 554; undecided (no uncertainty, coordinates or values): 0
+#> Limiting layer of the records that are too uncertain: slope (271), ph (247), bio1 (36)
+tapply(u$unc_ok, cut(u$unc_m, c(0, 100, 500, 1000, 5000),
+                     include.lowest = TRUE), function(x) round(mean(x), 2))
+#>       [0,100]     (100,500]   (500,1e+03] (1e+03,5e+03] 
+#>          0.93          0.17          0.00          0.00
+```
+
+The answer depends on the variable. The annual mean temperature is safe for
+most records; slope and soil reaction are not, because they change over
+short distances. A single limit of coordinate uncertainty for all variables
+would hide this.
+
+Instead of discarding the uncertain records, `jitter_uncertainty()` moves
+each of them within its circle and records how its environment changes:
+
+
+```r
+j <- jitter_uncertainty(sol, env[[use]], n = 20, na_uncertainty = 1000,
+                        seed = 1)
+#> Jittering 760 of 760 records in 20 replicate(s)
+j
+#> Jittered records: 760 records x 20 replicate(s); 760 moved within their uncertainty
+#> 
+#> IN SHORT
+#> - 547 of the 760 moved records (72%) change their environment by more than
+#>   0.1 of the niche breadth on at least one layer across the replicates.
+#>   Propagating is worthwhile: fit one model per replicate and summarise the
+#>   predictions with coordinate_spread().
+#> - The most sensitive layer is ph (70% of the moved records above the
+#>   limit).
+#> 
+#>  layer  breadth median_rel_range q90_rel_range share_above
+#>   bio1    7.020           0.1980         0.441       0.655
+#>  bio12 1220.000           0.0788         0.217       0.417
+#>  slope   24.500           0.3270         0.738       0.696
+#>     ph    0.566           0.2860         0.697       0.697
+#> 
+#> Points are drawn uniformly over the area of each record's uncertainty
+#> circle, re-drawn until they satisfy the constraints (values). rel_range =
+#> range of a layer at a record over the replicates (and its original
+#> position) / the niche breadth on that layer (5-95% quantiles at the
+#> records), as in uncertainty_environment(); share_above = share of moved
+#> records above 0.1. The limits of 5% and 25% of records in the advice are
+#> preENM defaults, not from the literature. Gabor et al. (2023) found that
+#> positional error lowered model performance more than it changed variable
+#> importance and response shapes.
+plot_jitter(j)
+```
+
+![What the imprecision does to the climate of the records](../reference/figures/tutorial-mountain-endemic-jitter-1.png)
+
+One model per replicate, summarised with `coordinate_spread()`, would carry
+this uncertainty into the maps. The article on
+[imprecise records](sampling-bias.html) shows how.
+
+## The accessible area {#the-accessible-area}
+
+
+```r
+L <- linking_distance(sol, link_search = c(5, 100))
+L
+#> Linking distance L = 20 km (derived from the records, searched in 5-100 km)
+#> 
+#> IN SHORT
+#> - Records up to 20 km apart count as linked: the 68 records form 6
+#>   clusters.
+#> 
+#> Second linking distance L2 = 27 km
+#> 68 thinned records form 6 cluster(s) at L
+#> Longest spanning-tree links (km): 32 30 29 27 27 20 18 18 16 16 16 15
+#> 
+#>  link_km n_clusters largest singletons
+#>     10.0         31       8         15
+#>     15.0         13      17          4
+#>     19.8          6      58          4
+#>     20.0          6      58          4
+#>     30.0          2      67          1
+#>     50.0          1      68          0
+#>     75.0          1      68          0
+#>    100.0          1      68          0
+#>    150.0          1      68          0
+#>    200.0          1      68          0
+#>    250.0          1      68          0
+#>    300.0          1      68          0
+#>    400.0          1      68          0
+#>    500.0          1      68          0
+#>    600.0          1      68          0
+#>    800.0          1      68          0
+#>   1000.0          1      68          0
+#>   1500.0          1      68          0
+m <- delimit_m(sol, link_km = L, land = land)
+m
+#> Accessible area (M): method delaunay
+#> 
+#> IN SHORT
+#> - M covers 16 510 km2 and holds all records.
+#> - Records up to 20 km apart count as linked, which gives 6 clusters.
+#> 
+#> Linking distance L = 20 km (set by hand); L2 = 27 km; 6 cluster(s) at L
+#> Records: 760 read, 0 outside the extent or excluded, 68 after thinning to 10 km
+#> Closing 10 km; holes filled: TRUE; corridors: FALSE
+#> 
+#>             part area_km2 records_inside_pct
+#>        automatic    16510                100
+#>  added_by_expert        0                 NA
+#>                M    16510                100
+plot_m_area(m, land = land)
+```
+
+![Accessible area](../reference/figures/tutorial-mountain-endemic-m-1.png)
+
+The records form several groups, one for each mountain range, and M follows
+them. For a poor disperser on isolated mountains this is more realistic than
+one large polygon.
+
+## Which climate data? {#which-climate-data}
+
+CHELSA and WorldClim describe the same climate with different methods. In
+lowlands they agree; in mountains with few weather stations they need not:
+
+
+```r
+wc <- crop(rast("climate/tiles_2.1/tile_19_wc2.1_30s_bio.tif"), ext(tmax))
+names(wc) <- paste0("bio", 1:19)
+both <- c("bio1", "bio5", "bio6", "bio12", "bio14", "bio15")
+cs <- climate_source_compare(list(CHELSA = clim[[both]], WorldClim = wc[[both]]),
+                             records = sol, m = m)
+cs
+#> Comparison of 2 climate products against CHELSA: 6 variable(s), 760 records, 1419 cells of M
+#> 
+#> IN SHORT
+#> - Models are exposed to the choice of product through 5 variable(s) whose
+#>   values disagree at the records: bio12 (WorldClim, CCC 0.39), bio14
+#>   (WorldClim, CCC 0.41), bio6 (WorldClim, CCC 0.66), bio15 (WorldClim, CCC
+#>   0.72), bio1 (WorldClim, CCC 0.95).
+#> - Fit the model with each product and compare, prefer the product validated
+#>   for the region, or drop these variables if the others carry the same
+#>   information.
+#> - Good agreement: bio5.
+#> - Systematic offsets: bio12 (-1.18 SD in WorldClim), bio14 (-0.86 SD in
+#>   WorldClim), bio6 (+1.00 SD in WorldClim), bio1 (+0.33 SD in WorldClim),
+#>   bio5 (+0.37 SD in WorldClim). A model fitted with one product and
+#>   projected with another shifts by this much.
+#> - Part of M differs by more than 0.5 SD: bio5 in WorldClim (36% of cells),
+#>   bio6 in WorldClim (32% of cells), bio12 in WorldClim (30% of cells),
+#>   bio14 in WorldClim (37% of cells), bio15 in WorldClim (42% of cells).
+#>   Where these cells lie is shown by plot_climate_sources(x, "map").
+#> - The records sit where the products disagree more than on average across M
+#>   for bio1 in WorldClim (x2.8), bio6 in WorldClim (x2.3), bio12 in
+#>   WorldClim (x3.0), bio14 in WorldClim (x2.5).
+#> - The disagreement follows a geographic gradient for bio1 in WorldClim,
+#>   bio5 in WorldClim, bio6 in WorldClim: see plot_climate_sources(x, "map").
+#> 
+#>  variable worst_source  ccc    r offset_sd       grade unit_mismatch unit_guess
+#>     bio12    WorldClim 0.39 0.79     -1.18        poor         FALSE       <NA>
+#>     bio14    WorldClim 0.41 0.56     -0.86        poor         FALSE       <NA>
+#>      bio6    WorldClim 0.66 0.96      1.00        poor         FALSE       <NA>
+#>     bio15    WorldClim 0.72 0.73      0.04        poor         FALSE       <NA>
+#>      bio1    WorldClim 0.95 0.99      0.33    moderate         FALSE       <NA>
+#>      bio5    WorldClim 0.95 0.99      0.37 substantial         FALSE       <NA>
+#> 
+#> Collinearity structure across M (Mantel r, permutation p):
+#>     source reference mantel_r     p
+#>  WorldClim    CHELSA     0.98 0.003
+#> 
+#> CCC = Lin's concordance correlation of the product with CHELSA at the
+#> records (1 = identical values; it falls with scatter, offset and change of
+#> scale); grade after McBride (2005): poor below 0.90, moderate 0.90-0.95,
+#> substantial 0.95-0.99, almost perfect above 0.99, limits from the
+#> literature. offset_sd = mean difference (product - reference) in standard
+#> deviations of the reference across M; offsets above 0.25 SD, differences
+#> above 0.5 SD in more than 5% of M, Mantel r below 0.8 and a records-to-M
+#> disagreement ratio above 1.5 are preENM defaults, not from the literature.
+#> All metrics, per domain, in x$metrics; the geographic pattern in
+#> x$geography.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the climate
+#> data product. The others are listed in ?sensitivity_analyses.
+plot_climate_sources(cs)
+```
+
+![CHELSA and WorldClim at the same places](../reference/figures/tutorial-mountain-endemic-source-1.png)
+
+At the records, the two products agree well on temperature in summer and
+poorly on precipitation. A model fitted with one and projected with the other
+would mistake this difference for a change of climate. Choose one product,
+keep to it, and name it in the paper.
+
+## Predictors that matter {#predictors-that-matter}
+
+
+```r
+env_m <- crop_to_m(env, m)
+pres <- thin_by_cell(sol, env_m)
+#> Outside the raster: 0; inside but without values in all layers: 2; remaining: 758
+#> Records in a cell already taken (dropped): 322
+#> Largest shift to a cell centre: ~0.55 km
+#> Thinned records: 436
+nrow(pres)
+#> [1] 436
+candidates <- c("bio1", "bio4", "bio5", "bio6", "bio12", "bio14", "bio15",
+                "gdd", "cmd", "slope", "northness", "tpi_10", "hli", "ph",
+                "carbon", "bedrock")
+candidates <- intersect(candidates, names(env_m))
+rel <- variable_relevance(pres, env_m[[candidates]], n_null = 199)
+rel
+#> Relevance of the predictors: 436 occupied cells, 199 random layers each (null: field)
+#> 
+#> IN SHORT
+#> - The records are placed along bio5, bio1, gdd, bio12, bio14, carbon, bio6,
+#>   slope, bedrock, tpi_10, cmd, ph, northness, bio4 and hli in a way that
+#>   random layers do not reproduce: evidence that these variables matter, or
+#>   stand for something that does.
+#> 
+#>   Not distinguishable from random (p > 0.05): bio15
+#> 
+#>      layer     D null_mean null_95 p_value relevant shift_sd breadth_ratio
+#>       bio5 0.626    0.2610   0.434   0.005     TRUE   -1.950         1.370
+#>       bio1 0.619    0.2570   0.425   0.005     TRUE   -1.920         1.400
+#>        gdd 0.611    0.2670   0.423   0.005     TRUE   -1.770         1.140
+#>      bio12 0.609    0.2620   0.418   0.005     TRUE    2.100         1.630
+#>      bio14 0.599    0.2640   0.425   0.005     TRUE    1.830         1.460
+#>     carbon 0.598    0.2160   0.372   0.005     TRUE    1.340         0.727
+#>       bio6 0.568    0.2550   0.416   0.005     TRUE   -1.730         1.430
+#>      slope 0.455    0.1940   0.331   0.005     TRUE    1.210         1.120
+#>    bedrock 0.448    0.1700   0.307   0.005     TRUE   -0.842         0.612
+#>     tpi_10 0.210    0.0612   0.104   0.005     TRUE    0.268         1.880
+#>        cmd 0.476    0.2760   0.409   0.010     TRUE   -0.600         0.249
+#>         ph 0.458    0.1990   0.359   0.010     TRUE   -0.831         0.496
+#>  northness 0.269    0.1100   0.221   0.010     TRUE    0.477         1.560
+#>       bio4 0.452    0.2020   0.357   0.015     TRUE   -1.380         1.210
+#>        hli 0.227    0.1090   0.202   0.020     TRUE   -0.352         1.470
+#>      bio15 0.184    0.2810   0.427   0.895    FALSE    0.195         0.732
+```
+
+`variable_relevance()` asks whether the records are placed along a variable
+more regularly than along random layers with the same spatial pattern. With
+records clustered in a few ranges, a simple test would call almost any
+variable important; this one does not count bio15 as relevant.
+
+Relevance is judged from the records, and collinearity from the area.
+`select_variables()` therefore works on the relevant variables, and we ask it
+to keep at least one variable of temperature and one of water, the two that
+matter most here:
+
+
+```r
+relevant <- rel$layer[rel$relevant]
+smp <- sample_environment(list(M = env_m[[relevant]]), n = 10000, seed = 1,
+                          verbose = FALSE)
+groups <- list(temperature = c("bio1", "bio5", "gdd"),
+               water = c("bio12", "bio14"))
+vs <- select_variables(smp, sizes = 3:5, require_one_of = groups)
+#> Criteria not available for these data (left out): novelty, gradient_min, agreement_min, regional_vif
+vs
+#> Variable selection: 15 variables; screen |rho| < 0.8, VIF <= 5 in 1 datasets
+#> Criteria: worst_vif:min
+#> 
+#> BEST SETS per size (by mean rank; * = Pareto front):
+#>                                set n_vars rank mean_rank worst_vif worst_maxr
+#>             * bio1 bio14 northness      3    1         1      1.41      0.538
+#>                gdd bio14 northness      3    2         2      1.41      0.539
+#>                     bio1 bio14 hli      3    3         3      1.42      0.538
+#>                      gdd bio14 hli      3    4         4      1.42      0.539
+#>                  bio1 bio14 tpi_10      3    5         5      1.48      0.538
+#>      * bio1 bio14 tpi_10 northness      4    1         1      1.48      0.538
+#>              bio1 bio14 tpi_10 hli      4    2         2      1.49      0.538
+#>         gdd bio14 tpi_10 northness      4    3         3      1.50      0.539
+#>               gdd bio14 tpi_10 hli      4    4         4      1.50      0.539
+#>        bio5 bio14 tpi_10 northness      4    5         5      1.60      0.577
+#>  * bio5 bio14 tpi_10 northness hli      5    1         1      1.72      0.644
+#>     gdd bio14 tpi_10 northness hli      5    2         2      1.73      0.644
+#>    bio1 bio14 tpi_10 northness hli      5    3         3      1.73      0.644
+#>     bio1 bio14 slope northness hli      5    4         4      1.81      0.644
+#>     bio5 bio14 slope northness hli      5    5         5      1.85      0.644
+#> 
+#> IN SHORT
+#> - Suggested set: bio5 bio14 tpi_10 northness hli (5 variables, the largest
+#>   size that passes). Largest |rho| 0.64 over the datasets; VIF 1.72.
+#> - Best of the smaller sizes: bio1 bio14 tpi_10 northness (4); bio1 bio14
+#>   northness (3).
+#> - Most often in the Pareto sets: bio14, northness, bio1, tpi_10. Never in a
+#>   passing set: bio6.
+#> - The ranking is a guide: choose among the top sets on ecological grounds.
+#> 
+#> DETAILS
+#> Clusters of the union tree (|rho| >= 0.8): bio5+bio1+gdd+bio6 | bio12+bio14 | carbon | slope | bedrock | tpi_10 | cmd | ph | northness | bio4 | hli
+#> 
+#> Sets surviving each filter:
+#>  size all_subsets pairs_compatible with_required_groups vif_ok regional_vif_ok
+#>     3         455              340                   47     47              47
+#>     4        1365              772                  162    162             162
+#>     5        3003             1176                  322    321             321
+```
+
+Without `require_one_of` the function would have preferred sets of terrain
+and soil variables. They are the least correlated ones, but a set without
+temperature makes no sense for a mountain plant. **The function ranks sets
+by what it can compute. Ecological sense has to come from you.**
+
+## Which cell size? {#which-cell-size}
+
+
+```r
+gs <- grain_sensitivity(sol, env_m[[relevant]], factors = c(1, 2, 4, 8),
+                        sizes = 3:5, select_args = list(require_one_of = groups),
+                        uncertainty = "coordinateUncertaintyInMeters",
+                        seed = 1, verbose = FALSE)
+gs
+#> Grain sensitivity: 4 grain(s), x1 to x8 the native 0.00833 x 0.00833 degrees; 1 dataset(s)
+#> 
+#> IN SHORT
+#> - The selected set of 5 variables (bio5 bio14 tpi_10 northness hli) stays
+#>   stable up to x4 (about 3 km); at x8 (about 6 km), the selected set
+#>   changes to bio1 bio14 tpi_10 northness bio4 (Jaccard 0.43).
+#> - Over all pairs of grains, the selected sets agree with a mean Jaccard
+#>   index of 0.71; the collections of passing sets with the finest grain,
+#>   0.86, 0.69, 0.92.
+#> - Cell thinning keeps 438 records at x1 (about 0.75 km) and 105, 24% of
+#>   them, at x8 (about 6 km); environmental thinning keeps 274 and 82.
+#> - Records too uncertain for the grain: 33% at x1, 10% at x8.
+#> - The number of collinear pairs varies between 10 and 13 over the grains:
+#>   aggregation changes the correlation structure.
+#> - Grain is a choice about the ecology (the scale at which the species
+#>   responds) and the data (the positional accuracy of the records), not only
+#>   about the variables: use the stable range as the room within which to
+#>   choose, and report the grain.
+#> 
+#>  factor cell_km records_cell records_env unc_lost_share n_passing
+#>       1    0.75          438         274           0.33       321
+#>       2    1.50          286         218           0.22       277
+#>       4    3.00          171         133           0.15       220
+#>       8    6.00          105          82           0.10       295
+#>                          selected tied jaccard passing_jaccard collinear_pairs
+#>   bio5 bio14 tpi_10 northness hli    1    1.00            1.00              10
+#>   bio5 bio14 tpi_10 northness hli    1    1.00            0.86              11
+#>   bio5 bio14 tpi_10 northness hli    1    1.00            0.69              13
+#>  bio1 bio14 tpi_10 northness bio4    1    0.43            0.92              10
+#>  rho_change
+#>        0.00
+#>        0.01
+#>        0.03
+#>        0.05
+#> 
+#> factor = aggregation factor of the native cells (average); cell_km = side
+#> of a square cell of the same area at the records' median latitude;
+#> records_cell / records_env = records kept by thin_by_cell() /
+#> thin_environment(); unc_lost_share = share of the examined records whose
+#> uncertainty circle spans more than 0.1 of the niche breadth
+#> (uncertainty_environment()); selected = top-ranked passing set of 5
+#> variables (select_variables(), |rho| < 0.8, VIF <= 5); tied = passing sets
+#> sharing the top rank; jaccard = shared / all variables of this and the
+#> finest grain's set; passing_jaccard = the same for the collections of
+#> passing sets; collinear_pairs = pairs with |rho| >= 0.8 in any dataset;
+#> rho_change = mean |change| of Spearman rho from the finest grain. Stable =
+#> Jaccard >= 1 at this and every finer grain; this limit and the reading of
+#> the Jaccard index (1 the same set, 0.5 or less mostly different) are preENM
+#> defaults, not from the literature.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the grain of
+#> the rasters. The others are listed in ?sensitivity_analyses.
+plot_grain_sensitivity(gs)
+```
+
+![The same analysis at four cell sizes](../reference/figures/tutorial-mountain-endemic-grain-1.png)
+
+`grain_sensitivity()` repeats the selection at coarser cells. It shows the
+price of each choice: large cells leave fewer records, small cells ask more
+of their precision.
+
+The estimated niche depends on the cell size too:
+
+
+```r
+ns <- niche_scaling(sol, env[[c("bio5", "bio12")]],
+                    factors = c(1, 2, 4, 8, 16), verbose = FALSE)
+ns
+#> Niche scaling: 2 variables (bio5, bio12), 5 grain(s) from 0.75 km to 12 km; 760 records
+#> 
+#> IN SHORT
+#> - The niche breadth depends strongly on the grain: at 12 km it is 0.12
+#>   times the breadth at 0.75 km (narrower); across all grains the largest is
+#>   8.64 times the smallest.
+#> - The change comes mostly from bio5 (55% of the log change of the breadth).
+#>   Its variance becomes 0.31 times the value at the finest grain.
+#> - The niche shape changes by less than 20% (0.27 to 0.30).
+#> - With the duplicates in a cell kept, the breadth becomes 1/14 of the value
+#>   at the finest grain instead: the change comes mostly from the averaging
+#>   of the climate, not from counting the records of a cell once.
+#> - Niche breadths estimated at different grains are not comparable here:
+#>   estimate breadth at a grain matched to the accuracy of the records, and
+#>   compare species or studies only at the same grain.
+#> 
+#>  factor cell_km records breadth bio5  bio12 shape breadth_all
+#>       1    0.75     438  303000 7.12 160000 0.265      294000
+#>       2    1.50     299  248000 6.93 159000 0.226      232000
+#>       4    3.00     181  177000 5.89 137000 0.219      134000
+#>       8    6.00     109  107000 4.46 104000 0.230       76100
+#>      16   12.00      64   35000 2.18  53100 0.302       20700
+#> 
+#>  measure   finest coarsest  fold log2_fold range_fold    cv slope_km
+#>  breadth 3.03e+05 3.50e+04 0.116    -3.110       8.64 0.616  -0.2720
+#>     bio5 7.12e+00 2.18e+00 0.306    -1.710       3.27 0.385  -0.1540
+#>    bio12 1.60e+05 5.31e+04 0.332    -1.590       3.01 0.366  -0.1450
+#>    shape 2.65e-01 3.02e-01 1.140     0.187       1.38 0.141   0.0274
+#>  slope_doubling contribution
+#>         -0.7440           NA
+#>         -0.4050       0.5490
+#>         -0.3790       0.5110
+#>          0.0399      -0.0602
+#> 
+#> breadth = generalized variance det(S) of the variables at the records (Lu
+#> et al. 2021); the columns named after the variables are their variances;
+#> shape = det(R), the determinant of the correlation matrix (1 - rho^2 for
+#> two variables); breadth_all = breadth with the duplicates in a cell kept.
+#> fold = coarsest / finest; range_fold = largest / smallest; cv = SD / mean
+#> across grains (scale variability) and slope_km = slope of log2(value) on
+#> cell size in km (scale slope), both as Lu & Jetz (2026); slope_doubling =
+#> change of log2(value) per doubling of the cell; contribution = share of the
+#> log2 fold change of the breadth. The twofold limit for a strong change is
+#> the difference Lu & Jetz (2026) counted (a quarter of 1810 bird species
+#> over a 100-fold change of grain); 1.25 for a moderate change, 20% for the
+#> shape (after their figures) and min_records = 20 are preENM defaults, not
+#> from the literature.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the grain of
+#> the rasters. The others are listed in ?sensitivity_analyses.
+plot_niche_scaling(ns)
+```
+
+![Breadth of the climatic niche against the cell size](../reference/figures/tutorial-mountain-endemic-scaling-1.png)
+
+Averaging over large cells mixes valleys with ridges, so the conditions
+actually used by the plant disappear from the data. Niche breadths of two
+species should therefore be compared only at the same cell size. We stay at
+the native grid of about 1 km.
+
+## Where the lack of records means something {#where-the-lack-of-records-means-something}
+
+The records of all vascular plants
+([10.15468/dl.rz9nzd](https://doi.org/10.15468/dl.rz9nzd)) tell how
+well each place was searched. They were counted per cell of 0.1 degrees on
+the GBIF server; see [tutorial 1](tutorial-first-workflow.html) for the
+query.
+
+
+```r
+tab <- read.delim(unz(file.path(d_gbif, "0029000-261214114630708.zip"),
+                      "0029000-261214114630708.csv"))
+eff <- gbif_effort_rasters(tab, ext(tmax))
+eff_1km <- crop_to_m(resample(eff, env[[1]], method = "near"), m)
+```
+
+
+```r
+ig <- ignorance_map(eff, half = 50)
+ig
+#> Biogeographical ignorance (half-ignorance, O = 50)
+#> 
+#> IN SHORT
+#> - 2% of the cells have an ignorance above 0.5: there, the records of the
+#>   reference group are few, so missing records of the species say little.
+#> 
+#> Ignorance 0 = well recorded, 1 = nothing recorded (Ruete 2015). The threshold
+#> of 0.5 is a preENM default, not from the literature. Effort counts only:
+#> taxonomic reliability, age of records and completeness (Tessarolo et al.
+#> 2021) can be added from the records with record_ignorance().
+plot_ignorance(ig)
+```
+
+![Where the lack of records says little](../reference/figures/tutorial-mountain-endemic-ignorance-1.png)
+
+Almost the whole of the Western Carpathians is well recorded. Where the
+snowbell has not been found there, it is probably absent or rare. In the
+south-east of the map, on the Hungarian side, nobody knows from these data.
+
+## Is a variable better than noise? {#is-a-variable-better-than-noise}
+
+preENM does not fit models. The next chunks do that with `glm()` and
+`randomForest()`, and preENM prepares their input and judges their output.
+We add three random layers to the predictors. They have a realistic spatial
+pattern but no meaning.
+
+
+```r
+vars <- kept(vs)
+rnd <- random_variables(env_m[[vars]], n = 3, seed = 1)
+e <- c(env_m[[vars]], rnd)
+bg <- sample_background(e, n = 3000, method = "effort",
+                        effort = eff_1km[["n_records"]], seed = 1)
+#> Cells available for background: 29857
+d <- rbind(data.frame(pres[c("lon", "lat")], obs = 1),
+           data.frame(bg[c("lon", "lat")], obs = 0))
+d <- na.omit(cbind(d, terra::extract(e, d[c("lon", "lat")], ID = FALSE)))
+```
+
+
+```r
+fit_glm <- function(x, y) {
+  f <- reformulate(paste0("poly(", names(x), ", 2)"), "y")
+  w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
+  g <- suppressWarnings(glm(f, binomial, cbind(x, y = y), weights = w))
+  function(new) as.numeric(predict(g, new, type = "response"))
+}
+fit_rf <- function(x, y) {
+  g <- randomForest(x, factor(y), ntree = 500,
+                    sampsize = rep(min(table(y)), 2))
+  function(new) as.numeric(predict(g, new, type = "prob")[, "1"])
+}
+algorithms <- list(GLM = fit_glm, RF = fit_rf)
+folds <- spatial_folds(d, k = 5, block_size = 20, occ = d$obs, seed = 1)
+importance_run <- function(a, k) {
+  test <- d[folds == k, ]
+  f <- algorithms[[a]](d[folds != k, names(e)], d$obs[folds != k])
+  full <- f(test[names(e)])
+  value <- vapply(names(e), function(v) {
+    shuffled <- test[names(e)]
+    shuffled[[v]] <- sample(shuffled[[v]])
+    1 - cor(full, f(shuffled))
+  }, 0)
+  data.frame(algorithm = a, run = k, variable = names(e), importance = value)
+}
+set.seed(1)
+imp <- do.call(rbind, lapply(names(algorithms), function(a)
+  do.call(rbind, lapply(1:5, function(k) importance_run(a, k)))))
+```
+
+
+```r
+compare_to_random(imp)
+#>    variable GLM  RF algorithms mean_importance  keep
+#> 1      bio5 1.0 1.0          2          0.6590  TRUE
+#> 2 northness 0.6 0.4          1          0.0653  TRUE
+#> 3     bio14 0.0 1.0          1          0.0565  TRUE
+#> 4    tpi_10 0.2 0.0          0          0.0217 FALSE
+#> 5       hli 0.0 0.0          0          0.0142 FALSE
+st <- importance_stability(imp)
+st
+#> Stability of variable importance: 8 variables, 10 runs, 2 algorithms
+#> 
+#> IN SHORT
+#> - The ranking of the variables agrees moderately over runs (Kendall's W =
+#>   0.57).
+#> - bio5 is the most important on average (70% of importance) and first in
+#>   100% of runs.
+#> - Algorithms disagree on the order of the variables (lowest rank
+#>   correlation 0.52); they measure importance differently, so read the order
+#>   with the consensus of several.
+#> 
+#>   variable mean_share mean_rank sd_rank top_share
+#>       bio5       0.70       1.0    0.00         1
+#>  northness       0.07       3.0    1.05         0
+#>      bio14       0.07       4.0    2.11         0
+#>   random_2       0.06       4.5    1.72         0
+#>   random_1       0.04       5.0    2.16         0
+#>     tpi_10       0.02       5.9    1.73         0
+#>   random_3       0.02       5.9    1.60         0
+#>        hli       0.02       6.7    1.25         0
+#> 
+#> mean_share = mean share of importance (normalised to 1 in each run);
+#> top_share = share of runs in which the variable ranks first. Kendall's W at
+#> least 0.7 strong, 0.4 moderate: preENM defaults, not from the literature.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the
+#> algorithm, run and region behind variable importance. The others are listed
+#> in ?sensitivity_analyses.
+plot_importance_stability(st)
+```
+
+![Importance of each variable over folds and algorithms](../reference/figures/tutorial-mountain-endemic-stability-1.png)
+
+The maximum temperature of the warmest month carries the model, as one would
+expect of a mountain plant. Topographic position and heat load are no more
+important than the random layers, although both are sensible variables and
+passed all earlier tests. The likely reason is the cell size: averaged to
+1 km, they no longer describe the place where a plant grows.
+
+A variable that is not clearly more important than a random layer should not
+be interpreted, however plausible it sounds. This test costs one line of code
+and is worth adding to any study that discusses the importance of variables.
+
+## The range {#the-range}
+
+
+```r
+set.seed(1)
+cells <- na.omit(as.data.frame(e, cells = TRUE))
+maps <- rast(lapply(algorithms, function(a) {
+  r <- e[[1]]
+  r[] <- NA
+  r[cells$cell] <- a(d[vars], d$obs)(cells[vars])
+  r
+}))
+names(maps) <- names(algorithms)
+suit <- mean(maps)
+at <- function(o) terra::extract(suit, d[d$obs == o, c("lon", "lat")],
+                                 ID = FALSE)[, 1]
+th <- thresholds(at(1), at(0), rules = c("maxTSS", "p10"))
+plot(suit, col = hcl.colors(100, "Greens 3", rev = TRUE))
+points(pres$lon, pres$lat, pch = 16, cex = 0.4)
+```
+
+![Mean suitability and threshold](../reference/figures/tutorial-mountain-endemic-predict-1.png)
+
+
+```r
+ranges <- range_metrics(suit, th, occurrences = sol, aoo_km = 2)
+#> The raster is in longitude/latitude: EOO, AOO and locations are computed in a Lambert azimuthal equal-area projection centred on it.
+ranges
+#> Range metrics: 1 projection(s) x 2 threshold rule(s)
+#> 
+#> IN SHORT
+#> - EOO of the records (minimum convex polygon of the occurrences, the usual
+#>   basis of IUCN assessments): 14 830 km2. The EOO below is that of the
+#>   predicted suitable area.
+#> - mean: suitable area 1 810 km2 (p10) to 2 189 km2 (maxTSS); EOO 12 949 km2
+#>   (p10) to 13 280 km2 (maxTSS); AOO 3 152 km2 (p10) to 3 812 km2 (maxTSS);
+#>   93 locations (p10) to 105 locations (maxTSS); 121 to 144 patches.
+#> - The spread over the rules shows how much the metrics depend on the rule,
+#>   not how close they are to the true range: with presence-only models the
+#>   AOO can be far from the truth under every rule (McCabe et al. 2026).
+#> - EOO and AOO are computed from the whole predicted suitable area, which is
+#>   larger than the occupied area; occupied = TRUE keeps only patches with
+#>   records, closer to IUCN practice.
+#> 
+#>    rule threshold area_km2 EOO_km2 AOO_km2 locations n_patches
+#>  maxTSS     0.487     2189   13280    3812       105       144
+#>     p10     0.545     1810   12949    3152        93       121
+#>  largest_patch_index edge_density mean_nn_km
+#>                  4.9          1.6        1.5
+#>                  4.3          1.4        1.8
+#> 
+#> EOO = minimum convex polygon of the suitable cells; AOO = 2 x 2 km grid cells
+#> with suitable area; locations = 10 km grid cells (the extent of one threat);
+#> both grids are placed to give the fewest cells, in an equal-area projection.
+#> largest_patch_index = largest patch, % of the landscape; edge_density = m of
+#> edge per ha of landscape; mean_nn_km = mean distance to the nearest other
+#> patch. IUCN (2012) criterion B: EOO < 100 / 5000 / 20000 km2 and AOO < 10 /
+#> 500 / 2000 km2 (CR / EN / VU), locations 1 / <= 5 / <= 10; a threshold met is
+#> not a listing, which also needs conditions (a)-(c) and evidence on threats.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the threshold
+#> rule. The others are listed in ?sensitivity_analyses.
+plot_range_metrics(ranges)
+```
+
+![Area of occupancy by threshold rule](../reference/figures/tutorial-mountain-endemic-range-1.png)
+
+For an endemic, the numbers used in Red List assessments are of interest. Two
+points are easily overlooked. The extent of occurrence (EOO) for an
+assessment comes from the records, not from the predicted area. And the area
+from a model depends on the threshold rule, which is why
+`range_metrics()` reports more than one.
+
+## What to remember {#what-to-remember}
+
+- Match the precision of the records, the predictors and the cells. Test it
+  per variable, not with one limit for all.
+- In mountains, the choice of the climate product can matter more than the
+  choice of the algorithm. Compare before you decide.
+- Let statistics exclude predictors, and ecology choose them.
+- Add random layers. They cost nothing and protect against
+  over-interpretation.
+
+## References {#references}
+
+- Kie<U+0142>tyk P (2024) Elevational variation in morphology and biomass
+  allocation in carpathian snowbell *Soldanella carpatica* (Primulaceae).
+  *PeerJ* 12: e17500.
+  [doi:10.7717/peerj.17500](https://doi.org/10.7717/peerj.17500)
+- Data: CHELSA V2.1 (Karger et al. 2017), WorldClim 2.1 (Fick & Hijmans
+  2017), SoilGrids 2.0 (Poggio et al. 2021) and SRTM elevation (Jarvis et al.
+  2008); see `?download_chelsa_monthly` and `?download_soilgrids` for the
+  full references.
+
+**Next:** [tutorial 5, past climates](tutorial-past-climates.html).
+**Back to:** [tutorial 3, an emblematic relict](tutorial-emblematic-relict.html).

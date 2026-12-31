@@ -1,0 +1,562 @@
+---
+title: "Tutorial 3: an emblematic relict"
+---
+
+<!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-emblematic-relict.Rmd: edit that file, not this one. -->
+
+
+
+*Ginkgo biloba* is the only living species of its genus and one of the best
+known trees in the world. It is planted in parks and streets on several
+continents, while its natural remnants survive only in China. That makes it
+a good example of a question that comes before any model: **do these records
+describe the niche of the species, or the places where people plant it?**
+
+This tutorial stops before modelling, on purpose. It shows how to find out
+that a data set of 60 000 records cannot answer the question asked of it.
+
+**You will use:** `filter_settings()`, `filter_occurrences()`,
+`filter_report()`, `record_provenance()`, `check_sample_size()`,
+`niche_coverage()`, `niche_overlap()`, `niche_contiguity()`,
+`resolve_collectors()`, `record_reliability()`, `record_ignorance()` and
+`assess_enm_data()`.
+
+## The records {#the-records}
+
+The records are a GBIF download with a DOI
+([10.15468/dl.hkzmd7](https://doi.org/10.15468/dl.hkzmd7)), so anyone can
+fetch exactly the same file without an account.
+
+
+```r
+library(preENM)
+library(terra)
+rgbif::occ_download_get("0028944-261214114630708")
+occ <- read_gbif("0028944-261214114630708.zip")
+```
+
+
+```r
+occ <- read_gbif(file.path(d_gbif, "0028944-261214114630708.zip"))
+occ <- match_names(occ, kingdom = "Plantae", verbose = FALSE)
+nrow(occ)
+#> [1] 60090
+sort(table(occ$countryCode), decreasing = TRUE)[1:6]
+#> 
+#>    US    DE    GB    KR    CN    JP 
+#> 50962  4411  1187   738   573   434
+table(occ$establishmentMeans, useNA = "ifany")
+#> 
+#>                     introduced introducedAssistedColonisation 
+#>                          16576                              2 
+#>                      uncertain                           <NA> 
+#>                             65                          43447
+```
+
+The two tables already say a lot. China, where the tree is native, supplies
+only 1% of the records and the
+USA 85%. Most records do not
+say whether the tree was planted: `NA` means "not stated", not "wild".
+
+## Removing planted trees {#removing-planted-trees}
+
+The `"strict"` settings remove records marked as cultivated or introduced,
+and search the locality for words such as *garden*, *park* or *campus* in
+many languages. Chinese is not among them, so we add the words we need to
+the pattern. This is worth doing for any language in which many of your
+labels are written.
+
+
+```r
+land <- geodata::world(resolution = 3, path = ".")
+rules <- filter_settings("strict", target_taxon = "Ginkgo biloba",
+                         max_coord_unc_m = 10000)
+chinese <- c("\u683d\u57f9",         # cultivated
+             "\u683d\u690d",         # planted
+             "\u690d\u7269\u56ed",   # botanical garden
+             "\u5b66\u6821", "\u4e2d\u5b66", "\u5927\u5b66",  # schools
+             "\u516c\u56ed",         # park
+             "\u5bfa")               # temple
+rules$garden_regex <- paste(c(rules$garden_regex, chinese), collapse = "|")
+```
+
+
+```r
+res <- filter_occurrences(occ, rules, filter_layers(land = land),
+                          verbose = FALSE)
+#> Reading 'ne_10m_urban_areas.zip' from naturalearth...
+res
+#> Occurrence filtering (preset: strict): 60090 records -> 1675 kept (2.8%)
+#> 
+#> IN SHORT
+#> - 1675 of 60090 records are kept (2.8%).
+#> - Most were removed for: coordinatecleaner (25296), duplicate (20656),
+#>   establishment_means (7924).
+#> - 10 tests did not run, mostly because a column or layer is missing; see
+#>   the list below for what was not checked.
+#> 
+#> Removed, by the first test failed (in test order):
+#>                  reason removed
+#>          absence_record       1
+#>          name_unmatched     132
+#>               duplicate   20656
+#>        grid_cell_centre     547
+#>         basis_of_record    1806
+#>     establishment_means    7924
+#>       coord_uncertainty      85
+#>         coarse_decimals     553
+#>             garden_text     938
+#>         settlement_text       8
+#>     locality_is_country       1
+#>  grid_uncertainty_block      21
+#>        country_mismatch      15
+#>       coordinatecleaner   25296
+#>                  at_sea     176
+#>  small_isolated_cluster     256
+#> 
+#> Skipped tests:
+#>  test                     note                      
+#>  too_old                  min_year is NA            
+#>  outside_range            no range polygon in layers
+#>  no_climate_data          no climate layer          
+#>  built_up                 no built layer            
+#>  cropland                 no cropland layer         
+#>  ghs_dense                no ghs_mean layer         
+#>  ghs_building_nearby      no ghs_max layer          
+#>  isolated_climate_outlier no climate layer          
+#>  climate_limit            no climate layer          
+#>  climate_soft_limit       no climate layer
+```
+
+Only 2.8% of the records are
+left. The largest group was removed by `coordinatecleaner`, which finds
+records in towns and at institutions. By country:
+
+
+```r
+fr <- filter_report(res, by = "countryCode")
+subset(fr, countryCode %in% c("CN", "JP", "KR", "DE", "US"),
+       c(countryCode, KEPT, duplicate, establishment_means, garden_text,
+         coordinatecleaner))
+#>    countryCode KEPT duplicate establishment_means garden_text coordinatecleaner
+#> 13          CN  117       220                   0          10                70
+#> 16          DE  215      2099                   0          39               285
+#> 32          JP   71        87                   0           2               188
+#> 34          KR  221       117                   0           0               359
+#> 54          US  817     17298                7798         771             23799
+```
+
+Who recorded the trees explains the numbers. `record_provenance()` compares
+the providers of the records before and after filtering:
+
+
+```r
+prov <- record_provenance(res)
+head(prov$providers[c("institution", "submitted", "retained",
+                      "lost_mostly_at")], 6)
+#>        institution submitted retained    lost_mostly_at
+#> 1             <NA>     21024      550 coordinatecleaner
+#> 2             <NA>     15986        0         duplicate
+#> 3        NYC Parks     12850      134         duplicate
+#> 4             <NA>      3505        0         duplicate
+#> 5      iNaturalist       958      234 coordinatecleaner
+#> 6 NABU|naturgucker       718      141         duplicate
+```
+
+A street tree census of New York alone supplied 21 024 records. The
+550 of them that remain are not wild trees
+either: they stand where the map of urban areas used by the test has gaps
+within the city. **A filter removes records that look wrong. It cannot confirm
+that the rest are right.**
+
+## Do the records show the natural range? {#do-the-records-show-the-natural-range}
+
+Two places in China have been discussed as natural remnants. In the Dalou
+Mountains in the south-west, the structure of the forest, the age of the
+trees and the history of settlement speak for wild populations (Tang et al.
+2012), in agreement with genetic studies (Shen et al. 2005; Gong et al.
+2008). The trees on West Tianmu Mountain in the east were long considered
+wild too, but may have been brought there by Buddhist monks (Shen et al.
+2005).
+
+
+```r
+ginkgo <- kept(res)
+ginkgo$lon <- as.numeric(ginkgo$decimalLongitude)
+ginkgo$lat <- as.numeric(ginkgo$decimalLatitude)
+china <- subset(ginkgo, countryCode == "CN")
+known <- data.frame(name = c("Dalou Mountains", "West Tianmu Mountain"),
+                    lon = c(107.2, 119.4), lat = c(29.0, 30.35))
+plot(land, ext = ext(95, 145, 18, 42), border = "grey60")
+points(china$lon, china$lat, pch = 16, cex = 0.7, col = "#D95F02")
+points(known$lon, known$lat, pch = 4, cex = 1.6, lwd = 2, col = "#1B9E77")
+text(known$lon, known$lat, known$name, pos = c(1, 4), offset = 0.8,
+     col = "#1B9E77")
+```
+
+![Records from China that passed the filter (points) and the two places discussed as natural remnants (crosses)](../reference/figures/tutorial-emblematic-relict-china-1.png)
+
+
+```r
+dist_km <- distance(vect(china, geom = c("lon", "lat"), crs = "EPSG:4326"),
+                    vect(known, geom = c("lon", "lat"), crs = "EPSG:4326")) / 1000
+near <- setNames(colSums(dist_km < 100), known$name)
+near
+#>      Dalou Mountains West Tianmu Mountain 
+#>                    0                   18
+```
+
+This is the key result. **0** of the 117 Chinese
+records lie within 100 km of the natural populations, and 18 lie
+within 100 km of the mountain where the trees may have been planted.
+Nothing in the records themselves reveals this. Only knowledge of the
+species does.
+
+## What the usual checks say {#what-the-usual-checks-say}
+
+Would a routine check have raised the alarm? The number of records looks
+fine:
+
+
+```r
+bio <- geodata::worldclim_global("bio", res = 10, path = ".")
+names(bio) <- paste0("bio", 1:19)
+env <- bio[[c("bio5", "bio6", "bio12", "bio15")]]
+```
+
+
+```r
+ss <- check_sample_size(china, crop(env, ext(95, 125, 18, 42)), k = 5)
+ss
+#>                                                     check    value required
+#> 1                    number of occupied cells with values 91.00000       14
+#> 2 share of the cells occupied (lower bound of prevalence)  0.00437       NA
+#> 3                               records per predictor (4) 22.80000       10
+#> 4                                records per fold (k = 5) 18.20000        5
+#>     ok                                                     note
+#> 1 TRUE                     enough also for a widespread species
+#> 2   NA the more widespread a species, the more records it needs
+#> 3 TRUE                                                         
+#> 4 TRUE
+```
+
+Every minimum is reached. A sample size says how many records there are, not
+what they represent.
+
+`niche_coverage()` asks how much of the climate used by the whole species
+is also represented by the records of one region, here China:
+
+
+```r
+cn <- land[land$GID_0 == "CHN", ]
+nc <- niche_coverage(ginkgo, env, cn, n_boot = 99, n_null = 99)
+nc
+#> How much of the species' niche does the region contain?
+#> 
+#> Records of the whole range: 1675
+#>   of these inside the region: 117 (7%)
+#> 
+#> Per variable:
+#>  variable coverage outside_records outside_region
+#>      bio5    0.850           0.053          0.000
+#>      bio6    0.716           0.125          0.000
+#>     bio12    0.732           0.109          0.004
+#>     bio15    0.555           0.786          0.676
+#>   coverage = part of the range of the whole-range records that the records
+#>   inside the region cover; outside_records = share of whole-range records
+#>   beyond the range of the records inside the region; outside_region = share
+#>   beyond the conditions of the region. Each variable is judged alone, so
+#>   these shares are smaller than those of the niche below, which counts
+#>   combinations of conditions.
+#> 
+#> Unfilling when a cell needs more records to count as niche:
+#>  min_records niche_cells unfilling                        advice
+#>            1         144       79% nested model strongly advised
+#>            2         119       78% nested model strongly advised
+#>            3          91       77% nested model strongly advised
+#>            5          70       74% nested model strongly advised
+#> 
+#> Unfilling with a coarser or finer grid (cells per axis):
+#>  n_bins niche_cells unfilling
+#>      13          83       73%
+#>      20         144       79%
+#>      30         236       81%
+#> 
+#> IN SHORT
+#> - 79% (95% interval 78%-84%) of the species' niche has no record in the
+#>     region: 114 of the 144 cells of environmental space that the species
+#>     occupies (unfilling).
+#> - A random sample of the whole-range records of the same size as the regional
+#>     records would leave 67% unfilled (SES = 3.8, p = 0.01). The gap comes
+#>     from the conditions of the region, not from its number of records.
+#> - 48% of the niche lies in conditions that do not occur anywhere in the
+#>     region (not available).
+#> - Inside the region, the 91 cells with records are not a random sample of its
+#>     conditions (D = 0.32; as many random cells give 0.91, p = 0.01): the
+#>     species uses only part of them, or they were recorded unevenly. If the
+#>     region is a range map, suspect the recording first.
+#> - Counted by records instead, 83% of the whole-range records lie in the
+#>     unfilled part; this share cannot exceed the share of records outside the
+#>     region (93%). It understates the gap when most records come from the
+#>     region, so the advice uses the niche cells.
+#> - Advice: nested model strongly advised. Very large gap: a regional model
+#>     sees less than half of the niche ("very poorly filled" in Goicolea et al.
+#>     2025); its response curves are truncated and projections extrapolate. A
+#>     nested model is strongly advised.
+#> - Depending on how many records a cell needs (1 to 5) and on the grid (13 to
+#>     30 cells per axis), the unfilling is 73% to 81%: a very large gap in
+#>     every case.
+#> - 31% of the niche exists in the region but has no records there: check for
+#>     undersampling before blaming the extent.
+#> - What a nested model adds: a model of the whole range knows conditions that
+#>     the regional records lack. When the region becomes warmer or drier, its
+#>     future conditions may lie outside the regional niche but inside the
+#>     conditions the species occupies elsewhere; a regional model then predicts
+#>     losses that the whole-range model does not. To see how much of the region
+#>     is in that situation, place its projected conditions with
+#>     classify_points(). This assumes that the regional populations can live in
+#>     the conditions of the populations elsewhere, or be replaced by them;
+#>     local adaptation would make the nested model too optimistic.
+#>   Niche: the cells of the space of the first two principal components of the
+#>   variables, cut into 20 x 20, that hold at least 1 whole-range record(s);
+#>   each counts once. Gaps: small below 10%, moderate to 25%, large to 50%,
+#>   very large above (preENM defaults, not from the literature, except the
+#>   last: Goicolea et al. 2025). Records in unfilled cells: unfilled_records().
+plot_niche_coverage(nc)
+```
+
+![Climates of all kept records and of those from China](../reference/figures/tutorial-emblematic-relict-coverage-1.png)
+
+For a wild species this result would be an argument for a model of the whole
+range: the region holds only a part of the niche. For ginkgo it must be read
+the other way round. The "whole niche" consists mostly of climates where
+people keep the tree alive, so the advice printed above, a nested model,
+**does not apply here**. The function cannot know that; you do.
+
+The same can be seen by comparing the two groups directly:
+
+
+```r
+region <- ifelse(ginkgo$countryCode == "CN", "China", "elsewhere")
+no <- niche_overlap(data.frame(ginkgo[c("lon", "lat")], group = region),
+                    env, n_rep = 100, seed = 1)
+no
+#> Niche overlap: 2 groups in the PCA environmental space (100 x 100 grid; background: whole area)
+#> 
+#> IN SHORT
+#> - elsewhere vs China: no or very limited overlap (D = 0.09, I = 0.24). 88%
+#>   of China's niche lies in environments that elsewhere does not occupy, and
+#>   97% of elsewhere's niche in environments that China does not occupy.
+#> - Equivalency test: the niches are not equivalent (p = 0.01): the two
+#>   groups are less alike than random splits of their pooled records.
+#> - Similarity test: elsewhere is more similar to China than expected from
+#>   the environments available to China (p = 0.02); China is more similar to
+#>   elsewhere than expected from the environments available to elsewhere (p =
+#>   0.01).
+#> - Resampling the records of a group changes its own niche to a D of 0.98
+#>   (elsewhere), 0.91 (China) in the median. A D between groups close to
+#>   these values is no more than noise; with few records lower values can be
+#>   too, which the equivalency test allows for.
+#> - The niche of elsewhere is broader than that of China: 2.06 times (95%
+#>   interval 1.50 to 2.81), compared at 117 records each.
+#> 
+#>     group1 group2     D     I expansion stability unfilling breadth_ratio
+#>  elsewhere  China 0.089 0.238      0.88      0.12     0.968          2.06
+#>  breadth_low breadth_high eq_p_lower eq_ses sim12_p_higher sim21_p_higher
+#>          1.5         2.81       0.01  -11.7           0.02           0.01
+#> 
+#> Groups:
+#>      group n_records n_background breadth_B2 breadth_adjusted breadth_equal
+#>  elsewhere      1558        10000      0.014            0.014         0.032
+#>      China       117        10000      0.014            0.013         0.014
+#>  bandwidth cells tier stability stability_low kernel_ratio
+#>      0.020   621    A     0.979         0.964         4.76
+#>      0.015    91    B     0.914         0.869         4.48
+#> 
+#> D = Schoener's overlap, I = Warren's (corrected) overlap of the occupancies
+#> (record density / environment density); 0 = none, 1 = identical. Grades
+#> (below 0.2 no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high,
+#> above 0.8 very high) are those suggested by Rodder and Engler (2011).
+#> breadth_B2 = Levins' standardised breadth (0-1); breadth_adjusted = the same
+#> without the widening by the kernel, from all records; breadth_equal =
+#> breadth_B2 at the number of records of the smallest group; breadth_ratio =
+#> breadth of group1 over group2 at the number of records of the smaller of the
+#> two, with an approximate 95% interval. bandwidth = SD of the kernel as a
+#> share of the axes; cells = raster cells with records; stability,
+#> stability_low = median and 5th percentile of D between the niche and 50
+#> bootstrap samples of its records; kernel_ratio = 95% area of the niche over
+#> that of one kernel (near 1 = only the kernel). Tests: equivalency p_lower
+#> small = not equivalent; similarity p_higher small = more similar than
+#> expected (conservatism), p_lower small = less similar. ses = (observed - null
+#> mean) / null SD.
+plot_niche_overlap(no)
+```
+
+![Climatic niche in China and where the tree is planted](../reference/figures/tutorial-emblematic-relict-overlap-1.png)
+
+The overlap is very limited, and at equal numbers of records the niche
+outside China is about twice as broad. This has a biological meaning: the
+tree tolerates climates far beyond those in which it survived. It does not
+mean that it could establish wild populations there, because planted trees
+are watered, protected and need not reproduce.
+
+`niche_contiguity()` checks whether the limits of the niche are those of the
+species or only those of the climates available:
+
+
+```r
+ct <- niche_contiguity(ginkgo, env)
+ct
+#> Niche contiguity: 1675 records in the space of PC1 and PC2 (100 x 100 cells)
+#> 
+#> IN SHORT
+#> - 16% of the niche perimeter touches the limit of the available climate
+#>   (contiguity magnitude), facing the low end of bio15. There the niche
+#>   limit may be set by the climate available rather than by the species, so
+#>   projections towards those conditions may underestimate it.
+#> - Warning: closing the gaps between sampled cells added 13% of the
+#>   available space (more than 10%, preENM default, not from the literature):
+#>   the grid is fine for the sample. Lower `grid` or raise `n`.
+#> 
+#> - Contiguity shows that the niche may be truncated by the climate
+#>   available, not that it is. The niche holds 99% of the records (Chevalier
+#>   et al. 2024); the two axes explain 83% of the variance. The magnitude
+#>   depends on the grid, the level and the extent of `env`.
+plot_niche_contiguity(ct)
+```
+
+![The niche of all kept records in the available climates](../reference/figures/tutorial-emblematic-relict-contiguity-1.png)
+
+## How far can the records be trusted? {#how-far-can-the-records-be-trusted}
+
+`record_reliability()` gives each record a weight from the kind of evidence
+behind it, and `resolve_collectors()` tells how many different people the
+names of the collectors stand for:
+
+
+```r
+table(record_reliability(ginkgo))
+#> 
+#>  0.5 0.75  0.9    1 
+#>    3    1 1476  195
+rc <- resolve_collectors(china)
+rc
+#> Collector names: 94 distinct strings in 117 records
+#> 
+#> IN SHORT
+#> - Normalisation and clustering reduced 94 strings to 94 (0%). Arino et al.
+#>   (2025) reached 41.5% with checks against outside sources and curators;
+#>   string clustering alone usually reaches less.
+#> - 29% of the strings reached good attribution (medium or full; 57% in Arino
+#>   et al. 2025). 61% of the records have a principal collector that cannot
+#>   be resolved (a surname or initials alone): a limit on any correction that
+#>   depends on collectors.
+#> - 1 string(s) fit several clusters and were not merged;
+#>   collector_sensitivity() draws among their candidates.
+#> - 3 record(s) have no collector.
+#> 
+#> Strings by level:
+#> 
+#>     full   medium      low very low 
+#>        0       27       12       55 
+#> 
+#> Levels after Arino et al. (2025, Table S3), from the strings: very low = a
+#> surname, first name or initials alone, not resolved; low = surname and
+#> initials; medium = surname and full first name, or two surnames; full =
+#> confirmed in `known`. Categories, not probabilities. Ambiguous strings fit
+#> several clusters. The mapping of every string is in x$mapping.
+```
+
+`record_ignorance()` turns the records into a map of how much is known in
+each place, from the completeness, age, reliability and precision of the
+records:
+
+
+```r
+grid <- crop(env[[1]], ext(95, 125, 18, 42))
+ig <- record_ignorance(china, grid, half_life = 30, reliability = as.numeric(
+  record_reliability(china)), min_records = 5, radius_km = 100)
+ig
+#> Biogeographical ignorance (from 117 records: completeness, age, reliability, precision; interpolated within 100 km)
+#> 
+#> IN SHORT
+#> - 100% of the cells have an ignorance above 0.5: there, the records of the
+#>   reference group are few, old, imprecise or from incomplete inventories,
+#>   so missing records of the species say little.
+#> - Where ignorance is high, the weakest component is completeness in 15% of
+#>   the cells (the rest lie beyond 100 km of any record).
+#> - 14% of the cells are interpolated from cells with records and 85% lie
+#>   beyond 100 km of any record (ignorance 1); the components are in
+#>   x$components.
+#> 
+#> Ignorance 0 = well recorded, 1 = nothing recorded (Tessarolo et al. 2021: per
+#> record, the components are added and rescaled to 0-1 over all records; a cell
+#> takes its best record of the focal species, or the mean over the other
+#> species; empty cells are interpolated within 100 km). The threshold of 0.5 is
+#> a preENM default, not from the literature.
+plot_ignorance(ig)
+```
+
+![Biogeographical ignorance in and around China](../reference/figures/tutorial-emblematic-relict-ignorance-1.png)
+
+Most of the region is dark: where no ginkgo was recorded, we do not know
+whether it is absent or nobody reported it. This map uses only the records
+of ginkgo. With the records of all trees as a reference group it would
+separate the two; [tutorial 4](tutorial-mountain-endemic.html) shows how.
+
+## The verdict {#the-verdict}
+
+`assess_enm_data()` collects the results in one table:
+
+
+```r
+assess_enm_data(records = res, sample_size = ss, coverage = nc)
+#> Assessment of the data before modelling: 3 result(s)
+#> 
+#> IN SHORT
+#> - 1 issue(s), 0 to review, 1 ok, 1 for information.
+#> - ISSUE coverage: unfilling 79%: nested model strongly advised.
+#> 
+#>         name           area status                                      finding
+#>     coverage niche coverage  issue unfilling 79%: nested model strongly advised
+#>  sample_size    sample size     ok                  all minimum numbers reached
+#>      records        records   info       3% of 60090 records passed the filters
+#> 
+#> Each status is the verdict of the function that made the result. There is
+#> no overall score, and a diagnostic not run is absent, not ok.
+```
+
+The table has one issue and one "ok", and neither of them is the real
+problem. That problem is that the records of ginkgo show **where people
+plant it and record it**. What could be done with them:
+
+- **A model of the natural niche:** not with these data. It needs records
+  confirmed as natural, for example from the studies cited here, and there
+  are probably too few such places for a correlative model.
+- **A model of where the tree can be grown:** possible, but the question is
+  then a horticultural one, and the planted trees are the data, not the
+  noise.
+- **A map of suitable wild habitat from the filtered records:** the
+  tempting choice, and the wrong one.
+
+Similar problems arise for other widely planted trees, for ornamental and
+crop species, for fish that are stocked, and for animals kept in parks.
+
+## References {#references}
+
+- Gong W, Zeng Z, Chen YY, Chen C, Qiu YX, Fu CX (2008) Glacial refugia of
+  *Ginkgo biloba* and human impact on its genetic diversity: evidence from
+  chloroplast DNA. *Journal of Integrative Plant Biology* 50: 368-374.
+  [doi:10.1111/j.1744-7909.2007.00375.x](https://doi.org/10.1111/j.1744-7909.2007.00375.x)
+- Shen L, Chen XY, Zhang X, Li YY, Fu CX, Qiu YX (2005) Genetic variation of
+  *Ginkgo biloba* L. (Ginkgoaceae) based on cpDNA PCR-RFLPs: inference of
+  glacial refugia. *Heredity* 94: 396-401.
+  [doi:10.1038/sj.hdy.6800616](https://doi.org/10.1038/sj.hdy.6800616)
+- Tang CQ, Yang Y, Ohsawa M, Yi SR, Momohara A, Su WH, et al. (2012)
+  Evidence for the persistence of wild *Ginkgo biloba* (Ginkgoaceae)
+  populations in the Dalou Mountains, southwestern China. *American Journal
+  of Botany* 99: 1408-1414.
+  [doi:10.3732/ajb.1200168](https://doi.org/10.3732/ajb.1200168)
+
+**Next:** [tutorial 4, a mountain endemic](tutorial-mountain-endemic.html).
+**Back to:** [tutorial 1, a first complete workflow](tutorial-first-workflow.html).

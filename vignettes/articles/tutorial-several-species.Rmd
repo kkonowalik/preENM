@@ -1,0 +1,605 @@
+---
+title: "Tutorial 6: several species together"
+---
+
+<!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-several-species.Rmd: edit that file, not this one. -->
+
+
+
+Five conifers make the forests of the Alps: silver fir (*Abies alba*), Norway
+spruce (*Picea abies*), European larch (*Larix decidua*), Swiss stone pine
+(*Pinus cembra*) and mountain pine (*Pinus mugo*). They share slopes, foresters
+and observers. A **joint species distribution model** fits them together, and
+gives two things that separate models do not: a common treatment of what the
+predictors miss, and the associations between species that remain. The second
+is attractive and easily misread. **This tutorial shows how to prepare the data
+for such a model, and how to find out what the associations mean.**
+
+**You will use:** `read_gbif()`, `target_group_check()`,
+`collector_sensitivity()`, `community_matrix()`, `niche_overlap()`,
+`to_hmsc()`, `spatial_folds()`, `hmsc_grid()`, `hmsc_maps()`,
+`evaluate_models()` and `prediction_overlap()`. The model is fitted with the
+package Hmsc (Tikhonov et al. 2020). The article
+[Joint models with Hmsc](hmsc.html) explains its settings.
+
+## Records {#records}
+
+The records are all conifers of the Alps in GBIF since 2000
+([10.15468/dl.crjbug](https://doi.org/10.15468/dl.crjbug)), and not only our
+five species. The others tell us how well each place was searched.
+
+
+```r
+library(preENM)
+library(terra)
+library(Hmsc)
+rgbif::occ_download_get("0028981-261214114630708")
+occ <- read_gbif("0028981-261214114630708.zip")
+```
+
+
+```r
+occ <- read_gbif(file.path(d_gbif, "0028981-261214114630708.zip"))
+nrow(occ)
+#> [1] 708833
+unc <- as.numeric(occ$coordinateUncertaintyInMeters)
+occ <- occ[!is.na(unc) & unc <= 2000 & !is.na(occ$species) &
+             occ$occurrenceStatus == "DETECTED", ]
+nrow(occ)
+#> [1] 265986
+length(unique(occ$species))
+#> [1] 116
+conifers <- c("Abies alba", "Picea abies", "Larix decidua", "Pinus cembra",
+              "Pinus mugo")
+table(occ$species)[conifers]
+#> 
+#>    Abies alba   Picea abies Larix decidua  Pinus cembra    Pinus mugo 
+#>         39432         87927         34450          4069          8451
+```
+
+Cells will be about 10 km wide, so records known to within 2 km are precise
+enough.
+
+
+```r
+box <- ext(5.5, 16.5, 44, 48.2)
+bio <- geodata::worldclim_tile("bio", lon = 10, lat = 46, path = ".")
+names(bio) <- paste0("bio", 1:19)
+elev <- geodata::worldclim_tile("elev", lon = 10, lat = 46, path = ".")
+names(elev) <- "elev"
+fine <- crop(c(bio[[c("bio1", "bio4", "bio12", "bio15")]], elev), box)
+env <- aggregate(fine, 10, "mean", na.rm = TRUE)
+env <- mask(env, env$elev >= 500, maskvalues = c(0, NA))
+env
+#> class       : SpatRaster 
+#> dimensions  : 51, 132, 5  (nrow, ncol, nlyr)
+#> resolution  : 0.0833, 0.0833  (x, y)
+#> extent      : 5.5, 16.5, 44, 48.2  (xmin, xmax, ymin, ymax)
+#> coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+#> source(s)   : memory
+#> names       :  bio1, bio4, bio12, bio15, elev 
+#> min values  : -5.54,  502,   260,  6.63,  500 
+#> max values  : 13.08,  811,  2430, 47.82, 3293
+```
+
+We leave out cells below 500 m on average. In the lowlands these trees are
+mostly planted, and a planted tree says little about the climate that the
+species needs.
+
+## From records to presences and absences {#from-records-to-presences-and-absences}
+
+A joint model needs a table of sites and species with **1 for present and 0
+for absent**. GBIF has no zeros. `community_matrix()` makes them where they can
+be defended: in cells that were visited so often that a missing species is
+probably absent. It estimates from the visits how many conifers each cell has,
+and keeps cells in which at least 75% of them were recorded.
+
+
+```r
+cm <- community_matrix(occ, template = env[[1]], species = conifers,
+                       reference = occ, threshold = 0.75, min_records = 20)
+```
+
+
+```r
+cm
+#> Community matrix: 1243 sites x 5 species (completeness chao2, threshold 0.75)
+#> 
+#> IN SHORT
+#> - 5054 cells hold records; 1457 have enough records and visits to judge
+#>   their inventory (at least 20 records and 2 visits), and 1243 (85%) of
+#>   these are at least 75% complete.
+#> - The matrix has 1243 sites: 1243 complete.
+#> - At this completeness Hmsc recovered niches, distributions and residual
+#>   co-occurrences in the tests of Romera-Romera & Nieto-Lugilde (2025),
+#>   which needed at least 50% for the first two and 75% for co-occurrences.
+#> 
+#>        species records cells presences retained prevalence
+#>     Abies alba   35280  1791       871     0.49       0.70
+#>    Picea abies   80829  2726      1095     0.40       0.88
+#>  Larix decidua   33320  1943       852     0.44       0.69
+#>   Pinus cembra    4067   615       359     0.58       0.29
+#>     Pinus mugo    8382  1042       479     0.46       0.39
+#> 
+#> completeness = observed / estimated species of a cell (bias-corrected Chao2
+#> over visits, as in bdvis); records = records of the species; cells = cells
+#> with records; presences = 1s in the matrix; retained = presences / cells;
+#> prevalence = presences / sites. The 50% and 75% limits are from
+#> Romera-Romera & Nieto-Lugilde (2025); min_presences = 10 and the two-visit
+#> rule are preENM defaults, not from the literature. x$sensitivity shows the
+#> matrix at other thresholds.
+plot_community_matrix(cm)
+```
+
+![How completely each cell was searched for conifers](../reference/figures/tutorial-several-species-cmshow-1.png)
+
+Most cells were never searched well enough. That is the price, and the map
+shows its pattern: France and Salzburg are over-represented, while large parts
+of Italy, Slovenia and eastern Austria are missing. The model will know the
+Italian side of the Alps mostly from other places.
+
+
+```r
+plot_community_matrix(cm, type = "threshold")
+```
+
+![Sites left at other limits of completeness](../reference/figures/tutorial-several-species-thresholds-1.png)
+
+A stricter limit costs sites quickly. We stay at 75%, the value below which
+residual associations could not be recovered in simulations (Romera-Romera &
+Nieto-Lugilde 2025).
+
+## Are the other records a fair measure of the search? {#are-the-other-records-a-fair-measure}
+
+Records of other species measure the effort only if they were collected in the
+same way. `target_group_check()` compares where, when and how. We take the
+stone pine, the rarest of the five, against all other conifers:
+
+
+```r
+pine <- occ[occ$species == "Pinus cembra", ]
+others <- occ[occ$species != "Pinus cembra", ]
+tg <- target_group_check(pine, others)
+tg
+#> Target group check: 4069 focal and 261917 target records
+#> 
+#> IN SHORT
+#> - Partly different in time: check the details below.
+#> - 100% of the focal records lie in 10 km cells with target records; median
+#>   distance to the nearest target record 0.0033 km.
+#> - Median year: focal 2019, target 2010; 92% of the focal records fall
+#>   within the target's 5th-95th percentile of years.
+#> 
+#>         account                                             measure value
+#>           space share of focal records in cells with target records  1.00
+#>            time                Kolmogorov-Smirnov distance of years  0.28
+#>  kind of record            total variation distance of record kinds  0.02
+#>            grade
+#>             same
+#>  partly the same
+#>             same
+#> 
+#> Grades: space same at >= 90% of focal records in cells with target records,
+#> partly at >= 70%; time and kind of record same at a distance <= 0.2, partly
+#> at <= 0.4. preENM defaults, not from the literature. Matching where, when
+#> and how does not prove the same observation process; a mismatch shows a
+#> different one.
+plot_target_group(tg)
+```
+
+![Years of the records of the stone pine and of the other conifers](../reference/figures/tutorial-several-species-target-1.png)
+
+
+```r
+co <- collector_sensitivity(pine, others, crop(env[["bio1"]], box), n_rep = 5)
+co
+#> Collector sensitivity of the observer-weighted background: 5 identity assignment(s)
+#> 
+#> IN SHORT
+#> - 6344 collector string(s) (60% of the target records) could be more than
+#>   one person. Across the assignments, 0.2% of the background probability
+#>   moves between replicates; the median coefficient of variation of a cell's
+#>   density is 0 (0.7% of cells above 0.25).
+#> - 100% of the target records are up- or down-weighted alike in every
+#>   replicate.
+#> - Keeping only medium or better names keeps 57% of the target records and
+#>   2573 of 8904 collectors; records per collector 20.5 -> 40.5,
+#>   single-record collectors 54% -> 43%; 44% of the background probability
+#>   moves. Dropping unresolved names is not neutral: here it represents
+#>   prolific collectors more.
+#> - No study has compared confident-only filtering, confidence weighting and
+#>   ordinary assignment in PW-OOA or TGOB+: this is a sensitivity analysis,
+#>   not a correction of a known bias. The unresolved share limits any
+#>   correction based on collectors.
+#> 
+#>               set target_records collectors records_per_collector
+#>       all records         182835       8904                  20.5
+#>  medium or better         104256       2573                  40.5
+#>  single_record_collectors share_of_records
+#>                     0.542             1.00
+#>                     0.432             0.57
+#> 
+#> Replicates: ambiguous strings assigned uniformly to one of their candidates
+#> (a preENM default). Moves = half the summed absolute difference of the scaled
+#> densities, averaged over pairs of replicates; up-weighted = more than an even
+#> share of the density. The 0.25 limit of the coefficient of variation is a
+#> preENM default, not from the literature. Layers in x$raster, background
+#> points in x$backgrounds.
+#> 
+#> A preENM sensitivity analysis: how much the result depends on the identity
+#> of the collectors. The others are listed in ?sensitivity_analyses.
+plot_collector_sensitivity(co)
+```
+
+![How much the background changes with the treatment of collector names](../reference/figures/tutorial-several-species-collectors-1.png)
+
+Place and kind of record match. The years do not entirely: the records of the
+stone pine are younger. The second check asks whether the result depends on
+who is hidden behind a name such as "J. Smith". Here it does not, but
+dropping the unclear names would change the background a lot, so we keep them.
+
+## Do the species share a niche? {#do-the-species-share-a-niche}
+
+Before modelling, compare the climates in which the species were found. All
+five were looked for in the same cells, so they get the same background: the
+sites of the matrix.
+
+
+```r
+present <- do.call(rbind, lapply(conifers, function(s)
+  data.frame(lon = cm$sites$x, lat = cm$sites$y, group = s)[cm$Y[, s] == 1, ]))
+searched <- env[[1]] * NA
+searched[cm$sites$cell] <- 1
+no <- niche_overlap(present, env[[c("bio1", "bio4", "bio12", "bio15")]],
+                    background = searched, n_rep = 50, seed = 1)
+#> 387 record(s) without predictor values were dropped.
+no
+#> Niche overlap: 5 groups in the PCA environmental space (100 x 100 grid; background: given)
+#> 
+#> IN SHORT
+#> - Of 10 pairs, the most alike are Picea abies and Larix decidua (very high
+#>   overlap, D = 0.88), and the least alike Abies alba and Pinus cembra
+#>   (moderate overlap, D = 0.46).
+#> - Equivalency test: the niches of 8 of 10 pairs are not equivalent; those
+#>   of Picea abies and Larix decidua, Larix decidua and Pinus mugo cannot be
+#>   told apart from random splits of the pooled records.
+#> - Similarity test, each pair in both directions: more similar than expected
+#>   from the available environments in 8 of 20 comparisons, less similar in
+#>   11, neither in 1.
+#> - Niches from the broadest to narrowest, at equal numbers of records: Picea
+#>   abies (0.91), Larix decidua (0.84), Abies alba (0.82), Pinus mugo (0.75),
+#>   Pinus cembra (0.57).
+#> - The table below has all pairs; print(x, all_pairs = TRUE) describes each
+#>   of them in words.
+#> - Resampling the records of a group changes its own niche to a D of 0.92
+#>   (Abies alba), 0.93 (Picea abies), 0.92 (Larix decidua), 0.91 (Pinus
+#>   cembra), 0.90 (Pinus mugo) in the median. A D between groups close to
+#>   these values is no more than noise; with few records lower values can be
+#>   too, which the equivalency test allows for.
+#> - Only 50 replicates: p-values cannot be smaller than 0.02; use 100 or
+#>   more.
+#> 
+#>         group1        group2     D     I expansion stability unfilling
+#>     Abies alba   Picea abies 0.819 0.965     0.064     0.936     0.004
+#>     Abies alba Larix decidua 0.727 0.925     0.087     0.913     0.041
+#>     Abies alba  Pinus cembra 0.465 0.756     0.160     0.840     0.419
+#>     Abies alba    Pinus mugo 0.627 0.878     0.118     0.882     0.151
+#>    Picea abies Larix decidua 0.877 0.983     0.008     0.992     0.032
+#>    Picea abies  Pinus cembra 0.633 0.884     0.025     0.975     0.334
+#>    Picea abies    Pinus mugo 0.778 0.960     0.024     0.976     0.119
+#>  Larix decidua  Pinus cembra 0.720 0.930     0.018     0.982     0.214
+#>  Larix decidua    Pinus mugo 0.851 0.980     0.020     0.980     0.060
+#>   Pinus cembra    Pinus mugo 0.766 0.942     0.143     0.857     0.010
+#>  breadth_ratio breadth_low breadth_high eq_p_lower eq_ses sim12_p_higher
+#>          0.879       0.819        0.943      0.020  -5.44          0.039
+#>          0.959       0.903        1.018      0.020 -10.86          1.000
+#>          1.417       1.267        1.586      0.020 -19.73          1.000
+#>          1.069       0.967        1.181      0.020 -14.00          1.000
+#>          1.093       1.043        1.145      0.176  -1.03          1.000
+#>          1.579       1.420        1.756      0.020 -13.62          1.000
+#>          1.204       1.112        1.302      0.020  -7.26          1.000
+#>          1.466       1.316        1.632      0.020  -6.30          1.000
+#>          1.116       1.010        1.234      0.176  -1.06          0.039
+#>          0.760       0.675        0.856      0.020  -3.37          0.020
+#>  sim21_p_higher
+#>           1.000
+#>           1.000
+#>           1.000
+#>           1.000
+#>           0.020
+#>           0.020
+#>           0.020
+#>           0.020
+#>           0.020
+#>           0.118
+#> 
+#> Groups:
+#>          group n_records n_background breadth_B2 breadth_adjusted breadth_equal
+#>     Abies alba       748         1047      0.834            0.782         0.819
+#>    Picea abies       948         1047      0.958            0.935         0.905
+#>  Larix decidua       759         1047      0.870            0.846         0.836
+#>   Pinus cembra       357         1047      0.571            0.565         0.571
+#>     Pinus mugo       457         1047      0.764            0.749         0.754
+#>  bandwidth cells tier stability stability_low kernel_ratio
+#>      0.061   748    A     0.922         0.895         7.21
+#>      0.064   948    A     0.926         0.907         7.53
+#>      0.062   759    A     0.921         0.904         7.96
+#>      0.061   357    A     0.907         0.866         6.51
+#>      0.063   457    A     0.903         0.874         7.50
+#> 
+#> D = Schoener's overlap, I = Warren's (corrected) overlap of the occupancies
+#> (record density / environment density); 0 = none, 1 = identical. Grades
+#> (below 0.2 no or very limited, 0.2-0.4 low, 0.4-0.6 moderate, 0.6-0.8 high,
+#> above 0.8 very high) are those suggested by Rodder and Engler (2011).
+#> breadth_B2 = Levins' standardised breadth (0-1); breadth_adjusted = the same
+#> without the widening by the kernel, from all records; breadth_equal =
+#> breadth_B2 at the number of records of the smallest group; breadth_ratio =
+#> breadth of group1 over group2 at the number of records of the smaller of the
+#> two, with an approximate 95% interval. bandwidth = SD of the kernel as a
+#> share of the axes; cells = raster cells with records; stability,
+#> stability_low = median and 5th percentile of D between the niche and 50
+#> bootstrap samples of its records; kernel_ratio = 95% area of the niche over
+#> that of one kernel (near 1 = only the kernel). Tests: equivalency p_lower
+#> small = not equivalent; similarity p_higher small = more similar than
+#> expected (conservatism), p_lower small = less similar. ses = (observed - null
+#> mean) / null SD.
+plot_niche_overlap(no, pair = 3)
+```
+
+![Niches of silver fir and stone pine](../reference/figures/tutorial-several-species-niches-1.png)
+
+The species form a sequence from the fir, the tree of mild and moist places, to
+the stone pine, the tree of the timberline. The stone pine has the narrowest
+niche, and most of it lies inside those of the larch and the spruce.
+
+## The joint model {#the-joint-model}
+
+`to_hmsc()` turns the matrix and the climate into the input of Hmsc, with
+spatial folds for the cross-validation:
+
+
+```r
+hm <- to_hmsc(cm, env[[c("bio1", "bio12", "bio15")]],
+              formula = ~ poly(bio1, 2, raw = TRUE) + bio12 + bio15,
+              folds = function(s) spatial_folds(s, k = 4, block_size = 100,
+                                                coords = c("x", "y"), seed = 1))
+#> 196 site(s) without values in every layer of `env` were dropped.
+hm
+#> Input for Hmsc
+#> 
+#> IN SHORT
+#> - 1047 sites x 5 species, 3 predictor(s): bio1, bio12, bio15; response
+#>   probit.
+#> - Spatial random level `site`: nearest-neighbour Gaussian process (10
+#>   neighbours) on coordinates in km.
+#> - 4 folds from preENM for computePredictedValues(partition = x$partition).
+#> - 196 site(s) without predictor values were dropped.
+#> - In projections to other times the spatial level carries today's residual
+#>   pattern along: compare with a model without it (spatial = "none"); see
+#>   ?to_hmsc.
+#> 
+#> Use:
+#>   m <- do.call(Hmsc::Hmsc, x$args)
+#>   m <- Hmsc::sampleMcmc(m, thin = 10, samples = 250, transient = 2500,
+#>                         nChains = 4)
+#>   cv <- Hmsc::computePredictedValues(m, partition = x$partition)
+#>   Hmsc::evaluateModelFit(m, cv)
+```
+
+
+```r
+set.seed(1)
+joint <- sampleMcmc(do.call(Hmsc, hm$args), thin = 10, samples = 250,
+                    transient = 2500, nChains = 3, nParallel = 3, verbose = 0)
+```
+
+
+```r
+post <- convertToCodaObject(joint)
+summary(coda::effectiveSize(post$Beta))
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#>      93     452     550     542     705     811
+psrf <- coda::gelman.diag(post$Beta, multivariate = FALSE)$psrf[, 1]
+summary(psrf)
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#>   0.998   1.003   1.011   1.031   1.019   1.258
+```
+
+The model is estimated by simulation, so first ask whether the simulation has
+settled. The second table should be close to 1 for all parameters. Here the
+largest is 1.26. For a tutorial this will do; for a paper, run longer
+chains until all are below 1.1.
+
+
+```r
+pred_cv <- computePredictedValues(joint, partition = hm$partition,
+                                  nParallel = 3, verbose = 0)
+#> Cross-validation, fold 1 out of 4
+#> setting updater$GammaEta=FALSE: not implemented for spatial methods 'GPP' and 'NNGP'
+#> Cross-validation, fold 2 out of 4
+#> setting updater$GammaEta=FALSE: not implemented for spatial methods 'GPP' and 'NNGP'
+#> Cross-validation, fold 3 out of 4
+#> setting updater$GammaEta=FALSE: not implemented for spatial methods 'GPP' and 'NNGP'
+#> Cross-validation, fold 4 out of 4
+#> setting updater$GammaEta=FALSE: not implemented for spatial methods 'GPP' and 'NNGP'
+joint_cv <- apply(pred_cv, 1:2, mean)
+```
+
+Is a joint model better than five separate ones? We fit the simplest
+alternative, a GLM per species with the same predictors, and test both in the
+same folds:
+
+
+```r
+colnames(joint_cv) <- conifers
+y <- hm$Y
+x <- hm$args$XData
+glm_cv <- sapply(conifers, function(s) {
+  p <- numeric(nrow(x))
+  for (k in unique(hm$partition)) {
+    test <- hm$partition == k
+    g <- glm(y ~ poly(bio1, 2) + bio12 + bio15, binomial,
+             data.frame(y = y[, s], x)[!test, ])
+    p[test] <- predict(g, x[test, ], type = "response")
+  }
+  p
+})
+sapply(conifers, function(s) {
+  e <- evaluate_models(data = data.frame(obs = y[, s],
+                                         joint = joint_cv[, s],
+                                         single = glm_cv[, s]),
+                       data_type = "absence")
+  unlist(setNames(e$AUC, e$model)[c("joint", "single")])
+})
+#>        Abies alba Picea abies Larix decidua Pinus cembra Pinus mugo
+#> joint       0.840       0.636         0.837        0.859      0.770
+#> single      0.841       0.634         0.840        0.857      0.772
+```
+
+The two are the same: the scores differ by 0.003 at most. **The joint model
+does not predict these trees better than five simple models.** That is no
+failure. The temperature already says most of what can be known about where they
+grow, and in a new place, where no other tree has been recorded either, the
+model has nothing to borrow from. What the joint model adds is something else:
+an uncertainty for every cell, and the associations below.
+
+## What the associations mean {#what-the-associations-mean}
+
+
+```r
+vp <- computeVariancePartitioning(joint)
+round(vp$vals, 2)
+#>                           Abies alba Picea abies Larix decidua Pinus cembra
+#> poly(bio1, 2, raw = TRUE)       0.75        0.39          0.56         0.92
+#> bio12                           0.05        0.09          0.08         0.02
+#> bio15                           0.08        0.01          0.24         0.01
+#> Random: site                    0.12        0.51          0.13         0.05
+#>                           Pinus mugo
+#> poly(bio1, 2, raw = TRUE)       0.18
+#> bio12                           0.08
+#> bio15                           0.58
+#> Random: site                    0.15
+```
+
+The table shows how much of the explained variation each part takes.
+Temperature separates the species most strongly for the fir and the stone
+pine. The row `Random: site` is what the sites share beyond the climate.
+
+
+```r
+as <- computeAssociations(joint)[[1]]
+strong <- as$support > 0.95 | as$support < 0.05
+round(as$mean * strong, 2)
+#>               Abies alba Picea abies Larix decidua Pinus cembra Pinus mugo
+#> Abies alba          1.00        0.99          0.99         0.98       0.99
+#> Picea abies         0.99        1.00          0.99         0.98       0.99
+#> Larix decidua       0.99        0.99          1.00         0.98       0.99
+#> Pinus cembra        0.98        0.98          0.98         1.00       0.98
+#> Pinus mugo          0.99        0.99          0.99         0.98       1.00
+```
+
+All ten pairs are strongly and positively associated. It is tempting to write
+that these trees help each other. But think of what could cause **the same
+sign and nearly the same strength in every pair**: not ten separate
+relationships, but one property of the sites that acts on all species. Two
+candidates can be checked with the matrix itself:
+
+
+```r
+found <- rowSums(cm$Y)
+data.frame(species_found = 0:5,
+           sites = as.vector(table(factor(found, 0:5))),
+           median_visits = as.vector(tapply(cm$sites$n_visits,
+                                            factor(found, 0:5), median)))
+#>   species_found sites median_visits
+#> 1             0    65            21
+#> 2             1    69            20
+#> 3             2   279            21
+#> 4             3   387            24
+#> 5             4   347            28
+#> 6             5    96            36
+round(cor(cm$sites$n_visits, found, method = "spearman"), 2)
+#> [1] 0.21
+```
+
+Sites in which more of the five species were found had also been visited more
+often. So a part of the association is still **uneven searching**, although we
+kept only cells with a nearly complete inventory. The correlation is weak,
+though, and the rest may be the share of forest in a cell, which is not among
+our predictors. Neither is an interaction between trees. To speak of
+interactions one would need plots in which every tree was counted, and
+predictors for forest cover and land use.
+
+## Maps {#maps}
+
+
+```r
+g <- hmsc_grid(hm, env)
+gr <- prepareGradient(joint, XDataNew = g$XDataNew, sDataNew = g$sDataNew)
+```
+
+
+```r
+set.seed(1)
+pr <- predict(joint, Gradient = gr, expected = TRUE, predictEtaMean = TRUE)
+```
+
+
+```r
+maps <- hmsc_maps(pr, g)
+plot(maps, range = c(0, 1), nc = 2,
+     col = hcl.colors(100, "Greens 3", rev = TRUE))
+```
+
+![Predicted probability of occurrence](../reference/figures/tutorial-several-species-mapfig-1.png)
+
+
+```r
+plot(hmsc_maps(pr, g, fun = "sd"), nc = 2,
+     col = hcl.colors(100, "Oranges", rev = TRUE))
+```
+
+![Standard deviation of the predictions over the posterior](../reference/figures/tutorial-several-species-sdfig-1.png)
+
+The second figure is an advantage of a Bayesian model: every cell has its own
+uncertainty. `prediction_overlap()` compares the maps in the way we compared
+the niches:
+
+
+```r
+prediction_overlap(maps)
+#>           layer1        layer2     D     I    rho
+#> 1     Abies alba   Picea abies 0.870 0.971  0.417
+#> 2     Abies alba Larix decidua 0.732 0.913 -0.686
+#> 3     Abies alba  Pinus cembra 0.418 0.682 -0.605
+#> 4     Abies alba    Pinus mugo 0.671 0.890 -0.392
+#> 5    Picea abies Larix decidua 0.845 0.974  0.178
+#> 6    Picea abies  Pinus cembra 0.536 0.815  0.239
+#> 7    Picea abies    Pinus mugo 0.766 0.951  0.509
+#> 8  Larix decidua  Pinus cembra 0.649 0.898  0.833
+#> 9  Larix decidua    Pinus mugo 0.823 0.970  0.725
+#> 10  Pinus cembra    Pinus mugo 0.644 0.878  0.547
+```
+
+## What to remember {#what-to-remember}
+
+- Download the whole group, not only your species. It tells you where a
+  missing species is really absent.
+- Look at the map of the usable cells before you look at any result.
+- Compare a joint model with simple separate models in the same folds. Better
+  prediction is not guaranteed.
+- When all residual associations have the same sign, suspect the data before
+  you suspect the species.
+
+## References {#references}
+
+- Romera-Romera D, Nieto-Lugilde D (2025) Should we exploit opportunistic
+  databases with joint species distribution models? Artificial and real data
+  suggest it depends on the sampling completeness. *Ecography* 2025: e07340.
+  [doi:10.1111/ecog.07340](https://doi.org/10.1111/ecog.07340)
+- Tikhonov G et al. (2020) Joint species distribution modelling with the
+  R-package Hmsc. *Methods in Ecology and Evolution* 11: 442-447.
+  [doi:10.1111/2041-210X.13345](https://doi.org/10.1111/2041-210X.13345)
+
+**Next:** [tutorial 7, a simulated species, designing the study](tutorial-simulated-design.html).
+**Back to:** [tutorial 5, past climates](tutorial-past-climates.html).

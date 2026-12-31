@@ -27,6 +27,10 @@ remember the columns and the CRS they were made with. When a function
 returns the records it was given as `sf` or `SpatVector`, they come back
 as a table with `lon` and `lat` in degrees.
 
+**Units.** A projected map may be in metres, kilometres or feet: the
+unit is read from its CRS, and distances and areas are given in km and
+km2. A map without a CRS is read as metres where a function accepts one.
+
 For example, the ranges of two ensembles are compared with
 `range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)`.
 

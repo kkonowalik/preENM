@@ -261,6 +261,12 @@ tolerance.
   preENM evaluates the same predictions on any points you give, with any
   metrics, and selects by the trade-off between them; with independent
   absences this is the stronger test.
+- **Layer names** such as `CHELSA_bio1_1981-2010_V.2.1` (with a hyphen)
+  or `1` are not valid names in R, and the models of biomod2 stop at
+  them.
+  [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md)
+  warns; change them once, before anything else:
+  `names(env) <- make.names(names(env))`.
 - The folds of preENM can be audited before modelling
   ([`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),
   [`plot_folds()`](https://kkonowalik.github.io/preENM/reference/plot_folds.md))

@@ -36,8 +36,9 @@ topo_indices(
 
 - dem:
 
-  Elevation raster (`SpatRaster` or file path), one layer, in metres. A
-  projected CRS in metres or longitude/latitude.
+  Elevation raster (`SpatRaster` or file path), one layer, in metres,
+  whatever the unit of the map (longitude/latitude or any projected
+  CRS).
 
 - indices:
 

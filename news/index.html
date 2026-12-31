@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,9 +61,29 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/v2.95.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/kkonowalik/preENM/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.95.1" id="preenm-2951">preENM 2.95.1<a class="anchor" aria-label="anchor" href="#preenm-2951"></a></h2>
+<p>A second review of version 2.95.0, with all tests, the downloads and the modelling programs run again. <strong>Results that can change for the same input</strong> are listed first.</p>
+<ul><li>
+<strong>CHELSA moved to another server.</strong> Its former address refuses every request (“403 Forbidden”), so <code><a href="../reference/chelsa_monthly_urls.html">chelsa_monthly_urls()</a></code>, <code><a href="../reference/download_chelsa_monthly.html">download_chelsa_monthly()</a></code> and <code><a href="../reference/download_chelsa_trace21k.html">download_chelsa_trace21k()</a></code> of all earlier versions no longer work. They now use the address given in the data records of EnviDat. Files that you have already are kept and are not downloaded again. If a server refuses a request in future, the message says so instead of pointing to your connection.</li>
+<li>
+<strong>Maps in kilometres or feet were read as if they were in metres.</strong> Projected maps are mostly in metres, but some national and state grids are in US feet. Cell sizes, radii and distances were then wrong by the factor between the units (3.3 for feet) in <code><a href="../reference/uncertainty_environment.html">uncertainty_environment()</a></code>, <code><a href="../reference/jitter_uncertainty.html">jitter_uncertainty()</a></code>, <code><a href="../reference/thin_distance.html">thin_distance()</a></code>, <code><a href="../reference/thin_environment.html">thin_environment()</a></code>, <code><a href="../reference/spatial_folds.html">spatial_folds()</a></code>, <code><a href="../reference/buffer_exclusion.html">buffer_exclusion()</a></code>, <code><a href="../reference/geographic_null.html">geographic_null()</a></code>, <code><a href="../reference/suggest_block_size.html">suggest_block_size()</a></code>, <code><a href="../reference/sampling_aggregation.html">sampling_aggregation()</a></code>, <code><a href="../reference/accessibility_effort.html">accessibility_effort()</a></code>, <code><a href="../reference/topo_indices.html">topo_indices()</a></code>, <code><a href="../reference/grain_sensitivity.html">grain_sensitivity()</a></code>, <code><a href="../reference/niche_scaling.html">niche_scaling()</a></code>, <code><a href="../reference/variable_relevance.html">variable_relevance()</a></code>, <code><a href="../reference/range_metrics.html">range_metrics()</a></code>, the range buffer and the climate window of <code><a href="../reference/filter_occurrences.html">filter_occurrences()</a></code>, the block bootstrap of <code><a href="../reference/evaluate_models.html">evaluate_models()</a></code> and the <code>"thickening"</code>, <code>"aggregation"</code> and target-group backgrounds of <code><a href="../reference/sample_background.html">sample_background()</a></code>. The unit is now read from the CRS. <strong>Maps in metres and in longitude and latitude give the same results as before</strong>, but for the two points below. <code><a href="../reference/delimit_m.html">delimit_m()</a></code> says so when the <code>crs</code> you give is not in metres.</li>
+<li>
+<strong><code><a href="../reference/accessibility_effort.html">accessibility_effort()</a></code> with a raster of roads or settlements in another projection</strong> still marked some cells next to a source and could miss one. A cell is now marked when the centre of a source cell lies in it (or, for a coarse raster, when its own centre lies in a source cell). Only the part of the raster under your grid is read, so a global file no longer takes long.</li>
+<li>A radius that is a whole number of cells could lose its outer ring to rounding in <code><a href="../reference/topo_indices.html">topo_indices()</a></code> with <code>radius_unit = "km"</code>, <code><a href="../reference/ignorance_map.html">ignorance_map()</a></code> and <code><a href="../reference/record_ignorance.html">record_ignorance()</a></code>.</li>
+<li>
+<strong>An interrupted download was taken for the whole file</strong> by <code><a href="../reference/download_shoreline.html">download_shoreline()</a></code> and <code><a href="../reference/download_regions.html">download_regions()</a></code>, which then failed each time until the file was deleted by hand. A file now gets its name only when it is complete, and a damaged one is downloaded again.</li>
+<li>
+<strong>Layer names such as those of CHELSA’s files</strong> (<code>CHELSA_bio1_1981-2010_V.2.1</code>) are not valid names in R, and several programs stop at them with an error that does not say so. <code><a href="../reference/sdm_software.html">to_sdm()</a></code> and <code><a href="../reference/sdm_software.html">to_flexsdm()</a></code> now name the layers and how to change them, <code><a href="../reference/to_biomod2.html">to_biomod2()</a></code>, <code><a href="../reference/sdm_software.html">to_enmeval()</a></code> and <code><a href="../reference/sdm_software.html">to_enmtools()</a></code> warn, and <code><a href="../reference/to_hmsc.html">to_hmsc()</a></code> writes a formula that works with them. Maxent takes such names as they are.</li>
+<li>
+<code><a href="../reference/read_maxent.html">read_maxent()</a></code> names the output folders when it is given the folder above them.</li>
+<li>Points given as <code>SpatVector</code> or <code>sf</code> without any other column are read (<code><a href="../reference/thin_distance.html">thin_distance()</a></code> and others stopped).</li>
+<li>
+<code><a href="../reference/community_matrix.html">community_matrix()</a></code> says when no cell is complete enough and the matrix is empty, and <code><a href="../reference/to_hmsc.html">to_hmsc()</a></code> stops there with the reason.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.95.0" id="preenm-2950">preENM 2.95.0<a class="anchor" aria-label="anchor" href="#preenm-2950"></a></h2>
 <p>A review of how the functions work together: maps are now passed from step to step as records and areas already were, and what one step knows is no longer lost in the next. <strong>Results that can change for the same input</strong> are listed first.</p>
@@ -134,7 +154,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.94.1" id="preenm-2941">preENM 2.94.1<a class="anchor" aria-label="anchor" href="#preenm-2941"></a></h2>
-<ul><li>The installed package is smaller, below the 5 MB above which <code>R CMD check</code> reports the size. The logo in the help is now stored with 256 colours, a fifth of its former size; it looks the same. “Get started” shows two of the simulated models instead of four.</li>
+<ul><li>The installed package is smaller: on Linux and Windows below the 5 MB above which <code>R CMD check</code> reports the size, on macOS 5.4 MB. The logo in the help is now stored with 256 colours, a fifth of its former size; it looks the same. “Get started” shows two of the simulated models instead of four.</li>
 <li>The example of <code><a href="../reference/accuracy_by_novelty.html">accuracy_by_novelty()</a></code> is faster; it was close to the 5 seconds that CRAN allows. No function has changed.</li>
 </ul></div>
     <div class="section level2">

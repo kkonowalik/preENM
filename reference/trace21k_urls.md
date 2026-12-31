@@ -61,13 +61,13 @@ head(trace21k_urls(kyr_bp = 21))
 #> 4 tasmax     4    -190     21
 #> 5 tasmax     5    -190     21
 #> 6 tasmax     6    -190     21
-#>                                                                                                   url
-#> 1 https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_1_-190_V1.0.tif
-#> 2 https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_2_-190_V1.0.tif
-#> 3 https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_3_-190_V1.0.tif
-#> 4 https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_4_-190_V1.0.tif
-#> 5 https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_5_-190_V1.0.tif
-#> 6 https://os.zhdk.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_6_-190_V1.0.tif
+#>                                                                                                    url
+#> 1 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_1_-190_V1.0.tif
+#> 2 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_2_-190_V1.0.tif
+#> 3 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_3_-190_V1.0.tif
+#> 4 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_4_-190_V1.0.tif
+#> 5 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_5_-190_V1.0.tif
+#> 6 https://zhc-c.s3.cloud.switch.ch/chelsav1/chelsa_trace/tasmax/CHELSA_TraCE21k_tasmax_6_-190_V1.0.tif
 #>                                     file
 #> 1 CHELSA_TraCE21k_tasmax_1_-190_V1.0.tif
 #> 2 CHELSA_TraCE21k_tasmax_2_-190_V1.0.tif

@@ -537,6 +537,11 @@ as a long table.
   not run (its `maxent()` takes the same tables), and the files for
   Wallace 2.2 were written but not uploaded to it. Other versions may
   name their arguments differently.
+- **Layer names.** A name such as `CHELSA_bio1_1981-2010_V.2.1` is not a
+  valid name in R (it holds a hyphen), and sdm, flexsdm, ENMTools, the
+  maxnet models of ENMeval and the models of biomod2 stop at it; Maxent
+  (Java) does not. Change the names once, before anything else:
+  `names(env) <- make.names(names(env))`. The converters say so too.
 - Each program has its own way of making folds and background. With
   preENM’s, they can be audited before modelling
   ([`fold_report()`](https://kkonowalik.github.io/preENM/reference/fold_report.md),

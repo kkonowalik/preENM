@@ -1,5 +1,98 @@
 # Changelog
 
+## preENM 2.95.1
+
+A second review of version 2.95.0, with all tests, the downloads and the
+modelling programs run again. **Results that can change for the same
+input** are listed first.
+
+- **CHELSA moved to another server.** Its former address refuses every
+  request (“403 Forbidden”), so
+  [`chelsa_monthly_urls()`](https://kkonowalik.github.io/preENM/reference/chelsa_monthly_urls.md),
+  [`download_chelsa_monthly()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_monthly.md)
+  and
+  [`download_chelsa_trace21k()`](https://kkonowalik.github.io/preENM/reference/download_chelsa_trace21k.md)
+  of all earlier versions no longer work. They now use the address given
+  in the data records of EnviDat. Files that you have already are kept
+  and are not downloaded again. If a server refuses a request in future,
+  the message says so instead of pointing to your connection.
+- **Maps in kilometres or feet were read as if they were in metres.**
+  Projected maps are mostly in metres, but some national and state grids
+  are in US feet. Cell sizes, radii and distances were then wrong by the
+  factor between the units (3.3 for feet) in
+  [`uncertainty_environment()`](https://kkonowalik.github.io/preENM/reference/uncertainty_environment.md),
+  [`jitter_uncertainty()`](https://kkonowalik.github.io/preENM/reference/jitter_uncertainty.md),
+  [`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md),
+  [`thin_environment()`](https://kkonowalik.github.io/preENM/reference/thin_environment.md),
+  [`spatial_folds()`](https://kkonowalik.github.io/preENM/reference/spatial_folds.md),
+  [`buffer_exclusion()`](https://kkonowalik.github.io/preENM/reference/buffer_exclusion.md),
+  [`geographic_null()`](https://kkonowalik.github.io/preENM/reference/geographic_null.md),
+  [`suggest_block_size()`](https://kkonowalik.github.io/preENM/reference/suggest_block_size.md),
+  [`sampling_aggregation()`](https://kkonowalik.github.io/preENM/reference/sampling_aggregation.md),
+  [`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md),
+  [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md),
+  [`grain_sensitivity()`](https://kkonowalik.github.io/preENM/reference/grain_sensitivity.md),
+  [`niche_scaling()`](https://kkonowalik.github.io/preENM/reference/niche_scaling.md),
+  [`variable_relevance()`](https://kkonowalik.github.io/preENM/reference/variable_relevance.md),
+  [`range_metrics()`](https://kkonowalik.github.io/preENM/reference/range_metrics.md),
+  the range buffer and the climate window of
+  [`filter_occurrences()`](https://kkonowalik.github.io/preENM/reference/filter_occurrences.md),
+  the block bootstrap of
+  [`evaluate_models()`](https://kkonowalik.github.io/preENM/reference/evaluate_models.md)
+  and the `"thickening"`, `"aggregation"` and target-group backgrounds
+  of
+  [`sample_background()`](https://kkonowalik.github.io/preENM/reference/sample_background.md).
+  The unit is now read from the CRS. **Maps in metres and in longitude
+  and latitude give the same results as before**, but for the two points
+  below.
+  [`delimit_m()`](https://kkonowalik.github.io/preENM/reference/delimit_m.md)
+  says so when the `crs` you give is not in metres.
+- **[`accessibility_effort()`](https://kkonowalik.github.io/preENM/reference/accessibility_effort.md)
+  with a raster of roads or settlements in another projection** still
+  marked some cells next to a source and could miss one. A cell is now
+  marked when the centre of a source cell lies in it (or, for a coarse
+  raster, when its own centre lies in a source cell). Only the part of
+  the raster under your grid is read, so a global file no longer takes
+  long.
+- A radius that is a whole number of cells could lose its outer ring to
+  rounding in
+  [`topo_indices()`](https://kkonowalik.github.io/preENM/reference/topo_indices.md)
+  with `radius_unit = "km"`,
+  [`ignorance_map()`](https://kkonowalik.github.io/preENM/reference/ignorance_map.md)
+  and
+  [`record_ignorance()`](https://kkonowalik.github.io/preENM/reference/record_ignorance.md).
+- **An interrupted download was taken for the whole file** by
+  [`download_shoreline()`](https://kkonowalik.github.io/preENM/reference/download_shoreline.md)
+  and
+  [`download_regions()`](https://kkonowalik.github.io/preENM/reference/download_regions.md),
+  which then failed each time until the file was deleted by hand. A file
+  now gets its name only when it is complete, and a damaged one is
+  downloaded again.
+- **Layer names such as those of CHELSA’s files**
+  (`CHELSA_bio1_1981-2010_V.2.1`) are not valid names in R, and several
+  programs stop at them with an error that does not say so.
+  [`to_sdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  and
+  [`to_flexsdm()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  now name the layers and how to change them,
+  [`to_biomod2()`](https://kkonowalik.github.io/preENM/reference/to_biomod2.md),
+  [`to_enmeval()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  and
+  [`to_enmtools()`](https://kkonowalik.github.io/preENM/reference/sdm_software.md)
+  warn, and
+  [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md)
+  writes a formula that works with them. Maxent takes such names as they
+  are.
+- [`read_maxent()`](https://kkonowalik.github.io/preENM/reference/read_maxent.md)
+  names the output folders when it is given the folder above them.
+- Points given as `SpatVector` or `sf` without any other column are read
+  ([`thin_distance()`](https://kkonowalik.github.io/preENM/reference/thin_distance.md)
+  and others stopped).
+- [`community_matrix()`](https://kkonowalik.github.io/preENM/reference/community_matrix.md)
+  says when no cell is complete enough and the matrix is empty, and
+  [`to_hmsc()`](https://kkonowalik.github.io/preENM/reference/to_hmsc.md)
+  stops there with the reason.
+
 ## preENM 2.95.0
 
 A review of how the functions work together: maps are now passed from
@@ -290,10 +383,11 @@ input** are listed first.
 
 ## preENM 2.94.1
 
-- The installed package is smaller, below the 5 MB above which
-  `R CMD check` reports the size. The logo in the help is now stored
-  with 256 colours, a fifth of its former size; it looks the same. “Get
-  started” shows two of the simulated models instead of four.
+- The installed package is smaller: on Linux and Windows below the 5 MB
+  above which `R CMD check` reports the size, on macOS 5.4 MB. The logo
+  in the help is now stored with 256 colours, a fifth of its former
+  size; it looks the same. “Get started” shows two of the simulated
+  models instead of four.
 - The example of
   [`accuracy_by_novelty()`](https://kkonowalik.github.io/preENM/reference/accuracy_by_novelty.md)
   is faster; it was close to the 5 seconds that CRAN allows. No function

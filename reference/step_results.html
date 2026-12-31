@@ -11,7 +11,7 @@ lists what each kind of argument accepts."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@ lists what each kind of argument accepts."><meta property="og:image" content="ht
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>The result of one step as the input of the next</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/v2.95.0/R/inputs.R" class="external-link"><code>R/inputs.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/main/R/inputs.R" class="external-link"><code>R/inputs.R</code></a></small>
       <div class="d-none name"><code>step_results.Rd</code></div>
     </div>
 
@@ -85,6 +85,9 @@ default), as are <code>sf</code> and <code>SpatVector</code> points without a CR
 remember the columns and the CRS they were made with. When a function
 returns the records it was given as <code>sf</code> or <code>SpatVector</code>, they come back
 as a table with <code>lon</code> and <code>lat</code> in degrees.</p>
+<p><strong>Units.</strong> A projected map may be in metres, kilometres or feet: the unit
+is read from its CRS, and distances and areas are given in km and km2. A
+map without a CRS is read as metres where a function accepts one.</p>
 <p>For example, the ranges of two ensembles are compared with
 <code>range_metrics(list(present = ens1, future = ens2), thresholds = 0.5)</code>.</p>
 <p><strong>What is not taken.</strong> An area is not a raster: where a raster is needed,

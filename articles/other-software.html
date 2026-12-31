@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,7 +96,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>preENM with other modelling software</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/v2.95.0/vignettes/articles/other-software.Rmd" class="external-link"><code>vignettes/articles/other-software.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/main/vignettes/articles/other-software.Rmd" class="external-link"><code>vignettes/articles/other-software.Rmd</code></a></small>
       <div class="d-none name"><code>other-software.Rmd</code></div>
     </div>
 
@@ -688,6 +688,14 @@ voluModel 0.2.5.9000 and proniche 0.6 (both from GitHub). dismo was not
 run (its <code>maxent()</code> takes the same tables), and the files for
 Wallace 2.2 were written but not uploaded to it. Other versions may name
 their arguments differently.</li>
+<li>
+<strong>Layer names.</strong> A name such as
+<code>CHELSA_bio1_1981-2010_V.2.1</code> is not a valid name in R (it
+holds a hyphen), and sdm, flexsdm, ENMTools, the maxnet models of
+ENMeval and the models of biomod2 stop at it; Maxent (Java) does not.
+Change the names once, before anything else:
+<code>names(env) &lt;- make.names(names(env))</code>. The converters say
+so too.</li>
 <li>Each program has its own way of making folds and background. With
 preENM’s, they can be audited before modelling
 (<code><a href="../reference/fold_report.html">fold_report()</a></code>, <code><a href="../reference/plot_folds.html">plot_folds()</a></code>, <a href="validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias">section

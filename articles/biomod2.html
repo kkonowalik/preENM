@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,7 +96,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>preENM with biomod2</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/v2.95.0/vignettes/articles/biomod2.Rmd" class="external-link"><code>vignettes/articles/biomod2.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/main/vignettes/articles/biomod2.Rmd" class="external-link"><code>vignettes/articles/biomod2.Rmd</code></a></small>
       <div class="d-none name"><code>biomod2.Rmd</code></div>
     </div>
 
@@ -393,6 +393,13 @@ and the number of sets that brings it below the tolerance.</p>
 preENM evaluates the same predictions on any points you give, with any
 metrics, and selects by the trade-off between them; with independent
 absences this is the stronger test.</li>
+<li>
+<strong>Layer names</strong> such as
+<code>CHELSA_bio1_1981-2010_V.2.1</code> (with a hyphen) or
+<code>1</code> are not valid names in R, and the models of biomod2 stop
+at them. <code><a href="../reference/to_biomod2.html">to_biomod2()</a></code> warns; change them once, before
+anything else:
+<code>names(env) &lt;- make.names(names(env))</code>.</li>
 <li>The folds of preENM can be audited before modelling
 (<code><a href="../reference/fold_report.html">fold_report()</a></code>, <code><a href="../reference/plot_folds.html">plot_folds()</a></code>) and compared
 after it (<code><a href="../reference/cv_sensitivity.html">cv_sensitivity()</a></code>).</li>

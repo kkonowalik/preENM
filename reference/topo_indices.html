@@ -27,7 +27,7 @@ select_variables()."><meta property="og:image" content="https://kkonowalik.githu
 
     <a class="navbar-brand me-2" href="../index.html">preENM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.95.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,7 @@ select_variables()."><meta property="og:image" content="https://kkonowalik.githu
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Terrain indices from an elevation raster</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/v2.95.0/R/topography.R" class="external-link"><code>R/topography.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kkonowalik/preENM/blob/main/R/topography.R" class="external-link"><code>R/topography.R</code></a></small>
       <div class="d-none name"><code>topo_indices.Rd</code></div>
     </div>
 
@@ -120,7 +120,8 @@ join any predictor stack for <code><a href="sample_environment.html">sample_envi
 
 <dl><dt id="arg-dem">dem<a class="anchor" aria-label="anchor" href="#arg-dem"></a></dt>
 <dd><p>Elevation raster (<code>SpatRaster</code> or file path), one layer, in
-metres. A projected CRS in metres or longitude/latitude.</p></dd>
+metres, whatever the unit of the map (longitude/latitude or any
+projected CRS).</p></dd>
 
 
 <dt id="arg-indices">indices<a class="anchor" aria-label="anchor" href="#arg-indices"></a></dt>

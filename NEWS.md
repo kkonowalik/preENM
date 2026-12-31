@@ -1,3 +1,59 @@
+# preENM 2.96.0
+
+Ten tutorials, in the **Learn** menu of the website: six with real species (a
+toad, an invasive tree, a relict, a mountain endemic, a tree through 21,000
+years, five conifers of the Alps) and four with a simulated species whose true
+distribution is known. Each shows the code, the real output and figures, and
+how to read them. A table lists which tutorial uses which function.
+
+Running all functions on real data also showed errors and unclear messages, now
+corrected. **Results that can change for the same input** are listed first.
+
+* **An argument could be ignored without a word.** `sample_background(effort = )`
+  or `(target = )`, `null_occurrences(weight = )` and `delimit_m(buffer_km = )`
+  or `(regions = )` did nothing unless `method` was given as well: the background
+  was uniform although an effort map was supplied. The argument now chooses its
+  method, with a message, and a method that cannot use it gives a warning. As a
+  result, `bias_sensitivity()` with an effort background used to report no
+  effect; please repeat it.
+* **The effort floor of `sample_background()` was 1 for every layer.** This suits
+  counts of records, but it removed almost all differences in a layer between 0
+  and 1, such as that of `accessibility_effort()`. The default is now 1 for
+  counts and 1% of the largest value for such layers.
+* **`suitability_velocity()` could stop with too few levels** and report a
+  velocity of 0 for a map that clearly moved. The number of levels must now give
+  the same result twice in a row.
+* `kept()` of a variable selection returned the smallest set, while the printout
+  recommends the largest one that passes. It now returns the recommended set.
+* `filter_occurrences()`, test `lattice_dataset`: records moved to the centres of a
+  coarse grid are found in any projection, not only in longitude and latitude,
+  and a dense local survey is no longer taken for such a grid. The share of
+  records on the grid is a new setting, `lattice_share`.
+* `filter_sensitivity()` compared numbers as text when the column was read as
+  text, so that a limit of 10 km could seem stricter than one of 5 km.
+* `record_provenance()` read a data frame given as `final` as "no record
+  retained".
+* `thresholds()` recognises observed values given in the place of predictions and
+  stops with an explanation.
+
+Faster, and clearer:
+
+* `filter_occurrences()` needs about a fifth of the memory and is several times
+  faster on large downloads, with the same result.
+* Downloads give up on a server that has stopped answering.
+* `niche_truncation()` no longer says "not truncated on any layer" in one sentence
+  and names a possibly truncated layer in the next. `transfer_bias_test()` says
+  why an area change cannot be given (no cell reaches the threshold).
+* `niche_overlap()` prints a short summary when many groups are compared, and
+  `niche_scaling()` prints very large and very small changes readably.
+* `odmap_table()` and `rmm_table()` take the predictors as a raster stack or as a
+  variable selection, and `assess_enm_data()` takes the result of
+  `filter_occurrences()`.
+* `temporal_validation()` works with a bootstrap of a single metric.
+* Figures: labels of models no longer overlap; headings, subtitles and legends of
+  several figures are no longer cut off; no legend entries for groups that are not
+  in the figure.
+
 # preENM 2.95.1
 
 A second review of version 2.95.0, with all tests, the downloads and the

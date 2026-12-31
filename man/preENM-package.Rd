@@ -19,6 +19,9 @@ analyst makes (M, grain, climate product, thinning, background, folds,
 ensemble, threshold): see \link{sensitivity_analyses}. The result of one step
 is taken as it is by the next: see \link{step_results}.
 
+Ten worked examples with real and simulated species are on the website:
+\url{https://kkonowalik.github.io/preENM/articles/tutorials.html}.
+
 Data preparation:
 \itemize{
 \item \code{\link[=match_names]{match_names()}}: scientific names matched to GBIF, ChecklistBank or a

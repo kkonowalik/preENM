@@ -58,6 +58,34 @@ navbar:
       menu:
       - text: Function overview (slides)
         href: articles/overview.html
+      - text: "All tutorials and their functions"
+        href: articles/tutorials.html
+      - text: "-------"
+      - text: "Tutorials with real species"
+      - text: "1. A first complete workflow"
+        href: articles/tutorial-first-workflow.html
+      - text: "2. An invasive species"
+        href: articles/tutorial-invasive-species.html
+      - text: "3. An emblematic relict"
+        href: articles/tutorial-emblematic-relict.html
+      - text: "4. A mountain endemic"
+        href: articles/tutorial-mountain-endemic.html
+      - text: "5. Past climates and pollen"
+        href: articles/tutorial-past-climates.html
+      - text: "6. Several species together"
+        href: articles/tutorial-several-species.html
+      - text: "-------"
+      - text: "Tutorials with a simulated species"
+      - text: "7. Designing the study"
+        href: articles/tutorial-simulated-design.html
+      - text: "8. Judging the models"
+        href: articles/tutorial-simulated-evaluation.html
+      - text: "9. Another climate"
+        href: articles/tutorial-simulated-transfer.html
+      - text: "-------"
+      - text: "Tutorial on working with other programs"
+      - text: "10. Exchange with programs and files"
+        href: articles/tutorial-exchange.html
 
 articles:
 - title: Before modelling
@@ -88,6 +116,17 @@ articles:
   navbar: ~
   contents:
   - articles/overview
+  - articles/tutorials
+  - articles/tutorial-first-workflow
+  - articles/tutorial-invasive-species
+  - articles/tutorial-emblematic-relict
+  - articles/tutorial-mountain-endemic
+  - articles/tutorial-past-climates
+  - articles/tutorial-several-species
+  - articles/tutorial-simulated-design
+  - articles/tutorial-simulated-evaluation
+  - articles/tutorial-simulated-transfer
+  - articles/tutorial-exchange
 
 reference:
 - title: "Overview"

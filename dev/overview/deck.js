@@ -372,6 +372,36 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     { x: 0.5, y: 6.35, w: 12.33, h: 0.5, fontSize: 13, italic: true, color: C.accent4, margin: 0, isTextBox: true });
   s.addNotes("Article: https://kkonowalik.github.io/preENM/articles/other-software.html");
 
+  // the tutorials of the website
+  s = slide("Content", sec);
+  s.addText("Learn by example: ten tutorials", { placeholder: "title" });
+  const thead = ["", "Tutorial", "What it shows"].map((t) => ({ text: t,
+    options: { bold: true, fontSize: 11, color: C.accent4, border: [NONE, NONE, RULE, NONE] } }));
+  const trows = [
+    ["A first complete workflow", "Yellow-bellied toad in Europe, from records to map and report"],
+    ["An invasive species", "Black locust: native and invaded niche, future climate"],
+    ["An emblematic relict", "Ginkgo: planted trees, and when not to model"],
+    ["A mountain endemic", "Soldanella carpatica: imprecise records, terrain, soil, cell size"],
+    ["Past climates and pollen", "American beech over 21,000 years, compared with fossil pollen"],
+    ["Several species together", "Five conifers of the Alps in a joint model (Hmsc)"],
+    ["Designing the study", "Simulated species: bias, thinning, background, M, folds"],
+    ["Judging the models", "Simulated species: scores, selection, ensembles, repetitions"],
+    ["Another climate", "Simulated species: truncated niches, velocities, tests of risk maps"],
+    ["Exchange with programs and files", "One design in ten programs; merging records; saving results"],
+  ].map((r, i) => [
+    { text: String(i + 1), options: { fontSize: 13, bold: true, align: "center", color: C.background1,
+      fill: { color: i < 6 ? C.accent1 : C.accent2 }, border: [RULE, NONE, RULE, NONE] } },
+    { text: r[0], options: { fontSize: 13, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },
+    { text: r[1], options: { fontSize: 13, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
+  ]);
+  s.addTable([thead, ...trows], { x: 0.5, y: 1.3, w: 8.15, colW: [0.5, 2.95, 4.7], margin: [0.06, 0.08, 0.06, 0.08],
+    fontFace: THEME.bodyFontFace, valign: "middle", objectName: "tutorials" });
+  s.addText("Tutorials 1 to 6 use real species and open data, 7 to 10 a simulated species with a known distribution.",
+    { x: 0.5, y: 6.55, w: 8.15, h: 0.4, fontSize: 12, italic: true, color: C.accent4, margin: 0, isTextBox: true });
+  figures(s, [["tutorial-first-workflow-m-1.png", "Tutorial 1: accessible area of the toad"],
+              ["tutorial-simulated-design-treatmap-1.png", "Tutorial 7: which correction finds the truth?"]]);
+  s.addNotes("All tutorials with a table of the functions they use: https://kkonowalik.github.io/preENM/articles/tutorials.html");
+
   // appendix: every function
   sec = addSection("Appendix: all functions");
   s = slide("Divider", sec);

@@ -1,0 +1,271 @@
+---
+title: "Tutorial 3: an emblematic relict"
+---
+
+```{r setup, include = FALSE}
+library(terra)
+d_gbif <- "gbif"
+```
+
+*Ginkgo biloba* is the only living species of its genus and one of the best
+known trees in the world. It is planted in parks and streets on several
+continents, while its natural remnants survive only in China. That makes it
+a good example of a question that comes before any model: **do these records
+describe the niche of the species, or the places where people plant it?**
+
+This tutorial stops before modelling, on purpose. It shows how to find out
+that a data set of 60 000 records cannot answer the question asked of it.
+
+**You will use:** `filter_settings()`, `filter_occurrences()`,
+`filter_report()`, `record_provenance()`, `check_sample_size()`,
+`niche_coverage()`, `niche_overlap()`, `niche_contiguity()`,
+`resolve_collectors()`, `record_reliability()`, `record_ignorance()` and
+`assess_enm_data()`.
+
+## The records {#the-records}
+
+The records are a GBIF download with a DOI
+([10.15468/dl.hkzmd7](https://doi.org/10.15468/dl.hkzmd7)), so anyone can
+fetch exactly the same file without an account.
+
+```{r download, eval = FALSE}
+library(preENM)
+library(terra)
+rgbif::occ_download_get("0028944-261214114630708")
+occ <- read_gbif("0028944-261214114630708.zip")
+```
+
+```{r read, cache = TRUE}
+occ <- read_gbif(file.path(d_gbif, "0028944-261214114630708.zip"))
+occ <- match_names(occ, kingdom = "Plantae", verbose = FALSE)
+nrow(occ)
+sort(table(occ$countryCode), decreasing = TRUE)[1:6]
+table(occ$establishmentMeans, useNA = "ifany")
+```
+
+The two tables already say a lot. China, where the tree is native, supplies
+only `r round(100 * mean(occ$countryCode %in% "CN"))`% of the records and the
+USA `r round(100 * mean(occ$countryCode %in% "US"))`%. Most records do not
+say whether the tree was planted: `NA` means "not stated", not "wild".
+
+## Removing planted trees {#removing-planted-trees}
+
+The `"strict"` settings remove records marked as cultivated or introduced,
+and search the locality for words such as *garden*, *park* or *campus* in
+many languages. Chinese is not among them, so we add the words we need to
+the pattern. This is worth doing for any language in which many of your
+labels are written.
+
+```{r words}
+land <- geodata::world(resolution = 3, path = ".")
+rules <- filter_settings("strict", target_taxon = "Ginkgo biloba",
+                         max_coord_unc_m = 10000)
+chinese <- c("\u683d\u57f9",         # cultivated
+             "\u683d\u690d",         # planted
+             "\u690d\u7269\u56ed",   # botanical garden
+             "\u5b66\u6821", "\u4e2d\u5b66", "\u5927\u5b66",  # schools
+             "\u516c\u56ed",         # park
+             "\u5bfa")               # temple
+rules$garden_regex <- paste(c(rules$garden_regex, chinese), collapse = "|")
+```
+
+```{r filter, cache = TRUE, cache.extra = "words"}
+res <- filter_occurrences(occ, rules, filter_layers(land = land),
+                          verbose = FALSE)
+res
+```
+
+Only `r round(100 * mean(is.na(res$data$reason)), 1)`% of the records are
+left. The largest group was removed by `coordinatecleaner`, which finds
+records in towns and at institutions. By country:
+
+```{r report}
+fr <- filter_report(res, by = "countryCode")
+subset(fr, countryCode %in% c("CN", "JP", "KR", "DE", "US"),
+       c(countryCode, KEPT, duplicate, establishment_means, garden_text,
+         coordinatecleaner))
+```
+
+Who recorded the trees explains the numbers. `record_provenance()` compares
+the providers of the records before and after filtering:
+
+```{r provenance}
+prov <- record_provenance(res)
+head(prov$providers[c("institution", "submitted", "retained",
+                      "lost_mostly_at")], 6)
+```
+
+A street tree census of New York alone supplied 21 024 records. The
+`r prov$providers$retained[1]` of them that remain are not wild trees
+either: they stand where the map of urban areas used by the test has gaps
+within the city. **A filter removes records that look wrong. It cannot confirm
+that the rest are right.**
+
+## Do the records show the natural range? {#do-the-records-show-the-natural-range}
+
+Two places in China have been discussed as natural remnants. In the Dalou
+Mountains in the south-west, the structure of the forest, the age of the
+trees and the history of settlement speak for wild populations (Tang et al.
+2012), in agreement with genetic studies (Shen et al. 2005; Gong et al.
+2008). The trees on West Tianmu Mountain in the east were long considered
+wild too, but may have been brought there by Buddhist monks (Shen et al.
+2005).
+
+```{r china, fig.height = 4.5, fig.cap = "Records from China that passed the filter (points) and the two places discussed as natural remnants (crosses)"}
+ginkgo <- kept(res)
+ginkgo$lon <- as.numeric(ginkgo$decimalLongitude)
+ginkgo$lat <- as.numeric(ginkgo$decimalLatitude)
+china <- subset(ginkgo, countryCode == "CN")
+known <- data.frame(name = c("Dalou Mountains", "West Tianmu Mountain"),
+                    lon = c(107.2, 119.4), lat = c(29.0, 30.35))
+plot(land, ext = ext(95, 145, 18, 42), border = "grey60")
+points(china$lon, china$lat, pch = 16, cex = 0.7, col = "#D95F02")
+points(known$lon, known$lat, pch = 4, cex = 1.6, lwd = 2, col = "#1B9E77")
+text(known$lon, known$lat, known$name, pos = c(1, 4), offset = 0.8,
+     col = "#1B9E77")
+```
+
+```{r near}
+dist_km <- distance(vect(china, geom = c("lon", "lat"), crs = "EPSG:4326"),
+                    vect(known, geom = c("lon", "lat"), crs = "EPSG:4326")) / 1000
+near <- setNames(colSums(dist_km < 100), known$name)
+near
+```
+
+This is the key result. **`r near[1]`** of the `r nrow(china)` Chinese
+records lie within 100 km of the natural populations, and `r near[2]` lie
+within 100 km of the mountain where the trees may have been planted.
+Nothing in the records themselves reveals this. Only knowledge of the
+species does.
+
+## What the usual checks say {#what-the-usual-checks-say}
+
+Would a routine check have raised the alarm? The number of records looks
+fine:
+
+```{r climate}
+bio <- geodata::worldclim_global("bio", res = 10, path = ".")
+names(bio) <- paste0("bio", 1:19)
+env <- bio[[c("bio5", "bio6", "bio12", "bio15")]]
+```
+
+```{r size}
+ss <- check_sample_size(china, crop(env, ext(95, 125, 18, 42)), k = 5)
+ss
+```
+
+Every minimum is reached. A sample size says how many records there are, not
+what they represent.
+
+`niche_coverage()` asks how much of the climate used by the whole species
+is also represented by the records of one region, here China:
+
+```{r coverage, fig.height = 5.5, fig.width = 12, fig.cap = "Climates of all kept records and of those from China"}
+cn <- land[land$GID_0 == "CHN", ]
+nc <- niche_coverage(ginkgo, env, cn, n_boot = 99, n_null = 99)
+nc
+plot_niche_coverage(nc)
+```
+
+For a wild species this result would be an argument for a model of the whole
+range: the region holds only a part of the niche. For ginkgo it must be read
+the other way round. The "whole niche" consists mostly of climates where
+people keep the tree alive, so the advice printed above, a nested model,
+**does not apply here**. The function cannot know that; you do.
+
+The same can be seen by comparing the two groups directly:
+
+```{r overlap, fig.height = 5.5, fig.cap = "Climatic niche in China and where the tree is planted"}
+region <- ifelse(ginkgo$countryCode == "CN", "China", "elsewhere")
+no <- niche_overlap(data.frame(ginkgo[c("lon", "lat")], group = region),
+                    env, n_rep = 100, seed = 1)
+no
+plot_niche_overlap(no)
+```
+
+The overlap is very limited, and at equal numbers of records the niche
+outside China is about twice as broad. This has a biological meaning: the
+tree tolerates climates far beyond those in which it survived. It does not
+mean that it could establish wild populations there, because planted trees
+are watered, protected and need not reproduce.
+
+`niche_contiguity()` checks whether the limits of the niche are those of the
+species or only those of the climates available:
+
+```{r contiguity, fig.cap = "The niche of all kept records in the available climates"}
+ct <- niche_contiguity(ginkgo, env)
+ct
+plot_niche_contiguity(ct)
+```
+
+## How far can the records be trusted? {#how-far-can-the-records-be-trusted}
+
+`record_reliability()` gives each record a weight from the kind of evidence
+behind it, and `resolve_collectors()` tells how many different people the
+names of the collectors stand for:
+
+```{r reliability}
+table(record_reliability(ginkgo))
+rc <- resolve_collectors(china)
+rc
+```
+
+`record_ignorance()` turns the records into a map of how much is known in
+each place, from the completeness, age, reliability and precision of the
+records:
+
+```{r ignorance, fig.height = 5, fig.width = 9, fig.cap = "Biogeographical ignorance in and around China"}
+grid <- crop(env[[1]], ext(95, 125, 18, 42))
+ig <- record_ignorance(china, grid, half_life = 30, reliability = as.numeric(
+  record_reliability(china)), min_records = 5, radius_km = 100)
+ig
+plot_ignorance(ig)
+```
+
+Most of the region is dark: where no ginkgo was recorded, we do not know
+whether it is absent or nobody reported it. This map uses only the records
+of ginkgo. With the records of all trees as a reference group it would
+separate the two; [tutorial 4](tutorial-mountain-endemic.html) shows how.
+
+## The verdict {#the-verdict}
+
+`assess_enm_data()` collects the results in one table:
+
+```{r assess}
+assess_enm_data(records = res, sample_size = ss, coverage = nc)
+```
+
+The table has one issue and one "ok", and neither of them is the real
+problem. That problem is that the records of ginkgo show **where people
+plant it and record it**. What could be done with them:
+
+- **A model of the natural niche:** not with these data. It needs records
+  confirmed as natural, for example from the studies cited here, and there
+  are probably too few such places for a correlative model.
+- **A model of where the tree can be grown:** possible, but the question is
+  then a horticultural one, and the planted trees are the data, not the
+  noise.
+- **A map of suitable wild habitat from the filtered records:** the
+  tempting choice, and the wrong one.
+
+Similar problems arise for other widely planted trees, for ornamental and
+crop species, for fish that are stocked, and for animals kept in parks.
+
+## References {#references}
+
+- Gong W, Zeng Z, Chen YY, Chen C, Qiu YX, Fu CX (2008) Glacial refugia of
+  *Ginkgo biloba* and human impact on its genetic diversity: evidence from
+  chloroplast DNA. *Journal of Integrative Plant Biology* 50: 368-374.
+  [doi:10.1111/j.1744-7909.2007.00375.x](https://doi.org/10.1111/j.1744-7909.2007.00375.x)
+- Shen L, Chen XY, Zhang X, Li YY, Fu CX, Qiu YX (2005) Genetic variation of
+  *Ginkgo biloba* L. (Ginkgoaceae) based on cpDNA PCR-RFLPs: inference of
+  glacial refugia. *Heredity* 94: 396-401.
+  [doi:10.1038/sj.hdy.6800616](https://doi.org/10.1038/sj.hdy.6800616)
+- Tang CQ, Yang Y, Ohsawa M, Yi SR, Momohara A, Su WH, et al. (2012)
+  Evidence for the persistence of wild *Ginkgo biloba* (Ginkgoaceae)
+  populations in the Dalou Mountains, southwestern China. *American Journal
+  of Botany* 99: 1408-1414.
+  [doi:10.3732/ajb.1200168](https://doi.org/10.3732/ajb.1200168)
+
+**Next:** [tutorial 4, a mountain endemic](tutorial-mountain-endemic.html).
+**Back to:** [tutorial 1, a first complete workflow](tutorial-first-workflow.html).

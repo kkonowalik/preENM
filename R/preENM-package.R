@@ -12,6 +12,9 @@
 #' ensemble, threshold): see [sensitivity_analyses]. The result of one step
 #' is taken as it is by the next: see [step_results].
 #'
+#' Ten worked examples with real and simulated species are on the website:
+#' <https://kkonowalik.github.io/preENM/articles/tutorials.html>.
+#'
 #' Data preparation:
 #' * [match_names()]: scientific names matched to GBIF, ChecklistBank or a
 #'   local backbone (accepted name, rank, synonyms, fuzzy matches).

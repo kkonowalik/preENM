@@ -38,6 +38,12 @@ be judged, and states which limits come from the literature and which need more 
 function reference and news), and every function on slides in the
 [function overview](https://kkonowalik.github.io/preENM/articles/overview.html).
 
+**Learn by example:** ten
+[tutorials](https://kkonowalik.github.io/preENM/articles/tutorials.html) with real
+code, output and figures: an amphibian, an invasive tree, a relict, a mountain
+endemic, past climates, several species together, and simulated species whose
+true distribution is known.
+
 ## Installation
 
 Install R (≥ 4.1) from <https://cran.r-project.org> and, optionally, RStudio

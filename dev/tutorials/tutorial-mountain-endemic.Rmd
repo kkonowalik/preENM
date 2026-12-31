@@ -1,0 +1,460 @@
+---
+title: "Tutorial 4: a mountain endemic"
+---
+
+```{r setup, include = FALSE}
+library(terra)
+library(randomForest)
+d_gbif <- "gbif"
+```
+
+*Soldanella carpatica*, the Carpathian snowbell, grows only in the Western
+Carpathians. In the Tatra Mountains it covers almost 1500 m of elevation
+(Kiełtyk 2024), and over such slopes the climate changes within a few
+hundred metres. For a species like this the usual question "which model?"
+matters less than two others: **do the records and the maps have the same
+precision, and at which cell size should we work?**
+
+**You will use:** `filter_occurrences()`, `download_chelsa_monthly()`,
+`download_soilgrids()`, `climate_indices()`, `weight_sensitivity()`,
+`bioclim_quarters()`, `plot_bioclim_quarters()`, `topo_indices()`, `uncertainty_environment()`,
+`jitter_uncertainty()`, `linking_distance()`, `delimit_m()`,
+`climate_source_compare()`, `variable_relevance()`, `select_variables()`,
+`grain_sensitivity()`, `niche_scaling()`, `gbif_effort_rasters()`,
+`ignorance_map()`, `random_variables()`, `compare_to_random()`,
+`importance_stability()` `range_metrics()` and `plot_range_metrics()`.
+
+## Records {#records}
+
+The records are the GBIF download
+[10.15468/dl.pphs5s](https://doi.org/10.15468/dl.pphs5s).
+
+```{r download, eval = FALSE}
+library(preENM)
+library(terra)
+rgbif::occ_download_get("0028975-261214114630708")
+occ <- read_gbif("0028975-261214114630708.zip")
+```
+
+```{r read, cache = TRUE}
+occ <- read_gbif(file.path(d_gbif, "0028975-261214114630708.zip"))
+occ <- match_names(occ, kingdom = "Plantae", verbose = FALSE)
+table(occ$countryCode)
+summary(as.numeric(occ$coordinateUncertaintyInMeters))
+```
+
+The first thing to notice is the number of `NA` values: most records do not
+state how precise their coordinates are. The `"lenient"` settings keep such
+records, because removing them would leave very little. We deal with their
+precision below instead.
+
+```{r filter}
+land <- geodata::world(resolution = 3, path = ".")
+rules <- filter_settings("lenient", target_taxon = "Soldanella carpatica")
+res <- filter_occurrences(occ, rules, filter_layers(land = land),
+                          verbose = FALSE)
+res
+```
+
+Most of the 5 160 records are duplicates: two data sets repeat the same
+atlas grid cells many times. Before using the rest, look for records that lie
+far from the mountains:
+
+```{r far}
+sol <- kept(res)
+sol$lat <- as.numeric(sol$decimalLatitude)
+sol$lon <- as.numeric(sol$decimalLongitude)
+inside <- sol$lon > 18 & sol$lon < 22 & sol$lat > 48.2 & sol$lat < 49.95
+sol[!inside, c("countryCode", "lon", "lat", "year", "locality")]
+sol <- sol[inside & sol$countryCode %in% c("PL", "SK"), ]
+nrow(sol)
+```
+
+A plant of the Western Carpathians does not grow in Switzerland or in the
+lowlands of central Poland. One of the Polish points is close to the
+geographical centre of the country, a typical position for a record without
+a known locality. No test of the filter could be sure about them; a look at
+the map is. We leave them out.
+
+How much do two wrong points matter? With a common species hardly at all.
+With an endemic, compare the extent of occurrence with and without the two
+Polish records:
+
+```{r eoo}
+eoo <- function(d) {
+  v <- vect(d, geom = c("lon", "lat"), crs = "EPSG:4326")
+  round(expanse(convHull(v), unit = "km"))
+}
+all_records <- kept(res)
+all_records$lon <- as.numeric(all_records$decimalLongitude)
+all_records$lat <- as.numeric(all_records$decimalLatitude)
+all_records <- subset(all_records, countryCode %in% c("PL", "SK"))
+c(with = eoo(all_records), without = eoo(sol))
+```
+
+The limit of the IUCN category Vulnerable under criterion B1 is 20 000
+km<sup>2</sup>. Two misplaced points are enough to move the species across
+it.
+
+## Climate from monthly data {#climate-from-monthly-data}
+
+`download_chelsa_monthly()` reads only the area needed from the CHELSA
+server (about 1 km cells), and `download_soilgrids()` does the same for soil:
+
+```{r chelsa, eval = FALSE}
+area <- ext(18, 22, 48.2, 50)
+download_chelsa_monthly("chelsa_carp", vars = c("tasmax", "tasmin", "pr"),
+                        extent = area)
+download_soilgrids("soil_carp", vars = c("phh2o", "soc", "clay"),
+                   extent = area)
+```
+
+`climate_indices()` computes the standard bioclimatic variables and further
+ones, such as growing degree days and the climatic moisture deficit:
+
+```{r climate}
+monthly <- function(v) rast(file.path("chelsa_carp", sprintf(
+  "CHELSA_%s_%02d_1981-2010_V.2.1.tif", v, 1:12)))
+tmax <- monthly("tasmax")
+tmin <- monthly("tasmin")
+prec <- monthly("pr")
+clim <- climate_indices(tmax, tmin, prec)
+nlyr(clim)
+```
+
+Some of the indices combine temperature with the season of rain, and there
+is more than one way to weight the months. `weight_sensitivity()` shows for
+which of them this choice matters:
+
+```{r weights, fig.height = 4.5, fig.cap = "Indices that depend on how months are weighted"}
+ws <- weight_sensitivity(tmax, tmin, prec)
+ws
+plot_weight_sensitivity(ws)
+```
+
+The indices based on precipitation are safe. The two that describe how the
+temperature of the wet or dry season departs from the annual mean depend on
+the weights, so we do not use them here.
+
+The classic variables bio8 and bio9 have another weakness. They take the
+temperature of the wettest or driest quarter, and where that quarter changes
+from one cell to the next, the map jumps:
+
+```{r quarters, fig.height = 4.5, fig.cap = "The wettest quarter (bio8) of each cell"}
+bq <- bioclim_quarters((tmax + tmin) / 2, prec, indices = c("bio8", "bio9"))
+bq
+plot_bioclim_quarters(bq, index = "bio8", type = "quarter")
+```
+
+Here only a few per cent of the cells lie on such a boundary, but the jump
+is many times larger than the normal difference between neighbours. We leave
+bio8 and bio9 out as well.
+
+## Terrain and soil {#terrain-and-soil}
+
+In mountains, much of what a plant experiences is decided by slope and
+aspect. `topo_indices()` computes them from an elevation model with 90 m
+cells:
+
+```{r terrain, fig.height = 6, fig.width = 8, fig.cap = "Terrain indices of the 90 m elevation model"}
+tiles <- file.path("elevation", c("srtm_40_03.tif", "srtm_41_03.tif"))
+dem <- merge(crop(rast(tiles[1]), ext(tmax)), crop(rast(tiles[2]), ext(tmax)))
+topo <- topo_indices(dem, indices = c("slope", "northness", "tpi", "hli"),
+                     radius = 10)
+names(topo)
+plot(topo)
+```
+
+The indices are computed on the fine grid first and averaged to the climate
+grid afterwards. The other order, an elevation averaged to 1 km and then its
+slope, would flatten the mountains.
+
+```{r stack}
+to_grid <- function(x) resample(x, tmax[[1]], method = "average")
+soil <- rast(file.path("soil_carp", c("phh2o_0_5cm.tif", "soc_0_5cm.tif",
+                                      "bedrock_depth.tif")))
+names(soil) <- c("ph", "carbon", "bedrock")
+env <- c(clim, to_grid(topo), to_grid(soil))
+```
+
+## Are the records precise enough? {#are-the-records-precise-enough}
+
+`uncertainty_environment()` compares the environment within the uncertainty
+circle of a record with the breadth of the whole niche. A record is usable
+for a variable when the first is a small part of the second. For records
+without a stated uncertainty we assume 1 km:
+
+```{r unc, cache = FALSE}
+use <- c("bio1", "bio12", "slope", "ph")
+u <- uncertainty_environment(sol, env[[use]], max_radius_km = 5,
+                             na_uncertainty = 1000)
+tapply(u$unc_ok, cut(u$unc_m, c(0, 100, 500, 1000, 5000),
+                     include.lowest = TRUE), function(x) round(mean(x), 2))
+```
+
+The answer depends on the variable. The annual mean temperature is safe for
+most records; slope and soil reaction are not, because they change over
+short distances. A single limit of coordinate uncertainty for all variables
+would hide this.
+
+Instead of discarding the uncertain records, `jitter_uncertainty()` moves
+each of them within its circle and records how its environment changes:
+
+```{r jitter, fig.cap = "What the imprecision does to the climate of the records"}
+j <- jitter_uncertainty(sol, env[[use]], n = 20, na_uncertainty = 1000,
+                        seed = 1)
+j
+plot_jitter(j)
+```
+
+One model per replicate, summarised with `coordinate_spread()`, would carry
+this uncertainty into the maps. The article on
+[imprecise records](sampling-bias.html) shows how.
+
+## The accessible area {#the-accessible-area}
+
+```{r m, fig.height = 5, fig.cap = "Accessible area"}
+L <- linking_distance(sol, link_search = c(5, 100))
+L
+m <- delimit_m(sol, link_km = L, land = land)
+m
+plot_m_area(m, land = land)
+```
+
+The records form several groups, one for each mountain range, and M follows
+them. For a poor disperser on isolated mountains this is more realistic than
+one large polygon.
+
+## Which climate data? {#which-climate-data}
+
+CHELSA and WorldClim describe the same climate with different methods. In
+lowlands they agree; in mountains with few weather stations they need not:
+
+```{r source, fig.height = 4.5, fig.width = 9, fig.cap = "CHELSA and WorldClim at the same places"}
+wc <- crop(rast("climate/tiles_2.1/tile_19_wc2.1_30s_bio.tif"), ext(tmax))
+names(wc) <- paste0("bio", 1:19)
+both <- c("bio1", "bio5", "bio6", "bio12", "bio14", "bio15")
+cs <- climate_source_compare(list(CHELSA = clim[[both]], WorldClim = wc[[both]]),
+                             records = sol, m = m)
+cs
+plot_climate_sources(cs)
+```
+
+At the records, the two products agree well on temperature in summer and
+poorly on precipitation. A model fitted with one and projected with the other
+would mistake this difference for a change of climate. Choose one product,
+keep to it, and name it in the paper.
+
+## Predictors that matter {#predictors-that-matter}
+
+```{r relevance}
+env_m <- crop_to_m(env, m)
+pres <- thin_by_cell(sol, env_m)
+nrow(pres)
+candidates <- c("bio1", "bio4", "bio5", "bio6", "bio12", "bio14", "bio15",
+                "gdd", "cmd", "slope", "northness", "tpi_10", "hli", "ph",
+                "carbon", "bedrock")
+candidates <- intersect(candidates, names(env_m))
+rel <- variable_relevance(pres, env_m[[candidates]], n_null = 199)
+rel
+```
+
+`variable_relevance()` asks whether the records are placed along a variable
+more regularly than along random layers with the same spatial pattern. With
+records clustered in a few ranges, a simple test would call almost any
+variable important; this one does not count bio15 as relevant.
+
+Relevance is judged from the records, and collinearity from the area.
+`select_variables()` therefore works on the relevant variables, and we ask it
+to keep at least one variable of temperature and one of water, the two that
+matter most here:
+
+```{r select}
+relevant <- rel$layer[rel$relevant]
+smp <- sample_environment(list(M = env_m[[relevant]]), n = 10000, seed = 1,
+                          verbose = FALSE)
+groups <- list(temperature = c("bio1", "bio5", "gdd"),
+               water = c("bio12", "bio14"))
+vs <- select_variables(smp, sizes = 3:5, require_one_of = groups)
+vs
+```
+
+Without `require_one_of` the function would have preferred sets of terrain
+and soil variables. They are the least correlated ones, but a set without
+temperature makes no sense for a mountain plant. **The function ranks sets
+by what it can compute. Ecological sense has to come from you.**
+
+## Which cell size? {#which-cell-size}
+
+```{r grain, fig.height = 5, fig.cap = "The same analysis at four cell sizes"}
+gs <- grain_sensitivity(sol, env_m[[relevant]], factors = c(1, 2, 4, 8),
+                        sizes = 3:5, select_args = list(require_one_of = groups),
+                        uncertainty = "coordinateUncertaintyInMeters",
+                        seed = 1, verbose = FALSE)
+gs
+plot_grain_sensitivity(gs)
+```
+
+`grain_sensitivity()` repeats the selection at coarser cells. It shows the
+price of each choice: large cells leave fewer records, small cells ask more
+of their precision.
+
+The estimated niche depends on the cell size too:
+
+```{r scaling, fig.cap = "Breadth of the climatic niche against the cell size"}
+ns <- niche_scaling(sol, env[[c("bio5", "bio12")]],
+                    factors = c(1, 2, 4, 8, 16), verbose = FALSE)
+ns
+plot_niche_scaling(ns)
+```
+
+Averaging over large cells mixes valleys with ridges, so the conditions
+actually used by the plant disappear from the data. Niche breadths of two
+species should therefore be compared only at the same cell size. We stay at
+the native grid of about 1 km.
+
+## Where the lack of records means something {#where-the-lack-of-records-means-something}
+
+The records of all vascular plants
+([10.15468/dl.rz9nzd](https://doi.org/10.15468/dl.rz9nzd)) tell how
+well each place was searched. They were counted per cell of 0.1 degrees on
+the GBIF server; see [tutorial 1](tutorial-first-workflow.html) for the
+query.
+
+```{r effort}
+tab <- read.delim(unz(file.path(d_gbif, "0029000-261214114630708.zip"),
+                      "0029000-261214114630708.csv"))
+eff <- gbif_effort_rasters(tab, ext(tmax))
+eff_1km <- crop_to_m(resample(eff, env[[1]], method = "near"), m)
+```
+
+```{r ignorance, fig.height = 4.5, fig.width = 9, fig.cap = "Where the lack of records says little"}
+ig <- ignorance_map(eff, half = 50)
+ig
+plot_ignorance(ig)
+```
+
+Almost the whole of the Western Carpathians is well recorded. Where the
+snowbell has not been found there, it is probably absent or rare. In the
+south-east of the map, on the Hungarian side, nobody knows from these data.
+
+## Is a variable better than noise? {#is-a-variable-better-than-noise}
+
+preENM does not fit models. The next chunks do that with `glm()` and
+`randomForest()`, and preENM prepares their input and judges their output.
+We add three random layers to the predictors. They have a realistic spatial
+pattern but no meaning.
+
+```{r random}
+vars <- kept(vs)
+rnd <- random_variables(env_m[[vars]], n = 3, seed = 1)
+e <- c(env_m[[vars]], rnd)
+bg <- sample_background(e, n = 3000, method = "effort",
+                        effort = eff_1km[["n_records"]], seed = 1)
+d <- rbind(data.frame(pres[c("lon", "lat")], obs = 1),
+           data.frame(bg[c("lon", "lat")], obs = 0))
+d <- na.omit(cbind(d, terra::extract(e, d[c("lon", "lat")], ID = FALSE)))
+```
+
+```{r importance, cache = TRUE}
+fit_glm <- function(x, y) {
+  f <- reformulate(paste0("poly(", names(x), ", 2)"), "y")
+  w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
+  g <- suppressWarnings(glm(f, binomial, cbind(x, y = y), weights = w))
+  function(new) as.numeric(predict(g, new, type = "response"))
+}
+fit_rf <- function(x, y) {
+  g <- randomForest(x, factor(y), ntree = 500,
+                    sampsize = rep(min(table(y)), 2))
+  function(new) as.numeric(predict(g, new, type = "prob")[, "1"])
+}
+algorithms <- list(GLM = fit_glm, RF = fit_rf)
+folds <- spatial_folds(d, k = 5, block_size = 20, occ = d$obs, seed = 1)
+importance_run <- function(a, k) {
+  test <- d[folds == k, ]
+  f <- algorithms[[a]](d[folds != k, names(e)], d$obs[folds != k])
+  full <- f(test[names(e)])
+  value <- vapply(names(e), function(v) {
+    shuffled <- test[names(e)]
+    shuffled[[v]] <- sample(shuffled[[v]])
+    1 - cor(full, f(shuffled))
+  }, 0)
+  data.frame(algorithm = a, run = k, variable = names(e), importance = value)
+}
+set.seed(1)
+imp <- do.call(rbind, lapply(names(algorithms), function(a)
+  do.call(rbind, lapply(1:5, function(k) importance_run(a, k)))))
+```
+
+```{r stability, fig.cap = "Importance of each variable over folds and algorithms"}
+compare_to_random(imp)
+st <- importance_stability(imp)
+st
+plot_importance_stability(st)
+```
+
+The maximum temperature of the warmest month carries the model, as one would
+expect of a mountain plant. Topographic position and heat load are no more
+important than the random layers, although both are sensible variables and
+passed all earlier tests. The likely reason is the cell size: averaged to
+1 km, they no longer describe the place where a plant grows.
+
+A variable that is not clearly more important than a random layer should not
+be interpreted, however plausible it sounds. This test costs one line of code
+and is worth adding to any study that discusses the importance of variables.
+
+## The range {#the-range}
+
+```{r predict, fig.height = 4.5, fig.width = 9, fig.cap = "Mean suitability and threshold"}
+set.seed(1)
+cells <- na.omit(as.data.frame(e, cells = TRUE))
+maps <- rast(lapply(algorithms, function(a) {
+  r <- e[[1]]
+  r[] <- NA
+  r[cells$cell] <- a(d[vars], d$obs)(cells[vars])
+  r
+}))
+names(maps) <- names(algorithms)
+suit <- mean(maps)
+at <- function(o) terra::extract(suit, d[d$obs == o, c("lon", "lat")],
+                                 ID = FALSE)[, 1]
+th <- thresholds(at(1), at(0), rules = c("maxTSS", "p10"))
+plot(suit, col = hcl.colors(100, "Greens 3", rev = TRUE))
+points(pres$lon, pres$lat, pch = 16, cex = 0.4)
+```
+
+```{r range, fig.height = 4, fig.cap = "Area of occupancy by threshold rule"}
+rm <- range_metrics(suit, th, occurrences = sol, aoo_km = 2)
+rm
+plot_range_metrics(rm)
+```
+
+For an endemic, the numbers used in Red List assessments are of interest. Two
+points are easily overlooked. The extent of occurrence (EOO) for an
+assessment comes from the records, not from the predicted area. And the area
+from a model depends on the threshold rule, which is why
+`range_metrics()` reports more than one.
+
+## What to remember {#what-to-remember}
+
+- Match the precision of the records, the predictors and the cells. Test it
+  per variable, not with one limit for all.
+- In mountains, the choice of the climate product can matter more than the
+  choice of the algorithm. Compare before you decide.
+- Let statistics exclude predictors, and ecology choose them.
+- Add random layers. They cost nothing and protect against
+  over-interpretation.
+
+## References {#references}
+
+- Kiełtyk P (2024) Elevational variation in morphology and biomass
+  allocation in carpathian snowbell *Soldanella carpatica* (Primulaceae).
+  *PeerJ* 12: e17500.
+  [doi:10.7717/peerj.17500](https://doi.org/10.7717/peerj.17500)
+- Data: CHELSA V2.1 (Karger et al. 2017), WorldClim 2.1 (Fick & Hijmans
+  2017), SoilGrids 2.0 (Poggio et al. 2021) and SRTM elevation (Jarvis et al.
+  2008); see `?download_chelsa_monthly` and `?download_soilgrids` for the
+  full references.
+
+**Next:** [tutorial 5, past climates](tutorial-past-climates.html).
+**Back to:** [tutorial 3, an emblematic relict](tutorial-emblematic-relict.html).

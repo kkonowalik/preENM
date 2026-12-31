@@ -1,0 +1,459 @@
+---
+title: "Tutorial 2: an invasive species"
+---
+
+```{r setup, include = FALSE}
+library(terra)
+library(mgcv)
+library(randomForest)
+d_gbif <- "gbif"
+```
+
+Black locust, *Robinia pseudoacacia*, is a tree of the eastern USA that has
+been planted for centuries in Europe, where it is now one of the most
+frequent non-native trees (Vítková et al. 2017). The usual question about an
+invasive species is: **can a model of the native range tell where the
+species may live on another continent?** This tutorial asks that question
+step by step, and the answer turns out to be no. Every step shows a part of
+the reason.
+
+The same comparison was made for western Europe by Camenen et al. (2016), so
+we can check at the end whether we agree.
+
+**You will use:** `filter_settings()`, `filter_occurrences()`,
+`climate_indices()`, `thin_by_cell()`, `delimit_m()`,
+`sample_environment()`, `select_variables()`, `best_sets()`,
+`environment_shift()`, `niche_overlap()`, `niche_truncation()`,
+`extrapolation_risk()`, `sample_background()`, `thin_distance()`,
+`evaluate_models()`, `accuracy_by_novelty()`, `spatial_folds()`,
+`evaluate_cv()`, `partition_uncertainty()`, `thresholds()`,
+`range_metrics()`, `ensemble_models()` and `reliability_report()`.
+
+## The records and the native range {#the-records-and-the-native-range}
+
+The records are a GBIF download with a DOI
+([10.15468/dl.w6fu75](https://doi.org/10.15468/dl.w6fu75)). The native range
+comes from the digitised maps of Little's *Atlas of United States Trees*
+(1971), which are in the public domain.
+
+```{r download, eval = FALSE}
+library(preENM)
+library(terra)
+rgbif::occ_download_get("0028943-261214114630708")
+occ <- read_gbif("0028943-261214114630708.zip")
+range_map <- vect(paste0("https://raw.githubusercontent.com/wpetry/",
+                         "USTreeAtlas/main/geojson/robipseu.geojson"))
+```
+
+```{r read, cache = TRUE}
+occ <- read_gbif(file.path(d_gbif, "0028943-261214114630708.zip"))
+lon <- as.numeric(occ$decimalLongitude)
+lat <- as.numeric(occ$decimalLatitude)
+in_europe <- lon > -12 & lon < 45 & lat > 34 & lat < 62
+occ <- occ[occ$countryCode %in% c("US", "CA") | in_europe, ]
+table(occ$establishmentMeans, useNA = "ifany")
+```
+
+Only `r round(100 * mean(!is.na(occ$establishmentMeans)))`% of the records
+say how the tree came to be there. The column cannot separate the native from
+the introduced range, which is why we need the map.
+
+The `"strict"` settings of the filter remove introduced records. For an
+invasive species these are the records we want, so we remove only the trees
+that somebody grows:
+
+```{r land}
+land <- geodata::world(resolution = 3, path = ".")
+```
+
+```{r filter, cache = TRUE}
+rules <- filter_settings("strict", max_coord_unc_m = 10000,
+                         bad_establishment = c("MANAGED", "CULTIVATED"))
+res <- filter_occurrences(occ, rules, verbose = FALSE)
+head(res$log[order(-res$log$removed), c("reason", "removed")], 5)
+```
+
+```{r native}
+range_map <- project(vect("little/robipseu.geojson"), "EPSG:4326")
+range_map <- makeValid(range_map)
+rec <- kept(res)
+rec$lon <- as.numeric(rec$decimalLongitude)
+rec$lat <- as.numeric(rec$decimalLatitude)
+xy <- vect(rec, geom = c("lon", "lat"), crs = "EPSG:4326")
+native <- is.related(xy, buffer(range_map, 10000), "intersects")
+rec$group <- ifelse(native, "native",
+                    ifelse(rec$lon < -30, "American, introduced", "Europe"))
+table(rec$group)
+```
+
+Three groups come out of this: the native range (with a margin of 10 km for
+the accuracy of the map), the rest of North America, where the tree was also
+introduced, and Europe. We compare the first with the last.
+
+## Climate and accessible areas {#climate-and-accessible-areas}
+
+`climate_indices()` calculates bioclimatic variables and more from monthly
+temperature and precipitation. Calculating them ourselves for the present and
+for the future guarantees that they mean the same in both.
+
+```{r climate}
+monthly <- function(v) geodata::worldclim_global(v, res = 10, path = ".")
+box <- ext(-100, 45, 24, 62)
+now <- climate_indices(tmax = crop(monthly("tmax"), box),
+                       tmin = crop(monthly("tmin"), box),
+                       prec = crop(monthly("prec"), box))
+names(now)
+```
+
+```{r cells}
+nat <- thin_by_cell(rec[rec$group == "native", ], now)
+eur <- thin_by_cell(rec[rec$group == "Europe", ], now)
+c(native = nrow(nat), Europe = nrow(eur))
+```
+
+Each range needs its own accessible area: the part of the continent that the
+species could have reached, and from which the background is drawn.
+
+```{r m}
+m_nat <- delimit_m(nat, land = land)
+m_eur <- delimit_m(eur, land = land)
+m_nat
+```
+
+```{r mfig, fig.height = 4, fig.cap = "Native range: records and accessible area"}
+plot_m_area(m_nat, land = land)
+```
+
+Two future climates, both from one climate model, for 2061-2080:
+
+```{r future}
+future <- function(ssp) {
+  f <- function(v) crop(geodata::cmip6_world("MPI-ESM1-2-HR", ssp,
+                                             "2061-2080", v, 10, path = "."),
+                        box)
+  climate_indices(tmax = f("tmax"), tmin = f("tmin"), prec = f("prec"))
+}
+ssp245 <- future("245")
+ssp585 <- future("585")
+```
+
+## Variables that can travel {#variables-that-can-travel}
+
+A variable that works in the native range may take unknown values elsewhere.
+So we do not choose the variables from the native range alone.
+`sample_environment()` puts the conditions of the native range, of Europe and
+of the future side by side, and `select_variables()` then also asks **how
+much of the target lies outside the conditions of the native range**
+(`novelty`).
+
+```{r sample}
+use <- c("bio1", "bio4", "bio5", "bio6", "bio12", "bio13", "bio14", "bio15",
+         "cmd", "gdd", "cold_stress", "aridity")
+smp <- sample_environment(
+  list(native = crop_to_m(now[[use]], m_nat),
+       Europe = crop_to_m(now[[use]], m_eur),
+       `Europe SSP5-8.5` = crop_to_m(ssp585[[use]], m_eur)),
+  n = 20000, reference = "native", seed = 1, verbose = FALSE)
+vs <- select_variables(smp, sizes = 3:4)
+vs
+```
+
+The suggested set is the largest that passes the limits, and by that rule we
+would get a set with almost all of Europe outside the conditions of the native
+range. For a transfer to another continent it is better to go
+through the list by novelty:
+
+```{r choose}
+sets <- best_sets(vs, n = 10)
+sets <- sets[order(sets$novelty), c("set", "novelty", "worst_vif")]
+head(sets, 3)
+vars <- strsplit(sets$set[1], " ")[[1]]
+```
+
+Even the least novel set leaves `r round(100 * sets$novelty[1])`% of the
+target cells outside. This is the first warning: about half of the area of
+interest has conditions that the native range does not have.
+
+`environment_shift()` describes the same from the point of view of the area.
+Neither records nor models are used here:
+
+```{r shift}
+climates <- list(Europe = crop_to_m(now[[vars]], m_eur),
+                 "Europe, 2061-2080" = crop_to_m(ssp585[[vars]], m_eur))
+environment_shift(crop_to_m(now[[vars]], m_nat), climates)
+```
+
+## Is it the same niche? {#is-it-the-same-niche}
+
+```{r overlap, fig.height = 5.5, fig.cap = "Native and European niche in environmental space"}
+both <- rbind(data.frame(nat[c("lon", "lat")], group = "native"),
+              data.frame(eur[c("lon", "lat")], group = "Europe"))
+no <- niche_overlap(both, now[[vars]], n_rep = 100, seed = 1,
+                    background = list(native = m_nat, Europe = m_eur))
+no
+plot_niche_overlap(no)
+```
+
+```{r beyond, include = FALSE}
+v_eur <- na.omit(terra::extract(now[[vars]], eur[c("lon", "lat")],
+                                ID = FALSE))
+v_nat <- na.omit(as.data.frame(crop_to_m(now[[vars]], m_nat)))
+beyond <- vapply(vars, function(v) mean(v_eur[[v]] > max(v_nat[[v]])), 0)
+```
+
+How to read this:
+
+- **The overlap is low** (D = `r round(no$pairs$D[1], 2)`). In Europe the
+  tree lives in much of what it occupies in America, and in much more besides:
+  `r round(100 * no$pairs$expansion[1])`% of its European niche, weighted by
+  how densely it is occupied, lies in conditions it does not occupy at home.
+  The figure counts cells of the graph without weights, so its share is
+  larger.
+- **The similarity test gives two answers**, one in each direction, and they
+  differ. Among all climates of Europe, the tree lives in those most like its
+  home. Seen from America, the climates of the native range are generally
+  closer to the native niche than the climates it occupies in Europe.
+- **The niches are equally broad.** The tree has not become more or less
+  specialised; it occupies other conditions.
+
+The tree itself need not have changed. In America other species, soils or
+the history of the forests may keep it out of places where it could live.
+In Europe foresters have planted it for a long time in places it would not
+have reached alone (Vítková et al. 2017).
+
+## What the native range cannot show {#what-the-native-range-cannot-show}
+
+If the records reach the edge of the conditions available in the native
+range, nobody can know from them where the niche ends.
+
+```{r truncation}
+env_nat <- crop_to_m(now[[vars]], m_nat)
+env_eur <- crop_to_m(now[[vars]], m_eur)
+tr <- niche_truncation(nat, env_nat, projections = list(Europe = env_eur))
+tr
+```
+
+Two ends are truncated, and here it does no harm. A moisture deficit
+(`cmd`) cannot be lower than zero, so there is nothing beyond that end; and
+almost no part of Europe has a more even precipitation (`bio15`) than the
+native range. The trouble is at the **other** ends. There the native records
+stop before the edge, so a model will learn a limit. But
+`r round(100 * beyond[["cmd"]])`% of the European records lie at a larger
+moisture deficit, and `r round(100 * beyond[["bio15"]])`% at a stronger
+seasonality of precipitation, than anywhere in the native area.
+
+`extrapolation_risk()` maps where Europe is new:
+
+```{r extrapolation, fig.height = 3.6, fig.width = 9, fig.cap = "Where Europe is climatically new to the native range"}
+ex <- extrapolation_risk(env_nat, env_eur, seed = 1)
+ex
+plot_extrapolation_risk(ex)
+```
+
+The three maps answer different questions, so they need not agree. Most of
+Europe is at least far from the nearest conditions of the native range.
+
+## Testing the transfer {#testing-the-transfer}
+
+Now the models. preENM does not fit them; you can use any software. Here are
+three algorithms from three packages, each written as a function that takes
+the training data and returns a function that predicts:
+
+```{r fit}
+algorithms <- list(
+  GLM = function(x, y) {
+    f <- reformulate(paste0("poly(", names(x), ", 2)"), "y")
+    w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
+    g <- suppressWarnings(glm(f, binomial, cbind(x, y = y), weights = w))
+    function(new) as.numeric(predict(g, new, type = "response"))
+  },
+  GAM = function(x, y) {
+    f <- reformulate(paste0("s(", names(x), ", k = 5)"), "y")
+    w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
+    g <- suppressWarnings(mgcv::bam(f, binomial, cbind(x, y = y), weights = w))
+    function(new) as.numeric(predict(g, new, type = "response"))
+  },
+  RF = function(x, y) {
+    n <- rep(min(table(y)), 2)
+    g <- randomForest(x, factor(y), ntree = 500, sampsize = n)
+    function(new) as.numeric(predict(g, new, type = "prob")[, "1"])
+  }
+)
+training <- function(pres, env, n) {
+  bg <- sample_background(env, n = n, seed = 1)
+  d <- rbind(data.frame(pres[c("lon", "lat")], obs = 1),
+             data.frame(bg[c("lon", "lat")], obs = 0))
+  na.omit(cbind(d, terra::extract(env, d[c("lon", "lat")], ID = FALSE)))
+}
+set.seed(1)
+d_nat <- training(nat, env_nat, 3000)
+eur_thin <- kept(thin_distance(eur, dist_km = 30, n_rep = 1, seed = 1))
+d_eur <- training(eur_thin, env_eur, 6000)
+c(native = sum(d_nat$obs), Europe = sum(d_eur$obs))
+```
+
+The European records are thinned to 30 km, because in some countries almost
+every cell has one. They were not used to fit the models, so they
+are an independent test:
+
+```{r transfer}
+from_native <- lapply(algorithms, function(a) a(d_nat[vars], d_nat$obs))
+pred <- data.frame(obs = d_eur$obs,
+                   lapply(from_native, function(f) f(d_eur[vars])))
+evaluate_models(data = pred)
+```
+
+**The transfer fails.** An AUC of 0.5 is what a coin would achieve, and the
+best model reaches `r round(max(evaluate_models(data = pred)$AUC), 2)`. The
+Boyce index of the random forest looks good at first sight, and that of the
+other two is around or below zero. When metrics disagree this much, do not
+pick the pleasant one: the AUC says that presences and background are hardly
+separated at all.
+
+Is that because of the new climates? `accuracy_by_novelty()` divides Europe
+into classes, from the conditions best known from the native range to the
+newest, and evaluates the models in each:
+
+```{r novelty, fig.height = 5, fig.cap = "Accuracy of the native-range models in Europe by climatic novelty"}
+long <- do.call(rbind, lapply(names(algorithms), function(a)
+  data.frame(d_eur[c("lon", "lat", "obs")], model = a, pred = pred[[a]])))
+an <- accuracy_by_novelty(long, ex, metrics = c("AUC", "TSS"), n_boot = 100)
+an
+plot_accuracy_by_novelty(an)
+```
+
+This is the most instructive result of the tutorial. The models fail **also
+where the climate is familiar**. If novelty were the only problem, the left
+side of the figure would be good and the right side poor. We could then mask
+the novel regions and use the rest. Here that would not help. The relation
+between climate and occurrence is itself different on the two continents.
+
+## Using both ranges {#using-both-ranges}
+
+A common remedy is to fit the models with records from both ranges. The test
+now needs folds, since Europe is used for training too. Blocks of 400 km keep
+neighbouring records out of the test:
+
+```{r both}
+d_all <- rbind(cbind(d_nat, range = "native"), cbind(d_eur, range = "Europe"))
+d_all$fold <- NA
+for (r in c("native", "Europe")) {
+  i <- d_all$range == r
+  d_all$fold[i] <- spatial_folds(d_all[i, ], k = 5, block_size = 400,
+                                 occ = d_all$obs[i], seed = 1)
+}
+cv <- do.call(rbind, lapply(names(algorithms), function(a)
+  do.call(rbind, lapply(1:5, function(k) {
+    test <- d_all$fold == k
+    f <- algorithms[[a]](d_all[!test, vars], d_all$obs[!test])
+    data.frame(d_all[test, ], model = a, pred = f(d_all[test, vars]))
+  }))))
+ev <- evaluate_cv(cv[cv$range == "Europe", ])
+ev
+```
+
+Slightly better, and still poor. There are two likely reasons, and more
+algorithms would not remove either of them. The tree grows in most of the area
+we call accessible, so there is little contrast between presences and
+background. And where it stands depends on where it was planted, on soil and
+on disturbance, which climate at 10 arc-minutes does not describe.
+
+**A sensible analysis could stop here**, and report that climate alone does
+not explain the distribution of the tree in Europe. We go on for one reason:
+to show how easily a projection hides all this.
+
+## What a projection would look like {#what-a-projection-would-look-like}
+
+```{r project}
+set.seed(1)
+fits <- lapply(algorithms, function(a) a(d_all[vars], d_all$obs))
+project_map <- function(f, env) {
+  cells <- na.omit(as.data.frame(env, cells = TRUE))
+  r <- env[[1]]
+  r[] <- NA
+  r[cells$cell] <- f(cells[vars])
+  r
+}
+times <- list(now = env_eur, ssp245 = crop_to_m(ssp245[[vars]], m_eur),
+              ssp585 = crop_to_m(ssp585[[vars]], m_eur))
+design <- expand.grid(algorithm = names(fits), climate = names(times),
+                      stringsAsFactors = FALSE)
+maps <- rast(Map(function(a, t) project_map(fits[[a]], times[[t]]),
+                 design$algorithm, design$climate))
+names(maps) <- paste(design$algorithm, design$climate, sep = "_")
+```
+
+Which of our choices drives the future maps? `partition_uncertainty()`
+divides their variance:
+
+```{r partition, fig.height = 4.5, fig.width = 9, fig.cap = "Which choice drives the projections"}
+later <- design$climate != "now"
+pu <- partition_uncertainty(maps[[which(later)]], design[later, ])
+pu
+plot_partition(pu)
+```
+
+The choice of algorithm matters more than the choice of climate scenario.
+
+```{r change}
+mean_map <- function(t) mean(maps[[which(design$climate == t)]])
+series <- rast(lapply(names(times), mean_map))
+names(series) <- names(times)
+at <- function(r, o) terra::extract(r, d_eur[d_eur$obs == o, c("lon", "lat")],
+                                    ID = FALSE)[, 1]
+th <- thresholds(at(series$now, 1), at(series$now, 0),
+                 rules = c("maxTSS", "p10"))
+range_metrics(series, th, baseline = 1)
+```
+
+These numbers look precise and could go straight into an abstract: the
+suitable area shrinks by a few percent. They even look odd in a telling way:
+the stronger warming gives the smaller loss. Nothing in the maps or in the
+table says that the models behind them hardly do better than chance. Only the
+evaluation did.
+
+`reliability_report()` puts the reasons for doubt on one page: how much the
+algorithms disagree, and how new the conditions are.
+
+```{r reliability, fig.height = 5, fig.width = 9, fig.cap = "Two reasons to doubt the projection, side by side"}
+ex_future <- extrapolation_risk(d_all[vars], times$ssp585, seed = 1)
+ens <- ensemble_models(maps[[which(design$climate == "ssp585")]],
+                       method = "mean", use = "all")
+rr <- reliability_report(ensemble = ens, novelty = ex_future)
+rr
+plot_reliability_report(rr)
+```
+
+## What we learned {#what-we-learned}
+
+- The native range does not predict the European one, and the reason is not
+  only novel climate.
+- Camenen et al. (2016) came to the same main conclusion for western Europe:
+  the niches overlap little and models of one range predict the other poorly.
+  They found a much smaller expansion (below 15%). We used other variables and
+  the whole of Europe, including its dry and continental parts; expansion
+  depends on both, so compare such percentages only between studies with the
+  same design.
+- The projection was easy to make and should not be used.
+
+What would help is information on where the tree was planted, soil and land
+use, a finer grain, and a question that the data can answer, such as where the
+tree spreads from plantations into dry grasslands.
+
+## References {#references}
+
+- Camenen E, Porté AJ, Benito Garzón M (2016) American trees shift their
+  niches when invading Western Europe: evaluating invasion risks in a changing
+  climate. *Ecology and Evolution* 6: 7263-7275.
+  [doi:10.1002/ece3.2376](https://doi.org/10.1002/ece3.2376)
+- Little EL (1971) *Atlas of United States Trees. Volume 1: Conifers and
+  Important Hardwoods*. Miscellaneous Publication 1146, U.S. Department of
+  Agriculture, Washington. Digitised maps:
+  [USTreeAtlas](https://github.com/wpetry/USTreeAtlas).
+- Vítková M, Müllerová J, Sádlo J, Pergl J, Pyšek P (2017) Black locust
+  (*Robinia pseudoacacia*) beloved and despised: a story of an invasive tree
+  in Central Europe. *Forest Ecology and Management* 384: 287-302.
+  [doi:10.1016/j.foreco.2016.10.057](https://doi.org/10.1016/j.foreco.2016.10.057)
+
+**Next:** [tutorial 3, an emblematic relict](tutorial-emblematic-relict.html).
+**Back to:** [tutorial 1, a first complete workflow](tutorial-first-workflow.html).

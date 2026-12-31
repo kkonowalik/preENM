@@ -100,6 +100,15 @@ least \code{grid_min_unc_m} m.}
 at least \code{lattice_min_coords} locations whose distinct latitudes and
 longitudes are each at most \code{lattice_ratio} of the locations lies on a
 regular mesh.}
+\item{\code{lattice_share}}{Grid rule, for grids that are not aligned with
+longitude and latitude: the share of the locations of a dataset that lie
+at one and the same distance (within 1\%) from their nearest neighbour.
+A dataset at or above it lies on a grid; it is removed when half the
+diagonal of a grid cell exceeds \code{max_coord_unc_m}, whatever uncertainty
+it states. Fine sampling grids, such as the plots of a forest inventory
+1 km apart, therefore stay. 0.25 is a preENM default, not from the
+literature: in five GBIF downloads, datasets on a grid reached 0.29
+to 1 (one with a partial grid 0.24), the others at most 0.19.}
 \item{\code{stack_min_records}, \code{stack_ratio}, \code{stack_coarse_share},
 \code{stack_max_specimen_share}}{Stacked rule: a dataset of at least
 \code{stack_min_records} records with at least \code{stack_ratio} records per

@@ -30,7 +30,8 @@ cells of the area) and, for \code{"pattern"}, the pattern.}
 
 \item{method}{\code{"uniform"}, \code{"bias"} or \code{"pattern"}, see above.}
 
-\item{weight}{Raster of relative recording effort, for \code{"bias"}.}
+\item{weight}{Raster of relative recording effort, for \code{"bias"}; given
+without \code{method}, it chooses that method.}
 
 \item{n_sets}{Number of point sets.}
 

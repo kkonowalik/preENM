@@ -14,7 +14,7 @@ sample_background(
   method = c("uniform", "envstrat", "effort", "enveffort", "target_group", "aggregation",
     "thickening"),
   effort = NULL,
-  effort_floor = 1,
+  effort_floor = NULL,
   effort_power = 1,
   target = NULL,
   target_bandwidth_km = 0,
@@ -52,14 +52,20 @@ with coordinates, or a vector of cell numbers.}
 
 \item{crs}{CRS of the output coordinates (default WGS84 longitude/latitude).}
 
-\item{method}{\code{"uniform"}, \code{"envstrat"}, \code{"effort"} or \code{"enveffort"}.}
+\item{method}{\code{"uniform"}, \code{"envstrat"}, \code{"effort"}, \code{"enveffort"},
+\code{"target_group"}, \code{"aggregation"} or \code{"thickening"}. When it is left out,
+a given \code{effort} means \code{"effort"} and a given \code{target}
+\code{"target_group"}; otherwise \code{"uniform"}.}
 
 \item{effort}{Recording-effort raster for \code{"effort"} and \code{"enveffort"}
 (any resolution and CRS; \code{NA} counts as 0), e.g. \code{effort_n_species}
 from \code{\link[=gbif_effort_rasters]{gbif_effort_rasters()}}.}
 
 \item{effort_floor}{Added to every cell's effort, so cells without records
-keep a small chance.}
+keep a small chance. By default 1 for counts, and 1\% of the largest
+value for a layer of shares between 0 and 1, such as that of
+\code{\link[=accessibility_effort]{accessibility_effort()}}, in which 1 would hide the differences (preENM
+defaults, not from the literature).}
 
 \item{effort_power}{Exponent of the effort (1 = proportional; 0.5 = a
 softer correction).}

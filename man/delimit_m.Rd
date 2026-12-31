@@ -78,7 +78,8 @@ printout: it is not an estimate from the records.}
 \item{link_mult}{Multiplier of L for the method (sensitivity analyses, e.g.
 0.5 or 2).}
 
-\item{buffer_km}{Buffer radius for \code{method = "buffer"} (default L/2).}
+\item{buffer_km}{Buffer radius for \code{method = "buffer"} (default L/2).
+Given without \code{method}, it chooses that method; \code{regions} likewise.}
 
 \item{adaptive_mult, adaptive_weight, adaptive_min_km}{For the adaptive
 methods: multiplier of the radii, scaling by cluster size (not for

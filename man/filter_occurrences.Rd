@@ -123,6 +123,10 @@ are removed, because repeated coordinates are the signal)
 \item \code{grid_uncertainty_block}, \code{lattice_dataset}, \code{stacked_dataset}: atlas or
 grid data recognised from a block of identical large uncertainties, a
 regular mesh of coordinates, or many records stacked on few locations.
+A mesh is recognised in longitude and latitude and, from the constant
+distance between neighbouring places, in any projection. This finds
+portals that move sensitive records to the centres of a coarse grid but
+still state a small uncertainty.
 }
 
 \strong{CoordinateCleaner} (needs the \code{CoordinateCleaner} package; please cite

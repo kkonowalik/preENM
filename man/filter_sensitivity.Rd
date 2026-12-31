@@ -17,7 +17,8 @@ filter_sensitivity(
 \item{x}{An \code{occ_filter} object.}
 
 \item{column}{Diagnostic column, e.g. \code{"climate"}, \code{"built_pct"},
-\code{"crop_pct"}, \code{"ghs_mean_pct"}, \code{"ghs_max_m2"}, \code{"dist_land_m"}.}
+\code{"crop_pct"}, \code{"ghs_mean_pct"}, \code{"ghs_max_m2"}, \code{"dist_land_m"}, or any other
+column of numbers, such as the coordinate uncertainty or the year.}
 
 \item{thresholds}{Numeric vector of thresholds to try.}
 

@@ -50,7 +50,8 @@ read).}
 
 \item{variables}{A \code{var_selection} from \code{\link[=select_variables]{select_variables()}}.}
 
-\item{predictors}{Names of the predictors finally used.}
+\item{predictors}{The predictors finally used: their names, or the raster
+stack, table or \code{\link[=select_variables]{select_variables()}} result that holds them.}
 
 \item{truncation}{A \code{niche_truncation} from \code{\link[=niche_truncation]{niche_truncation()}}.}
 

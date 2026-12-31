@@ -111,7 +111,7 @@ add noise; they only converge. With \code{levels = "auto"}, the data decide:
 the levels are quantiles of the positive suitabilities (so each holds
 the same number of cells), their number is doubled from 8 until the
 weighted median and 90th percentile of the forward velocity change by
-less than \code{tol} (relative; 2\% by default) between two steps, up to
+less than \code{tol} (relative; 2\% by default) in two steps in a row, up to
 \code{max_levels}; the path is returned (\code{convergence}). The tolerance is a
 preENM default, not from the literature. A number gives that many
 levels.

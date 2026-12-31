@@ -300,8 +300,7 @@ filter_occurrences <- function(x, settings = filter_settings(),
     out$dataset_label <- substr(lab, 1, 40)
     unc_key <- ifelse(is.na(unc), "NA", format(unc, scientific = FALSE))
     ds_key <- ifelse(is.na(ds), "NA", ds)
-    out$block_n <- as.integer(stats::ave(seq_len(n), ds_key, unc_key,
-                                         FUN = length))
+    out$block_n <- group_size(ds_key, unc_key)
     basis <- get_chr("basis")
     if (any(valid)) {
       ds_stats <- dataset_diagnostics(
@@ -894,4 +893,13 @@ percent_factor <- function(v, r = NULL, units = "auto") {
   }
   s <- terra::spatSample(r, 1e5, method = "regular", as.df = FALSE)
   if (above(s) || above(layer_ranges(r, compute = TRUE)[1, "max"])) 1 else 100
+}
+
+# Number of rows with the same combination of values. stats::ave() with
+# several grouping vectors builds every possible combination of their values,
+# which took gigabytes for large downloads.
+group_size <- function(...) {
+  key <- paste(..., sep = "\r")
+  k <- match(key, unique(key))
+  tabulate(k)[k]
 }

@@ -30,7 +30,8 @@ inside_country <- function(lon, lat, iso3) {
 }
 
 # Stated-country check with CoordinateCleaner::cc_coun()
-run_country_check <- function(country, lon, lat, use, st, flag, skip) {
+run_country_check <- function(country, lon, lat, use, st, flag, skip,
+                              chunk = 3000) {
   if (is.null(country)) return(skip("country_mismatch", "no country column"))
   for (pk in c("CoordinateCleaner", "countrycode")) {
     if (!requireNamespace(pk, quietly = TRUE)) {
@@ -47,23 +48,32 @@ run_country_check <- function(country, lon, lat, use, st, flag, skip) {
   if (!any(ok)) return(flag(rep(FALSE, length(lon)), "country_mismatch"))
   d <- data.frame(decimalLongitude = lon[ok], decimalLatitude = lat[ok],
                   iso3 = iso3[ok])
+  # each place once, and in portions: the time cc_coun() needs grows with
+  # the square of the number of points
+  place <- paste(d$decimalLongitude, d$decimalLatitude, d$iso3)
+  first <- !duplicated(place)
+  row <- match(place, place[first])
+  d <- d[first, , drop = FALSE]
+  rownames(d) <- NULL
   # Natural Earth codes France and Norway as -99 in iso_a3; iso_a3_eh is
   # complete
-  args <- list(x = d, lon = "decimalLongitude", lat = "decimalLatitude",
+  args <- list(lon = "decimalLongitude", lat = "decimalLatitude",
                iso3 = "iso3", value = "flagged", ref_col = "iso_a3_eh",
                verbose = FALSE)
   if ("buffer" %in% names(formals(CoordinateCleaner::cc_coun)) &&
       st$country_buffer_m > 0) {
     args$buffer <- st$country_buffer_m
   }
-  pass <- tryCatch(do.call(CoordinateCleaner::cc_coun, args),
-                   error = function(e) e)
+  part <- split(seq_len(nrow(d)), ceiling(seq_len(nrow(d)) / chunk))
+  pass <- tryCatch(unlist(lapply(part, function(i) {
+    do.call(CoordinateCleaner::cc_coun, c(list(x = d[i, ]), args))
+  }), use.names = FALSE), error = function(e) e)
   if (inherits(pass, "error")) {
     return(skip("country_mismatch", paste("CoordinateCleaner failed:",
                                           conditionMessage(pass))))
   }
   bad <- rep(FALSE, length(lon))
-  bad[which(ok)[!pass]] <- TRUE
+  bad[which(ok)[!pass[row]]] <- TRUE
   flag(bad, "country_mismatch")
 }
 

@@ -557,3 +557,49 @@ test_that("filter_sensitivity() compares numbers, also when read as text", {
   expect_equal(fs$removed, c(sum(pool), 1, 0))
   expect_error(filter_sensitivity(res, "countryCode", 5), "numbers")
 })
+
+test_that("the country check takes repeated places once and in portions", {
+  skip_if_not_installed("CoordinateCleaner")
+  skip_if_not_installed("countrycode")
+  skip_if_not_installed("rnaturalearth")
+  skip_if_not_installed("rnaturalearthdata")
+  set.seed(3)
+  # 40 places near the Polish-German border, each recorded 50 times
+  lon <- rep(runif(40, 13, 16), each = 50)
+  lat <- rep(runif(40, 51, 54), each = 50)
+  iso2 <- rep(c("PL", "DE"), each = 1000)
+  st <- filter_settings()
+  real <- CoordinateCleaner::cc_coun
+  run <- function(chunk) {
+    got <- NULL
+    run_country_check(iso2, lon, lat, rep(TRUE, 2000), st,
+                      function(bad, reason) got <<- bad,
+                      function(...) stop("skipped"), chunk = chunk)
+    got
+  }
+  local_mocked_bindings(inside_country = function(lon, lat, iso3)
+    rep(FALSE, length(lon)))
+  sizes <- integer()
+  local_mocked_bindings(cc_coun = function(x, ...) {
+    sizes <<- c(sizes, nrow(x))
+    real(x, ...)
+  }, .package = "CoordinateCleaner")
+  whole <- run(3000)
+  expect_equal(sizes, 40)
+  sizes <- integer()
+  expect_equal(run(15), whole)
+  expect_equal(sizes, c(15, 15, 10))
+  # every record of a place gets the answer of that place
+  expect_true(all(tapply(whole, rep(1:40, each = 50),
+                         function(x) length(unique(x))) == 1))
+  expect_true(any(whole) && !all(whole))
+})
+
+test_that("group_size() counts the rows of each combination", {
+  expect_equal(group_size(c("a", "a", "b", "a"), c("1", "1", "1", "2")),
+               c(2L, 2L, 1L, 1L))
+  expect_equal(group_size(character(), character()), integer())
+  # 40 000 x 40 000 possible combinations, only 40 000 of them present
+  i <- rep(seq_len(40000), 2)
+  expect_equal(group_size(i, rev(i) * 0 + i), rep(2L, 80000))
+})

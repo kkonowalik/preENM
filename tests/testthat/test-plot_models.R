@@ -137,3 +137,19 @@ test_that("evaluate_models can bootstrap all metrics", {
   expect_equal(ev$AUC_lower, ev2$AUC_lower)
   expect_output(print(ev), "TSS_lower")
 })
+
+test_that("labels have room at the edge and a zoom hides what it says", {
+  d <- data.frame(model = c("a", "b", "c", "d", "far"),
+                  AUC = c(0.987, 0.984, 0.981, 0.98, 0.5),
+                  MAE = c(0.28, 0.24, 0.22, 0.16, 0.5))
+  view <- function(p) {
+    ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range
+  }
+  # at least 10% of the data range free above the best model
+  expect_gt(view(plot_models(d))[2], 0.987 + 0.1 * (0.987 - 0.5))
+  z <- plot_models(d, zoom = TRUE)
+  expect_match(z$labels$subtitle, "Outside this view: far")
+  expect_gt(view(z)[1], 0.5)
+  # the view ends at the limits of the zoom, 12% beyond the models shown
+  expect_equal(view(z)[2], 0.987 + 0.12 * (0.987 - 0.98), tolerance = 1e-6)
+})

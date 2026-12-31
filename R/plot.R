@@ -138,10 +138,10 @@ plot_pareto <- function(x, x_metric = NULL, y_metric = NULL, labels = NULL,
                          muted, base_size)
   }
 
-  if (dirs[["x"]] == "min") p <- p + ggplot2::scale_x_reverse()
-  if (dirs[["y"]] == "min") p <- p + ggplot2::scale_y_reverse()
+  p <- p + direction_scales(dirs, labels != "none")
   if (zoomed) {
-    p <- p + ggplot2::coord_cartesian(xlim = zl$xlim, ylim = zl$ylim)
+    p <- p + ggplot2::coord_cartesian(xlim = zl$xlim, ylim = zl$ylim,
+                                      expand = FALSE)
   }
   sub <- c(
     if (length(crit) > 2) {
@@ -354,10 +354,10 @@ plot_selection <- function(x, x_metric = NULL, y_metric = NULL,
     p <- p + label_layer(if (zoomed) df[!df$model %in% hidden, ] else df,
                          ink, muted, base_size)
   }
-  if (dirs[["x"]] == "min") p <- p + ggplot2::scale_x_reverse()
-  if (dirs[["y"]] == "min") p <- p + ggplot2::scale_y_reverse()
+  p <- p + direction_scales(dirs, labels)
   if (zoomed) {
-    p <- p + ggplot2::coord_cartesian(xlim = zl$xlim, ylim = zl$ylim)
+    p <- p + ggplot2::coord_cartesian(xlim = zl$xlim, ylim = zl$ylim,
+                                      expand = FALSE)
   }
   extra_crit <- setdiff(names(crit), c(x_metric, y_metric))
   sub <- c(
@@ -513,12 +513,24 @@ zoom_limits <- function(df, dirs, zoom) {
        hidden = as.character(hidden))
 }
 
+# Axes on which "better" is always up or right, with room for the labels of
+# models at the edge of the plot
+direction_scales <- function(dirs, labelled) {
+  room <- ggplot2::expansion(mult = if (labelled) 0.12 else 0.05)
+  list(
+    if (dirs[["x"]] == "min") ggplot2::scale_x_reverse(expand = room) else
+      ggplot2::scale_x_continuous(expand = room),
+    if (dirs[["y"]] == "min") ggplot2::scale_y_reverse(expand = room) else
+      ggplot2::scale_y_continuous(expand = room))
+}
+
 label_layer <- function(df, ink, muted, base_size) {
   if (requireNamespace("ggrepel", quietly = TRUE)) {
     ggrepel::geom_text_repel(data = df, ggplot2::aes(label = .data$model),
                              colour = ink, size = base_size / 3.6,
                              box.padding = 0.5, min.segment.length = 0.2,
                              segment.colour = muted, segment.size = 0.3,
+                             force = 5, max.iter = 1e5, max.time = 5,
                              seed = 1, max.overlaps = Inf)
   } else {
     ggplot2::geom_text(data = df, ggplot2::aes(label = .data$model),

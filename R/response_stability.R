@@ -567,7 +567,7 @@ plot_response_stability <- function(x, variables = NULL, base_size = 11,
                   y = if (x$settings$standardise == "max")
                     "Suitability / its maximum" else "Suitability",
                   title = "Response curves of the groups",
-                  subtitle = paste0("Shaded: support shared by all groups; ",
+                  subtitle = paste0("Shaded: support shared by all groups;\n",
                                     "outside the dotted lines, only some ",
                                     "groups have data.",
                                     if (x$settings$derived)

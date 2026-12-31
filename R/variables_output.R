@@ -573,8 +573,8 @@ plot_variable_sets <- function(x, x_metric = NULL, y_metric = NULL,
     ord <- unique(d[order(d$size, -d$mean_rank), "row"])
     d$row <- factor(d$row, levels = ord)
     head_lab <- vapply(cols, function(m) {
-      paste0(m, "\n", switch(direction(m), min = "(lower is better)",
-                             max = "(higher is better)", ""))
+      paste0(m, "\n", switch(direction(m), min = "(lower\nis better)",
+                             max = "(higher\nis better)", ""))
     }, character(1))
     d$metric <- factor(head_lab[d$metric], levels = head_lab)
     d$label <- formatC(d$value, digits = 3, format = "fg", flag = "#")

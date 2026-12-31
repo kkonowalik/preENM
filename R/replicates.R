@@ -1356,7 +1356,7 @@ plot_replicate_sufficiency <- function(x, type = c("designs", "components",
     }
     sub <- paste0("Lines: error for each number of runs per set; dashed: ",
                   "tolerance ", s$tolerance, "\ncircle: pilot (",
-                  p$sets, " sets x ", p$runs, " runs); diamond: cheapest ",
+                  p$sets, " sets x ", p$runs, " runs)\ndiamond: cheapest ",
                   "design reaching the tolerance",
                   if (!is.na(b$sets)) paste0(" (", s$label, ": ", b$sets,
                                              " x ", b$runs, ")") else "")

@@ -158,3 +158,20 @@ test_that("thinning runs, print, plots, writing and errors", {
                        verbose = FALSE)
   expect_true(any(grepl("fewer than", few$notes)))
 })
+
+test_that("very large and very small changes are printed readably", {
+  # white noise averages out quickly: its variance falls by the number of
+  # cells averaged, here 256 per variable
+  r <- terra::rast(nrows = 320, ncols = 320, xmin = 0, xmax = 4, ymin = 48,
+                   ymax = 52, nlyrs = 2, crs = "EPSG:4326")
+  set.seed(1)
+  terra::values(r) <- matrix(stats::rnorm(2 * terra::ncell(r)), ncol = 2)
+  names(r) <- c("a", "b")
+  p <- data.frame(lon = stats::runif(400, 0, 4), lat = stats::runif(400, 48, 52))
+  ns <- niche_scaling(p, r, factors = c(1, 4, 16), verbose = FALSE)
+  out <- gsub("\\s+", " ", paste(capture.output(print(ns)), collapse = " "))
+  short <- sub("factor cell_km.*", "", out)
+  expect_false(grepl("0\\.00 times", short))
+  expect_match(short, "it is 1/[0-9 ]+ of the breadth")
+  expect_match(short, "Its variance becomes 1/[0-9 ]+ of the value")
+})

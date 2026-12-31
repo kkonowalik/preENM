@@ -377,7 +377,14 @@ print.niche_scaling <- function(x, digits = 3, ...) {
   say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
                                    exdent = 2), sep = "\n")
   km <- function(v) paste0(if (v < 10) signif(v, 2) else round(v), " km")
-  fx <- function(f) paste0(formatC(f, digits = 2, format = "f"), " times")
+  # a factor in words: "1.52 times", "250 000 times", "1/3 200 of"
+  big <- function(v) format(signif(v, 2), big.mark = " ", scientific = FALSE,
+                            trim = TRUE)
+  fx <- function(f) {
+    if (is.finite(f) && f > 0 && f < 0.1) return(paste0("1/", big(1 / f), " of"))
+    if (is.finite(f) && f >= 100) return(paste(big(f), "times"))
+    paste0(formatC(f, digits = 2, format = "f"), " times")
+  }
   n <- nrow(t)
   cat("Niche scaling: ", length(s$vars), " variables (",
       paste(s$vars, collapse = ", "), "), ", n, " grain(s) from ",
@@ -404,15 +411,16 @@ print.niche_scaling <- function(x, digits = 3, ...) {
       j <- which.max(abs(v$contribution))
       say(paste0("The change comes mostly from ", v$measure[j], " (",
                  round(100 * v$contribution[j]), "% of the log change of ",
-                 "the breadth). Its variance changes ", fx(v$fold[j]), "."))
+                 "the breadth). Its variance becomes ", fx(v$fold[j]),
+                 " the value at the finest grain."))
     }
     sh <- sc[sc$measure == "shape", ]
     if (is.finite(sh$fold)) {
-      big <- abs(sh$fold - 1) >= 0.2
-      say(paste0("The niche shape changes by ", if (big) "20% or more" else
+      differs <- abs(sh$fold - 1) >= 0.2
+      say(paste0("The niche shape changes by ", if (differs) "20% or more" else
         "less than 20%", " (", formatC(sh$finest, digits = 2, format = "f"),
         " to ", formatC(sh$coarsest, digits = 2, format = "f"), ")",
-        if (big) paste0(": the variables are ", if (sh$coarsest <
+        if (differs) paste0(": the variables are ", if (sh$coarsest <
           sh$finest) "more" else "less", " correlated at the coarsest ",
           "grain") else "", "."))
     }
@@ -421,8 +429,8 @@ print.niche_scaling <- function(x, digits = 3, ...) {
       if (is.finite(fa) && is.finite(b$fold) &&
           abs(log2(b$fold)) >= log2(1.25)) {
         share <- log2(fa) / log2(b$fold)
-        say(paste0("With the duplicates in a cell kept, the breadth changes ",
-                   fx(fa), " instead: ", if (share < 0.5) paste0(
+        say(paste0("With the duplicates in a cell kept, the breadth becomes ",
+                   fx(fa), " the value at the finest grain instead: ", if (share < 0.5) paste0(
                      "most of the change comes from counting the records ",
                      "of a cell once (", t$records[1], " records at the ",
                      "finest grain, ", t$records[n], " at the coarsest), ",

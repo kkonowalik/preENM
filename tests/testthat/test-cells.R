@@ -347,3 +347,27 @@ test_that("bias_sensitivity() reports the shift of an effort background", {
   expect_equal(b$bg_shift[b$bg_method == "uniform"], 0)
   expect_gt(b$bg_shift[b$bg_method == "effort"], 0.4)
 })
+
+test_that("the default effort floor suits counts and shares alike", {
+  sim <- simulate_enm_data(seed = 1)
+  # accessibility between 0 and 1, high in the west
+  share <- (terra::init(sim$truth, "x") < 17) * 0.9 + 0.001
+  draw <- function(e, ...) {
+    suppressMessages(sample_background(sim$env, n = 400, method = "effort",
+                                       effort = e, seed = 1, ...))
+  }
+  west <- function(b) mean(b$lon < 17)
+  # proportional sampling would put 99.7% in the west
+  expect_gt(west(draw(share)), 0.95)
+  expect_equal(attr(draw(share), "background")$effort[["floor"]], 0.00901,
+               tolerance = 1e-6)
+  # the unit of the layer hardly matters any more
+  expect_gt(west(draw(share)) , west(draw(share * 100)) - 0.03)
+  # counts keep the floor of 1, also when no cell has more than one record
+  count <- (terra::init(sim$truth, "x") < 17) * 1
+  expect_equal(attr(draw(count), "background")$effort[["floor"]], 1)
+  expect_equal(attr(draw(count * 50), "background")$effort[["floor"]], 1)
+  # a stated floor is used as given
+  expect_equal(attr(draw(share, effort_floor = 1), "background")$effort[["floor"]], 1)
+  expect_error(draw(share, effort_floor = -1), "effort_floor")
+})

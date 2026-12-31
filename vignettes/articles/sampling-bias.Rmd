@@ -442,6 +442,10 @@ acc                                  # distances to each source
 bg <- sample_background(env, n = 10000, method = "effort", effort = acc)
 ```
 
+Every cell keeps a small chance (`effort_floor`): 1 for counts of records,
+and 1% of the largest value for a layer of shares such as this one (preENM
+defaults, not from the literature).
+
 **Effort as a covariate.** The corrections above change which records
 or background points enter the model. The other family keeps every record
 and lets the model separate the species from the recording: effort enters

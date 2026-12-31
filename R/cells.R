@@ -287,7 +287,10 @@ warn_no_species <- function(nms, arg) {
 #'   (any resolution and CRS; `NA` counts as 0), e.g. `effort_n_species`
 #'   from [gbif_effort_rasters()].
 #' @param effort_floor Added to every cell's effort, so cells without records
-#'   keep a small chance.
+#'   keep a small chance. By default 1 for counts, and 1% of the largest
+#'   value for a layer of shares between 0 and 1, such as that of
+#'   [accessibility_effort()], in which 1 would hide the differences (preENM
+#'   defaults, not from the literature).
 #' @param effort_power Exponent of the effort (1 = proportional; 0.5 = a
 #'   softer correction).
 #' @param target For `"target_group"`: records of the target group (a
@@ -369,7 +372,7 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
                               method = c("uniform", "envstrat", "effort",
                                          "enveffort", "target_group",
                                          "aggregation", "thickening"),
-                              effort = NULL, effort_floor = 1,
+                              effort = NULL, effort_floor = NULL,
                               effort_power = 1, target = NULL,
                               target_bandwidth_km = 0, target_floor = 0,
                               target_observer = NULL, presences = NULL,
@@ -386,6 +389,10 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
   if (!is.numeric(n) || length(n) != 1 || !(n >= 1)) {
     stop("`n` must be a positive number of background points.",
          call. = FALSE)
+  }
+  if (!is.null(effort_floor) && (!is.numeric(effort_floor) ||
+      length(effort_floor) != 1 || is.na(effort_floor) || effort_floor < 0)) {
+    stop("`effort_floor` must be a number of at least 0.", call. = FALSE)
   }
   r <- as_grid(raster)
   if (method %in% c("effort", "enveffort") && is.null(effort)) {
@@ -449,7 +456,17 @@ sample_background <- function(raster, n = 10000, n_sets = 1, exclude = NULL,
       ef <- as_grid(effort)[[1]]
       e <- extract_xy(ef, terra::xyFromCell(r, pool), terra::crs(r))
       e[is.na(e)] <- 0
-      e <- (pmax(e, 0) + effort_floor)^effort_power
+      e <- pmax(e, 0)
+      if (is.null(effort_floor)) {
+        # counts: one record; a layer between 0 and 1: 1% of its maximum
+        top <- max(e)
+        effort_floor <- if (top > 0 && top <= 1 && any(e != round(e))) {
+          top / 100
+        } else {
+          1
+        }
+      }
+      e <- (e + effort_floor)^effort_power
       info$effort <- c(floor = effort_floor, power = effort_power)
     }
     if (method == "target_group") {

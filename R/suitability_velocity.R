@@ -53,7 +53,7 @@
 #' the levels are quantiles of the positive suitabilities (so each holds
 #' the same number of cells), their number is doubled from 8 until the
 #' weighted median and 90th percentile of the forward velocity change by
-#' less than `tol` (relative; 2% by default) between two steps, up to
+#' less than `tol` (relative; 2% by default) in two steps in a row, up to
 #' `max_levels`; the path is returned (`convergence`). The tolerance is a
 #' preENM default, not from the literature. A number gives that many
 #' levels.
@@ -230,6 +230,9 @@ suitability_velocity <- function(x, times, method = c("levels", "gradient"),
         K <- min(8, max(1, n_pos))
         res <- run(K)
         path <- list()
+        # two steps in a row: with few levels the median can be 0 twice only
+        # because every cell stays within its level
+        stable <- 0
         repeat {
           q <- velocity_quantiles(res$fw, wa, c(0.5, 0.9))
           path[[length(path) + 1]] <- data.frame(pair = tag, levels = K,
@@ -241,7 +244,8 @@ suitability_velocity <- function(x, times, method = c("levels", "gradient"),
           rel <- abs(q2 - q) / pmax(abs(q2), spacing / dt)
           K <- K2
           res <- res2
-          if (all(rel[is.finite(rel)] < tol)) {
+          stable <- if (all(rel[is.finite(rel)] < tol)) stable + 1 else 0
+          if (stable >= 2) {
             path[[length(path) + 1]] <- data.frame(pair = tag, levels = K,
                                                    median = q2[1],
                                                    p90 = q2[2])
@@ -383,7 +387,8 @@ print.suitability_velocity <- function(x, digits = 2, ...) {
     hit <- any(last$levels >= s$max_levels)
     say(paste0("The number of levels was chosen by convergence: doubled ",
                "from 8 until the weighted median and 90th percentile ",
-               "changed by less than ", 100 * s$tol, "% (preENM default, ",
+               "changed by less than ", 100 * s$tol, "% twice in a row (preENM ",
+               "default, ",
                "not from the literature)", if (hit)
                  paste0("; the maximum (", s$max_levels, ") was reached ",
                         "before convergence for some pairs, so raise ",

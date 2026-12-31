@@ -79,7 +79,7 @@ test_that("auto levels converge towards the exact answer", {
   few <- suitability_velocity(x, times = c(0, 20), levels = 2)
   expect_lte(few$summary$p50[1], exact$summary$p50[1])
   capped <- suitability_velocity(x, times = c(0, 20), max_levels = 8)
-  expect_output(print(capped), "maximum \\(8\\) was reached")
+  expect_output(print(capped), "maximum\\s+\\(8\\)\\s+was\\s+reached")
 })
 
 test_that("series, files, plots and bad input", {
@@ -126,4 +126,23 @@ test_that("the convergence plot", {
   expect_error(plot_suitability_velocity(g, type = "convergence"),
                "No convergence")
   expect_s3_class(plot_suitability_velocity(v, style = "classes"), "ggplot")
+})
+
+test_that("the number of levels does not stop at a coarse, wrong zero", {
+  # suitability along a temperature gradient that moves 3 km per year, in
+  # steps of ten years: the median velocity must not be 0 for any of them
+  r <- terra::rast(nrows = 120, ncols = 60, xmin = 0, xmax = 6e5, ymin = 0,
+                   ymax = 1.2e6, crs = "EPSG:32633")
+  temp <- 20 - terra::init(r, "y") / 1e5
+  years <- seq(2000, 2100, 10)
+  s <- terra::rast(lapply(years, function(k) {
+    exp(-(temp + 0.03 * (k - 2000) - 15)^2 / (2 * 1.2^2))
+  }))
+  v <- suitability_velocity(s, years)
+  last <- v$convergence[!duplicated(v$convergence$pair, fromLast = TRUE), ]
+  expect_equal(nrow(last), 11)
+  expect_true(all(last$median >= 2 & last$median <= 3))
+  # a map that does not move is still 0
+  still <- suitability_velocity(c(s[[1]], s[[1]]), c(0, 10))
+  expect_equal(unique(still$convergence$median), 0)
 })

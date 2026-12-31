@@ -8,6 +8,27 @@ extract_at <- function(r, lon, lat) {
   terra::extract(r, p, ID = FALSE)[[1]]
 }
 
+# Points inside the outline of the country with the given ISO3 code, on the
+# map that CoordinateCleaner uses; FALSE for all without the map
+inside_country <- function(lon, lat, iso3) {
+  out <- rep(FALSE, length(lon))
+  ref <- tryCatch(suppressMessages(rnaturalearth::ne_countries(
+    scale = "medium", returnclass = "sf")), error = function(e) NULL)
+  if (is.null(ref) || !"iso_a3_eh" %in% names(ref)) return(out)
+  code <- ref$iso_a3_eh
+  ref <- sf::st_set_crs(sf::st_geometry(ref), NA)
+  for (k in intersect(unique(iso3), code)) {
+    i <- which(iso3 == k & is.finite(lon) & is.finite(lat))
+    if (!length(i)) next
+    p <- sf::st_as_sf(data.frame(x = lon[i], y = lat[i]),
+                      coords = c("x", "y"))
+    out[i] <- tryCatch(
+      lengths(sf::st_intersects(p, ref[which(code == k)])) > 0,
+      error = function(e) FALSE)
+  }
+  out
+}
+
 # Stated-country check with CoordinateCleaner::cc_coun()
 run_country_check <- function(country, lon, lat, use, st, flag, skip) {
   if (is.null(country)) return(skip("country_mismatch", "no country column"))
@@ -19,6 +40,10 @@ run_country_check <- function(country, lon, lat, use, st, flag, skip) {
   iso3 <- suppressWarnings(countrycode::countrycode(country, "iso2c", "iso3c",
                                                     warn = FALSE))
   ok <- use & !is.na(iso3) & !(country %in% st$country_check_skip)
+  if (!any(ok)) return(flag(rep(FALSE, length(lon)), "country_mismatch"))
+  # most records lie well inside their country: only the others need the slow
+  # test with the buffer around the countries
+  ok[ok] <- !inside_country(lon[ok], lat[ok], iso3[ok])
   if (!any(ok)) return(flag(rep(FALSE, length(lon)), "country_mismatch"))
   d <- data.frame(decimalLongitude = lon[ok], decimalLatitude = lat[ok],
                   iso3 = iso3[ok])

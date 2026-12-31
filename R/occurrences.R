@@ -562,7 +562,10 @@ parse_names <- function(x) {
     }
     c(paste(out, collapse = " "), as.character(hyb), as.character(ag))
   }
-  m <- vapply(x, one, character(3), USE.NAMES = FALSE)
+  # each distinct name once: downloads repeat a few names many times
+  u <- unique(x)
+  m <- vapply(u, one, character(3), USE.NAMES = FALSE)
+  m <- m[, match(x, u), drop = FALSE]
   data.frame(canonical = m[1, ], hybrid = m[2, ] == "TRUE",
              aggregate = m[3, ] == "TRUE", stringsAsFactors = FALSE)
 }

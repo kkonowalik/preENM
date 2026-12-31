@@ -506,3 +506,39 @@ test_that("records of absence do not pass as presences", {
   r <- filter_occurrences(x[c(1, 3), ], st, verbose = FALSE)
   expect_false("absence_record" %in% r$log$reason)
 })
+
+test_that("points well inside their stated country are recognised at once", {
+  skip_if_not_installed("rnaturalearth")
+  skip_if_not_installed("rnaturalearthdata")
+  # Warsaw, Warsaw stated as Germany, the open Atlantic, Paris (France has
+  # no ISO code in one of the columns of Natural Earth), missing coordinates
+  expect_equal(
+    inside_country(c(21, 21, -30, 2.35, NA), c(52.2, 52.2, 40, 48.85, 10),
+                   c("POL", "DEU", "PRT", "FRA", "POL")),
+    c(TRUE, FALSE, FALSE, TRUE, FALSE))
+})
+
+test_that("the quick country test changes no answer of CoordinateCleaner", {
+  skip_on_cran()
+  skip_if_not_installed("CoordinateCleaner")
+  skip_if_not_installed("countrycode")
+  skip_if_not_installed("rnaturalearthdata")
+  set.seed(1)
+  n <- 150
+  lon <- runif(n, 5, 25)
+  lat <- runif(n, 44, 55)
+  iso2 <- sample(c("PL", "DE", "CZ", "AT"), n, replace = TRUE)
+  got <- NULL
+  st <- list(country_check_skip = character(0), country_buffer_m = 20000)
+  run <- function() {
+    run_country_check(iso2, lon, lat, rep(TRUE, n), st,
+                      function(bad, reason) got <<- bad,
+                      function(...) stop("skipped"))
+    got
+  }
+  quick <- run()
+  local_mocked_bindings(inside_country = function(lon, lat, iso3)
+    rep(FALSE, length(lon)))
+  expect_equal(quick, run())
+  expect_true(any(quick) && !all(quick))
+})

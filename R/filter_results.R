@@ -52,8 +52,9 @@ print.occ_filter <- function(x, ...) {
 #' @return A data.frame: the original columns plus the diagnostic columns
 #'   added by the filtering (`reason`, `climate`, `built_pct`, ...) or the
 #'   thinning (`env_*`, `ax_*`, `bin`, `block`, `keep_reason`). For a
-#'   variable selection, the names of the variables of its best set, i.e. the
-#'   first of [best_sets()] (or of the other variables for `removed()`), as in
+#'   variable selection, the names of the variables of the set it suggests, i.e.
+#'   the best set of the largest size that passes, as printed (or of the other
+#'   variables for `removed()`), as in
 #'   `env[[kept(vs)]]`.
 #' @export
 #' @examples

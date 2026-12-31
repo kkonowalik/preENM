@@ -33,10 +33,10 @@
 #' provider are grouped as `"(unknown)"`.
 #'
 #' @param x An `occ_filter` object from [filter_occurrences()].
-#' @param final Optional records kept after later steps: the result of
+#' @param final Optional records kept after later steps: a table of them with
+#'   the id column (e.g. `gbifID`), as from [thin_by_cell()], the result of
 #'   [thin_environment()] or [thin_distance()], a logical vector over the rows
-#'   of `x$data`, or the ids (the id column, e.g. `gbifID`) of the records kept
-#'   in the end.
+#'   of `x$data`, or the ids of the records kept in the end.
 #' @param provider `"dataset"` (GBIF `datasetKey`, default) or
 #'   `"institution"` (`institutionCode`).
 #' @param group Optional column of `x$data` (e.g. a period) for the
@@ -99,11 +99,13 @@ record_provenance <- function(x, final = NULL,
   stage <- ifelse(is.na(d$reason), "kept", d$reason)
   if (!is.null(final)) {
     if (inherits(final, c("env_thinning", "distance_thinning"))) {
-      idc <- cn[["id"]]
       final <- kept(final)
+    }
+    if (is.data.frame(final)) {
+      idc <- cn[["id"]]
       if (is.null(idc) || is.na(idc) || !idc %in% names(final)) {
-        stop("The thinned records in `final` need the id column of the ",
-             "filter (e.g. gbifID).", call. = FALSE)
+        stop("The records in `final` need the id column of the filter ",
+             "(e.g. gbifID).", call. = FALSE)
       }
       final <- final[[idc]]
     }
@@ -119,7 +121,12 @@ record_provenance <- function(x, final = NULL,
         stop("Ids in `final` need an id column (e.g. gbifID).",
              call. = FALSE)
       }
-      as.character(d[[idc]]) %in% as.character(final)
+      ids <- as.character(d[[idc]]) %in% as.character(final)
+      if (length(final) && !any(ids)) {
+        stop("None of the ids in `final` is among the ids of the filtered ",
+             "records (column ", idc, ").", call. = FALSE)
+      }
+      ids
     }
     stage[stage == "kept" & !keep_final] <- "later_steps"
   }

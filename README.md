@@ -148,7 +148,7 @@ occ   <- filter_occurrences(read_gbif("download.zip"))
 m     <- delimit_m(occ)                               # the kept records
 env_m <- crop_to_m(env, m)
 vs    <- select_variables(sample_environment(list(present = env_m)))
-env_s <- env_m[[kept(vs)]]                            # the best set
+env_s <- env_m[[kept(vs)]]                            # the suggested set
 th    <- thin_environment(occ, env_s)
 folds <- spatial_folds(th, k = 5, block_size = suggest_block_size(env_s, points = th))
 ```

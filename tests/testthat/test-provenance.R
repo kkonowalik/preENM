@@ -128,3 +128,20 @@ test_that("titles are fetched from GBIF when online", {
   ct <- cite_occurrences(res)
   expect_true(all(c("title", "doi", "citation") %in% names(ct)))
 })
+
+test_that("the final records can be given as a table, and must be found", {
+  skip_on_cran()
+  res <- prov_filtered()
+  k <- kept(res)
+  # known answer: the same as giving the ids of those rows
+  ids <- record_provenance(res, final = k$gbifID[1:40])
+  tab <- record_provenance(res, final = k[1:40, ])
+  expect_equal(tab, ids)
+  expect_equal(sum(tab$providers$retained), 40)
+  expect_equal(sum(cite_occurrences(res, final = k[1:40, ],
+                                    fetch = FALSE)$records), 40)
+  expect_error(record_provenance(res, final = k[c("decimalLongitude")]),
+               "id column")
+  expect_error(record_provenance(res, final = c("no", "such id")),
+               "None of the ids")
+})

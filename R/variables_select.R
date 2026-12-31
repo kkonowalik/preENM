@@ -736,11 +736,19 @@ best_sets <- function(x, n = 5, size = NULL, pareto_only = FALSE) {
 #' @rdname kept
 #' @export
 kept.var_selection <- function(x) {
-  b <- best_sets(x, n = 1)
-  if (!nrow(b)) {
+  b <- suggested_set(x$sets)
+  if (is.null(b)) {
     stop("The selection holds no set of variables.", call. = FALSE)
   }
-  strsplit(b$set[1], " ")[[1]]
+  strsplit(b$set, " ")[[1]]
+}
+
+# The set suggested by a selection: the best one of the largest size in a
+# table of sets, which holds the sets that pass, best first within a size;
+# NULL without any (internal)
+suggested_set <- function(sets) {
+  if (is.null(sets) || !nrow(sets)) return(NULL)
+  sets[which(sets$n_vars == max(sets$n_vars))[1], , drop = FALSE]
 }
 
 #' @rdname kept

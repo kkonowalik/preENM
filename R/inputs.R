@@ -11,7 +11,7 @@
 #' | a region of longitude and latitude (`extent`) | `c(xmin, xmax, ymin, ymax)` or anything with an extent: a raster, polygons, an `m_area` |
 #' | a linking distance (`link_km`) | a number of km, or the result of [linking_distance()] or [delimit_m()] |
 #' | a block size (`block_size`) | a number of km, or the result of [suggest_block_size()] |
-#' | predictors (`vars`, `variables`, `n_predictors`) | names, or the result of [select_variables()] or [best_sets()], of which the best set is taken. For a raster: `env[[kept(vs)]]` |
+#' | predictors (`vars`, `variables`, `n_predictors`) | names, or the result of [select_variables()] or [best_sets()], of which the suggested set is taken: the best set of the largest size. For a raster: `env[[kept(vs)]]` |
 #' | prediction maps (`models`, `predictions`, `projections`, `pool`, `suitability`, `newdata`, the `x` of [range_metrics()], [prediction_overlap()] and other functions of maps) | a [terra::SpatRaster], raster files, a named list of maps; or the result of [ensemble_models()] (the ensemble), [recalibrate()] with a raster (the recalibrated map), [read_maxent()] (its grids) or [coordinate_spread()] (the mean). Every layer of a file counts. Models, projections to partition and replicates may also be given as folders |
 #' | the evaluation of the models (`x` of [select_models()], `evaluation`) | the result of [evaluate_models()], whose criteria and tolerance are kept, [evaluate_cv()] or [temporal_validation()] |
 #' | evaluation points (`data`) | the table of [extract_predictions()], which remembers where its points are |
@@ -189,11 +189,14 @@ block_of <- function(x) {
 
 # Names of predictors: a vector, one string of names separated by spaces (a
 # row of best_sets()), a table of best_sets() or a variable selection, of
-# which the best set is taken (internal)
+# which the suggested set is taken: the best of the largest size (internal)
 vars_of <- function(x, layers = NULL) {
   if (is.null(x)) return(NULL)
   if (inherits(x, "var_selection")) return(kept(x))
-  if (is.data.frame(x) && "set" %in% names(x)) x <- as.character(x$set[1])
+  if (is.data.frame(x) && "set" %in% names(x)) {
+    if ("n_vars" %in% names(x)) x <- suggested_set(x)
+    x <- as.character(x$set[1])
+  }
   if (is.character(x) && length(x) == 1 && grepl(" ", x, fixed = TRUE) &&
       !x %in% layers) {
     x <- strsplit(trimws(x), " +")[[1]]

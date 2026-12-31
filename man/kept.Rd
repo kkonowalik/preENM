@@ -43,8 +43,9 @@ removed(x)
 A data.frame: the original columns plus the diagnostic columns
 added by the filtering (\code{reason}, \code{climate}, \code{built_pct}, ...) or the
 thinning (\verb{env_*}, \verb{ax_*}, \code{bin}, \code{block}, \code{keep_reason}). For a
-variable selection, the names of the variables of its best set, i.e. the
-first of \code{\link[=best_sets]{best_sets()}} (or of the other variables for \code{removed()}), as in
+variable selection, the names of the variables of the set it suggests, i.e.
+the best set of the largest size that passes, as printed (or of the other
+variables for \code{removed()}), as in
 \code{env[[kept(vs)]]}.
 }
 \description{

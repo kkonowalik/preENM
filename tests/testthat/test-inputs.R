@@ -656,3 +656,23 @@ test_that("densities, windows and blocks hold for a map in kilometres or feet", 
   expect_error(delimit_m(rec, link_km = 100, crs = terra::crs(maps$km)),
                "projection in metres; its unit is 1000 m")
 })
+
+test_that("kept() gives the set that the printout suggests, not the smallest", {
+  w <- wf()
+  third <- terra::init(w$env[[1]], c(0, 3, 1, 9, 2, 7, 5)) # no gradient
+  names(third) <- "third"
+  env <- c(w$env, third)
+  s <- sample_environment(list(a = env), n = 500, seed = 1,
+                          verbose = FALSE)
+  vs <- suppressWarnings(select_variables(s, sizes = 2:3, thr_r = 1,
+                                          thr_vif = 1e6,
+                                          thr_r_regional = 1,
+                                          thr_vif_regional = 1e6))
+  expect_length(kept(vs), 3)
+  said <- paste(recommend_sets(vs, print = FALSE), collapse = " ")
+  expect_match(said, paste0("Suggested set: ", paste(kept(vs), collapse = " "),
+                            " (3 variables"), fixed = TRUE)
+  expect_equal(vars_of(best_sets(vs)), kept(vs))
+  # one size asked for: the best set of that size
+  expect_length(vars_of(best_sets(vs, size = 2)), 2)
+})

@@ -118,7 +118,7 @@ recommend_sets <- function(x, print = TRUE) {
   } else {
     k <- max(r$n_vars)
     top <- r[r$n_vars == k, , drop = FALSE]
-    b <- top[1, ]
+    b <- suggested_set(r)
     reg <- if (!is.na(b$regional_maxr)) paste0(
       ", ", f(b$regional_maxr), " inside a region (", b$worst_region, ")")
     out <- c(out, paste0(
@@ -604,8 +604,7 @@ plot_variable_sets <- function(x, x_metric = NULL, y_metric = NULL,
                       subtitle = paste0(
                         n_txt, " by mean rank (#); * = on the Pareto ",
                         "front.\nShading: darker = better within the size, ",
-                        "i.e. the lowest value where lower is better, the ",
-                        "highest where higher is better.")) +
+                        "in the direction given above the column.")) +
         theme_enm(base_size, "#3a3a38", "#8a8a86") +
         ggplot2::theme(panel.grid = ggplot2::element_blank(),
                        axis.text.y = ggplot2::element_text(

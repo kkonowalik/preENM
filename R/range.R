@@ -673,7 +673,10 @@ print.range_metrics <- function(x, digits = 1, ...) {
   if (!s$continuous) show$threshold <- NULL
   if (length(unique(show$projection)) == 1) show$projection <- NULL
   num <- vapply(show, is.double, logical(1))
+  # thresholds of predictions between 0 and 1 need more than `digits` places
+  th <- show$threshold
   show[num] <- lapply(show[num], round, digits)
+  if (is.numeric(th)) show$threshold <- signif(th, 3)
   print(show, row.names = FALSE)
   cat("", strwrap(paste0(
     "EOO = minimum convex polygon of the suitable cells; AOO = ",

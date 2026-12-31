@@ -258,3 +258,13 @@ test_that("an equal-area raster in kilometres or feet gives the same range", {
     expect_equal(m$metrics, z$metrics, tolerance = 1e-6)
   }
 })
+
+test_that("thresholds that differ are printed as different", {
+  r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 2, ymin = 50,
+                   ymax = 52, crs = "EPSG:4326")
+  terra::values(r) <- seq(0, 1, length.out = 400)
+  out <- capture.output(print(range_metrics(
+    r, data.frame(rule = c("maxTSS", "p10"), threshold = c(0.512, 0.467)))))
+  expect_true(any(grepl("maxTSS +0.512", out)))
+  expect_true(any(grepl("p10 +0.467", out)))
+})

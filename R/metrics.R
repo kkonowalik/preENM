@@ -880,6 +880,14 @@ thresholds <- function(presence, background = NULL,
       stop("Give `background` (predictions at absence/background points).",
            call. = FALSE)
     }
+    if (length(presence) == length(background) && setequal(presence, 0:1) &&
+        !all(background %in% 0:1)) {
+      stop("`presence` holds only 0s and 1s, like observations. Give the ",
+           "predictions at the presences and at the background: ",
+           "thresholds(pred[obs == 1], pred[obs == 0]), or a data.frame ",
+           "with the column obs and one column of predictions per model.",
+           call. = FALSE)
+    }
     h <- harmonise_scales(list(model = c(presence, background)), rescale)
     presence <- presence / h$divisor[[1]]
     background <- background / h$divisor[[1]]
@@ -1023,16 +1031,14 @@ print.enm_thresholds <- function(x, digits = 3, ...) {
       " area mapped as suitable ranges from ", pct(lo$suitable_share),
       " of the background (", lo$rule, ", threshold ",
       signif(lo$threshold, digits), ") to ", pct(hi$suitable_share), " (",
-      hi$rule, ", threshold ", signif(hi$threshold, digits), "), ",
-      if (is.finite(ratio)) sprintf("%.1f times as much", ratio) else
-        "from none", ". ",
-      if (is.finite(ratio) && ratio >= 1.5) {
+      hi$rule, ", threshold ", signif(hi$threshold, digits), ")",
+      if (is.finite(ratio)) sprintf(", %.1f times as much", ratio), ". ",
+      if (hi$suitable_share > 0 && ratio >= 1.5) {
         "The choice of rule changes the mapped range considerably: report several rules, or the cells suitable under all of them (threshold_agreement())."
       } else {
         "The rules largely agree on the mapped range."
       })
-    cat(strwrap(txt, width = 78, exdent = 2, prefix = "  ", initial = "- "),
-        sep = "\n")
+    cat(strwrap(txt, width = 78, exdent = 2, initial = "- "), sep = "\n")
   }
   cat(strwrap(paste0(
     "suitable_share = share of the absence/background points at or above the ",

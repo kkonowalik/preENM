@@ -479,3 +479,26 @@ test_that("boyce_index() says when the predictions are missing", {
                "does the column with the predictions exist")
   expect_error(boyce_index(tab$glm, NULL), "`background` is empty")
 })
+
+test_that("thresholds() recognises observations given in place of presences", {
+  set.seed(1)
+  obs <- rep(1:0, c(30, 70))
+  pred <- plogis(rnorm(100, 2 * obs))
+  expect_error(thresholds(obs, pred), "0s and 1s")
+  expect_error(thresholds(obs, pred), "data.frame", fixed = TRUE)
+  # the call that the message asks for
+  expect_s3_class(thresholds(pred[obs == 1], pred[obs == 0]), "data.frame")
+  # predictions that are all 0 or 1 (a binary map) are still accepted
+  expect_no_error(thresholds(c(1, 1, 0, 1, 1), c(0, 0, 1, 0, 0)))
+})
+
+test_that("rules that map nothing and everything do not 'largely agree'", {
+  set.seed(1)
+  th <- thresholds(c(runif(20), rep(1, 20)), runif(40, 0, 0.9),
+                   rules = c("maxTSS", "p10", "fixed_sens"), sensitivity = 0.99)
+  th$suitable_share <- c(0, 0.6, 1)[seq_len(nrow(th))]
+  th$rule <- c("maxSSS", "p10", "fixed_sens")[seq_len(nrow(th))]
+  out <- paste(trimws(capture.output(print(th))), collapse = " ")
+  expect_match(out, "changes the mapped range considerably")
+  expect_no_match(out, "largely agree|from none")
+})

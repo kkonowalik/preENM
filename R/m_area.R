@@ -1954,7 +1954,7 @@ print.m_simulation <- function(x, ...) {
       if (isTRUE(s$past)) paste0(s$n_scenarios, " climatic scenarios x "),
       s$n_events, " dispersal events, kernel SD ", s$kernel_sd,
       " cell(s)\n\nIN SHORT\n", sep = "")
-  say(paste0("M covers ", formatC(rp$area_km2, format = "d", big.mark = " "),
+  say(paste0("M covers ", whole_number(rp$area_km2),
              " km2 (", rp$cells_in_m, " cells): the cells reached by ",
              "dispersal from the records, without the ",
              s$access_threshold * 100, "% least accessed."))
@@ -2040,8 +2040,8 @@ plot.m_simulation <- function(x, base_size = 11, file = NULL, width = 2100,
                   subtitle = paste0(x$settings$n_rep, " replicates x ",
                                     x$settings$n_events, " events; ",
                                     "outline: M (",
-                                    formatC(x$report$area_km2, format = "d",
-                                            big.mark = " "), " km2)")) +
+                                    whole_number(x$report$area_km2),
+                                    " km2)")) +
     theme_enm(base_size, "#3a3a38", "#8a8a86")
 }
 

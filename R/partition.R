@@ -433,9 +433,11 @@ plot_partition <- function(x, type = c("both", "map", "bar"),
       ggplot2::coord_equal()) +
     ggplot2::labs(x = NULL, y = NULL,
                   title = "Dominant source of variance",
-                  subtitle = paste0("Largest share of the variance between ",
-                                    x$n, " projections, per cell.")) +
-    theme_enm(base_size, ink, muted)
+                  subtitle = paste0("Largest share in each cell, ", x$n,
+                                    " projections.")) +
+    theme_enm(base_size, ink, muted) +
+    ggplot2::theme(legend.position = "bottom",
+                   legend.direction = "vertical")
 
   b <- x$shares
   b$source <- factor(b$source, rev(src))

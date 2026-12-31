@@ -346,11 +346,11 @@ plot_variable_tree <- function(x, set = NULL, n_sets = 2, base_size = 11,
     ggplot2::labs(x = NULL, y = "1 - max |rho| over the datasets",
                   title = "Variables: union tree and the best sets",
                   subtitle = paste0(
-                    "Dashed: |rho| = ", thr, "; variables joined below it are ",
-                    "collinear in at least one dataset (bands)",
+                    "Dashed: |rho| = ", thr, "; variables joined below are ",
+                    "collinear in some dataset (bands)",
                     if (length(sets)) paste0(
-                      "\nRows: ", what, "; dots: their variables. Bold ",
-                      "and blue: the first row"))) +
+                      "\nRows: ", what, "; dots: their variables.",
+                      "\nBold and blue: the first row"))) +
     ggplot2::theme_minimal(base_size = base_size) +
     ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                    panel.grid.major.x = ggplot2::element_blank(),

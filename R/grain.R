@@ -475,9 +475,9 @@ print.grain_sensitivity <- function(x, digits = 2, ...) {
                  t$factor[n], "."))
     }
     if (any(t$collinear_pairs != t$collinear_pairs[1])) {
-      say(paste0("The number of collinear pairs changes from ",
-                 t$collinear_pairs[1], " to ", t$collinear_pairs[n],
-                 ": aggregation changes the correlation structure."))
+      say(paste0("The number of collinear pairs varies between ",
+                 min(t$collinear_pairs), " and ", max(t$collinear_pairs),
+                 " over the grains: aggregation changes the correlation structure."))
     }
   }
   for (nt in x$notes) say(paste0("Note: ", nt, "."))

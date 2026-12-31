@@ -216,7 +216,7 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
   say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
                                    exdent = 2), sep = "\n")
   pct <- function(v) paste0(formatC(100 * v, format = "f", digits = 1), "%")
-  f <- function(v) formatC(v, format = "d", big.mark = " ")
+  f <- whole_number
   rec <- x$recommended_n
   i <- match(rec, s$n)
   cat("Background sufficiency (", st$method, " background): n from ",
@@ -365,9 +365,11 @@ plot_background_sufficiency <- function(x, base_size = 11, file = NULL,
   }
   # ColorBrewer Dark2
   pal <- stats::setNames(c("#1b9e77", "#7570b3", "#d95f02"), lv)
+  enough <- !isFALSE(x$saturated)
   ggplot2::ggplot() +
-    ggplot2::geom_vline(xintercept = x$recommended_n, linetype = "dashed",
-                        colour = "#8a8a86") +
+    (if (enough) ggplot2::geom_vline(xintercept = x$recommended_n,
+                                     linetype = "dashed",
+                                     colour = "#8a8a86")) +
     ggplot2::geom_point(data = pts, ggplot2::aes(.data$n, .data$value,
                                                  colour = .data$series),
                         alpha = 0.35, size = 1.3) +
@@ -378,18 +380,22 @@ plot_background_sufficiency <- function(x, base_size = 11, file = NULL,
     ggplot2::scale_linetype_manual(values = stats::setNames(
       c("solid", "22", "solid"), lv), name = NULL) +
     ggplot2::facet_wrap(~panel, ncol = 2, scales = "free_y") +
-    ggplot2::scale_x_log10(labels = function(v) formatC(v, format = "d",
-                                                         big.mark = " ")) +
+    ggplot2::scale_x_log10(labels = whole_number) +
     ggplot2::scale_colour_manual(values = pal, name = NULL) +
     ggplot2::labs(x = "Number of background points", y = NULL,
                   title = "Background coverage against its size",
                   subtitle = paste0(
                     x$settings$method, " background, ", x$settings$n_rep,
                     " draws per n (points) and their mean (lines);\n",
-                    "dashed: n = ", formatC(x$recommended_n, format = "d",
-                                            big.mark = " "),
-                    ", where coverage is within ", x$settings$tol * 100,
-                    " percentage point(s) of the largest n")) +
+                    if (enough) {
+                      paste0("dashed: n = ", whole_number(x$recommended_n),
+                             ", where coverage is within ",
+                             x$settings$tol * 100,
+                             " percentage point(s) of the largest n")
+                    } else {
+                      paste0("coverage of the bins still rises at the largest ",
+                             "n (", whole_number(max(s$n)), ")")
+                    })) +
     theme_enm(base_size, "#3a3a38", "#8a8a86") +
     ggplot2::theme(legend.position = "bottom")
 }

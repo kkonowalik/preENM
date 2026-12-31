@@ -105,4 +105,11 @@ test_that("truncation and the shift of conditions", {
     niche_truncation(sim$presence, cut, n = 1000)))
   expect_match(short(tr), "env1 \\(high end\\)")
   expect_match(short(environment_shift(sim$env, sim$env)), "little change")
+  # only new conditions: the sentence about them starts with a capital
+  es <- environment_shift(sim$env, sim$env)
+  es$disappearing[] <- 0.01
+  es$novel[] <- 0.5
+  expect_match(short(es), "new ones\\. Predictions in the new")
+  es$disappearing[] <- 0.2
+  expect_match(short(es), "records; predictions in the new")
 })

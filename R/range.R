@@ -760,9 +760,7 @@ plot_range_metrics <- function(x, metric = "AOO_km2", base_size = 11,
                     "Dashed: IUCN criterion B thresholds within the plotted range." else
                       NULL) +
     theme_enm(base_size, "#3a3a38", "#8a8a86")
-  p <- p + ggplot2::scale_y_continuous(labels = function(v) {
-    formatC(v, format = "d", big.mark = " ")
-  })
+  p <- p + ggplot2::scale_y_continuous(labels = whole_number)
   if (!is.null(lim)) {
     top <- max(m[[metric]], na.rm = TRUE)
     # thresholds far below the values would pile up at the bottom

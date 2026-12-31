@@ -240,6 +240,7 @@ test_that("the figures of the selection can be drawn", {
   t0 <- plot_variable_tree(vs_fx)
   expect_s3_class(t0, "ggplot")
   expect_match(t0$labels$subtitle, "best-ranked sets of each size")
+  expect_lte(max(nchar(strsplit(t0$labels$subtitle, "\n")[[1]])), 85)
   expect_silent(print(t0))
   expect_s3_class(plot_variable_tree(vs_fx, c("bio05", "bio15", "bio17")),
                   "ggplot")

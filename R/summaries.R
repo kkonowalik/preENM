@@ -20,7 +20,10 @@ and_list <- function(x) {
 }
 
 fmt3 <- function(v) formatC(v, digits = 3, format = "f")
-km2_text <- function(v) formatC(round(v), format = "d", big.mark = " ")
+# A whole number with spaces between thousands. Rounded first: formatC() cuts
+# the decimals off, and 10^log10(500) would become 499.
+whole_number <- function(v) formatC(round(v), format = "d", big.mark = " ")
+km2_text <- whole_number
 
 short_evaluation <- function(x, crit) {
   first <- x$model[x$rank == min(x$rank)]
@@ -265,7 +268,8 @@ short_shift <- function(x) {
           "Expect a predicted decline that does not depend on the records",
           if (b >= 0.05) "; " else "."),
         if (b >= 0.05) paste0(
-          "predictions in the new conditions are extrapolated and depend ",
+          if (a >= 0.05) "p" else "P",
+          "redictions in the new conditions are extrapolated and depend ",
           "on the algorithm."),
         " Check with transfer_bias_test().")
     })

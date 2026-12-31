@@ -306,7 +306,7 @@ test_that("score card: sizes, all sets and saving", {
   pa <- plot_variable_sets(vs, sizes = 2, n = "all")
   expect_equal(length(unique(pa$data$row)), sum(vs$sets$n_vars == 2))
   expect_match(pa$labels$subtitle, "All passing sets")
-  expect_match(pa$labels$subtitle, "lowest value where lower is better")
+  expect_match(pa$labels$subtitle, "darker = better within the size")
   f <- tempfile(fileext = ".pdf")
   expect_message(plot_variable_sets(vs, file = f), "Saved")
   expect_true(file.exists(f))

@@ -49,6 +49,10 @@ test_that("one row per grain; coarser grains keep fewer records", {
   expect_lte(g$table$records_cell[3], 100)
   expect_true(all(is.na(g$table$unc_lost_share)))
   expect_output(print(g), "IN SHORT")
+  # the same number at both ends, another one between them
+  h <- g
+  h$table$collinear_pairs <- c(4, rep(7, nrow(h$table) - 2), 4)
+  expect_output(print(h), "collinear\\s+pairs\\s+varies\\s+between\\s+4\\s+and\\s+7")
 })
 
 test_that("agreement is 1 when the same set is selected at every grain", {

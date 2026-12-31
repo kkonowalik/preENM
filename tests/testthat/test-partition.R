@@ -92,6 +92,10 @@ test_that("region, scales, unbalanced designs and plot", {
                  "not balanced")
   expect_error(partition_uncertainty(proj, design[1:3, ]), "one row per layer")
   expect_true(is.list(plot_partition(pu)))
+  # beside the bar the map needs the width for itself: legend below it
+  m <- plot_partition(pu, "map")
+  expect_equal(m$theme$legend.position, "bottom")
+  expect_lte(nchar(m$labels$subtitle), 50)
   f <- tempfile(fileext = ".png")
   plot_partition(pu, file = f)
   expect_true(file.exists(f))

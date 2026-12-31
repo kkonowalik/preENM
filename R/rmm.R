@@ -212,7 +212,8 @@ rmm_table <- function(filter = NULL, uncertainty = NULL, m = NULL,
     if (is.null(predictors)) predictors <- names(env)
   }
   if (!is.null(predictors)) {
-    set("data$environment$variableNames", predictors, append = FALSE)
+    set("data$environment$variableNames", predictor_names(predictors),
+        append = FALSE)
   }
   if (!is.null(variables)) {
     if (!inherits(variables, "var_selection")) {

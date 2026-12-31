@@ -37,7 +37,8 @@
 #'   data.frame; only their number is reported).
 #' @param background Background points from [sample_background()].
 #' @param variables A `var_selection` from [select_variables()].
-#' @param predictors Names of the predictors finally used.
+#' @param predictors The predictors finally used: their names, or the raster
+#'   stack, table or [select_variables()] result that holds them.
 #' @param truncation A `niche_truncation` from [niche_truncation()].
 #' @param block_size A `block_size` from [suggest_block_size()].
 #' @param folds Fold numbers from [spatial_folds()].
@@ -191,7 +192,7 @@ odmap_table <- function(filter = NULL, uncertainty = NULL, m = NULL,
   }
   if (!is.null(predictors)) {
     add("Predictor variables", "Predictor variables",
-        paste(predictors, collapse = ", "), ".")
+        paste(predictor_names(predictors), collapse = ", "), ".")
   }
   if (!is.null(variables)) {
     if (!inherits(variables, "var_selection")) {
@@ -410,4 +411,12 @@ odmap_elements <- function() {
                  stringsAsFactors = FALSE)
     }))
   }))
+}
+
+# Names of the predictors given as names, layers, columns or a selection
+# (internal)
+predictor_names <- function(x) {
+  if (inherits(x, "var_selection")) return(kept(x))
+  if (inherits(x, "SpatRaster") || is.data.frame(x)) return(names(x))
+  as.character(x)
 }

@@ -67,3 +67,22 @@ test_that("odmap_table fills the elements from the workflow objects", {
   expect_error(odmap_table(fields = list("Nonsense" = "x")), "Unknown ODMAP")
   expect_error(odmap_table(m = 1), "delimit_m")
 })
+
+test_that("predictors can be names, a raster stack or a variable selection", {
+  sim <- simulate_enm_data(seed = 1)
+  value <- function(p) {
+    od <- odmap_table(predictors = p)
+    od$value[od$element == "Predictor variables"]
+  }
+  two <- names(sim$env)[1:2]
+  expect_equal(value(sim$env[[two]]), value(two))
+  expect_equal(value(data.frame(a = 1, b = 2)), value(c("a", "b")))
+  vs <- select_variables(sample_environment(list(now = sim$env), n = 500,
+                                            seed = 1, verbose = FALSE),
+                         sizes = 2)
+  expect_equal(value(vs), value(kept(vs)))
+  rmm <- rmm_table(predictors = sim$env[[two]])
+  expect_equal(rmm$value[rmm$field == "data$environment$variableNames"],
+               rmm_table(predictors = two)$value[
+                 rmm$field == "data$environment$variableNames"])
+})

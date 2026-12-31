@@ -1025,7 +1025,7 @@ say_breadth <- function(p, say, f) {
     v <- unlist(p[i, c("breadth_ratio", "breadth_low", "breadth_high")])
     if (!up) v <- 1 / v[c(1, 3, 2)]
     say(paste0("The niche of ", if (up) p$group1[i] else p$group2[i],
-               " is broader than ", if (up) p$group2[i] else p$group1[i],
+               " is broader than that of ", if (up) p$group2[i] else p$group1[i],
                ": ", f(v[1]), " times (95% interval ", f(v[2]), " to ",
                f(v[3]), "), compared at ", min(p$n1[i], p$n2[i]),
                " records each."))

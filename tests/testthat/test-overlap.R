@@ -343,7 +343,7 @@ test_that("a niche known to be broader is reported as broader", {
                pts(30, c(0.5, 5), c(45.5, 50.5), "wide", 2))
   no <- niche_overlap(rec, env, n_rep = 0, n_stability = 40, seed = 1)
   expect_lt(no$pairs$breadth_high, 1)
-  expect_output(print(no), "wide\\s+is\\s+broader\\s+than\\s+narrow")
+  expect_output(print(no), "wide\\s+is\\s+broader\\s+than\\s+that\\s+of\\s+narrow")
   same <- rbind(pts(300, c(1, 4), c(46, 50), "a", 5),
                 pts(30, c(1, 4), c(46, 50), "b", 6))
   no <- niche_overlap(same, env, n_rep = 0, n_stability = 40, seed = 1)

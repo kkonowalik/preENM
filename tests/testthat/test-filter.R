@@ -542,3 +542,18 @@ test_that("the quick country test changes no answer of CoordinateCleaner", {
   expect_equal(quick, run())
   expect_true(any(quick) && !all(quick))
 })
+
+test_that("filter_sensitivity() compares numbers, also when read as text", {
+  x <- make_fake_gbif()
+  x$coordinateUncertaintyInMeters <-
+    as.character(x$coordinateUncertaintyInMeters)       # as read_gbif() gives
+  res <- filter_occurrences(
+    x, filter_settings("strict", drop_tests = offline), verbose = FALSE)
+  # one record is 5000 m uncertain and was removed by the limit of the preset
+  expect_equal(sum(res$data$reason %in% "coord_uncertainty"), 1)
+  fs <- filter_sensitivity(res, "coordinateUncertaintyInMeters",
+                           c(20, 1000, 10000))
+  pool <- is.na(res$data$reason) | res$data$reason == "coord_uncertainty"
+  expect_equal(fs$removed, c(sum(pool), 1, 0))
+  expect_error(filter_sensitivity(res, "countryCode", 5), "numbers")
+})

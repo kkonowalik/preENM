@@ -169,7 +169,8 @@ filter_report <- function(x, by = NULL) {
 #'
 #' @param x An `occ_filter` object.
 #' @param column Diagnostic column, e.g. `"climate"`, `"built_pct"`,
-#'   `"crop_pct"`, `"ghs_mean_pct"`, `"ghs_max_m2"`, `"dist_land_m"`.
+#'   `"crop_pct"`, `"ghs_mean_pct"`, `"ghs_max_m2"`, `"dist_land_m"`, or any other
+#'   column of numbers, such as the coordinate uncertainty or the year.
 #' @param thresholds Numeric vector of thresholds to try.
 #' @param direction `"above"`: values at or above the threshold would be
 #'   removed (default); `"below"`: values at or below.
@@ -210,9 +211,15 @@ filter_sensitivity <- function(x, column, thresholds, direction = c("above",
       built_pct = "built_up", crop_pct = "cropland",
       ghs_mean_pct = "ghs_dense", ghs_max_m2 = "ghs_building_nearby",
       dist_land_m = "at_sea", land_near_pct = "on_water", character(0))
+    if (column %in% x$columns[["uncertainty"]]) reasons <- "coord_uncertainty"
+    if (column %in% x$columns[["year"]]) reasons <- "too_old"
   }
   pool <- is.na(d$reason) | d$reason %in% reasons
-  v <- d[[column]]
+  # columns read by read_gbif() are text
+  v <- as_number(d[[column]])
+  if (all(is.na(v)) && !all(is.na(d[[column]]))) {
+    stop("The column ", column, " holds no numbers.", call. = FALSE)
+  }
   rows <- lapply(thresholds, function(th) {
     hit <- pool & !is.na(v) & (if (direction == "above") v >= th else v <= th)
     r <- data.frame(threshold = th, removed = sum(hit))

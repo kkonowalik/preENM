@@ -882,7 +882,8 @@ overlap_grade <- function(d) {
 }
 
 #' @export
-print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
+print.niche_overlap <- function(x, digits = 2, alpha = 0.05,
+                                all_pairs = nrow(x$pairs) <= 3, ...) {
   say <- function(txt) cat(strwrap(txt, width = 76, initial = "- ",
                                    exdent = 2), sep = "\n")
   f <- function(v) formatC(v, digits = digits, format = "f")
@@ -892,7 +893,8 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
         paste0("the space of ", paste(x$space$axes, collapse = " and ")),
       " (", s$grid, " x ", s$grid, " grid; background: ", s$background,
       ")\n\nIN SHORT\n", sep = "")
-  for (i in seq_len(nrow(x$pairs))) {
+  if (!all_pairs) say_many_pairs(x, say, f, alpha)
+  for (i in if (all_pairs) seq_len(nrow(x$pairs))) {
     p <- x$pairs[i, ]
     nm <- paste0(p$group1, " vs ", p$group2)
     say(paste0(nm, ": ", overlap_grade(p$D), " overlap (D = ", f(p$D),
@@ -959,7 +961,7 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
                  "is no more than noise; with few records lower values can ",
                  "be too, which the equivalency test allows for."))
     }
-    say_breadth(x$pairs, say, f)
+    if (all_pairs) say_breadth(x$pairs, say, f)
   }
   small <- x$groups$group[x$groups$n_records < 30 &
                             !x$groups$tier %in% c("C", "D")]
@@ -1013,6 +1015,45 @@ print.niche_overlap <- function(x, digits = 2, alpha = 0.05, ...) {
     "(conservatism), p_lower small = less similar. ses = (observed - null ",
     "mean) / null SD."), width = 78), sep = "\n")
   invisible(x)
+}
+
+# The pairs of many groups in a few sentences (internal)
+say_many_pairs <- function(x, say, f, alpha) {
+  p <- x$pairs
+  g <- x$groups
+  both <- function(i) paste0(p$group1[i], " and ", p$group2[i])
+  one <- function(i) paste0(both(i), " (", overlap_grade(p$D[i]),
+                            " overlap, D = ", f(p$D[i]), ")")
+  say(paste0("Of ", nrow(p), " pairs, the most alike are ",
+             one(which.max(p$D)), ", and the least alike ",
+             one(which.min(p$D)), "."))
+  if (!is.null(p$eq_p_lower)) {
+    same <- which(p$eq_p_lower >= alpha)
+    say(paste0("Equivalency test: the niches of ", nrow(p) - length(same),
+               " of ", nrow(p), " pairs are not equivalent",
+               if (length(same)) {
+                 paste0("; those of ", paste(both(same), collapse = ", "),
+                        " cannot be told apart from random splits of the ",
+                        "pooled records")
+               }, "."))
+  }
+  if (!is.null(p$sim12_p_higher)) {
+    more <- c(p$sim12_p_higher, p$sim21_p_higher) < alpha
+    less <- c(p$sim12_p_lower, p$sim21_p_lower) < alpha & !more
+    say(paste0("Similarity test, each pair in both directions: more similar ",
+               "than expected from the available environments in ", sum(more),
+               " of ", length(more), " comparisons, less similar in ",
+               sum(less), ", neither in ", sum(!more & !less), "."))
+  }
+  b <- g$breadth_equal
+  if (!is.null(b) && all(is.finite(b))) {
+    o <- order(-b)
+    say(paste0("Niches from the broadest to narrowest, at equal numbers of ",
+               "records: ", paste0(g$group[o], " (", f(b[o]), ")",
+                                   collapse = ", "), "."))
+  }
+  say(paste0("The table below has all pairs; print(x, all_pairs = TRUE) ",
+             "describes each of them in words."))
 }
 
 # Which niche is broader, pair by pair (internal)

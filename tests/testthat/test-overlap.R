@@ -463,3 +463,33 @@ test_that("background points without their group are refused by name", {
   expect_error(suppressMessages(niche_overlap(
     p, sim$env, background = sim$absence, n_rep = 2)), "column `group`")
 })
+
+test_that("many pairs are summarised in a few sentences, in full on request", {
+  # two gradients, one along each axis of the map; a and b share one niche,
+  # c is shifted and d lies far from all the others
+  r <- terra::rast(xmin = 0, xmax = 20, ymin = 40, ymax = 60, res = 0.2,
+                   crs = "EPSG:4326")
+  env <- c(terra::init(r, "x"), terra::init(r, "y"))
+  names(env) <- c("e1", "e2")
+  set.seed(1)
+  mk <- function(g, at) data.frame(group = g, lon = rnorm(100, at, 0.8),
+                                   lat = rnorm(100, 50, 2))
+  occ <- rbind(mk("a", 5), mk("b", 5), mk("c", 7), mk("d", 16))
+  no <- niche_overlap(occ, env, space = "raw", n_rep = 0, grid = 40, seed = 1)
+  short <- function(...) {
+    out <- capture.output(print(no, ...))
+    i <- grep("IN SHORT", out)
+    j <- which(out == "")
+    out[i:(min(j[j > i]) - 1)]
+  }
+  brief <- paste(short(), collapse = " ")
+  expect_lt(length(short()), 25)
+  expect_match(brief, "6 pairs")
+  expect_match(brief, "most alike are a and b", ignore.case = TRUE)
+  expect_match(brief, "all_pairs = TRUE", fixed = TRUE)
+  expect_match(brief, "broadest to narrowest", ignore.case = TRUE)
+  full <- paste(short(all_pairs = TRUE), collapse = " ")
+  expect_match(full, "a vs b")
+  expect_match(full, "c vs d")
+  expect_no_match(full, "6 pairs")
+})

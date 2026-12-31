@@ -321,7 +321,9 @@ plot_survey_area <- function(x, m = NULL, base_size = 11, file = NULL,
   n_f <- sum(pts$source == "focal")
   lv <- c(paste0("Target group (", n_t, " thinned records)"),
           paste0("Species (", n_f, " thinned records)"))
-  pts$who <- factor(ifelse(pts$source == "focal", lv[2], lv[1]), lv)
+  pts$who <- ifelse(pts$source == "focal", lv[2], lv[1])
+  colours <- stats::setNames(c("#7570b3", "#d95f02"), lv)[c(n_t, n_f) > 0]
+  pts$who <- factor(pts$who, names(colours))
   ps <- sf::st_as_sf(pts[c("x", "y", "who")], coords = c("x", "y"),
                      crs = crs)
   area_lab <- paste0("Surveyed area (",
@@ -342,8 +344,7 @@ plot_survey_area <- function(x, m = NULL, base_size = 11, file = NULL,
   }
   g + ggplot2::geom_sf(data = ps, ggplot2::aes(colour = .data$who),
                        size = 0.9) +
-    ggplot2::scale_colour_manual(values = stats::setNames(
-      c("#7570b3", "#d95f02"), lv), name = NULL, drop = FALSE) +
+    ggplot2::scale_colour_manual(values = colours, name = NULL) +
     ggplot2::labs(title = "Area shown to be surveyed by a target group",
                   subtitle = paste0(
                     if (x$settings$method == "spacing") paste0(

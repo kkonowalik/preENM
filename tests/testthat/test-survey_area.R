@@ -108,3 +108,17 @@ test_that("points in any form give longitude and latitude", {
                     link_km = 100, thin_km = 5)
   expect_s3_class(sv, "survey_area")
 })
+
+test_that("the legend has no entry for a species without records", {
+  set.seed(1)
+  target <- data.frame(lon = runif(60, 14, 18), lat = runif(60, 49, 51))
+  labels <- function(p) {
+    b <- ggplot2::ggplot_build(p)
+    b$plot$scales$get_scales("colour")$get_labels()
+  }
+  alone <- plot_survey_area(survey_area(target))
+  expect_length(labels(alone), 1)
+  expect_match(labels(alone), "Target group (60", fixed = TRUE)
+  both <- plot_survey_area(survey_area(target, focal = target[1:5, ] + 0.3))
+  expect_length(labels(both), 2)
+})

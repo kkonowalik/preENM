@@ -1,6 +1,6 @@
 {
   "version": "2.96.0",
-  "n_functions": 255,
+  "n_functions": 262,
   "groups": [
     {
       "title": "Overview",
@@ -111,6 +111,10 @@
         {
           "name": "filter_report",
           "title": "Summary tables of a filtering run"
+        },
+        {
+          "name": "plot_filter_results",
+          "title": "Map of the records before and after filtering"
         },
         {
           "name": "filter_sensitivity",
@@ -769,6 +773,22 @@
           "title": "Assign points to environmentally separated folds"
         },
         {
+          "name": "training_data",
+          "title": "Table of training data for a model"
+        },
+        {
+          "name": "cross_validate",
+          "title": "Cross-validate your own models"
+        },
+        {
+          "name": "predict_maps",
+          "title": "Maps of your own models"
+        },
+        {
+          "name": "permutation_importance",
+          "title": "Importance of the predictors of your own models"
+        },
+        {
           "name": "evaluate_cv",
           "title": "Evaluate cross-validated models on their held-out folds"
         },
@@ -905,6 +925,14 @@
         {
           "name": "plot_models",
           "title": "Plot models on any two or three metrics, static or interactive"
+        },
+        {
+          "name": "plot_map",
+          "title": "A simple map"
+        },
+        {
+          "name": "map_borders",
+          "title": "Draw borders on the maps of preENM"
         },
         {
           "name": "plot_partition",
@@ -1089,7 +1117,7 @@
       "section": "1",
       "url": "https://kkonowalik.github.io/preENM/articles/records-and-m.html#point-filtering",
       "what": "**Name matching and point filtering** (especially GBIF)",
-      "functions": ["`read_gbif()`", "`match_names()`", "`filter_occurrences()`", "`filter_settings()`", "`filter_layers()`"]
+      "functions": ["`read_gbif()`", "`match_names()`", "`filter_occurrences()`", "`filter_settings()`", "`filter_layers()`", "`plot_filter_results()`"]
     },
     {
       "stage": "Records",
@@ -1318,34 +1346,41 @@
     {
       "stage": "Validation",
       "section": "19.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/validation.html#your-own-models-in-r",
+      "what": "**Your own models in R**, given as short functions: training table, held-out predictions, maps for several climates, permutation importance",
+      "functions": ["`training_data()`", "`cross_validate()`", "`predict_maps()`", "`permutation_importance()`"]
+    },
+    {
+      "stage": "Validation",
+      "section": "19.2",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias",
       "what": "**Auditing the folds** (leakage, separation, spatial sorting bias)",
       "functions": ["`fold_report()`", "`plot_folds()`", "`spatial_sorting_bias()`"]
     },
     {
       "stage": "Validation",
-      "section": "19.2",
+      "section": "19.3",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#other-fold-designs-and-how-much-they-change-the-result",
       "what": "**Other fold designs** (buffered, groups, periods, shifted blocks), how much the evaluation depends on the design, geographic-distance null",
       "functions": ["`buffer_exclusion()`", "`group_folds()`", "`temporal_folds()`", "`cv_sensitivity()`", "`plot_cv_sensitivity()`", "`geographic_null()`"]
     },
     {
       "stage": "Validation",
-      "section": "19.3",
+      "section": "19.4",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance",
       "what": "**Where the model fails**: the worst fold, discrimination and calibration per fold, error against distance, errors by stratum",
       "functions": ["`worst_fold()`", "`plot_worst_fold()`", "`plot_folds(highlight = )`"]
     },
     {
       "stage": "Validation",
-      "section": "19.4",
+      "section": "19.5",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty",
       "what": "**Accuracy in novel conditions**: up to which novelty or survey coverage the model still works, with any metric, for one or many species, as a graph and a map",
       "functions": ["`accuracy_by_novelty()`", "`plot_accuracy_by_novelty()`", "`write_accuracy_by_novelty()`"]
     },
     {
       "stage": "Validation",
-      "section": "19.5",
+      "section": "19.6",
       "url": "https://kkonowalik.github.io/preENM/articles/validation.html#fossil-temporal-validation",
       "what": "**Validation with fossil records** (hindcasts), including records such as pollen types that cover several species",
       "functions": ["`temporal_validation()`", "`combine_taxa()`", "`download_neotoma()`", "`neotoma_records()`", "`calibrate_radiocarbon()`", "`age_slice_weights()`", "`fossil_site_bins()`", "`site_bin_slices()`"]
@@ -1363,6 +1398,13 @@
       "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#ensembles-and-disagreement",
       "what": "**Ensemble** of the selected models and the disagreement between them; the methods compared",
       "functions": ["`ensemble_models()`", "`plot_ensemble()`", "`plot_ensemble_pca()`", "`ensemble_scenarios()`"]
+    },
+    {
+      "stage": "Maps",
+      "section": "21.1",
+      "url": "https://kkonowalik.github.io/preENM/articles/maps-and-uncertainty.html#drawing-a-map-with-borders",
+      "what": "**Drawing a map** of any raster, with borders and points",
+      "functions": ["`plot_map()`", "`map_borders()`"]
     },
     {
       "stage": "Maps",
@@ -1570,7 +1612,7 @@
     {
       "choice": "The cross-validation design",
       "functions": "`cv_sensitivity()`",
-      "section": "19.2"
+      "section": "19.3"
     },
     {
       "choice": "How the ensemble is built",

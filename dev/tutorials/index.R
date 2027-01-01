@@ -14,7 +14,7 @@ about <- c(
   "Black locust (*Robinia pseudoacacia*): does the niche change in Europe, and what can a model of the native range say about it?",
   "*Ginkgo biloba*: almost all records are planted trees. What records can and cannot tell, and when not to model.",
   "*Soldanella carpatica*, a plant of the Carpathians: imprecise records, terrain, soil, cell size and climate product.",
-  "American beech (*Fagus grandifolia*): 21,000 years of maps, compared with fossil pollen.",
+  "American beech (*Fagus grandifolia*): 15,000 years of maps, compared with fossil pollen.",
   "Five conifers of the Alps in one joint model (Hmsc).",
   "Known truth: sampling bias, thinning, background, accessible area, folds and correlated predictors. No download.",
   "Known truth: scores, null models, selection, ensembles, number of repetitions and response curves. No download.",

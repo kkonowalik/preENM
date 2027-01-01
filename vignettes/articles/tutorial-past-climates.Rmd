@@ -308,9 +308,9 @@ fit_glm <- function(train, new) {
 }
 fit_gam <- function(train, new) {
   curves <- paste0("s(", names(new), ", k = 5)")
-  train$w <- balance(train$obs)
-  model <- mgcv::gam(reformulate(curves, "obs"), quasibinomial, train, weights = w)
-  as.numeric(predict(model, new, type = "response"))
+  w <- balance(train$obs)
+  model <- gam(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
 }
 fit_rf <- function(train, new) {
   n <- min(table(train$obs))
@@ -329,8 +329,11 @@ today_test <- evaluate_cv(cv)
 
 
 ```r
-today_test$summary[c("model", "AUC", "TSS", "Boyce")]
-#> NULL
+today_test[c("model", "AUC", "TSS", "Boyce")]
+#>  model   AUC   TSS Boyce
+#>    GAM 0.662 0.266 0.927
+#>    GLM 0.658 0.252 0.923
+#>     RF 0.644 0.233 0.944
 ```
 
 The AUC is low. Should we give up? No. The beech grows in most of its
@@ -525,8 +528,8 @@ round(past_auc, 2)
 
 
 ```r
-auc <- cbind("0" = today_test$summary$AUC[match(rownames(past_auc),
-                                                today_test$summary$model)], past_auc)
+auc <- cbind("0" = today_test$AUC[match(rownames(past_auc),
+                                                today_test$model)], past_auc)
 colours <- c("#1b9e77", "#d95f02", "#7570b3")
 matplot(as.numeric(colnames(auc)), t(auc), type = "b", pch = 16, lty = 1, col = colours,
         xlab = "Age (thousands of years ago)", ylab = "AUC", ylim = c(0.5, 1), las = 1)
@@ -554,7 +557,7 @@ and not real absences, and is harder for that reason.)
 four <- c("1 ka", "5 ka", "9 ka", "13 ka")
 pages <- lapply(four, function(a) {
   here <- lakes[paste(lakes$age, "ka") == a, ]
-  here$pollen <- ifelse(here$obs == 1, "beech", "no beech")
+  here$pollen <- factor(here$obs, c(1, 0), c("beech", "no beech"))
   plot_map(suitability[[a]], points = here, group = "pollen", point_size = 1,
            limits = c(0, 1), legend = "Suitability", title = a,
            colours = c("grey97", "grey55"))
@@ -588,7 +591,7 @@ and adds a confidence interval. It wants a table with one row per site and model
 ```r
 one_row_per_model <- function(x) {
   do.call(rbind, lapply(names(models), function(a) {
-    data.frame(x[c("lon", "lat", "slice")], model = a, pred = x[[a]])
+    data.frame(x[intersect(names(x), c("record", "slice"))], model = a, pred = x[[a]])
   }))
 }
 random <- spatSample(crop_to_m(suitability$today, searched$area), 1000,
@@ -598,17 +601,20 @@ at_random <- na.omit(predict_at(random))
 
 sites <- site_bin_slices(fossil_site_bins(fossils, bin_years = 2000))
 sites <- sites[sites$slice <= 8, ]
-at_sites <- na.omit(predict_at(sites[c("lon", "lat", "slice")]))
+sites$record <- seq_len(nrow(sites))
+at_sites <- na.omit(predict_at(sites[c("record", "lon", "lat", "slice")]))
 
 test <- temporal_validation(one_row_per_model(at_sites), one_row_per_model(at_random),
                             prefix = "pollen", n_boot = 500, seed = 1)
-#> Error: Columns not found: record
 ```
 
 
 ```r
 test[c("model", "pollen_AUC", "pollen_AUC_lower", "pollen_AUC_upper")]
-#> Error in eval(expr, envir, enclos): object 'test' not found
+#>   model pollen_AUC pollen_AUC_lower pollen_AUC_upper
+#> 1   GAM      0.648            0.634            0.660
+#> 2   GLM      0.637            0.623            0.650
+#> 3    RF      0.600            0.586            0.614
 ```
 
 `fossil_site_bins()` counted each lake once per 2 000 years. A hundred layers of one lake are
@@ -632,7 +638,7 @@ compare_m <- do.call(rbind, lapply(c(64, 300, 600), function(km) {
   inside <- crop_to_m(env$today[[vars]], other_m)
   train <- training_data(presence, sample_background(inside, n = 4000, seed = 1), inside)
   blocks <- spatial_folds(train, k = 5, block_size = 400, occ = train$obs, seed = 1)
-  today <- evaluate_cv(cross_validate(train, blocks, models))$summary
+  today <- evaluate_cv(cross_validate(train, blocks, models))
 
   then <- sapply(1:8, function(s) {                      # the lakes, slice by slice
     here <- lakes[lakes$slice == s, ]
@@ -643,20 +649,34 @@ compare_m <- do.call(rbind, lapply(c(64, 300, 600), function(km) {
              AUC_today = today$AUC[match(names(models), today$model)],
              AUC_pollen = rowMeans(then))
 }))
-#> Error in data.frame(link_km = km, model = names(models), AUC_today = today$AUC[match(names(models), : arguments imply differing number of rows: 1, 3, 0
 ```
 
 
 ```r
 compare_m$AUC_today <- round(compare_m$AUC_today, 2)
-#> Error in eval(expr, envir, enclos): object 'compare_m' not found
 compare_m$AUC_pollen <- round(compare_m$AUC_pollen, 2)
-#> Error in eval(expr, envir, enclos): object 'compare_m' not found
-compare_m[order(compare_m$model), ]
-#> Error in eval(expr, envir, enclos): object 'compare_m' not found
+print(compare_m[order(compare_m$model), ], row.names = FALSE)
+#>  link_km model AUC_today AUC_pollen
+#>       64   GAM      0.59       0.82
+#>      300   GAM      0.66       0.82
+#>      600   GAM      0.72       0.81
+#>       64   GLM      0.60       0.79
+#>      300   GLM      0.66       0.81
+#>      600   GLM      0.72       0.81
+#>       64    RF      0.58       0.70
+#>      300    RF      0.64       0.74
+#>      600    RF      0.72       0.80
 ```
 
-MTEXT
+First look at `AUC_today`. The larger the area, the better the models seem to be: from about 0.6 to 0.72. But they did not learn
+more about the beech! A larger area contains more places that are far too cold or too dry, and it is easy to tell those from a beech
+forest. Barve et al. (2011) described this effect long ago.
+
+Now look at `AUC_pollen`. For the GLM and the GAM it is nearly the same with every area. The random forest profits from a larger area, perhaps because it has
+then seen more kinds of climate.
+
+So if we had chosen the area with the highest AUC of today, we would have chosen the largest one, for the wrong reason. **The AUC cannot tell you how large the
+area should be.** Here we can look at the pollen. Without fossils, you have to argue with what you know about the species.
 
 ## Where, and how fast? {#where-and-how-fast}
 
@@ -682,7 +702,8 @@ threshold_agreement(suitability[["9 ka"]], rules)
 #>     which all rules agree.
 ```
 
-AGREETEXT
+The widest map is 1.3 times as large as the area on which all three rules agree. For the *size* of the range this is a big difference, so never give one number without
+its rule. For the *movement* of the range it matters much less, as the next step shows, because the same rule is used in all periods. We take maxTSS.
 
 Now we follow the range through time. `biotic_velocity()` computes the centre of the suitable
 area in each map and how far it moved:
@@ -691,20 +712,20 @@ area in each map and how far it moved:
 ```r
 series <- suitability[[rev(names(env))]]                 # from 15 ka to today
 years <- -1000 * rev(c(0, ages))
-moved <- biotic_velocity(series, times = years, thresholds = rules)
+moved <- biotic_velocity(series, times = years, thresholds = subset(rules, rule == "maxTSS"))
 ```
 
 
 ```r
-plot_biotic_velocity(moved, type = "track")
+plot_biotic_velocity(moved, type = "shift", weighting = "maxTSS")
 ```
 
-![The way of the centre of the suitable area](../reference/figures/tutorial-past-climates-velocity-track-1.png)
+![Centre, northern and southern margin of the suitable area through time](../reference/figures/tutorial-past-climates-velocity-track-1.png)
 
 
 ```r
 moved
-#> Biotic velocity: 9 periods (15 ka, 13 ka, 11 ka, 9 ka, 7 ka, 5 ka, 3 ka, 1 ka, today), 4 weightings (maxTSS, minDSS, p10, continuous)
+#> Biotic velocity: 9 periods (15 ka, 13 ka, 11 ka, 9 ka, 7 ka, 5 ka, 3 ka, 1 ka, today), 2 weightings (maxTSS, continuous)
 #> 
 #> IN SHORT
 #> - Between 15 ka and today, under 'maxTSS', the centroid moved 579.3 km to
@@ -738,7 +759,15 @@ moved
 #>   that spacing.
 ```
 
-MOVETEXT
+The figure shows three lines: the northern margin, the centre and the southern margin of the suitable area. The labels give the speed of each step. Three things are
+worth noting:
+
+- From 15 ka to today the centre moved by more than 500 km to the north-north-east.
+- Nearly all of this happened early. Between 15 and 13 ka it moved northwards by 0.19 km, or 190 m, per year. After 7 ka it hardly moved.
+- The three lines do not run in parallel. The northern margin went on moving until 7 ka, while the southern one stopped at 13 ka. So the suitable area did
+  not only move, it also became larger.
+
+With the other threshold rules the speed is nearly the same.
 
 `climate_velocity()` asks a different question: if you stand at one place at 11 ka, how far do
 you have to go to find *the same climate* at 1 ka?

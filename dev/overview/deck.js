@@ -265,8 +265,8 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ["After modelling", "Sections 17–30: predictions from any software evaluated, validated, combined, mapped, compared and reported.", BLUE, [
       ["Evaluating and selecting models", "evaluation", ["17", "17.3", "17.5", "17.6"], [["pareto_example.png", "plot_pareto(): AUC against MAE, Pareto front"], ["selection_zoom.png", "plot_selection(): zoom on the selected models"]]],
       ["Evaluating models (continued)", "evaluation", ["18.1", "18.2", "18.3", "18.4", "18.5"], [["response_check.png", "plot_response_check(): response shapes"], ["importance_stability.png", "plot_importance_stability()"]]],
-      ["Validation", "validation", ["19", "19.1", "19.2"], [["folds.png", "plot_folds(): spatial folds"]]],
-      ["Validation (continued)", "validation", ["19.3", "19.4", "19.5", "20"], [["accuracy_novelty.png", "plot_accuracy_by_novelty(): accuracy by coverage"], ["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
+      ["Validation", "validation", ["19", "19.1", "19.2", "19.3"], [["folds.png", "plot_folds(): spatial folds"]]],
+      ["Validation (continued)", "validation", ["19.4", "19.5", "19.6", "20"], [["accuracy_novelty.png", "plot_accuracy_by_novelty(): accuracy by coverage"], ["cv_sensitivity.png", "plot_cv_sensitivity(): fold designs compared"]]],
       ["Ensembles, thresholds and ranges", "maps-and-uncertainty", ["21", "22", "23"], [["ensemble.png", "plot_ensemble(): ensemble and disagreement"], ["range_metrics.png", "plot_range_metrics(): EOO, AOO by rule"]]],
       ["Range shifts and trends", "maps-and-uncertainty", ["23.1", "23.2", "23.3", "23.4"], [["suitability_trend.png", "plot_suitability_trend(): trend over time"]]],
       ["Uncertainty of projections", "maps-and-uncertainty", ["24", "25", "25.1", "26", "27"], [["partition.png", "plot_partition(): sources of uncertainty"], ["ignorance.png", "plot_ignorance(): where data are sparse"]]],
@@ -374,11 +374,12 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
 
   // the tutorials of the website
   s = slide("Content", sec);
-  s.addText("Learn by example: ten tutorials", { placeholder: "title" });
+  s.addText("Learn by example: eleven tutorials", { placeholder: "title" });
   const thead = ["", "Tutorial", "What it shows"].map((t) => ({ text: t,
     options: { bold: true, fontSize: 11, color: C.accent4, border: [NONE, NONE, RULE, NONE] } }));
   const trows = [
     ["A first complete workflow", "Yellow-bellied toad in Europe, from records to map and report"],
+    ["A future climate", "The toad in 2081-2100: change, speed, and how far to trust the map"],
     ["An invasive species", "Black locust: native and invaded niche, future climate"],
     ["An emblematic relict", "Ginkgo: planted trees, and when not to model"],
     ["A mountain endemic", "Soldanella carpatica: imprecise records, terrain, soil, cell size"],
@@ -387,19 +388,19 @@ const pick = (a, secs) => byArticle[a].filter((o) => secs.includes(o.section));
     ["Designing the study", "Simulated species: bias, thinning, background, M, folds"],
     ["Judging the models", "Simulated species: scores, selection, ensembles, repetitions"],
     ["Another climate", "Simulated species: truncated niches, velocities, tests of risk maps"],
-    ["Exchange with programs and files", "One design in ten programs; merging records; saving results"],
+    ["Other programs and files", "One design in ten programs; merging records; saving results"],
   ].map((r, i) => [
     { text: String(i + 1), options: { fontSize: 13, bold: true, align: "center", color: C.background1,
-      fill: { color: i < 6 ? C.accent1 : C.accent2 }, border: [RULE, NONE, RULE, NONE] } },
+      fill: { color: i < 7 ? C.accent1 : C.accent2 }, border: [RULE, NONE, RULE, NONE] } },
     { text: r[0], options: { fontSize: 13, bold: true, color: C.text2, border: [NONE, NONE, RULE, NONE] } },
     { text: r[1], options: { fontSize: 13, color: C.text1, border: [NONE, NONE, RULE, NONE] } },
   ]);
   s.addTable([thead, ...trows], { x: 0.5, y: 1.3, w: 8.15, colW: [0.5, 2.95, 4.7], margin: [0.06, 0.08, 0.06, 0.08],
     fontFace: THEME.bodyFontFace, valign: "middle", objectName: "tutorials" });
-  s.addText("Tutorials 1 to 6 use real species and open data, 7 to 10 a simulated species with a known distribution.",
+  s.addText("Tutorials 1 to 7 use real species and open data, 8 to 11 a simulated species with a known distribution.",
     { x: 0.5, y: 6.55, w: 8.15, h: 0.4, fontSize: 12, italic: true, color: C.accent4, margin: 0, isTextBox: true });
   figures(s, [["tutorial-first-workflow-m-1.png", "Tutorial 1: accessible area of the toad"],
-              ["tutorial-simulated-design-treatmap-1.png", "Tutorial 7: which correction finds the truth?"]]);
+              ["tutorial-simulated-design-remedy-maps-1.png", "Tutorial 8: which correction finds the truth?"]]);
   s.addNotes("All tutorials with a table of the functions they use: https://kkonowalik.github.io/preENM/articles/tutorials.html");
 
   // appendix: every function

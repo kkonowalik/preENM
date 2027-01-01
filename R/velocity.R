@@ -1065,6 +1065,7 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
                                  z$direction))
       out[[cx]] <- (a[[cx]] + b[[cx]]) / 2
       out[[cy]] <- (a[[cy]] + b[[cy]]) / 2
+      out$long <- max(abs(a[[cx]] - b[[cx]]), abs(a[[cy]] - b[[cy]]))
       out
     }))
     # a square frame, at least 20 sample spacings wide
@@ -1073,12 +1074,31 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
     span <- max(diff(range(tr[[cx]])), diff(range(tr[[cy]])),
                 20 * unit) * 1.2
     mid <- c(mean(range(tr[[cx]])), mean(range(tr[[cy]])))
+    # no label on a step too short for it, or beside a labelled period: the
+    # first and the last period always keep theirs
+    hidden <- FALSE
+    if (!is.null(seg) && nrow(seg)) {
+      short <- seg$long < 0.1 * span & seg$long > 0
+      hidden <- any(short)
+      seg <- seg[!short, , drop = FALSE]
+    }
+    named <- unlist(lapply(split(seq_len(nrow(tr)), tr$weighting), function(i) {
+      on <- c(i[1], i[length(i)])
+      for (k in setdiff(i, on)) {
+        gap <- pmax(abs(tr[[cx]][on] - tr[[cx]][k]),
+                    abs(tr[[cy]][on] - tr[[cy]][k]))
+        if (all(gap > 0.06 * span)) on <- c(on, k)
+      }
+      unique(on)
+    }))
+    hidden <- hidden || length(named) < nrow(tr)
     p <- ggplot2::ggplot(tr, ggplot2::aes(.data[[cx]], .data[[cy]])) +
       ggplot2::geom_path(arrow = ggplot2::arrow(
         length = ggplot2::unit(0.2, "cm"), type = "closed"),
         colour = pal[[2]], linewidth = 0.7) +
       ggplot2::geom_point(colour = pal[[2]], size = 2) +
-      ggplot2::geom_text(ggplot2::aes(label = .data$period), colour = ink,
+      ggplot2::geom_text(data = tr[named, , drop = FALSE],
+                         ggplot2::aes(label = .data$period), colour = ink,
                          size = base_size / 3.6, hjust = -0.3)
     if (!is.null(seg) && nrow(seg)) {
       seg$weighting <- factor(seg$weighting, wn)
@@ -1093,9 +1113,15 @@ plot_biotic_velocity <- function(x, type = c("shift", "track", "velocity",
       title = "Track of the centroid",
       subtitle = paste0("Labels: velocity (km per ", u, ") and ",
                         "direction\nbetween consecutive periods",
+                        if (hidden) "; short steps without a label",
                         if (!ll) "\nDirections relative to grid north")) +
       theme_enm(base_size, ink, muted)
     lim <- list(mid[1] + c(-1, 1) * span / 2, mid[2] + c(-1, 1) * span / 2)
+    if (ll) {
+      around <- border_layer(unlist(lim) + c(-1, 1, -1, 1) * 0.05 * span,
+                             "EPSG:4326")
+      if (!is.null(around)) p$layers <- c(list(around), p$layers)
+    }
     p <- p + if (ll) ggplot2::coord_quickmap(xlim = lim[[1]],
                                             ylim = lim[[2]]) else
       ggplot2::coord_equal(xlim = lim[[1]], ylim = lim[[2]])

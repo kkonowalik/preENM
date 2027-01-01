@@ -1,33 +1,41 @@
 ---
-title: "Tutorial 10: exchange with other programs and files"
+title: "Tutorial 11: working with other programs and files"
 ---
 
 <!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-exchange.Rmd: edit that file, not this one. -->
 
 
 
-preENM does not fit models. It prepares the data for the program that you like,
-and reads the results of that program. This tutorial has two parts:
+preENM does not fit models. It prepares the data for the program that *you* like, and reads the results of that program. This tutorial
+shows how. It is less a story than a cookbook: go to the recipe that you need.
 
-- **Part 1.** One study design is given to ten programs. The species is
-  simulated, so we can also ask which program found the truth.
-- **Part 2.** Records from several sources, climate files, dated fossils, and
-  how to save everything for a paper.
+> **What you will see here.** Ten programs get exactly the same records, background and folds. Then every difference between their maps comes
+> from the model, and not from the data. And the program with the best AUC will make the worst map.
 
-**You will use:** `to_biomod2()`, `biomod2_cv()`, `to_maxent()`,
-`read_maxent()`, `to_enmeval()`, `to_flexsdm()`, `to_sdm()`, `to_tidysdm()`,
-`to_predicts()`, `to_enmtools()`, `to_wallace()`, `to_volumodel()`,
-`merge_occurrences()`, `match_climate_period()`, `filter_tests()`,
-`record_fate()`, `record_provenance()`, `export_integrated()`,
-`taxon_complexity()`, `chelsa_monthly_urls()`, `trace21k_urls()`,
-`trace21k_id()`, `climate_index_names()`, `crop_rasters()`,
-`class_polygons()`, `koppen_geiger_labels()`, `gbif_effort_sql()`,
-`calibrate_radiocarbon()`, `age_to_period()`, `combine_taxa()`,
-`rmm_table()` and the `write_*()` functions.
+**Part 1: give one design to many programs.** The species is simulated, so we can also ask which map is closest to the truth.
+
+| Recipe | Functions |
+|---|---|
+| [Six programs in R](#six-programs-in-r) | `to_flexsdm()`, `to_predicts()`, `to_enmeval()`, `to_sdm()`, `to_enmtools()`, `to_tidysdm()` |
+| [Maxent and Wallace](#programs-outside-r) | `to_maxent()`, `read_maxent()`, `to_wallace()` |
+| [biomod2](#biomod2) | `to_biomod2()`, `biomod2_cv()` |
+| [The sea, with depth](#species-in-the-water-column) | `to_volumodel()` |
+
+**Part 2: files and records.**
+
+| Recipe | Functions |
+|---|---|
+| [Join records from several sources](#records-from-several-sources) | `merge_occurrences()`, `match_climate_period()` |
+| [Follow a record through the filter](#why-is-my-record-not-on-the-map) | `filter_tests()`, `record_fate()`, `record_provenance()` |
+| [Integrated models, difficult names](#integrated-models) | `export_integrated()`, `taxon_complexity()` |
+| [Climate and land files](#climate-and-land-files) | `chelsa_monthly_urls()`, `trace21k_urls()`, `trace21k_id()`, `climate_index_names()`, `crop_rasters()`, `class_polygons()`, `koppen_geiger_labels()`, `gbif_effort_sql()` |
+| [Fossils and their ages](#fossils-and-their-ages) | `calibrate_radiocarbon()`, `age_to_period()`, `combine_taxa()` |
+| [Save everything for a paper](#saving-everything) | `rmm_table()`, the `write_*()` functions |
 
 ## One design {#one-design}
 
-Records, background and folds are made once.
+Three things make a study comparable: the **records**, the **background** and the **folds** (the groups of points that are hidden for the
+test, see [tutorial 1](tutorial-first-workflow.html#how-to-test-a-model)). We make each of them once:
 
 
 ```r
@@ -47,13 +55,13 @@ folds <- function(p) spatial_folds(p, k = 4, block_size = 100,
                                    coords = c("x", "y"), seed = 1)
 ```
 
-The folds are a *function*, not a vector. In this way each program gets the same
-folds for exactly the points that it receives.
+Why are the folds a *function* and not a list of numbers? Each program takes the points in its own order, and some throw points away. With a function, each program
+can calculate the folds for exactly the points that it receives, and they come out the same.
 
 ## Six programs in R {#six-programs-in-r}
 
-Each `to_*()` function gives the design in the form that the program expects.
-Most of them print what they made. We look at one:
+Each program wants its data in another form: one table, two tables, other column names, 0 and 1 or words. The `to_*()` functions do this translation. The
+result also tells you what to do next:
 
 
 ```r
@@ -80,8 +88,8 @@ flex <- flexsdm::fit_gam(fx$pseudo_absences, response = fx$response,
 maps <- list(flexsdm_gam = flexsdm::sdm_predict(flex, pred = env)[[1]])
 ```
 
-The others work in the same way. Look at the pattern: *convert, fit with the
-program, take the map.*
+The text under "Use" can be copied. We do that and keep the map. All other programs follow the same pattern: *translate, fit, take the map*.
+You do not need to read all of them. Look for your own program:
 
 
 ```r
@@ -124,8 +132,8 @@ v$p <- predict(tidy_fit, sf::st_as_sf(v, coords = c("x", "y"), crs = 4326),
 maps$tidysdm_rf <- rast(v[c("x", "y", "p")], type = "xyz", crs = crs(env))
 ```
 
-A map from any program goes back into preENM as it is. And because this species
-is simulated, we can add the agreement with the truth:
+Now the way back. A map from any program goes into `evaluate_models()` as it is. And because this species is simulated, we can add how well each map agrees with
+the truth (1 = the same pattern):
 
 
 ```r
@@ -142,18 +150,21 @@ data.frame(model = judged$model, AUC = round(judged$AUC, 3),
 #> 3 predicts_envelope 0.971  0.94
 #> 4        enmeval_LQ 0.979  0.96
 #> 5       flexsdm_gam 0.981  0.93
-#> 6           sdm_brt 0.981  0.89
-plot(c(rast(list(TRUTH = sim$truth)), maps), nc = 4,
-     col = hcl.colors(100, "Greens 3", rev = TRUE))
+#> 6           sdm_brt 0.980  0.89
 ```
 
-![The same design in six programs, and the truth](../reference/figures/tutorial-exchange-judge-1.png)
+
+```r
+plot_map(c(sim$truth, maps), labels = c("truth", names(maps)), common = FALSE)
+```
+
+![The same design in six programs, and the truth; each map has its own scale](../reference/figures/tutorial-exchange-judge-map-1.png)
 
 All six had the same records, background and folds, so every difference between
 the maps comes from the model.
 
 **Look at the random forest (`tidysdm_rf`).** It has the highest AUC and the worst
-map. The reason is our own mistake, and a very common one: the presences used for
+map! The reason is our own mistake, and a very common one: the presences used for
 this AUC are the same ones that the models were fitted to. A forest with its
 default settings can remember single records, and its map shows them as small
 spots. This is why the design has folds. Judge models with held-out data
@@ -200,8 +211,8 @@ importance_stability(mr$importance, value = "permutation_importance",
 evaluate_models(mr$predictions, sim$presence, sim$absence)
 ```
 
-**Wallace** runs in the browser and takes files. `to_wallace()` writes them,
-ready for upload:
+**Wallace** is a program with buttons instead of code. It runs in the browser and takes files. `to_wallace()` writes them, and tells you which
+file belongs to which page:
 
 
 ```r
@@ -221,7 +232,7 @@ to_wallace(records, dir = "wallace", species = "Aus bus", m = area, env = env)
 
 ## biomod2 {#biomod2}
 
-`to_biomod2()` returns the arguments of the two functions of biomod2:
+biomod2 is one of the most popular programs for ensembles. It needs two steps, one that reads the data and one that fits the models. `to_biomod2()` prepares both:
 
 
 ```r
@@ -254,8 +265,8 @@ held_out <- biomod2_cv(fit, b2)          # predictions for the held-out folds
 evaluate_cv(held_out, set = "set")
 ```
 
-`biomod2_cv()` takes from biomod2 only the predictions of points that a model
-did not see. Its result has this form (the numbers are made up here, because
+The last two lines are important. biomod2 returns predictions for *all* points, also for those that a model was fitted to. `biomod2_cv()` keeps only the predictions of
+points that the model did not see, which is the honest test. Its result has this form (the numbers are made up here, because
 biomod2 is not installed where this page is built):
 
 
@@ -354,8 +365,8 @@ merged[c(1, 4, 204, 205), 1:6]
 The record at 15.1, 50.1 is there twice, from two sources. This is intended:
 `filter_occurrences()` finds such doubles later and reports them.
 
-Do the records come from the years of the climate data? For a climate of
-1981-2010:
+Do the records come from the same years as the climate data? A plant that was seen in 1890 did not grow in the climate of 1981-2010. `match_climate_period()` marks the
+records:
 
 
 ```r
@@ -369,9 +380,9 @@ head(in_period[c("gbifID", "year", "period_match")], 4)
 #> 4      4 1995       within
 ```
 
-And what happened to one record in the filter? `filter_tests()` lists the tests,
-and `record_fate()` follows single records through them. This is useful when a
-colleague asks "why is my record not on the map?"
+### Why is my record not on the map? {#why-is-my-record-not-on-the-map}
+
+Every colleague who gave you data will ask this. `filter_tests()` lists all tests of the filter, and `record_fate()` follows single records through them:
 
 
 ```r
@@ -409,10 +420,11 @@ record_provenance(clean)
 
 The table names the first test that a record failed. Record 1 has only one decimal
 in its coordinates, which means an error of up to several kilometres. Record 2
-has none at all: it lies at 0, 0, where many broken records end up.
+has none at all: it lies at 0, 0, where many broken records end up. `record_provenance()` adds how much each data source lost.
 
-A model of a new kind, the **integrated SDM**, uses presence-only records and
-surveys together. `export_integrated()` keeps them apart, in the form of the
+### Integrated models {#integrated-models}
+
+A model of a new kind, the **integrated SDM**, uses two kinds of data together: records that say only "it was here", and surveys that also say "it was not there". `export_integrated()` keeps them apart, in the form of the
 packages that fit such models:
 
 
@@ -443,7 +455,9 @@ integrated
 write_integrated(integrated, "integrated")
 ```
 
-Names can be a trap too. `taxon_complexity()` counts how many synonyms and lower
+### Difficult names {#difficult-names}
+
+A name can be a trap, too. If a species was described many times or divided later, old records may mean something else. `taxon_complexity()` counts how many synonyms and lower
 taxa a name has in a taxonomic backbone. A high number means: check
 what the old records really refer to.
 
@@ -468,8 +482,8 @@ For real names use the backbone of World Flora Online
 
 ## Climate and land files {#climate-and-land-files}
 
-These functions only make the addresses. You can check them, or give them to a
-download program:
+CHELSA offers climate layers for the whole world, for today, for the future and, as TraCE21k, for the last 21 000 years. These functions only make the addresses of the
+files. You can check them, or give them to a download program:
 
 
 ```r
@@ -584,7 +598,7 @@ combine_taxa(predicted, c("Quercus ilex" = "Q. ilex-type",
 #> 2      2 Q. ilex-type  0.2      2
 ```
 
-[Tutorial 5](tutorial-past-climates.html) shows the whole way with real pollen
+[Tutorial 6](tutorial-past-climates.html) shows the whole way with real pollen
 data.
 
 ## Saving everything {#saving-everything}
@@ -627,6 +641,8 @@ a PDF:
 plot_m_area(area, file = "results/figure_1")
 #> Saved: results/figure_1.png
 #> Saved: results/figure_1.pdf
+list.files("results", pattern = "figure")
+#> [1] "figure_1.pdf" "figure_1.png"
 ```
 
 For the paper itself, `rmm_table()` fills the range model metadata standard
@@ -663,12 +679,10 @@ head(metadata[metadata$filled_by != "", ], 8)
 
 ## What to remember {#what-to-remember}
 
-- Make the design once and give it to every program. Then differences between
-  the maps come from the models, not from the data.
-- Any raster can come back: `evaluate_models()` does not ask which program made
-  it.
-- Write the results of each step into a folder while you work. The supplement of
-  the paper is then almost ready.
+1. **Make the design once and give it to every program.** Then the differences between the maps come from the models.
+2. **Any map can come back.** `evaluate_models()` does not ask which program made it.
+3. **Never judge a model with the points that it was fitted to.** The random forest shows why.
+4. **Save the results of each step while you work.** Then the supplement of the paper is almost ready.
 
-**Back to:** [tutorial 1, a first workflow](tutorial-first-workflow.html), or
-the [overview of all functions](overview.html).
+**Back:** [tutorial 10, a simulated species in another climate](tutorial-simulated-transfer.html).
+**To the start:** [all tutorials](tutorials.html) or the [overview of all functions](overview.html).

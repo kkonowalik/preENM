@@ -64,27 +64,29 @@ navbar:
       - text: "Tutorials with real species"
       - text: "1. A first complete workflow"
         href: articles/tutorial-first-workflow.html
-      - text: "2. An invasive species"
+      - text: "2. A future climate"
+        href: articles/tutorial-future-climate.html
+      - text: "3. An invasive species"
         href: articles/tutorial-invasive-species.html
-      - text: "3. An emblematic relict"
+      - text: "4. An emblematic relict"
         href: articles/tutorial-emblematic-relict.html
-      - text: "4. A mountain endemic"
+      - text: "5. A mountain endemic"
         href: articles/tutorial-mountain-endemic.html
-      - text: "5. Past climates and pollen"
+      - text: "6. Past climates and pollen"
         href: articles/tutorial-past-climates.html
-      - text: "6. Several species together"
+      - text: "7. Several species together"
         href: articles/tutorial-several-species.html
       - text: "-------"
       - text: "Tutorials with a simulated species"
-      - text: "7. Designing the study"
+      - text: "8. Designing the study"
         href: articles/tutorial-simulated-design.html
-      - text: "8. Judging the models"
+      - text: "9. Judging the models"
         href: articles/tutorial-simulated-evaluation.html
-      - text: "9. Another climate"
+      - text: "10. Another climate"
         href: articles/tutorial-simulated-transfer.html
       - text: "-------"
       - text: "Tutorial on working with other programs"
-      - text: "10. Exchange with programs and files"
+      - text: "11. Other programs and files"
         href: articles/tutorial-exchange.html
 
 articles:
@@ -118,6 +120,7 @@ articles:
   - articles/overview
   - articles/tutorials
   - articles/tutorial-first-workflow
+  - articles/tutorial-future-climate
   - articles/tutorial-invasive-species
   - articles/tutorial-emblematic-relict
   - articles/tutorial-mountain-endemic
@@ -155,6 +158,7 @@ reference:
   - 'filter_layers'
   - 'filter_occurrences'
   - 'filter_report'
+  - 'plot_filter_results'
   - 'filter_sensitivity'
   - 'filter_settings'
   - 'filter_tests'
@@ -335,6 +339,10 @@ reference:
   - 'cv_sensitivity'
   - 'download_neotoma'
   - 'environmental_folds'
+  - 'training_data'
+  - 'cross_validate'
+  - 'predict_maps'
+  - 'permutation_importance'
   - 'evaluate_cv'
   - 'fold_report'
   - 'fossil_site_bins'
@@ -372,6 +380,8 @@ reference:
   - 'plot_ensemble_scenarios'
   - 'plot_ignorance'
   - 'plot_models'
+  - 'plot_map'
+  - 'map_borders'
   - 'plot_partition'
   - 'plot_range_metrics'
   - 'plot_thresholds'

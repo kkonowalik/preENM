@@ -7,8 +7,9 @@
 gbif_effort_rasters(table, extent, cell = 0.1, path = NULL)
 }
 \arguments{
-\item{table}{The effort table (data.frame or path to
-\code{effort_table.csv}) with \code{lat_bin}, \code{lon_bin} and count columns.}
+\item{table}{The effort table with \code{lat_bin}, \code{lon_bin} and count columns:
+a data.frame, the path of \code{effort_table.csv}, or the zip file that GBIF
+delivers for the query of \code{\link[=gbif_effort_sql]{gbif_effort_sql()}}.}
 
 \item{extent, cell}{The extent and cell size used in \code{\link[=gbif_effort_sql]{gbif_effort_sql()}}.}
 

@@ -14,7 +14,11 @@ filter_report(x, by = NULL)
 \value{
 A data.frame: with \code{by = NULL}, columns \code{outcome} and \code{n}
 (and, when the records have several data types, one column per data
-type); otherwise one row per group and one column per outcome.
+type); otherwise one row per group, the largest first, with the number of
+\code{records}, the \code{distinct} ones among them (without the duplicates
+removed), the share of these that was kept (\code{share_kept}) and one column
+per outcome. A group with a much lower share than the others deserves a
+look: the filter may remove it for the way its data were published.
 }
 \description{
 Counts records per outcome (the reason of removal, or \code{KEPT}), optionally

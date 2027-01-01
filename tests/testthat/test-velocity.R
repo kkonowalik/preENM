@@ -281,3 +281,18 @@ test_that("an unnamed sequence of thresholds, and the threshold plot", {
   expect_s3_class(plot_biotic_velocity(m, type = "map", style = "classes"),
                   "ggplot")
 })
+
+test_that("the track leaves out labels that would lie on each other", {
+  env <- terra::rast(nrows = 100, ncols = 100, xmin = 0, xmax = 1e6, ymin = 0,
+                     ymax = 1e6, crs = "EPSG:32633")
+  y <- terra::init(env, "y")
+  # one long step, then two of 10 km
+  at <- c(2e5, 6e5, 6.1e5, 6.2e5)
+  s <- terra::rast(lapply(at, function(k) abs(y - k) < 5e4)) * 1
+  v <- biotic_velocity(s, times = c(0, 100, 200, 300))
+  p <- plot_biotic_velocity(v, type = "track")
+  rows <- vapply(p$layers, function(l)
+    if (is.data.frame(l$data)) nrow(l$data) else NA_integer_, 1L)
+  expect_equal(unname(rows[3:4]), c(2L, 1L))   # first and last; the long step
+  expect_match(p$labels$subtitle, "short steps without a label")
+})

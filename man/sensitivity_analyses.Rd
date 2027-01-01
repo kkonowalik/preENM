@@ -35,7 +35,7 @@ not.
    the evaluation points behind the ranking of models \tab \code{evaluate_models(n_boot = )} \tab 17.5 \cr
    algorithm, run and region behind variable importance \tab \code{\link[=importance_stability]{importance_stability()}} \tab 18.4 \cr
    region, period or fold behind the response curves \tab \code{\link[=response_stability]{response_stability()}} \tab 18.5 \cr
-   the cross-validation design \tab \code{\link[=cv_sensitivity]{cv_sensitivity()}} \tab 19.2 \cr
+   the cross-validation design \tab \code{\link[=cv_sensitivity]{cv_sensitivity()}} \tab 19.3 \cr
    how the ensemble is built \tab \code{\link[=ensemble_scenarios]{ensemble_scenarios()}} \tab 21 \cr
    the threshold rule \tab \code{\link[=thresholds]{thresholds()}}, \code{\link[=range_metrics]{range_metrics()}}, \code{\link[=biotic_velocity]{biotic_velocity()}} \tab 22, 23, 23.1 \cr
    the bin width of a climate match \tab \code{\link[=climate_velocity_sensitivity]{climate_velocity_sensitivity()}} \tab 23.3 \cr

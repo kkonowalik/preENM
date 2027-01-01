@@ -609,7 +609,7 @@ terra::plot(ex$raster[["coverage"]])
 
 Whether low coverage or high novelty really means poor predictions can be
 measured with evaluation points: `accuracy_by_novelty()`
-([section 19.4](validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty)).
+([section 19.5](validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty)).
 
 By default only the presences count as support (`support = "presence"`);
 with `support = "all"` the background points count too, and the

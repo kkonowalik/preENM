@@ -19,7 +19,7 @@ analyst makes (M, grain, climate product, thinning, background, folds,
 ensemble, threshold): see \link{sensitivity_analyses}. The result of one step
 is taken as it is by the next: see \link{step_results}.
 
-Ten worked examples with real and simulated species are on the website:
+Eleven worked examples with real and simulated species are on the website:
 \url{https://kkonowalik.github.io/preENM/articles/tutorials.html}.
 
 Data preparation:
@@ -162,6 +162,11 @@ records resolve, such as pollen types.
 
 Model evaluation and selection:
 \itemize{
+\item \code{\link[=training_data]{training_data()}}, \code{\link[=cross_validate]{cross_validate()}}, \code{\link[=predict_maps]{predict_maps()}},
+\code{\link[=permutation_importance]{permutation_importance()}}: run your own models, given as short
+functions, over the folds and the maps.
+\item \code{\link[=plot_map]{plot_map()}}, \code{\link[=map_borders]{map_borders()}}, \code{\link[=plot_filter_results]{plot_filter_results()}}: maps of any
+raster, with borders, and of the records before and after filtering.
 \item \code{\link[=suggest_block_size]{suggest_block_size()}}, \code{\link[=spatial_folds]{spatial_folds()}}, \code{\link[=evaluate_cv]{evaluate_cv()}}: spatial
 block cross-validation with a block size from the autocorrelation of
 the predictors.

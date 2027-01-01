@@ -609,7 +609,10 @@ plot_community_matrix <- function(x, type = c("map", "threshold"),
         guide = ggplot2::guide_legend(override.aes = list(
           fill = c(NA, if (nrow(nj)) "#d9d9d9"),
           linewidth = c(0.6, if (nrow(nj)) 0)), ncol = 1)) +
-      ggplot2::coord_equal() +
+      border_layer(c(range(all_c$x), range(all_c$y)) +
+                     c(-1, 1, -1, 1) * rep(s$res / 2, each = 2), s$crs) +
+      (if (isTRUE(s$lonlat)) ggplot2::coord_quickmap() else
+        ggplot2::coord_equal()) +
       ggplot2::labs(x = NULL, y = NULL,
                     title = "Completeness of the inventory per cell",
                     subtitle = paste0(n_all, " cells with records; judged ",

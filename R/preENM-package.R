@@ -12,7 +12,7 @@
 #' ensemble, threshold): see [sensitivity_analyses]. The result of one step
 #' is taken as it is by the next: see [step_results].
 #'
-#' Ten worked examples with real and simulated species are on the website:
+#' Eleven worked examples with real and simulated species are on the website:
 #' <https://kkonowalik.github.io/preENM/articles/tutorials.html>.
 #'
 #' Data preparation:
@@ -152,6 +152,11 @@
 #'   records resolve, such as pollen types.
 #'
 #' Model evaluation and selection:
+#' * [training_data()], [cross_validate()], [predict_maps()],
+#'   [permutation_importance()]: run your own models, given as short
+#'   functions, over the folds and the maps.
+#' * [plot_map()], [map_borders()], [plot_filter_results()]: maps of any
+#'   raster, with borders, and of the records before and after filtering.
 #' * [suggest_block_size()], [spatial_folds()], [evaluate_cv()]: spatial
 #'   block cross-validation with a block size from the autocorrelation of
 #'   the predictors.

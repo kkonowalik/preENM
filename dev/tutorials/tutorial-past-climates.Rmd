@@ -282,7 +282,7 @@ today_test <- evaluate_cv(cv)
 ```
 
 ```{r cv-show}
-today_test$summary[c("model", "AUC", "TSS", "Boyce")]
+today_test[c("model", "AUC", "TSS", "Boyce")]
 ```
 
 The AUC is low. Should we give up? No. The beech grows in most of its
@@ -438,8 +438,8 @@ round(past_auc, 2)
 ```
 
 ```{r past-auc, fig.height = 4.2, fig.cap = "AUC of each model at the pollen sites. The points at 0 ka are the cross-validation of today"}
-auc <- cbind("0" = today_test$summary$AUC[match(rownames(past_auc),
-                                                today_test$summary$model)], past_auc)
+auc <- cbind("0" = today_test$AUC[match(rownames(past_auc),
+                                                today_test$model)], past_auc)
 colours <- c("#1b9e77", "#d95f02", "#7570b3")
 matplot(as.numeric(colnames(auc)), t(auc), type = "b", pch = 16, lty = 1, col = colours,
         xlab = "Age (thousands of years ago)", ylab = "AUC", ylim = c(0.5, 1), las = 1)
@@ -492,7 +492,7 @@ and adds a confidence interval. It wants a table with one row per site and model
 ```{r validate, cache = TRUE, cache.extra = "d", message = FALSE}
 one_row_per_model <- function(x) {
   do.call(rbind, lapply(names(models), function(a) {
-    data.frame(x[c("lon", "lat", "slice")], model = a, pred = x[[a]])
+    data.frame(x[intersect(names(x), c("record", "slice"))], model = a, pred = x[[a]])
   }))
 }
 random <- spatSample(crop_to_m(suitability$today, searched$area), 1000,
@@ -502,7 +502,8 @@ at_random <- na.omit(predict_at(random))
 
 sites <- site_bin_slices(fossil_site_bins(fossils, bin_years = 2000))
 sites <- sites[sites$slice <= 8, ]
-at_sites <- na.omit(predict_at(sites[c("lon", "lat", "slice")]))
+sites$record <- seq_len(nrow(sites))
+at_sites <- na.omit(predict_at(sites[c("record", "lon", "lat", "slice")]))
 
 test <- temporal_validation(one_row_per_model(at_sites), one_row_per_model(at_random),
                             prefix = "pollen", n_boot = 500, seed = 1)
@@ -532,7 +533,7 @@ compare_m <- do.call(rbind, lapply(c(64, 300, 600), function(km) {
   inside <- crop_to_m(env$today[[vars]], other_m)
   train <- training_data(presence, sample_background(inside, n = 4000, seed = 1), inside)
   blocks <- spatial_folds(train, k = 5, block_size = 400, occ = train$obs, seed = 1)
-  today <- evaluate_cv(cross_validate(train, blocks, models))$summary
+  today <- evaluate_cv(cross_validate(train, blocks, models))
 
   then <- sapply(1:8, function(s) {                      # the lakes, slice by slice
     here <- lakes[lakes$slice == s, ]
@@ -573,11 +574,11 @@ area in each map and how far it moved:
 ```{r velocity, message = FALSE}
 series <- suitability[[rev(names(env))]]                 # from 15 ka to today
 years <- -1000 * rev(c(0, ages))
-moved <- biotic_velocity(series, times = years, thresholds = rules)
+moved <- biotic_velocity(series, times = years, thresholds = rules["maxTSS"])
 ```
 
-```{r velocity-track, fig.height = 5, fig.cap = "The way of the centre of the suitable area"}
-plot_biotic_velocity(moved, type = "track")
+```{r velocity-track, fig.height = 5, fig.width = 10, fig.cap = "Centre, northern and southern margin of the suitable area through time"}
+plot_biotic_velocity(moved, type = "shift", weighting = "maxTSS")
 ```
 
 ```{r velocity-text}

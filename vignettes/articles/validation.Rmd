@@ -11,7 +11,7 @@ Cross-validation designs, fold audits, fossil (temporal) validation and tests ag
 ## 19. Cross-validation and temporal validation: the full workflow {#cross-validation-and-temporal-validation-the-full-workflow}
 
 A typical workflow for choosing the algorithms of an ensemble, building it
-and mapping it. Steps 1, 3 and 4 are explained in 19.1 to 19.5 below; the
+and mapping it. Steps 1 to 4 are explained in 19.1 to 19.6 below; the
 selection, the ensemble and the thresholds in sections 17, 21 and 22.
 
 1. **Spatial folds.** `spatial_folds()` splits the study area into square
@@ -24,20 +24,22 @@ selection, the ensemble and the thresholds in sections 17, 21 and 22.
    suggests the largest of these.
    `environmental_folds()` clusters the records in environmental space
    instead, to test transfer to new conditions. **Audit the folds** with
-   `fold_report()` (see [19.1 Auditing the folds](#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) below).
+   `fold_report()` (see [19.2 Auditing the folds](#auditing-the-folds-leakage-separation-and-spatial-sorting-bias) below).
 2. **Fit models** on all folds but one, for each algorithm, fold and,
-   optionally, several background sets. Predict on the held-out fold.
+   optionally, several background sets. Predict on the held-out fold. Any
+   program can do this; for models fitted in R, `cross_validate()` runs the
+   loop for you (see [19.1 Your own models](#your-own-models-in-r) below).
 3. **Held-out metrics.** `evaluate_cv()` computes AUC, MAE, bias, TSS and the
    Boyce index per run and summarises them per algorithm (and, given the
    coordinates, audits the folds). It also shows whether background sets or
    folds cause more variation, and AUC per fold. `worst_fold()` then says
    where the model fails and what accompanies the failure (see
-   [19.3 Where does the model fail?](#where-does-the-model-fail-the-worst-fold-and-error-against-distance) below),
+   [19.4 Where does the model fail?](#where-does-the-model-fail-the-worst-fold-and-error-against-distance) below),
    and `accuracy_by_novelty()` whether it still works in new conditions (see
-   [19.4](#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty) below).
+   [19.5](#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty) below).
 4. **Temporal validation** (optional). `temporal_validation()` checks
    hindcasts against fossil records (see
-   [19.5 Fossil (temporal) validation](#fossil-temporal-validation) below).
+   [19.6 Fossil (temporal) validation](#fossil-temporal-validation) below).
 5. **Selection.** `select_models()` keeps every algorithm that reaches
    conventional minimum values (default AUC >= 0.8, TSS >= 0.6; widely used
    conventions rather than validated limits, so make them stricter or
@@ -101,7 +103,56 @@ With biomod2, `biomod2_cv()` makes it from the fitted models and the result of
 `to_biomod2()` (see
 [preENM with biomod2](biomod2.html#held-out-scores-of-the-runs)).
 
-### 19.1 Auditing the folds: leakage, separation and spatial sorting bias {#auditing-the-folds-leakage-separation-and-spatial-sorting-bias}
+### 19.1 Your own models in R {#your-own-models-in-r}
+
+preENM does not fit models, but it can run *yours*. Write each model as a
+short function with two arguments, `train` (the rows to fit it to, with the
+column `obs` of 1 and 0) and `new` (the rows to predict), which returns the
+predictions. Any package can be used inside. Three functions then do what
+otherwise needs loops:
+
+```r
+sim <- simulate_enm_data(seed = 1, n_presence = 150)
+background <- sample_background(sim$env, n = 1000, seed = 1)
+
+# one table: the points, obs = 1 or 0, and the predictors
+d <- training_data(sim$presence, background, sim$env)
+
+models <- list(
+  quadratic = function(train, new) {
+    m <- glm(obs ~ poly(env1, 2) + poly(env2, 2), quasibinomial, train)
+    predict(m, new, type = "response")
+  },
+  linear = function(train, new) {
+    m <- glm(obs ~ env1 + env2, quasibinomial, train)
+    predict(m, new, type = "response")
+  })
+
+folds <- spatial_folds(d, k = 4, block_size = 100, occ = d$obs, seed = 1)
+cv <- cross_validate(d, folds, models)     # predictions for the held-out points
+evaluate_cv(cv)
+
+maps <- predict_maps(d, sim$env, models)   # one layer per model
+plot_map(maps, limits = c(0, 1))
+importance_stability(permutation_importance(d, folds, models))
+```
+
+- `training_data()` leaves out points without predictor values and says so if
+  many background points lie in the same cells as records. With random folds,
+  a flexible model can then remember the cell instead of learning the
+  response.
+- `cross_validate()` fits each model once per fold and returns the input of
+  `evaluate_cv()`, `worst_fold()` and `accuracy_by_novelty()`.
+- `predict_maps()` fits each model once to all points. Give a list of
+  climates, e.g. `list(today = env, future = env_future)`, and the same
+  fitted model is used for all of them.
+- `permutation_importance()` shuffles one predictor at a time in the held-out
+  part of each fold (Breiman 2001) and returns the input of
+  `importance_stability()` ([section 18.4](evaluation.html#is-variable-importance-stable)).
+
+The [tutorials](tutorials.html) use these functions throughout.
+
+### 19.2 Auditing the folds: leakage, separation and spatial sorting bias {#auditing-the-folds-leakage-separation-and-spatial-sorting-bias}
 
 Cross-validation tests a model on data it has not seen, but data leakage,
 information about the test data reaching the model during training,
@@ -178,7 +229,7 @@ p <- test[test$occ == 1, ][s$presence_index, ]
 b <- test[test$occ == 0, ][s$background_index, ]   # evaluate on p and b
 ```
 
-### 19.2 Other fold designs, and how much they change the result {#other-fold-designs-and-how-much-they-change-the-result}
+### 19.3 Other fold designs, and how much they change the result {#other-fold-designs-and-how-much-they-change-the-result}
 
 Spatial blocks test transfer between nearby areas. Other questions need
 other folds (Roberts et al. 2017, *Ecography* 40, 913-929):
@@ -208,7 +259,7 @@ geographic_null(pts, pts$fold, pts$occ, cv = cv_blocks)
 
 ![AUC of the same models under four cross-validation designs](../reference/figures/cv_sensitivity.png)
 
-### 19.3 Where does the model fail? The worst fold and error against distance {#where-does-the-model-fail-the-worst-fold-and-error-against-distance}
+### 19.4 Where does the model fail? The worst fold and error against distance {#where-does-the-model-fail-the-worst-fold-and-error-against-distance}
 
 Mean cross-validated metrics can hide where a model fails; for transfer, the
 held-out group that performs worst, and its conditions, can matter more
@@ -295,7 +346,7 @@ defective model. The audit reports the conditions that accompany poor
 performance, not their cause, and the most separated fold is not
 necessarily the most informative one.
 
-### 19.4 Does the model still work in novel conditions? Accuracy by novelty {#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty}
+### 19.5 Does the model still work in novel conditions? Accuracy by novelty {#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty}
 
 `extrapolation_risk()` ([section 14](design-checks.html#mapping-where-a-projection-extrapolates))
 says where the conditions are new, not whether the model fails there. If
@@ -367,7 +418,7 @@ plot_accuracy_by_novelty(g, "map")            # number of species per cell
 
 ![Number of species below the AUC limit, and with too few records to judge](../reference/figures/accuracy_novelty_taxa.png)
 
-### 19.5 Fossil (temporal) validation {#fossil-temporal-validation}
+### 19.6 Fossil (temporal) validation {#fossil-temporal-validation}
 
 Hindcasts can be tested against dated records, such as fossils or pollen.
 Records have no true absences, so each record is compared with background

@@ -13,6 +13,7 @@ background_sufficiency(
   env_cumvar = 0.95,
   env_axes = NULL,
   tol = 0.01,
+  area_share = 0.99,
   n_presences = NULL,
   log_vars = NULL,
   seed = 1,
@@ -36,6 +37,10 @@ files), as for \code{\link[=sample_background]{sample_background()}}.}
 
 \item{tol}{Tolerance of the saturation (coverage, 0-1).}
 
+\item{area_share}{Share of the area of M whose conditions the background
+should represent (0-1), for the second rule. Both limits are preENM
+defaults, not from the literature.}
+
 \item{n_presences}{Optional number of presences, to report the ratio of
 background to presences.}
 
@@ -52,7 +57,8 @@ the one assessed.}
 An object of class \code{background_sufficiency}: \code{draws} (one row
 per \code{n} and replicate), \code{summary} (per \code{n}: mean and SD of the
 measures, and the differences between draws, \code{set_overlap} and
-\code{set_difference}), \code{recommended_n}, \code{saturated} (\code{NA} when the raster
+\code{set_difference}), \code{recommended_n}, \code{n_area} (\code{NA} when no
+\code{n} tested reaches \code{area_share}), \code{saturated} (\code{NA} when the raster
 leaves only one size to test), \code{reference} (bins, PCs) and \code{settings}. See \code{\link[=plot_background_sufficiency]{plot_background_sufficiency()}}.
 }
 \description{
@@ -98,6 +104,12 @@ pilot models with \code{\link[=replicate_sufficiency]{replicate_sufficiency()}}.
 When coverage still rises by more than \code{tol} between the two largest
 \code{n}, the curve has not saturated within the range tested, and the
 printout says so.
+
+\strong{A second, simpler rule} (\code{n_area}): the smallest \code{n} whose covered
+conditions make up \code{area_share} (default 99\%) of the area of M. Rare
+combinations of conditions are found one by one, so the coverage of all
+bins may go on rising for a long time, while the part still missing covers
+hardly any land. Use this rule when the first one is not met.
 
 This is about representing M, not about the accuracy of a particular
 model: in simulations, the best background was about 0.5-1 times the

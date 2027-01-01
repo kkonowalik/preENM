@@ -1114,6 +1114,8 @@ plot_truncation_remedy <- function(x, base_size = 11, file = NULL,
       ggplot2::scale_colour_manual(values = pal, name = "Donor regions")
   }
   rec <- x$nested$child$records
+  p <- p + border_around(x$nested$child$extent, x$donor_cells,
+                         if (ext_used) x$extension$extent)
   p + ggplot2::geom_point(data = rec, ggplot2::aes(.data$lon, .data$lat),
                           size = 0.6, colour = "#3a3a38") +
     ggplot2::labs(x = NULL, y = NULL,

@@ -1,10 +1,25 @@
 # preENM 2.96.0
 
-Ten tutorials, in the **Learn** menu of the website: six with real species (a
-toad, an invasive tree, a relict, a mountain endemic, a tree through 21,000
-years, five conifers of the Alps) and four with a simulated species whose true
-distribution is known. Each shows the code, the real output and figures, and
-how to read them. A table lists which tutorial uses which function.
+Eleven tutorials, in the **Learn** menu of the website: seven with real species (a
+toad, the same toad in a future climate, an invasive tree, a relict, a mountain
+endemic, a tree through 15,000 years, five conifers of the Alps) and four with a
+simulated species whose true distribution is known. They are written for
+somebody who uses preENM, or models species distributions, for the first time:
+every step says why it is done, shows the code, the real output and the figure, and
+says how to read them. A table lists which tutorial uses which function.
+
+New functions that keep such code short:
+
+* `plot_map()` draws any raster as a map, with points, several panels, a scale for
+  differences, or classes. `map_borders()` sets the borders or coasts once, and
+  **every map of preENM** then shows them.
+* `plot_filter_results()` shows the records before and after filtering, with a
+  colour and a symbol for each reason of removal.
+* `training_data()`, `cross_validate()`, `predict_maps()` and
+  `permutation_importance()` run *your* models, written as short functions, over
+  the folds and for several climates. preENM still fits no model of its own.
+  `training_data()` says when many background points share a cell with a record,
+  because random folds then flatter flexible models.
 
 Running all functions on real data also showed errors and unclear messages, now
 corrected. **Results that can change for the same input** are listed first.
@@ -50,6 +65,17 @@ Faster, and clearer:
   variable selection, and `assess_enm_data()` takes the result of
   `filter_occurrences()`.
 * `temporal_validation()` works with a bootstrap of a single metric.
+* `filter_report(by = )` also gives the number of records, of distinct records, and
+  the share of these that was kept in each group, the largest group first.
+* `kept()` of `filter_occurrences()` has the coordinates as numbers in the columns
+  `lon` and `lat`, also when the download was read as text.
+* `background_sufficiency()` also says from which number of points on the background
+  represents 99% of the area (`area_share`), for the common case in which the
+  curves never become quite flat.
+* `gbif_effort_rasters()` reads the zip file of a GBIF download.
+* A map of nearly the whole world lost its continents; it has them now.
+* `plot_biotic_velocity(type = "track")` leaves out labels that would lie on each
+  other.
 * Figures: labels of models no longer overlap; headings, subtitles and legends of
   several figures are no longer cut off; no legend entries for groups that are not
   in the figure.

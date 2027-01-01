@@ -21,6 +21,7 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 1 | `filter_layers()` | Layers for spatial filters | utility | - | **no** | - | - | - |
 | 1 | `filter_occurrences()` | Ordered, documented filtering rules | adapted | tests from the literature and CoordinateCleaner (Zizka et al. 2019); combination and grid-data tests are preENM | yes | yes | yes | - |
 | 1 | `filter_report()` | Report of filtering | utility | - | **no** | - | - | - |
+| 1 | `plot_filter_results()` | Maps before and after filtering, by reason | utility | - | - | yes | - | - |
 | 1 | `filter_sensitivity()` | Records kept under alternative settings | new | - | yes | yes | yes | - |
 | 1 | `filter_settings()` | Settings of the filters | utility | - | **no** | - | - | - |
 | 1 | `filter_tests()` | List of tests | utility | - | **no** | - | - | - |
@@ -130,29 +131,35 @@ Every exported function except plot_*/write_* helpers, in workflow order.
 | 18.5 | `plot_response_stability()` | Group curves with the shared support | utility | - | yes | yes | yes | - |
 | 19 | `environmental_folds()` | Environmental folds | established | Roberts et al. (2017) | yes | yes | **no** | - |
 | 19 | `evaluate_cv()` | Hold-out metrics per run | established | - | yes | yes | yes | - |
+| 19.1 | `training_data()` | Table of points and predictors | utility | - | - | yes | - | - |
+| 19.1 | `cross_validate()` | Held-out predictions of user-supplied models | established | Roberts et al. (2017) | yes | yes | yes | - |
+| 19.1 | `predict_maps()` | Maps of user-supplied models | utility | - | - | yes | - | - |
+| 19.1 | `permutation_importance()` | Permutation importance on held-out folds | established | Breiman (2001) | yes | yes | yes | - |
+| 21.1 | `plot_map()` | Map of any raster | utility | - | - | yes | - | - |
+| 21.1 | `map_borders()` | Borders on all maps | utility | - | - | yes | - | - |
 | 19 | `spatial_folds()` | Spatial block folds | established | Roberts et al. (2017), Valavi et al. (2019) | yes | yes | **no** | - |
 | 19 | `suggest_block_size()` | Block size from predictor autocorrelation | established | Valavi et al. (2019) | yes | yes | yes | - |
-| 19.1 | `fold_report()` | Leakage, separation, SSB of folds | adapted | Stock et al. (2023), Hijmans (2012) | yes | yes | yes | - |
-| 19.1 | `spatial_sorting_bias()` | Spatial sorting bias | established | Hijmans (2012) | yes | yes | **no** | - |
-| 19.2 | `age_slice_weights()` | Slice probabilities from dating | adapted | calibration after Reimer et al. (2020); weighting preENM | yes | yes | yes | - |
-| 19.2 | `age_to_period()` | Helper | utility | - | **no** | - | - | - |
-| 19.2 | `buffer_exclusion()` | Buffered cross-validation | established | Roberts et al. (2017) | yes | yes | yes | - |
-| 19.2 | `calibrate_radiocarbon()` | Radiocarbon calibration | established | IntCal curves | yes | yes | **no** | - |
-| 19.2 | `cv_sensitivity()` | Evaluation across CV designs | new | preENM | yes | yes | yes | - |
-| 19.2 | `download_neotoma()` | Neotoma download | utility | Williams et al. (2018) | yes | - | - | - |
-| 19.2 | `fossil_site_bins()` | Age bins | utility | - | **no** | - | - | - |
-| 19.2 | `geographic_null()` | Geographic-distance null AUC | established | Hijmans (2012) | yes | yes | yes | - |
-| 19.2 | `group_folds()` | Leave-one-group-out folds | established | Roberts et al. (2017) | yes | yes | yes | - |
-| 19.2 | `neotoma_records()` | Neotoma records | utility | - | yes | - | - | - |
-| 19.2 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
-| 19.2 | `temporal_folds()` | Temporal blocks | established | Roberts et al. (2017) | yes | yes | yes | - |
-| 19.5 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
-| 19.5 | `combine_taxa()` | Predictions of species merged into the types records resolve (maximum or 'at least one') | adapted | Romera-Romera et al. (2026); 'any' preENM | yes | yes | yes | - |
-| 19.3 | `worst_fold()` | Worst fold, discrimination and calibration per fold, error against distance, strata | new | preENM audit; Kass et al. (2025), Brenning (2022), Cohen's d | yes | yes | yes | - |
-| 19.3 | `plot_worst_fold()` | Plots of the worst-fold audit | utility | Brenning (2022) | yes | yes | yes | - |
-| 19.4 | `accuracy_by_novelty()` | Accuracy per class of novelty or coverage, bootstrap status, map, several taxa | adapted | Bennion et al. (2027); intervals, one threshold, "cannot be judged" and any metric are preENM's | yes | yes | yes | - |
-| 19.4 | `plot_accuracy_by_novelty()` | Plots and maps of the accuracy by novelty | utility | - | yes | yes | yes | - |
-| 19.4 | `write_accuracy_by_novelty()` | Tables and rasters of the accuracy by novelty | utility | - | - | - | - | - |
+| 19.2 | `fold_report()` | Leakage, separation, SSB of folds | adapted | Stock et al. (2023), Hijmans (2012) | yes | yes | yes | - |
+| 19.2 | `spatial_sorting_bias()` | Spatial sorting bias | established | Hijmans (2012) | yes | yes | **no** | - |
+| 19.3 | `age_slice_weights()` | Slice probabilities from dating | adapted | calibration after Reimer et al. (2020); weighting preENM | yes | yes | yes | - |
+| 19.3 | `age_to_period()` | Helper | utility | - | **no** | - | - | - |
+| 19.3 | `buffer_exclusion()` | Buffered cross-validation | established | Roberts et al. (2017) | yes | yes | yes | - |
+| 19.3 | `calibrate_radiocarbon()` | Radiocarbon calibration | established | IntCal curves | yes | yes | **no** | - |
+| 19.3 | `cv_sensitivity()` | Evaluation across CV designs | new | preENM | yes | yes | yes | - |
+| 19.3 | `download_neotoma()` | Neotoma download | utility | Williams et al. (2018) | yes | - | - | - |
+| 19.3 | `fossil_site_bins()` | Age bins | utility | - | **no** | - | - | - |
+| 19.3 | `geographic_null()` | Geographic-distance null AUC | established | Hijmans (2012) | yes | yes | yes | - |
+| 19.3 | `group_folds()` | Leave-one-group-out folds | established | Roberts et al. (2017) | yes | yes | yes | - |
+| 19.3 | `neotoma_records()` | Neotoma records | utility | - | yes | - | - | - |
+| 19.3 | `site_bin_slices()` | Slices per bin | utility | - | **no** | - | - | - |
+| 19.3 | `temporal_folds()` | Temporal blocks | established | Roberts et al. (2017) | yes | yes | yes | - |
+| 19.6 | `temporal_validation()` | Hindcast validation with dated records | adapted | - | yes | yes | yes | - |
+| 19.6 | `combine_taxa()` | Predictions of species merged into the types records resolve (maximum or 'at least one') | adapted | Romera-Romera et al. (2026); 'any' preENM | yes | yes | yes | - |
+| 19.4 | `worst_fold()` | Worst fold, discrimination and calibration per fold, error against distance, strata | new | preENM audit; Kass et al. (2025), Brenning (2022), Cohen's d | yes | yes | yes | - |
+| 19.4 | `plot_worst_fold()` | Plots of the worst-fold audit | utility | Brenning (2022) | yes | yes | yes | - |
+| 19.5 | `accuracy_by_novelty()` | Accuracy per class of novelty or coverage, bootstrap status, map, several taxa | adapted | Bennion et al. (2027); intervals, one threshold, "cannot be judged" and any metric are preENM's | yes | yes | yes | - |
+| 19.5 | `plot_accuracy_by_novelty()` | Plots and maps of the accuracy by novelty | utility | - | yes | yes | yes | - |
+| 19.5 | `write_accuracy_by_novelty()` | Tables and rasters of the accuracy by novelty | utility | - | - | - | - | - |
 | 20 | `null_model_test()` | Effort-weighted null of presences | adapted | after Raes & ter Steege (2007) | yes | yes | yes | - |
 | 21 | `ensemble_models()` | PCAm, median, mean, weighted ensembles; disagreement | adapted | - | yes | yes | yes | - |
 | 21 | `ensemble_scenarios()` | Ensemble methods compared | new | preENM; methods after Zhu et al. (2021) | yes | yes | yes | - |

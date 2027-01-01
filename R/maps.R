@@ -122,6 +122,17 @@ map_coord <- function(r, ...) {
          ggplot2::coord_equal(...))
 }
 
+# The same for a map drawn with geom_sf(): `...` are the geometries shown, all
+# in the coordinate system of the map (internal)
+border_around <- function(...) {
+  g <- list(...)
+  g <- g[!vapply(g, is.null, TRUE)]
+  b <- vapply(g, function(v) as.numeric(sf::st_bbox(v)), numeric(4))
+  e <- c(min(b[1, ]), max(b[3, ]), min(b[2, ]), max(b[4, ]))
+  pad <- 0.05 * max(e[2] - e[1], e[4] - e[3])
+  border_layer(e + c(-pad, pad, -pad, pad), sf::st_crs(g[[1]])$wkt)
+}
+
 # The same for a map of points (internal)
 point_coord <- function(x, y, lonlat, crs = if (lonlat) "EPSG:4326" else "") {
   pad <- function(v) {

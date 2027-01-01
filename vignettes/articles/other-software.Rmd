@@ -476,7 +476,7 @@ goes to `importance_stability()` as a long table.
   `names(env) <- make.names(names(env))`. The converters say so too.
 - Each program has its own way of making folds and background. With
   preENM's, they can be audited before modelling (`fold_report()`,
-  `plot_folds()`, [section 19.1](validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias))
-  and compared after it (`cv_sensitivity()`, [section 19.2](validation.html#other-fold-designs-and-how-much-they-change-the-result)).
+  `plot_folds()`, [section 19.2](validation.html#auditing-the-folds-leakage-separation-and-spatial-sorting-bias))
+  and compared after it (`cv_sensitivity()`, [section 19.3](validation.html#other-fold-designs-and-how-much-they-change-the-result)).
 - Other programs fit the same pattern: what they need is points, folds and
   rasters, which `to_predicts()` also provides in plain form.

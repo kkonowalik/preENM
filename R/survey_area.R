@@ -342,8 +342,10 @@ plot_survey_area <- function(x, m = NULL, base_size = 11, file = NULL,
       what = "M", geometry = sf::st_transform(m$m, crs)),
       fill = NA, colour = ink, linetype = "dashed", linewidth = 0.5)
   }
-  g + ggplot2::geom_sf(data = ps, ggplot2::aes(colour = .data$who),
-                       size = 0.9) +
+  g + border_around(x$area, ps, if (!is.null(m))
+    sf::st_transform(m$m, crs)) +
+    ggplot2::geom_sf(data = ps, ggplot2::aes(colour = .data$who),
+                     size = 0.9) +
     ggplot2::scale_colour_manual(values = colours, name = NULL) +
     ggplot2::labs(title = "Area shown to be surveyed by a target group",
                   subtitle = paste0(

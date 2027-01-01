@@ -41,7 +41,9 @@ removed(x)
 }
 \value{
 A data.frame: the original columns plus the diagnostic columns
-added by the filtering (\code{reason}, \code{climate}, \code{built_pct}, ...) or the
+added by the filtering (\code{reason}, \code{climate}, \code{built_pct}, ...) and, when
+the records have no such columns yet, the coordinates as numbers in
+\code{lon} and \code{lat}; or the columns added by the
 thinning (\verb{env_*}, \verb{ax_*}, \code{bin}, \code{block}, \code{keep_reason}). For a
 variable selection, the names of the variables of the set it suggests, i.e.
 the best set of the largest size that passes, as printed (or of the other

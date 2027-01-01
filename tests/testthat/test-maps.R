@@ -143,3 +143,36 @@ test_that("the base map of nearly the whole world keeps its continents", {
   area <- sum(sf::st_area(sf::st_set_crs(b, NA)))
   expect_equal(as.numeric(area), 300)
 })
+
+test_that("the other maps draw the borders of map_borders() too", {
+  sim <- simulate_enm_data(seed = 1, n_presence = 400)
+  west <- terra::as.polygons(terra::ext(14, 18, 49, 55), crs = "EPSG:4326")
+  east <- terra::as.polygons(terra::ext(18, 24, 49, 55), crs = "EPSG:4326")
+  two <- rbind(west, east)
+  old <- map_borders(NULL)
+  on.exit(map_borders(old), add = TRUE)
+  p <- sim$presence[c("lon", "lat")]
+  a <- suppressMessages(survey_area(p))
+  inside <- p[p$lon < 18, ]
+  nt <- suppressMessages(niche_truncation(
+    inside, terra::crop(sim$env, west),
+    projections = list(all = sim$env)))
+  rem <- suppressMessages(truncation_remedy(nt, inside, sim$env, west))
+  rec <- data.frame(p, species = rep(c("a", "b"), 200),
+                    date = rep(1:20, 20))
+  cm <- suppressMessages(community_matrix(
+    rec, terra::aggregate(sim$env[[1]], 6), completeness = "chao",
+    min_records = 1))
+  tr <- biotic_velocity(c(sim$env[[1]], sqrt(sim$env[[1]])), times = c(0, 100))
+  draw <- function() list(
+    plot_survey_area(a), plot_truncation_remedy(rem),
+    plot_community_matrix(cm), plot_biotic_velocity(tr, type = "track"))
+  n <- function(p) length(p$layers)
+  before <- vapply(draw(), n, 1L)
+  # a third line crosses the small window around the track
+  centre <- terra::as.polygons(terra::ext(20.3, 24, 49, 55), crs = "EPSG:4326")
+  map_borders(rbind(two, centre))
+  after <- draw()
+  expect_equal(vapply(after, n, 1L), before + 1L)
+  for (g in after) expect_no_error(ggplot2::ggplotGrob(g))
+})

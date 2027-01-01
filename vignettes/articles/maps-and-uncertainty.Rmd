@@ -89,6 +89,21 @@ average is best decided before the full run, from a pilot:
 `replicate_sufficiency()`
 ([15.1](design-checks.html#how-many-runs-and-background-sets-a-pilot-before-the-full-run)).
 
+### 21.1 Drawing a map, with borders {#drawing-a-map-with-borders}
+
+`plot_map()` draws any raster: a prediction, a predictor, a difference or
+classes. Several layers become panels with one common scale. A map is easier to
+read with something that you recognise on it, so give the outlines of countries
+or coasts to `map_borders()` once; from then on all maps of preENM show them:
+
+```r
+map_borders(geodata::world(resolution = 3, path = "data"))
+plot_map(maps, limits = c(0, 1), legend = "Suitability")
+plot_map(future - today, type = "difference")     # brown: less, green: more
+plot_map(today, points = records, group = "source")
+map_borders(NULL)                                  # no borders any more
+```
+
 ## 22. Thresholds: how much does the mapped range depend on the rule? {#thresholds-how-much-does-the-mapped-range-depend-on-the-rule}
 
 A binary map needs a threshold, and the rules for choosing it disagree
@@ -784,9 +799,9 @@ reliability only if it predicted independent error, or the coverage of
 prediction intervals, better than its strongest single component within
 relevant subgroups (regions, habitats, species) and not only on average;
 that test has not been done, and `worst_fold()` (errors by stratum,
-[19.3](validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance))
+[19.4](validation.html#where-does-the-model-fail-the-worst-fold-and-error-against-distance))
 gives the material for it. For novelty alone, `accuracy_by_novelty()`
-([19.4](validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty))
+([19.5](validation.html#does-the-model-still-work-in-novel-conditions-accuracy-by-novelty))
 does the test: it measures the accuracy per class of novelty.
 
 ## 28. Do the diagnostics work? Benchmarking against known truth {#do-the-diagnostics-work-benchmarking-against-known-truth}

@@ -144,6 +144,9 @@ test_that("thinning runs, print, plots, writing and errors", {
   expect_true(any(grepl("IN SHORT", out)))
   expect_true(any(grepl("not from the literature", out)))
   expect_s3_class(plot_niche_scaling(ns), "ggplot")
+  # the caption is wrapped, so that it is not cut off beside the legend
+  cap <- strsplit(plot_niche_scaling(ns)$labels$caption, "\n")[[1]]
+  expect_true(all(nchar(cap) <= 90))
   expect_s3_class(plot_niche_scaling(ns, type = "ellipses"), "ggplot")
   f <- write_niche_scaling(ns, tempfile("ns"))
   expect_true(all(file.exists(f)))

@@ -212,7 +212,7 @@ much, and a model can only guess. `niche_truncation()` checks this, and with
 tr <- niche_truncation(pres, in_m, projections = future)
 ```
 
-```{r truncation-plot, fig.height = 4.8, fig.width = 8, fig.cap = "Conditions in M and conditions at the records"}
+```{r truncation-plot, fig.height = 7.5, fig.width = 8, fig.cap = "Conditions in M and conditions at the records"}
 plot_niche_truncation(tr)
 ```
 

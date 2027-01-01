@@ -459,7 +459,14 @@ contiguity
 #>   depends on the grid, the level and the extent of `env`.
 ```
 
-CONTIGTEXT
+Grey is every climate that exists on land, and the line around the records is the limit of the niche. Where the line
+is blue, there *is* climate beyond it, but no ginkgo. Where it is red, the
+climates of the earth end. Only a small part is red, on the side where rain falls evenly over the year (low bio15).
+
+Does the blue part show the true limits of the tree? Be careful. These are mostly planted trees, and
+people plant ginkgos where people live and where a tree survives with some care. So the
+figure shows where the ginkgo can be *grown*. Where it could live alone, with seedlings
+and competitors, is another question, and no record in this file answers it.
 
 ## How far can the records be trusted? {#how-far-can-the-records-be-trusted}
 

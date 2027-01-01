@@ -604,9 +604,10 @@ plot_niche_scaling <- function(x, type = c("scaling", "ellipses"),
           "in brackets the change at the coarsest grain",
           if (s$n_rep > 1) paste0("\nLines: median of ", s$n_rep,
                                   " thinning runs; bands: 2.5-97.5%")),
-        caption = paste(strwrap(cap, 110), collapse = "\n")) +
+        caption = paste(strwrap(cap, 90), collapse = "\n")) +
       theme_enm(base_size, ink, muted) +
-      ggplot2::theme(plot.caption = ggplot2::element_text(colour = muted))
+      ggplot2::theme(plot.caption = ggplot2::element_text(colour = muted),
+                     plot.caption.position = "plot")
   } else {
     q <- sqrt(stats::qchisq(0.95, 2))
     a <- seq(0, 2 * pi, length.out = 120)

@@ -437,8 +437,8 @@ plot_m_area(m, land = land)
 
 ![Accessible area of the Carpathian snowbell](../reference/figures/tutorial-mountain-endemic-m-1.png)
 
-The function found that records up to 20 km apart belong together, and surrounded them with
-a belt of the same width. The result is one area that holds the Tatras, the mountains around them
+The function found that records up to 20 km apart belong together, and drew a belt
+around them. The result is one area that holds the Tatras, the mountains around them
 and the valleys between. The valleys are important: a model learns what the plant needs
 only if it also sees places where the plant does *not* grow.
 

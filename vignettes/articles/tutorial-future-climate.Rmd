@@ -520,7 +520,16 @@ bias
 #> ?sensitivity_analyses.
 ```
 
-NULLTEXT
+The grey shape shows the 99 random species, the blue point the toad. Random species
+lose a little, too, 0.03 on average: this part of the change has nothing to do with
+the toad. But the toad loses 0.24, far more than any of them. **The loss comes from the
+records, and the climate really matters to this animal.**
+
+Now look at the second line of the table, `share_declining`. Suitability falls in 93% of
+the cells for the toad, which sounds dramatic. But for the random species it falls
+in 79% on average, and for some of them in more than 90%. So the sentence "suitability
+declines on 93% of the area" would say almost nothing about the toad. Without the
+comparison we would not have noticed.
 
 ## When, where and how fast? {#when-where-and-how-fast}
 
@@ -621,8 +630,8 @@ Southern Europe is doubtful for both reasons. In the Alps, in Germany and in
 the Czech Republic the conditions are known, and the models mostly agree. This is
 where the projection can say most.
 
-Show such a map beside every projection that you publish. The
-simplest way is to cross out the parts that the models cannot know:
+Show such a map beside every projection that you publish. An even
+clearer way is to grey out the parts that the models cannot know:
 
 
 ```r
@@ -631,10 +640,10 @@ known <- lapply(future, function(f) {
   extrapolation_risk(d[vars], f, n_summary = 1000)$raster$nt1 >= 0
 })
 known_in <- sum(rast(known))                   # number of projections, 0 to 6
-plot_map(mask(mean_change, known_in >= 4, maskvalues = FALSE),
-         type = "difference", legend = "Change",
+plot_map(mean_change, type = "difference", legend = "Change",
+         grey = known_in < 4,
          title = "Change of suitability, mean of six projections",
-         subtitle = "White: unknown conditions in three or more of them")
+         subtitle = "Grey: unknown conditions in three or more of them")
 ```
 
 ![Change of suitability by 2061-2080, mean of six projections, only where the models know the conditions](../reference/figures/tutorial-future-climate-final-1.png)

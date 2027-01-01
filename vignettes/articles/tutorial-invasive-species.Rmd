@@ -519,7 +519,7 @@ test <- evaluate_models(data = data.frame(obs = d_eur$obs, predicted))
 test[c("model", "AUC", "TSS", "Boyce")]
 #>  model   AUC   TSS  Boyce
 #>    GAM 0.554 0.099 -0.454
-#>     RF 0.538 0.061  0.682
+#>     RF 0.536 0.055  0.637
 #>    GLM 0.553 0.092 -0.105
 ```
 
@@ -576,10 +576,10 @@ by_novelty
 #>   class judged (0.44 to 1.1: 0.48 (95% interval 0.45 to 0.51)), so novelty
 #>   is not the main problem of this model.
 #> - RF, TSS (limit 0.6): the limit is missed already in the best supported
-#>   class judged (0.44 to 1.1: -0.03 (95% interval -0.07 to 0.02)), so
+#>   class judged (0.44 to 1.1: -0.03 (95% interval -0.07 to 0.01)), so
 #>   novelty is not the main problem of this model.
 #> - RF, from the best supported to the most novel class judged, AUC changes
-#>   by -0.02 (95% interval -0.05 to 0.02): no clear change with novelty.
+#>   by -0.02 (95% interval -0.06 to 0.01): no clear change with novelty.
 #> - Mapped area, GLM, by AUC: 100% fails, 0.0% cannot be judged.
 #> - Mapped area, GLM, by TSS: 100% fails, 0.0% cannot be judged.
 #> - Mapped area, GAM, by AUC: 100% fails, 0.0% cannot be judged.
@@ -601,11 +601,11 @@ by_novelty
 #>    GAM  1.9 to 2.8        570      1192 0.497  0.027  fails  fails
 #>    GAM  2.8 to 4.2        521      1242 0.510  0.014  fails  fails
 #>    GAM   4.2 to 18        415      1347 0.513  0.005  fails  fails
-#>     RF 0.44 to 1.1        691      1072 0.478 -0.025  fails  fails
-#>     RF  1.1 to 1.9        616      1147 0.522  0.062  fails  fails
-#>     RF  1.9 to 2.8        570      1192 0.536  0.055  fails  fails
-#>     RF  2.8 to 4.2        521      1242 0.502 -0.013  fails  fails
-#>     RF   4.2 to 18        415      1347 0.461  0.002  fails  fails
+#>     RF 0.44 to 1.1        691      1072 0.478 -0.029  fails  fails
+#>     RF  1.1 to 1.9        616      1147 0.523  0.063  fails  fails
+#>     RF  1.9 to 2.8        570      1192 0.534  0.047  fails  fails
+#>     RF  2.8 to 4.2        521      1242 0.495 -0.031  fails  fails
+#>     RF   4.2 to 18        415      1347 0.455 -0.001  fails  fails
 #> 
 #> Data: presences against background points. AUC measures how well the models
 #> separate presences from the background; MAE, bias, the specificity in TSS and
@@ -645,7 +645,7 @@ data.frame(model = test$model, AUC_native_only = test$AUC,
            AUC_both = both_test$AUC[match(test$model, both_test$model)])
 #>   model AUC_native_only AUC_both
 #> 1   GAM           0.554    0.570
-#> 2    RF           0.538    0.557
+#> 2    RF           0.536    0.557
 #> 3   GLM           0.553    0.569
 ```
 

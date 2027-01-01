@@ -693,7 +693,7 @@ plot_climate_sources <- function(x, type = c("summary", "map", "scatter",
         name = paste0("(product - ", s$reference, ")\n/ SD of ",
                       s$reference)) +
       ggplot2::facet_wrap(~source) +
-      ggplot2::coord_quickmap() +
+      point_coord(mm$lon, mm$lat, TRUE) +
       ggplot2::labs(
         x = "Longitude", y = "Latitude",
         title = paste0("Disagreement in ", variable, " with ", s$reference),

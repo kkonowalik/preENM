@@ -234,6 +234,17 @@ test_that("reports, sensitivity, fate and files", {
   expect_equal(rep$outcome[1], "KEPT")
   byc <- filter_report(res, by = "countryCode")
   expect_true("KEPT" %in% names(byc))
+  # the largest group first, with its records and the share kept
+  expect_equal(names(byc)[1:4], c("countryCode", "records", "distinct",
+                                  "share_kept"))
+  expect_equal(sum(byc$records), nrow(res$data))
+  expect_false(is.unsorted(-byc$records))
+  expect_equal(byc$distinct, byc$records - byc$duplicate)
+  expect_equal(byc$share_kept, round(byc$KEPT / byc$distinct, 3))
+  # numeric coordinates, ready for maps
+  k <- kept(res)
+  expect_equal(k$lon, as.numeric(k$decimalLongitude))
+  expect_equal(k$lat, as.numeric(k$decimalLatitude))
   sens <- filter_sensitivity(res, "climate", c(15, 30))
   expect_equal(sens$removed, c(1, 0))     # the 25 degree record only
   expect_error(filter_sensitivity(res, "nope", 1), "not found")

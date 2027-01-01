@@ -43,6 +43,12 @@
 #' `n`, the curve has not saturated within the range tested, and the
 #' printout says so.
 #'
+#' **A second, simpler rule** (`n_area`): the smallest `n` whose covered
+#' conditions make up `area_share` (default 99%) of the area of M. Rare
+#' combinations of conditions are found one by one, so the coverage of all
+#' bins may go on rising for a long time, while the part still missing covers
+#' hardly any land. Use this rule when the first one is not met.
+#'
 #' This is about representing M, not about the accuracy of a particular
 #' model: in simulations, the best background was about 0.5-1 times the
 #' number of presences or about 5% of the cells of the area, depending on
@@ -69,6 +75,9 @@
 #' @param env_cumvar,env_axes PCs used for the bins: those explaining
 #'   `env_cumvar` of the variance (at most 3), or exactly `env_axes`.
 #' @param tol Tolerance of the saturation (coverage, 0-1).
+#' @param area_share Share of the area of M whose conditions the background
+#'   should represent (0-1), for the second rule. Both limits are preENM
+#'   defaults, not from the literature.
 #' @param n_presences Optional number of presences, to report the ratio of
 #'   background to presences.
 #' @param log_vars Layers log-transformed for the PCA (default: bioclim
@@ -80,7 +89,8 @@
 #' @return An object of class `background_sufficiency`: `draws` (one row
 #'   per `n` and replicate), `summary` (per `n`: mean and SD of the
 #'   measures, and the differences between draws, `set_overlap` and
-#'   `set_difference`), `recommended_n`, `saturated` (`NA` when the raster
+#'   `set_difference`), `recommended_n`, `n_area` (`NA` when no
+#'   `n` tested reaches `area_share`), `saturated` (`NA` when the raster
 #'   leaves only one size to test), `reference` (bins, PCs) and `settings`. See [plot_background_sufficiency()].
 #' @references Whitford, A.M., Shipley, B.R., McGuire, J.L. (2024) The
 #'   influence of the number and distribution of background points in
@@ -105,8 +115,13 @@ background_sufficiency <- function(raster,
                                           25000, 50000),
                                    n_rep = 5, ref_n = 1e5, total_bins = 1000,
                                    env_cumvar = 0.95, env_axes = NULL,
-                                   tol = 0.01, n_presences = NULL,
+                                   tol = 0.01, area_share = 0.99,
+                                   n_presences = NULL,
                                    log_vars = NULL, seed = 1, ...) {
+  if (!is.numeric(area_share) || length(area_share) != 1 ||
+      area_share <= 0 || area_share > 1) {
+    stop("`area_share` must be a number between 0 and 1.", call. = FALSE)
+  }
   r <- as_grid(raster)
   ns <- sort(unique(as.integer(ns)))
   if (length(ns) < 2) stop("Give at least two values in `ns`.",
@@ -194,14 +209,17 @@ background_sufficiency <- function(raster,
   # one size left (a small raster): saturation cannot be judged
   saturated <- if (m > 1) (summ$coverage[m] - summ$coverage[m - 1]) <= tol else
     NA
+  n_area <- ns[which(summ$coverage_area >= area_share)[1]]
   method <- list(...)$method
   structure(list(draws = draws, summary = summ, recommended_n = rec,
-                 saturated = saturated, every_cell = every_cell,
+                 saturated = saturated, n_area = n_area,
+                 every_cell = every_cell,
                  reference = list(cells = nrow(R), bins = length(ref_tab),
                                   axes = k, bins_per_axis = nb,
                                   variance = sum(ve[seq_len(k)]),
                                   rare_bins = sum(ref_tab <= 2)),
                  settings = list(ns = ns, n_rep = n_rep, tol = tol,
+                                 area_share = area_share,
                                  method = if (is.null(method)) "uniform"
                                  else method,
                                  n_presences = n_presences)),
@@ -253,6 +271,16 @@ print.background_sufficiency <- function(x, digits = 3, ...) {
                " bins with at most 2 of the reference cells) stay ",
                "partly uncovered."))
   }
+  i_area <- match(x$n_area, s$n)
+  share <- paste0(format(100 * st$area_share), "% of the area")
+  say(if (is.na(x$n_area)) {
+    paste0("No n tested represents the conditions of ", share, " of M; the ",
+           "largest reaches ", pct(s$coverage_area[nrow(s)]), ".")
+  } else {
+    paste0("From n = ", f(x$n_area), " on, the background represents the ",
+           "conditions of ", share, " of M (", pct(s$coverage_area[i_area]),
+           "). What is missing are rare conditions that cover little land.")
+  })
   if (isTRUE(x$every_cell)) {
     say(paste0("The largest n uses every available cell of M, so its ",
                "coverage is complete by construction; the recommended n is ",
@@ -366,8 +394,11 @@ plot_background_sufficiency <- function(x, base_size = 11, file = NULL,
   # ColorBrewer Dark2
   pal <- stats::setNames(c("#1b9e77", "#7570b3", "#d95f02"), lv)
   enough <- !isFALSE(x$saturated)
+  by_area <- !enough && !is.na(x$n_area)
   ggplot2::ggplot() +
-    (if (enough) ggplot2::geom_vline(xintercept = x$recommended_n,
+    (if (enough || by_area) ggplot2::geom_vline(
+                                     xintercept = if (enough) x$recommended_n
+                                     else x$n_area,
                                      linetype = "dashed",
                                      colour = "#8a8a86")) +
     ggplot2::geom_point(data = pts, ggplot2::aes(.data$n, .data$value,
@@ -392,6 +423,11 @@ plot_background_sufficiency <- function(x, base_size = 11, file = NULL,
                              ", where coverage is within ",
                              x$settings$tol * 100,
                              " percentage point(s) of the largest n")
+                    } else if (by_area) {
+                      paste0("dashed: n = ", whole_number(x$n_area),
+                             ", the first to represent ",
+                             format(100 * x$settings$area_share),
+                             "% of the area")
                     } else {
                       paste0("coverage of the bins still rises at the largest ",
                              "n (", whole_number(max(s$n)), ")")

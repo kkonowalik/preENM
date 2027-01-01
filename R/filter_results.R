@@ -50,7 +50,9 @@ print.occ_filter <- function(x, ...) {
 #'   `env_thinning` from [thin_environment()] or a `distance_thinning` from
 #'   [thin_distance()]; or a `var_selection` from [select_variables()].
 #' @return A data.frame: the original columns plus the diagnostic columns
-#'   added by the filtering (`reason`, `climate`, `built_pct`, ...) or the
+#'   added by the filtering (`reason`, `climate`, `built_pct`, ...) and, when
+#'   the records have no such columns yet, the coordinates as numbers in
+#'   `lon` and `lat`; or the columns added by the
 #'   thinning (`env_*`, `ax_*`, `bin`, `block`, `keep_reason`). For a
 #'   variable selection, the names of the variables of the set it suggests, i.e.
 #'   the best set of the largest size that passes, as printed (or of the other
@@ -83,6 +85,13 @@ removed.default <- kept.default
 #' @export
 kept.occ_filter <- function(x) {
   d <- x$data[is.na(x$data$reason), , drop = FALSE]
+  # numbers beside the texts of the download, for models and maps
+  co <- x$columns
+  if (!is.null(co) && !any(c("lon", "lat") %in% names(d)) &&
+      all(co[c("lon", "lat")] %in% names(d))) {
+    d$lon <- as_number(d[[co[["lon"]]]])
+    d$lat <- as_number(d[[co[["lat"]]]])
+  }
   rownames(d) <- NULL
   d
 }
@@ -111,7 +120,11 @@ check_filter <- function(x) {
 #' @param by Optional column name to split by (e.g. `"countryCode"`).
 #' @return A data.frame: with `by = NULL`, columns `outcome` and `n`
 #'   (and, when the records have several data types, one column per data
-#'   type); otherwise one row per group and one column per outcome.
+#'   type); otherwise one row per group, the largest first, with the number of
+#'   `records`, the `distinct` ones among them (without the duplicates
+#'   removed), the share of these that was kept (`share_kept`) and one column
+#'   per outcome. A group with a much lower share than the others deserves a
+#'   look: the filter may remove it for the way its data were published.
 #' @export
 #' @examples
 #' \donttest{
@@ -146,8 +159,14 @@ filter_report <- function(x, by = NULL) {
   grp <- rownames(t)
   grp[is.na(grp)] <- "NA"
   out <- as.data.frame(unclass(t), check.names = FALSE)
+  total <- as.integer(rowSums(out))
+  stay <- if ("KEPT" %in% names(out)) out$KEPT else 0
+  distinct <- total - if ("duplicate" %in% names(out)) out$duplicate else 0L
   out <- cbind(stats::setNames(data.frame(grp, stringsAsFactors = FALSE), by),
-               out)
+               records = total, distinct = distinct,
+               share_kept = round(ifelse(distinct > 0, stay / distinct, NA),
+                                  3), out)
+  out <- out[order(-out$records), , drop = FALSE]
   rownames(out) <- NULL
   out
 }

@@ -313,7 +313,7 @@ plot_suitability_trend <- function(x, layer = c("change", "slope",
                   slope = paste0("Least-squares slope of suitability per ",
                                  per_lab))
   }
-  p + ggplot2::coord_equal() +
+  p + map_coord(r) +
     ggplot2::labs(x = NULL, y = NULL,
                   title = paste0("Trend of suitability, ", min(s$times),
                                  " to ", max(s$times)),

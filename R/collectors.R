@@ -793,8 +793,7 @@ plot_collector_sensitivity <- function(x, type = c("spread", "confident"),
   # stays regular
   d <- terra::as.data.frame(r, xy = TRUE, na.rm = FALSE)
   names(d)[3] <- "v"
-  crd <- if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(r)
   ink <- "#3a3a38"
   muted <- "#8a8a86"
   p <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y, fill = .data$v)) +

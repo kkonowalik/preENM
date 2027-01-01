@@ -561,6 +561,7 @@ rs_input <- function(x, design, what, set, run, algorithm, id, value, model,
     Y <- as.matrix(s[, -(1:2), drop = FALSE])
     colnames(Y) <- nm
     U <- data.frame(id = seq_len(nrow(Y)), x = s[[1]], y = s[[2]])
+    attr(U, "crs") <- terra::crs(r)
     return(list(Y = Y, D = rs_design(design, nm, set, run, algorithm), U = U,
                 unit = unit))
   }
@@ -1412,6 +1413,9 @@ plot_replicate_sufficiency <- function(x, type = c("designs", "components",
   }
   v <- if (layer == "flip") U$flip_now else U$error_now
   d <- data.frame(x = U$x, y = U$y, v = v)
+  cr <- attr(U, "crs")
+  if (is.null(cr)) cr <- ""
+  ll <- nzchar(cr) && isTRUE(sf::st_is_longlat(sf::st_crs(cr)))
   over <- sum(U$error_now > s$tolerance, na.rm = TRUE)
   ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y, colour = .data$v)) +
     ggplot2::geom_point(size = 0.8) +
@@ -1419,7 +1423,7 @@ plot_replicate_sufficiency <- function(x, type = c("designs", "components",
       palette = "YlOrRd", direction = 1,
       name = if (layer == "flip") "Probability of\nchanging class" else
         "Monte Carlo\nerror") +
-    ggplot2::coord_equal() +
+    point_coord(d$x, d$y, ll, cr) +
     ggplot2::labs(x = NULL, y = NULL,
                   title = if (layer == "flip") paste0(
                     "Probability of changing class at ", s$threshold) else

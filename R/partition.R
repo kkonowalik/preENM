@@ -429,8 +429,7 @@ plot_partition <- function(x, type = c("both", "map", "bar"),
     geom_cells() +
     ggplot2::scale_fill_manual(values = pal, labels = lab, drop = FALSE,
                                name = "Dominant source") +
-    (if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else
-      ggplot2::coord_equal()) +
+    map_coord(r) +
     ggplot2::labs(x = NULL, y = NULL,
                   title = "Dominant source of variance",
                   subtitle = paste0("Largest share in each cell, ", x$n,

@@ -465,8 +465,7 @@ plot_reliability_report <- function(x, type = c("components", "index",
   }
   ink <- "#3a3a38"
   muted <- "#8a8a86"
-  crd <- if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(r)
   d <- terra::as.data.frame(r, xy = TRUE, na.rm = FALSE)
   if (type == "components") {
     long <- do.call(rbind, lapply(x$supplied, function(k) {

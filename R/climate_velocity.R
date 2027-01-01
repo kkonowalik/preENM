@@ -511,6 +511,7 @@ velocity_map_plot <- function(r, labels, unit, lonlat, base_size, title,
       theme_enm(base_size, ink, muted) +
       ggplot2::theme(panel.grid.major = ggplot2::element_blank(),
                      panel.spacing = ggplot2::unit(1.5, "lines"))
+    p <- p + border_layer(e, terra::crs(r), if (lonlat) 1 else 1000)
     p <- p + if (lonlat) ggplot2::coord_quickmap(expand = FALSE) else
       ggplot2::coord_equal(expand = FALSE)
     if (terra::nlyr(r) > 1) {

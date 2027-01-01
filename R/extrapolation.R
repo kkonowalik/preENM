@@ -859,8 +859,7 @@ plot_extrapolation_risk <- function(x, max_cells = 2e5, base_size = 11,
   }))
   long$panel <- factor(long$panel, strip)
   long$value <- factor(long$value, c("not flagged", "flagged"))
-  crd <- if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(r)
   ggplot2::ggplot(long, ggplot2::aes(.data$x, .data$y,
                                      fill = .data$value)) +
     ggplot2::geom_raster() +

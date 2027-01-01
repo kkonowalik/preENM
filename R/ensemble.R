@@ -624,7 +624,6 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
                            as.raster = TRUE)
   }
   d <- terra::as.data.frame(r, xy = TRUE, na.rm = FALSE)
-  lonlat <- terra::is.lonlat(r)
   ink <- "#3a3a38"
   muted <- "#8a8a86"
   panel <- function(v, title, sub, pal, lab) {
@@ -634,7 +633,7 @@ plot_ensemble <- function(x, type = c("both", "ensemble", "disagreement"),
       ggplot2::geom_raster() +
       ggplot2::scale_fill_distiller(palette = pal, direction = 1,
                                     name = lab) +
-      (if (lonlat) ggplot2::coord_quickmap() else ggplot2::coord_equal()) +
+      map_coord(r) +
       ggplot2::labs(x = NULL, y = NULL, title = title, subtitle = sub) +
       theme_enm(base_size, ink, muted)
   }

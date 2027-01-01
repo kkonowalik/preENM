@@ -431,17 +431,20 @@ plot.enm_evaluation <- function(x, y, x_metric = NULL, y_metric = NULL,
   invisible(out)
 }
 
-# Print one or two ggplots next to each other (internal)
+# Print ggplots next to each other, up to three in a row (internal)
 print_side_by_side <- function(plots) {
   if (length(plots) == 1) {
     print(plots[[1]])
     return(invisible())
   }
+  nc <- if (length(plots) <= 3) length(plots) else
+    ceiling(sqrt(length(plots)))
   grid::grid.newpage()
-  grid::pushViewport(grid::viewport(layout = grid::grid.layout(1, 2)))
-  for (i in 1:2) {
-    print(plots[[i]], vp = grid::viewport(layout.pos.row = 1,
-                                          layout.pos.col = i))
+  grid::pushViewport(grid::viewport(layout = grid::grid.layout(
+    ceiling(length(plots) / nc), nc)))
+  for (i in seq_along(plots)) {
+    print(plots[[i]], vp = grid::viewport(
+      layout.pos.row = (i - 1) %/% nc + 1, layout.pos.col = (i - 1) %% nc + 1))
   }
   invisible()
 }

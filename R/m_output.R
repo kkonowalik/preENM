@@ -291,7 +291,7 @@ plot_m_area <- function(x, land = NULL, points = TRUE, base_size = 11,
   pad <- 0.05 * max(bb[["xmax"]] - bb[["xmin"]], bb[["ymax"]] - bb[["ymin"]])
   xl <- c(bb[["xmin"]] - pad, bb[["xmax"]] + pad)
   yl <- c(bb[["ymin"]] - pad, bb[["ymax"]] + pad)
-  bg <- basemap(land, xl, yl, crs)
+  bg <- basemap(land_or_borders(land), xl, yl, crs)
 
   ink <- "#3a3a38"
   p <- ggplot2::ggplot()

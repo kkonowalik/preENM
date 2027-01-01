@@ -1243,8 +1243,10 @@ coverage_map_plot <- function(x, base_size) {
   cols <- stats::setNames(c("#1c5cab", "#e0912f", "#c0392b", "#b4b3ae"),
                           labs)
   p <- ggplot2::ggplot()
-  land <- NULL
-  if (requireNamespace("rnaturalearth", quietly = TRUE)) {
+  land <- land_or_borders(NULL)
+  if (!is.null(land)) {
+    land <- sf::st_sf(geometry = land)
+  } else if (requireNamespace("rnaturalearth", quietly = TRUE)) {
     land <- tryCatch(rnaturalearth::ne_countries(scale = 110,
                                                  returnclass = "sf"),
                      error = function(e) NULL)

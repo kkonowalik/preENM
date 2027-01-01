@@ -55,6 +55,29 @@ test_that("not saturated within the range is reported; print and plot", {
   expect_error(background_sufficiency(sim$env, ns = 100), "two")
 })
 
+test_that("the n that represents nearly the whole area is given as a rule", {
+  sim <- simulate_enm_data(seed = 1)
+  bs <- background_sufficiency(sim$env, ns = c(50, 200, 800, 2500), n_rep = 3,
+                               total_bins = 400, seed = 1)
+  s <- bs$summary
+  expect_equal(bs$n_area, s$n[which(s$coverage_area >= 0.99)[1]])
+  lower <- background_sufficiency(sim$env, ns = c(50, 200, 800, 2500),
+                                  n_rep = 3, total_bins = 400, seed = 1,
+                                  area_share = 0.9)
+  expect_lte(lower$n_area, bs$n_area)
+  expect_output(print(lower), "90%")
+  few <- background_sufficiency(sim$env, ns = c(20, 40), n_rep = 2,
+                                total_bins = 400, seed = 1)
+  expect_true(is.na(few$n_area))
+  expect_output(print(few), "No n tested")
+  # not saturated, but the rule is met: the line marks it
+  few$n_area <- 40
+  p <- plot_background_sufficiency(few)
+  expect_match(p$labels$subtitle, "99% of the area")
+  expect_error(background_sufficiency(sim$env, ns = c(20, 40),
+                                      area_share = 2), "area_share")
+})
+
 test_that("background sets differ less as n grows, not at all with every cell", {
   sim <- simulate_enm_data(seed = 1)
   all_cells <- sum(!is.na(terra::values(sim$env[[1]], mat = FALSE)))

@@ -315,10 +315,30 @@ effort_rows <- function(tab, key) {
   tab
 }
 
+# An effort table from a CSV, or from the zip of a GBIF SQL download, whose
+# columns are separated by tabs (internal)
+read_effort_table <- function(file) {
+  if (!file.exists(file)) stop("File not found: ", file, call. = FALSE)
+  if (grepl("\\.zip$", file, ignore.case = TRUE)) {
+    inside <- utils::unzip(file, list = TRUE)$Name
+    tab <- inside[grepl("\\.(csv|tsv|txt)$", inside)][1]
+    if (is.na(tab)) stop("No table found in ", file, call. = FALSE)
+    td <- tempfile("effort")
+    dir.create(td)
+    on.exit(unlink(td, recursive = TRUE), add = TRUE)
+    utils::unzip(file, files = tab, exdir = td)
+    file <- file.path(td, tab)
+  }
+  head <- readLines(file, n = 1, warn = FALSE)
+  utils::read.table(file, header = TRUE, quote = "\"", comment.char = "",
+                    sep = if (grepl("\t", head)) "\t" else ",")
+}
+
 #' Recording-effort rasters from a GBIF effort table
 #'
-#' @param table The effort table (data.frame or path to
-#'   `effort_table.csv`) with `lat_bin`, `lon_bin` and count columns.
+#' @param table The effort table with `lat_bin`, `lon_bin` and count columns:
+#'   a data.frame, the path of `effort_table.csv`, or the zip file that GBIF
+#'   delivers for the query of [gbif_effort_sql()].
 #' @param extent,cell The extent and cell size used in [gbif_effort_sql()].
 #' @param path Optional folder to write `effort_<layer>.tif`.
 #' @return A [terra::SpatRaster] with layers `n_records`, `n_species`,
@@ -331,7 +351,7 @@ effort_rows <- function(tab, key) {
 #' eff <- gbif_effort_rasters(tab, c(9.5, 10.5, 44.5, 45.5))
 #' eff
 gbif_effort_rasters <- function(table, extent, cell = 0.1, path = NULL) {
-  if (is.character(table)) table <- utils::read.csv(table)
+  if (is.character(table)) table <- read_effort_table(table)
   names(table) <- tolower(names(table))
   if (!all(c("lat_bin", "lon_bin") %in% names(table))) {
     stop("The table needs lat_bin and lon_bin columns.", call. = FALSE)
@@ -729,8 +749,7 @@ plot_ignorance <- function(x, type = c("both", "ignorance", "joint",
                            as.raster = TRUE)
   }
   d <- terra::as.data.frame(r, xy = TRUE, na.rm = FALSE)
-  crd <- if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(r)
   s <- x$settings
   p_ig <- ggplot2::ggplot(d[!is.na(d$ignorance), ],
                           ggplot2::aes(.data$x, .data$y,
@@ -799,8 +818,7 @@ plot_ignorance_components <- function(x, max_cells, base_size) {
   }))
   long <- long[!is.na(long$value), , drop = FALSE]
   long$component <- factor(long$component, nm)
-  crd <- if (terra::is.lonlat(cm)) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(cm)
   p_c <- ggplot2::ggplot(long, ggplot2::aes(.data$x, .data$y,
                                             fill = .data$value)) +
     ggplot2::geom_raster() +

@@ -568,8 +568,7 @@ plot_bioclim_quarters <- function(x, index = NULL,
     bnd <- terra::as.data.frame(b, xy = TRUE, na.rm = TRUE)
   }
   d <- terra::as.data.frame(r, xy = TRUE, na.rm = TRUE)
-  crd <- if (terra::is.lonlat(r)) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(r)
   labs <- quarter_labels()
   sh <- x$quarter_shares[x$quarter_shares$index == index &
                            x$quarter_shares$region == "all", ]

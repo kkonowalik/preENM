@@ -930,8 +930,7 @@ plot_folds <- function(x, highlight = NULL, base_size = 11, file = NULL,
       colour = "black", fill = NA)) +
     ggplot2::scale_colour_manual(values = stats::setNames(pal, lab),
                                  name = NULL) +
-    (if (isTRUE(x$lonlat)) ggplot2::coord_quickmap() else
-      ggplot2::coord_equal()) +
+    point_coord(d$x, d$y, isTRUE(x$lonlat)) +
     ggplot2::labs(x = NULL, y = NULL, title = "Cross-validation folds",
                   subtitle = paste0(nrow(d), " records in ", length(lv),
                                     " folds", if (nl) paste0(

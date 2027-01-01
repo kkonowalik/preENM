@@ -1176,8 +1176,7 @@ plot_novelty_map <- function(x, metrics, max_cells, base_size, ink, muted) {
     r <- terra::spatSample(r, max_cells, method = "regular",
                            as.raster = TRUE)
   }
-  crd <- if (isTRUE(terra::is.lonlat(r))) ggplot2::coord_quickmap() else
-    ggplot2::coord_equal()
+  crd <- map_coord(r)
   xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
   v <- terra::values(r)
   base <- function(d, facet) {

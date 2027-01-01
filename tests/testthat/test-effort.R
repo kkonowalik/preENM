@@ -27,6 +27,15 @@ test_that("gbif_effort_rasters places counts in the right cells", {
   utils::write.csv(tab, f, row.names = FALSE)
   e2 <- gbif_effort_rasters(f, c(9.5, 10.5, 44.5, 45.5), path = d)
   expect_true(file.exists(file.path(d, "effort_n_species.tif")))
+  # the zip that GBIF delivers: columns separated by tabs
+  old <- setwd(tempdir())
+  on.exit(setwd(old))
+  utils::write.table(tab, "0001-1.csv", sep = "\t", row.names = FALSE,
+                     quote = FALSE)
+  skip_if(!nzchar(Sys.which("zip")))
+  utils::zip("0001-1.zip", "0001-1.csv", flags = "-q")
+  e3 <- gbif_effort_rasters("0001-1.zip", c(9.5, 10.5, 44.5, 45.5))
+  expect_equal(terra::values(e3), terra::values(e))
   expect_error(gbif_effort_rasters(data.frame(a = 1), c(0, 1, 0, 1)),
                "lat_bin")
 })

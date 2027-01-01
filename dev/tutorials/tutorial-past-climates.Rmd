@@ -549,10 +549,18 @@ compare_m <- do.call(rbind, lapply(c(64, 300, 600), function(km) {
 ```{r m-test-show}
 compare_m$AUC_today <- round(compare_m$AUC_today, 2)
 compare_m$AUC_pollen <- round(compare_m$AUC_pollen, 2)
-compare_m[order(compare_m$model), ]
+print(compare_m[order(compare_m$model), ], row.names = FALSE)
 ```
 
-MTEXT
+First look at `AUC_today`. The larger the area, the better the models seem to be: from about 0.6 to 0.72. But they did not learn
+more about the beech! A larger area contains more places that are far too cold or too dry, and it is easy to tell those from a beech
+forest. Barve et al. (2011) described this effect long ago.
+
+Now look at `AUC_pollen`. For the GLM and the GAM it is nearly the same with every area. The random forest profits from a larger area, perhaps because it has
+then seen more kinds of climate.
+
+So if we had chosen the area with the highest AUC of today, we would have chosen the largest one, for the wrong reason. **The AUC cannot tell you how large the
+area should be.** Here we can look at the pollen. Without fossils, you have to argue with what you know about the species.
 
 ## Where, and how fast? {#where-and-how-fast}
 
@@ -566,7 +574,8 @@ rules <- thresholds(extract_predictions(suitability$today, presence, background)
 threshold_agreement(suitability[["9 ka"]], rules)
 ```
 
-AGREETEXT
+The widest map is 1.3 times as large as the area on which all three rules agree. For the *size* of the range this is a big difference, so never give one number without
+its rule. For the *movement* of the range it matters much less, as the next step shows, because the same rule is used in all periods. We take maxTSS.
 
 Now we follow the range through time. `biotic_velocity()` computes the centre of the suitable
 area in each map and how far it moved:
@@ -574,7 +583,7 @@ area in each map and how far it moved:
 ```{r velocity, message = FALSE}
 series <- suitability[[rev(names(env))]]                 # from 15 ka to today
 years <- -1000 * rev(c(0, ages))
-moved <- biotic_velocity(series, times = years, thresholds = rules["maxTSS"])
+moved <- biotic_velocity(series, times = years, thresholds = subset(rules, rule == "maxTSS"))
 ```
 
 ```{r velocity-track, fig.height = 5, fig.width = 10, fig.cap = "Centre, northern and southern margin of the suitable area through time"}
@@ -585,7 +594,15 @@ plot_biotic_velocity(moved, type = "shift", weighting = "maxTSS")
 moved
 ```
 
-MOVETEXT
+The figure shows three lines: the northern margin, the centre and the southern margin of the suitable area. The labels give the speed of each step. Three things are
+worth noting:
+
+- From 15 ka to today the centre moved by more than 500 km to the north-north-east.
+- Nearly all of this happened early. Between 15 and 13 ka it moved northwards by 0.19 km, or 190 m, per year. After 7 ka it hardly moved.
+- The three lines do not run in parallel. The northern margin went on moving until 7 ka, while the southern one stopped at 13 ka. So the suitable area did
+  not only move, it also became larger.
+
+With the other threshold rules the speed is nearly the same.
 
 `climate_velocity()` asks a different question: if you stand at one place at 11 ka, how far do
 you have to go to find *the same climate* at 1 ka?

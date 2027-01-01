@@ -405,7 +405,7 @@ experiment. It cuts an area into pieces, fits models in each of them (with your 
 has seen:
 
 ```{r scenset, cache = TRUE, message = FALSE}
-species <- simulate_enm_data(seed = 1)$truth
+species <- benchmark_truth(simulate_enm_data(seed = 1))$truth
 longitude <- init(species, "x")
 my_glm <- function(presence, background, env) {
   train <- rbind(cbind(obs = 1, presence[names(env)]),

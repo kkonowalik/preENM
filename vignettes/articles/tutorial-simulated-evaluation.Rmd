@@ -60,7 +60,7 @@ scores <- evaluate_models(sim$models, sim$presence, sim$absence, data_type = "ab
 plot_models(scores)
 ```
 
-![The models in two scores: best is the upper left corner](../reference/figures/tutorial-simulated-evaluation-evaluate-plot-1.png)
+![The models in two scores: the best models are at the top right](../reference/figures/tutorial-simulated-evaluation-evaluate-plot-1.png)
 
 And now we do what is impossible in a real study. We compare each map with the truth, cell by cell:
 
@@ -429,7 +429,17 @@ enough
 #> runs and background sets. The others are listed in ?sensitivity_analyses.
 ```
 
-PILOTTEXT
+That is a lot of text. Read the first two points, they hold the answer:
+
+- **Nearly all of the noise comes from the background sets**, because each one has only 200 points. The runs add very little.
+- So the usual five runs per set are wasted time here. **About 30 sets with one run each** give a more exact map than 5 sets with 5
+  runs each, for nearly the same work.
+
+The table at the end shows a second thing: the two algorithms need very different numbers. The GLM is content with a few sets. The random
+forest would need about a hundred.
+
+Do not copy these numbers! With other data it can be just the other way round. That is why you need your own pilot. (Another way out is a larger
+background: see `background_sufficiency()` in [tutorial 1](tutorial-first-workflow.html).)
 
 ## Do the response curves make sense? {#do-the-response-curves-make-sense}
 
@@ -463,8 +473,12 @@ plot_response_check(check)
 
 
 ```r
-check$curves[c("model", "variable", "shape", "turning_points")]
-#> Error in `[.data.frame`(check$curves, c("model", "variable", "shape", : undefined columns selected
+check$shapes[c("model", "variable", "shape", "turning_points")]
+#>   model variable     shape turning_points
+#> 1   GLM     env1  unimodal              1
+#> 2   GLM     env2  unimodal              1
+#> 3    RF     env1 irregular             26
+#> 4    RF     env2 irregular             28
 ```
 
 The true response is one smooth peak for each predictor. The GLM finds it. The random forest gives a curve like a saw: it follows single
@@ -495,7 +509,8 @@ plot_response_stability(stability)
 ![Response curves of the same model fitted to two parts of the area; shaded: conditions that both parts have](../reference/figures/tutorial-simulated-evaluation-stability-plot-1.png)
 
 For `env2` both parts saw all conditions, and the curves agree. For `env1` each part saw only one side of the peak. So each puts the best
-value closer to its own side, and outside the shaded part the curves go completely different ways.
+value closer to its own side, and outside the shaded part the curves move far apart. At the right end, the eastern
+model still gives a third of its maximum and the western one nearly nothing.
 
 The species is the same, and so is the model. **Only the conditions in the data are different.** If this happens between two halves of one
 invented country, it can happen between a native and an invaded range, too

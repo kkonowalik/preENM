@@ -76,6 +76,7 @@ Faster, and clearer:
 * A map of nearly the whole world lost its continents; it has them now.
 * `plot_biotic_velocity(type = "track")` leaves out labels that would lie on each
   other.
+* `plot_niche_overlap()` wraps its subtitle, which was cut off for long names.
 * Figures: labels of models no longer overlap; headings, subtitles and legends of
   several figures are no longer cut off; no legend entries for groups that are not
   in the figure.

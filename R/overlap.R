@@ -1457,11 +1457,11 @@ plot_niche_overlap <- function(x, pair = 1, limits = "available",
                           linewidth = 0.6, linetype = "dashed") +
     ggplot2::labs(x = axl[1], y = axl[2],
                   title = paste0("Niches of ", p$group1, " and ", p$group2),
-                  subtitle = paste0(
+                  subtitle = paste(strwrap(paste0(
                     "D = ", sprintf("%.2f", p$D), ", I = ",
                     sprintf("%.2f", p$I), "; lines: 50% of the occupancy ",
                     "of ", p$group1, " (solid) and ", p$group2,
-                    " (dashed).")) +
+                    " (dashed)."), 70), collapse = "\n")) +
     ggplot2::coord_cartesian(xlim = lim[1:2], ylim = lim[3:4],
                              expand = FALSE) +
     theme_enm(base_size, "#3a3a38", "#8a8a86")

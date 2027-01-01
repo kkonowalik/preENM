@@ -28,7 +28,7 @@ happens!
 |---|---|---|
 | [Species](#the-species-and-its-truth) | What is the truth? | `simulate_enm_data()` |
 | [Road](#recording-that-follows-a-road) | How do people record? | `accessibility_effort()` |
-| [Bias](#can-the-records-show-the-bias) | Do the records show the problem? | `sampling_aggregation()`, `bias_sensitivity()` |
+| [Bias](#can-the-records-show-the-bias) | Do the records show the problem? | `sampling_aggregation()`, `plot_sampling_aggregation()`, `bias_sensitivity()` |
 | [Remedies](#which-correction-brings-back-the-truth) | Which remedy works? | `thin_distance()`, `thin_environment()`, `record_weights()`, `sample_background()`, `effort_layers()` |
 | [Area](#how-sure-is-the-accessible-area) | How sure is the area M? | `linking_stability()`, `m_scenarios()`, `m_report()`, `m_class_shares()`, `m_availability()`, `m_minimal()`, `m_simulate()` |
 | [Folds](#folds-that-test-what-you-want-to-know) | How to test a model fairly? | `spatial_folds()`, `environmental_folds()`, `geographic_null()`, `spatial_sorting_bias()`, `buffer_exclusion()`, `group_folds()`, `temporal_folds()`, `worst_fold()` |
@@ -96,16 +96,26 @@ With a real species you would have only one of the two sets, and you would not k
 ## Can the records show the bias? {#can-the-records-show-the-bias}
 
 Perhaps the records betray themselves. Biased records lie in clusters, don't they?
-`sampling_aggregation()` measures clustering and compares it with random points. The column `ratio` is 1 for random
-points and larger for clusters:
+`sampling_aggregation()` lays grids of several sizes over the map, counts the records per cell, and compares them with random points:
 
-```{r aggregation}
-sampling_aggregation(fair, env, grains = c(10, 25, 50), n_null = 19)$table
-sampling_aggregation(biased, env, grains = c(10, 25, 50), n_null = 19)$table
+```{r aggregation, message = FALSE}
+clusters_fair <- sampling_aggregation(fair, env, grains = c(10, 25, 50), n_null = 19)
+clusters_biased <- sampling_aggregation(biased, env, grains = c(10, 25, 50), n_null = 19)
 ```
 
-The biased records are more clustered (second table). But the *fair* ones are clustered, too (first table, at 50 km), because the
-places where the species likes to live are themselves in clusters. **Clusters alone do not prove
+```{r aggregation-plot, fig.height = 4, fig.width = 10, fig.cap = "Clustering of the fair records (left) and of the biased ones (right)"}
+same_scale <- ggplot2::ylim(0, 2)
+gridExtra::grid.arrange(plot_sampling_aggregation(clusters_fair) + same_scale,
+                        plot_sampling_aggregation(clusters_biased) + same_scale, ncol = 2)
+```
+
+```{r aggregation-table}
+clusters_fair$table[c("grain_km", "ratio", "aggregated")]
+clusters_biased$table[c("grain_km", "ratio", "aggregated")]
+```
+
+A `ratio` of 1 means "like random points", and a larger one means clusters. (At 10 km it is below 1, because we drew not more than one record per cell of the map.) The biased records are more clustered (second table). But the *fair* ones are
+clustered, too (first table, at 50 km), because the places where the species likes to live are themselves in clusters. **Clusters alone do not prove
 bias.** To tell the two apart you need more information: the records of other species that were recorded by the
 same people ([tutorial 1](tutorial-first-workflow.html) does this).
 

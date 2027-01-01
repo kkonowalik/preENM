@@ -113,7 +113,11 @@ plot_map(c(crop(truth$later, country), maps_all$later, maps_country$later),
 
 **For today both are equally good.** A cross-validation inside the country would not have found any problem. For the later climate the
 country model reaches only 0.24, and the other one
-0.83. Look at its map: it puts the best places on the wrong side.
+0.83. Look at its map: it puts the best places much too far west and calls the
+east of the country unsuitable.
+
+(Why are both projections so pale? A model that compares records with a background cannot know how *common* the species is. It gives
+relative values: this place is better than that one. So compare the pattern of the maps, and not the depth of the colours.)
 
 It is easy to understand. All that the country model ever saw is "the warmer, the better". It had no chance to learn that it can be too warm.
 
@@ -261,7 +265,14 @@ classify_points(coverage, values = places[c("env1", "env2")], predicted = found)
 #>     could help these.
 ```
 
-CLASSIFYTEXT
+Read the second table from above, and the last column first. It is the share of suitable places that the country model misses:
+
+- **filled**: the records of the country cover these conditions. The model misses only 6%.
+- **elsewhere, available**: the conditions exist in the country, but only records from *outside* show that the species likes them. The
+  model misses 62%.
+- **elsewhere, absent**: the conditions do not exist in the country today. The model misses practically all.
+
+So nearly all errors lie where only the records of the other country could have helped.
 
 ## Is it the species or the design? {#is-it-the-species-or-the-design}
 
@@ -323,7 +334,16 @@ round(true_change, 3)
 #> [1] -0.107
 ```
 
-BIASTEXT
+The orange point is our model, and the grey shape shows the 99 models of random points. What do we learn?
+
+- Our model predicts a *decrease*, and the last number shows that this is true: the mean suitability really falls.
+- Most of the random models predict an *increase*. So the direction does not come from the design.
+- But some random models give a decrease of the same size. So the function says "not distinguishable": with these records, chance cannot be
+  excluded.
+
+We know that the decrease is real, and the test still does not confirm it. Such a test is careful: **"not distinguishable" means "not
+proven", and not "wrong".** In a paper you would write that the direction of the change is uncertain. And do not read the *size* of the change: the
+model gives relative values, as we saw above, so its change is much smaller than the true one.
 
 ## Two populations, one niche {#two-populations-one-niche}
 
@@ -642,7 +662,17 @@ bench
 #>   requirement for field data.
 ```
 
-BENCHTEXT
+The line at zero means "no better than leaving out cells by chance". A useful warning lies clearly above it.
+
+Only the extrapolation rises a little above zero, the noise stays on it, and the distance to the records lies in between. But look at the scale: the
+gain is about 0.01, on errors that are measured from 0 to 1. And the summary says that *none* of the three predicts how large the error of a single cell
+is.
+
+This is an important lesson. **A map of novelty shows where the model has no experience. It does not show where the model is wrong.** A model can be right in
+a new climate by luck, and wrong in a known one. This is why we looked at the cut-off niche first, and not only at novel climates.
+
+(All this holds for one simple landscape and one algorithm. With your own simulated species you can test the warnings under conditions like those in your
+study.)
 
 To give others a chance to check such a test, `write_benchmark_bundle()` saves all tables and settings in one folder:
 

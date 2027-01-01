@@ -150,7 +150,7 @@ data.frame(model = judged$model, AUC = round(judged$AUC, 3),
 #> 3 predicts_envelope 0.971  0.94
 #> 4        enmeval_LQ 0.979  0.96
 #> 5       flexsdm_gam 0.981  0.93
-#> 6           sdm_brt 0.980  0.89
+#> 6           sdm_brt 0.981  0.89
 ```
 
 

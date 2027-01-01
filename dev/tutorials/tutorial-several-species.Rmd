@@ -205,12 +205,12 @@ plot_niche_overlap(overlap, pair = 3)
 ```
 
 ```{r niches-table}
-overlap$overlap[c("group1", "group2", "D", "breadth_ratio")]
+overlap$pairs[c("group1", "group2", "D", "breadth_ratio")]
 ```
 
 `D` goes from 0 (nothing in common) to 1 (the same niche). Spruce and larch share nearly everything.
 Fir and stone pine share least: the fir is the tree of mild and moist places, the stone pine the tree
-of the timberline. `breadth_ratio` compares how broad the niches are. The stone pine has the
+of the timberline. `breadth_ratio` compares how broad the niches are: above 1, the first tree of the pair has the broader one. The stone pine has the
 narrowest, and most of it lies inside those of spruce and larch.
 
 Remember this for later: **the trees share much of their climate anyway.**
@@ -232,7 +232,7 @@ The formula says: a curve for temperature (each tree has its best temperature), 
 the rain and its seasonality.
 
 Hmsc is a **Bayesian** model. It does not calculate one answer, but tries many thousands of possible ones
-and keeps those that fit the data. This takes time (here about ten minutes):
+and keeps those that fit the data. This takes time (here a few minutes, and the test in the next step longer):
 
 ```{r mcmc, cache = TRUE}
 set.seed(1)
@@ -364,6 +364,10 @@ Last, `prediction_overlap()` compares the maps, as we compared the niches before
 ```{r map-overlap}
 prediction_overlap(maps)
 ```
+
+`D` is again the share that two maps have in common. `rho` asks whether they rise and fall in the same places: near 1 they do, below 0 one is high where the other is
+low. The stone pine and the larch go together. The fir and the larch share much of the area, but the fir has its best places where
+the larch has its worst.
 
 ## What to remember {#what-to-remember}
 

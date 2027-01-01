@@ -190,6 +190,17 @@ test_that("truncate: disjoint niches give D = 0; it lowers D of identical niches
   expect_output(print(o1), "truncate = TRUE")
 })
 
+test_that("the subtitle of the niche plot is wrapped for long names", {
+  sim <- simulate_enm_data(seed = 1)
+  pres <- sim$presence
+  pres$group <- ifelse(pres$lon < 19, "Abies alba subsp. apennina",
+                       "Pinus cembra subsp. sibirica")
+  no <- niche_overlap(pres, sim$env, n_rep = 0, seed = 1)
+  lines <- strsplit(plot_niche_overlap(no)$labels$subtitle, "\n")[[1]]
+  expect_true(all(nchar(lines) <= 70))
+  expect_match(paste(lines, collapse = " "), "dashed", fixed = TRUE)
+})
+
 test_that("plot_niche_overlap() limits", {
   skip_on_cran()
   sim <- simulate_enm_data(seed = 1)

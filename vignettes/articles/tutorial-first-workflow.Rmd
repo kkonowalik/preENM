@@ -916,6 +916,7 @@ Here are the same models and data under the four ways of making folds:
 tests <- lapply(folds[c("random", "km200", "km800")], function(f) {
   evaluate_cv(cross_validate(d, f, models, vars = ours))
 })
+#> 21% of the background points have exactly the conditions of a record in another fold, mostly because they lie in the same cell. Flexible models (e.g. random forest) then look worse than they are; spatial blocks keep such pairs together (?cross_validate).
 ```
 
 
@@ -1231,7 +1232,21 @@ plot_thresholds(th)
 
 ![Thresholds of the ensemble](../reference/figures/tutorial-first-workflow-thresholds-plot-1.png)
 
-THRESHOLDTEXT
+The nine rules give nine different maps. With `mutation_point` only the very best 7% of
+the background counts as suitable, with `fixed_sens` 70%. Is this variety of any use?
+Yes, because the rules make different mistakes, and you can choose the one that
+fits your question:
+
+- **Missing a suitable place would be bad**, e.g. when you look for unknown
+  populations or for places where an invader may settle. Take a low threshold:
+  `p10` accepts to lose 10% of the records, `fixed_sens` only 5%.
+- **A wrong "suitable" would be bad**, e.g. when you choose places to release
+  animals. Take a high one, such as `mutation_point`.
+- **No preference.** `maxTSS` separates the records from the background best. The same
+  rule is called `maxSSS`, and it is recommended for data without absences (Liu et
+  al. 2013).
+
+We compute the area under two of them:
 
 
 ```r
@@ -1276,7 +1291,14 @@ area
 #> rule. The others are listed in ?sensitivity_analyses.
 ```
 
-RANGETEXT
+The first line to read is `area_km2`: 1.15 million km² under `maxTSS` and 1.52
+million under `p10`, a third more, **from the same model**. EOO and AOO are
+measures from the Red List of threatened species. They matter for rare species, and
+[tutorial 5](tutorial-mountain-endemic.html) uses them; for a widespread toad you can skip
+them.
+
+Where do the two rules disagree? `threshold_agreement()` counts for each cell under how
+many rules it is suitable:
 
 
 ```r
@@ -1289,6 +1311,11 @@ plot_map(suitable, colours = c("#e3e3e3", "#a1dab4", "#225ea8"),
 ```
 
 ![Suitable area under two rules](../reference/figures/tutorial-first-workflow-range-map-1.png)
+
+The large green area in the middle is the Hungarian plain. It is suitable under the
+generous rule only, and indeed hardly any toads were recorded there. The lowlands
+belong to a relative, the
+[fire-bellied toad](https://en.wikipedia.org/wiki/European_fire-bellied_toad).
 
 If your question does not need a yes/no map, do not make one: the suitability
 itself holds more information. If it does, report at least two rules.
@@ -1359,6 +1386,9 @@ interpretation. With `file = "odmap.csv"` the whole table is saved.
 
 ## References {#references}
 
+- Liu C, White M, Newell G (2013) Selecting thresholds for the prediction of species
+  occurrence with presence-only data. *Journal of Biogeography* 40: 778-789.
+  [doi:10.1111/jbi.12058](https://doi.org/10.1111/jbi.12058)
 - Zurell D, Franklin J, König C, Bouchet PJ, Dormann CF, Elith J, et al.
   (2020) A standard protocol for reporting species distribution models.
   *Ecography* 43: 1261-1277.

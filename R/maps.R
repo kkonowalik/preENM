@@ -168,6 +168,10 @@ land_or_borders <- function(land) {
 #' @param colours Optional colours, from low to high (or one per class).
 #' @param limits Optional lowest and highest value of the colour scale; values
 #'   beyond them get the colour of the limit.
+#' @param grey Optional `SpatRaster` on the same grid that is `TRUE` (or 1)
+#'   where the cells are drawn in grey instead of their value, e.g. where a
+#'   projection meets conditions that the models have not seen. One layer, or
+#'   one per layer of `x`. Say in the `subtitle` what grey means.
 #' @param max_cells Largest number of cells drawn per layer; larger rasters
 #'   are drawn from a regular sample.
 #' @param point_size Size of the points.
@@ -192,7 +196,7 @@ plot_map <- function(x, points = NULL, group = NULL,
                      type = c("value", "difference"), title = NULL,
                      subtitle = NULL, legend = NULL, labels = NULL,
                      common = TRUE, colours = NULL, limits = NULL,
-                     max_cells = 5e5, point_size = 0.8, base_size = 11,
+                     grey = NULL, max_cells = 5e5, point_size = 0.8, base_size = 11,
                      file = NULL, width = 2100, height = 1650) {
   if (!is.null(file)) {
     return(save_call(match.call(), parent.frame(), file, width, height))
@@ -201,6 +205,14 @@ plot_map <- function(x, points = NULL, group = NULL,
     stop("`x` must be a SpatRaster.", call. = FALSE)
   }
   type <- match.arg(type)
+  if (!is.null(grey)) {
+    if (!inherits(grey, "SpatRaster") ||
+        !terra::compareGeom(x, grey, stopOnError = FALSE) ||
+        !terra::nlyr(grey) %in% c(1, terra::nlyr(x))) {
+      stop("`grey` must be a SpatRaster on the grid of `x`, with one layer or ",
+           "as many as `x`.", call. = FALSE)
+    }
+  }
   point_sets <- is.list(points) && !is.data.frame(points) &&
     is.null(attr(points, "class"))
   if (point_sets) {
@@ -226,8 +238,9 @@ plot_map <- function(x, points = NULL, group = NULL,
     p <- lapply(seq_len(n), function(i) {
       plot_map(x[[i]], if (point_sets) points[[i]] else points, group, type,
                title = labels[i], subtitle = subtitle, legend = legend,
-               colours = colours,
-               limits = limits, max_cells = max_cells,
+               colours = colours, limits = limits,
+               grey = if (is.null(grey)) NULL else
+                 grey[[min(i, terra::nlyr(grey))]], max_cells = max_cells,
                point_size = point_size, base_size = base_size)
     })
     names(p) <- labels
@@ -237,6 +250,7 @@ plot_map <- function(x, points = NULL, group = NULL,
   classes <- all(terra::is.factor(x))
   if (terra::ncell(x) > max_cells) {
     x <- terra::spatSample(x, max_cells, method = "regular", as.raster = TRUE)
+    if (!is.null(grey)) grey <- terra::resample(grey, x, method = "near")
   }
   xy <- terra::xyFromCell(x, seq_len(terra::ncell(x)))
   lev <- if (classes) unique(unlist(lapply(terra::cats(x), function(k) {
@@ -246,9 +260,14 @@ plot_map <- function(x, points = NULL, group = NULL,
     v <- if (classes) {
       as.character(terra::as.data.frame(x[[i]], na.rm = FALSE)[[1]])
     } else terra::values(x[[i]], mat = FALSE)
-    data.frame(x = xy[, 1], y = xy[, 2], layer = labels[i], value = v)
+    d <- data.frame(x = xy[, 1], y = xy[, 2], layer = labels[i], value = v)
+    d <- d[!is.na(v), , drop = FALSE]
+    if (!is.null(grey)) {
+      g <- terra::values(grey[[min(i, terra::nlyr(grey))]], mat = FALSE)
+      d$value[g[!is.na(v)] %in% 1] <- NA
+    }
+    d
   }))
-  d <- d[!is.na(d$value), , drop = FALSE]
   if (!nrow(d)) stop("`x` has no cell with a value.", call. = FALSE)
   d$layer <- factor(d$layer, labels)
   if (classes) {
@@ -256,7 +275,7 @@ plot_map <- function(x, points = NULL, group = NULL,
   } else {
     d$value <- as.numeric(d$value)
     if (type == "difference" && is.null(limits)) {
-      limits <- c(-1, 1) * max(abs(d$value), 1e-12)
+      limits <- c(-1, 1) * max(abs(d$value), 1e-12, na.rm = TRUE)
     }
   }
   squish <- function(v, range, ...) pmin(pmax(v, range[1]), range[2])
@@ -268,18 +287,19 @@ plot_map <- function(x, points = NULL, group = NULL,
         grDevices::hcl.colors(length(lev), "Set 3")
     }
     ggplot2::scale_fill_manual(values = stats::setNames(
-      rep_len(colours, length(lev)), lev), name = legend, drop = FALSE)
+      rep_len(colours, length(lev)), lev), name = legend, drop = FALSE,
+      na.value = "#d2d2d0", na.translate = FALSE)
   } else if (!is.null(colours)) {
     ggplot2::scale_fill_gradientn(colours = colours, limits = limits,
-                                  oob = squish, name = legend)
+                                  oob = squish, name = legend, na.value = "#d2d2d0")
   } else if (type == "difference") {
     ggplot2::scale_fill_distiller(palette = "BrBG", direction = 1,
                                   limits = limits, oob = squish,
-                                  name = legend)
+                                  name = legend, na.value = "#d2d2d0")
   } else {
     ggplot2::scale_fill_distiller(palette = "YlGnBu", direction = 1,
                                   limits = limits, oob = squish,
-                                  name = legend)
+                                  name = legend, na.value = "#d2d2d0")
   }
   p <- ggplot2::ggplot(d, ggplot2::aes(.data$x, .data$y,
                                        fill = .data$value)) +

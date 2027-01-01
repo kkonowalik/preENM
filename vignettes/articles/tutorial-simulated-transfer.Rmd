@@ -1,125 +1,143 @@
 ---
-title: "Tutorial 9: a simulated species in another climate"
+title: "Tutorial 10: a simulated species in another climate"
 ---
 
 <!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-simulated-transfer.Rmd: edit that file, not this one. -->
 
 
 
-A map of the future cannot be checked. A simulated species can be put into any
-climate, so its future is known as well. We use this to ask four questions:
+A map of the year 2080 cannot be checked. Nobody has been there. This is the great problem of all projections into the future
+([tutorial 2](tutorial-future-climate.html)).
 
-1. What happens to a projection when the model saw only a part of the niche?
-2. How much of a projected change comes from the species, and how much from the
-   design of the study?
-3. How fast do suitable places move, and which number should be reported?
-4. Do the warnings of preENM (and of other tools) mark the places that are
-   really wrong?
+But a *simulated* species can be put into any climate. Its niche is a formula, so its future is known exactly, too. Here we
+travel into a future that we know, and look at what our models and our warnings are worth.
 
-**You will use:** `niche_truncation()`, `plot_niche_truncation()`,
-`truncation_remedy()`, `plot_truncation_remedy()`, `extrapolation_risk()`,
-`null_occurrences()`, `transfer_bias_test()`, `plot_transfer_bias()`,
-`niche_coverage()`, `classify_points()`, `overlap_scenarios()`,
-`suitability_trend()`, `plot_suitability_trend()`, `suitability_velocity()`,
-`plot_suitability_velocity()`, `biotic_velocity()`, `plot_biotic_velocity()`,
-`climate_velocity()`, `plot_climate_velocity()`,
-`climate_velocity_sensitivity()`, `plot_climate_velocity_sensitivity()`,
-`benchmark_unit()`, `benchmark_diagnostics()`,
-`plot_benchmark_diagnostics()`, `truncation_scenario_set()`,
-`truncation_contrasts()`, `negative_control_truth()`, `benchmark_truth()` and
-`write_benchmark_bundle()`.
+> **What you will see here.** Two models are equally good today. In the other climate one of them fails completely, and no
+> test with today's data would have told us. One function gives the warning in time. We also learn why the speed "3 km per year" can be
+> reported as 1.6, and why a map of uncertainty is not a map of errors.
+
+| Step | Question | Functions |
+|---|---|---|
+| [Half a niche](#a-model-that-saw-half-of-the-niche) | What if the model saw only a part of the niche? | `niche_truncation()`, `truncation_remedy()`, `niche_coverage()`, `classify_points()` |
+| [Species or design](#is-it-the-species-or-the-design) | Would random points show the same change? | `null_occurrences()`, `transfer_bias_test()` |
+| [Two populations](#two-populations-one-niche) | Do two populations have different niches? | `overlap_scenarios()` |
+| [Speed](#how-fast-does-it-move) | How fast do the suitable places move? | `suitability_trend()`, `climate_velocity()`, `biotic_velocity()`, `suitability_velocity()`, `climate_velocity_sensitivity()` |
+| [Warnings](#can-we-trust-the-warnings) | Do maps of risk show the real errors? | `extrapolation_risk()`, `benchmark_unit()`, `benchmark_diagnostics()`, `write_benchmark_bundle()` |
+| [Experiment](#a-complete-experiment) | What helps against half a niche? | `truncation_scenario_set()`, `truncation_contrasts()`, `benchmark_truth()`, `negative_control_truth()` |
+
+The first four sections are for everybody. The last two are for readers who want to test methods themselves.
 
 ## A species whose niche is a formula {#a-species-whose-niche-is-a-formula}
 
-This is the formula behind `simulate_enm_data()`. The species prefers `env1`
-near 0.55 and `env2` near 0.45, everywhere and at any time.
+Our species likes `env1` near 0.55 and `env2` near 0.45, everywhere and at all times. The function `niche()` holds this
+formula. Then we make a second climate in which `env1` is higher by 0.3 in the whole country:
 
 
 ```r
 library(preENM)
 library(terra)
-sim <- simulate_enm_data(seed = 1)
-today <- sim$env
-later <- c(today$env1 + 0.3, today$env2)
-names(later) <- names(today)
+today <- simulate_enm_data(seed = 1)$env
+later <- today
+later$env1 <- today$env1 + 0.3
 
-niche <- function(climate) {
-  z <- 6 - 30 * (climate$env1 - 0.55)^2 - 25 * (climate$env2 - 0.45)^2
-  1 / (1 + exp(-z))
+niche <- function(climate, best1 = 0.55, best2 = 0.45) {
+  1 / (1 + exp(-6 + 30 * (climate$env1 - best1)^2 + 25 * (climate$env2 - best2)^2))
 }
-truth <- rast(list(today = niche(today), later = niche(later)))
-greens <- hcl.colors(100, "Greens 3", rev = TRUE)
-plot(truth, col = greens, range = c(0, 1),
-     fun = function() lines(c(19, 19), c(49, 55), lty = 2, lwd = 2))
+truth <- c(niche(today), niche(later))
+names(truth) <- c("today", "later")
 ```
 
-![True suitability today and in a climate with higher env1. The dashed line is the border of the study area](../reference/figures/tutorial-simulated-transfer-niche-1.png)
 
-When `env1` rises by 0.3 everywhere, the suitable area moves west.
+```r
+border <- ggplot2::geom_vline(xintercept = 19, linetype = "dashed")
+plot_map(truth, limits = c(0, 1), legend = "Suitability") + border
+```
+
+![True suitability in the two climates. The dashed line is the border of a country](../reference/figures/tutorial-simulated-transfer-niche-map-1.png)
+
+When the country becomes warmer, the species has to go west. This is the truth, and no model was needed.
 
 ## A model that saw half of the niche {#a-model-that-saw-half-of-the-niche}
 
-Suppose that the study ends at a country border at 19 degrees east (the dashed
-line). West of it, `env1` never goes above 0.5, so **the model never sees the
-other side of the optimum**. We compare it with a model of the whole area.
+Now imagine that a study is paid for by the country west of the dashed line. So it uses only records and background from there. In this country `env1` never goes
+above 0.5. In other words, **the model never sees the warm side of the niche**. A second study uses the whole area.
 
 
 ```r
-draw <- function(weight, n, seed) {
+draw <- function(chance, n, seed) {                      # more chance, more points
   set.seed(seed)
-  p <- spatSample(weight, n, "weights", xy = TRUE, values = FALSE)
+  p <- spatSample(chance, n, "weights", xy = TRUE, values = FALSE)
   data.frame(lon = p[, 1], lat = p[, 2])
 }
-fit <- function(records, area) {
-  set.seed(1)
-  d <- rbind(cbind(y = 1, extract(today, records[, 1:2], ID = FALSE)),
-             cbind(y = 0, spatSample(area, 1000, "random", na.rm = TRUE)))
-  suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial, d))
+fit_glm <- function(train, new) {
+  model <- glm(obs ~ poly(env1, 2) + poly(env2, 2), quasibinomial, train)
+  predict(model, new, type = "response")
 }
-map <- function(model, climate) predict(climate, model, type = "response")
-
 country <- as.polygons(ext(14, 19, 49, 55), crs = "EPSG:4326")
-in_country <- crop(today, country)
-all_records <- draw(truth$today, 200, 1)
-records <- draw(crop(truth$today, country), 200, 1)
-whole_model <- fit(all_records, today)
-country_model <- fit(records, in_country)
+inside <- crop(today, country)
 
-# agreement with the truth, inside the country
-inside <- function(r) values(crop(r, country))[, 1]
-agree <- sapply(list(whole_area = whole_model, country_only = country_model),
-                function(m) c(
-  today = cor(inside(map(m, today)), inside(truth$today)),
-  later = cor(inside(map(m, later)), inside(truth$later))))
+records_all <- draw(truth$today, 200, 1)
+records_country <- draw(crop(truth$today, country), 200, 1)
+data_all <- training_data(records_all, sample_background(today, 1000, seed = 1), today)
+data_country <- training_data(records_country, sample_background(inside, 1000, seed = 1), inside)
+
+climates <- list(today = crop(today, country), later = crop(later, country))
+maps_all <- predict_maps(data_all, climates, list(whole_area = fit_glm))
+maps_country <- predict_maps(data_country, climates, list(country_only = fit_glm))
+```
+
+Which of the two is better? We compare both with the truth, inside the country (1 = the same pattern):
+
+
+```r
+agreement <- function(map, truth) cor(values(map), values(crop(truth, country)))[1]
+agree <- rbind(
+  today = c(whole_area = agreement(maps_all$today, truth$today),
+            country_only = agreement(maps_country$today, truth$today)),
+  later = c(agreement(maps_all$later, truth$later),
+            agreement(maps_country$later, truth$later)))
 round(agree, 2)
 #>       whole_area country_only
-#> today       0.93         0.92
-#> later       0.83         0.28
+#> today       0.92         0.90
+#> later       0.83         0.24
 ```
 
 
 ```r
-shown <- rast(list(truth = truth$later, whole_area = map(whole_model, later),
-                   country_only = map(country_model, later)))
-plot(crop(shown, country), col = greens, nc = 3)
+plot_map(c(crop(truth$later, country), maps_all$later, maps_country$later),
+         labels = c("truth", "model of the whole area", "model of the country"),
+         limits = c(0, 1), legend = "Suitability")
 ```
 
-![The later climate inside the country: the truth and the two projections](../reference/figures/tutorial-simulated-transfer-fitmaps-1.png)
+![The later climate in the country: the truth and the two projections](../reference/figures/tutorial-simulated-transfer-fitmaps-1.png)
 
-Read the table column by column. For today, inside the country, **the two
-models are equally good**. No cross-validation in the country would have found
-a problem. For the later climate the country model gives
-0.28, against
-0.83 for the other.
+**For today both are equally good.** A cross-validation inside the country would not have found any problem. For the later climate the
+country model reaches only 0.24, and the other one
+0.83. Look at its map: it puts the best places on the wrong side.
 
-Can we see it coming? `niche_truncation()` compares the records with the
-conditions that the study area offers:
+It is easy to understand. All that the country model ever saw is "the warmer, the better". It had no chance to learn that it can be too warm.
+
+### The warning {#the-warning}
+
+Could we have known? `niche_truncation()` compares the conditions at the records with the conditions that the study area offers. If records
+are still common where the conditions end, the niche probably goes on beyond the border:
 
 
 ```r
-trunc <- niche_truncation(records, in_country,
-                          projections = list(later = crop(later, country)))
-trunc
+cut_off <- niche_truncation(records_country, inside,
+                            projections = list(later = climates$later))
+```
+
+
+```r
+plot_niche_truncation(cut_off)
+```
+
+![Conditions of the country, of the records and of the later climate](../reference/figures/tutorial-simulated-transfer-trunc-plot-1.png)
+
+
+```r
+cut_off
 #> Niche truncation: 200 records, 2400 cells of M; margin = outer 5% of M's conditions
 #> 
 #> IN SHORT
@@ -152,18 +170,29 @@ trunc
 #> 
 #> A preENM sensitivity analysis: how much the result depends on the margin
 #> that defines the edge of M. The others are listed in ?sensitivity_analyses.
-plot_niche_truncation(trunc)
 ```
 
-![Conditions of the country, of the records and of the later climate](../reference/figures/tutorial-simulated-transfer-trunc-1.png)
+There it is: `env1`, at the high end. And further down the function says that the later climate goes beyond exactly this end. **This is the
+combination to be afraid of**: a niche that is cut off, and a projection to the far side of the cut.
 
-It names the variable and the end (`env1`, high end), and that the projection
-goes beyond it. `truncation_remedy()` says what can be done. Here the missing
-conditions lie just across the border:
+### The remedy {#the-remedy}
+
+`truncation_remedy()` looks for places with the missing conditions:
 
 
 ```r
-remedy <- truncation_remedy(trunc, records, today, country)
+remedy <- truncation_remedy(cut_off, records_country, today, country)
+```
+
+
+```r
+plot_truncation_remedy(remedy)
+```
+
+![Where the missing conditions are found](../reference/figures/tutorial-simulated-transfer-remedy-plot-1.png)
+
+
+```r
 remedy
 #> Remedy for a truncated niche: 1 truncated end(s)
 #> 
@@ -190,28 +219,23 @@ remedy
 #> models assume that records from elsewhere show conditions the regional
 #> populations could occupy; with local adaptation, ecotypes or different
 #> ploidy levels a regional limit can be real.
-plot_truncation_remedy(remedy)
 ```
 
-![Where the missing conditions are found](../reference/figures/tutorial-simulated-transfer-remedy-1.png)
+They lie just across the border. In a real study this means: **use the records of the whole range, even if you need a map of
+one country only.** They cost nothing, GBIF has them.
 
-In a real study this means: **collect the records of the whole range, also when
-the map is needed for one country only.**
-
-If records from outside are available, `classify_points()` shows for which
-points they would help. We take cells of the later climate and mark those that
-the country model misses:
+Would they really repair our map? `niche_coverage()` compares the conditions of all records with those of the country, and `classify_points()` tells for
+any place to which part it belongs. We take places that *will* be suitable and ask which of them the country model misses:
 
 
 ```r
-coverage <- niche_coverage(all_records, today, country, n_boot = 0, n_null = 0)
+coverage <- niche_coverage(records_all, today, country, n_boot = 0, n_null = 0)
 set.seed(1)
-cells <- spatSample(c(crop(later, country), crop(truth$later, country),
-                      setNames(crop(map(country_model, later), country), "p")),
-                    1000, na.rm = TRUE)
-cells <- cells[cells$later > 0.5, ]                    # truly suitable later
-classify_points(coverage, values = cells[c("env1", "env2")],
-                predicted = cells$p >= median(cells$p))
+places <- spatSample(c(climates$later, crop(truth$later, country), maps_country$later),
+                     1000, na.rm = TRUE)
+places <- places[places$later > 0.5, ]                   # really suitable later
+found <- places$country_only >= median(places$country_only)
+classify_points(coverage, values = places[c("env1", "env2")], predicted = found)
 #> Points in the niche space: 907 
 #> 
 #>               category points share
@@ -223,38 +247,50 @@ classify_points(coverage, values = cells[c("env1", "env2")],
 #> 
 #> Misses (points the model did not predict) per category:
 #>               category missed predicted share_of_misses miss_rate
-#>                 filled     26       382              6%        6%
-#>   elsewhere, available    103        64             23%       62%
+#>                 filled     24       384              5%        6%
+#>   elsewhere, available    104        63             23%       62%
 #>      elsewhere, absent    322         1             71%      100%
-#>  available, unoccupied      0         7              0%        0%
+#>  available, unoccupied      1         6              0%       14%
 #>             unoccupied      2         0              0%      100%
 #> 
 #> IN SHORT
-#> - 6% of the misses lie in cells filled by regional records: the regional
+#> - 5% of the misses lie in cells filled by regional records: the regional
 #>     model knows these conditions, so a nested model would not help there
 #>     (look at the model, the variables or the records instead).
 #> - 94% lie in cells known only from records outside the region: a nested model
 #>     could help these.
 ```
 
+CLASSIFYTEXT
+
 ## Is it the species or the design? {#is-it-the-species-or-the-design}
 
-Any model gives some change when the climate changes, even one fitted to random
-points. `transfer_bias_test()` fits your model to such points and compares. You
-give a function that fits and projects.
+If the climate changes, *every* model shows some change. Even a model of random points does! So how much of the projected
+change belongs to the species?
+
+`transfer_bias_test()` answers this. It needs one function that does all your modelling: it takes points and returns the maps of both climates. Then it runs
+it with your records and with 99 sets of random points, and compares the results:
 
 
 ```r
-fit_and_project <- function(p) {
-  m <- fit(data.frame(lon = p$x, lat = p$y), today)
-  rast(list(today = map(m, today), later = map(m, later)))
+background <- sample_background(today, 1000, seed = 1)
+whole <- list(today = today, later = later)
+my_modelling <- function(points) {
+  d <- training_data(points, background, today)
+  maps <- predict_maps(d, whole, list(GLM = fit_glm))
+  rast(list(today = maps$today, later = maps$later))
 }
-xy <- setNames(all_records, c("x", "y"))
-random_points <- null_occurrences(today, xy, n_sets = 99, seed = 1)
-bias <- transfer_bias_test(fit = fit_and_project, points = xy,
-                           null_points = random_points, maps = FALSE,
-                           verbose = FALSE)
+random_points <- null_occurrences(today, records_all, n_sets = 99, seed = 1)
+bias <- transfer_bias_test(fit = my_modelling, points = records_all,
+                           null_points = random_points, maps = FALSE, verbose = FALSE)
 ```
+
+
+```r
+plot_transfer_bias(bias)
+```
+
+![Projected change of the model and of 99 models of random points](../reference/figures/tutorial-simulated-transfer-bias-plot-1.png)
 
 
 ```r
@@ -262,16 +298,15 @@ bias
 #> Design bias of projected change (99 null models, present = today)
 #> 
 #>  projection          metric observed null_mean null_lo null_hi    ses
-#>       later     mean_change  -0.0146    0.0127 -0.0143  0.0436 -1.660
-#>       later share_declining   0.5750    0.4010  0.0000  1.0000  0.771
+#>       later     mean_change  -0.0156   0.00857  -0.017  0.0401 -1.510
+#>       later share_declining   0.5750   0.40400   0.000  1.0000  0.637
 #>  design_share p_value             verdict
-#>        -0.871    0.08         data-driven
-#>        -1.320    0.29 not distinguishable
+#>        -0.548    0.13 not distinguishable
+#>        -1.280    0.47 not distinguishable
 #> 
 #> IN SHORT (mean change of suitability)
-#> - later: the real model (-0.0146) differs from models of random points (SES =
-#>     -1.7, p = 0.08). Random points predict the opposite direction (0.0127),
-#>     so the change comes from the records.
+#> - later: the real model is within the range of models of random points (SES =
+#>     -1.5), which do not agree on a direction. The records add little.
 #> 
 #> SES: distance from the random-point models in their SDs. design share: part of
 #> the change that random points reproduce (1 = all of it).
@@ -279,45 +314,34 @@ bias
 #> A preENM sensitivity analysis: how much the result depends on the study
 #> design rather than the records. The others are listed in
 #> ?sensitivity_analyses.
-plot_transfer_bias(bias)
 ```
 
-![Projected change of the model and of 99 models of random points](../reference/figures/tutorial-simulated-transfer-biasshow-1.png)
 
 ```r
-round(global(truth$later, "mean")[1, 1] - global(truth$today, "mean")[1, 1], 3)
+true_change <- global(truth$later, "mean")$mean - global(truth$today, "mean")$mean
+round(true_change, 3)
 #> [1] -0.107
 ```
 
-The conditions get worse: the true mean suitability changes by
--0.11.
-The model finds a decrease too, while the models of random points mostly find
-an increase. So the direction of the change comes from the records. But look at
-the p value and at the blue point, which lies just at the end of the line that
-holds 95% of the random models. This is a borderline result, not a strong one.
-
-The *share declining* (cells that lose suitability) cannot be told apart from
-random points. Do not report such a number as a property of the species.
-
-The projected change is much smaller than the true one. This is not an error of
-the test: a model fitted to presences and background gives *relative*
-suitability, on its own scale. Interpret its direction and its pattern, not its
-size.
+BIASTEXT
 
 ## Two populations, one niche {#two-populations-one-niche}
 
-Are the niches of a western and an eastern population different? We know the
-answer: no, it is one species with one niche. But they live in different
-places, so the *records* differ. `overlap_scenarios()` repeats the comparison
-under several settings, because a conclusion about niches should not depend on
-one of them.
+Are the niches of a western and of an eastern population different? Here we know the answer: **no**. It is one species with one
+formula. What does the usual test say? `overlap_scenarios()` runs it with several settings, because a conclusion should not depend on
+one of them:
 
 
 ```r
-pops <- all_records
-pops$group <- ifelse(pops$lon < 19, "west", "east")
-overlap_scenarios(pops, today, thin_km = c(0, 30), grids = c(50, 100),
-                  n_rep = 49, seed = 1)
+populations <- records_all
+populations$group <- ifelse(populations$lon < 19, "west", "east")
+overlap <- overlap_scenarios(populations, today, thin_km = c(0, 30), grids = c(50, 100),
+                             n_rep = 49, seed = 1)
+```
+
+
+```r
+overlap
 #> Niche overlap across 8 scenarios (varying: space, thin_km, grid)
 #> 
 #> IN SHORT
@@ -358,76 +382,67 @@ overlap_scenarios(pops, today, thin_km = c(0, 30), grids = c(50, 100),
 #> listed in ?sensitivity_analyses.
 ```
 
-Every scenario says that the niches are different, and the function calls this
-"robust to these choices". That is correct, and still **we know that there is
-only one niche**. The populations live in different parts of the gradient, and
-D compares the conditions that they *occupy*. More records or another grid
-cannot change this.
+The overlap D is small (0 = nothing in common, 1 = the same), and *every* setting says "not equivalent". The result is stable. And still it is wrong if we read it as "two
+niches"!
 
-So read a low D as "these populations live under different conditions". To say
-"their niches differ" you need to know that the conditions of the other
-population were available to them, and that they did not use them. For
-overlapping areas `niche_overlap()` reports this as expansion and unfilling
-within the shared climate (see [tutorial 2](tutorial-invasive-species.html)).
+The function did its work well. But it can compare only the conditions in which the populations *live*. The western one lives where `env1` is low, because
+there is nothing else in the west. More records or another setting cannot change that.
+
+So read a small D as **"these populations live in different conditions"**. To say "their *niches* differ", you must show that
+the conditions of the other population were there for them, too, and that they did not use them
+([tutorial 3](tutorial-invasive-species.html) does it with expansion and unfilling).
 
 ## How fast does it move? {#how-fast-does-it-move}
 
-For velocities we need a landscape with a known answer. Temperature falls by
-1 degree every 100 km to the north, and it warms by 0.03 degrees per year. So
-**everything moves north by 3 km per year**. No more, no less.
+"Suitable areas move north by 3 km per year." Such numbers decide whether a species can keep up with the climate. But there are several ways to
+calculate them, and they do not give the same.
+
+To see it we need a landscape in which we know the speed. It is simple: a plain of 600 x 1200 km. Every 100 km further north it is 1 degree
+colder, and every year it gets warmer by 0.03 degrees. So after one year you find the same temperature
+3 km further north. **The right answer is 3 km per year.**
 
 
 ```r
-land <- rast(nrows = 120, ncols = 60, xmin = 0, xmax = 6e5, ymin = 0,
-             ymax = 1.2e6, crs = "EPSG:32633")
+plain <- rast(nrows = 120, ncols = 60, xmin = 0, xmax = 6e5, ymin = 0, ymax = 1.2e6,
+              crs = "EPSG:32633")
 years <- seq(2000, 2100, by = 10)
-start <- 20 - init(land, "y") / 1e5
-warming <- rast(lapply(years, function(y) start + 0.03 * (y - 2000)))
+warming <- rast(lapply(years, function(y) {
+  20 - init(plain, "y") / 1e5 + 0.03 * (y - 2000)
+}))
 names(warming) <- years
-suit <- exp(-(warming - 15)^2 / (2 * 1.2^2))
-plot(suit[[c(1, 4, 8, 11)]], col = greens, nc = 4, range = c(0, 1))
+suitable <- exp(-(warming - 15)^2 / (2 * 1.2^2))         # a species that likes 15 degrees
 ```
 
-![Suitability of a species that prefers 15 degrees, in four of the eleven years](../reference/figures/tutorial-simulated-transfer-land-1.png)
 
-`suitability_trend()` shows where it gets better and where worse:
+```r
+plot_map(suitable[[c("2000", "2030", "2070", "2100")]], limits = c(0, 1),
+         legend = "Suitability")
+```
+
+![Suitability in four of the eleven years](../reference/figures/tutorial-simulated-transfer-land-map-1.png)
+
+`suitability_trend()` shows where things get better and where they get worse:
 
 
 ```r
-trend <- suitability_trend(suit, years, threshold = 0.5)
-trend
-#> Suitability trend: 11 times from 2000 to 2100 (year)
-#> 
-#> IN SHORT
-#> - Of the area of the 3,480 cells suitable at some time (above 0.5)
-#>   suitability rose in 50%, fell in 50% and changed little in 0% (change
-#>   over the whole period beyond +/-0.05).
-#> - Median change over the period: -0.00 on the 0-1 scale of suitability.
-#> - Cells above the threshold: 1680 at 2000, 1680 at 2100 (most: 1680 at
-#>   2000).
-#> 
-#> slope = least-squares slope of suitability on time, per 1 year(s); change =
-#> slope x length of the period; difference = last minus first prediction; r2
-#> = share of the variance of the series explained by the line (low with a
-#> small slope: look for a rise and a fall). stable = 0.05 is a preENM
-#> default, not from the literature. Layers in x$raster;
-#> plot_suitability_trend(x).
-plot_suitability_trend(trend)
+plot_suitability_trend(suitability_trend(suitable, years, threshold = 0.5))
 ```
 
 ![Change of suitability per year](../reference/figures/tutorial-simulated-transfer-trend-1.png)
 
-And how fast? There are three ways to ask.
+And how fast? Three functions measure it between the first and the last year:
 
 
 ```r
-ends <- c(1, 11)
-first <- setNames(warming[[1]], "temperature")
-last <- setNames(warming[[11]], "temperature")
-climate <- climate_velocity(first, last, interval = 100)
-species <- biotic_velocity(suit[[ends]], years[ends], thresholds = 0.5,
-                           maps = TRUE)
-suitability <- suitability_velocity(suit[[ends]], years[ends])
+ends <- c("2000", "2100")
+climate <- climate_velocity(setNames(warming[["2000"]], "temperature"),
+                            setNames(warming[["2100"]], "temperature"), interval = 100)
+range <- biotic_velocity(suitable[[ends]], c(2000, 2100), thresholds = 0.5, maps = TRUE)
+suitability <- suitability_velocity(suitable[[ends]], c(2000, 2100))
+```
+
+
+```r
 climate
 #> Climate velocity over 100 years: temperature
 #> 
@@ -451,7 +466,7 @@ climate
 #> - Bins: width 0.149 (100 bins over the first variable). Read from 7200
 #>   cells, spaced 10.00 km: the smallest non-zero velocity is about 0.10 km
 #>   per year.
-species
+range
 #> Biotic velocity: 2 periods (2000, 2100), 2 weightings (0.5, continuous)
 #> 
 #> IN SHORT
@@ -499,121 +514,124 @@ suitability
 #>   straight-line distances within the extent. Summaries are weighted by
 #>   suitability, so they describe the suitable part of the map. Read from
 #>   7200 cells, spaced 10.00 km.
-plot_climate_velocity(climate)
 ```
 
-![Velocity of climate between the first and the last year](../reference/figures/tutorial-simulated-transfer-velocity-1.png)
+Let us collect the answers from the texts above:
+
+| Question | Function | km per year |
+|---|---|---|
+| How far away is the *same climate*? | `climate_velocity()` | 3.0 |
+| How far does the *centre of the range* move? | `biotic_velocity()`, centroid | 3.0 |
+| How far is the nearest place that is *as good as this one*? | `suitability_velocity()` | 2.9 |
+| How far is the nearest *suitable* place? | `biotic_velocity()`, cell by cell | 1.6 |
+
+The last number is only half as large. Is it wrong? No, it answers another question. An animal at the northern edge needs only a few steps
+to *any* suitable place. An animal at the southern edge has to cross the whole gap. The maps show it:
 
 
 ```r
-plot_biotic_velocity(species, type = "map")
+plot_biotic_velocity(range, type = "map")
 ```
 
-![Movement of the range above the threshold](../reference/figures/tutorial-simulated-transfer-velocity2-1.png)
+![Distance to the nearest suitable place, cell by cell](../reference/figures/tutorial-simulated-transfer-velocity-maps-1.png)
+
+
+```r
+plot_climate_velocity(climate)
+```
+
+![Velocity of climate](../reference/figures/tutorial-simulated-transfer-velocity-maps2-1.png)
 
 
 ```r
 plot_suitability_velocity(suitability)
 ```
 
-![Velocity of suitability, without a threshold](../reference/figures/tutorial-simulated-transfer-velocity3-1.png)
+![Velocity of suitability, without a threshold](../reference/figures/tutorial-simulated-transfer-velocity-maps3-1.png)
 
-The answer should be 3 km per year:
+**Always report the question together with the number.**
 
-| Question | Function | Median or centroid |
-|---|---|---|
-| How far away is the same climate? | `climate_velocity()` | 3.00 |
-| How far does the centre of the range move? | `biotic_velocity()`, centroid | 3.00 |
-| How far is the nearest cell above the threshold? | `biotic_velocity()`, cells | 1.6 |
-| How far is the nearest cell that is as good as this one? | `suitability_velocity()` | 2.9 |
-
-The third number is lower, and it is not wrong. An individual at the northern
-edge of the range needs only a short way to reach *any* suitable cell, while
-one at the southern edge must cross the whole gap. It answers another
-question. **Always report the question together with the number.**
-
-The velocity of climate depends on how finely you divide the climate.
-`climate_velocity_sensitivity()` shows it:
+One more trap. To find "the same climate", the function must decide which temperatures count as the same, so it puts them into classes. With
+few and wide classes a place keeps "its" climate for a long time, and the speed looks small:
 
 
 ```r
-sens <- climate_velocity_sensitivity(first, last, interval = 100,
-                                     bins = c(5, 10, 20, 40, 80))
-sens
-#> Climate velocity at 5 bin settings, 100 years
-#> 
-#> IN SHORT
-#> - The median forward velocity ranges from 1.40 to 3.00 km per year over 5
-#>   bins (width 2.98) to 80 bins (width 0.186); finer bins give larger
-#>   velocities.
-#> - More than 10% of the area has no analogue from 5 bins (width 2.98) on:
-#>   velocities there describe a shrinking share of the map.
-#> - No setting avoids both a large share without analogue and a large share
-#>   that keeps its bin; consider fewer variables, fewer axes or a larger
-#>   extent.
-#> 
-#> - Thresholds of 10% without analogue and half the area unchanged are preENM
-#>   defaults, not from the literature. Hamann et al. (2015, Fig. 2) show the
-#>   same dependence.
-#> 
-#> A preENM sensitivity analysis: how much the result depends on the bin width
-#> of the climate match. The others are listed in ?sensitivity_analyses.
-plot_climate_velocity_sensitivity(sens)
+classes <- climate_velocity_sensitivity(setNames(warming[["2000"]], "temperature"),
+                                        setNames(warming[["2100"]], "temperature"),
+                                        interval = 100, bins = c(5, 10, 20, 40, 80))
 ```
 
-![Climate velocity against the number of classes](../reference/figures/tutorial-simulated-transfer-velsens-1.png)
+
+```r
+plot_climate_velocity_sensitivity(classes)
+```
+
+![Climate velocity against the number of classes](../reference/figures/tutorial-simulated-transfer-velsens-plot-1.png)
+
+With 5 classes we would report 1.4 km per year, with 80 classes the right 3.0. Run this check with your own climate layers before you
+report a velocity.
 
 ## Can we trust the warnings? {#can-we-trust-the-warnings}
 
-Tools give maps of "risk" or "uncertainty". Does a cell with a high risk really
-have a high error? With known truth this can be tested, for the diagnostics of
-preENM as for any other. A **unit** is one species with its truth, its
-prediction and the diagnostics to be judged. We make twelve species with
-different optima, fit each one in the country, project it to the later climate,
-and judge three diagnostics: the environmental distance to the conditions of the
-country (the MOP layer of `extrapolation_risk()`), the distance in kilometres to
-the nearest record (plausible, but it knows nothing about climate), and noise.
+Many tools give maps of "risk" or "uncertainty", and preENM does, too. Is a cell with a high risk really *wrong* more often? With a known truth we can test it.
+
+We make twelve species with different niches. For each one we fit the country model, project it, and keep the truth, the prediction and three
+possible warnings:
+
+- **extrapolation**: how far is the climate from everything that the model has seen? (`extrapolation_risk()`);
+- **record_distance**: how many kilometres to the nearest record? It sounds sensible, but it knows nothing about the climate;
+- **noise**: nonsense, for comparison.
+
+`benchmark_unit()` puts these things together for one species:
 
 
 ```r
-optimum <- expand.grid(a = c(0.35, 0.45, 0.55, 0.65), b = c(0.3, 0.5, 0.7))
-units <- lapply(seq_len(nrow(optimum)), function(i) {
-  own <- function(e) 1 / (1 + exp(-(6 - 30 * (e$env1 - optimum$a[i])^2 -
-                                      25 * (e$env2 - optimum$b[i])^2)))
-  now <- crop(own(today), country)
-  found <- draw(now, 200, i)
-  m <- fit(found, in_country)
-  future <- crop(later, country)
-  risk <- extrapolation_risk(in_country, future)
-  benchmark_unit(paste0("species_", i), truth = own(future),
-                 prediction = map(m, future),
-                 diagnostics = list(
-                   extrapolation = risk$raster$mop,
-                   record_distance = distance(future[[1]],
-                                              vect(found, crs = "EPSG:4326")),
-                   noise = init(future[[1]], "cell") %% 13))
+likes <- expand.grid(env1 = c(0.35, 0.45, 0.55, 0.65), env2 = c(0.3, 0.5, 0.7))
+units <- lapply(1:12, function(i) {
+  now <- niche(climates$today, likes$env1[i], likes$env2[i])
+  records <- draw(now, 200, i)
+  d <- training_data(records, sample_background(inside, 1000, seed = i), inside)
+  risk <- extrapolation_risk(inside, climates$later)
+  benchmark_unit(
+    paste0("species_", i),
+    truth = niche(climates$later, likes$env1[i], likes$env2[i]),
+    prediction = predict_maps(d, climates$later, list(GLM = fit_glm)),
+    diagnostics = list(
+      extrapolation = risk$raster$mop,
+      record_distance = distance(now, vect(as.matrix(records), crs = "EPSG:4326")),
+      noise = init(now, "cell") %% 13))
 })
-units[[1]]
-#> Benchmark unit: scenario 'species_1', replicate 1, treatment 'default'
-#>   2400 cells; regions: within; diagnostics: extrapolation, record_distance, noise
+```
+
+Then `benchmark_diagnostics()` does what a careful user would do. It leaves out the cells with the strongest warning and looks at
+the error of the rest. A good warning removes the bad cells, so the error becomes smaller:
+
+
+```r
+bench <- benchmark_diagnostics(units, split = NULL, error = "rank", n_boot = 500, seed = 1)
 ```
 
 
 ```r
-bench <- benchmark_diagnostics(units, split = NULL, error = "rank",
-                               n_boot = 500, seed = 1)
+plot_benchmark_diagnostics(bench)
+```
+
+![Error removed by leaving out the cells with the strongest warning, compared with leaving out cells at random](../reference/figures/tutorial-simulated-transfer-bench-plot-1.png)
+
+
+```r
 bench
 #> Benchmark of diagnostics: 12 scenarios (0 development, 12 evaluation), 12 units, 1 treatment(s)
 #> 
 #> IN SHORT
 #> - within: error prediction (Spearman with local error, mean over scenarios
-#>   [95% interval]) noise 0.01 [0.00, 0.01]; extrapolation -0.08 [-0.14,
-#>   -0.02]; record_distance -0.08 [-0.18, 0.02]. Decision value (error
-#>   removed beyond random exclusion of the same area, averaged over the
-#>   retained fractions): noise 0.00 [0.00, 0.00]; extrapolation 0.01 [0.00,
-#>   0.02]; record_distance -0.00 [-0.01, 0.01].
-#> - No evidence that these predict local error (interval includes 0):
-#>   record_distance (within).
+#>   [95% interval]) noise 0.00 [-0.00, 0.01]; extrapolation 0.00 [-0.07,
+#>   0.07]; record_distance -0.03 [-0.11, 0.05]. Decision value (error removed
+#>   beyond random exclusion of the same area, averaged over the retained
+#>   fractions): noise 0.00 [-0.00, 0.00]; extrapolation 0.01 [0.00, 0.01];
+#>   record_distance 0.00 [-0.00, 0.01].
+#> - No evidence that these predict local error (interval includes 0): noise
+#>   (within), extrapolation (within), record_distance (within).
 #> 
 #> - Headline numbers are paired across scenarios, not pooled over cells;
 #>   models are scored by Sorensen and Jaccard similarity, not TSS, and
@@ -622,127 +640,82 @@ bench
 #>   processes, so passing a simple benchmark does not establish robustness
 #>   (Grimmett et al. 2021); a result on an ideal virtual landscape is not a
 #>   requirement for field data.
-plot_benchmark_diagnostics(bench)
 ```
 
-![Error of the cells that remain when the cells with the highest values are left out](../reference/figures/tutorial-simulated-transfer-bench-1.png)
+BENCHTEXT
 
-
-
-The error is measured in ranks (`error = "rank"`), because the model gives
-relative suitability and the truth is a probability. A diagnostic is useful
-when its interval lies clearly above zero.
-
-Here the extrapolation risk is the only one that helps: leaving out the cells
-with the highest risk removes a little more error than leaving out cells at
-random. The distance to the nearest record, which looks so reasonable on a map,
-does no better than noise. But the gain is small (at best
-0.02, where the error of the whole map is
-0.18 in ranks from 0 to 1), and cell by
-cell the risk does not rise with the error (the first number in the summary is
-slightly negative). **A map of novelty shows where the model has no experience.
-It does not show how wrong the model is.** This is why the first section looked
-at the truncation of the niche, and not only at novel climate.
-
-The truth can also come from the package virtualspecies: `benchmark_truth()`
-takes its species, or a result of `simulate_enm_data()`. And
-`write_benchmark_bundle()` saves all tables together with the settings, so that
-others can check the test:
+To give others a chance to check such a test, `write_benchmark_bundle()` saves all tables and settings in one folder:
 
 
 ```r
-range(values(benchmark_truth(sim)$truth))
-#> [1] 0.000037 0.997520
 list.files(write_benchmark_bundle(bench, file.path(tempdir(), "bundle")))
 #> [1] "README.md"       "code"            "diagnostics.csv" "manifest.csv"   
 #> [5] "results"         "settings.csv"    "split.csv"       "units"
 ```
 
-This holds for one simple landscape and one algorithm. With your own
-simulations you can test the diagnostics under conditions close to those of
-your study.
+## A complete experiment {#a-complete-experiment}
 
-`truncation_scenario_set()` builds a complete experiment of this kind for the
-problem of the first section: models of the full range, of a truncated area and
-of a wider area, projected to a place that none of them has seen.
+The last question goes back to the beginning. If a niche is cut off, what helps: a larger *background*, or more *records*? `truncation_scenario_set()` builds the whole
+experiment. It cuts an area into pieces, fits models in each of them (with your function) and projects them to a region that none of them
+has seen:
 
 
 ```r
-x <- init(sim$truth, "x")
-glm_map <- function(presence, background, env) {
-  d <- rbind(cbind(y = 1, presence[names(env)]),
-             cbind(y = 0, background[names(env)]))
-  m <- suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial, d))
-  as.numeric(predict(m, values(env, dataframe = TRUE), type = "response"))
+species <- simulate_enm_data(seed = 1)$truth
+longitude <- init(species, "x")
+my_glm <- function(presence, background, env) {
+  train <- rbind(cbind(obs = 1, presence[names(env)]),
+                 cbind(obs = 0, background[names(env)]))
+  as.numeric(fit_glm(train, values(env, dataframe = TRUE)))
 }
-experiment <- truncation_scenario_set(sim$truth, today, full = x > 0,
-                                      truncated = x < 18, wide = x < 21,
-                                      projection = x >= 21, fit = glm_map,
-                                      replicates = 5)
-compared <- benchmark_diagnostics(experiment, split = NULL,
-                                  contrasts = truncation_contrasts(),
-                                  n_boot = 200)
-shown <- c("background_expansion", "occurrence_coverage",
-           "truncated_narrow_vs_full", "supplemented_wide_vs_full")
-k <- compared$contrasts
-k[k$use == "transfer" & k$contrast %in% shown, c("contrast", "difference")]
-#>                     contrast difference
-#> 2       background_expansion   0.000728
-#> 6        occurrence_coverage  -0.043485
-#> 22  truncated_narrow_vs_full   0.079898
-#> 26 supplemented_wide_vs_full   0.037141
-truncation_contrasts()[shown]
-#> $background_expansion
-#> [1] "truncated_wide"   "truncated_narrow"
-#> 
-#> $occurrence_coverage
-#> [1] "supplemented_wide" "truncated_wide"   
-#> 
-#> $truncated_narrow_vs_full
-#> [1] "truncated_narrow" "full"            
-#> 
-#> $supplemented_wide_vs_full
-#> [1] "supplemented_wide" "full"
+experiment <- truncation_scenario_set(species, today, full = longitude > 0,
+                                      truncated = longitude < 18, wide = longitude < 21,
+                                      projection = longitude >= 21,
+                                      fit = my_glm, replicates = 5)
+results <- benchmark_diagnostics(experiment, split = NULL, n_boot = 200,
+                                 contrasts = truncation_contrasts())
 ```
-
-The differences are errors of the first treatment minus the second, in the area
-that no model has seen. Negative means that the first one is better.
-
-- Models of a truncated area have a higher error than the model of the full
-  range (`truncated_narrow_vs_full`).
-- Taking the **background** from a wider area, but no new records, does not help
-  (`background_expansion` is close to zero).
-- Adding **records** from the wider area helps (`occurrence_coverage` is
-  negative).
-
-One thing is left. A species may respond differently in one region, because of
-something that is not in the model. No diagnostic based on climate can see
-this. `negative_control_truth()` builds such a case: it reverses the truth
-inside a region, so that good conditions become bad ones and the other way
-round. A diagnostic that still calls this region safe is claiming more than it
-can know.
 
 
 ```r
-east <- init(sim$truth, "x") > 21
-control <- negative_control_truth(sim$truth, east)
-plot(rast(list(truth = sim$truth, negative_control = control)), col = greens,
-     range = c(0, 1))
+questions <- c("truncated_narrow_vs_full", "background_expansion", "occurrence_coverage")
+subset(results$contrasts, use == "transfer" & contrast %in% questions,
+       c(contrast, difference))
+#>                    contrast difference
+#> 2      background_expansion   0.000728
+#> 6       occurrence_coverage  -0.043485
+#> 22 truncated_narrow_vs_full   0.079898
 ```
 
-![The truth, and the same truth reversed east of 21 degrees](../reference/figures/tutorial-simulated-transfer-negative-1.png)
+The differences are errors in the unseen region. Negative means that the change helped:
+
+- `truncated_narrow_vs_full`: a model of a part of the area is **worse** than one of the whole area.
+- `background_expansion`: a larger background **without new records** changes nothing.
+- `occurrence_coverage`: **records** from the larger area help.
+
+So it is the records that count. This is the same advice as above, now with numbers.
+
+For your own experiments there are two more helpers. `benchmark_truth()` accepts species from the package virtualspecies, too. And
+`negative_control_truth()` builds a trap: in one region the species suddenly prefers the opposite, for a reason that no climate layer
+shows. A warning that still calls this region safe claims more than it can know:
+
+
+```r
+trap <- negative_control_truth(species, longitude > 21)
+plot_map(c(species, trap), labels = c("truth", "negative control"), limits = c(0, 1),
+         legend = "Suitability")
+```
+
+![A species, and the same species with reversed preferences in the east](../reference/figures/tutorial-simulated-transfer-negative-1.png)
 
 ## What to remember {#what-to-remember}
 
-- A good score inside the study area says nothing about a projection. Look for
-  truncated variables before you project.
-- Use the records of the whole range, or say clearly which conditions the model
-  has never seen.
-- Compare a projected change with that of models of random points.
-- Report how a velocity was computed: the climate, the range and the
-  suitability answer different questions.
-- Test diagnostics where the truth is known before you trust them where it is
-  not.
+1. **A good score today says nothing about another climate.** Look for a niche that is cut off *before* you project.
+2. **Use the records of the whole range.** A larger background does not replace them.
+3. **Compare a projected change with that of random points.**
+4. **Different niches or different conditions?** A small overlap alone cannot tell.
+5. **A velocity is an answer to a question.** Write down which one.
+6. **A map of risk is not a map of errors.** It shows where the model has no experience.
 
-**Next:** [tutorial 10, exchange with other programs and files](tutorial-exchange.html).
-**Back to:** [tutorial 8, judging the models](tutorial-simulated-evaluation.html).
+**Back:** [tutorial 9, judging the models](tutorial-simulated-evaluation.html).
+**Next:** [tutorial 11, working with other programs and files](tutorial-exchange.html).

@@ -845,6 +845,11 @@ plot_transfer_bias <- function(x, metric = "mean_change", scope = "area",
                     ifelse(ds < 0, "  |  design: opposite direction",
                     ifelse(ds > 1, sprintf("  |  design alone %.1fx", ds),
                            paste0("  |  design ", round(100 * ds), "%")))))
+  # labels at an end of the axis are written towards the middle
+  ends <- range(long$value, s$observed, if (metric == "share_declining") 0.5
+                else 0, na.rm = TRUE)
+  at <- (s$observed - ends[1]) / max(diff(ends), 1e-12)
+  s$hjust <- ifelse(at < 0.25, 0, ifelse(at > 0.75, 1, 0.5))
   ink <- "#1f2933"
   muted <- "#6b7280"
   zero <- if (metric == "share_declining") 0.5 else 0
@@ -868,7 +873,7 @@ plot_transfer_bias <- function(x, metric = "mean_change", scope = "area",
       data = s, inherit.aes = FALSE, colour = ink, size = base_size / 3.6,
       vjust = -1.4,
       ggplot2::aes(x = .data$observed, y = .data$projection,
-                   label = .data$label)) +
+                   label = .data$label, hjust = .data$hjust)) +
     ggplot2::scale_colour_manual(
       values = c(`data-driven` = "#1d4ed8", `design-dominated` = "#7c3aed",
                  `not distinguishable` = "#d97706",

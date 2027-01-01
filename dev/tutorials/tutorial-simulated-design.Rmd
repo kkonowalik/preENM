@@ -1,5 +1,5 @@
 ---
-title: "Tutorial 7: a simulated species, designing the study"
+title: "Tutorial 8: a simulated species, designing the study"
 ---
 
 ```{r setup, include = FALSE}
@@ -8,411 +8,460 @@ terraOptions(progress = 0)
 fmt <- function(x, d = 2) formatC(x, digits = d, format = "f")
 ```
 
-With real species we never know the right answer. With a **simulated species**
-we do: its true suitability is a map that we made ourselves. So a simulation is
-the place to ask whether a method does what it promises, and to learn what its
-output looks like when something is wrong.
+With a real species we never know the right answer. Our map may look good and be wrong, and
+nobody can tell. With a **simulated species** we know the answer, because we made it
+ourselves. We draw a map of where the species *can* live, let imaginary people record it, and
+then ask: does our method find the map again?
 
-This tutorial follows the steps **before** modelling: we let a road decide
-where the species is recorded, and see which corrections bring the truth back.
-[Tutorial 8](tutorial-simulated-evaluation.html) does the same for the steps
-after modelling. Everything runs in about a minute, without any download.
+This is like a flight simulator. You can make every mistake, see what it looks like, and nothing
+breaks. This tutorial covers the steps **before** modelling. [Tutorial 9](tutorial-simulated-evaluation.html)
+does the same for the steps after it.
 
-**You will use:** `simulate_enm_data()`, `accessibility_effort()`,
-`sampling_aggregation()`, `bias_sensitivity()`, `thin_distance()`,
-`thin_environment()`, `plot_env_thinning()`, `record_weights()`, `sample_background()`,
-`effort_layers()`, `linking_stability()`, `m_scenarios()`, `m_report()`,
-`m_class_shares()`, `m_availability()`, `m_minimal()`, `m_simulate()`,
-`spatial_folds()`, `environmental_folds()`, `group_folds()`,
-`temporal_folds()`, `buffer_exclusion()`, `geographic_null()`,
-`spatial_sorting_bias()`, `worst_fold()`, `select_variables()`,
-`correlation_by_region()`, `plot_correlation()` and `plot_variable_sets()`.
+> **What you will see here.** A single road through the country spoils a map completely. The
+> most popular remedy, thinning the records, hardly helps. Another one,
+> which costs one line of code, brings nearly everything back. But it, too, has a limit.
+
+No download is needed, and everything runs in a few minutes. Change the numbers and see what
+happens!
+
+| Step | Question | Functions |
+|---|---|---|
+| [Species](#the-species-and-its-truth) | What is the truth? | `simulate_enm_data()` |
+| [Road](#recording-that-follows-a-road) | How do people record? | `accessibility_effort()` |
+| [Bias](#can-the-records-show-the-bias) | Do the records show the problem? | `sampling_aggregation()`, `bias_sensitivity()` |
+| [Remedies](#which-correction-brings-back-the-truth) | Which remedy works? | `thin_distance()`, `thin_environment()`, `record_weights()`, `sample_background()`, `effort_layers()` |
+| [Area](#how-sure-is-the-accessible-area) | How sure is the area M? | `linking_stability()`, `m_scenarios()`, `m_report()`, `m_class_shares()`, `m_availability()`, `m_minimal()`, `m_simulate()` |
+| [Folds](#folds-that-test-what-you-want-to-know) | How to test a model fairly? | `spatial_folds()`, `environmental_folds()`, `geographic_null()`, `spatial_sorting_bias()`, `buffer_exclusion()`, `group_folds()`, `temporal_folds()`, `worst_fold()` |
+| [Predictors](#predictors-that-say-the-same-thing) | Which predictors say the same thing? | `select_variables()`, `recommend_sets()`, `plot_correlation()`, `plot_variable_sets()`, `correlation_by_region()` |
+
+The basic words (background, accessible area, folds) are explained in
+[tutorial 1](tutorial-first-workflow.html).
 
 ## The species and its truth {#the-species-and-its-truth}
 
-`simulate_enm_data()` returns two environmental layers and the suitability
-computed from them. We use only these; it also has ready records and the
-predictions of seven models, which tutorial 8 uses.
+`simulate_enm_data()` invents a country with two environmental variables and a species that likes certain
+values of both. You may think of `env1` as warmth and of `env2` as rain. (The country needs coordinates, so
+it lies where Poland is on the map. It has nothing else to do with Poland.)
 
-```{r sim, fig.height = 3, fig.width = 9, fig.cap = "The two predictors and the true suitability"}
+```{r sim, fig.height = 3.6, fig.width = 11, fig.cap = "The two predictors and the true suitability"}
 library(preENM)
 library(terra)
 sim <- simulate_enm_data(seed = 1)
-greens <- hcl.colors(100, "Greens 3", rev = TRUE)
-plot(c(sim$env, sim$truth), main = c("env1", "env2", "true suitability"),
-     nc = 3, col = greens)
+env <- sim$env
+truth <- sim$truth
+plot_map(c(env, truth), labels = c("env1", "env2", "true suitability"), limits = c(0, 1))
 ```
+
+The third map is **the truth**. Keep it in mind: everything we do from here on tries to find it again.
 
 ## Recording that follows a road {#recording-that-follows-a-road}
 
-People record where they can go. `accessibility_effort()` turns roads,
-settlements and water into a map of expected recording effort. Here we draw one
-road and two towns; for a real country it can download them from OpenStreetMap
-(`country = `).
+People do not search everywhere. They go where they can park a car. `accessibility_effort()` turns
+roads, towns and water into a map of how much recording to expect: 1 on the road, and less
+and less away from it. We draw one road and two towns. (For a real country, give `country = ` and the function
+downloads the roads from OpenStreetMap.)
 
-```{r access, fig.height = 4, fig.cap = "Expected recording effort with the road and the towns"}
+```{r access, fig.height = 4.5, fig.cap = "Expected recording effort; the points are the two towns"}
 road <- vect("LINESTRING (14.5 49.5, 17 51, 18 54.5)", crs = "EPSG:4326")
-town <- vect("MULTIPOINT ((17 51), (15 50))", crs = "EPSG:4326")
-access <- accessibility_effort(sim$env, roads = road, settlements = town,
-                               scale_km = 100)
-access
+towns <- vect("MULTIPOINT ((17 51), (15 50))", crs = "EPSG:4326")
+access <- accessibility_effort(env, roads = road, settlements = towns, scale_km = 100)
 effort <- access$layer
-plot(effort, col = hcl.colors(100, "Oranges", rev = TRUE))
-lines(road, lwd = 2)
-points(town, pch = 19)
+plot_map(effort, points = data.frame(crds(towns)), point_size = 3, legend = "Effort",
+         colours = hcl.colors(50, "Oranges", rev = TRUE))
 ```
 
-Now we draw records in two ways: `fair`, where only the suitability counts, and
-`biased`, where a place must also be visited. A little recording happens
-everywhere (0.05).
+Now our imaginary people record the species 250 times, in two ways:
+
+- **fair**: only the suitability counts;
+- **biased**: the place must be suitable *and* somebody must go there.
 
 ```{r records}
-draw <- function(weight, n, seed) {
+draw <- function(chance, n, seed) {                      # more chance, more points
   set.seed(seed)
-  p <- spatSample(weight, n, "weights", xy = TRUE, values = FALSE)
+  p <- spatSample(chance, n, "weights", xy = TRUE, values = FALSE)
   data.frame(lon = p[, 1], lat = p[, 2])
 }
-fair <- draw(sim$truth, 250, 1)
-biased <- draw(sim$truth * (effort + 0.05), 250, 1)
+fair <- draw(truth, 250, 1)
+biased <- draw(truth * (effort + 0.05), 250, 1)
 ```
+
+```{r records-map, fig.height = 4.5, fig.cap = "The true suitability and the two sets of records"}
+both <- rbind(data.frame(fair, records = "fair"), data.frame(biased, records = "biased"))
+plot_map(truth, points = both, group = "records", point_size = 1.2, limits = c(0, 1),
+         colours = c("grey97", "grey55"), legend = "Truth")
+```
+
+With a real species you would have only one of the two sets, and you would not know which.
 
 ## Can the records show the bias? {#can-the-records-show-the-bias}
 
-```{r aggregation, fig.height = 4.2, fig.cap = "Aggregation of the biased records by cell size"}
-sampling_aggregation(fair, sim$env, grains = c(10, 25, 50),
-                     n_null = 19)$table
-ag <- sampling_aggregation(biased, sim$env, grains = c(10, 25, 50),
-                           n_null = 19)
-ag
-plot_sampling_aggregation(ag)
+Perhaps the records betray themselves. Biased records lie in clusters, don't they?
+`sampling_aggregation()` measures clustering and compares it with random points. The column `ratio` is 1 for random
+points and larger for clusters:
+
+```{r aggregation}
+sampling_aggregation(fair, env, grains = c(10, 25, 50), n_null = 19)$table
+sampling_aggregation(biased, env, grains = c(10, 25, 50), n_null = 19)$table
 ```
 
-Look at the column `ratio` in both tables. The biased records are more
-aggregated, but the fair ones are aggregated too, because suitable places are
-themselves clustered. **Clustering alone does not prove bias.** The message
-says how to tell the two apart: give the records of a target group.
+The biased records are more clustered (second table). But the *fair* ones are clustered, too (first table, at 50 km), because the
+places where the species likes to live are themselves in clusters. **Clusters alone do not prove
+bias.** To tell the two apart you need more information: the records of other species that were recorded by the
+same people ([tutorial 1](tutorial-first-workflow.html) does this).
 
-`bias_sensitivity()` compares the usual corrections before any model is fitted.
+`bias_sensitivity()` compares the usual remedies before any model is fitted:
 
-```{r biassens, fig.height = 5, fig.cap = "Records kept and environment covered under each thinning"}
-bs <- bias_sensitivity(biased, sim$env, thin_km = c(15, 30), env_mult = 1,
-                       background = list(uniform = list(),
-                                         effort = list(effort = effort)),
-                       bg_n = 1000, n_null = 3, total_bins = 400,
-                       seed = 1, verbose = FALSE)
-bs
-plot_bias_sensitivity(bs)
+```{r biassens, message = FALSE}
+remedies <- bias_sensitivity(biased, env, thin_km = c(15, 30), env_mult = 1,
+                             background = list(uniform = list(),
+                                               effort = list(effort = effort)),
+                             bg_n = 1000, n_null = 3, total_bins = 400,
+                             seed = 1, verbose = FALSE)
 ```
 
-It tells which choice will matter most, and which thinning would cut into the
-niche. It cannot tell which correction is *right*, and it says so. We can,
-because we know the truth.
+```{r biassens-plot, fig.height = 5, fig.cap = "Records kept and environment covered under each thinning"}
+plot_bias_sensitivity(remedies)
+```
+
+```{r biassens-text}
+remedies
+```
+
+It tells us two useful things. The choice of the *background* will matter most. And thinning to 30 km is too much:
+it throws away a part of the niche. But it cannot know which remedy is *right*, and it says so. We can
+find out, because we know the truth.
 
 ## Which correction brings back the truth? {#which-correction-brings-back-the-truth}
 
-We fit the same simple model (a logistic regression) to six versions of the
-data. preENM prepares the records and the backgrounds; the model is plain R.
+We try four remedies:
 
-```{r treat}
-fit <- function(pres, bg, weights = rep(1, nrow(pres))) {
-  d <- rbind(data.frame(pres[c("lon", "lat")], y = 1),
-             data.frame(bg[c("lon", "lat")], y = 0))
-  d <- cbind(d, extract(sim$env, d[c("lon", "lat")], ID = FALSE))
-  w <- c(weights, rep(sum(weights) / nrow(bg), nrow(bg)))
-  g <- suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial, d,
-                            weights = w))
-  predict(sim$env, g, type = "response")
-}
-even_bg <- sample_background(sim$env, n = 2000, seed = 1)
-effort_bg <- sample_background(sim$env, n = 2000, method = "effort",
-                               effort = effort, seed = 1)
-by_distance <- kept(thin_distance(biased, 15))
-thinned <- thin_environment(biased, sim$env, radius_km = 15, block_km = 100,
-                            seed = 1)
-by_environment <- kept(thinned)
+1. **Thinning by distance**: of records closer than 15 km keep only one.
+2. **Thinning by environment**: of records in nearly the same conditions keep only one.
+3. **Weights**: keep all records, but those in crowded places count less.
+4. **Effort background**: leave the records as they are, and draw the background with *the same bias*.
+
+```{r remedies, message = FALSE}
+even_bg <- sample_background(env, n = 2000, seed = 1)
+effort_bg <- sample_background(env, n = 2000, method = "effort", effort = effort, seed = 1)
+
+thinned_km <- kept(thin_distance(biased, 15))
+thinned <- thin_environment(biased, env, radius_km = 15, block_km = 100, seed = 1)
+thinned_env <- kept(thinned)
 weights <- record_weights(biased, dist_km = 25)$data$weight
+```
 
-maps <- rast(list(fair = fit(fair, even_bg),
-                  biased = fit(biased, even_bg),
-                  thin_distance = fit(by_distance, even_bg),
-                  thin_environment = fit(by_environment, even_bg),
-                  weighted = fit(biased, even_bg, weights),
-                  effort_background = fit(biased, effort_bg)))
-agreement <- cor(values(maps), values(sim$truth))[, 1]
+Every version goes into the same simple model. `training_data()` makes the table and `predict_maps()` the map, as in
+tutorial 1:
+
+```{r fit, message = FALSE}
+make_map <- function(records, background, weights = 1) {
+  fit <- function(train, new) {
+    w <- ifelse(train$obs == 1, weights, 0)
+    w[train$obs == 0] <- sum(w) / sum(train$obs == 0)    # both groups count the same
+    model <- glm(obs ~ poly(env1, 2) + poly(env2, 2), quasibinomial, train, weights = w)
+    predict(model, new, type = "response")
+  }
+  predict_maps(training_data(records, background, env), env, list(map = fit))
+}
+maps <- c(make_map(fair, even_bg), make_map(biased, even_bg),
+          make_map(thinned_km, even_bg), make_map(thinned_env, even_bg),
+          make_map(biased, even_bg, weights), make_map(biased, effort_bg))
+names(maps) <- c("fair records", "biased records", "thinned by distance",
+                 "thinned by environment", "weights", "effort background")
+```
+
+```{r remedy-maps, fig.height = 6, fig.width = 10, fig.cap = "Suitability from the six versions of the data"}
+plot_map(maps, limits = c(0, 1), legend = "Suitability")
+```
+
+Compare each map with the truth above. In numbers, as a correlation (1 = the same pattern):
+
+```{r agreement}
+agreement <- cor(values(maps), values(truth))[, 1]
 round(agreement, 2)
 ```
 
-```{r treatmap, fig.height = 5, fig.width = 8, fig.cap = "Suitability from the six versions of the data"}
-plot(maps, col = greens, nc = 3)
+- **Fair records**: `r fmt(agreement["fair records"])`. The model is good enough. What is lost below is lost because of the
+  records.
+- **Biased records**: `r fmt(agreement["biased records"])`. The best places seem to lie further west, towards the road. The model
+  has learned where people go!
+- **Thinning and weights**: `r fmt(agreement["thinned by distance"])`, `r fmt(agreement["thinned by environment"])` and
+  `r fmt(agreement["weights"])`. A little better.
+- **Effort background**: `r fmt(agreement["effort background"])`. Nearly as good as the fair records.
+
+Why does the last one work so well? The model compares two groups of points. With an even background it
+compares "where people went *and* found the species" with "everywhere", and the difference contains the road. With
+the effort background it compares "where people went and found it" with "where people went". The road is in both, and
+cancels out.
+
+Was it luck? Let us repeat the experiment ten times with new records:
+
+```{r repeat, cache = TRUE, message = FALSE}
+again <- sapply(1:10, function(i) {
+  b <- draw(truth * (effort + 0.05), 250, i)
+  even <- sample_background(env, n = 2000, seed = i)
+  like <- sample_background(env, n = 2000, seed = i, method = "effort", effort = effort)
+  m <- c(make_map(b, even), make_map(kept(thin_distance(b, 15)), even),
+         make_map(b, even, record_weights(b, 25)$data$weight), make_map(b, like))
+  cor(values(m), values(truth))[, 1]
+})
+rownames(again) <- c("biased", "thinned by distance", "weights", "effort background")
+round(cbind(mean = rowMeans(again), lowest = apply(again, 1, min),
+            highest = apply(again, 1, max)), 2)
 ```
 
-The numbers are correlations with the true suitability. Read them from the top:
-
-- **Fair records** give `r fmt(agreement["fair"])`: the model itself is good
-  enough. Whatever is lost below is lost because of the records.
-- **Biased records** with an even background give `r fmt(agreement["biased"])`.
-  The best conditions seem to lie further west, towards the road.
-- **Thinning** the records or giving them **weights** repairs a part of it
-  (`r fmt(agreement["thin_distance"])`,
-  `r fmt(agreement["thin_environment"])` and
-  `r fmt(agreement["weighted"])`).
-- **A background with the same bias** gives
-  `r fmt(agreement["effort_background"])`, close to the fair records. The model
-  now compares like with like: places where people went and found the species
-  against places where people went.
-
-`plot_env_thinning()` shows what the environmental thinning removed: records in
-conditions that already had many, close to other records.
+The order stays the same. What does thinning do, then? `plot_env_thinning()` shows it in the space of the
+two predictors. It removes records where there are many, but it cannot add any where
+nobody went:
 
 ```{r envthin, fig.height = 6, fig.width = 8, fig.cap = "Records kept and removed by environmental thinning"}
 plot_env_thinning(thinned)
 ```
 
-Is this luck of one draw? Repeat it with other records:
+### Two warnings {#two-warnings}
 
-```{r repeat, cache = TRUE}
-again <- sapply(1:10, function(s) {
-  b <- draw(sim$truth * (effort + 0.05), 250, s)
-  u <- suppressMessages(sample_background(sim$env, n = 2000, seed = s))
-  e <- suppressMessages(sample_background(sim$env, n = 2000, seed = s,
-                                          method = "effort", effort = effort))
-  m <- rast(list(biased = fit(b, u),
-                 thin_distance = fit(kept(thin_distance(b, 15)), u),
-                 weighted = fit(b, u, record_weights(b, 25)$data$weight),
-                 effort_background = fit(b, e)))
-  cor(values(m), values(sim$truth))[, 1]
-})
-round(cbind(mean = rowMeans(again), lowest = apply(again, 1, min),
-            highest = apply(again, 1, max)), 2)
+**The effort map must be right.** Here it was exactly right, because we used it to make the records. In a real
+study it is an estimate. So fit your model with and without the correction, and show both.
+
+**Nothing replaces missing places.** Let us make the recording much stricter, so that people stay within a narrow strip
+along the road:
+
+```{r limit, message = FALSE}
+narrow <- accessibility_effort(env, roads = road, settlements = towns, scale_km = 25)$layer
+strict <- draw(truth * narrow, 250, 1)
+strict_bg <- sample_background(env, n = 2000, method = "effort", effort = narrow, seed = 1)
+strict_maps <- c(make_map(strict, even_bg), make_map(strict, strict_bg))
+names(strict_maps) <- c("even background", "effort background")
+round(cor(values(strict_maps), values(truth))[, 1], 2)
+range(extract(env$env1, strict, ID = FALSE)$env1)        # env1 at the records
+range(values(env$env1))                                  # env1 in the whole area
 ```
 
-The order stays the same. But remember that here the effort map was **exactly
-right**. In a real study it is an estimate, and a wrong effort map brings its
-own error. This is why it is worth fitting the model with and without the
-correction and reporting both.
+Now even the right background does not help. The records cover only one half of the gradient `env1`, and about the
+other half the model knows nothing. `niche_truncation()` in [tutorial 1](tutorial-first-workflow.html) looks for
+this situation in real data.
 
-There is also a limit. If a part of the environment was never visited, no
-correction can invent the missing records:
-
-```{r limit}
-near_only <- accessibility_effort(sim$env, roads = road, settlements = town,
-                                  scale_km = 25)$layer
-strict <- draw(sim$truth * near_only, 250, 1)
-strict_bg <- sample_background(sim$env, n = 2000, method = "effort",
-                               effort = near_only, seed = 1)
-strict_maps <- rast(list(biased = fit(strict, even_bg),
-                         effort_background = fit(strict, strict_bg)))
-round(cor(values(strict_maps), values(sim$truth))[, 1], 2)
-rbind(strict_records = range(extract(sim$env$env1, strict, ID = FALSE)),
-      whole_area = range(values(sim$env$env1)))
-```
-
-Records now come only from a narrow strip around the road, with half of the
-gradient `env1` never visited. Even the right background does not help much.
-`niche_truncation()` ([tutorial 1](tutorial-first-workflow.html)) looks for
-this situation.
-
-A third way is to give effort to the model as a predictor and hold it constant
-in the prediction. `effort_layers()` prepares both layers and warns when effort
-follows a predictor so closely that a model could not separate them.
+There is one more remedy: give the effort to the model *as a predictor*, and then predict as if the whole country had been
+searched equally well. `effort_layers()` prepares the two layers for that and checks whether the model will
+be able to separate effort from the climate:
 
 ```{r effortlayers}
-effort_layers(effort, sim$env, predict_at = "quantile", q = 0.95)
+effort_layers(effort, env, predict_at = "quantile", q = 0.95)
 ```
 
 ## How sure is the accessible area? {#how-sure-is-the-accessible-area}
 
-The accessible area starts from the linking distance: how far apart records
-may lie and still belong to one range. Is it stable for these records?
+The accessible area M begins with the *linking distance*: how far apart may two records lie and still belong to the
+same range? `linking_stability()` computes it again and again with slightly different settings, and with a part of
+the records left out:
 
-```{r linking, fig.height = 4, fig.cap = "Linking distance under different settings and subsamples"}
+```{r linking, message = FALSE}
 stable <- linking_stability(biased, thin_km = c(5, 10), n_rep = 10,
                             link_search = list(c(10, 100), c(20, 200)))
-stable
+```
+
+```{r linking-plot, fig.height = 4, fig.cap = "Linking distance under different settings and subsamples"}
 plot_linking_stability(stable)
 ```
 
-A linking distance that jumps like this says that the records do not contain
-one clear answer. So we set it by hand, compare several areas and say so in the
-paper.
+A stable distance would give points that lie close together. These jump from about 10 to more than 70 km. The records
+simply do not contain a clear answer. Then decide yourself, write it in the paper, and compare several areas with
+`m_scenarios()`:
 
-```{r mscen, fig.height = 4.5, fig.width = 8, fig.cap = "Three ways of drawing the accessible area"}
+```{r mscen, message = FALSE, fig.height = 4.5, fig.width = 9, fig.cap = "Three ways of drawing the accessible area"}
 areas <- m_scenarios(biased, link_km = 100, thin_km = 5, scenarios = list(
-  delaunay = list(), hull = list(method = "cluster_hull"),
+  delaunay = list(),
+  hull = list(method = "cluster_hull"),
   buffer_50 = list(method = "buffer", buffer_km = 50)))
-areas$comparison
 plot_m_area(areas)
 ```
 
-Here the three areas are nearly the same, so the choice will matter little. For
-the one we keep, `m_report()` gives the sizes to report and `m_class_shares()`
-says what the area contains, for example how much of each vegetation or climate
-class. We use two halves of `env1` as the classes.
+```{r mscen-table}
+areas$comparison[c("scenario", "area_km2", "share_in_reference_pct")]
+```
 
-```{r mreport}
+Here the three areas are nearly the same, so the choice matters little. That is good to know, and it is worth a sentence in
+the paper.
+
+For the area that you keep, some functions help with the description. `m_report()` gives the sizes, and `m_class_shares()` tells what
+lies inside, for example how much of each type of vegetation. We divide `env1` into a low and a high half:
+
+```{r mreport, message = FALSE}
 m <- delimit_m(biased, link_km = 100, thin_km = 5)
-m_report(m, raster = sim$env)
-halves <- classify(sim$env$env1, rbind(c(-Inf, 0.5, 1), c(0.5, Inf, 2)))
+m_report(m, raster = env)
+halves <- classify(env$env1, rbind(c(-Inf, 0.5, 1), c(0.5, Inf, 2)))
 m_class_shares(m, halves, labels = c("low env1", "high env1"))
 ```
 
-`m_availability()` asks whether the area offers all conditions in which the
-species was recorded, and evenly enough for a model to learn from:
+`m_availability()` asks whether the area offers *all* the conditions in which the species was recorded, so that the model can
+learn from them:
 
 ```{r mavail, fig.height = 4.5, fig.cap = "Conditions of the records within the accessible area"}
-offered <- m_availability(sim$env, biased, m = m)
-offered
+offered <- m_availability(env, biased, m = m)
 plot_m_availability(offered)
 ```
 
-Two other functions reach an area in a different way. `m_minimal()` enlarges a
-circle until the environment stops changing. `m_simulate()` lets the species
-spread from its records, cell by cell, through suitable conditions.
+It does: in no part of the records' range is the area short of cells.
 
-```{r mother, cache = TRUE}
-smallest <- m_minimal(biased, sim$env, steps = 6, n = 3000, seed = 1)
-smallest
-spread <- m_simulate(biased, sim$env, n_rep = 5, n_events = 10,
-                     kernel_sd = 2, seed = 1)
+Two more functions find an area in a different way. `m_simulate()` lets the species spread from its records step by step,
+like a game on a board, through cells that suit it:
+
+```{r msim, cache = TRUE, message = FALSE}
+spread <- m_simulate(biased, env, n_rep = 5, n_events = 10, kernel_sd = 2, seed = 1)
 spread
 ```
 
-`m_minimal()` gives an honest "no": along a steady gradient every larger circle
-adds new conditions, so there is no smallest sufficient area.
+`m_minimal()` draws larger and larger circles and stops when a larger one brings no new conditions:
+
+```{r mmin, cache = TRUE, message = FALSE}
+m_minimal(biased, env, steps = 6, n = 3000, seed = 1)
+```
+
+Here it gives an honest "no". In our country the conditions change steadily from one side to the other, so every larger circle
+brings something new. An answer like this is also a result.
 
 ## Folds that test what you want to know {#folds-that-test-what-you-want-to-know}
 
-Cross-validation can test different things, depending on how the data are
-divided. We add places that were visited and where the species was absent:
+To test a model we hide a part of the data, a *fold*, and predict it
+([tutorial 1](tutorial-first-workflow.html#how-to-test-a-model)). But *which* part? It makes a big difference. For this experiment we
+add places that were visited and where the species was absent, and divide the points in three ways:
 
-```{r folds}
-absent <- draw((1 - sim$truth) * (effort + 0.05), 250, 2)
-pts <- rbind(cbind(biased, obs = 1), cbind(absent, obs = 0))
+```{r folds, message = FALSE}
+absent <- draw((1 - truth) * (effort + 0.05), 250, 2)
+d <- training_data(biased, absent, env)
 set.seed(1)
 folds <- list(
-  random = sample(rep(1:4, length.out = nrow(pts))),
-  blocks = spatial_folds(pts, k = 4, block_size = 200, occ = pts$obs, seed = 1),
-  environment = environmental_folds(pts, sim$env, k = 4, occ = pts$obs,
-                                    seed = 1))
-cross_validate <- function(fold) {
-  x <- cbind(pts, extract(sim$env, pts[c("lon", "lat")], ID = FALSE))
-  p <- numeric(nrow(x))
-  for (k in unique(fold)) {
-    g <- suppressWarnings(glm(obs ~ poly(env1, 2) + poly(env2, 2), binomial,
-                              x[fold != k, ]))
-    p[fold == k] <- predict(g, x[fold == k, ], type = "response")
-  }
-  p
-}
-# no environment at all: the share of presences among the 5 nearest records
-neighbours <- function(fold) {
-  km <- as.matrix(distance(vect(pts, crs = "EPSG:4326")))
-  sapply(seq_len(nrow(pts)), function(i) {
-    train <- which(fold != fold[i])
-    mean(pts$obs[train[order(km[i, train])[1:5]]])
-  })
-}
-round(sapply(folds, function(f) {
-  c(climate_model = auc_score(pts$obs, cross_validate(f)),
-    neighbours_only = auc_score(pts$obs, neighbours(f)))
-}), 2)
+  random = sample(rep(1:4, length.out = nrow(d))),
+  blocks = spatial_folds(d, k = 4, block_size = 200, occ = d$obs, seed = 1),
+  environment = environmental_folds(d, env, k = 4, occ = d$obs, seed = 1))
 ```
 
-- `random`: can the model fill gaps between records?
-- `blocks`: can it predict a part of the map without records?
-- `environment`: can it predict conditions that it has not seen?
+- `random`: points are drawn like lottery numbers. *Can the model fill the gaps between records?*
+- `blocks`: the map is cut into squares. *Can it predict a region without records?*
+- `environment`: similar conditions go together. *Can it predict conditions that it has never
+  seen?*
 
-The second row is not a model of the species at all: it only copies the nearest
-records. Under random folds it looks almost as good as the climate model. Under
-blocks, and most of all under environmental folds, it falls behind. **Random
-folds would not have told you which of the two has learned the niche.**
+We let two "models" compete. The first is our climate model. The second is a fraud: it looks at no climate at all, and only copies the
+five nearest records.
 
-Which one is right depends on what the map is for. How much of a score comes
-only from being near other records? `geographic_null()` predicts from the
-distance to the nearest training record and nothing else:
+```{r compete, message = FALSE, warning = FALSE}
+climate <- function(train, new) {
+  model <- glm(obs ~ poly(env1, 2) + poly(env2, 2), binomial, train)
+  predict(model, new, type = "response")
+}
+copy <- function(train, new) {
+  km <- distance(as.matrix(new), as.matrix(train[c("lon", "lat")]), lonlat = TRUE)
+  apply(km, 1, function(x) mean(train$obs[order(x)[1:5]]))
+}
+sapply(folds, function(f) {
+  a <- cross_validate(d, f, list(climate = climate), vars = c("env1", "env2"))
+  b <- cross_validate(d, f, list(copy = copy), vars = c("lon", "lat"))
+  round(c(climate = auc_score(a$obs, a$pred), copy = auc_score(b$obs, b$pred)), 2)
+})
+```
+
+With random folds the fraud is nearly as good as the real model! With blocks it falls behind, and with environmental folds even more.
+**Random folds would not have told you which of the two has learned something about the species.**
+
+`geographic_null()` does this check for your own folds. It predicts from the distance to the nearest record and
+nothing else:
 
 ```{r geonull}
-geographic_null(pts, folds$random, pts$obs)
-geographic_null(pts, folds$blocks, pts$obs)$AUC
+geographic_null(d, folds$random, d$obs)
+geographic_null(d, folds$blocks, d$obs)$AUC
 ```
 
-A model should be clearly better than this number.
-`spatial_sorting_bias()` measures the same problem for one split and gives a
-sample of test points without it:
+Your model should be clearly better than this number. `spatial_sorting_bias()` measures the same problem for a single split into training
+and test records:
 
 ```{r ssb}
 spatial_sorting_bias(biased[1:60, ], absent, biased[61:250, ], seed = 1)
 ```
 
-Points just across the border of a block are still close to the training data.
-`buffer_exclusion()` marks, for each fold, the training points to leave out.
-Folds can also come from groups (countries, data sources, observers) or from
-time:
+### Other kinds of folds {#other-kinds-of-folds}
+
+Points just across the border of a block are still close to the training data. `buffer_exclusion()` marks the training points
+that lie within a given distance of each fold, so that you can leave them out. Folds can also come from countries, data sources or
+years:
 
 ```{r otherfolds}
-left_out <- buffer_exclusion(pts, folds$blocks, buffer_km = 30)
-colSums(left_out)
+colSums(buffer_exclusion(d, folds$blocks, buffer_km = 30))   # points to leave out
 group_folds(c("north", "north", "south", "east", "south"))
 temporal_folds(c(1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020), k = 4)
 ```
 
-An average over the folds can hide one bad fold. `worst_fold()` looks for it
-and describes what is special about it:
+### One bad fold {#one-bad-fold}
 
-```{r worst, fig.height = 4.5, fig.cap = "Held-out error against the distance from the training records"}
-pts$fold <- folds$blocks
-pts$pred <- cross_validate(folds$blocks)
-audit <- worst_fold(pts, env = sim$env)
-audit
+A mean over the folds can hide one fold in which the model fails. `worst_fold()` finds it and describes what is special
+about it:
+
+```{r worst, message = FALSE, warning = FALSE}
+cv <- cross_validate(d, folds$blocks, list(climate = climate), vars = c("env1", "env2"))
+audit <- worst_fold(cv, env = env)
+```
+
+```{r worst-plot, fig.height = 4.5, fig.cap = "Error of the predictions against the distance from the training records"}
 plot_worst_fold(audit)
 ```
 
+```{r worst-text}
+audit$folds[c("fold", "n", "AUC", "dist_train_km")]
+```
+
+Here one fold is a bit weaker than the others but nothing is special about it, and the error does not grow with the distance from the
+training records. This is what you hope to see.
+
 ## Predictors that say the same thing {#predictors-that-say-the-same-thing}
 
-For the last step we build five predictors from the two real ones. We know the
-answer: `t` and `p` are independent, `sp` is `p` in other units, and `tp` and
-`txp` are mixtures. A second period, "past", is a little colder.
+Two predictors that carry the same information confuse a model. For the last experiment we build five predictors
+from our two real ones. Again we know the answer: `t` and `p` are independent, `sp` is `p` in other units, and
+`tp` and `txp` are mixtures of both. A second period, "past", is a little colder:
 
-```{r variables, fig.height = 5, fig.cap = "Largest correlation of each pair over the two periods"}
-e1 <- sim$env$env1
-e2 <- sim$env$env2
+```{r variables, message = FALSE}
+e1 <- env$env1
+e2 <- env$env2
 now <- c(e1, e2, e1 + e2 + 0.05 * e1 * e2, e1 * e2, sqrt(e2))
 names(now) <- c("t", "p", "tp", "txp", "sp")
 past <- now - 0.2 * now$t
 names(past) <- names(now)
-smp <- sample_environment(list(present = now, past = past), n = 3000,
-                          regions = list(x = c(14, 19, 24), y = c(49, 55)),
-                          seed = 1, verbose = FALSE)
-vs <- select_variables(smp, sizes = 2:3, min_region_n = 500)
-recommend_sets(vs)
-plot_correlation(vs)
+values <- sample_environment(list(present = now, past = past), n = 3000,
+                             regions = list(x = c(14, 19, 24), y = c(49, 55)),
+                             seed = 1, verbose = FALSE)
+choice <- select_variables(values, sizes = 2:3, min_region_n = 500)
 ```
 
-The suggested set is `t` and `p`, the two real predictors, and no set of three
-passes: there are only two independent things to know here. The table of scores
-shows how close the alternatives are:
+```{r correlation, fig.height = 5, fig.cap = "Largest correlation of each pair over the two periods"}
+plot_correlation(choice)
+```
+
+Values near 1 or -1 mean that the two variables say the same thing. What does the function recommend?
+
+```{r recommend}
+recommend_sets(choice)
+```
+
+It found the two real predictors, `t` and `p`. And it says that no set of three is possible. This is right, too: there *are* only two
+independent things to know here. The next figure compares the sets of two:
 
 ```{r varsets, fig.height = 4, fig.width = 9, fig.cap = "Scores of the variable sets"}
-plot_variable_sets(vs)
-correlation_by_region(vs, best_sets(vs)$set[1])
+plot_variable_sets(choice)
 ```
 
-`correlation_by_region()` repeats the check within parts of the area, because
-two predictors can be independent over a continent and nearly identical in one
-region.
+Two predictors can be independent over a continent and nearly the same within one country. `correlation_by_region()` repeats the
+check inside the regions that we gave to `sample_environment()`:
+
+```{r regions}
+correlation_by_region(choice, best_sets(choice)$set[1])[c("data_set", "region", "max_abs_rho")]
+```
 
 ## What to remember {#what-to-remember}
 
-- Uneven recording can change a map more than the choice of the algorithm. A
-  background with the same bias as the records repaired most of it here, but
-  only because the effort was known, and only where people had been at all.
-- Thinning helped less than is often expected. Compare versions with and
-  without it.
-- Choose the folds by the question the map must answer.
-- When a function says that a result is unstable or cannot be judged, that is a
-  result too: report it and compare alternatives.
-- You can repeat all this with your own settings: change the road, the number
-  of records or the model, and see what happens to the agreement with the truth.
+1. **Uneven recording can change a map more than the algorithm.** A background with the same bias as the records repaired
+   most of it, but only because we knew the effort, and only where people had been at all.
+2. **Thinning helps less than many expect.** Compare your results with and without it.
+3. **Choose the folds by the question** that your map must answer.
+4. **"Unstable" and "cannot be judged" are results, too.** Report them.
+5. **Play!** Change the road, the number of records or the model, and see what happens to the agreement with the truth.
 
-**Next:** [tutorial 8, a simulated species, judging the models](tutorial-simulated-evaluation.html).
-**Back to:** [tutorial 6, several species together](tutorial-several-species.html).
+**Back:** [tutorial 7, several species together](tutorial-several-species.html).
+**Next:** [tutorial 9, a simulated species: judging the models](tutorial-simulated-evaluation.html).

@@ -115,3 +115,31 @@ test_that("plot_filter_results maps the records by outcome", {
   expect_equal(nrow(pk[[1]]$data), nrow(kept(res)))
   expect_error(plot_filter_results(occ), "filter_occurrences")
 })
+
+test_that("plot_map draws cells in grey where asked", {
+  r <- terra::rast(nrows = 2, ncols = 3, xmin = 0, xmax = 3, ymin = 0, ymax = 2,
+                   crs = "EPSG:4326", vals = c(1:5, NA))
+  p <- plot_map(r, grey = r > 3)
+  expect_equal(nrow(p$data), 5)              # the empty cell stays empty
+  expect_equal(p$data$value, c(1, 2, 3, NA, NA))
+  fill <- ggplot2::layer_data(p, 1)$fill
+  expect_equal(toupper(fill[4:5]), rep("#D2D2D0", 2))
+  expect_false(any(toupper(fill[1:3]) == "#D2D2D0"))
+  # one mask per layer, also in separate panels
+  q <- plot_map(c(r, r * 2), grey = c(r > 3, r > 4))
+  expect_equal(as.vector(tapply(is.na(q$data$value), q$data$layer, sum)),
+               c(2, 1))
+  expect_error(plot_map(r, grey = terra::aggregate(r, 2)), "grid of `x`")
+})
+
+test_that("the base map of nearly the whole world keeps its continents", {
+  sq <- function(x, y) sf::st_polygon(list(cbind(x + c(0, 10, 10, 0, 0),
+                                                 y + c(0, 0, 10, 10, 0))))
+  land <- sf::st_sfc(sq(-100, 30), sq(0, 40), sq(110, -30), crs = 4326)
+  for (w in c(40, 120, 179)) {
+    b <- basemap(land, c(-w, w), c(-60, 80), 4326)
+    expect_equal(nrow(b), sum(c(-100, 0, 110) < w & c(-90, 10, 120) > -w))
+  }
+  area <- sum(sf::st_area(sf::st_set_crs(b, NA)))
+  expect_equal(as.numeric(area), 300)
+})

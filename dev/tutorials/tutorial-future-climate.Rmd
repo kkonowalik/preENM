@@ -1,0 +1,538 @@
+---
+title: "Tutorial 2: the toad in a future climate"
+---
+
+```{r setup, include = FALSE}
+library(terra)
+library(mgcv)
+library(randomForest)
+pct <- function(x) paste0(round(100 * x), "%")
+```
+
+The climate is changing. Will there still be a place for the yellow-bellied
+toad? Questions like this are among the most frequent uses of species
+distribution models, and among the easiest to get wrong. A model *always*
+returns a map of the future. The program does not warn you when the map means
+nothing.
+
+This tutorial makes such a map in a few lines. Most of its length goes into
+the question that matters more: **which parts of the map can we believe?**
+
+![A yellow-bellied toad in a former quarry in northern Germany](../reference/figures/photo-bombina-variegata.jpg){width=60%}
+
+*The yellow-bellied toad. Photo:
+[Kathy2408](https://commons.wikimedia.org/wiki/File:1-_Gelbbauchunke_Steinbruch_Liekwegen_HA_212_Landkreis_Schaumburg.jpg),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized.*
+
+We stay with the
+[yellow-bellied toad](https://en.wikipedia.org/wiki/Yellow-bellied_toad) of
+[tutorial 1](tutorial-first-workflow.html), because you already know its records
+and models. It is a good example for another reason too: the toad needs small
+pools that last long enough for its tadpoles, so hotter and drier summers could
+affect it directly.
+
+## The questions, one by one {#the-questions-one-by-one}
+
+| Question | Functions |
+|---|---|
+| [How different will the climate be?](#how-different-will-the-climate-be) | `environment_shift()`, `plot_map()` |
+| [Did the model ever see such conditions?](#did-the-model-ever-see-such-conditions) | `niche_truncation()`, `extrapolation_risk()` |
+| [What do the models predict?](#what-do-the-models-predict) | `predict_maps()`, `ensemble_models()` |
+| [Why do the predictions differ?](#why-do-the-predictions-differ) | `partition_uncertainty()` |
+| [How much area is lost or gained?](#how-much-area-is-lost-or-gained) | `thresholds()`, `range_metrics()` |
+| [Would any species lose?](#would-any-species-lose) | `null_occurrences()`, `transfer_bias_test()` |
+| [When, where and how fast?](#when-where-and-how-fast) | `suitability_trend()`, `biotic_velocity()`, `climate_velocity()` |
+| [Where can we trust the map?](#where-can-we-trust-the-map) | `reliability_report()` |
+
+Three words from climate research:
+
+- A **climate model** (GCM, *general circulation model*) is a simulation of
+  the whole atmosphere and ocean. About thirty exist, and they do not agree.
+- A **scenario** (SSP, *shared socioeconomic pathway*) is a story of how much
+  greenhouse gas mankind will emit. SSP2-4.5 is a middle way, SSP5-8.5 one with
+  very high emissions.
+- A **projection** is the result of a climate model under one scenario. It says "if
+  this, then that" and is not a forecast.
+
+## The start: tutorial 1 in short {#the-start-tutorial-1-in-short}
+
+These lines repeat the steps of the first tutorial, with larger cells
+(10 arc-minutes, about 18 km) to save time. If a line is unclear, look there.
+
+```{r start, eval = FALSE}
+library(preENM)
+library(terra)
+library(mgcv)
+library(randomForest)
+```
+
+```{r records, cache = TRUE, message = FALSE}
+land <- sf::st_as_sf(geodata::world(resolution = 3, path = "."))
+
+# records: read, check the names, filter, remove the released toads of Finland
+occ <- read_gbif("0028942-261214114630708.zip")
+occ <- match_names(occ, kingdom = "Animalia", verbose = FALSE)
+rules <- filter_settings("strict", target_taxon = "Bombina variegata",
+                         max_coord_unc_m = 5000,
+                         drop_tests = c("grid_cell_centre", "lattice_dataset",
+                                        "grid_uncertainty_block",
+                                        "stacked_dataset", "coarse_decimals"))
+res <- filter_occurrences(occ, rules, filter_layers(land = land),
+                          verbose = FALSE)
+toads <- subset(kept(res), countryCode != "FI")
+
+# the accessible area M
+L <- linking_distance(toads, link_search = c(20, 200))
+m <- delimit_m(toads, link_km = L, land = land)
+```
+
+```{r climate-now}
+map_borders(land)
+
+# the climate of 1970-2000: four variables that matter for the toad
+vars <- c("bio5", "bio6", "bio12", "bio15")
+europe <- ext(-6, 32, 36, 56)
+prepare <- function(climate) {
+  names(climate) <- paste0("bio", 1:19)
+  crop(climate[[vars]], europe)
+}
+today <- prepare(geodata::worldclim_global("bio", res = 10, path = "."))
+in_m <- crop_to_m(today, m)
+
+# one record per cell, a background that follows the recording effort
+pres <- thin_by_cell(toads, in_m)
+effort <- gbif_effort_rasters("0028982-261214114630708.zip",
+                              extent = c(-11, 42, 35, 60))$n_records
+effort <- crop_to_m(resample(effort, in_m, method = "near"), m)
+bg <- sample_background(in_m, n = 5000, effort = effort, seed = 1)
+d <- training_data(pres, bg, in_m)
+```
+
+The variables are the warmth of the summer (bio5), the cold of the winter (bio6), the
+amount of rain (bio12) and its seasonality (bio15). The slope of tutorial 1 is
+left out: it is the same today and in the future, and at 18 km it says little.
+
+The three models are the ones of tutorial 1:
+
+```{r models}
+balance <- function(obs) ifelse(obs == 1, 1, sum(obs == 1) / sum(obs == 0))
+
+fit_glm <- function(train, new) {
+  curves <- paste0("poly(", names(new), ", 2)")
+  w <- balance(train$obs)
+  model <- glm(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
+}
+fit_gam <- function(train, new) {
+  curves <- paste0("s(", names(new), ", k = 5)")
+  w <- balance(train$obs)
+  model <- gam(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
+}
+fit_rf <- function(train, new) {
+  n <- min(table(train$obs))
+  model <- randomForest(factor(obs) ~ ., train, sampsize = c(n, n))
+  predict(model, new, type = "prob")[, "1"]
+}
+models <- list(GLM = fit_glm, GAM = fit_gam, RF = fit_rf)
+```
+
+## How different will the climate be? {#how-different-will-the-climate-be}
+
+WorldClim offers the projections of many climate models, already brought to the
+same cells as the climate of today. **Never use just one.** We take three that
+differ in how strongly they react to greenhouse gases, each under two
+scenarios, for the years 2061 to 2080:
+
+```{r climate-future}
+runs <- expand.grid(gcm = c("MPI-ESM1-2-HR", "IPSL-CM6A-LR", "UKESM1-0-LL"),
+                    ssp = c("245", "585"), stringsAsFactors = FALSE)
+future <- lapply(1:6, function(i) {
+  prepare(geodata::cmip6_world(runs$gcm[i], runs$ssp[i], "2061-2080", "bioc",
+                               res = 10, path = "."))
+})
+names(future) <- paste(c("MPI", "IPSL", "UKESM"), rep(c("SSP245", "SSP585"),
+                                                      each = 3))
+names(future)
+```
+
+How much warmer do the summers become? We subtract the map of today from each
+map of the future:
+
+```{r warming, fig.width = 10, fig.height = 6, fig.cap = "Change of the highest temperature of the warmest month, 2061-2080 against 1970-2000"}
+warming <- rast(lapply(future, function(f) f$bio5 - today$bio5))
+plot_map(warming, legend = "deg C",
+         colours = hcl.colors(50, "YlOrRd", rev = TRUE),
+         title = "How much hotter the hottest month becomes")
+```
+
+```{r warming-numbers}
+round(global(warming, "mean", na.rm = TRUE), 1)
+```
+
+Averaged over the map, the hottest month becomes 3 to 10 degrees hotter,
+depending on the climate model and the scenario. The two matter about equally:
+UKESM under the *moderate* scenario is nearly as hot as IPSL under the *very high*
+one. UKESM belongs to the "hot models", which warm faster than other evidence
+suggests (Hausfather et al. 2022), so read its maps as the upper end of what may
+happen.
+
+Did you notice the dark spot in the eastern Alps in both IPSL maps? Climate
+models calculate with cells of 100 km and more, and their local oddities are
+carried over when the result is drawn on finer cells. Do not build a
+conclusion on such a spot.
+
+Degrees are hard to judge. For a species another question matters more: does the
+kind of climate that exists today still exist, and is there any that did not exist
+before? `environment_shift()` compares the two maps:
+
+```{r shift}
+environment_shift(today, future)
+```
+
+The first lines say it in words. *Disappearing* is the share of today's cells with
+conditions that will not exist anywhere on the map, and *novel* the share of
+future cells with conditions that do not exist today. In the mildest projection
+15% disappear and 6% are novel, in the strongest 71% and 40%. The table shows which
+variable is behind it: cold winters (bio6) disappear, and hot summers (bio5)
+are new. Rain changes much less.
+
+## Did the model ever see such conditions? {#did-the-model-ever-see-such-conditions}
+
+Before we predict anything, we ask whether the models *can* know the answer. They
+have learned from the climate in M, today. There are two ways in which this may not
+be enough.
+
+**First: does M show where the niche ends?** Suppose that toads live even in
+the hottest places of M. Then the data do not show how much heat is too
+much, and a model can only guess. `niche_truncation()` checks this, and with
+`projections` it also checks whether the future goes beyond such an unknown end:
+
+```{r truncation}
+tr <- niche_truncation(pres, in_m, projections = future)
+```
+
+```{r truncation-plot, fig.height = 4.8, fig.width = 8, fig.cap = "Conditions in M and conditions at the records"}
+plot_niche_truncation(tr)
+```
+
+```{r truncation-table}
+tr$variables[c("layer", "truncated_low", "truncated_high")]
+```
+
+`TRUE` means that the toads live right up to this end of the conditions in M, so
+that the limit of the niche is not visible. This concerns cool summers, cold
+winters, much rain and rain that falls evenly. But the climate moves the other
+way, towards **hot** summers and **mild** winters, and for these ends the table says
+`FALSE`: M contains hotter places than those where the toads live. This is good
+news, because the models have seen that it can be too hot for the toad.
+
+**Second: how far do the models have to extrapolate?** A summer of 38 degrees
+does not exist in M. Whatever a model predicts for it is a continuation of its
+curve into the unknown. `extrapolation_risk()` finds such cells:
+
+```{r extrapolation, fig.height = 4.6, fig.width = 11, fig.cap = "Cells with conditions that the models have not seen (IPSL, SSP5-8.5)"}
+ex <- extrapolation_risk(d[vars], future[["IPSL SSP585"]])
+plot_extrapolation_risk(ex)
+```
+
+Each panel answers another question. The left one marks cells where at least one variable
+lies outside anything in the training data; the middle one, cells with a new
+*combination* of known values (e.g. as hot as in Spain and as wet as in
+Norway); the right one, cells that are simply far from all training
+conditions (MOP, *mobility-oriented parity*).
+
+In this projection 40% of the cells lie outside the range of the training data,
+most of them because of the heat: in Spain, Italy, the Hungarian plain, along the
+lower Danube and in Turkey. New combinations play no role. The third method
+is the most cautious and marks more than half of the map.
+
+In the red cells the models know only the direction: "hotter than the places
+that are already too hot". That the suitability will be low there is plausible. *How*
+low is a guess.
+
+## What do the models predict? {#what-do-the-models-predict}
+
+Now the prediction itself. `predict_maps()` fits each model once to the data of
+today and applies it to every climate in the list:
+
+```{r maps}
+maps <- predict_maps(d, c(list(today = today), future), models)
+```
+
+This gives 3 models x 7 climates = 21 maps. For a first look we average the three
+models in each climate:
+
+```{r ensembles, message = FALSE, fig.width = 11, fig.height = 8, fig.cap = "Mean suitability of three models, today and in six projections"}
+ensembles <- lapply(maps, ensemble_models, method = "mean")
+suitability <- rast(lapply(ensembles, function(e) e$raster$ensemble))
+plot_map(suitability, limits = c(0, 1), legend = "Suitability",
+         title = "Suitability for the yellow-bellied toad")
+```
+
+In every projection the suitable conditions shrink, and what remains is in the
+mountains: the Alps, the Carpathians, the Pyrenees and the Dinaric Alps.
+
+The first map holds a warning as well. It shows suitable conditions in Belarus and
+northern Ukraine, where the toad does not live; there its relative, the
+[fire-bellied toad](https://en.wikipedia.org/wiki/European_fire-bellied_toad)
+(*Bombina bombina*), does. **Suitable climate is not presence**, today or in the
+future.
+
+## Why do the predictions differ? {#why-do-the-predictions-differ}
+
+The six maps of the future are not the same, and behind each are three models that do
+not agree either. Who is responsible for the differences: the climate models,
+the scenarios or our own algorithms? `partition_uncertainty()` divides the
+variation between them. We give it all 18 maps and a table that says how each was
+made:
+
+```{r partition, fig.height = 5.4, fig.width = 11, fig.cap = "What causes the differences between the projections"}
+all_maps <- rast(unname(maps[-1]))
+design <- data.frame(algorithm = rep(names(models), 6),
+                     climate_model = rep(runs$gcm, each = 3),
+                     scenario = rep(runs$ssp, each = 3))
+parts <- partition_uncertainty(all_maps, design)
+plot_partition(parts)
+```
+
+Each colour on the map marks the source that matters most in a cell, and the bar
+sums it up. The algorithms (32%) and the climate models (34%) cause about one
+third of the variation each, the scenarios only 9%. "Interactions" means that the
+sources act together, e.g. that two algorithms agree in a mild climate and
+disagree in a hot one.
+
+This is why one climate model with one algorithm is not enough: such a study
+would show none of these differences, and its readers would take the result for
+certain. The small share of the scenarios does *not* mean that
+emissions do not matter. It says that our three climate models differ even more
+than the two scenarios do until 2080.
+
+## How much area is lost or gained? {#how-much-area-is-lost-or-gained}
+
+To count area we need a threshold (see
+[tutorial 1](tutorial-first-workflow.html#from-suitability-to-range)). It comes
+from the map of today and is then used for all climates. We take two rules, to see
+how much depends on them, and count only inside M, because a toad
+cannot walk to Scotland:
+
+```{r range, cache = TRUE, message = FALSE}
+th <- thresholds(extract_predictions(suitability$today, pres, bg))
+two_rules <- th[th$rule %in% c("maxTSS", "p10"), ]
+area <- range_metrics(crop_to_m(suitability, m), two_rules, baseline = "today")
+```
+
+```{r range-plot, fig.height = 4.5, fig.width = 8, fig.cap = "Suitable area within M under two threshold rules"}
+plot_range_metrics(area, metric = "area_km2")
+```
+
+```{r range-table}
+change <- subset(area$change, metric == "area_km2")
+change
+```
+
+`relative` is the change as a proportion: -0.25 is a loss of a quarter. All
+projections agree on the direction. They do not agree on the size at all: the
+loss lies between 23% and 92%. Report this whole range and not only the mean.
+The threshold hardly matters here, because the two rules happen to give almost the
+same value; in tutorial 1 they did not.
+
+## Would any species lose? {#would-any-species-lose}
+
+Here is a question that is rarely asked. Our models learned from the climate in M.
+In the future, much of this climate becomes rare. So would the model not predict a
+loss for *any* species that lives in this area, even for one without any
+preference?
+
+We can find out. `null_occurrences()` places the records at random, which creates
+species that do not care about the climate. They are "recorded" by the same
+people as the toad, so we give the function the map of the recording effort. `transfer_bias_test()` then fits the same
+model to these species and compares their change with that of the toad:
+
+```{r null, cache = TRUE, cache.extra = "d", message = FALSE}
+project <- function(points) {
+  train <- training_data(points, bg, in_m)
+  maps <- predict_maps(train, list(today = in_m,
+                                   later = crop_to_m(future[["IPSL SSP585"]], m)),
+                       models["GLM"])
+  c(today = maps$today$GLM, later = maps$later$GLM)
+}
+random <- null_occurrences(in_m, pres, n_sets = 99, method = "bias",
+                           weight = effort, seed = 1)
+bias <- transfer_bias_test(fit = project, points = pres, null_points = random,
+                           maps = FALSE, verbose = FALSE)
+```
+
+```{r null-plot, fig.height = 4.2, fig.cap = "Predicted change for the toad and for 99 random species"}
+plot_transfer_bias(bias)
+```
+
+```{r null-text}
+bias
+```
+
+The grey shape shows the 99 random species, the blue point the toad. Random species
+lose a little, too, 0.03 on average: this part of the change has nothing to do with
+the toad. But the toad loses 0.24, far more than any of them. **The loss comes from the
+records, and the climate really matters to this animal.**
+
+Now look at the second line of the table, `share_declining`. Suitability falls in 93% of
+the cells for the toad, which sounds dramatic. But for the random species it falls
+in 79% on average, and for some of them in more than 90%. So the sentence "suitability
+declines on 93% of the area" would say almost nothing about the toad. Without the
+comparison we would not have noticed.
+
+## When, where and how fast? {#when-where-and-how-fast}
+
+So far we looked at one period. Climate models also show the way there. We take
+one climate model and one scenario, and five periods:
+
+```{r series}
+periods <- c("2021-2040", "2041-2060", "2061-2080", "2081-2100")
+series <- lapply(periods, function(p) {
+  prepare(geodata::cmip6_world("MPI-ESM1-2-HR", "585", p, "bioc", res = 10,
+                               path = "."))
+})
+names(series) <- periods
+steps <- predict_maps(d, c(list("1970-2000" = today), series), models)
+steps <- rast(lapply(steps, mean))             # the mean of the three models
+years <- c(1985, 2030, 2050, 2070, 2090)       # the middle of each period
+```
+
+**Where does it get better, where worse?** `suitability_trend()` fits a line to the
+five values of each cell:
+
+```{r trend, fig.height = 5.4, fig.cap = "Change of suitability from 1985 to 2090 (MPI, SSP5-8.5)"}
+limit <- two_rules$threshold[two_rules$rule == "maxTSS"]
+trend <- suitability_trend(steps, times = years, threshold = limit)
+plot_suitability_trend(trend, layer = "change")
+```
+
+Brown cells get worse, green cells better. Nearly all of today's suitable area
+gets worse, most of all on the Balkans and in the eastern Carpathians. The few
+green cells are in the high Alps, which are too cold for the toad today.
+
+**How fast does the climate move?** Imagine that the climate of your home town
+wanders off, and you want to follow it. How far do you have to travel, per
+year? This is the *velocity of climate change*. `climate_velocity()` computes it,
+here for the warmth of the summer:
+
+```{r climate-velocity, fig.height = 5, fig.width = 10, fig.cap = "Velocity of the summer temperature until 2061-2080 (MPI, SSP5-8.5)"}
+speed <- climate_velocity(today$bio5, series[["2061-2080"]]$bio5,
+                          interval = 2070 - 1985)
+plot_climate_velocity(speed)
+```
+
+The left map follows today's climate into the future: how far away will it be? In
+the mountains it is often enough to climb a few hundred metres, so the speed is low
+(blue). On the plains the same climate moves away by several kilometres per
+year (orange). The right map looks back: how far away is the nearest place that has
+the future climate already today? Black cells have no counterpart at
+all.
+
+For a toad this matters. It walks, and it needs pools on the way. A climate that
+moves away by kilometres every year is out of its reach, and one that
+moves up the nearest slope may not be.
+
+**And how fast does the suitable area move?** `biotic_velocity()` follows its centre
+and its margins through the periods:
+
+```{r biotic, fig.height = 4.6, fig.cap = "Centre and margins of the suitable area in M through time"}
+moved <- biotic_velocity(crop_to_m(steps, m), times = years,
+                         thresholds = limit, continuous = FALSE)
+plot_biotic_velocity(moved)
+```
+
+The numbers on the lines are speeds in kilometres per year, towards the north. Two
+things stand out. The **southern** margin moves north, faster and faster. The
+**northern** margin does not follow: at the end it even comes back. So the area is
+not moving, it is *shrinking from the south*.
+
+One caution: we look only inside M, and the map of M ends in northern Germany and
+southern Poland. The northern margin could not go further even if the climate
+allowed it.
+
+## Where can we trust the map? {#where-can-we-trust-the-map}
+
+We have collected two reasons for doubt that can be drawn on a map: the models
+disagree, and the conditions are new. `reliability_report()` puts them side by
+side:
+
+```{r reliability, fig.height = 4.8, fig.width = 10, fig.cap = "Two reasons for doubt (IPSL, SSP5-8.5)"}
+doubt <- reliability_report(ensemble = ensembles[["IPSL SSP585"]], novelty = ex)
+plot_reliability_report(doubt)
+```
+
+The scale is relative: 1 marks the most doubtful cells of the map, 0 the least doubtful.
+Southern Europe is doubtful for both reasons. In the Alps, in Germany and in
+the Czech Republic the conditions are known, and the models mostly agree. This is
+where the projection can say most.
+
+Show such a map beside every projection that you publish. An even
+clearer way is to grey out the parts that the models cannot know:
+
+```{r final, fig.height = 5.6, fig.width = 8, fig.cap = "Change of suitability by 2061-2080, mean of six projections, only where the models know the conditions"}
+mean_change <- mean(suitability[[-1]]) - suitability$today
+known <- lapply(future, function(f) {
+  extrapolation_risk(d[vars], f, n_summary = 1000)$raster$nt1 >= 0
+})
+known_in <- sum(rast(known))                   # number of projections, 0 to 6
+plot_map(mean_change, type = "difference", legend = "Change",
+         grey = known_in < 4,
+         title = "Change of suitability, mean of six projections",
+         subtitle = "Grey: unknown conditions in three or more of them")
+```
+
+## What may we say? {#what-may-we-say}
+
+This is a statement that our results support:
+
+> Under all six projections the climate becomes less suitable for the
+> yellow-bellied toad over most of its accessible area. By 2061-2080 the
+> suitable area is 23 to 92% smaller than today, and what remains is mainly in the
+> mountains. The size of the loss depends on the climate model and on the
+> algorithm as much as on anything else. For southern Europe the models
+> extrapolate, and the values there should not be interpreted.
+
+And these are statements that they do *not* support:
+
+- *"The toad will lose 92% of its range."* This is one of six projections, the
+  hottest, and it is about climate, not about toads.
+- *"The toad will move up into the high Alps."* Nobody has tested whether it can get
+  there or whether there are pools.
+- *"The toad will survive in the Carpathians."* Cells of 18 km know nothing about
+  the loss of pools, about forestry, roads or diseases.
+
+## What to remember {#what-to-remember}
+
+1. **A model always gives a map of the future.** Whether it means something is for
+   you to check, *before* you look at the map.
+2. **Use several climate models and scenarios**, and say which part of the
+   differences comes from where.
+3. **Show where the conditions are new.** There the map shows the shape of a
+   curve, not knowledge.
+4. **Compare with random species.** Part of a predicted loss can come from the
+   design of the study.
+5. **Suitable does not mean occupied.** A place may become suitable without a toad
+   ever getting there, and a population may survive for long where the model says
+   that it should not.
+
+## Where else {#where-else}
+
+- [Tutorial 3](tutorial-invasive-species.html) projects a tree to another
+  continent and to the future.
+- [Tutorial 6](tutorial-past-climates.html) goes the other way, into the past, where
+  fossil pollen can tell whether a projection was right.
+- [Tutorial 10](tutorial-simulated-transfer.html) uses a simulated species, whose
+  true future is known, to test the tools of this page.
+- The manual describes the functions in
+  [Maps, ranges and uncertainty](maps-and-uncertainty.html).
+
+## References {#references}
+
+- Hausfather Z, Marvel K, Schmidt GA, Nielsen-Gammon JW, Zelinka M (2022) Climate
+  simulations: recognize the 'hot model' problem. *Nature* 605: 26-29.
+  [doi:10.1038/d41586-022-01192-2](https://doi.org/10.1038/d41586-022-01192-2)
+
+**Back:** [tutorial 1](tutorial-first-workflow.html).
+**Next:** [tutorial 3, an invasive species](tutorial-invasive-species.html).

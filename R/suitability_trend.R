@@ -318,7 +318,7 @@ plot_suitability_trend <- function(x, layer = c("change", "slope",
                   title = paste0("Trend of suitability, ", min(s$times),
                                  " to ", max(s$times)),
                   subtitle = paste0(sub, if (!is.null(s$threshold))
-                    paste0("\nGrey: below ", s$threshold, " at every time"),
+                    paste0("\nGrey: below ", signif(s$threshold, 3), " at every time"),
                     ""),
                   caption = if (layer != "class" && tot) paste0(
                     "Gain ", sm$cells[3], " cells (", pct(sm$share[3]),

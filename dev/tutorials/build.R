@@ -11,6 +11,8 @@
 # in the page; without it everything is run again and an error stops the
 # build.
 args <- commandArgs(TRUE)
+# names and places in any language are written as they are, not as <U+00F6>
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
 name <- args[1]
 root <- normalizePath(".")
 stopifnot(file.exists(file.path(root, "DESCRIPTION")))
@@ -23,6 +25,13 @@ suppressMessages(pkgload::load_all(root, quiet = TRUE))
 src <- file.path(root, "dev", "tutorials", paste0(name, ".Rmd"))
 fig <- file.path(root, "man", "figures", paste0(name, "-"))
 unlink(Sys.glob(paste0(fig, "*.png")))
+# the downloads of GBIF lie in the subfolder gbif; a link beside the other
+# data lets the tutorials read them by their plain names
+for (z in list.files(file.path(data_dir, "gbif"), "[.]zip$")) {
+  if (!file.exists(file.path(data_dir, z))) {
+    file.symlink(file.path("gbif", z), file.path(data_dir, z))
+  }
+}
 cache <- file.path(normalizePath(data_dir), paste0("cache_", name), "")
 if (!draft) unlink(cache, recursive = TRUE)
 knitr::opts_knit$set(root.dir = normalizePath(data_dir))
@@ -53,9 +62,10 @@ note <- paste0("<!-- Written by dev/tutorials/build.R from ",
                "one. -->")
 end <- which(txt == "---")[2]
 out <- c(txt[seq_len(end)], "", note, txt[-seq_len(end)])
+if (any(grepl("<U+", out, fixed = TRUE))) warning("Escaped letters left.")
 con <- file(file.path(root, "vignettes", "articles", paste0(name, ".Rmd")),
-            open = "w", encoding = "UTF-8")
-writeLines(out, con)
+            open = "wb")
+writeLines(enc2utf8(out), con, useBytes = TRUE)
 close(con)
 cat(name, "built in", round(difftime(Sys.time(), t0, units = "mins"), 1),
     "min;", length(Sys.glob(paste0(fig, "*.png"))), "figures\n")

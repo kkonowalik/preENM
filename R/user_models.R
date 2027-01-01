@@ -107,6 +107,11 @@ to_crs_of <- function(p, r) {
 #' The result depends on how the folds were made. Random folds of clustered
 #' records test only the filling of gaps and look too good; spatial blocks
 #' test the prediction of regions without records (Roberts et al. 2017).
+#' Background points often lie in a cell that also holds a record. When random
+#' folds put the two into different folds, a flexible model remembers the
+#' record and is wrong about the background point, so that its accuracy comes
+#' out too low, not too high. A message tells when this concerns more than 10%
+#' of the background (preENM default, not from the literature).
 #' Everything that learns from the data belongs inside the function, e.g. a
 #' choice of variables made by their effect on the response; otherwise the
 #' test points have helped to build the model.
@@ -136,6 +141,14 @@ cross_validate <- function(data, folds, models, vars = NULL, seed = 1) {
   vars <- model_vars(data, vars)
   folds <- check_user_folds(folds, data)
   ks <- sort(unique(folds[!is.na(folds)]))
+  twins <- twin_share(data, folds, vars)
+  if (isTRUE(twins > 0.1)) {
+    message(round(100 * twins), "% of the background points have exactly the ",
+            "conditions of a record in another fold, mostly because they lie ",
+            "in the same cell. Flexible models (e.g. random forest) then look ",
+            "worse than they are; spatial blocks keep such pairs together ",
+            "(?cross_validate).")
+  }
   out <- lapply(names(models), function(m) {
     do.call(rbind, lapply(ks, function(k) {
       test <- which(folds == k)
@@ -154,6 +167,28 @@ cross_validate <- function(data, folds, models, vars = NULL, seed = 1) {
   out <- do.call(rbind, out)
   rownames(out) <- NULL
   out
+}
+
+# Share of the background points whose predictor values are identical to those
+# of a record in another fold: a model that remembers the record must be wrong
+# about the point.
+twin_share <- function(data, folds, vars) {
+  if (!"obs" %in% names(data)) {
+    return(NA_real_)
+  }
+  ok <- !is.na(folds)
+  key <- do.call(paste, c(unname(as.list(data[ok, vars, drop = FALSE])),
+                          sep = "|"))
+  obs <- data$obs[ok]
+  k <- folds[ok]
+  # the folds that hold a record with these values
+  rec <- unique(data.frame(key = key[obs == 1], k = k[obs == 1]))
+  n_folds <- table(rec$key)
+  bg <- obs == 0
+  n <- as.integer(n_folds[match(key[bg], names(n_folds))])
+  n[is.na(n)] <- 0L
+  own <- paste(key[bg], k[bg]) %in% paste(rec$key, rec$k)
+  mean(n - own > 0)
 }
 
 #' Maps of your own models

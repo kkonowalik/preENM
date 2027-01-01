@@ -4,511 +4,919 @@ title: "Tutorial 1: a first complete workflow"
 
 ```{r setup, include = FALSE}
 library(terra)
-library(randomForest)
-d_gbif <- "gbif"
 ```
 
-The yellow-bellied toad (*Bombina variegata*) breeds in small, often
-temporary pools in the hill country and mountains of central and
-south-eastern Europe. It is a good species for a first model: it is easy to
-recognise, widely recorded and widespread. The question is an ordinary
-one: **where in its range are the conditions suitable for the toad?**
+Where does a species find suitable conditions? A **species distribution
+model** (SDM, also called ecological niche model, ENM) answers this by
+comparing the places where the species was found with the conditions that are
+available around them. This tutorial builds such a model from start to end,
+with real records. You need no experience with such models: every step says
+what is done, why, and how to read the result.
 
-This tutorial goes through the whole workflow once, from the downloaded
-records to the text of the methods section. It uses the functions that almost
-every study needs. The other tutorials take up special problems.
+![A yellow-bellied toad in a former quarry in northern Germany](../reference/figures/photo-bombina-variegata.jpg){width=70%}
 
-preENM does not fit models. The three models here come from `glm()`, maxnet
-and randomForest, and any other software would do as well: preENM prepares
-its input and judges its output.
+*The yellow-bellied toad in the nature reserve Alter Steinbruch Liekwegen,
+Germany. Photo:
+[Kathy2408](https://commons.wikimedia.org/wiki/File:1-_Gelbbauchunke_Steinbruch_Liekwegen_HA_212_Landkreis_Schaumburg.jpg),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized.*
 
-**You will use:** `read_gbif()`, `match_names()`, `filter_settings()`,
-`filter_occurrences()`, `filter_report()`, `filter_sensitivity()`,
-`linking_distance()`, `plot_linking()`, `delimit_m()`, `crop_to_m()`, `topo_indices()`,
-`thin_by_cell()`, `sample_environment()`, `select_variables()`,
-`gbif_target_group_sql()`, `gbif_effort_rasters()`, `sample_background()`,
-`background_sufficiency()`, `suggest_block_size()`, `spatial_folds()`,
-`niche_truncation()`, `evaluate_cv()`, `cv_sensitivity()`, `fold_report()`,
-`select_models()`, `ensemble_models()`, `prediction_overlap()`,
-`thresholds()`, `range_metrics()`, `cite_occurrences()` and `odmap_table()`.
+## The species and the question {#the-species-and-the-question}
+
+The [yellow-bellied toad](https://en.wikipedia.org/wiki/Yellow-bellied_toad)
+(*Bombina variegata*) is a small toad of the hills and mountains of central
+and south-eastern Europe. It breeds in small, often temporary pools, in
+ruts, ditches and quarries. We chose it for the first tutorial because
+
+- nobody confuses it with another animal once its belly is seen, so most
+  records are correct;
+- it is widespread and there are many records;
+- and its records show nearly every problem that real data have.
+
+The question is an ordinary one: **where in Europe are the conditions
+suitable for the toad?**
+
+> **What you will see here.** The choice of the *background*, a step that many
+> studies mention in half a sentence, changes the final map more than the
+> choice between the modelling algorithms. The usual measures of accuracy do
+> not show it. Look out for it in the section
+> [Was the correction worth it?](#was-the-correction-worth-it)
+
+## The workflow at a glance {#the-workflow-at-a-glance}
+
+preENM does not fit models. It prepares what goes into a model and examines
+what comes out of it; the model itself comes from any package you like.
+
+| Step | Question | Functions |
+|---|---|---|
+| [Records](#the-records) | Where was the species found? | `read_gbif()`, `match_names()` |
+| [Cleaning](#cleaning) | Which records can be trusted? | `filter_settings()`, `filter_occurrences()`, `filter_report()`, `filter_sensitivity()`, `plot_filter_results()` |
+| [Accessible area](#the-accessible-area) | Which area could the species have reached? | `linking_distance()`, `delimit_m()`, `crop_to_m()` |
+| [Predictors](#predictors) | Which conditions may matter? | `topo_indices()`, `thin_by_cell()`, `sample_environment()`, `select_variables()` |
+| [Background](#background-and-recording-effort) | With what are the records compared? | `gbif_target_group_sql()`, `gbif_effort_rasters()`, `sample_background()`, `background_sufficiency()` |
+| [Models and validation](#models-and-validation) | How well do the models predict? | `training_data()`, `suggest_block_size()`, `spatial_folds()`, `cross_validate()`, `evaluate_cv()`, `cv_sensitivity()`, `fold_report()` |
+| [Limits of the niche](#the-limits-of-the-niche) | Where should the model not be used? | `niche_truncation()` |
+| [Combining models](#combining-the-models) | Which map do we believe? | `select_models()`, `predict_maps()`, `ensemble_models()`, `prediction_overlap()` |
+| [Range](#from-suitability-to-range) | How large is the suitable area? | `thresholds()`, `range_metrics()` |
+| [Reporting](#citing-the-data-and-reporting-the-study) | What must the paper say? | `cite_occurrences()`, `odmap_table()` |
+
+Some words that come up again and again:
+
+- a **record** (or occurrence) is a place where the species was found;
+- a **predictor** is a map of one condition, e.g. the warmth of the summer;
+- a **cell** is one square of such a map, here about 9 by 6 km;
+- the **background** is a set of places that shows which conditions are
+  available; it is *not* a set of places without the species;
+- **suitability** is the output of the model, a number between 0 and 1.
 
 ## The records {#the-records}
 
-The records are a GBIF download with a DOI
-([10.15468/dl.a8jkbr](https://doi.org/10.15468/dl.a8jkbr)). Always start from
-a download and not from a search: only a download has a DOI to cite, and
-anyone can fetch exactly the same file again, without an account.
+The records come from [GBIF](https://www.gbif.org), which collects them from
+museums, surveys and citizen science. Always use a GBIF **download** and not
+the result of a search: a download has a DOI that you can cite
+([10.15468/dl.a8jkbr](https://doi.org/10.15468/dl.a8jkbr) for this one), and
+anybody can fetch exactly the same file again, without an account.
 
 ```{r download, eval = FALSE}
 library(preENM)
-library(terra)
-rgbif::occ_download_get("0028942-261214114630708")          # the toad
-occ <- read_gbif("0028942-261214114630708.zip")
+library(terra)                                         # for maps (rasters)
+rgbif::occ_download_get("0028942-261214114630708")     # saves the zip file
 ```
 
-```{r read, cache = TRUE}
-occ <- read_gbif(file.path(d_gbif, "0028942-261214114630708.zip"))
-occ <- match_names(occ, kingdom = "Animalia", verbose = FALSE)
+Now read the file and count the records of each country:
+
+```{r read}
+occ <- read_gbif("0028942-261214114630708.zip")
 nrow(occ)
 sort(table(occ$countryCode), decreasing = TRUE)[1:8]
 ```
 
-`match_names()` checks the names against the GBIF backbone, so that synonyms
-are recognised and names of other species stand out.
+Stop here for a moment. Switzerland (CH) has sixty times as many records as
+Romania (RO). This does **not** mean that the toad is sixty times as common
+there. The Carpathians hold large populations. It means that more people look
+for toads in Switzerland, and that they send their observations to GBIF. This
+is called **sampling bias**: records show where the species lives *and* where
+people search. A model cannot tell the two apart by itself, and we come back to
+this when we choose the background.
+
+### Are the names right? {#are-the-names-right}
+
+Records arrive under many names: old names, subspecies, misspelt names.
+`match_names()` looks up each name in the taxonomic backbone of GBIF and adds
+the accepted name. The `kingdom` prevents mix-ups, because an animal and a
+plant may carry the same genus name; the species itself is set later, in the
+filter.
+
+```{r names, cache = TRUE}
+occ <- match_names(occ, kingdom = "Animalia")
+unique(occ[c("name_query", "name_accepted", "name_status")])
+```
+
+Nearly all of these names mean our species. *Rana variegata* is the name that
+Linnaeus gave the toad in 1758, when it was still counted among the frogs, and
+it is recognised as a synonym. Without this step, a filter for the name
+*Bombina variegata* would lose this record. The names that begin with `BOLD`
+belong to DNA sequences that were never given a species name.
 
 ## Cleaning {#cleaning}
 
+Some records are wrong, and many are too vague to say what the conditions at
+the place are. The filter needs to know which places are land, to find records
+in the sea. The `geodata` package supplies the outlines of all countries. We
+use them for the maps too: `map_borders()` tells preENM to draw these borders
+on every map from now on.
+
 ```{r land}
 land <- geodata::world(resolution = 3, path = ".")
+map_borders(land)
 ```
 
+`filter_settings()` holds the rules. The preset `"strict"` is a good start for a
+study of the climate; `target_taxon` is the species that we want to keep.
+
 ```{r filter, cache = TRUE, cache.extra = "land"}
-rules <- filter_settings("strict", target_taxon = "Bombina variegata",
-                         max_coord_unc_m = 10000)
+rules <- filter_settings("strict", target_taxon = "Bombina variegata")
 res <- filter_occurrences(occ, rules, filter_layers(land = land),
                           verbose = FALSE)
 res
 ```
 
-Read the summary from the top. Only
-`r round(100 * nrow(kept(res)) / nrow(occ))`% of the records are left, which
-looks alarming, but most of the loss is duplicates: the same place recorded
-many times. A model needs each place once.
+How to read this:
 
-The list of skipped tests matters as well. A test that needs a layer we did
-not supply was **not passed, it was not made**.
+- **Kept: `r round(100 * nrow(kept(res)) / nrow(occ))`%.** This looks alarming,
+  but most of the loss is duplicates, i.e. the same place recorded many times.
+  A model needs each place only once.
+- **Removed.** Each line is one test, in the order in which they were made. A
+  record is counted under the first test that it fails.
+- **Skipped tests.** A test that needs a map that we did not supply was *not
+  passed, it was not made*. For example, `built_up` needs a map of built-up
+  land (`filter_layers(built = )`). This is a different test from the one on
+  cities that the message about `ne_10m_urban_areas` belongs to: the
+  CoordinateCleaner package, which preENM calls for its tests, downloads
+  outlines of large cities from Natural Earth and removes records inside
+  them.
 
-A single number for the whole data set can hide what happened in one region.
-`filter_report()` splits it:
+### Look at the filter by region {#look-at-the-filter-by-region}
+
+One number for all records can hide what happened in one place.
+`filter_report()` splits the result, here by country:
 
 ```{r report}
-by_country <- filter_report(res, by = "countryCode")
-by_country$records <- as.vector(table(occ$countryCode)[by_country$countryCode])
-by_country$share <- round(by_country$KEPT / by_country$records, 3)
-by_country <- by_country[order(-by_country$records), ]
-head(by_country[c("countryCode", "records", "KEPT", "share", "duplicate",
-                  "grid_cell_centre", "coord_uncertainty")], 8)
-swiss <- subset(res$data, countryCode == "CH")
-nrow(unique(swiss[c("decimalLongitude", "decimalLatitude")]))
+filter_report(res, by = "countryCode")[1:9, 1:5]
 ```
 
-Look at Switzerland (`CH`): it supplies the most records of all countries and
-keeps almost none. All these records lie on only
-`r nrow(unique(swiss[c("decimalLongitude", "decimalLatitude")]))` places,
-because exact localities of the toad are not published there; the
-coordinates are the centres of grid cells. The same holds for
-the Netherlands. Keep this in mind: it comes back when we choose the
-background.
+`distinct` is the number of records without duplicates, and `share_kept` the
+share of these that passed. In Ukraine nearly everything passed, in
+Switzerland, the Netherlands and Italy very little. Why? The column with the
+uncertainty of the coordinates tells us. Here are its most frequent values, in
+metres, for Switzerland and Italy:
 
-How much does the result depend on the limit we set for the uncertainty of
-the coordinates?
+```{r why}
+places <- subset(res$data, !reason %in% "duplicate")
+uncertainty <- function(country) {
+  values <- places$coordinateUncertaintyInMeters[places$countryCode %in% country]
+  head(sort(table(values), decreasing = TRUE), 3)
+}
+uncertainty("CH")
+uncertainty("IT")
+```
+
+- **Switzerland: 3535 m.** This is half the diagonal of a square of 5 by 5 km.
+  The exact places are not published: each record was
+  moved to the centre of its 5-km square.
+- **Italy: about 27 000 m.** These records come from iNaturalist, which hides
+  the exact places of threatened species: the point was moved at random and
+  can be 27 km away from the real place.
+
+### Adapt the rules to the question {#adapt-the-rules-to-the-question}
+
+Which uncertainty is acceptable? For a toad that is only five centimetres long
+even 1 km sounds like a lot. But the limit does not depend on the size of the
+animal. It depends on the **size of the cells** of our maps: we want to know in
+which cell the toad was, not in which puddle. Our cells will be about 9 by 6 km, so
+the centre of a 5-km square is precise enough, and a point that may be 27 km
+off is not.
+
+We therefore set the limit to 5 km, and switch off the five tests that look
+for records on grids or with rounded coordinates, because we have now decided
+to accept them:
+
+```{r filter2, cache = TRUE, cache.extra = "land"}
+rules <- filter_settings("strict", target_taxon = "Bombina variegata",
+                         max_coord_unc_m = 5000,
+                         drop_tests = c("grid_cell_centre", "lattice_dataset",
+                                        "grid_uncertainty_block",
+                                        "stacked_dataset", "coarse_decimals"))
+res <- filter_occurrences(occ, rules, filter_layers(land = land),
+                          verbose = FALSE)
+filter_report(res, by = "countryCode")[1:9, 1:5]
+```
+
+Switzerland is back, Italy is not. That is the correct result, and one to
+remember: **our model will know very little about the toads of Italy.**
+
+How much does the result depend on this limit? `filter_sensitivity()` counts the
+records that would be lost under other limits:
 
 ```{r sens}
 filter_sensitivity(res, "coordinateUncertaintyInMeters",
                    thresholds = c(1000, 2000, 5000, 10000))
 ```
 
-## The accessible area {#the-accessible-area}
+If your climate maps have cells of 1 km, you need records that are precise to
+1 km, even if that costs many of them. A precise map does not help when the
+record lies in the wrong cell.
 
-The model compares places with the toad to places without records. This makes
-sense only within the area that the toad could have reached, called **M**. The
-first step is the distance at which records count as belonging together:
+### See what was removed {#see-what-was-removed}
 
-```{r link-error, error = TRUE}
-linking_distance(res)
+```{r filter-map, message = FALSE, fig.width = 11, fig.height = 6.4, fig.cap = "The records of the yellow-bellied toad before and after filtering"}
+plot_filter_results(res)
 ```
 
-An error is not always a nuisance. This one says that the records do not have
-the gaps expected: nearly all are close to their neighbours, and there is one
-long link. What is at its end?
+On the left, the removed records are coloured by the reason. Always look at
+this map. Are the lost records spread over the whole range, or did one region
+lose everything? And do the remaining ones make sense?
+
+One thing does not: there is a point in the south-west of Finland, 700 km from
+the other records.
 
 ```{r finland}
 toads <- kept(res)
-subset(toads, countryCode == "FI",
-       c(gbifID, decimalLongitude, decimalLatitude, year, locality))
-toads <- subset(toads, countryCode != "FI")
+subset(toads, countryCode == "FI", c(year, locality))
 ```
 
-Three records from the south-west of Finland, far from the range of the
-species. The locality is the pond of a former waste water treatment plant,
-which suggests that somebody released the animals. They would have stretched
-the accessible area across the Baltic Sea. We remove them and search within
-distances that suit an animal of this size:
+The Finnish word *jätevedenpuhdistamo* means a waste water treatment plant:
+these toads live in a pond of a former plant, where somebody must have released
+them. They are real toads, correctly identified, with exact coordinates, and no
+automatic test can find them. They would still spoil the study, because they
+did not get there by themselves.
+
+If you have a map of the natural range of your species, e.g. from the IUCN Red
+List, give it to the filter with `filter_layers(range = )`, and such records are
+removed automatically. Here we take them out by hand:
+
+```{r no-finland}
+toads <- subset(toads, countryCode != "FI")
+nrow(toads)
+```
+
+## The accessible area {#the-accessible-area}
+
+A species distribution model compares the places where the species was found
+with the conditions around them. But how far around? If we took the whole world,
+the model would learn that toads do not live in the Sahara. This is true and
+useless. The comparison is fair only within the area that the species could have
+reached by itself. This area is called **M**, for *movement*.
+
+preENM derives it from the records. First it looks for the distance at which
+records belong together. Imagine that you connect each record with its nearest
+neighbours: most lines are short, and a few long ones bridge the gaps between
+separate groups. Where the lines become much longer is the **linking
+distance**. We search between 20 and 200 km, distances that make sense for an
+animal that walks:
 
 ```{r link, fig.height = 4.5, fig.cap = "The longest links between neighbouring groups of records"}
 L <- linking_distance(toads, link_search = c(20, 200))
-L
 plot_linking(L)
 ```
 
+Each point in the figure is one link, the longest on the left. The dashed lines
+mark the distances found. Records up to `r round(L$L)` km apart are treated as
+connected; `delimit_m()` joins them and draws the area around them:
+
 ```{r m, fig.height = 6, fig.cap = "Accessible area of the yellow-bellied toad"}
 m <- delimit_m(toads, link_km = L, land = land)
-m
 plot_m_area(m, land = land)
 ```
 
+The blue area is M. Everything that follows happens inside it. It is an
+assumption, not a measurement: with a good reason you can set it in another
+way, and `delimit_m()` offers several (see the article
+[Records and the accessible area](records-and-m.html)).
+
 ## Predictors {#predictors}
 
-Climate comes from WorldClim at 5 arc-minutes (about 9 km in the north-south
-direction). Bioclimatic variables 8, 9, 18 and 19 are left out, because they
-combine temperature and precipitation of one quarter and jump at places where
-the quarter changes. The slope is added as a simple description of the
-terrain.
+### Climate and terrain {#climate-and-terrain}
+
+The climate comes from [WorldClim](https://www.worldclim.org): 19
+*bioclimatic variables* that summarise temperature and rain over the year. We
+add the slope of the terrain, which `topo_indices()` computes from a map of
+altitudes.
 
 ```{r climate}
 bio <- geodata::worldclim_global("bio", res = 5, path = ".")
 names(bio) <- paste0("bio", 1:19)
-elev <- geodata::worldclim_global("elev", res = 5, path = ".")
-europe <- ext(-12, 42, 34, 58)
-slope <- topo_indices(crop(elev, europe), indices = "slope")
-env <- c(crop(bio, europe)[[-c(8, 9, 18, 19)]], slope)
-env <- crop_to_m(env, m)
+elevation <- geodata::worldclim_global("elev", res = 5, path = ".")
+
+europe <- ext(-12, 42, 34, 58)          # west, east, south, north
+slope <- topo_indices(crop(elevation, europe), indices = "slope")
+climate <- crop(bio, europe)[[-c(8, 9, 18, 19)]]
+env <- crop_to_m(c(climate, slope), m)
 names(env)
 ```
 
-The model cannot tell two records in one cell apart, so one per cell is enough:
+The variables 8, 9, 18 and 19 are left out on purpose. They describe, for
+example, the temperature of the wettest three months. Where the wettest season
+changes from summer to winter, the value jumps from one cell to the next,
+although the climate does not. Such steps exist only in the calculation, and a
+model would learn from them.
+
+### One record per cell {#one-record-per-cell}
+
+Two toads in the same cell have the same climate. The second one tells the
+model nothing new, and many records in well-searched places would count too
+much. `thin_by_cell()` keeps one per cell:
 
 ```{r cells}
 pres <- thin_by_cell(toads, env)
 nrow(pres)
 ```
 
-Many of these variables say the same thing twice. `select_variables()` looks
-for sets without strong correlations. We also define a set of our own, from
-what we know about the animal: warmth of the summer, cold of the winter,
-amount of rain and its seasonality (temporary pools have to fill, and must not dry
-out too early), and slope.
+```{r records-map, fig.height = 5.6, fig.cap = "Mean annual temperature in M and the records used"}
+plot_map(env$bio1, points = pres, point_size = 0.4, legend = "deg C",
+         title = "Mean annual temperature and the records of the toad")
+```
+
+### Choosing variables {#choosing-variables}
+
+Sixteen predictors are too many, because most say the same thing twice: where
+the summer is warm, the whole year is warm. If two predictors go hand in hand,
+a model cannot tell which one matters. `select_variables()` searches for sets in
+which no two variables are strongly correlated.
+
+It needs the values of the predictors, not the maps. For large maps it would be
+slow to use every cell, so `sample_environment()` takes the values of a random
+sample of cells:
+
+```{r sample}
+values <- sample_environment(list(present = env), n = 20000, seed = 1,
+                             verbose = FALSE)
+```
+
+How many variables should there be? There is no magic number. Few variables are
+easy to interpret; more variables describe the niche better, until they start
+to repeat each other. We let the function try sets of three to seven:
 
 ```{r select}
-smp <- sample_environment(list(present = env), n = 20000, seed = 1,
-                          verbose = FALSE)
-sets <- list(ecological = c("bio5", "bio6", "bio12", "bio15", "slope"))
-vs <- select_variables(smp, sizes = 3:5, reference_sets = sets)
-vs
-sets$suggested <- kept(vs)
+choice <- select_variables(values, sizes = 3:7)
+choice
 ```
 
-```{r tree, fig.height = 6, fig.cap = "Correlation tree of the predictors with the best sets"}
-plot_variable_tree(vs)
+The suggestion is the largest size that passes the two limits: no pair of
+variables with a correlation of 0.8 or more, and no variable that the others
+predict together (a *variance inflation factor*, VIF, of 5 at most). For seven
+variables no set passes. So the upper limit here comes from the data, not from
+our taste.
+
+```{r tree, fig.height = 6.4, fig.cap = "Which predictors say the same, and the best sets of each size"}
+plot_variable_tree(choice)
 ```
 
-The figure shows which variables belong together (joined below the dashed
-line), and one row for each of the best sets.
+The figure shows where the sets come from. On the left, predictors that are
+joined early say nearly the same. The dashed red line marks the limit: those
+that are joined beyond it, such as bio13 and bio16 (rain of the wettest month and
+of the wettest quarter), form one group, and a set may hold **only one** member of
+each group. The rows on the right show the best sets.
 
-The suggested set is the one with the least correlation. The function does
-not know the toad. That is why it says "choose on ecological grounds" at the
-end of its summary; we compare both sets below.
+Two things may surprise you. A variable can be part of a good small set and be
+missing in the larger one: bio14 (rain of the driest month) fits well beside two or
+three others, but once rain is described by two other variables, it adds
+nothing. And some groups have no member in the final set, because the other
+variables together already tell their story.
+
+The function knows only numbers. It does not know the toad. **You** know what
+matters to your species, and this knowledge should decide between sets that are
+equally good. Our own set holds one variable for each thing that we think
+matters:
+
+- **bio5**, the highest temperature of the warmest month: summers must be warm
+  enough for the tadpoles, but not dry out the pools;
+- **bio6**, the lowest temperature of the coldest month: the toads spend the
+  winter in the ground;
+- **bio12** and **bio15**, the amount of rain and how unevenly it falls over the
+  year: temporary pools have to fill, and to last long enough;
+- **slope**: water stays longer on flat ground.
+
+```{r sets}
+ours <- c("bio5", "bio6", "bio12", "bio15", "slope")
+suggested <- kept(choice)                # the set that the function suggests
+round(choice$union[ours, ours], 2)       # correlations within our set
+```
+
+No two of our variables reach a correlation of 0.8 (or -0.8), so our set is
+allowed. Further below we test which of the two sets predicts better.
 
 ## Background and recording effort {#background-and-recording-effort}
 
-People record toads where people go. If the background is spread evenly, the
-model learns partly where the observers were. A common correction draws the
-background where **similar species** were recorded, here all other amphibians.
-GBIF can count them per grid cell on its own servers, so the millions of
-records need not be downloaded
-([10.15468/dl.tav9vy](https://doi.org/10.15468/dl.tav9vy)):
+The model needs to know which conditions are available to the toad. For this we
+draw points all over M, the **background**. Remember that these are not places
+without toads: nobody has looked there on our behalf.
+
+How they are drawn matters, because of the sampling bias that we saw at the
+beginning. If the points are spread evenly, the comparison "records against
+background" contains two differences: where toads live, and where people
+search. The model mixes them up. The remedy is to draw the background with the
+**same bias** as the records. Then the bias is on both sides, and cancels out.
+
+But how can we know where people search? We look where they recorded *similar*
+species. Somebody who reports frogs and newts would report a yellow-bellied
+toad too. So we count the records of all other amphibians. These are millions
+of records, but GBIF can count them per grid cell on its own computers and send
+only the counts ([10.15468/dl.tav9vy](https://doi.org/10.15468/dl.tav9vy)).
+`gbif_target_group_sql()` writes the request:
 
 ```{r effort-sql, eval = FALSE}
-sql <- gbif_target_group_sql(europe, group = c(class = "Amphibia"),
-                             exclude_species = "Bombina variegata",
-                             cell = 0.1, years = c(1981, 2026))
-download_gbif_effort(sql, "effort_amphibia")
+request <- gbif_target_group_sql(europe, group = c(class = "Amphibia"),
+                                 exclude_species = "Bombina variegata",
+                                 cell = 0.1, years = c(1981, 2026))
+download_gbif_effort(request, "effort_amphibia")       # needs a GBIF account
 ```
+
+`gbif_effort_rasters()` turns the table that GBIF sends into a map. We bring it
+to the cells of our climate maps with `resample()`:
 
 ```{r effort}
-tab <- read.delim(unz(file.path(d_gbif, "0028982-261214114630708.zip"),
-                      "0028982-261214114630708.csv"))
-effort <- gbif_effort_rasters(tab, c(-11, 42, 35, 60))[["n_records"]]
-effort <- crop_to_m(resample(effort, env[[1]], method = "near"), m)
-plot(log10(effort + 1), main = "Other amphibians recorded, log10(n + 1)")
+effort <- gbif_effort_rasters("0028982-261214114630708.zip",
+                              extent = c(-11, 42, 35, 60))
+effort <- crop_to_m(resample(effort$n_records, env, method = "near"), m)
 ```
 
-Switzerland is the most intensively searched part of the map. This is where
-the coarse Swiss records come back: the filter has removed nearly all Swiss
-toads, while the other Swiss amphibians are still counted. A model would see a
-well-searched country without toads and conclude that it is unsuitable. **The
-species and the group that measures the effort must be treated in the same
-way.** For the countries that lost more than 99% of their records we
-therefore admit that we do not know, and leave them out of the training data.
-The finished models can still predict there.
-
-```{r unknown}
-lost <- land[land$NAME_0 %in% c("Switzerland", "Netherlands", "Liechtenstein")]
-env_fit <- mask(env, lost, inverse = TRUE)
-pres <- subset(pres, !countryCode %in% c("CH", "NL", "LI"))
-nrow(pres)
+```{r effort-map, fig.height = 5.4, fig.cap = "Where people record amphibians"}
+plot_map(log10(effort + 1), legend = "log10(n + 1)",
+         title = "Records of other amphibians",
+         subtitle = "1 = about 10 records in a cell, 2 = 100, 3 = 1 000")
 ```
 
-```{r background}
-bg_even <- sample_background(env_fit, n = 4000, seed = 1)
-bg_effort <- sample_background(env_fit, n = 4000, method = "effort",
-                               effort = effort, seed = 1)
-```
+France, Switzerland and Austria are searched thoroughly, the Balkans and the
+eastern Carpathians hardly at all.
 
-Are 4 000 points enough to represent the conditions in M?
+### How many points? {#how-many-points}
 
-```{r sufficiency, fig.cap = "Coverage of the environment by the background"}
-suf <- background_sufficiency(env_fit[[sets$ecological]], seed = 1,
-                              ns = c(500, 1000, 2000, 4000, 8000))
+`background_sufficiency()` draws backgrounds of different sizes and checks how
+much of the conditions in M they represent:
+
+```{r sufficiency, cache = TRUE, fig.cap = "How well backgrounds of different size represent M"}
+suf <- background_sufficiency(env[[ours]], seed = 1,
+                              ns = c(500, 1000, 2000, 5000, 10000, 20000))
 plot_background_sufficiency(suf)
 ```
 
-The coverage still rises at the largest number, so no size is marked as
-sufficient. It rises because rare combinations of conditions are found one by
-one; the distributions of the single variables (right panel) hardly change
-after 4 000. We go on with 4 000, about as many as there are presences.
+The green line counts kinds of conditions, and it is still rising at 20 000
+points, because very rare conditions are found one by one. But look at the dashed
+line: it counts how much **land** has conditions that the background
+represents. This gives a clear rule: take the smallest number that represents 99%
+of the area. Here this is `r format(suf$n_area, big.mark = " ")`, also the
+number that many programs use by default.
+
+Now let us draw the background, once following the effort, and once evenly, to
+see later what difference it makes:
+
+```{r background}
+bg_effort <- sample_background(env, n = 10000, effort = effort, seed = 1)
+bg_even <- sample_background(env, n = 10000, seed = 1)
+```
+
+```{r background-map, fig.width = 10, fig.height = 4.6, fig.cap = "The two backgrounds"}
+plot_map(env$bio1, points = list("Following the effort" = bg_effort,
+                                 "Even" = bg_even),
+         point_size = 0.1, legend = "deg C")
+```
 
 ## Models and validation {#models-and-validation}
 
-Each algorithm is a function that takes the training data and returns a
-function that predicts. This keeps the rest of the code the same for all:
+### The table of training data {#the-table-of-training-data}
 
-```{r fit}
-algorithms <- list(
-  GLM = function(x, y) {
-    f <- reformulate(paste0("poly(", names(x), ", 2)"), "y")
-    w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
-    g <- suppressWarnings(glm(f, binomial, cbind(x, y = y), weights = w))
-    function(new) as.numeric(predict(g, new, type = "response"))
-  },
-  Maxnet = function(x, y) {
-    g <- maxnet::maxnet(y, x, classes = "lq")
-    function(new) as.numeric(predict(g, new, type = "cloglog"))
-  },
-  RF = function(x, y) {
-    n <- rep(min(table(y)), 2)
-    g <- randomForest(x, factor(y), ntree = 500, sampsize = n)
-    function(new) as.numeric(predict(g, new, type = "prob")[, "1"])
-  }
-)
+Every modelling program wants the same table: one row per point, a column that
+says whether the point is a record (1) or background (0), and the values of the
+predictors. `training_data()` makes it:
+
+```{r data}
+d <- training_data(pres, bg_effort, env)
+head(d[c("lon", "lat", "obs", ours)], 3)
+table(d$obs)
 ```
 
-To validate a model, some records are held back. If they are picked at
-random, each has a neighbour in the training data and the test is too easy.
-Spatial blocks prevent this, but how large should they be?
+### Three models {#three-models}
 
-```{r block}
-bs <- suggest_block_size(env[[sets$ecological]], points = pres, seed = 1)
+There are many algorithms, and nobody knows in advance which one suits a
+species. We take three common ones of very different kinds:
+
+- **GLM**, a regression: each predictor gets a simple curve with one bend;
+- **GAM**, its flexible relative: the data decide how each curve bends;
+- **Random forest** (RF), which grows hundreds of decision trees and takes the
+  mean of their votes.
+
+Here each one is a small function with two arguments: `train` is the table to
+learn from, `new` holds the conditions to predict for. This is the only part of
+the tutorial where models are fitted. To try another algorithm, write another
+function with the same two arguments.
+
+```{r models}
+library(mgcv)                            # comes with R
+library(randomForest)
+
+# records and background shall count equally, although there are more points
+balance <- function(obs) ifelse(obs == 1, 1, sum(obs == 1) / sum(obs == 0))
+
+fit_glm <- function(train, new) {
+  curves <- paste0("poly(", names(new), ", 2)")
+  w <- balance(train$obs)
+  model <- glm(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
+}
+fit_gam <- function(train, new) {
+  curves <- paste0("s(", names(new), ", k = 5)")
+  w <- balance(train$obs)
+  model <- gam(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
+}
+fit_rf <- function(train, new) {
+  n <- min(table(train$obs))             # as many records as background points
+  model <- randomForest(factor(obs) ~ ., train, sampsize = c(n, n))
+  predict(model, new, type = "prob")[, "1"]
+}
+models <- list(GLM = fit_glm, GAM = fit_gam, RF = fit_rf)
+```
+
+What about Maxent, the most popular algorithm for this kind of data? It fits in
+the same way, but takes about a minute per model with this many points, so we leave
+it out here. Add it with these lines if you like:
+
+```{r maxnet, eval = FALSE}
+models$Maxent <- function(train, new) {
+  model <- maxnet::maxnet(train$obs, train[names(new)], classes = "lq")
+  predict(model, new, type = "cloglog")[, 1]
+}
+```
+
+### How to test a model {#how-to-test-a-model}
+
+A model can describe its own data very well and still fail elsewhere. An honest
+test hides some of the records from the model, lets it predict them, and
+compares. This is called **cross-validation**: the data are divided into, say,
+five parts (*folds*); five times, one part is hidden and the model is fitted to
+the other four.
+
+If the folds are drawn at random, the test is too easy: each hidden record has
+neighbours a few kilometres away that the model has seen. So we divide the
+*map* instead, into large squares (*spatial blocks*), and hide whole squares.
+How large should they be? Large enough that the conditions in the
+middle of a block are not simply those of its neighbours.
+`suggest_block_size()` measures over which distance the predictors stay
+similar:
+
+```{r block, cache = TRUE, cache.extra = "env"}
+bs <- suggest_block_size(env[[ours]], points = pres, seed = 1)
 bs
 ```
 
-The climate changes so slowly over Europe that independence would ask for
-blocks of `r round(bs$block_size_km)` km. Our area would then consist of about
-`r round(m$report$area_km2[m$report$part == "M"] / bs$block_size_km^2)` blocks, hardly
-enough for five folds. We take 400 km, which is well above the clustering of
-the records, and check later what other sizes would have given.
+The climate changes so slowly over Europe that it takes
+`r round(bs$block_size_km)` km until two places have unrelated conditions. But
+our whole area holds only about
+`r round(m$report$area_km2[m$report$part == "M"] / bs$block_size_km^2)` blocks of
+that size, hardly enough to make five folds with records and background in each.
+This conflict is common in large study areas, and there is no perfect answer. We take
+blocks of 400 km and, to be safe, also test smaller and larger ones and random
+folds. If the conclusion is the same under all of them, the size does not
+matter.
 
-```{r data}
-training <- function(background) {
-  d <- rbind(data.frame(pres[c("lon", "lat")], obs = 1),
-             data.frame(background[c("lon", "lat")], obs = 0))
-  na.omit(cbind(d, terra::extract(env_fit, d[c("lon", "lat")], ID = FALSE)))
-}
-d <- training(bg_effort)
-folds <- lapply(c(km200 = 200, km400 = 400, km800 = 800), function(b)
-  spatial_folds(d, k = 5, block_size = b, occ = d$obs, seed = 1))
-set.seed(1)
-folds$random <- sample(rep_len(1:5, nrow(d)))
-```
-
-```{r cv, cache = TRUE}
-cross_validate <- function(d, vars, folds) {
-  runs <- expand.grid(fold = 1:5, model = names(algorithms),
-                      stringsAsFactors = FALSE)
-  do.call(rbind, lapply(seq_len(nrow(runs)), function(i) {
-    test <- folds == runs$fold[i]
-    f <- algorithms[[runs$model[i]]](d[!test, vars], d$obs[!test])
-    data.frame(d[test, ], fold = runs$fold[i], model = runs$model[i],
-               pred = f(d[test, vars]))
-  }))
+```{r folds}
+blocks <- function(size) {
+  spatial_folds(d, k = 5, block_size = size, occ = d$obs, seed = 1)
 }
 set.seed(1)
-cv_sets <- lapply(sets, function(v) cross_validate(d, v, folds$km400))
+folds <- list(random = sample(rep_len(1:5, nrow(d))),
+              km200 = blocks(200), km400 = blocks(400), km800 = blocks(800))
 ```
 
-```{r compare}
-sapply(cv_sets, function(x) {
-  e <- evaluate_cv(x)
-  setNames(e$AUC, e$model)
-})
-vars <- sets$ecological
-```
+`fold_report()` checks the folds, and the map shows them:
 
-The two sets predict about equally well. Then the choice is easy: we keep the
-one that we can interpret.
-
-Does the area contain the limits of the niche?
-
-```{r truncation}
-tr <- niche_truncation(pres, env_fit[[vars]])
-tr
-```
-
-For several variables it does not. Within Europe this does little harm, but
-these models should not be projected to a much colder or wetter climate:
-nothing in the data says what the toad would do there.
-[Tutorial 2](tutorial-invasive-species.html) shows what can happen.
-
-Now the question of the block size. Here are four designs for the same data
-and models:
-
-```{r designs, cache = TRUE}
-set.seed(1)
-cv <- lapply(folds[c("random", "km200", "km800")], function(f)
-  cross_validate(d, vars, f))
-cv <- lapply(c(cv[1:2], list(km400 = cv_sets$ecological), cv[3]), evaluate_cv)
-```
-
-```{r cvsens, fig.cap = "Performance under four validation designs"}
-cs <- do.call(cv_sensitivity, cv)
-cs
-plot_cv_sensitivity(cs)
-```
-
-The same models look best with random folds and get worse as the blocks
-grow. **None of these numbers is the true one.** Random folds answer "how good
-is the model between known places?", large blocks "how good is it in a region
-without records?". Report the design together with the number, and never compare
-the AUC of two studies that used different designs.
-
-`fold_report()` checks the folds themselves:
-
-```{r folds, fig.height = 5.5, fig.cap = "Folds of 400 km blocks"}
+```{r fold-map, fig.height = 5.6, fig.cap = "Five folds made of blocks of 400 km"}
 fr <- fold_report(d, folds$km400, occ = d$obs, block_size = 400,
-                  env = env_fit[[vars]])
-fr
+                  env = env[[ours]])
 plot_folds(fr)
 ```
 
-## Choosing and combining models {#choosing-and-combining-models}
+Each colour is one fold. The model that is tested on the green squares has seen
+only the points of the other colours.
+
+### Which set of variables is better? {#which-set-of-variables-is-better}
+
+Now everything is ready for the first comparison. `cross_validate()` runs the
+three models through the five folds, once with our variables and once with those
+that the function suggested. `evaluate_cv()` computes the accuracy:
+
+```{r cv-sets, cache = TRUE, cache.extra = "d"}
+cv_ours <- cross_validate(d, folds$km400, models, vars = ours)
+cv_suggested <- cross_validate(d, folds$km400, models, vars = suggested)
+```
+
+```{r compare-sets}
+ours_test <- evaluate_cv(cv_ours)
+suggested_test <- evaluate_cv(cv_suggested)
+data.frame(model = ours_test$model, AUC_ours = ours_test$AUC,
+           AUC_suggested = suggested_test$AUC)
+```
+
+The **AUC** is the probability that a record gets a higher suitability than a
+background point: 1 is perfect, 0.5 is no better than tossing a coin. Since the
+background also contains places with toads, and follows the places where people
+search, values near 1 are impossible here.
+
+The two sets predict about equally well. Then the choice is easy: we keep our
+own, because we can explain what each variable means for the toad.
+
+### Does the design of the test matter? {#does-the-design-of-the-test-matter}
+
+Here are the same models and data under the four ways of making folds:
+
+```{r cv-designs, cache = TRUE, cache.extra = "d"}
+tests <- lapply(folds[c("random", "km200", "km800")], function(f) {
+  evaluate_cv(cross_validate(d, f, models, vars = ours))
+})
+```
+
+```{r cvsens, fig.cap = "The same models under four tests"}
+designs <- cv_sensitivity(random = tests$random, km200 = tests$km200,
+                          km400 = ours_test, km800 = tests$km800)
+plot_cv_sensitivity(designs)
+```
+
+GLM and GAM look best with random folds and get worse as the blocks grow.
+**None of these numbers is the true one.** They answer different questions:
+random folds ask "how well does the model fill the gaps between known places?",
+large blocks ask "how well does it predict a region without any records?". So
+always report *how* a model was tested together with the number, and never compare the
+AUC of two studies that were tested in different ways.
+
+The random forest behaves strangely: with random folds it is the worst of all. The
+message above explains it. Many background points lie in the same cell as a
+record. If chance puts the two into different folds, the forest has learned
+"this cell is a record", and then it is asked about the background point of the
+same cell, and is wrong. Blocks keep the two together, so the problem disappears.
+
+## The limits of the niche {#the-limits-of-the-niche}
+
+A model can learn a limit only if the data show it. Suppose that the toad needs
+at least some degree of summer warmth. To see this, M must contain places that
+are warm enough, with toads, **and** places that are too cold, without them.
+If the toads live right up to the coldest summers in M, we cannot know whether
+they would also live where it is colder still. The niche is then **truncated**:
+cut off by the edge of the data and not by the biology. `niche_truncation()`
+checks this for each variable:
+
+```{r truncation}
+tr <- niche_truncation(pres, env[[ours]])
+tr
+```
+
+```{r truncation-plot, fig.height = 5, fig.width = 8, fig.cap = "Conditions in M and conditions used by the toad"}
+plot_niche_truncation(tr)
+```
+
+In each panel, the upper bar shows the conditions in M and the lower one those at
+the records. The thick part holds 90% of the values, the thin line all of them.
+Look at the **ends**:
+
+- **bio5, hot end (right).** The thick bar of the records ends well before that
+  of M. There are hotter places, and the toads are rare in them. Here the
+  data show a limit.
+- **bio12, wet end (right).** The records go right up to the edge of M and are
+  even more frequent there. Toads live in the wettest places that exist in M. Would
+  they live where it is wetter still? The data cannot say.
+
+So yes, the niche is probably truncated: for cold winters (bio6), for rain that
+falls evenly over the year (bio15) and for much rain (bio12). For bio5 and slope the
+printed result says "not clear", because the records use these ends about as often as
+chance would have it.
+
+What does this mean for our map? Inside Europe little, because the model is used
+only for conditions that it has seen. But these models should not be used to
+predict the toad in a much colder or wetter climate: nothing in the data says
+what it would do there. [Tutorial 2](tutorial-future-climate.html) takes up exactly
+this problem, with the climate of the future.
+
+## Combining the models {#combining-the-models}
+
+### How good are the models? {#how-good-are-the-models}
 
 ```{r evaluate}
-cv$km400
-sel <- select_models(cv$km400, rule = "threshold",
-                     min_metrics = c(AUC = 0.65, Boyce = 0.7), plot = FALSE)
-sel
+ours_test[c("model", "AUC", "AUC_sd", "TSS", "Boyce")]
 ```
 
-The three models do about equally well, and the folds differ far more than
-the models do. There is no reason to pick one and throw the
-others away. We combine them:
+Two more measures appear here. The **TSS** tells how well a yes/no map would
+separate records from background (0 = by chance, 1 = perfectly). The **Boyce
+index** asks whether records become more frequent, step by step, as the predicted
+suitability rises (1 = they do, 0 = no relation); it was made for data without
+absences.
 
-```{r maps}
-map_all <- function(background) {
-  d <- training(background)
-  cells <- na.omit(as.data.frame(env[[vars]], cells = TRUE))
-  rast(lapply(algorithms, function(a) {
-    r <- env[[1]]
-    r[] <- NA
-    r[cells$cell] <- a(d[vars], d$obs)(cells[vars])
-    r
-  }))
-}
-set.seed(1)
-maps <- map_all(bg_effort)
-names(maps) <- names(algorithms)
+```{r evaluate-plot, fig.height = 4.5, fig.cap = "Accuracy of the three models; the bars show how much the folds differ"}
+plot_models(ours_test, x = "Boyce", y = "AUC")
 ```
 
-```{r ensemble, fig.height = 4.2, fig.width = 9, fig.cap = "Ensemble and the disagreement of its members"}
-ens <- ensemble_models(maps, sel)
+The bars are much longer than the distances between the points: the
+models differ less among each other than each of them differs from one region to the
+next. There is no reason to pick one and throw the others away. We combine them
+in an **ensemble**.
+
+### The map {#the-map}
+
+`predict_maps()` fits each model once more, now to *all* the data, and draws its
+map. `ensemble_models()` combines the maps:
+
+```{r maps, cache = FALSE}
+maps <- predict_maps(d, env, models, vars = ours)
+ens <- ensemble_models(maps)
 ens
+```
+
+```{r maps-plot, fig.height = 4, fig.width = 11, fig.cap = "Suitability according to each model"}
+plot_map(maps, limits = c(0, 1), legend = "Suitability")
+```
+
+```{r ensemble, fig.height = 4.6, fig.width = 11, fig.cap = "Ensemble and the disagreement of its members"}
 plot_ensemble(ens)
 ```
 
-The right map is as important as the left one: it shows where the prediction
-depends on the choice of algorithm. Such places should not be used to support
-a conclusion.
+On the left, dark blue means that the conditions are like those at the places with
+toads. The map on the right is as important: it shows where the models
+disagree. What you say about such places depends on the algorithm, so do not build a
+conclusion on them.
 
-Was the correction for recording effort worth the trouble? We repeat
-everything with the even background:
+### Was the correction worth it? {#was-the-correction-worth-it}
+
+We went to some length to draw a background that follows the recording effort. Did
+it change anything? To find out, we repeat everything with the even
+background:
 
 ```{r even}
-set.seed(1)
-maps_even <- map_all(bg_even)
-names(maps_even) <- names(algorithms)
-ens_even <- ensemble_models(maps_even, sel)
-prediction_overlap(c(effort = ens$raster$ensemble,
-                     even = ens_even$raster$ensemble))
+d_even <- training_data(pres, bg_even, env)
+maps_even <- predict_maps(d_even, env, models, vars = ours)
+ens_even <- ensemble_models(maps_even)
 ```
 
-```{r diff, fig.height = 4.6, fig.cap = "Change of the ensemble when the background follows the recording effort"}
+```{r diff, fig.height = 5.6, fig.cap = "What the correction for recording effort changed"}
 change <- ens$raster$ensemble - ens_even$raster$ensemble
-plot(change, main = "Effort background minus even background",
-     col = hcl.colors(50, "Blue-Red 3"), range = c(-0.7, 0.7))
-plot(land, add = TRUE, border = "grey40")
+plot_map(change, type = "difference", legend = "Difference",
+         title = "Background following the effort minus even background",
+         subtitle = "Green: more suitable after the correction; brown: less")
 ```
 
-Where the map is red, correcting for effort raised the prediction. This is
-mostly the south-east, where few people record amphibians: with an
-even background, the lack of records there was taken for a lack of toads. The
-choice of the background changed the map more than the choice between our
-algorithms would suggest, and no evaluation metric would have told us.
+The correction moved suitability from west to east. In Romania, Bulgaria and
+eastern Hungary the map now shows much better conditions, in France and Belgium
+worse ones. Without it, the model took the *few records* of the eastern
+countries for a sign of *poor conditions*.
+
+How large is this change? We compare it with the difference between two
+algorithms. The numbers are the change that half of the cells exceed (50%)
+and the one that every tenth cell exceeds (90%):
+
+```{r change-size}
+biggest <- function(x) round(quantile(abs(values(x)), c(0.5, 0.9), na.rm = TRUE), 2)
+biggest(change)                            # two backgrounds
+biggest(maps$GLM - maps$RF)                # two algorithms
+```
+
+And now the surprise. Would the usual test have warned us?
+
+```{r even-cv, cache = TRUE, cache.extra = "d_even"}
+even_folds <- spatial_folds(d_even, k = 5, block_size = 400,
+                            occ = d_even$obs, seed = 1)
+even_test <- evaluate_cv(cross_validate(d_even, even_folds, models,
+                                        vars = ours))
+data.frame(model = ours_test$model, AUC_effort = ours_test$AUC,
+           AUC_even = even_test$AUC)
+```
+
+No. By this measure the two studies are equally good, although their maps tell
+different stories about half of Europe. The reason is simple: the hidden
+records were collected by the same people as the others. A model that has
+learned where people search predicts very well where people will have searched.
+
+**Good accuracy does not prove that the background was right.** You have to
+think about the sampling yourself, and best show both maps.
 
 ## From suitability to range {#from-suitability-to-range}
 
-A map of presence and absence needs a threshold, and there are many rules:
+Sometimes a question needs a yes or no: how large is the suitable area, and how
+much of it is protected? Then you need a **threshold**: a suitability above which a cell
+counts as suitable. There is no natural one, but there are many rules.
+`extract_predictions()` reads the ensemble at the records and at the
+background, and `thresholds()` applies the rules:
 
-```{r thresholds, fig.cap = "Thresholds of the ensemble"}
-at <- function(points) terra::extract(ens$raster$ensemble,
-                                      points[c("lon", "lat")], ID = FALSE)[, 1]
-th <- thresholds(at(pres), at(bg_effort))
+```{r thresholds}
+at_points <- extract_predictions(ens$raster$ensemble, pres, bg_effort)
+th <- thresholds(at_points)
 th
+```
+
+```{r thresholds-plot, fig.cap = "Thresholds of the ensemble"}
 plot_thresholds(th)
 ```
 
+The nine rules give nine different maps. With `mutation_point` only the very best 7% of
+the background counts as suitable, with `fixed_sens` 70%. Is this variety of any use?
+Yes, because the rules make different mistakes, and you can choose the one that
+fits your question:
+
+- **Missing a suitable place would be bad**, e.g. when you look for unknown
+  populations or for places where an invader may settle. Take a low threshold:
+  `p10` accepts to lose 10% of the records, `fixed_sens` only 5%.
+- **A wrong "suitable" would be bad**, e.g. when you choose places to release
+  animals. Take a high one, such as `mutation_point`.
+- **No preference.** `maxTSS` separates the records from the background best. The same
+  rule is called `maxSSS`, and it is recommended for data without absences (Liu et
+  al. 2013).
+
+We compute the area under two of them:
+
 ```{r range}
-range_metrics(ens$raster$ensemble, th[th$rule %in% c("maxTSS", "p10"), ],
-              occurrences = pres)
+two_rules <- th[th$rule %in% c("maxTSS", "p10"), ]
+area <- range_metrics(ens$raster$ensemble, two_rules, occurrences = pres)
+area
 ```
 
-Between the two rules the suitable area differs by about a third, with the
-same model. If the question does not need a threshold, do not use one; if it
-does, report more than one rule.
+The first line to read is `area_km2`: 1.15 million km² under `maxTSS` and 1.52
+million under `p10`, a third more, **from the same model**. EOO and AOO are
+measures from the Red List of threatened species. They matter for rare species, and
+[tutorial 5](tutorial-mountain-endemic.html) uses them; for a widespread toad you can skip
+them.
+
+Where do the two rules disagree? `threshold_agreement()` counts for each cell under how
+many rules it is suitable:
+
+```{r range-map, fig.height = 5.4, fig.cap = "Suitable area under two rules"}
+agreement <- threshold_agreement(ens$raster$ensemble, two_rules)
+suitable <- as.factor(agreement$count)
+levels(suitable) <- data.frame(id = 0:2, class = c("unsuitable",
+  "suitable under one rule", "suitable under both rules"))
+plot_map(suitable, colours = c("#e3e3e3", "#a1dab4", "#225ea8"),
+         title = "Where the toad finds suitable conditions")
+```
+
+The large green area in the middle is the Hungarian plain. It is suitable under the
+generous rule only, and indeed hardly any toads were recorded there. The lowlands
+belong to a relative, the
+[fire-bellied toad](https://en.wikipedia.org/wiki/European_fire-bellied_toad).
+
+If your question does not need a yes/no map, do not make one: the suitability
+itself holds more information. If it does, report at least two rules.
 
 ## Citing the data and reporting the study {#citing-the-data-and-reporting-the-study}
 
-The records were collected by many people and institutions. This table lists
-the datasets of the records that were really used, and it is what GBIF asks
-for to give the final data set its own DOI:
+**Cite the download.** Its DOI is the correct citation for the records:
+
+> GBIF.org (31 December 2026) GBIF Occurrence Download
+> https://doi.org/10.15468/dl.a8jkbr
+
+Through this one DOI, GBIF credits every dataset in the download, so you do not have to
+list them one by one. `cite_occurrences()` is for two other cases: when a journal
+asks for the datasets that were really used after the filter, or when the records
+did not come from a download. GBIF can give such a list its own DOI.
 
 ```{r cite}
-cite <- cite_occurrences(res, final = pres, fetch = FALSE)
-head(cite, 3)
-nrow(cite)
+used <- cite_occurrences(res, final = pres, fetch = FALSE)
+nrow(used)                               # datasets with records in the model
 ```
 
-Finally, `odmap_table()` collects what the objects of this workflow know about
-themselves in the ODMAP protocol for reporting distribution models (Zurell et
-al. 2020):
+**Report what you did.** Journals increasingly ask for the
+[ODMAP protocol](https://odmap.wsl.ch/) (Zurell et al. 2020), a table with all
+decisions of a modelling study. `odmap_table()` fills in what the objects of this
+tutorial know about themselves:
 
 ```{r odmap}
 od <- odmap_table(filter = res, m = m, records = pres, background = bg_effort,
-                  variables = vs, predictors = vars, truncation = tr,
-                  block_size = bs, folds = fr, evaluation = cv$km400,
-                  selection = sel)
+                  variables = choice, predictors = ours, truncation = tr,
+                  block_size = bs, folds = fr, evaluation = ours_test)
 filled <- od[nzchar(od$value), ]
 c(filled = nrow(filled), all = nrow(od))
 data.frame(element = filled$element, value = substr(filled$value, 1, 45))[1:10, ]
 ```
 
-The rest has to be written by the author: the aims, the assumptions and the
-interpretation. With `file = "odmap.csv"` the function saves the whole table.
+The rest only you can write: the aim, the assumptions and the
+interpretation. With `file = "odmap.csv"` the whole table is saved.
 
-## What we learned {#what-we-learned}
+## What to remember {#what-to-remember}
 
-- Look at the filter by region, not only in total. Here a whole country
-  disappeared.
-- An outlier can be a real animal in the wrong place. The check was a look at
-  the locality.
-- The background is a decision about the biology and the observers, and it can
-  change the map more than the algorithm.
-- One number for the accuracy means little without the design that produced it.
+1. **Records show where people looked, too.** Compare the number of records
+   between countries before anything else.
+2. **Look at what the filter removed, by region and on a map.** With the strictest
+   rules, Switzerland had almost disappeared.
+3. **The precision of the records must match the cells of the maps**, not the size of
+   the animal.
+4. **A correct record can be a wrong one for the question**, like the released toads in
+   Finland.
+5. **The background is a decision about people as well as about the species.**
+   It changed the map, and no measure of accuracy pointed it out.
+6. **A number for the accuracy means little** without the test that produced it.
 
 ## References {#references}
 
+- Liu C, White M, Newell G (2013) Selecting thresholds for the prediction of species
+  occurrence with presence-only data. *Journal of Biogeography* 40: 778-789.
+  [doi:10.1111/jbi.12058](https://doi.org/10.1111/jbi.12058)
 - Zurell D, Franklin J, König C, Bouchet PJ, Dormann CF, Elith J, et al.
   (2020) A standard protocol for reporting species distribution models.
   *Ecography* 43: 1261-1277.
   [doi:10.1111/ecog.04960](https://doi.org/10.1111/ecog.04960)
 
-**Next:** [tutorial 2, an invasive species](tutorial-invasive-species.html).
+**Next:** [tutorial 2, the toad in a future climate](tutorial-future-climate.html).

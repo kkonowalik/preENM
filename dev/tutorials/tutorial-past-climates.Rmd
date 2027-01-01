@@ -1,512 +1,614 @@
 ---
-title: "Tutorial 5: past climates and pollen"
+title: "Tutorial 6: past climates and pollen"
 ---
 
 ```{r setup, include = FALSE}
 library(terra)
 library(mgcv)
 library(randomForest)
-d_gbif <- "gbif"
+pct <- function(x) paste0(round(100 * x), "%")
 fmt <- function(x) formatC(x, digits = 2, format = "f")
 ```
 
-A map of a species in another climate, past or future, is usually published
-without any test. For the past a test is possible: plants left pollen. The
-American beech (*Fagus grandifolia*) is a good case. It is the only beech of
-eastern North America, so beech pollen there means this species, and lakes and
-bogs with dated pollen are many. **We fit models to today's records, project
-them back 15 000 years, and ask the pollen whether they were right.**
+A map of a species in the year 2100 cannot be tested. We would have to wait. But a map of
+the *past* can be tested, because plants left traces. Each spring trees spread millions of
+pollen grains. Some fall into lakes and bogs and stay in the mud for
+thousands of years, layer upon layer. So here is a fair test for models that
+travel in time: **fit them to the trees of today, project them back
+15 000 years, and ask the pollen whether they were right.**
 
-**You will use:** `filter_occurrences()`, `thin_by_cell()`,
-`download_chelsa_trace21k()`, `trace21k_time()`, `monthly_files()`,
-`anomaly_climate()`, `climate_indices()`, `linking_distance()`,
-`delimit_m()`, `select_variables()`, `spatial_folds()`, `evaluate_cv()`,
-`outside_range()`, `extrapolation_risk()`, `download_neotoma()`,
-`neotoma_records()`, `age_slice_weights()`, `fossil_site_bins()`,
-`site_bin_slices()`, `survey_area()`, `temporal_validation()`,
-`threshold_agreement()`, `biotic_velocity()` and `climate_velocity()`.
+![American beech in Hueston Woods, Ohio](https://commons.wikimedia.org/wiki/Special:FilePath/Beech_with_Branches.jpg?width=1280){width=60%}
 
-Ages are given in **ka**: thousands of years before 1950.
+*American beech in Hueston Woods, Ohio. Photo:
+[Marqqq](https://commons.wikimedia.org/wiki/File:Beech_with_Branches.jpg),
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), resized.*
+
+## The species and the question {#the-species-and-the-question}
+
+The [American beech](https://en.wikipedia.org/wiki/Fagus_grandifolia) (*Fagus
+grandifolia*) is a large tree of the forests of eastern North America. We chose it because
+
+- it is the **only beech of the region**. Pollen often cannot be told apart between
+  species of one genus, but here beech pollen can only mean this tree;
+- **hundreds of lakes and bogs** with dated pollen were studied within its range;
+- during the last 15 000 years its **range changed a lot**, because the ice
+  age ended.
+
+> **What you will see here.** Three models that look equally good today will not be equally
+> good in the past. And a trick that raises the accuracy of today will
+> not improve the hindcast of two of them at all.
+
+| Step | Question | Functions |
+|---|---|---|
+| [Records](#records-of-today) | Where does the beech grow today? | `filter_occurrences()`, `thin_by_cell()` |
+| [Past climate](#climate-of-the-past) | What was the climate like? | `download_chelsa_trace21k()`, `trace21k_time()`, `monthly_files()`, `anomaly_climate()`, `climate_indices()` |
+| [Area](#accessible-area) | Which area could it reach? | `linking_distance()`, `delimit_m()` |
+| [Models](#predictors-and-models) | How good are the models today? | `select_variables()`, `training_data()`, `cross_validate()` |
+| [Hindcast](#projections) | What do they say about the past? | `predict_maps()`, `outside_range()`, `extrapolation_risk()` |
+| [Pollen](#the-pollen) | Where was the beech really? | `download_neotoma()`, `neotoma_records()`, `fossil_site_bins()`, `site_bin_slices()`, `age_slice_weights()` |
+| [Test](#were-the-models-right) | Were the models right? | `auc_score()`, `survey_area()`, `temporal_validation()` |
+| [Area again](#did-the-area-matter) | Did our choices matter? | `delimit_m()`, `cross_validate()` |
+| [Movement](#where-and-how-fast) | Where did the range move? | `thresholds()`, `threshold_agreement()`, `biotic_velocity()`, `climate_velocity()` |
+
+Two words: a **hindcast** is a forecast backwards, a prediction for the past. Ages are
+given in **ka**, thousands of years ago. The basic steps are explained in
+[tutorial 1](tutorial-first-workflow.html).
 
 ## Records of today {#records-of-today}
 
 The records are the GBIF download
-[10.15468/dl.9wnc3j](https://doi.org/10.15468/dl.9wnc3j), and the range map is
-the one of Little (1971).
+[10.15468/dl.9wnc3j](https://doi.org/10.15468/dl.9wnc3j).
 
 ```{r download, eval = FALSE}
 library(preENM)
 library(terra)
-rgbif::occ_download_get("0028978-261214114630708")
-occ <- read_gbif("0028978-261214114630708.zip")
+library(mgcv)
+library(randomForest)
+rgbif::occ_download_get("0028978-261214114630708")       # saves the zip file
 ```
 
-```{r read, cache = TRUE}
-occ <- read_gbif(file.path(d_gbif, "0028978-261214114630708.zip"))
+```{r read, cache = TRUE, message = FALSE}
+occ <- read_gbif("0028978-261214114630708.zip")
 occ <- occ[occ$countryCode %in% c("US", "CA"), ]
 nrow(occ)
 ```
 
-```{r land}
-land <- geodata::world(resolution = 3, path = ".")
-range_map <- makeValid(project(vect("little/fagugran.geojson"), "EPSG:4326"))
-```
+Beeches are also planted in parks. For this tree we have a good helper, the map of its natural
+range by Little (1971). If you give `filter_layers()` a range map, records far outside it
+are removed:
 
-```{r filter, cache = TRUE}
+```{r filter, cache = TRUE, message = FALSE}
+land <- sf::st_as_sf(geodata::world(resolution = 3, path = "."))
+natural_range <- sf::st_make_valid(sf::st_read("little/fagugran.geojson", quiet = TRUE))
+
 rules <- filter_settings("strict", max_coord_unc_m = 10000)
-res <- filter_occurrences(occ, rules,
-                          filter_layers(land = land, range = range_map),
+res <- filter_occurrences(occ, rules, filter_layers(land = land, range = natural_range),
                           verbose = FALSE)
-head(res$log[order(-res$log$removed), c("reason", "removed")], 6)
+head(res$log[order(-res$log$removed), c("reason", "removed")], 5)
 ```
 
-Most records are removed by the tests of CoordinateCleaner. The strict settings
-leave out, among others, records in towns, where beeches are often planted. The
-range map removes trees far from the natural range. Of
-`r format(nrow(res$data), big.mark = " ")` records,
-`r format(sum(is.na(res$data$reason)), big.mark = " ")` are kept.
+```{r filter-map, fig.height = 5.5, fig.width = 11, message = FALSE, fig.cap = "Records of American beech before and after the filter"}
+map_borders(land)
+plot_filter_results(res)
+```
+
+Most records are removed by *CoordinateCleaner*, a package that looks for suspicious
+coordinates: city centres, museums, and also towns, where beeches are often
+planted. Of `r format(nrow(res$data), big.mark = " ")` records
+`r format(sum(is.na(res$data$reason)), big.mark = " ")` are left, more than enough.
 
 ## Climate of the past {#climate-of-the-past}
 
-CHELSA-TraCE21k (Karger et al. 2023) gives the climate of the last 21 000
-years in steps of a century. We take eight moments, 2 000 years apart, and
-today's (0 ka) as their reference. `trace21k_time()` translates ages into the
-numbers used in the file names.
+How can anybody know the climate of 15 000 years ago? Climate models that compute the
+future can also compute the past. CHELSA-TraCE21k (Karger et al. 2023) is such a dataset: maps
+for each century of the last 21 000 years. We take eight moments and
+today (0 ka). `trace21k_time()` translates an age into the number that stands in
+the file names:
 
 ```{r slices}
-slices <- data.frame(kyr_bp = c(1, 3, 5, 7, 9, 11, 13, 15))
-slices$slice <- seq_len(nrow(slices))
-slices$name <- paste(slices$kyr_bp, "ka")
-trace21k_time(kyr_bp = c(0, slices$kyr_bp))
+ages <- c(1, 3, 5, 7, 9, 11, 13, 15)
+trace21k_time(kyr_bp = c(0, ages))
 ```
 
 ```{r trace-get, eval = FALSE}
-for (kyr in c(0, slices$kyr_bp)) {
-  download_chelsa_trace21k(c("tasmax", "tasmin", "pr"),
-                           time_id = trace21k_time(kyr)$time_id,
-                           extent = c(-100, -52, 25, 55), dir = "trace_ena")
+for (age in c(0, ages)) {
+  download_chelsa_trace21k(c("tasmax", "tasmin", "pr"), dir = "trace_ena",
+                           time_id = trace21k_time(age)$time_id,
+                           extent = c(-100, -52, 25, 55))
 }
 ```
 
-The files hold temperatures in tenths of a Kelvin. We convert them, and
-aggregate them to 10 arc-minutes, because pollen comes from a surrounding of
-kilometres and not from one cell of 1 km.
+These maps have cells of 1 km. That is finer than we need: the pollen in a lake comes from
+the forests of many kilometres around. We average to cells of about 18 km
+(10 arc-minutes), change tenths of a Kelvin into degrees Celsius, and save one file for each
+age with its 36 maps (12 months of highest temperature, lowest temperature
+and precipitation):
 
-```{r trace, cache = TRUE}
-box <- c(-100, -52, 25, 55)
-coarse <- function(kyr) {
-  out <- sprintf("trace_10min/trace_%d.tif", kyr)
-  if (!file.exists(out)) {
-    dir.create("trace_10min", showWarnings = FALSE)
-    id <- trace21k_time(kyr)$time_id
-    x <- rast(lapply(c("tasmax", "tasmin", "pr"), function(v) {
-      f <- monthly_files("trace_ena", v, must_contain = sprintf("_%d_v1", id))
-      a <- aggregate(rast(f), 20, "mean", na.rm = TRUE)
-      if (v != "pr") a <- a / 10 - 273.15
-      setNames(a, paste0(v, 1:12))
-    }))
-    writeRaster(x, out)
+```{r trace-coarse, eval = FALSE}
+dir.create("trace_10min")
+for (age in c(0, ages)) {
+  id <- trace21k_time(age)$time_id
+  months <- function(v) {
+    files <- monthly_files("trace_ena", v, must_contain = sprintf("_%d_v1", id))
+    aggregate(rast(files), 20, "mean", na.rm = TRUE)
   }
-  out
+  x <- c(months("tasmax") / 10 - 273.15, months("tasmin") / 10 - 273.15, months("pr"))
+  writeRaster(x, sprintf("trace_10min/trace_%d.tif", age))
 }
-trace_files <- vapply(c(0, slices$kyr_bp), coarse, "")
 ```
 
-**Never mix two sources of climate.** Our models will be fitted to WorldClim,
-which differs from TraCE21k today, even without any climate change. If we
-projected the models directly to TraCE21k, this difference would look like a
-change in time. `anomaly_climate()` avoids it: it takes the change between the
-past and today *within* TraCE21k and adds it to WorldClim (for precipitation,
-it multiplies by the ratio).
+### Never mix two climate datasets {#never-mix-two-climate-datasets}
+
+For today we use WorldClim, and for the past TraCE21k. [Tutorial 5](tutorial-mountain-endemic.html#which-climate-data)
+showed that two datasets differ even for the same years. If we simply put them
+together, this difference would look like a change of climate.
+
+The solution is called the **anomaly** method. Take only the *change* from TraCE21k (past minus
+today, both from the same dataset) and add it to WorldClim. For rain, which cannot be
+negative, multiply by the ratio instead. `anomaly_climate()` does both:
 
 ```{r anomaly}
-monthly <- function(v) crop(geodata::worldclim_global(v, res = 10, path = "."),
-                            ext(box))
-current <- c(monthly("tmax"), monthly("tmin"), monthly("prec"))
-names(current) <- paste0(rep(c("tasmax", "tasmin", "pr"), each = 12), 1:12)
-past <- lapply(trace_files, function(f) resample(rast(f), current))
-climate <- lapply(past[-1], function(p)
-  anomaly_climate(current, past = p, present = past[[1]],
-                  ratio_vars = paste0("pr", 1:12)))
-climate <- c(list(current), climate)
-names(climate) <- c("present", slices$name)
+area <- ext(-100, -52, 25, 55)                           # west, east, south, north
+wc <- function(v) crop(geodata::worldclim_global(v, res = 10, path = "."), area)
+today <- c(wc("tmax"), wc("tmin"), wc("prec"))
+names(today) <- paste0(rep(c("tmax", "tmin", "prec"), each = 12), 1:12)
+
+trace <- function(age) {
+  x <- resample(rast(sprintf("trace_10min/trace_%d.tif", age)), today)
+  setNames(x, names(today))
+}
+monthly <- lapply(ages, function(age) {
+  anomaly_climate(current = today, past = trace(age), present = trace(0),
+                  ratio_vars = paste0("prec", 1:12))
+})
+monthly <- c(list(today), monthly)
+names(monthly) <- c("today", paste(ages, "ka"))
 ```
+
+Plants do not feel the "highest temperature of March". As in tutorial 5 we turn the monthly
+maps into indices that mean something for a tree:
 
 ```{r indices}
-use <- c("bio1", "bio4", "bio5", "bio6", "bio12", "bio15", "gdd", "cmd",
-         "cold_stress")
-env <- lapply(climate, function(x)
+indices <- c("bio1", "bio4", "bio5", "bio6", "bio12", "bio15", "gdd", "cmd", "cold_stress")
+env <- lapply(monthly, function(x) {
   climate_indices(tmax = x[[1:12]], tmin = x[[13:24]], prec = x[[25:36]],
-                  indices = use))
-round(sapply(env, function(x)
-  setNames(global(x, "mean", na.rm = TRUE)[, 1], names(x))), 1)
+                  indices = indices)
+})
 ```
 
-Read this table before any map. Summers (`bio5`) were warmest at 7 ka and much
-cooler at 15 ka, winters (`bio6`) were far colder, so that the seasonality
-(`bio4`) was larger, and there was less precipitation (`bio12`).
+Always look at your climate before you use it. Here is the mean temperature of the year:
 
-One limit: the maps show today's land. The coast was further out, and the
-north was under ice until about 8 ka. Predictions in places that were covered
-by ice mean nothing.
+```{r climate-map, fig.height = 6.5, fig.width = 10, fig.cap = "Annual mean temperature (bio1) at four moments"}
+warmth <- rast(lapply(env[c("today", "5 ka", "11 ka", "15 ka")], function(x) x$bio1))
+plot_map(warmth, legend = "deg C", colours = hcl.colors(50, "RdYlBu", rev = TRUE))
+```
+
+```{r climate-table}
+round(sapply(env, function(x) global(x[[c("bio1", "bio5", "bio6", "bio12")]], "mean",
+                                     na.rm = TRUE)$mean), 1)
+```
+
+The four rows are the means of bio1 (year), bio5 (hottest month), bio6 (coldest month)
+and bio12 (rain). Fifteen thousand years ago the year was about 15 degrees colder than today on
+average over this map. Part of the cold lies over the ice sheet, which covered
+the north until about 8 ka. The maps do not show the ice, and they show the coast of today.
+A prediction at a place that lay under two kilometres of ice means nothing.
 
 ## Which area could the beech reach? {#accessible-area}
 
-`delimit_m()` can derive the linking distance from the gaps between the
-records. For a dense, continuous range it finds a short one:
+We need the accessible area M, from which the models take their background
+([tutorial 1](tutorial-first-workflow.html) explains why). `linking_distance()` looks at the
+gaps between the records and suggests a distance:
 
-```{r linking}
-pres <- thin_by_cell(kept(res), env$present)
-linking_distance(pres, link_search = c(50, 600))
+```{r linking, message = FALSE}
+presence <- thin_by_cell(kept(res), env$today)           # one record per cell
+link <- linking_distance(presence, link_search = c(50, 600))
+link$L
 ```
 
-An area that reaches only half of this distance beyond the records would be
-the range itself. That contradicts what we know: over the period we study the
-beech moved by hundreds of kilometres. The accessible area should hold the
-places that the species could have reached, so we set a longer distance, which
-is a decision and not an estimate:
+Records of a common tree lie close together, so the suggested distance is short, and the
+area would be hardly more than the range itself. But we *know* that this tree moved by
+hundreds of kilometres in the period we study. M should hold all places that the species
+could have reached, so we set a longer distance ourselves:
 
-```{r m, fig.height = 5, fig.cap = "Records and accessible area of American beech"}
-m <- delimit_m(pres, land = land, link_km = 300)
-m
+```{r m, message = FALSE, fig.height = 5, fig.cap = "Records and accessible area of American beech"}
+m <- delimit_m(presence, land = land, link_km = 300)
 plot_m_area(m, land = land)
 ```
 
-How much depends on this decision is tested [below](#did-the-area-matter).
+**This is a decision, and not a result.** Write it down when you make one, and test what it
+does. We do that [below](#did-the-area-matter).
 
 ## Predictors and models {#predictors-and-models}
 
-The predictors must not be strongly correlated in *any* of the climates that
-we use, not only today. `select_variables()` takes several data sets:
+Two predictors that are independent today can be strongly correlated in another climate,
+and a model that learned them apart gets confused. So `select_variables()` must see the
+climates of the past too. We give it four of them. The condition asks for a variable of warmth,
+one of cold and one of water:
 
-```{r select}
-env_m <- crop_to_m(env$present, m)
-smp <- sample_environment(c(list(present = env_m), env[c("5 ka", "11 ka", "15 ka")]),
-                          n = 10000, reference = "present", seed = 1,
-                          verbose = FALSE)
-vs <- select_variables(smp, sizes = 3, require_one_of = list(
-  warmth = c("bio1", "bio5", "gdd"), cold = c("bio6", "cold_stress", "bio4"),
-  water = c("bio12", "cmd")))
-vs
-vars <- kept(vs)
+```{r select, message = FALSE}
+env_m <- crop_to_m(env$today, m)
+values <- sample_environment(c(list(today = env_m), env[c("5 ka", "11 ka", "15 ka")]),
+                             n = 10000, reference = "today", seed = 1, verbose = FALSE)
+choice <- select_variables(values, sizes = 3, require_one_of = list(
+  warmth = c("bio1", "bio5", "gdd"),
+  cold   = c("bio6", "cold_stress", "bio4"),
+  water  = c("bio12", "cmd")))
+vars <- kept(choice)
+vars
 ```
 
-```{r algorithms}
-algorithms <- list(
-  GLM = function(x, y) {
-    f <- reformulate(paste0("poly(", names(x), ", 2)"), "y")
-    w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
-    g <- suppressWarnings(glm(f, binomial, cbind(x, y = y), weights = w))
-    function(new) as.numeric(predict(g, new, type = "response"))
-  },
-  GAM = function(x, y) {
-    f <- reformulate(paste0("s(", names(x), ", k = 5)"), "y")
-    w <- ifelse(y == 1, 1, sum(y == 1) / sum(y == 0))
-    g <- suppressWarnings(mgcv::bam(f, binomial, cbind(x, y = y), weights = w))
-    function(new) as.numeric(predict(g, new, type = "response"))
-  },
-  RF = function(x, y) {
-    n <- rep(min(table(y)), 2)
-    g <- randomForest(x, factor(y), ntree = 500, sampsize = n)
-    function(new) as.numeric(predict(g, new, type = "prob")[, "1"])
-  }
-)
+```{r select-plot, fig.height = 6, fig.cap = "Groups of correlated predictors in the four climates together"}
+plot_variable_tree(choice)
 ```
 
-```{r fit}
-bg <- sample_background(env_m, n = 4000, seed = 1)
-d <- rbind(data.frame(pres[c("lon", "lat")], obs = 1),
-           data.frame(bg[c("lon", "lat")], obs = 0))
-d <- na.omit(cbind(d, terra::extract(env_m, d[c("lon", "lat")], ID = FALSE)))
-d$fold <- spatial_folds(d, k = 5, block_size = 400, occ = d$obs, seed = 1)
-set.seed(1)
-cv <- do.call(rbind, lapply(names(algorithms), function(a)
-  do.call(rbind, lapply(1:5, function(k) {
-    test <- d$fold == k
-    f <- algorithms[[a]](d[!test, vars], d$obs[!test])
-    data.frame(d[test, ], model = a, pred = f(d[test, vars]))
-  }))))
-evaluate_cv(cv)
+Only one set of three variables passes all conditions in all climates: bio4 (the difference between
+summer and winter), bio5 (the heat of the summer) and bio12 (the rain of the year).
+Together they make sense for a tree of moist, temperate forests.
+
+Now the background, the table of training data and our three models from tutorial 1:
+
+```{r training, message = FALSE}
+background <- sample_background(env_m, n = 4000, seed = 1)
+d <- training_data(presence, background, env_m[[vars]])
 ```
 
-The AUC is low, and it should be. The beech fills most of its accessible area,
-so there is little contrast between records and background. This does not tell
-us yet whether the models are useful in another climate.
+```{r models}
+balance <- function(obs) ifelse(obs == 1, 1, sum(obs == 1) / sum(obs == 0))
+fit_glm <- function(train, new) {
+  curves <- paste0("poly(", names(new), ", 2)")
+  w <- balance(train$obs)
+  model <- glm(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
+}
+fit_gam <- function(train, new) {
+  curves <- paste0("s(", names(new), ", k = 5)")
+  w <- balance(train$obs)
+  model <- gam(reformulate(curves, "obs"), quasibinomial, train, weights = w)
+  predict(model, new, type = "response")
+}
+fit_rf <- function(train, new) {
+  n <- min(table(train$obs))
+  model <- randomForest::randomForest(factor(obs) ~ ., train, sampsize = c(n, n))
+  predict(model, new, type = "prob")[, "1"]
+}
+models <- list(GLM = fit_glm, GAM = fit_gam, RF = fit_rf)
+```
+
+```{r cv, cache = TRUE, cache.extra = "d", message = FALSE}
+folds <- spatial_folds(d, k = 5, block_size = 400, occ = d$obs, seed = 1)
+cv <- cross_validate(d, folds, models)
+today_test <- evaluate_cv(cv)
+```
+
+```{r cv-show}
+today_test$summary[c("model", "AUC", "TSS", "Boyce")]
+```
+
+The AUC is low. Should we give up? No. The beech grows in most of its
+accessible area, so there are few places that look *different* from it. For a common
+species a low AUC is normal. It tells nothing yet about how the models do in another climate.
+Notice also that the three models are nearly equal. Who would you trust?
 
 ## Projections, and how far they extrapolate {#projections}
 
-```{r hindcast}
-set.seed(1)
-fits <- lapply(algorithms, function(a) a(d[vars], d$obs))
-project_map <- function(f, x) {
-  cells <- na.omit(as.data.frame(x[[vars]], cells = TRUE))
-  r <- rast(x[[1]])
-  r[cells$cell] <- f(cells[vars])
-  r
-}
-maps <- lapply(fits, function(f)
-  setNames(rast(lapply(env, project_map, f = f)), names(env)))
-mean_map <- (maps$GLM + maps$GAM + maps$RF) / 3
+`predict_maps()` fits each model to the data of today and applies it to all nine climates:
+
+```{r hindcast, message = FALSE}
+maps <- predict_maps(d, lapply(env, function(x) x[[vars]]), models)
+suitability <- rast(lapply(maps, mean))                  # the mean of the models
 ```
 
-```{r mapfig, fig.height = 7, fig.width = 9, fig.cap = "Mean prediction of three models. Line: range of today (Little 1971)"}
-greens <- hcl.colors(100, "Greens 3", rev = TRUE)
-plot(mean_map, main = names(env), range = c(0, 1), nc = 3, col = greens,
-     fun = function() lines(range_map))
+```{r hindcast-map, fig.height = 8.5, fig.width = 10, fig.cap = "Hindcast for American beech, mean of three models"}
+plot_map(suitability, limits = c(0, 1), legend = "Suitability")
 ```
+
+Read the maps from "today" to "15 ka", back in time. The suitable area shrinks and moves to
+the south. That sounds right for an ice age. But "sounds right" is not a test.
+
+First, how new were these climates for the models? `outside_range()` counts the
+cells with conditions that do not exist in the training data:
 
 ```{r novelty}
-new <- vapply(env, function(x) {
-  v <- as.data.frame(x[[vars]], na.rm = TRUE)
-  mean(outside_range(v, d[vars]))
-}, 0)
+new <- sapply(env, function(x) {
+  cells <- as.data.frame(x[[vars]], na.rm = TRUE)
+  mean(outside_range(cells, d[vars]))
+})
 round(new, 2)
-ex <- extrapolation_risk(d[vars], env[["15 ka"]][[vars]], seed = 1)
-ex
 ```
 
-The first numbers are the share of the map with conditions outside those in which
-the models were fitted. Even today it is `r round(100 * new[["present"]])`%,
-because the map is larger than the accessible area. It grows `r round(100 * new[["15 ka"]])`% at 15 ka. This is a warning, not a
-verdict: the models may still be right there. We need evidence.
+Even today it is `r pct(new[["today"]])`, because the map is larger than the accessible
+area. At 15 ka it is `r pct(new[["15 ka"]])`. `extrapolation_risk()` shows where:
+
+```{r extrapolation, fig.height = 4.5, fig.width = 11, fig.cap = "Where the climate of 15 ka is new for the models (red)"}
+risk <- extrapolation_risk(d[vars], env[["15 ka"]][[vars]], seed = 1)
+plot_extrapolation_risk(risk)
+```
+
+For nearly the whole map the models have to guess. This is a warning, but not yet a
+verdict, because a guess can be right. We need evidence.
 
 ## The pollen {#the-pollen}
 
-The pollen comes from the Neotoma Paleoecology Database (Williams et al.
-2018).
+The evidence lies in the [Neotoma Paleoecology Database](https://www.neotomadb.org)
+(Williams et al. 2018), where researchers share their fossil data. We search for pollen
+cores in eastern North America that reach back at least 6 000 years and download them:
 
 ```{r neotoma-get, eval = FALSE}
 library(neotoma2)
-found <- get_datasets(datasettype = "pollen", loc = c(-98, 28, -54, 50),
-                      all_data = TRUE)
+found <- get_datasets(datasettype = "pollen", loc = c(-98, 28, -54, 50), all_data = TRUE)
 found <- as.data.frame(datasets(found))
 ids <- found$datasetid[found$age_range_old >= 6000]
 pollen <- download_neotoma(ids, cache = "neotoma_pollen.rds")
 ```
 
-A count of beech grains means little without the total, so we compute the
-percentage of beech among the pollen of trees, shrubs and herbs, in samples
-with at least 200 grains. Webb (1987) took more than 0.5% of beech pollen as a
-sign that the tree grew nearby. Less than that can be blown in from far away.
+Each row is the number of grains of one plant in one layer of mud. "Ten grains of beech" means
+little if we do not know whether it was ten of a hundred or ten of ten thousand. So we
+compute the **percentage** of beech among the pollen of trees and herbs, and use only
+layers with at least 200 counted grains:
 
 ```{r pollen, cache = TRUE}
 pollen <- readRDS("neotoma_pollen.rds")
-trees_herbs <- subset(pollen, ecologicalgroup %in% c("TRSH", "UPHE") &
-                        elementtype == "pollen" & units == "NISP" &
-                        !is.na(value))
-trees_herbs$value <- as.numeric(trees_herbs$value)
-total <- tapply(trees_herbs$value, trees_herbs$sampleid, sum)
-is_beech <- grepl("^Fagus", trees_herbs$variablename)
-beech <- tapply(trees_herbs$value * is_beech, trees_herbs$sampleid, sum)
-samples <- trees_herbs[!duplicated(trees_herbs$sampleid), ]
-id <- as.character(samples$sampleid)
+pollen <- subset(pollen, ecologicalgroup %in% c("TRSH", "UPHE") &   # trees, herbs
+                         elementtype == "pollen" & units == "NISP") # counted grains
+pollen$value <- as.numeric(pollen$value)
+pollen <- pollen[!is.na(pollen$value), ]
+
+pollen$beech <- ifelse(grepl("^Fagus", pollen$variablename), pollen$value, 0)
+total <- ave(pollen$value, pollen$sampleid, FUN = sum)
+beech <- ave(pollen$beech, pollen$sampleid, FUN = sum)
+
+samples <- pollen                                        # one row per layer:
 samples$variablename <- "Fagus"
-samples$value <- 100 * beech[id] / total[id]
+samples$value <- 100 * beech / total
 samples$units <- "%"
-samples <- samples[total[id] >= 200, ]
+samples <- samples[total >= 200 & !duplicated(samples$sampleid), ]
 ```
 
-`neotoma_records()` calibrates the radiocarbon ages, applies the limit, and
-flags each sample instead of deleting it:
+How much beech pollen proves that a beech grew nearby? Wind carries single grains very far. Webb
+(1987) took more than 0.5% as the sign, and so do we. `neotoma_records()` applies this
+limit. It also solves a second problem: **radiocarbon years are not calendar years**. Old
+studies give ages in radiocarbon years, which are too young, and the function
+converts them ("calibrates"):
 
-```{r records}
-rec <- neotoma_records(samples, "^Fagus", min_value = 0.5, max_age = 16000,
-                       slice_fun = function(age) floor(pmax(age, 0) / 2000) + 1)
-table(rec$FLAG)
-rec <- rec[rec$AGE_MAX - rec$AGE_MIN <= 2000, ]
-bins <- fossil_site_bins(rec, bin_years = 2000)
-bins <- bins[bins$BIN >= 0 & bins$BIN < 16000, ]
-table(bins$BIN)
-sites <- site_bin_slices(bins)
-sites <- sites[sites$slice %in% slices$slice, ]
+```{r records, message = FALSE}
+fossils <- neotoma_records(samples, "^Fagus", min_value = 0.5, max_age = 16000,
+                           slice_fun = function(age) floor(pmax(age, 0) / 2000) + 1)
+table(fossils$FLAG)
 ```
 
-Samples with an age known only to within more than 2 000 years are left out.
-`fossil_site_bins()` counts each lake once per 2 000 years: a hundred samples
-from one core are not a hundred independent observations.
+- `ok`: beech was there;
+- `zero_value`: the layer was studied, and beech was *not* there (or below the limit);
+- the others have no usable age or are too old.
 
-How uncertain is a single date? For one radiocarbon age of 9 000 ± 80 years,
+We divide time into eight slices of 2 000 years, so that 0-2 000 years belong to our climate of 1 ka,
+2 000-4 000 to 3 ka, and so on. Layers whose age is less certain than that are left out:
+
+```{r certain}
+fossils <- fossils[fossils$AGE_MAX - fossils$AGE_MIN <= 2000, ]
+```
+
+How uncertain can a single date be? Take a radiocarbon age of 9 000 ± 80 years.
 `age_slice_weights()` gives the probability of each century of TraCE21k:
 
 ```{r onedate}
 age_slice_weights(c14 = 9000, err = 80)
 ```
 
-The calibrated age is more than a thousand years older than the radiocarbon
-age, and spreads over several centuries. With slices 2 000 years apart that is
-harmless. For slices of a century, use these weights.
+The number -82 stands for a century about 10 200 years ago. So the real age is more than a thousand years
+older than the radiocarbon age, and it is spread over several centuries. With our long
+slices this does no harm. If you work with single centuries, use these
+weights.
 
 ## Were the models right? {#were-the-models-right}
 
-```{r sitepred}
-map_of <- expand.grid(model = names(maps), slice = slices$slice,
-                      stringsAsFactors = FALSE)
-predict_at <- function(points) {
-  do.call(rbind, lapply(seq_len(nrow(map_of)), function(i) {
-    s <- map_of$slice[i]
-    p <- if (is.null(points$slice)) points else points[points$slice == s, ]
-    r <- maps[[map_of$model[i]]][[slices$name[s]]]
-    p$pred <- terra::extract(r, p[c("lon", "lat")], ID = FALSE)[, 1]
-    p$slice <- s
-    p$model <- rep(map_of$model[i], nrow(p))
-    p
-  }))
-}
+### Test 1: lakes with beech and lakes without {#test-1}
+
+For plants of today we never know whether a species is really absent or just not recorded.
+Here we do. A lake whose mud was studied and holds no beech pollen is a **real absence**,
+or close to it. For each lake and time slice we keep one row, 1 if any layer had
+beech and 0 if none:
+
+```{r lakes}
+lakes <- fossils[fossils$FLAG %in% c("ok", "zero_value"), ]
+lakes$obs <- as.integer(lakes$FLAG == "ok")
+lakes <- aggregate(obs ~ SITEID + SLICE + LON + LAT, lakes, max)
+names(lakes) <- c("site", "slice", "lon", "lat", "obs")
+lakes <- lakes[lakes$slice <= 8, ]
+table(beech = lakes$obs, age = paste(ages, "ka")[lakes$slice])
 ```
 
-**Test 1: sites with beech against sites without.** A pollen core in which
-beech is missing is a real absence, or close to it. We can use the AUC in its
-proper sense:
+Then we read the predictions of each model at the lakes, for each lake from the map of its own
+time:
 
-```{r absences}
-found <- rec[rec$FLAG %in% c("ok", "zero_value"), ]
-found <- aggregate(cbind(obs = as.integer(FLAG == "ok")) ~ SITEID + SLICE +
-                     LON + LAT, found, max)
-names(found) <- c("SITEID", "slice", "lon", "lat", "obs")
-found <- found[found$slice %in% slices$slice, ]
-seen <- na.omit(predict_at(found))
-seen$age <- factor(slices$name[seen$slice], slices$name)
-table(beech = seen$obs[seen$model == "GLM"], seen$age[seen$model == "GLM"])
-past_auc <- sapply(split(seen, seen$age), function(x)
-  sapply(split(x, x$model), function(z) auc_score(z$obs, z$pred)))
+```{r lakes-predicted}
+predict_at <- function(points) {
+  do.call(rbind, lapply(1:8, function(s) {
+    here <- points[points$slice == s, ]
+    age <- paste(ages[s], "ka")
+    data.frame(here, age = ages[s],
+               extract(maps[[age]], here[c("lon", "lat")], ID = FALSE))
+  }))
+}
+lakes <- na.omit(predict_at(lakes))
+past_auc <- sapply(split(lakes, lakes$age), function(x) {
+  sapply(x[names(models)], auc_score, obs = x$obs)
+})
 round(past_auc, 2)
 ```
 
-The models separate sites with and without beech in every period, better than
-they separated today's records from the background. The polynomial and the
-smooth models do best (mean `r fmt(mean(past_auc["GLM", ]))` and
-`r fmt(mean(past_auc["GAM", ]))`), the random forest is weaker
-(`r fmt(mean(past_auc["RF", ]))`). In cross-validation today they were nearly
-equal. **A test in another time found a difference that the test in the
-present could not.**
+```{r past-auc, fig.height = 4.2, fig.cap = "AUC of each model at the pollen sites. The points at 0 ka are the cross-validation of today"}
+auc <- cbind("0" = today_test$summary$AUC[match(rownames(past_auc),
+                                                today_test$summary$model)], past_auc)
+colours <- c("#1b9e77", "#d95f02", "#7570b3")
+matplot(as.numeric(colnames(auc)), t(auc), type = "b", pch = 16, lty = 1, col = colours,
+        xlab = "Age (thousands of years ago)", ylab = "AUC", ylim = c(0.5, 1), las = 1)
+abline(h = 0.5, lty = 2)
+legend("topright", rownames(auc), col = colours, pch = 16, bty = "n", horiz = TRUE)
+```
 
-```{r pollenmap, fig.height = 7, fig.width = 8.5, fig.cap = "Mean prediction and pollen sites with beech (orange) and without (white)"}
-par(mfrow = c(2, 2))
-for (a in c("1 ka", "5 ka", "9 ka", "13 ka")) {
-  p <- seen[seen$age == a & seen$model == "GLM", ]
-  p <- p[order(p$obs), ]
-  plot(mean_map[[a]], main = a, range = c(0, 1), mar = c(2, 2, 2, 3.5),
-       col = greens)
-  points(p$lon, p$lat, pch = 21, cex = 0.8,
-         bg = ifelse(p$obs == 1, "#d95f02", "white"))
+**The models pass the test.** In every period they separate lakes with beech from
+lakes without, although most of these climates were new to them.
+
+There is more to see. The GLM and the GAM do best, with a mean of
+`r fmt(mean(past_auc["GLM", ]))` and `r fmt(mean(past_auc["GAM", ]))`. The random forest
+reaches only `r fmt(mean(past_auc["RF", ]))`. In the cross-validation of today the three were nearly
+equal. **The test in another time found a difference that no test of today could show.**
+A smooth curve continues in a sensible direction outside the known conditions, while a random
+forest can only repeat its last value.
+
+(Do not compare the values at 0 ka with the others directly. Today's test uses background points
+and not real absences, and is harder for that reason.)
+
+```{r pollen-map, fig.height = 7.5, fig.width = 10, fig.cap = "Hindcast and lakes with beech pollen (red circles) and without (blue triangles)"}
+four <- c("1 ka", "5 ka", "9 ka", "13 ka")
+pages <- lapply(four, function(a) {
+  here <- lakes[paste(lakes$age, "ka") == a, ]
+  here$pollen <- factor(here$obs, c(1, 0), c("beech", "no beech"))
+  plot_map(suitability[[a]], points = here, group = "pollen", point_size = 1,
+           limits = c(0, 1), legend = "Suitability", title = a,
+           colours = c("grey97", "grey55"))
+})
+gridExtra::grid.arrange(grobs = pages, ncol = 2)
+```
+
+### Test 2: when there are no absences {#test-2}
+
+Bones, leaves or seeds usually tell only where a species *was*. Then the fossil sites can be
+compared with random points, as we do for plants of today. But where should the random
+points lie? If they lie in places where nobody ever drilled a core, a model gets a good mark
+simply for low values there. They must come from the area that was searched.
+`survey_area()` draws this area around all studied lakes, with or without beech:
+
+```{r survey, message = FALSE, fig.height = 5, fig.cap = "The area searched for pollen"}
+places <- unique(na.omit(data.frame(lon = fossils$LON, lat = fossils$LAT)))
+searched <- survey_area(places)
+plot_survey_area(searched)
+```
+
+`temporal_validation()` compares the sites with the random points *of the same time slice*
+and adds a confidence interval. It wants a table with one row per site and model:
+
+```{r validate, cache = TRUE, cache.extra = "d", message = FALSE}
+one_row_per_model <- function(x) {
+  do.call(rbind, lapply(names(models), function(a) {
+    data.frame(x[c("lon", "lat", "slice")], model = a, pred = x[[a]])
+  }))
 }
+random <- spatSample(crop_to_m(suitability$today, searched$area), 1000,
+                     na.rm = TRUE, xy = TRUE)
+random <- data.frame(lon = random$x, lat = random$y, slice = rep(1:8, each = 1000))
+at_random <- na.omit(predict_at(random))
+
+sites <- site_bin_slices(fossil_site_bins(fossils, bin_years = 2000))
+sites <- sites[sites$slice <= 8, ]
+at_sites <- na.omit(predict_at(sites[c("lon", "lat", "slice")]))
+
+test <- temporal_validation(one_row_per_model(at_sites), one_row_per_model(at_random),
+                            prefix = "pollen", n_boot = 500, seed = 1)
 ```
 
-**Test 2: when there are no absences.** Fossil bones or leaves usually tell
-only where a species was. `temporal_validation()` compares the predictions at
-such sites with background points of the same period. These points should come
-from the area that was searched, or the test rewards a model for predicting
-low values where nobody drilled a core. `survey_area()` draws that area around
-all pollen sites, with and without beech:
-
-```{r survey, fig.height = 5, fig.cap = "Area surveyed by the pollen sites"}
-places <- unique(na.omit(data.frame(lon = rec$LON, lat = rec$LAT)))
-sa <- survey_area(places)
-sa
-plot_survey_area(sa)
+```{r validate-show}
+test[c("model", "pollen_AUC", "pollen_AUC_lower", "pollen_AUC_upper")]
 ```
 
-```{r validate}
-template <- crop_to_m(mean_map[["present"]], sa$area)
-background <- as.data.frame(spatSample(template, 1000, na.rm = TRUE, xy = TRUE))
-names(background)[1:2] <- c("lon", "lat")
-at_sites <- na.omit(predict_at(sites))
-at_bg <- na.omit(predict_at(background[c("lon", "lat")]))
-tv <- temporal_validation(at_sites, at_bg, prefix = "pollen", n_boot = 500,
-                          seed = 1)
-tv[c("model", "pollen_AUC", "pollen_AUC_lower", "pollen_AUC_upper",
-     "pollen_n_records")]
-```
+`fossil_site_bins()` counted each lake once per 2 000 years. A hundred layers of one lake are
+not a hundred independent witnesses.
 
-The models come in the same order as in test 1, but all values are lower. Many
-background points lie where beech did grow, so an AUC against background can
-never reach 1. Use it to compare models on the same points, and never to
-compare studies.
+The random forest comes last again, but all values are much lower than in test 1. This is
+not a contradiction. Many of the random points lie where beech did grow, so an
+AUC against random points can never come near 1. **Use such an AUC to compare models on the same
+points, and never to compare two studies.**
 
 ## Did the area matter? {#did-the-area-matter}
 
-We chose the accessible area by argument. Here are the same models fitted
-with three linking distances, judged by the cross-validation of today and by
-the pollen:
+We chose the accessible area by an argument. What if we had chosen another one? We
+repeat everything with three linking distances, and judge the models both by today and by the
+pollen:
 
-```{r mtest, cache = TRUE}
-at_pollen <- lapply(slices$slice, function(s) {
-  p <- found[found$slice == s, ]
-  na.omit(cbind(obs = p$obs, terra::extract(env[[slices$name[s]]][[vars]],
-                                            p[c("lon", "lat")], ID = FALSE)))
-})
-compare_m <- do.call(rbind, lapply(c(64, 300, 600), function(link) {
-  area <- crop_to_m(env$present, delimit_m(pres, land = land, link_km = link))
-  b <- sample_background(area, n = 4000, seed = 1)
-  x <- rbind(data.frame(pres[c("lon", "lat")], obs = 1),
-             data.frame(b[c("lon", "lat")], obs = 0))
-  x <- na.omit(cbind(x, terra::extract(area, x[c("lon", "lat")], ID = FALSE)))
-  k <- spatial_folds(x, k = 5, block_size = 400, occ = x$obs, seed = 1)
-  do.call(rbind, lapply(names(algorithms), function(a) {
-    set.seed(1)
-    now <- sapply(1:5, function(i) {
-      f <- algorithms[[a]](x[k != i, vars], x$obs[k != i])
-      auc_score(x$obs[k == i], f(x[k == i, vars]))
-    })
-    f <- algorithms[[a]](x[vars], x$obs)
-    past <- sapply(at_pollen, function(p) auc_score(p$obs, f(p[vars])))
-    data.frame(link_km = link, model = a, AUC_today = mean(now),
-               AUC_pollen = mean(past))
-  }))
+```{r m-test, cache = TRUE, cache.extra = "d", message = FALSE}
+compare_m <- do.call(rbind, lapply(c(64, 300, 600), function(km) {
+  other_m <- delimit_m(presence, land = land, link_km = km)
+  inside <- crop_to_m(env$today[[vars]], other_m)
+  train <- training_data(presence, sample_background(inside, n = 4000, seed = 1), inside)
+  blocks <- spatial_folds(train, k = 5, block_size = 400, occ = train$obs, seed = 1)
+  today <- evaluate_cv(cross_validate(train, blocks, models))$summary
+
+  then <- sapply(1:8, function(s) {                      # the lakes, slice by slice
+    here <- lakes[lakes$slice == s, ]
+    conditions <- extract(env[[s + 1]][[vars]], here[c("lon", "lat")], ID = FALSE)
+    sapply(models, function(f) auc_score(here$obs, f(train[c("obs", vars)], conditions)))
+  })
+  data.frame(link_km = km, model = names(models),
+             AUC_today = today$AUC[match(names(models), today$model)],
+             AUC_pollen = rowMeans(then))
 }))
-compare_m
 ```
 
-The larger the area, the higher the AUC of today. Yet for the GLM and the GAM
-the hindcast hardly changes. **A higher AUC from a larger area is not a better
-model**: it only becomes easier to tell the species from places where it
-obviously does not grow (Barve et al. 2011). The random forest is different.
-It does improve with a larger area, because it cannot predict sensibly in
-conditions that it never saw.
+```{r m-test-show}
+compare_m$AUC_today <- round(compare_m$AUC_today, 2)
+compare_m$AUC_pollen <- round(compare_m$AUC_pollen, 2)
+compare_m[order(compare_m$model), ]
+```
+
+MTEXT
 
 ## Where, and how fast? {#where-and-how-fast}
 
-To speak of a range we need a threshold, and the threshold is one more choice.
-`threshold_agreement()` shows how much it matters:
+Our maps show suitability from 0 to 1. To speak of a *range* we need a threshold: suitable above,
+unsuitable below. There are several rules for it ([tutorial 1](tutorial-first-workflow.html#from-suitability-to-range)).
+Does it matter which one we take? `threshold_agreement()` compares the maps that they give:
 
-```{r agreement}
-z <- na.omit(data.frame(obs = d$obs,
-  terra::extract(mean_map[["present"]], d[c("lon", "lat")], ID = FALSE)))
-rules <- thresholds(z[z$obs == 1, 2], z[z$obs == 0, 2],
+```{r agreement, message = FALSE}
+rules <- thresholds(extract_predictions(suitability$today, presence, background),
                     rules = c("maxTSS", "minDSS", "p10"))
-threshold_agreement(mean_map[["9 ka"]], rules)
+threshold_agreement(suitability[["9 ka"]], rules)
 ```
 
-```{r velocity}
-series <- mean_map[[rev(slices$name)]]
-years <- -1000 * rev(slices$kyr_bp)
-bv <- biotic_velocity(series, times = years, thresholds = rules,
-                      continuous = FALSE)
-bv
+AGREETEXT
+
+Now we follow the range through time. `biotic_velocity()` computes the centre of the suitable
+area in each map and how far it moved:
+
+```{r velocity, message = FALSE}
+series <- suitability[[rev(names(env))]]                 # from 15 ka to today
+years <- -1000 * rev(c(0, ages))
+moved <- biotic_velocity(series, times = years, thresholds = rules)
 ```
 
-```{r climvel}
-cl <- climate_velocity(env[["11 ka"]][[vars]], env[["1 ka"]][[vars]],
-                       interval = 10000)
-cl
+```{r velocity-track, fig.height = 5, fig.cap = "The way of the centre of the suitable area"}
+plot_biotic_velocity(moved, type = "track")
 ```
 
-These are different questions. `biotic_velocity()` describes how the
-*predicted distribution* moved. `climate_velocity()` describes how far one had
-to go to find *the same climate* again. Neither says that the tree kept up.
-Pollen can: Webb (1987) found that beech reached Wisconsin 1 000 to 2 000 years
-after the climate had become suitable. Such sites, suitable but without
-beech, count as errors in our test, although the model was right about the
-climate.
+```{r velocity-text}
+moved
+```
+
+MOVETEXT
+
+`climate_velocity()` asks a different question: if you stand at one place at 11 ka, how far do
+you have to go to find *the same climate* at 1 ka?
+
+```{r climate-velocity, fig.height = 4.5, fig.width = 10, fig.cap = "How far the climate moved between 11 and 1 ka"}
+speed <- climate_velocity(env[["11 ka"]][[vars]], env[["1 ka"]][[vars]], interval = 10000)
+plot_climate_velocity(speed)
+```
+
+Neither of the two says that the tree kept up with the climate. A forest cannot walk: each
+generation moves only as far as its seeds are carried. The pollen does tell. Webb (1987) found that
+beech reached Wisconsin 1 000 to 2 000 years after the climate had become suitable. Such
+lakes, suitable but without beech, count as errors in our test, although the model was
+right about the climate.
 
 ## What to remember {#what-to-remember}
 
-- Fossils turn a hindcast into a prediction that can be wrong. If your species
-  has a fossil record, use it before you trust a map of the future.
-- Combine sources of climate through anomalies, never directly.
-- Models that are equal today can differ in another climate.
-- Do not choose the accessible area by the AUC.
-- Count sites, not samples, and use absences where they are real.
+1. **The past is the best test for models of the future.** If your species has a fossil
+   record, use it.
+2. **Use differences, never two datasets side by side.** `anomaly_climate()` does it.
+3. **Models that are equal today can differ in another climate.**
+4. **Choose the accessible area by what you know about the species**, and never by
+   the AUC.
+5. **Count lakes, not layers**, and use absences where they are real.
 
 ## References {#references}
 
@@ -527,5 +629,5 @@ climate.
   international, community-curated data resource. *Quaternary Research* 89:
   156-177. [doi:10.1017/qua.2017.105](https://doi.org/10.1017/qua.2017.105)
 
-**Next:** [tutorial 6, several species together](tutorial-several-species.html).
-**Back to:** [tutorial 4, a mountain endemic](tutorial-mountain-endemic.html).
+**Back:** [tutorial 5, a mountain endemic](tutorial-mountain-endemic.html).
+**Next:** [tutorial 7, several species together](tutorial-several-species.html).

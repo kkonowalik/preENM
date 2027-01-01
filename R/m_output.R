@@ -364,10 +364,12 @@ basemap <- function(land, xl, yl, crs) {
     box <- sf::st_as_sfc(sf::st_bbox(c(xmin = xl[1], xmax = xl[2],
                                        ymin = yl[1], ymax = yl[2]),
                                      crs = sf::st_crs(crs)))
-    box_ll_poly <- sf::st_transform(sf::st_segmentize(box, diff(xl) / 50),
-                                    4326)
+    # planar before the box is divided: on the sphere, the sides of a box wider
+    # than half the globe run the other way round it
     old <- suppressMessages(sf::sf_use_s2(FALSE))
     on.exit(suppressMessages(sf::sf_use_s2(old)), add = TRUE)
+    box_ll_poly <- if (isTRUE(sf::st_is_longlat(box))) box else
+      sf::st_transform(sf::st_segmentize(box, diff(xl) / 50), 4326)
     g <- sf::st_transform(g, 4326)
     bbx <- sf::st_bbox(box_ll_poly)
     crop1 <- function(x) suppressMessages(suppressWarnings(sf::st_crop(x, bbx)))

@@ -1,304 +1,378 @@
 ---
-title: "Tutorial 6: several species together"
+title: "Tutorial 7: several species together"
 ---
 
 ```{r setup, include = FALSE}
 library(terra)
 library(Hmsc)
-d_gbif <- "gbif"
 fmt <- function(x) formatC(x, digits = 2, format = "f")
 ```
 
-Five conifers make the forests of the Alps: silver fir (*Abies alba*), Norway
-spruce (*Picea abies*), European larch (*Larix decidua*), Swiss stone pine
-(*Pinus cembra*) and mountain pine (*Pinus mugo*). They share slopes, foresters
-and observers. A **joint species distribution model** fits them together, and
-gives two things that separate models do not: a common treatment of what the
-predictors miss, and the associations between species that remain. The second
-is attractive and easily misread. **This tutorial shows how to prepare the data
-for such a model, and how to find out what the associations mean.**
+So far each tutorial looked at one species. But species do not live alone. In the Alps the same five conifers
+stand side by side on the same slopes. Could a model that sees them
+*all at once* do better than five separate models? And can it tell us which trees like or avoid
+each other?
 
-**You will use:** `read_gbif()`, `target_group_check()`,
-`collector_sensitivity()`, `community_matrix()`, `niche_overlap()`,
-`to_hmsc()`, `spatial_folds()`, `hmsc_grid()`, `hmsc_maps()`,
-`evaluate_models()` and `prediction_overlap()`. The model is fitted with the
-package Hmsc (Tikhonov et al. 2020). The article
-[Joint models with Hmsc](hmsc.html) explains its settings.
+Such a model exists. It is called a **joint species distribution model** (JSDM). It is powerful, and its
+results are easily misread. This tutorial shows how to prepare the data for it and how
+to find out what the results really mean.
+
+![Conifers at the timberline in the Cogne valley, Italy](https://commons.wikimedia.org/wiki/Special:FilePath/Bergtocht_van_Gimillan_%281805m.%29_naar_Colle_Tsa_S%C3%A8tse_in_Cogne_Valley_%28Itali%C3%AB%29._Zicht_op_de_omringende_alpen_01.jpg?width=1280){width=70%}
+
+*The Alps in the Cogne valley, Italy. Photo:
+[Dominicus Johannes Bergsma](https://commons.wikimedia.org/wiki/File:Bergtocht_van_Gimillan_(1805m.)_naar_Colle_Tsa_S%C3%A8tse_in_Cogne_Valley_(Itali%C3%AB)._Zicht_op_de_omringende_alpen_01.jpg),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized.*
+
+## The species and the question {#the-species-and-the-question}
+
+| Species | Where it grows in the Alps |
+|---|---|
+| [Silver fir](https://en.wikipedia.org/wiki/Abies_alba), *Abies alba* | mild and moist slopes |
+| [Norway spruce](https://en.wikipedia.org/wiki/Picea_abies), *Picea abies* | nearly everywhere, and often planted |
+| [European larch](https://en.wikipedia.org/wiki/Larix_decidua), *Larix decidua* | sunny, high slopes |
+| [Swiss stone pine](https://en.wikipedia.org/wiki/Pinus_cembra), *Pinus cembra* | the timberline |
+| [Mountain pine](https://en.wikipedia.org/wiki/Pinus_mugo), *Pinus mugo* | rocks and avalanche paths |
+
+We chose them because
+
+- they live **together**, so a joint model makes sense;
+- they are **easy to recognise**, so the records are reliable;
+- their places in the mountains are **well known**, so we can judge whether the results make sense.
+
+> **What you will see here.** The joint model will find that all ten pairs of species are
+> strongly associated. It looks like a discovery. We will show that it is
+> probably something much less exciting.
+
+| Step | Question | Functions |
+|---|---|---|
+| [Records](#records) | What do we need? | `read_gbif()` |
+| [Zeros](#from-records-to-presences-and-absences) | Where is a species really absent? | `community_matrix()`, `plot_community_matrix()` |
+| [Searching](#are-the-other-records-a-fair-measure) | Is the search measured fairly? | `target_group_check()`, `collector_sensitivity()` |
+| [Niches](#do-the-species-share-a-niche) | Do the species want the same? | `niche_overlap()` |
+| [Model](#the-joint-model) | How to run a joint model? | `to_hmsc()`, `spatial_folds()` |
+| [Comparison](#is-it-better-than-five-simple-models) | Is it better? | `cross_validate()`, `auc_score()` |
+| [Associations](#what-the-associations-mean) | What do they mean? | |
+| [Maps](#maps) | Where does each tree grow? | `hmsc_grid()`, `hmsc_maps()`, `prediction_overlap()` |
+
+The model is fitted with the R package **Hmsc** (Tikhonov et al. 2020). The article
+[Joint models with Hmsc](hmsc.html) explains its settings. If you are new to species
+distribution models, start with [tutorial 1](tutorial-first-workflow.html).
 
 ## Records {#records}
 
-The records are all conifers of the Alps in GBIF since 2000
-([10.15468/dl.crjbug](https://doi.org/10.15468/dl.crjbug)), and not only our
-five species. The others tell us how well each place was searched.
+The download holds **all conifers** of the Alps in GBIF since 2000
+([10.15468/dl.crjbug](https://doi.org/10.15468/dl.crjbug)), and not only our five species. This is
+important, as you will see in the next step: the others tell us how well each place was searched.
 
 ```{r download, eval = FALSE}
 library(preENM)
 library(terra)
 library(Hmsc)
-rgbif::occ_download_get("0028981-261214114630708")
-occ <- read_gbif("0028981-261214114630708.zip")
+rgbif::occ_download_get("0028981-261214114630708")       # saves the zip file
 ```
 
+Our cells will be about 10 km wide, so a record known to within 2 km is precise enough:
+
 ```{r read, cache = TRUE}
-occ <- read_gbif(file.path(d_gbif, "0028981-261214114630708.zip"))
-nrow(occ)
-unc <- as.numeric(occ$coordinateUncertaintyInMeters)
-occ <- occ[!is.na(unc) & unc <= 2000 & !is.na(occ$species) &
-             occ$occurrenceStatus == "DETECTED", ]
-nrow(occ)
-length(unique(occ$species))
-conifers <- c("Abies alba", "Picea abies", "Larix decidua", "Pinus cembra",
-              "Pinus mugo")
+occ <- read_gbif("0028981-261214114630708.zip")
+uncertainty <- as.numeric(occ$coordinateUncertaintyInMeters)
+occ <- occ[which(uncertainty <= 2000 & !is.na(occ$species) &
+                 occ$occurrenceStatus == "DETECTED"), ]
+c(records = nrow(occ), species = length(unique(occ$species)))
+
+conifers <- c("Abies alba", "Picea abies", "Larix decidua", "Pinus cembra", "Pinus mugo")
 table(occ$species)[conifers]
 ```
 
-Cells will be about 10 km wide, so records known to within 2 km are precise
-enough.
+Now the climate of the Alps. `aggregate()` joins 10 by 10 small cells into one large cell:
 
-```{r climate}
-box <- ext(5.5, 16.5, 44, 48.2)
+```{r climate, message = FALSE}
+alps <- ext(5.5, 16.5, 44, 48.2)                         # west, east, south, north
 bio <- geodata::worldclim_tile("bio", lon = 10, lat = 46, path = ".")
 names(bio) <- paste0("bio", 1:19)
-elev <- geodata::worldclim_tile("elev", lon = 10, lat = 46, path = ".")
-names(elev) <- "elev"
-fine <- crop(c(bio[[c("bio1", "bio4", "bio12", "bio15")]], elev), box)
-env <- aggregate(fine, 10, "mean", na.rm = TRUE)
-env <- mask(env, env$elev >= 500, maskvalues = c(0, NA))
-env
+elevation <- geodata::worldclim_tile("elev", lon = 10, lat = 46, path = ".")
+names(elevation) <- "elevation"
+
+env <- crop(c(bio[[c("bio1", "bio4", "bio12", "bio15")]], elevation), alps)
+env <- aggregate(env, 10, "mean", na.rm = TRUE)
+env <- mask(env, env$elevation >= 500, maskvalues = c(0, NA))
 ```
 
-We leave out cells below 500 m on average. In the lowlands these trees are
-mostly planted, and a planted tree says little about the climate that the
-species needs.
+The last line removes cells lower than 500 m on average. In the lowlands these trees are mostly planted,
+and a planted tree says little about the climate that the species needs.
+
+```{r climate-map, fig.height = 4, fig.width = 8, fig.cap = "Annual mean temperature in the cells above 500 m"}
+land <- geodata::world(resolution = 3, path = ".")
+map_borders(land)                                        # borders on all maps
+plot_map(env$bio1, legend = "deg C", colours = hcl.colors(50, "RdYlBu", rev = TRUE))
+```
 
 ## From records to presences and absences {#from-records-to-presences-and-absences}
 
-A joint model needs a table of sites and species with **1 for present and 0
-for absent**. GBIF has no zeros. `community_matrix()` makes them where they can
-be defended: in cells that were visited so often that a missing species is
-probably absent. It estimates from the visits how many conifers each cell has,
-and keeps cells in which at least 75% of them were recorded.
+A joint model needs a table with one row per place and one column per species: **1 for present, 0
+for absent**. GBIF has no zeros. Nobody reports "no larch here".
 
-```{r cm}
+Can we make the zeros? Think of two cells without a record of the larch. In the first, people recorded
+conifers two hundred times, but never a larch. In the second nobody recorded anything. In the
+first cell the larch is probably absent, and about the second we know nothing.
+
+`community_matrix()` uses this idea. From the repeated visits it estimates how many conifer species
+each cell has, and keeps the cells where at least 75% of them were found. Only there a missing
+species gets a zero:
+
+```{r cm, message = FALSE}
 cm <- community_matrix(occ, template = env[[1]], species = conifers,
                        reference = occ, threshold = 0.75, min_records = 20)
+head(cm$Y, 4)
 ```
 
-```{r cmshow, fig.height = 5, fig.cap = "How completely each cell was searched for conifers"}
-cm
+```{r cm-plot, message = FALSE, fig.height = 5, fig.cap = "How completely each cell was searched for conifers"}
 plot_community_matrix(cm)
 ```
 
-Most cells were never searched well enough. That is the price, and the map
-shows its pattern: France and Salzburg are over-represented, while large parts
-of Italy, Slovenia and eastern Austria are missing. The model will know the
-Italian side of the Alps mostly from other places.
+```{r cm-text}
+cm
+```
 
-```{r thresholds, fig.cap = "Sites left at other limits of completeness"}
+**Most cells were never searched well enough**, and they are lost. Look at the pattern on the map: many
+good cells in France and around Salzburg, few in Italy, Slovenia and eastern Austria. The model will
+know the Italian side of the Alps mostly from other places. Mention this in your paper.
+
+Why 75%? In simulations, associations between species could not be recovered below this value
+(Romera-Romera & Nieto-Lugilde 2025). The next figure shows what a stricter limit would cost:
+
+```{r cm-threshold, fig.cap = "Cells left at other limits of completeness"}
 plot_community_matrix(cm, type = "threshold")
 ```
 
-A stricter limit costs sites quickly. We stay at 75%, the value below which
-residual associations could not be recovered in simulations (Romera-Romera &
-Nieto-Lugilde 2025).
-
 ## Are the other records a fair measure of the search? {#are-the-other-records-a-fair-measure}
 
-Records of other species measure the effort only if they were collected in the
-same way. `target_group_check()` compares where, when and how. We take the
-stone pine, the rarest of the five, against all other conifers:
+We used the records of other conifers to measure how well a place was searched. That is fair only if
+they were collected in the same way: in the same places and years, and by the same kind of people.
+`target_group_check()` compares this. We take the rarest of the five, the stone pine,
+against all other conifers:
 
-```{r target, fig.height = 3.5, fig.cap = "Years of the records of the stone pine and of the other conifers"}
+```{r target, message = FALSE, fig.height = 3.5, fig.cap = "Years of the records of the stone pine and of the other conifers"}
 pine <- occ[occ$species == "Pinus cembra", ]
 others <- occ[occ$species != "Pinus cembra", ]
-tg <- target_group_check(pine, others)
-tg
-plot_target_group(tg)
+check <- target_group_check(pine, others)
+plot_target_group(check)
 ```
 
-```{r collectors, fig.height = 5, fig.cap = "How much the background changes with the treatment of collector names"}
-co <- collector_sensitivity(pine, others, crop(env[["bio1"]], box), n_rep = 5)
-co
-plot_collector_sensitivity(co)
+```{r target-text}
+check
 ```
 
-Place and kind of record match. The years do not entirely: the records of the
-stone pine are younger. The second check asks whether the result depends on
-who is hidden behind a name such as "J. Smith". Here it does not, but
-dropping the unclear names would change the background a lot, so we keep them.
+Place and kind of record are the same. The years agree only partly, because the records of the stone pine are
+younger. If the recording had changed much over these years this could matter; for
+trees that live for centuries it is a small problem.
+
+A second check concerns people. Some collectors record thousands of trees. To correct for them one must know who is who,
+but is "J. Smith" one person or three? `collector_sensitivity()` tries several answers and shows how much the
+result changes:
+
+```{r collectors, message = FALSE, fig.height = 5, fig.cap = "How much the background depends on the treatment of collector names"}
+names_test <- collector_sensitivity(pine, others, env[["bio1"]], n_rep = 5)
+plot_collector_sensitivity(names_test)
+```
+
+```{r collectors-text}
+names_test
+```
+
+Here it makes no difference which answer we choose. But *throwing away* the unclear names would
+change a lot, so we keep them.
 
 ## Do the species share a niche? {#do-the-species-share-a-niche}
 
-Before modelling, compare the climates in which the species were found. All
-five were looked for in the same cells, so they get the same background: the
-sites of the matrix.
+Before we use a complicated model, let us look at a simple question: do the five trees live in the same
+climate? `niche_overlap()` compares them in pairs. All were searched for in the same cells, so these
+cells are the common background:
 
-```{r niches, fig.height = 5.5, fig.cap = "Niches of silver fir and stone pine"}
-present <- do.call(rbind, lapply(conifers, function(s)
-  data.frame(lon = cm$sites$x, lat = cm$sites$y, group = s)[cm$Y[, s] == 1, ]))
+```{r niches, message = FALSE, cache = TRUE}
+present <- do.call(rbind, lapply(conifers, function(s) {
+  here <- cm$Y[, s] == 1
+  data.frame(lon = cm$sites$x[here], lat = cm$sites$y[here], group = s)
+}))
 searched <- env[[1]] * NA
 searched[cm$sites$cell] <- 1
-no <- niche_overlap(present, env[[c("bio1", "bio4", "bio12", "bio15")]],
-                    background = searched, n_rep = 50, seed = 1)
-no
-plot_niche_overlap(no, pair = 3)
+overlap <- niche_overlap(present, env[[c("bio1", "bio4", "bio12", "bio15")]],
+                         background = searched, n_rep = 99, seed = 1)
 ```
 
-The species form a sequence from the fir, the tree of mild and moist places, to
-the stone pine, the tree of the timberline. The stone pine has the narrowest
-niche, and most of it lies inside those of the larch and the spruce.
+```{r niches-plot, fig.height = 5, fig.cap = "Niches of silver fir and Swiss stone pine in the climates of the Alps"}
+plot_niche_overlap(overlap, pair = 3)
+```
+
+```{r niches-table}
+overlap$overlap[c("group1", "group2", "D", "breadth_ratio")]
+```
+
+`D` goes from 0 (nothing in common) to 1 (the same niche). Spruce and larch share nearly everything.
+Fir and stone pine share least: the fir is the tree of mild and moist places, the stone pine the tree
+of the timberline. `breadth_ratio` compares how broad the niches are. The stone pine has the
+narrowest, and most of it lies inside those of spruce and larch.
+
+Remember this for later: **the trees share much of their climate anyway.**
 
 ## The joint model {#the-joint-model}
 
-`to_hmsc()` turns the matrix and the climate into the input of Hmsc, with
-spatial folds for the cross-validation:
+`to_hmsc()` turns the matrix and the climate into the form that Hmsc wants. We also give it spatial folds, so
+that we can test the model later:
 
-```{r tohmsc}
-hm <- to_hmsc(cm, env[[c("bio1", "bio12", "bio15")]],
-              formula = ~ poly(bio1, 2, raw = TRUE) + bio12 + bio15,
-              folds = function(s) spatial_folds(s, k = 4, block_size = 100,
-                                                coords = c("x", "y"), seed = 1))
-hm
+```{r tohmsc, message = FALSE}
+input <- to_hmsc(cm, env[[c("bio1", "bio12", "bio15")]],
+                 formula = ~ poly(bio1, 2, raw = TRUE) + bio12 + bio15,
+                 folds = function(s) spatial_folds(s, k = 4, block_size = 100,
+                                                   coords = c("x", "y"), seed = 1))
+input
 ```
+
+The formula says: a curve for temperature (each tree has its best temperature), and straight lines for
+the rain and its seasonality.
+
+Hmsc is a **Bayesian** model. It does not calculate one answer, but tries many thousands of possible ones
+and keeps those that fit the data. This takes time (here about ten minutes):
 
 ```{r mcmc, cache = TRUE}
 set.seed(1)
-joint <- sampleMcmc(do.call(Hmsc, hm$args), thin = 10, samples = 250,
-                    transient = 2500, nChains = 3, nParallel = 3, verbose = 0)
+joint <- do.call(Hmsc, input$args)
+joint <- sampleMcmc(joint, thin = 10, samples = 250, transient = 2500,
+                    nChains = 3, nParallel = 3, verbose = 0)
 ```
+
+We started the search three times from different points (`nChains = 3`). If all three arrive at the same answer, we can
+believe it. The measure is called *R-hat* and should be close to 1:
 
 ```{r converge}
-post <- convertToCodaObject(joint)
-summary(coda::effectiveSize(post$Beta))
-psrf <- coda::gelman.diag(post$Beta, multivariate = FALSE)$psrf[, 1]
-summary(psrf)
+draws <- convertToCodaObject(joint)
+rhat <- coda::gelman.diag(draws$Beta, multivariate = FALSE)$psrf[, 1]
+round(summary(rhat), 2)
 ```
 
-The model is estimated by simulation, so first ask whether the simulation has
-settled. The second table should be close to 1 for all parameters. Here the
-largest is `r fmt(max(psrf))`. For a tutorial this will do; for a paper, run longer
-chains until all are below 1.1.
+Most are very close to 1, and the largest is `r fmt(max(rhat))`. This is good enough for a tutorial. For a paper let
+it run longer (a larger `thin`), until all are below 1.1.
 
-```{r cv, cache = TRUE}
-pred_cv <- computePredictedValues(joint, partition = hm$partition,
-                                  nParallel = 3, verbose = 0)
-joint_cv <- apply(pred_cv, 1:2, mean)
-```
+## Is it better than five simple models? {#is-it-better-than-five-simple-models}
 
-Is a joint model better than five separate ones? We fit the simplest
-alternative, a GLM per species with the same predictors, and test both in the
-same folds:
+A complicated model must earn its place. We compare it with the simplest alternative, one GLM for each
+species with the same predictors. Both are tested in the same folds:
 
-```{r single}
+```{r cv, cache = TRUE, results = "hide", message = FALSE}
+joint_cv <- computePredictedValues(joint, partition = input$partition, nParallel = 3)
+joint_cv <- apply(joint_cv, 1:2, mean)                   # the mean of all answers
 colnames(joint_cv) <- conifers
-y <- hm$Y
-x <- hm$args$XData
-glm_cv <- sapply(conifers, function(s) {
-  p <- numeric(nrow(x))
-  for (k in unique(hm$partition)) {
-    test <- hm$partition == k
-    g <- glm(y ~ poly(bio1, 2) + bio12 + bio15, binomial,
-             data.frame(y = y[, s], x)[!test, ])
-    p[test] <- predict(g, x[test, ], type = "response")
-  }
-  p
-})
+```
+
+```{r single, message = FALSE}
+fit_glm <- function(train, new) {
+  model <- glm(obs ~ poly(bio1, 2) + bio12 + bio15, binomial, train)
+  predict(model, new, type = "response")
+}
 sapply(conifers, function(s) {
-  e <- evaluate_models(data = data.frame(obs = y[, s],
-                                         joint = joint_cv[, s],
-                                         single = glm_cv[, s]),
-                       data_type = "absence")
-  unlist(setNames(e$AUC, e$model)[c("joint", "single")])
+  d <- data.frame(obs = input$Y[, s], input$args$XData)
+  single <- cross_validate(d, input$partition, list(GLM = fit_glm),
+                           vars = c("bio1", "bio12", "bio15"))
+  round(c(joint = auc_score(d$obs, joint_cv[, s]),
+          single = auc_score(single$obs, single$pred)), 2)
 })
 ```
 
-The two are the same: the scores differ by 0.003 at most. **The joint model
-does not predict these trees better than five simple models.** That is no
-failure. The temperature already says most of what can be known about where they
-grow, and in a new place, where no other tree has been recorded either, the
-model has nothing to borrow from. What the joint model adds is something else:
-an uncertainty for every cell, and the associations below.
+**They are the same.** The joint model does not predict these trees better than five
+simple models that run in a second.
+
+This is no failure of Hmsc. Temperature already tells most of what can be known about where these trees
+grow. And in a new place, where nobody has recorded any tree, a joint model has no neighbours to
+learn from. What does it add, then? Two things: an uncertainty for each cell
+([below](#maps)), and the associations.
 
 ## What the associations mean {#what-the-associations-mean}
 
+First, what explains where the trees grow? The table shows the share of each predictor:
+
 ```{r partition}
-vp <- computeVariancePartitioning(joint)
-round(vp$vals, 2)
+shares <- computeVariancePartitioning(joint)$vals
+rownames(shares) <- c("temperature", "rain", "rain seasonality", "place")
+round(shares, 2)
 ```
 
-The table shows how much of the explained variation each part takes.
-Temperature separates the species most strongly for the fir and the stone
-pine. The row `Random: site` is what the sites share beyond the climate.
+Temperature is most important for the stone pine and the fir, the two ends of our sequence. The last row, *place*,
+is what the cells have in common *beyond* the climate. From this part the model computes the **associations**: do two
+species occur together more often (positive) or less often (negative) than their climates
+explain?
 
 ```{r assoc}
-as <- computeAssociations(joint)[[1]]
-strong <- as$support > 0.95 | as$support < 0.05
-round(as$mean * strong, 2)
+associations <- computeAssociations(joint)[[1]]
+certain <- associations$support > 0.95 | associations$support < 0.05
+round(associations$mean * certain, 2)
 ```
 
-All ten pairs are strongly and positively associated. It is tempting to write
-that these trees help each other. But think of what could cause **the same
-sign and nearly the same strength in every pair**: not ten separate
-relationships, but one property of the sites that acts on all species. Two
-candidates can be checked with the matrix itself:
+All ten pairs are strongly positive! It is tempting to write: "the conifers of the Alps support each other". Many
+papers contain such sentences.
+
+Stop and think. If this were about relationships between trees, we would expect differences: some pairs
+friends, some rivals. Instead **all pairs have the same sign and nearly the same strength**. This looks like one single
+property of the *places* that acts on all five trees together. Which one? One suspect can be checked with
+our own table. Did people find more species where they looked more often?
 
 ```{r why}
-found <- rowSums(cm$Y)
-data.frame(species_found = 0:5,
-           sites = as.vector(table(factor(found, 0:5))),
-           median_visits = as.vector(tapply(cm$sites$n_visits,
-                                            factor(found, 0:5), median)))
-round(cor(cm$sites$n_visits, found, method = "spearman"), 2)
+found <- factor(rowSums(cm$Y), 0:5)
+data.frame(species_found = 0:5, cells = as.vector(table(found)),
+           median_visits = as.vector(tapply(cm$sites$n_visits, found, median)))
 ```
 
-Sites in which more of the five species were found had also been visited more
-often. So a part of the association is still **uneven searching**, although we
-kept only cells with a nearly complete inventory. The correlation is weak,
-though, and the rest may be the share of forest in a cell, which is not among
-our predictors. Neither is an interaction between trees. To speak of
-interactions one would need plots in which every tree was counted, and
-predictors for forest cover and land use.
+They did. Cells with all five species had more visits than cells with one. So a part of the "association"
+is still **uneven searching**, although we kept only well-searched cells. But the relation is weak (rank
+correlation `r fmt(cor(cm$sites$n_visits, rowSums(cm$Y), method = "spearman"))`), so there must be more. Another suspect is the
+amount of forest in a cell: where there is much forest, there is room for all trees. It is not among our
+predictors.
+
+Neither of them is a friendship between trees. **To study interactions you need plots in which every tree
+was counted**, and predictors for forest and land use.
 
 ## Maps {#maps}
 
-```{r grid}
-g <- hmsc_grid(hm, env)
-gr <- prepareGradient(joint, XDataNew = g$XDataNew, sDataNew = g$sDataNew)
-```
+`hmsc_grid()` prepares all cells of the map for the prediction, and `hmsc_maps()` turns the
+result into rasters:
 
-```{r predict, cache = TRUE}
+```{r predict, cache = TRUE, message = FALSE}
+grid <- hmsc_grid(input, env)
 set.seed(1)
-pr <- predict(joint, Gradient = gr, expected = TRUE, predictEtaMean = TRUE)
+gradient <- prepareGradient(joint, XDataNew = grid$XDataNew, sDataNew = grid$sDataNew)
+predicted <- predict(joint, Gradient = gradient, expected = TRUE, predictEtaMean = TRUE)
 ```
 
-```{r mapfig, fig.height = 7, fig.width = 9, fig.cap = "Predicted probability of occurrence"}
-maps <- hmsc_maps(pr, g)
-plot(maps, range = c(0, 1), nc = 2,
-     col = hcl.colors(100, "Greens 3", rev = TRUE))
+```{r maps, fig.height = 6.5, fig.width = 10, fig.cap = "Probability of occurrence of the five conifers"}
+maps <- hmsc_maps(predicted, grid)
+plot_map(maps, limits = c(0, 1), legend = "Probability",
+         colours = hcl.colors(50, "Greens 3", rev = TRUE))
 ```
 
-```{r sdfig, fig.height = 7, fig.width = 9, fig.cap = "Standard deviation of the predictions over the posterior"}
-plot(hmsc_maps(pr, g, fun = "sd"), nc = 2,
-     col = hcl.colors(100, "Oranges", rev = TRUE))
+Notice the legend: these are *probabilities of occurrence*, and not the "suitability" of the other tutorials. We can say so
+because this time we had real zeros.
+
+```{r maps-sd, fig.height = 6.5, fig.width = 10, fig.cap = "Uncertainty: standard deviation of the predictions"}
+plot_map(hmsc_maps(predicted, grid, fun = "sd"), legend = "SD",
+         colours = hcl.colors(50, "Oranges", rev = TRUE))
 ```
 
-The second figure is an advantage of a Bayesian model: every cell has its own
-uncertainty. `prediction_overlap()` compares the maps in the way we compared
-the niches:
+The second figure is a real advantage of a Bayesian model. Each cell has its own uncertainty, without
+any extra work. Dark cells are those where you should not rely on the first figure.
 
-```{r mapoverlap}
+Last, `prediction_overlap()` compares the maps, as we compared the niches before:
+
+```{r map-overlap}
 prediction_overlap(maps)
 ```
 
 ## What to remember {#what-to-remember}
 
-- Download the whole group, not only your species. It tells you where a
-  missing species is really absent.
-- Look at the map of the usable cells before you look at any result.
-- Compare a joint model with simple separate models in the same folds. Better
-  prediction is not guaranteed.
-- When all residual associations have the same sign, suspect the data before
-  you suspect the species.
+1. **Download the whole group, not only your species.** It tells you where a missing species is really
+   absent.
+2. **Look at the map of the usable cells** before you look at any result.
+3. **Compare a complicated model with a simple one** in the same folds.
+4. **When all associations have the same sign, suspect the data** before you suspect the
+   species.
 
 ## References {#references}
 
@@ -310,5 +384,5 @@ prediction_overlap(maps)
   R-package Hmsc. *Methods in Ecology and Evolution* 11: 442-447.
   [doi:10.1111/2041-210X.13345](https://doi.org/10.1111/2041-210X.13345)
 
-**Next:** [tutorial 7, a simulated species, designing the study](tutorial-simulated-design.html).
-**Back to:** [tutorial 5, past climates](tutorial-past-climates.html).
+**Back:** [tutorial 6, past climates and pollen](tutorial-past-climates.html).
+**Next:** [tutorial 8, a simulated species: designing the study](tutorial-simulated-design.html).

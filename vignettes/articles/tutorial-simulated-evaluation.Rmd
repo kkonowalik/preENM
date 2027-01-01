@@ -1,87 +1,76 @@
 ---
-title: "Tutorial 8: a simulated species, judging the models"
+title: "Tutorial 9: a simulated species, judging the models"
 ---
 
 <!-- Written by dev/tutorials/build.R from dev/tutorials/tutorial-simulated-evaluation.Rmd: edit that file, not this one. -->
 
 
 
-Every evaluation score is a stand-in for something that we cannot see: how close
-the map is to the truth. With a simulated species we *can* see it. So here we
-compare the scores with the truth, and learn what each of them notices and what
-it misses.
+"Our model has an AUC of 0.98." Is that good? Is it better than a model with 0.97? And how close is the map to
+the truth? With a real species nobody can answer the last question. With a simulated one we can, because we know the
+truth. So here we test the tests: we compare the scores with the truth and learn what each of
+them notices, and what it misses.
 
-**You will use:** `simulate_enm_data()`, `extract_predictions()`,
-`evaluate_models()`, `plot_models()`, `auc_score()`, `tss_score()`,
-`boyce_index()`, `plot_boyce()`, `brier_score()`, `brier_decompose()`,
-`mae_score()`, `mae_balanced()`, `bias_score()`, `calibration_curve()`,
-`plot_calibration()`, `recalibrate()`, `plot_recalibrate()`,
-`threshold_p10()`, `null_model_test()`, `select_models()`, `pareto_rank()`,
-`plot_selection()`, `plot_pareto()`, `ensemble_models()`,
-`plot_ensemble_pca()`, `ensemble_scenarios()`, `replicate_sufficiency()`,
-`response_check()`, `response_stability()`, `coordinate_spread()`,
-`plot_coordinate_spread()` and `coordinate_layers()`.
+> **What you will see here.** The model with the highest AUC will *not* be the best map. Its error will be
+> almost three times as large as that of the best one. And a model that knows nothing about the species
+> will reach an AUC of nearly 0.9.
+
+| Step | Question | Functions |
+|---|---|---|
+| [Scores](#seven-models-and-the-truth) | Do the scores find the best map? | `extract_predictions()`, `evaluate_models()`, `plot_models()` |
+| [What they notice](#what-each-score-notices) | What does each score see? | `auc_score()`, `tss_score()`, `boyce_index()`, `brier_score()`, `mae_score()`, `mae_balanced()`, `bias_score()` |
+| [Calibration](#when-the-values-are-wrong) | Are the values right, and can we repair them? | `brier_decompose()`, `calibration_curve()`, `recalibrate()` |
+| [Chance](#better-than-chance-or-better-than-the-bias) | Which score would anybody get? | `null_model_test()` |
+| [Choice](#choosing-and-combining) | Which models to keep, and how to combine them? | `select_models()`, `pareto_rank()`, `ensemble_models()`, `ensemble_scenarios()` |
+| [Repetitions](#how-many-repetitions-are-enough) | How many runs do I need? | `replicate_sufficiency()` |
+| [Curves](#do-the-response-curves-make-sense) | Does the model make sense? | `response_check()`, `response_stability()` |
+| [Position](#what-if-the-records-are-not-exact) | What if the records are not exact? | `coordinate_spread()`, `coordinate_layers()` |
+
+Everything is simulated, so there is nothing to download. The basic words are explained in
+[tutorial 1](tutorial-first-workflow.html).
 
 ## Seven models and the truth {#seven-models-and-the-truth}
 
-The simulated data include the maps of seven models. They are made from the
-truth with different faults: one compresses the values, one is noisy, one is
-only a rough envelope, and one is random.
+`simulate_enm_data()` gives us a country, the true suitability of a species, records, and the maps of seven "models". We
+made these maps from the truth and gave each a different fault: one has values that are too low, one is noisy, one is only a
+rough outline, and one is pure chance.
 
 
 ```r
 library(preENM)
 library(terra)
+library(randomForest)
 sim <- simulate_enm_data(seed = 1, n_presence = 200, n_absence = 400)
-greens <- hcl.colors(100, "Greens 3", rev = TRUE)
-plot(c(sim$truth, sim$models), col = greens, nc = 4, range = c(0, 1))
+plot_map(c(sim$truth, sim$models), limits = c(0, 1), legend = "Suitability")
 ```
 
 ![The true suitability and the seven models](../reference/figures/tutorial-simulated-evaluation-maps-1.png)
 
-We evaluate them as in any study, with presences and absences:
+Look at them for a moment. Which one would you choose?
+
+Now we judge the models as in any study, with 200 places where the species lives and 400 where it does not:
 
 
 ```r
-ev <- evaluate_models(sim$models, sim$presence, sim$absence,
-                      data_type = "absence")
-ev
-#> ENM evaluation: 7 model(s), 200 presence and 400 absence/background points
-#> 
-#> IN SHORT
-#> - Best trade-offs between AUC and MAE: Maxent_LQ, RandomForest,
-#>   Maxent_H_rm4 and GLM. No other model is better on one of these criteria
-#>   without being worse on another.
-#> - First in the ranking: Maxent_LQ (AUC 0.980, MAE 0.156).
-#> 
-#> Data: presences against recorded absences. The metrics have their usual
-#>   meaning, within the sampling design of the survey that recorded the
-#>   absences.
-#> Criteria: AUC (higher is better), MAE (lower is better)
-#> Pareto front (best trade-offs): Maxent_LQ, RandomForest, Maxent_H_rm4, GLM
-#> 
-#>  rank        model   AUC   MAE MAEbal   bias   TSS  Boyce pareto_front distance
-#>     1    Maxent_LQ 0.980 0.156  0.146 -0.080 0.845  0.956            1    0.010
-#>     2 RandomForest 0.981 0.225  0.284  0.084 0.885  0.984            1    0.124
-#>     3 Maxent_H_rm4 0.984 0.238  0.229 -0.105 0.863  0.993            1    0.148
-#>     4          GLM 0.987 0.283  0.226 -0.247 0.907  0.962            1    0.228
-#>     5          GBM 0.978 0.219  0.200 -0.124 0.863  0.970            2    0.114
-#>     6      BIOCLIM 0.823 0.550  0.423 -0.520 0.567  0.767            3    0.744
-#>     7       Random 0.486 0.508  0.507 -0.171 0.030 -0.015            3    0.948
-plot_models(ev)
+scores <- evaluate_models(sim$models, sim$presence, sim$absence, data_type = "absence")
 ```
 
-![The models in two scores](../reference/figures/tutorial-simulated-evaluation-evaluate-1.png)
 
-And now what is impossible in a real study: the mean difference from the truth.
+```r
+plot_models(scores)
+```
+
+![The models in two scores: best is the upper left corner](../reference/figures/tutorial-simulated-evaluation-evaluate-plot-1.png)
+
+And now we do what is impossible in a real study. We compare each map with the truth, cell by cell:
 
 
 ```r
 truth <- values(sim$truth)[, 1]
-error <- colMeans(abs(values(sim$models) - truth))
-compare <- data.frame(model = ev$model, AUC = ev$AUC, TSS = ev$TSS,
-                      Boyce = ev$Boyce, MAE = ev$MAE,
-                      true_error = error[ev$model], row.names = NULL)
+true_error <- colMeans(abs(values(sim$models) - truth))
+compare <- data.frame(model = scores$model, AUC = scores$AUC, TSS = scores$TSS,
+                      Boyce = scores$Boyce, MAE = scores$MAE,
+                      true_error = true_error[scores$model], row.names = NULL)
 compare <- compare[order(compare$true_error), ]
 print(compare, digits = 2)
 #>          model  AUC  TSS  Boyce  MAE true_error
@@ -96,130 +85,122 @@ print(compare, digits = 2)
 
 
 
-The envelope model and the random one are found by every score. Among the good
-models it is different. **The highest AUC belongs to GLM**
-(0.987), but the map closest to the truth is Maxent_LQ
-(AUC 0.980), whose error is about a third of it. The AUC, the TSS
-and the Boyce index only look at the *order* of the values. The MAE looks at the
-values themselves, and it picks the right model here.
+The last column is the truth about the models: the mean distance of each map from the true one. What did the scores tell us?
 
-But the MAE is not perfect either. It gives the noisy random forest and the GBM
-the same score (0.22), although the random forest is more than twice as far from
-the truth: its values are pressed together, and presences and absences alone
-hardly show it.
+- **The bad models are found by every score.** The rough outline (BIOCLIM) and the random map have poor values everywhere.
+- **Among the good models the AUC is wrong.** The highest AUC belongs to GLM (0.987). But the map closest
+  to the truth is Maxent_LQ, with an AUC of 0.980. The true error of GLM is almost three times as large.
+- **The MAE finds the best model** here. But it is not perfect either: it gives the random forest and the GBM the same
+  value, although the random forest is more than twice as far from the truth.
 
-So one score is not enough, and the difference between AUC 0.98 and 0.99 says
-nothing.
+**So one score is never enough, and a difference between 0.98 and 0.99 says nothing.**
 
 ## What each score notices {#what-each-score-notices}
 
-To see it clearly, take a perfect prediction and spoil it in one known way. `p`
-is the true probability; `low` has exactly the same order, but its values are
-too low.
+Why is the AUC wrong? To see it, we take a perfect prediction and damage it in one way that we know. `perfect` is the true
+probability that the species is present. `too_low` has the same *order*, but all values are too small:
 
 
 ```r
 set.seed(1)
-p <- runif(3000)
-y <- rbinom(3000, 1, p)
-low <- p^3
-scores <- function(pred) {
-  c(AUC = auc_score(y, pred), TSS = as.numeric(tss_score(y, pred)),
-    Boyce = boyce_index(pred[y == 1], pred[y == 0]),
-    Brier = brier_score(y, pred), MAE = mae_score(y, pred),
-    MAE_balanced = mae_balanced(y, pred), bias = bias_score(y, pred))
+perfect <- runif(3000)                                   # the true probability
+present <- rbinom(3000, 1, perfect)                      # is the species there?
+too_low <- perfect^3
+c(true_mean = mean(perfect), damaged_mean = mean(too_low))
+#>    true_mean damaged_mean 
+#>        0.493        0.247
+```
+
+
+```r
+all_scores <- function(p) {
+  c(AUC = auc_score(present, p), TSS = as.numeric(tss_score(present, p)),
+    Boyce = boyce_index(p[present == 1], p[present == 0]),
+    Brier = brier_score(present, p), MAE = mae_score(present, p),
+    MAE_balanced = mae_balanced(present, p), bias = bias_score(present, p))
 }
-round(rbind(perfect = scores(p), too_low = scores(low)), 3)
-#>           AUC   TSS Boyce Brier   MAE MAE_balanced   bias
-#> perfect 0.831 0.504 0.998 0.168 0.332        0.332 -0.009
-#> too_low 0.831 0.504 0.989 0.233 0.337        0.345  0.237
+round(rbind(perfect = all_scores(perfect), too_low = all_scores(too_low)), 2)
+#>          AUC TSS Boyce Brier  MAE MAE_balanced  bias
+#> perfect 0.83 0.5  1.00  0.17 0.33         0.33 -0.01
+#> too_low 0.83 0.5  0.99  0.23 0.34         0.34  0.24
 ```
 
-The AUC and the TSS do not notice anything. The Brier score (lower is better)
-and the bias do. `brier_decompose()` says which part went wrong: the
-*resolution*, how well the model separates, is unchanged, and the *reliability*
-term (0 is best) carries the damage.
+The AUC and the TSS are *exactly the same*. They look only at the order: does a place with the species get a higher value than a place
+without it? Whether the value is 0.9 or 0.09 does not matter to them. The Boyce index hardly changes either. The Brier score (0 is best) and the bias
+(0 is best) do see the damage.
+
+| Group | Scores | The question they answer |
+|---|---|---|
+| Order | AUC, TSS, Boyce | Are better places ranked higher? |
+| Values | Brier, MAE, bias | Are the numbers right? |
+
+**Report at least one score from each group.**
+
+## When the values are wrong {#when-the-values-are-wrong}
+
+`brier_decompose()` divides the Brier score into its parts. The *resolution* tells how well the model separates good from
+bad places, and the *reliability* how wrong the values are (0 is best):
 
 
 ```r
-round(rbind(perfect = brier_decompose(y, p),
-            too_low = brier_decompose(y, low)), 3)
-#>         brier reliability resolution uncertainty within_bin_variance
-#> perfect 0.168       0.001      0.082        0.25               0.001
-#> too_low 0.233       0.062      0.077        0.25               0.001
-#>         within_bin_covariance
-#> perfect                 0.002
-#> too_low                 0.003
+round(rbind(perfect = brier_decompose(present, perfect),
+            too_low = brier_decompose(present, too_low)), 3)[, 1:3]
+#>         brier reliability resolution
+#> perfect 0.168       0.001      0.082
+#> too_low 0.233       0.062      0.077
 ```
+
+The resolution has hardly changed. All the damage is in the reliability. A figure shows it best:
 
 
 ```r
-cc <- calibration_curve(y, low)
-cc
-#> Calibration of the predictions (10 bins of equal width)
-#> 
-#>     n slope slope_lo slope_hi intercept brier reliability resolution
-#>  3000 0.532    0.489    0.574      2.05 0.233       0.062      0.077
-#> 
-#> IN SHORT
-#> - Over-confident: the predictions are too extreme, high ones too high and
-#>   low ones too low; on average they are too low. Slope 0.53 (95% interval
-#>   0.49 to 0.57), intercept 2.05 (95% interval 1.94 to 2.15).
-#> 
-#> With background points instead of absences, compare only models evaluated on
-#> the same presences and background: the values depend on the number and
-#> environmental representativeness of the background points (Jimenez-Valverde
-#> 2025, 2026).
-#> 
-#> Definitions: the calibration slope is the slope of a logistic regression of
-#> the observations on the logit of the predictions (1 = calibrated, below 1
-#> over-confident, above 1 under-confident); the intercept is that of the same
-#> regression with the slope fixed at 1 (0 = calibrated, above 0 predictions too
-#> low on average). "Slightly" marks slopes between 0.8 and 1.25, a preENM
-#> default, not from the literature. Brier = reliability - resolution +
-#> uncertainty (+ two small within-bin terms, see brier_decompose()).
-plot_calibration(cc)
+plot_calibration(calibration_curve(present, too_low))
 ```
 
 ![Calibration curve of the prediction that is too low](../reference/figures/tutorial-simulated-evaluation-calibration-1.png)
 
-A calibration fault can be repaired, because the order is right. The mapping
-must be learned on data that were not used for the evaluation: here on the first
-half, and applied to the second.
+Read it like this: take all places where the model says 0.2. In how many of them is the species really present? If the model were
+right, in 20%, and the points would lie on the diagonal. Here they lie far above it.
+
+The good news is that this fault can be repaired, because the order is right. `recalibrate()` learns how to translate the wrong values
+into right ones. It must learn from *other* data than those used for the test, so we take the first half to learn and the second to test:
 
 
 ```r
-first <- 1:1500
-rc <- recalibrate(y[first], low[first], newdata = low[-first])
-round(c(before = brier_score(y[-first], low[-first]),
-        after = brier_score(y[-first], rc$predictions),
-        perfect = brier_score(y[-first], p[-first])), 3)
+half <- 1:1500
+repaired <- recalibrate(present[half], too_low[half], newdata = too_low[-half])
+round(c(before = brier_score(present[-half], too_low[-half]),
+        after = brier_score(present[-half], repaired$predictions),
+        perfect = brier_score(present[-half], perfect[-half])), 3)
 #>  before   after perfect 
 #>   0.234   0.164   0.162
-plot_recalibrate(rc)
 ```
-
-![The learned mapping](../reference/figures/tutorial-simulated-evaluation-recalibrate-1.png)
-
-After the repair the score is nearly that of the true probabilities. Note that
-this needs **absences**. With presence and background data the share of
-presences was chosen by you, so there is no true probability to calibrate to.
-
-Two more tools need only presences. The Boyce index has a plot that shows *where*
-along the suitability scale the presences are more frequent than expected, and
-`threshold_p10()` gives the value that leaves out the lowest tenth of them.
-Here the presences are compared with all cells of the map, so the index differs
-from the one in the table above:
 
 
 ```r
-tab <- extract_predictions(sim$models, sim$presence, sim$absence)
-at_presences <- tab[[best]][tab$obs == 1]
-boyce <- boyce_index(at_presences, sim$models[[best]], detail = TRUE)
-plot_boyce(boyce)
+plot_recalibrate(repaired)
 ```
 
-![Presences against the available area along the suitability of the closest model](../reference/figures/tutorial-simulated-evaluation-boyce-1.png)
+![The translation from the old values to the new ones](../reference/figures/tutorial-simulated-evaluation-recalibrate-plot-1.png)
+
+After the repair the prediction is nearly perfect. But note: this needs **real absences**. With a background, as in most studies, *you*
+decided how many background points there are, so there is no true probability that the values could be compared with.
+
+Two tools work with presences only. The Boyce index has a figure that shows at which suitability the species is found more often than
+expected (above 1) or less often (below 1). For a good model the line goes up:
+
+
+```r
+predicted <- extract_predictions(sim$models, sim$presence, sim$absence)
+at_presences <- predicted[[best]][predicted$obs == 1]
+plot_boyce(boyce_index(at_presences, sim$models[[best]], detail = TRUE))
+```
+
+![Presences against the available area, for the map closest to the truth](../reference/figures/tutorial-simulated-evaluation-boyce-1.png)
+
+And `threshold_p10()` gives the suitability below which the lowest tenth of the presences lies, a common threshold for maps of
+presence and absence:
+
 
 ```r
 threshold_p10(at_presences)
@@ -228,218 +209,211 @@ threshold_p10(at_presences)
 
 ## Better than chance, or better than the bias? {#better-than-chance-or-better-than-the-bias}
 
-An AUC of 0.88 sounds good. Could you get it without knowing the species? `null_model_test()`
-draws "presences" that follow only the recording effort, not the species, and
-scores the same maps with them. We use `env1` as the effort.
+Everybody knows that an AUC of 0.5 is pure chance. So is 0.88 good?
+
+`null_model_test()` gives a surprising answer. It invents "presences" that have nothing to do with the species. They follow only the
+places where people like to record (here we pretend that this is `env1`). Then it gives the same maps a score for these false
+presences, 199 times:
 
 
 ```r
-null <- null_model_test(tab, sim$models, weight = sim$env$env1,
+null <- null_model_test(predicted, sim$models, weight = sim$env$env1,
                         n_null = 199, seed = 1)
-null
-#>           model metric observed null_mean null_95 p_value
-#> 1     Maxent_LQ    AUC    0.980     0.886   0.911   0.005
-#> 2     Maxent_LQ MAEbal    0.146     0.231   0.211   0.005
-#> 3  Maxent_H_rm4    AUC    0.984     0.886   0.910   0.005
-#> 4  Maxent_H_rm4 MAEbal    0.229     0.297   0.283   0.005
-#> 5           GLM    AUC    0.987     0.893   0.915   0.005
-#> 6           GLM MAEbal    0.226     0.287   0.274   0.005
-#> 7  RandomForest    AUC    0.981     0.881   0.906   0.005
-#> 8  RandomForest MAEbal    0.284     0.336   0.324   0.005
-#> 9       BIOCLIM    AUC    0.823     0.726   0.753   0.005
-#> 10      BIOCLIM MAEbal    0.423     0.446   0.439   0.005
-#> 11       Random    AUC    0.486     0.487   0.522   0.505
-#> 12       Random MAEbal    0.507     0.506   0.489   0.520
-#> 13          GBM    AUC    0.978     0.857   0.886   0.005
-#> 14          GBM MAEbal    0.200     0.282   0.265   0.005
+subset(as.data.frame(null), metric == "AUC",
+       c(model, observed, null_mean, null_95, p_value))
+#>           model observed null_mean null_95 p_value
+#> 1     Maxent_LQ    0.980     0.886   0.911   0.005
+#> 3  Maxent_H_rm4    0.984     0.886   0.910   0.005
+#> 5           GLM    0.987     0.893   0.915   0.005
+#> 7  RandomForest    0.981     0.881   0.906   0.005
+#> 9       BIOCLIM    0.823     0.726   0.753   0.005
+#> 11       Random    0.486     0.487   0.522   0.505
+#> 13          GBM    0.978     0.857   0.886   0.005
 ```
 
 
 
-Look at the column `null_mean`. For GLM the false presences alone reach
-an AUC of 0.89, because effort and species share a part of the
-map. **The number to beat is not 0.5.** All real models beat it; the random one
-does not.
+Look at the column `null_mean`. For GLM the *false* presences reach an AUC of 0.89! Species and recording share a part of the map, and
+that is enough. **The number to beat is not 0.5.** It is the one in the column `null_95`. All our real models beat it, and the
+random one does not.
 
 ## Choosing and combining {#choosing-and-combining}
 
+### Which models to keep {#which-models-to-keep}
+
+`select_models()` keeps the models that reach certain values:
+
 
 ```r
-sel <- select_models(ev, plot = FALSE)
-sel$model[sel$selected]
+chosen <- select_models(scores, plot = FALSE)
+chosen$model[chosen$selected]
 #> [1] "Maxent_LQ"    "RandomForest" "Maxent_H_rm4" "GLM"          "GBM"
-plot_selection(sel)
+plot_selection(chosen)
 ```
 
 ![Selected and rejected models](../reference/figures/tutorial-simulated-evaluation-select-1.png)
 
-`select_models()` keeps the models that reach the required values.
-`pareto_rank()` has no required values: rank 1 are the models for which no other
-is better in all scores together.
+Where do such limits come from? Mostly from habit. `pareto_rank()` works without them. A model gets rank 1 if *no other model is better in
+all scores*:
 
 
 ```r
-ranks <- pareto_rank(as.data.frame(ev), maximize = "AUC", minimize = "MAE")
-ranks[order(ranks$rank), c("model", "AUC", "MAE", "pareto_front", "rank")]
-#>          model   AUC   MAE pareto_front rank
-#> 1    Maxent_LQ 0.980 0.156            1    1
-#> 2 RandomForest 0.981 0.225            1    2
-#> 3 Maxent_H_rm4 0.984 0.238            1    3
-#> 4          GLM 0.987 0.283            1    4
-#> 5          GBM 0.978 0.219            2    5
-#> 6      BIOCLIM 0.823 0.550            3    6
-#> 7       Random 0.486 0.508            3    7
-plot_pareto(ev)
+ranks <- pareto_rank(as.data.frame(scores), maximize = "AUC", minimize = "MAE")
+ranks[order(ranks$rank), c("model", "AUC", "MAE", "rank")]
+#>          model   AUC   MAE rank
+#> 1    Maxent_LQ 0.980 0.156    1
+#> 2 RandomForest 0.981 0.225    2
+#> 3 Maxent_H_rm4 0.984 0.238    3
+#> 4          GLM 0.987 0.283    4
+#> 5          GBM 0.978 0.219    5
+#> 6      BIOCLIM 0.823 0.550    6
+#> 7       Random 0.486 0.508    7
+plot_pareto(scores)
 ```
 
-![Models on the Pareto front of AUC and MAE](../reference/figures/tutorial-simulated-evaluation-pareto-1.png)
+![The best compromises between AUC and MAE](../reference/figures/tutorial-simulated-evaluation-pareto-1.png)
 
-Is the combined map better than its members? Usually we can only hope so. Here
-we can look:
+### An ensemble {#an-ensemble}
+
+Many studies combine their models into one map, an **ensemble**. Is it better than its members? Here we can check:
 
 
 ```r
-methods <- c("pcam", "median", "mean", "weighted")
-combined <- rast(lapply(methods, function(m) {
-  ensemble_models(sim$models, sel, method = m)$raster$ensemble
+ways <- c("pcam", "median", "mean", "weighted")
+combined <- rast(lapply(ways, function(w) {
+  ensemble_models(sim$models, chosen, method = w)$raster$ensemble
 }))
-names(combined) <- methods
-round(colMeans(abs(values(combined) - truth)), 3)      # ensembles
+names(combined) <- ways
+round(colMeans(abs(values(combined) - truth)), 3)        # error of the ensembles
 #>     pcam   median     mean weighted 
 #>    0.065    0.069    0.093    0.092
-round(sort(error[sel$model[sel$selected]]), 3)         # their members
+round(sort(true_error[chosen$model[chosen$selected]]), 3)  # error of their members
 #>    Maxent_LQ Maxent_H_rm4          GBM          GLM RandomForest 
 #>        0.045        0.112        0.112        0.128        0.267
-plot_ensemble_pca(ensemble_models(sim$models, sel))
 ```
-
-![The members of the ensemble in the principal components of their maps](../reference/figures/tutorial-simulated-evaluation-ensemble-1.png)
-
-The ensembles are better than most members, but not better than the best one.
-This is the usual situation: **an ensemble protects you from choosing badly; it
-does not beat the best model.** Because in a real study nobody tells you which
-one is best, the protection is worth a lot.
-
-How much does the way of combining matter?
 
 
 ```r
-ways <- ensemble_scenarios(sim$models, ev, use = "selected", threshold = 0.5,
-                           presence = sim$presence, absence = sim$absence,
-                           n_sample = 5000)
-ways
-#> Ensemble methods compared: pcam, median, mean, weighted; 4 models, 4800 cells
-#> 
-#> IN SHORT
-#> - The choice of method matters small: the largest mean absolute difference
-#>   between two methods is 0.050 (pcam against mean); rank correlations 0.98
-#>   to 1.00.
-#> - At the threshold 0.5 the suitable share is pcam 68%, median 68%, mean
-#>   69%, weighted 68%.
-#> - AUC at the independent points: pcam 0.984, median 0.985, mean 0.988,
-#>   weighted 0.987. Agreement between methods is not accuracy: they can all
-#>   be wrong together.
-#> 
-#>  method_1 method_2 mean_abs_diff max_abs_diff spearman
-#>      pcam   median         0.007        0.124    0.995
-#>      pcam     mean         0.050        0.170    0.977
-#>      pcam weighted         0.048        0.167    0.978
-#>    median     mean         0.043        0.141    0.981
-#>    median weighted         0.042        0.142    0.981
-#>      mean weighted         0.004        0.021    1.000
-#> 
-#> PCAm members: Maxent_LQ, Maxent_H_rm4
-#> 
-#> mean_abs_diff = mean absolute difference of the two ensembles over the
-#> sampled cells. Grades of the largest one (below 0.02 negligible, below 0.05
-#> small) are preENM defaults for the 0-1 scale, not from the literature.
-#> 
-#> A preENM sensitivity analysis: how much the result depends on how the
-#> ensemble is built. The others are listed in ?sensitivity_analyses.
-plot_ensemble_scenarios(ways)
+plot_ensemble_pca(ensemble_models(sim$models, chosen))
 ```
 
-![Differences between the ways of combining](../reference/figures/tutorial-simulated-evaluation-ensscen-1.png)
+![The members of the ensemble, compared by a principal component analysis of their maps](../reference/figures/tutorial-simulated-evaluation-ensemble-plot-1.png)
+
+The ensembles are better than most of their members, but not better than the best one. This is the usual case. **An ensemble is an
+insurance, not a better model.** It protects you from choosing badly. And because nobody tells you in a real study which model is the
+best, this is worth a lot.
+
+There are several ways to combine maps. `ensemble_scenarios()` shows how much the choice matters:
+
+
+```r
+plot_ensemble_scenarios(
+  ensemble_scenarios(sim$models, scores, use = "selected", threshold = 0.5,
+                     presence = sim$presence, absence = sim$absence, n_sample = 5000))
+```
+
+![Differences between the ways of combining](../reference/figures/tutorial-simulated-evaluation-ensemble-ways-1.png)
 
 ## How many repetitions are enough? {#how-many-repetitions-are-enough}
 
-"Five runs and three background sets" is a habit, not a result. Run a small
-**pilot** and let `replicate_sufficiency()` separate the noise of the runs from
-the noise of the background sets. Our pilot: 5 background sets, 5 runs with 70%
-of the records, 2 algorithms.
+Each background is drawn by chance, and each run uses another part of the records. So each map is a little different, and we repeat
+and take the mean. How often? "Five runs and three background sets" is a habit, and not a result.
+
+The way out is a small **pilot**: a few repetitions, from which `replicate_sufficiency()` calculates how many you need. Ours has 5 background sets, 5 runs
+with 70% of the records each, and 2 algorithms, together 50 models:
 
 
 ```r
-fit_one <- function(set, run, algorithm) {
-  set.seed(100 * set)
-  bg <- spatSample(sim$env, 200, "random")
-  set.seed(1000 * set + run)
-  train <- sim$presence[sample(200, 140), ]
-  d <- rbind(cbind(y = 1, extract(sim$env, train, ID = FALSE)),
-             cbind(y = 0, bg))
-  at <- values(sim$env, dataframe = TRUE)
-  if (algorithm == "GLM") {
-    g <- suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial, d))
-    predict(g, at, type = "response")
-  } else {
-    f <- randomForest::randomForest(factor(y) ~ ., d, ntree = 200)
-    predict(f, at, type = "prob")[, 2]
+fit_glm <- function(train, new) {
+  model <- glm(obs ~ poly(env1, 2) + poly(env2, 2), binomial, train)
+  predict(model, new, type = "response")
+}
+fit_rf <- function(train, new) {
+  model <- randomForest(factor(obs) ~ ., train, ntree = 200)
+  predict(model, new, type = "prob")[, "1"]
+}
+pilot <- list()
+for (set in 1:5) {
+  background <- sample_background(sim$env, n = 200, seed = set)
+  for (run in 1:5) {
+    set.seed(1000 * set + run)
+    some <- sim$presence[sample(200, 140), ]             # 70% of the records
+    d <- training_data(some, background, sim$env)
+    map <- predict_maps(d, sim$env, list(GLM = fit_glm, RF = fit_rf))
+    names(map) <- sprintf("species_PA%d_RUN%d_%s", set, run, names(map))
+    pilot <- c(pilot, list(wrap(map)))
   }
 }
-design <- expand.grid(run = 1:5, set = 1:5, algorithm = c("GLM", "RF"))
-pilot <- mapply(fit_one, design$set, design$run, design$algorithm)
-# names as biomod2 writes them: species_PA1_RUN1_GLM
-colnames(pilot) <- sprintf("species_PA%d_RUN%d_%s", design$set, design$run,
-                           design$algorithm)
-dim(pilot)                                             # cells x models
-#> [1] 4800   50
 ```
+
+
+```r
+pilot <- rast(lapply(pilot, unwrap))
+nlyr(pilot)
+#> [1] 50
+names(pilot)[1:2]
+#> [1] "species_PA1_RUN1_GLM" "species_PA1_RUN1_RF"
+```
+
+The names follow the pattern of the package biomod2 (species, background set, run, algorithm), so the function understands the
+design by itself. If you use biomod2, you can give it the stack of all single models directly.
 
 
 ```r
 enough <- replicate_sufficiency(pilot, threshold = 0.5, tolerance = 0.02)
+```
+
+
+```r
+plot_replicate_sufficiency(enough)
+```
+
+![Error of the mean map for each number of background sets and runs](../reference/figures/tutorial-simulated-evaluation-sufficient-plot-1.png)
+
+
+```r
 enough
 #> Replicate sufficiency of the ensemble mean map: 5 background sets x 5 runs x 2 algorithms (50 models), 4800 cells
 #> 
 #> IN SHORT
 #> - With 5 sets x 5 runs, the Monte Carlo error of the ensemble mean map is
-#>   at most 0.049 in 90% of the cells, above the tolerance of 0.02. The
-#>   cheapest design that reaches it is 35 sets x 1 run (35 models per
+#>   at most 0.043 in 90% of the cells, above the tolerance of 0.02. The
+#>   cheapest design that reaches it is 29 sets x 1 run (29 models per
 #>   algorithm).
-#> - Background sets cause 93% of this error and runs within a set 7%. More
+#> - Background sets cause 91% of this error and runs within a set 9%. More
 #>   runs cannot reduce the part due to the sets: add sets rather than runs.
 #> - Resampling the 5 sets, the number of sets needed at 1 run per set ranges
-#>   from 25 to 43 (90% of 200 bootstrap resamples): with 5 sets the variation
+#>   from 21 to 35 (90% of 200 bootstrap resamples): with 5 sets the variation
 #>   between sets is known only roughly.
-#> - The algorithms differ: on its own, RF more than the limits allow and GLM
-#>   8 sets x 1 run would reach the tolerance at the least cost. All are above
-#>   it with the pilot design. In the ensemble each algorithm's noise is
-#>   scaled by its weight, so the ensemble needs fewer replicates than its
-#>   noisiest member; a map of one algorithm needs its own row.
-#> - Binary map at 0.5: with the pilot, 7% of the cells are expected on the
+#> - The algorithms differ: on its own, RF 97 sets x 2 runs and GLM 6 sets x 1
+#>   run would reach the tolerance at the least cost. RF is above it with the
+#>   pilot design. In the ensemble each algorithm's noise is scaled by its
+#>   weight, so the ensemble needs fewer replicates than its noisiest member;
+#>   a map of one algorithm needs its own row.
+#> - Binary map at 0.5: with the pilot, 6% of the cells are expected on the
 #>   other side of the threshold than with infinitely many replicates
 #>   (tolerance 1%); no design within the limits reaches it. Cells close to
-#>   the threshold change class most easily: 33% lie within two errors of it.
+#>   the threshold change class most easily: 30% lie within two errors of it.
 #> 
 #> Designs that reach the tolerance (sets needed for each number of runs per set):
 #>  runs sets models cost  error
-#>     1   35     35   35 0.0199
-#>     2   32     64   64 0.0197
-#>     3   31     93   93 0.0197
-#>     5   30    150  150 0.0198
-#>    10   29    290  290 0.0199
-#>    20   29    580  580 0.0199
-#>    50   29   1450 1450 0.0198
+#>     1   29     29   29 0.0199
+#>     2   25     50   50 0.0200
+#>     3   24     72   72 0.0199
+#>     5   23    115  115 0.0199
+#>    10   23    230  230 0.0197
+#>    20   23    460  460 0.0196
+#>    50   22   1100 1100 0.0199
 #> 
 #> Per algorithm and the ensemble:
 #>  algorithm weight sets runs sd_set sd_run error_now share_set sets_needed
-#>        GLM    0.5    5    5 0.0423 0.0160    0.0226     0.967           7
-#>         RF    0.5    5    5 0.1166 0.0789    0.0932     0.921          NA
-#>   ensemble     NA    5    5 0.0669 0.0418    0.0486     0.928          30
+#>        GLM    0.5    5    5 0.0392 0.0167    0.0178     0.957           4
+#>         RF    0.5    5    5 0.0996 0.0784    0.0848     0.904          90
+#>   ensemble     NA    5    5 0.0553 0.0419    0.0428     0.906          23
 #>  best_sets best_runs best_cost
-#>          8         1         8
-#>         NA        NA        NA
-#>         35         1        35
+#>          6         1         6
+#>         97         2       194
+#>         29         1        29
 #> 
 #> Monte Carlo error = one standard error of the mean of the replicates,
 #> sqrt(var_set / B + var_run / (B R)) per cell, with var_set and var_run from
@@ -453,220 +427,108 @@ enough
 #> 
 #> A preENM sensitivity analysis: how much the result depends on the number of
 #> runs and background sets. The others are listed in ?sensitivity_analyses.
-plot_replicate_sufficiency(enough)
 ```
 
-![Error of the ensemble map for each number of sets and runs](../reference/figures/tutorial-simulated-evaluation-sufficient-1.png)
-
-Nearly all of the error comes from the background sets, because each set has only
-200 points. Five runs per set, the usual habit, add almost nothing here: **more
-sets with one run each are the better use of the same computing time**, or
-larger sets (see `background_sufficiency()` in
-[tutorial 1](tutorial-first-workflow.html)). With other data it can be the
-opposite. That is the reason for a pilot.
-
-The two algorithms need very different numbers. If you run many algorithms, the
-table per algorithm tells you which one asks for more.
+PILOTTEXT
 
 ## Do the response curves make sense? {#do-the-response-curves-make-sense}
 
-A map can score well for the wrong reason. Response curves show the reason. We
-take them from the two algorithms, along `env1` with `env2` at its median:
+A map can get a good score for the wrong reason. A **response curve** shows the reason: how the suitability changes along one predictor,
+while the others stay at their median. Both algorithms get the same data:
 
 
 ```r
-set.seed(1)
-bg <- spatSample(sim$env, 1000, "random")
-d <- rbind(cbind(y = 1, extract(sim$env, sim$presence, ID = FALSE)),
-           cbind(y = 0, bg))
-glm_fit <- suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial, d))
-rf_fit <- randomForest::randomForest(factor(y) ~ ., d, ntree = 200)
-curve_of <- function(variable, data = d, models = list(GLM = glm_fit,
-                                                       RF = rf_fit)) {
-  x <- seq(0, 1, length.out = 60)
-  at <- data.frame(env1 = median(d$env1), env2 = median(d$env2))[rep(1, 60), ]
-  at[[variable]] <- x
-  do.call(rbind, lapply(names(models), function(m) {
-    s <- if (inherits(models[[m]], "randomForest")) {
-      predict(models[[m]], at, type = "prob")[, 2]
-    } else predict(models[[m]], at, type = "response")
-    data.frame(model = m, variable = variable, value = x,
-               suitability = unname(s))
+background <- sample_background(sim$env, n = 1000, seed = 1)
+d <- training_data(sim$presence, background, sim$env)
+
+curves_of <- function(d, fit, model) {
+  do.call(rbind, lapply(c("env1", "env2"), function(v) {
+    new <- data.frame(env1 = median(d$env1), env2 = median(d$env2), step = 1:60)
+    new[[v]] <- seq(0, 1, length.out = 60)
+    data.frame(model = model, variable = v, value = new[[v]],
+               suitability = fit(d[c("obs", "env1", "env2")], new[c("env1", "env2")]))
   }))
 }
-curves <- rbind(curve_of("env1"), curve_of("env2"))
+set.seed(1)
+curves <- rbind(curves_of(d, fit_glm, "GLM"), curves_of(d, fit_rf, "RF"))
+check <- response_check(curves, occurrences = d[d$obs == 1, ])
 ```
 
 
 ```r
-check <- response_check(curves, occurrences = d[d$y == 1, ])
-check
-#> Response check: 4 curve(s), 2 variable(s), 2 model(s)
-#> 
-#> IN SHORT
-#> - Shapes: 2 unimodal, 2 irregular.
-#> - Implausible shapes: env1 (RF); env2 (RF). Irregular responses (several
-#>   turning points or a curve that goes up and down) usually mean the model
-#>   fits noise, and U-shaped responses rarely make ecological sense; check
-#>   these models before using their projections.
-#> - Every curve follows the records along its gradient (agreement 0.3 or
-#>   more).
-#> 
-#>  model variable     shape turning_points wiggliness optimum optimum_position
-#>    GLM     env1  unimodal              1       1.84    0.56             0.52
-#>     RF     env1 irregular             23      10.84    0.58             0.54
-#>    GLM     env2  unimodal              1       1.69    0.42             0.47
-#>     RF     env2 irregular             25       8.33    0.24             0.26
-#>  rising_low rising_high agreement
-#>       FALSE       FALSE      0.90
-#>       FALSE       FALSE      0.59
-#>       FALSE       FALSE      0.99
-#>       FALSE       FALSE      0.61
-#> 
-#> turning_points = reversals larger than 5% of the curve's range; wiggliness =
-#> total variation / range (1 = monotonic, up to 2 = one peak); irregular = two
-#> or more turning points or wiggliness above 3; flat = range below 0.05.
-#> rising_low/high = still rising over the outer 10% of the calibrated range.
-#> optimum_position: 0 = lower edge, 1 = upper edge. agreement = Spearman
-#> correlation between the curve and the density of records. All limits are
-#> preENM defaults, not from the literature.
 plot_response_check(check)
 ```
 
-![Response curves of the two algorithms](../reference/figures/tutorial-simulated-evaluation-rcheck-1.png)
-
-The true response has one smooth peak in each predictor, and the GLM finds it.
-The random forest gives a jagged curve. The jumps are not ecology: they follow
-single records. Its map may still score well, but do not use such a curve to
-explain the species, and be careful with its projection to another climate.
-
-Would the curve be the same if we had data from another part of the range? We
-fit the same model to a western and an eastern part, which overlap in the
-middle:
+![Response curves of the two algorithms](../reference/figures/tutorial-simulated-evaluation-curves-plot-1.png)
 
 
 ```r
-half <- function(side) {
-  range <- if (side == "west") c(14, 20.5) else c(17.5, 24)
-  in_half <- sim$presence$lon > range[1] & sim$presence$lon < range[2]
-  part <- crop(sim$env, ext(range[1], range[2], 49, 55))
-  set.seed(1)
-  x <- rbind(cbind(y = 1, extract(sim$env, sim$presence[in_half, ], ID = FALSE)),
-             cbind(y = 0, spatSample(part, 500, "random")))
-  m <- suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial, x))
-  k <- rbind(curve_of("env1", models = list(GLM = m)),
-             curve_of("env2", models = list(GLM = m)))
-  list(curves = cbind(group = side, k[c("variable", "value", "suitability")]),
-       data = cbind(group = side, x[c("env1", "env2")]))
+check$curves[c("model", "variable", "shape", "turning_points")]
+#> Error in `[.data.frame`(check$curves, c("model", "variable", "shape", : undefined columns selected
+```
+
+The true response is one smooth peak for each predictor. The GLM finds it. The random forest gives a curve like a saw: it follows single
+records. Its *map* may still be good. But do not explain the species with such a curve, and be careful when you project it into another climate.
+
+Would we get the same curve from another part of the range? We cut the country into a western and an eastern part that overlap in the
+middle, and fit the same GLM to both:
+
+
+```r
+part <- function(name, west, east) {
+  inside <- d$lon > west & d$lon < east
+  list(curves = data.frame(group = name, curves_of(d[inside, ], fit_glm, "GLM")),
+       data = data.frame(group = name, d[inside, c("env1", "env2")]))
 }
-halves <- list(half("west"), half("east"))
-stab <- response_stability(do.call(rbind, lapply(halves, `[[`, "curves")),
-                           do.call(rbind, lapply(halves, `[[`, "data")))
-stab
-#> Response stability: 2 predictor(s), 2 groups (west, east)
-#> 
-#> IN SHORT
-#> - Least stable within the support the groups share: env1 (moderate, 0.112,
-#>   west vs east).
-#> - The function reports instability, not its cause: a changed fitted
-#>   response can come from the observation process (e.g. detectability;
-#>   Thorson et al. 2023) or from sampling bias, which cross-validation does
-#>   not reveal (Pili et al. 2025), and a stable local response need not
-#>   transfer (Osborne et al. 2007).
-#> 
-#>  rank variable divergence    grade sign_change outside_share divergence_outside
-#>     1     env1      0.112 moderate       FALSE         0.709              0.261
-#>     2     env2      0.020   stable       FALSE         0.000                 NA
-#>          pair
-#>  west vs east
-#>  west vs east
-#> 
-#> divergence = area between the curves (each divided by its maximum) over the
-#> support the groups share, the predictor rescaled to 0-1 there; sign_change =
-#> one curve rises and the other falls in some of 10 parts of that support (by
-#> at least 0.05); outside_share = part of the joint support only one group
-#> sampled, divergence_outside = the difference there. Grades: stable < 0.05,
-#> moderate < 0.15, strong above (preENM defaults, not from the literature).
-#> Pairs in x$pairs.
-#> 
-#> A preENM sensitivity analysis: how much the result depends on the region,
-#> period or fold behind the response curves. The others are listed in
-#> ?sensitivity_analyses.
-plot_response_stability(stab)
+west <- part("west", 14, 20.5)
+east <- part("east", 17.5, 24)
+stability <- response_stability(
+  rbind(west$curves, east$curves)[c("group", "variable", "value", "suitability")],
+  rbind(west$data, east$data))
 ```
-
-![Response curves of the same model fitted to two parts of the area](../reference/figures/tutorial-simulated-evaluation-rstab-1.png)
-
-For `env2` both parts saw the whole gradient, and the curves agree. For `env1`
-each part saw only one side of the peak, so each puts the optimum closer to its
-own side, and outside the shaded range the curves part completely. The species
-is the same and the model is the same. **What differs is only which conditions
-were in the data.** If this can happen between two parts of one simulated
-range, it can happen between a native and an invaded range, too.
-
-## From points to maps {#from-points-to-maps}
-
-One more source of doubt can be put on a map: records that are not exact. Move
-each record at random within its uncertainty, fit the model again, and compare
-the maps. `jitter_uncertainty()` makes the moved copies
-([tutorial 4](tutorial-mountain-endemic.html)), and `coordinate_spread()` compares
-the maps. Here every record may be wrong by up to 30 km:
 
 
 ```r
-set.seed(1)
-moved <- lapply(1:5, function(k) {
-  p <- sim$presence[c("lon", "lat")]
-  angle <- runif(nrow(p), 0, 2 * pi)
-  km <- 30 * sqrt(runif(nrow(p)))
-  p$lon <- p$lon + km * cos(angle) / (111 * cos(p$lat * pi / 180))
-  p$lat <- p$lat + km * sin(angle) / 111
-  v <- na.omit(extract(sim$env, p, ID = FALSE))
-  bg <- spatSample(sim$env, 1000)
-  g <- suppressWarnings(glm(y ~ poly(env1, 2) + poly(env2, 2), binomial,
-                            rbind(cbind(y = 1, v), cbind(y = 0, bg))))
-  predict(sim$env, g, type = "response")
-})
-cs <- coordinate_spread(rast(moved))
-cs
-#> Prediction spread from coordinate error: 5 replicate predictions
-#> 
-#> IN SHORT
-#> - Moving the records within their coordinate uncertainty changes the
-#>   predictions by a median standard deviation of 0.004 per cell (90% of
-#>   cells below 0.009): negligible on the 0-1 scale.
-#> - Cells with sd above 0.05: 0% of the area (0 km2).
-#> - Cells with sd above 0.1: 0% of the area (0 km2).
-#> - Only 5 replicates: the spread is uncertain; 10 or more are better.
-#> 
-#>  statistic  median     q90    q99    max
-#>         sd 0.00423 0.00944 0.0116 0.0119
-#>         cv 0.03279 0.06423 0.0950 0.1150
-#> 
-#> sd and cv are computed per cell over the replicate predictions as in
-#> ensemble_models(); the replicates differ only in the positions of the
-#> records, so the spread is due to coordinate error alone. The grades (median
-#> sd below 0.02 negligible, 0.05 small, 0.1 moderate) are preENM defaults for
-#> predictions on the 0-1 scale, not from the literature.
-#> 
-#> A preENM sensitivity analysis: how much the result depends on where
-#> imprecise records really lie. The others are listed in
-#> ?sensitivity_analyses.
-plot_coordinate_spread(cs)
+plot_response_stability(stability)
 ```
 
-![Differences between maps that come only from the position of the records](../reference/figures/tutorial-simulated-evaluation-spread-1.png)
+![Response curves of the same model fitted to two parts of the area; shaded: conditions that both parts have](../reference/figures/tutorial-simulated-evaluation-stability-plot-1.png)
 
-Errors of up to 30 km change the map very little here. The two predictors change
-slowly across this landscape, so a point moved by 30 km has almost the same
-conditions. In mountains the same error would matter much more, as tutorial 4
-shows. **The size of an error in kilometres says little. What counts is how much
-the environment changes over that distance.**
+For `env2` both parts saw all conditions, and the curves agree. For `env1` each part saw only one side of the peak. So each puts the best
+value closer to its own side, and outside the shaded part the curves go completely different ways.
 
-`coordinate_layers()` answers a related question, whether a model needs the
-*place* as a predictor. It adds the coordinates to the climate, so that you can
-fit the model with and without them. If the coordinates improve it a lot,
-something with a spatial pattern is missing from the predictors.
+The species is the same, and so is the model. **Only the conditions in the data are different.** If this happens between two halves of one
+invented country, it can happen between a native and an invaded range, too
+([tutorial 3](tutorial-invasive-species.html)).
+
+## What if the records are not exact? {#what-if-the-records-are-not-exact}
+
+Suppose that every record may be wrong by up to 30 km. We move each record to a random place within this distance with `jitter_uncertainty()`, make a new map, and
+repeat this ten times. `coordinate_spread()` shows how much the maps differ:
+
+
+```r
+records <- data.frame(sim$presence[c("lon", "lat")], uncertainty = 30000)
+moved <- jitter_uncertainty(records, sim$env, uncertainty = "uncertainty", n = 10, seed = 1)
+moved_maps <- rast(lapply(moved$replicates, function(r) {
+  predict_maps(training_data(r, background, sim$env), sim$env, list(GLM = fit_glm))
+}))
+spread <- coordinate_spread(moved_maps)
+```
+
+
+```r
+plot_coordinate_spread(spread)
+```
+
+![Differences between maps that come only from the position of the records](../reference/figures/tutorial-simulated-evaluation-spread-plot-1.png)
+
+Errors of up to 30 km change the map very little! In this country the conditions change slowly, so a place 30 km away is almost the same. In the
+mountains of [tutorial 5](tutorial-mountain-endemic.html) even 500 m were too much. **The size of an error in kilometres says little. What counts is how much the
+environment changes over that distance.**
+
+One last tool. Does a model need to know the *place*, and not only the climate? `coordinate_layers()` adds the coordinates as two more predictors, so
+that you can fit your model with and without them:
 
 
 ```r
@@ -674,14 +536,15 @@ names(c(sim$env, coordinate_layers(sim$env)))
 #> [1] "env1"    "env2"    "coord_x" "coord_y"
 ```
 
+If the coordinates improve the model a lot, something is missing from your predictors, something with a pattern in space.
+
 ## What to remember {#what-to-remember}
 
-- Report at least one score of the order (AUC, Boyce) and one of the values
-  (MAE, Brier). They notice different faults.
-- Compare with a null model that knows the recording effort, not with 0.5.
-- An ensemble is an insurance, not a better model.
-- Decide the number of runs and background sets from a pilot.
-- Look at the response curves before you believe a map.
+1. **Report one score of the order (AUC, Boyce) and one of the values (MAE, Brier).** They notice different faults.
+2. **Compare with a null model** that knows where people record, and not with 0.5.
+3. **An ensemble is an insurance**, and not a better model.
+4. **Decide the number of repetitions with a pilot**, and not by habit.
+5. **Look at the response curves** before you believe a map.
 
-**Next:** [tutorial 9, a simulated species in another climate](tutorial-simulated-transfer.html).
-**Back to:** [tutorial 7, designing the study](tutorial-simulated-design.html).
+**Back:** [tutorial 8, designing the study](tutorial-simulated-design.html).
+**Next:** [tutorial 10, a simulated species in another climate](tutorial-simulated-transfer.html).

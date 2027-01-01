@@ -140,3 +140,18 @@ test_that("permutation_importance finds the only variable that matters", {
   s <- importance_stability(im)
   expect_s3_class(s, "importance_stability")
 })
+
+test_that("background points with the conditions of a record are reported", {
+  # 4 cells, each with a record and a background point
+  d <- data.frame(obs = rep(1:0, each = 4), a = rep(1:4, 2))
+  apart <- c(1, 1, 2, 2, 2, 2, 1, 1)
+  together <- c(1, 1, 2, 2, 1, 1, 2, 2)
+  expect_equal(twin_share(d, apart, "a"), 1)
+  expect_equal(twin_share(d, together, "a"), 0)
+  expect_equal(twin_share(d, c(1, 1, 2, 2, 2, 1, 2, 2), "a"), 0.25)
+  # a point without a fold is not counted
+  expect_equal(twin_share(d, c(1, 1, 2, 2, NA, 2, 2, 2), "a"), 1 / 3)
+  f <- function(train, new) new$a
+  expect_message(cross_validate(d, apart, f), "100% of the background points")
+  expect_no_message(cross_validate(d, together, f))
+})

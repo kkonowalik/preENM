@@ -173,6 +173,10 @@ test_that("the other maps draw the borders of map_borders() too", {
   centre <- terra::as.polygons(terra::ext(20.3, 24, 49, 55), crs = "EPSG:4326")
   map_borders(rbind(two, centre))
   after <- draw()
+  # the borders bring no axis titles with them
+  g <- ggplot2::ggplotGrob(after[[1]])
+  labs <- g$grobs[grepl("^[xy]lab", g$layout$name)]
+  expect_true(all(vapply(labs, inherits, TRUE, "zeroGrob")))
   expect_equal(vapply(after, n, 1L), before + 1L)
   for (g in after) expect_no_error(ggplot2::ggplotGrob(g))
 })

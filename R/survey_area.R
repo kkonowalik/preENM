@@ -347,7 +347,8 @@ plot_survey_area <- function(x, m = NULL, base_size = 11, file = NULL,
     ggplot2::geom_sf(data = ps, ggplot2::aes(colour = .data$who),
                      size = 0.9) +
     ggplot2::scale_colour_manual(values = colours, name = NULL) +
-    ggplot2::labs(title = "Area shown to be surveyed by a target group",
+    ggplot2::labs(x = NULL, y = NULL,
+                  title = "Area shown to be surveyed by a target group",
                   subtitle = paste0(
                     if (x$settings$method == "spacing") paste0(
                       "Circles to the ", x$settings$k, "th nearest record; ",
